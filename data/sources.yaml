@@ -11920,7 +11920,7 @@
   url: https://cfs.sos.nh.gov/public/cf/downloads
   terms_url: null
   terms_read_on: null
-  basis: 'Public campaign finance records the Secretary of State publishes for download. The terms are not read yet: the state hosts refuse automated reads, and the terms are read before the first automated request (D-1005).'
+  basis: 'Public campaign finance records the Secretary of State publishes for download. The terms are not read yet: the state hosts refuse automated reads, and the weekly browser collection does not render the source until they are read (D-1005).'
   licence_spdx: null
   attribution: 'New Hampshire Secretary of State'
   robots_checked_on: null
@@ -11943,7 +11943,7 @@
   url: https://campaignfinance.ohiosos.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public campaign finance records. The terms are not read yet: the ohiosos.gov hosts answer non-browser clients a 403, and the terms are read before the first automated request (D-1005).'
+  basis: 'Public campaign finance records. The terms are not read yet: the ohiosos.gov hosts answer non-browser clients a 403, and the weekly browser collection does not render the source until they are read (D-1005).'
   licence_spdx: null
   attribution: 'Ohio Secretary of State'
   robots_checked_on: null
@@ -12064,7 +12064,7 @@
   url: https://elections.maricopa.gov/candidates.html
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -12084,7 +12084,7 @@
   url: https://recorder.pima.gov/PoliticalParties
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -12104,7 +12104,7 @@
   url: https://www.coconino.az.gov/131/Board-of-Supervisors
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -12124,7 +12124,7 @@
   url: https://www.navajocountyaz.gov/Departments/Board-of-Supervisors
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -12166,7 +12166,7 @@
   url: https://www.yumacountyaz.gov/government/election-services/running-for-office
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -12186,7 +12186,7 @@
   url: https://resources.mohavecounty.us/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -12206,7 +12206,7 @@
   url: https://www.peoriaaz.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -12226,7 +12226,7 @@
   url: https://www.tempe.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -12246,7 +12246,7 @@
   url: https://www.gilbertaz.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -12266,7 +12266,7 @@
   url: https://www.southtucsonaz.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -12286,7 +12286,7 @@
   url: https://www.paysonaz.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -12306,7 +12306,7 @@
   url: https://www.azed.gov/superintendent
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -12326,7 +12326,7 @@
   url: https://www.cusd80.com/about-us/administration/governing-board/our-governing-board
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -12346,7 +12346,7 @@
   url: https://www.sanjoseca.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -12366,7 +12366,7 @@
   url: https://lacity.gov/government/city-charter-rules-and-codes
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -12386,7 +12386,7 @@
   url: https://www.sdcoe.net/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -12406,7 +12406,7 @@
   url: https://www.bakersfieldcity.us/city-council
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -12426,7 +12426,7 @@
   url: https://www.larimer.gov/sites/default/files/2022electioncalendar.pdf
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -12446,7 +12446,7 @@
   url: https://logancounty.colorado.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -12466,7 +12466,7 @@
   url: https://kitcarsoncounty.colorado.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -12486,7 +12486,7 @@
   url: https://chaffeeclerk.colorado.gov/sites/chaffeeclerk/files/Candidate%20Guide%202024.pdf
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -12506,7 +12506,7 @@
   url: https://townofpaonia.colorado.gov/2026-municipal-election-important-dates
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -12526,7 +12526,7 @@
   url: https://townofignacio.colorado.gov/sites/townofignacio/files/documents/Election%20Calendar%202026.pdf
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -12546,7 +12546,7 @@
   url: https://www.townofbreckenridge.com/home/showpublisheddocument/23861/638357379389100000
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -12566,7 +12566,7 @@
   url: https://www.townofgrandlake.com/node/5202
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -12586,7 +12586,7 @@
   url: https://www.fairplayco.us/clerk/page/elections
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -12605,7 +12605,7 @@
   url: https://www.bennett.co.us/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -12624,7 +12624,7 @@
   url: https://www.arvadaco.gov/169/City-Council
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -12644,7 +12644,7 @@
   url: https://www.cde.state.co.us/cdeboard
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -12664,7 +12664,7 @@
   url: https://dlg.colorado.gov/special-district-elections
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -12684,7 +12684,7 @@
   url: https://dola.colorado.gov/dlg_lgis_ui_pu/
   terms_url: https://dola.colorado.gov/dlg_lgis_ui_pu/publicTerms.jsf
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -12705,7 +12705,7 @@
   url: https://treasury.colorado.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -12725,7 +12725,7 @@
   url: https://constitution.congress.gov/constitution/article-1/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -12768,7 +12768,7 @@
   url: https://citycouncil.atlantaga.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -12788,7 +12788,7 @@
   url: https://www.legis.ga.gov/legislation/all
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -12808,7 +12808,7 @@
   url: https://www.hawaiicounty.gov/our-county/legislative/office-of-the-county-clerk/county-charter/county-charter-pdf
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -12828,7 +12828,7 @@
   url: https://meridiancity.org/council
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -12848,7 +12848,7 @@
   url: https://www.cityofnampa.us/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -12868,7 +12868,7 @@
   url: https://www.ketchumidaho.org/sites/default/files/fileattachments/administration/page/34461/2023electioncalendar.pdf
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -12888,7 +12888,7 @@
   url: https://chicagoelections.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -12908,7 +12908,7 @@
   url: https://chicagoelections.gov/news/petition-filing-schedule-chicago-elected-school-board-candidates
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -12928,7 +12928,7 @@
   url: https://www.lakecountyil.gov/305/Campaign-Disclosure-Filings
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -12948,7 +12948,7 @@
   url: https://www.knoxcountyil.gov/departments/county_clerk/elections_information/general_information_about_elections/campaign_disclosure.php
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -12968,7 +12968,7 @@
   url: https://www.stclaircountyil.gov/departments/county-clerk/elections/2026-election-resources
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -12988,7 +12988,7 @@
   url: https://api.iga.in.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -13010,7 +13010,7 @@
   url: https://www.linncountyiowa.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -13030,7 +13030,7 @@
   url: https://www.scottcountyiowa.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -13050,7 +13050,7 @@
   url: https://elections.scottcountyiowa.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -13070,7 +13070,7 @@
   url: https://elections.pottcounty-ia.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -13090,7 +13090,7 @@
   url: https://dmschools.org/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -13110,7 +13110,7 @@
   url: https://www.mainecampaignfinance.com/PublicSite/homepage.aspx
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -13130,7 +13130,7 @@
   url: https://www.maine.gov/ethics/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -13150,7 +13150,7 @@
   url: https://www.maine.gov/sos/sites/maine.gov.sos/files/inline-files/2026%20Candidates%20Guide%20to%20Ballot%20Access%20Final.pdf
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -13170,7 +13170,7 @@
   url: https://www.gorhammaine.gov/home/news/june-9-2026-state-primary-annual-school-budget-election-voting-information
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -13190,7 +13190,7 @@
   url: https://mdcourts.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -13210,7 +13210,7 @@
   url: https://www.courts.state.md.us/media/news/2022/pr20220315
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -13230,7 +13230,7 @@
   url: https://worcesterma.gov/elections/election-calendar
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -13250,7 +13250,7 @@
   url: https://www1.worcesterma.gov/applications/election_calendar
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -13270,7 +13270,7 @@
   url: https://www.springfield-ma.gov/elections/ward-representation
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -13289,7 +13289,7 @@
   url: https://www.mass.gov/info-details/mass-gov-site-policies
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -13309,7 +13309,7 @@
   url: https://www.hennepincounty.gov/services/elections
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -13329,7 +13329,7 @@
   url: https://www.isd709.org/about-us/school-board/school-board-elections
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -13349,7 +13349,7 @@
   url: https://www.alexschools.org/district/meet-the-school-board/school-board-election-2024
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -13369,7 +13369,7 @@
   url: https://www.mpschools.org/about-mps/school-board/post-details/~board/school-board/post/may-5-2024-candidate-filing-notice
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -13389,7 +13389,7 @@
   url: https://carvercountymn.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -13409,7 +13409,7 @@
   url: https://mncourts.gov/court-of-appeals
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -13429,7 +13429,7 @@
   url: https://courts.ms.gov/appellatecourts/coa/coadistricts.php
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -13449,7 +13449,7 @@
   url: https://cfportal.sos.ms.gov/online/portal/cf/page/cf-search/Portal.aspx
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -13469,7 +13469,7 @@
   url: https://mec.mo.gov/MEC/Campaign_Finance/CF12_ContrExpend.aspx
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -13489,7 +13489,7 @@
   url: https://mec.mo.gov/MEC/Campaign_Finance/Forms.aspx
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -13509,7 +13509,7 @@
   url: https://auditor.mo.gov/ShowMeLocalGovernment/CountySelect
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -13529,7 +13529,7 @@
   url: https://www.stlouis-mo.gov/government/city-government-structure.cfm
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -13548,7 +13548,7 @@
   url: https://www.stlouis-mo.gov/government/departments/aldermen/about/board-of-alderman-history.cfm
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -13567,7 +13567,7 @@
   url: https://www.jacksongov.org/files/sharedassets/public/v/1/our-county/2018-charter-updated-2023-single-pages.pdf
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -13588,7 +13588,7 @@
   url: https://gfps.k12.mt.us/community/school-elections/school-elections-2024
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -13608,7 +13608,7 @@
   url: https://www.hellgate.k12.mt.us/our-district/school-board/election-information
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -13628,7 +13628,7 @@
   url: https://www.mcpsmt.org/our-district/board-of-trustees/may-5-2026-trustee-election-information
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -13648,7 +13648,7 @@
   url: https://flathead.mt.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -13667,7 +13667,7 @@
   url: https://missoula-mt.prod.govaccess.org/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -13686,7 +13686,7 @@
   url: https://www.lancaster.ne.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -13706,7 +13706,7 @@
   url: https://nvcourts.gov/__data/assets/pdf_file/0014/11282/Judicial_Directory_03.23.26.pdf
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -13727,7 +13727,7 @@
   url: https://www.carsoncity.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -13747,7 +13747,7 @@
   url: https://files.clarkcountynv.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -13767,7 +13767,7 @@
   url: https://webfiles.clarkcountynv.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -13787,7 +13787,7 @@
   url: https://www.sos.nh.gov/candidates
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -13808,7 +13808,7 @@
   url: https://middlesexcountynj.gov/government/board-of-county-commissioners
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -13828,7 +13828,7 @@
   url: https://www.warrencountynj.gov/our-county/about-warren-county/governmental-structure
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -13848,7 +13848,7 @@
   url: https://camdencounty.com/about-the-commissioners
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -13868,7 +13868,7 @@
   url: https://www.passaiccountynj.org/government/passaic-county-board-of-county-commissioners
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -13888,7 +13888,7 @@
   url: https://www.somersetcountynj.gov/government/elected-officials/county-commissioners
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -13908,7 +13908,7 @@
   url: https://mercercounty.org/government
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -13928,7 +13928,7 @@
   url: https://www.atlanticcountynj.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -13948,7 +13948,7 @@
   url: https://www.newarknj.gov/council-members
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -13968,7 +13968,7 @@
   url: https://www.mercercounty.org/home/showpublisheddocument/33315/639098671151330000
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -13988,7 +13988,7 @@
   url: https://webnew.ped.state.nm.us/bureaus/public-education-commission/pec-districts-and-charter-school-directory/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -14007,7 +14007,7 @@
   url: https://www.berncoclerk.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -14027,7 +14027,7 @@
   url: https://lascruces.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -14047,7 +14047,7 @@
   url: https://www.sjcounty.net/government/county-commission
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -14067,7 +14067,7 @@
   url: https://www.nysenate.gov/legislation/laws/CNT/400
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -14088,7 +14088,7 @@
   url: https://public.leginfo.state.ny.us/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -14108,7 +14108,7 @@
   url: https://publicreporting.elections.ny.gov/DownloadCampaignFinanceData/DownloadCampaignFinanceData
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -14128,7 +14128,7 @@
   url: https://rocklandcountyny.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -14148,7 +14148,7 @@
   url: https://www.nyc.gov/assets/opa/downloads/pdf/NYC%20Charter%20amended%202009.pdf
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -14169,7 +14169,7 @@
   url: https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -14189,7 +14189,7 @@
   url: https://boe.ohio.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -14209,7 +14209,7 @@
   url: https://columbiana.boe.ohio.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -14229,7 +14229,7 @@
   url: https://votehamiltoncountyohio.gov/calendar
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -14249,7 +14249,7 @@
   url: https://www.akronschools.com/board-of-education
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -14269,7 +14269,7 @@
   url: https://www.cps-k12.org/our-district/board-of-education
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -14289,7 +14289,7 @@
   url: https://www.unioncountyohio.gov/departments/board-of-elections/petitions-filing-process
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -14309,7 +14309,7 @@
   url: https://www.pps.net/board/board-of-education/board-members
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -14329,7 +14329,7 @@
   url: https://www.washingtoncountyor.gov/elections/precinct-committeeperson-positions-pcp
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -14349,7 +14349,7 @@
   url: https://apps.dced.pa.gov/munstats-public/ReportInformation2.aspx?report=CountyMuniDemo_Excel
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -14368,7 +14368,7 @@
   url: https://www.pghschools.org/about/board-of-directors/home
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -14411,7 +14411,7 @@
   url: https://columbiasc.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -14431,7 +14431,7 @@
   url: https://cityofrockhill.com/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -14451,7 +14451,7 @@
   url: https://www.ccsdschools.com/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -14471,7 +14471,7 @@
   url: https://www.horrycountyschools.net/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -14491,7 +14491,7 @@
   url: https://www.spartanburgcounty.org/194/Council-Chairman
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -14551,7 +14551,7 @@
   url: https://germantown-tn.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -14571,7 +14571,7 @@
   url: https://www.lexisnexis.com/hottopics/tncode
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -14593,7 +14593,7 @@
   url: https://tndpdc.org/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -14613,7 +14613,7 @@
   url: https://www.congress.gov/crs-product/RL30064
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -14741,7 +14741,7 @@
   url: https://www.cityofsalem.net/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -14762,7 +14762,7 @@
   url: https://apps.arizona.vote/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -14782,7 +14782,7 @@
   url: https://filings.okelections.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -14802,7 +14802,7 @@
   url: https://publicreporting.elections.ny.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -14822,7 +14822,7 @@
   url: https://gcc.sco.ca.gov/Reports/RawExport.aspx
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -14842,7 +14842,7 @@
   url: https://raleighnc.gov/city-council
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -14862,7 +14862,7 @@
   url: https://www.greensboro-nc.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -14882,7 +14882,7 @@
   url: https://www.everettwa.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -14902,7 +14902,7 @@
   url: https://www.kentwa.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -14922,7 +14922,7 @@
   url: https://www.elec.nj.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -14942,7 +14942,7 @@
   url: https://lis.njleg.state.nj.us/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -14963,7 +14963,7 @@
   url: https://mec.mo.gov/MEC/Educational_Resources/Candidate_Committee.aspx
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -14983,7 +14983,7 @@
   url: https://www.ocpf.us/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -15003,7 +15003,7 @@
   url: https://doa.alaska.gov/apoc/home.html
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -15023,7 +15023,7 @@
   url: https://cfreports.elections.virginia.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -15043,7 +15043,7 @@
   url: https://apps.elections.virginia.gov/SBE_CSV/ELECTIONS/ELECTIONRESULTS/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -15063,7 +15063,7 @@
   url: https://www.ethics.la.gov/Pub/CampFinan/DataDownload/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -15083,7 +15083,7 @@
   url: https://knights.surry.edu/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -15103,7 +15103,7 @@
   url: https://www.nccourts.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -15123,7 +15123,7 @@
   url: https://webdev.vacourts.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -15143,7 +15143,7 @@
   url: https://www.floridajobs.org/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -15163,7 +15163,7 @@
   url: https://vtgop.org/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -15183,7 +15183,7 @@
   url: https://www.scgop.com/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -15203,7 +15203,7 @@
   url: https://sclp.org/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -15223,7 +15223,7 @@
   url: https://www.wvgop.org/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -15243,7 +15243,7 @@
   url: https://okvoterportal.okelections.gov/cebinfo
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -15263,7 +15263,7 @@
   url: https://advance.lexis.com/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -15285,7 +15285,7 @@
   url: https://alison.legislature.state.al.us/code-of-alabama?section=17-13-5
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -15306,7 +15306,7 @@
   url: https://statutes.capitol.texas.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -15327,7 +15327,7 @@
   url: https://www.chicagoelections.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -15347,7 +15347,7 @@
   url: https://www.christiancountyil.gov/county-clerk-recorder/elections/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -15367,7 +15367,7 @@
   url: https://www.kendallcountyil.gov/offices/county-clerk-recorder/election-voter-information
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -15387,7 +15387,7 @@
   url: https://www.knoxcountyil.gov/departments/county_clerk/elections_information/index.php
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -15407,7 +15407,7 @@
   url: https://www.lakecountyil.gov/163/Elections
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -15427,7 +15427,7 @@
   url: https://www.mchenrycountyil.gov/departments/county-clerk/elections
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -15447,7 +15447,7 @@
   url: https://www.unioncountyil.gov/county-clerk/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -15467,7 +15467,7 @@
   url: https://www.champaigncountyclerkil.gov/elections
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -15487,7 +15487,7 @@
   url: https://vip.sdsos.gov/CountyAuditors.aspx
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -15507,7 +15507,7 @@
   url: https://myvote.wi.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -15527,7 +15527,7 @@
   url: https://indianavoters.in.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -15547,7 +15547,7 @@
   url: https://www.elections.ny.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -15567,7 +15567,7 @@
   url: https://tularecounty.ca.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -15587,7 +15587,7 @@
   url: https://vote.santaclaracounty.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -15607,7 +15607,7 @@
   url: https://www.amadorcounty.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -15627,7 +15627,7 @@
   url: https://www.countyofglenn.net/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -15647,7 +15647,7 @@
   url: https://www.countyofkingsca.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -15667,7 +15667,7 @@
   url: https://www.countyofmerced.com/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -15687,7 +15687,7 @@
   url: https://www.countyofmonterey.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -15707,7 +15707,7 @@
   url: https://www.kernvote.com/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -15727,7 +15727,7 @@
   url: https://www.marincounty.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -15747,7 +15747,7 @@
   url: https://www.napacounty.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -15767,7 +15767,7 @@
   url: https://www.placercountyelections.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -15787,7 +15787,7 @@
   url: https://www.sanbenitocounty-ca-cre.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -15807,7 +15807,7 @@
   url: https://www.sutter.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -15827,7 +15827,7 @@
   url: https://www.tuolumnecounty.ca.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -15847,7 +15847,7 @@
   url: https://www.voteinfo.net/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -15867,7 +15867,7 @@
   url: https://elections.sumtercountyfl.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -15887,7 +15887,7 @@
   url: https://votemarion.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -15907,7 +15907,7 @@
   url: https://votemonroeflkeys.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -15927,7 +15927,7 @@
   url: https://www.colliervotes.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -15947,7 +15947,7 @@
   url: https://www.duvalelections.com/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -15967,7 +15967,7 @@
   url: https://www.hernandovotes.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -15987,7 +15987,7 @@
   url: https://www.lakevotes.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -16007,7 +16007,7 @@
   url: https://www.lee.vote/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -16027,7 +16027,7 @@
   url: https://www.polkelections.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -16047,7 +16047,7 @@
   url: https://www.sarasotavotes.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -16067,7 +16067,7 @@
   url: https://www.soecharlottecountyfl.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -16087,7 +16087,7 @@
   url: https://www.votealachua.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -16107,7 +16107,7 @@
   url: https://www.votehillsborough.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -16127,7 +16127,7 @@
   url: https://www.voteosceola.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -16147,7 +16147,7 @@
   url: https://www.votepalmbeach.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -16167,7 +16167,7 @@
   url: https://www.votepinellas.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -16187,7 +16187,7 @@
   url: https://www.elections.hawaiicounty.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -16207,7 +16207,7 @@
   url: https://lincolncountyid.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -16227,7 +16227,7 @@
   url: https://www.co.blaine.id.us/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -16247,7 +16247,7 @@
   url: https://www.co.fremont.id.us/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -16267,7 +16267,7 @@
   url: https://www.baltimorecountymd.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -16287,7 +16287,7 @@
   url: https://www.charlescountymd.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -16307,7 +16307,7 @@
   url: https://www.princegeorgescountymd.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -16327,7 +16327,7 @@
   url: https://www.atlantic-county.org/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -16347,7 +16347,7 @@
   url: https://www.camdencounty.com/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -16367,7 +16367,7 @@
   url: https://www.co.somerset.nj.us/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -16387,7 +16387,7 @@
   url: https://www.mercercounty.org/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -16407,7 +16407,7 @@
   url: https://www.middlesexcountynj.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -16427,7 +16427,7 @@
   url: https://www.passaiccountynj.org/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -16447,7 +16447,7 @@
   url: https://www.warrencountyvotes.com/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -16467,7 +16467,7 @@
   url: https://laurenscounty.us/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -16487,7 +16487,7 @@
   url: https://www.aikencountysc.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -16507,7 +16507,7 @@
   url: https://www.berkeleycountysc.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -16527,7 +16527,7 @@
   url: https://www.orangeburgcounty.org/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -16547,7 +16547,7 @@
   url: https://www.spartanburgcounty.org/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -16567,7 +16567,7 @@
   url: https://www.yorkcountygov.com/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -16587,7 +16587,7 @@
   url: https://www.brazoriacountyclerktx.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -16607,7 +16607,7 @@
   url: https://www.brazosvotes.org/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -16627,7 +16627,7 @@
   url: https://www.co.erath.tx.us/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -16647,7 +16647,7 @@
   url: https://www.co.mclennan.tx.us/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -16667,7 +16667,7 @@
   url: https://www.co.nueces.tx.us/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -16687,7 +16687,7 @@
   url: https://www.co.runnels.tx.us/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -16707,7 +16707,7 @@
   url: https://www.hayscountytx.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -16727,7 +16727,7 @@
   url: https://www.johnsoncountytx.org/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -16747,7 +16747,7 @@
   url: https://www.reevescounty.org/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -16767,7 +16767,7 @@
   url: https://www.wilco.org/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -16787,7 +16787,7 @@
   url: https://vote.stevenscountywa.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -16807,7 +16807,7 @@
   url: https://www.garfieldcountywa.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -16827,7 +16827,7 @@
   url: https://www.piercecountywa.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -16847,7 +16847,7 @@
   url: https://www.skamaniacounty.org/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -16867,7 +16867,7 @@
   url: https://www.spokanecounty.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -16887,7 +16887,7 @@
   url: https://www.whatcomcounty.us/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -16907,7 +16907,7 @@
   url: https://alaleg.gov/constitution
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -16928,7 +16928,7 @@
   url: https://sos.ga.gov/sites/default/files/2022-02/state_constitution.pdf
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -16948,7 +16948,7 @@
   url: https://kscourts.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -16968,7 +16968,7 @@
   url: https://www.mdcourts.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -16988,7 +16988,7 @@
   url: https://mncourts.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -17008,7 +17008,7 @@
   url: https://courts.ms.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -17028,7 +17028,7 @@
   url: https://nvcourts.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -17048,7 +17048,7 @@
   url: https://www.nh.gov/glance/state-constitution
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -17068,7 +17068,7 @@
   url: https://www.courts.nh.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -17088,7 +17088,7 @@
   url: https://www.njcourts.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -17108,7 +17108,7 @@
   url: https://www.nysenate.gov/legislation/laws/CNS
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -17128,7 +17128,7 @@
   url: https://www.nycourts.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -17148,7 +17148,7 @@
   url: https://alaleg.gov/
   terms_url: https://alaleg.gov/privacy-statement
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -17169,7 +17169,7 @@
   url: https://az.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -17209,7 +17209,7 @@
   url: https://legis.delaware.gov/
   terms_url: https://legis.delaware.gov/Footer/Disclaimer
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -17250,7 +17250,7 @@
   url: https://www.legis.ga.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -17271,7 +17271,7 @@
   url: https://www.kslegislature.gov/li/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -17291,7 +17291,7 @@
   url: https://maine.gov/
   terms_url: https://legislature.maine.gov/disclaimer.htm
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -17311,7 +17311,7 @@
   url: https://michigan.gov/
   terms_url: https://legislature.mi.gov/Home/Privacy
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -17331,7 +17331,7 @@
   url: https://mn.gov/
   terms_url: https://www.leg.mn.gov/leg/about
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -17351,7 +17351,7 @@
   url: https://ms.gov/
   terms_url: https://www.legislature.ms.gov/terms-and-conditions/
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -17371,7 +17371,7 @@
   url: https://votes.legmt.gov/
   terms_url: https://www.legmt.gov/privacy/
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -17391,7 +17391,7 @@
   url: https://nh.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -17411,7 +17411,7 @@
   url: https://www.njleg.state.nj.us/
   terms_url: https://www.njleg.state.nj.us/disclaimer
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -17432,7 +17432,7 @@
   url: https://sd.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -17452,7 +17452,7 @@
   url: https://tn.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -17472,7 +17472,7 @@
   url: https://www.wyoleg.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -17493,7 +17493,7 @@
   url: https://cfrs.elections.delaware.gov/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -17513,7 +17513,7 @@
   url: https://campaignfinance.in.gov/
   terms_url: https://www.in.gov/core/policies.html
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -17533,7 +17533,7 @@
   url: https://sos.ga.gov/elections-division-georgia-secretary-states-office
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -17553,7 +17553,7 @@
   url: https://www.maine.gov/sos/cec/elec/index.html
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -17573,7 +17573,7 @@
   url: https://www.sos.nh.gov/elections/voters
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
@@ -17594,7 +17594,7 @@
   url: https://myvote.wi.gov/en-us/
   terms_url: null
   terms_read_on: null
-  basis: 'Public pages of a government or public body. The terms are not read yet; they are read before the first automated request (D-1005).'
+  basis: 'Public pages of a government or public body. The terms are not read yet, and the weekly browser collection does not render the source until they are (D-1005).'
   licence_spdx: null
   attribution: null
   robots_checked_on: null
