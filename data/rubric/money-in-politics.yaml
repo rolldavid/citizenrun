@@ -59,7 +59,16 @@ families:
       counted: []
       not_counted: []
 money:
-  subject: Campaign finance
-  scan_terms: []
-  exclusions: []
+  subject: 'Campaign finance: public financing of campaigns, limits on contributions and the disclosure of political spending'
+  scan_terms:
+    - CAMPAIGN FINANCE
+    - CITIZENS UNITED
+    - DARK MONEY
+    - PUBLIC FINANCING
+    - MONEY IN POLITICS
+    - CLEAN ELECTIONS
+    - FREE SPEECH
+    - FIRST AMENDMENT
+  exclusions:
+    - HORSESHOE BEND
   approved_on: null

@@ -62,7 +62,25 @@ families:
       not_counted:
         - congress:118:hr:5378
 money:
-  subject: Health care funding and costs
-  scan_terms: []
-  exclusions: []
+  subject: The funding of public hospitals and clinics, who is eligible for Medicaid, and what patients pay for care or drugs
+  scan_terms:
+    - HEALTH
+    - HEALTHCARE
+    - HOSPITAL
+    - HOSPITALS
+    - CLINIC
+    - CLINICS
+    - MEDICAID
+    - PATIENT
+    - PATIENTS
+    - NURSES
+    - PHYSICIANS
+    - PHARMACEUTICAL
+    - PHARMACY
+    - PHARMACISTS
+    - DRUG
+    - DRUGS
+    - PRESCRIPTION
+  exclusions:
+    - DRUG AND ALCOHOL
   approved_on: null

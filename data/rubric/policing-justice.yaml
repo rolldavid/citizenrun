@@ -67,7 +67,30 @@ families:
       not_counted:
         - congress:119:hr:5625
 money:
-  subject: Policing, courts and jails
-  scan_terms: []
-  exclusions: []
+  subject: Police and jail funding, oversight of police, bail rules and criminal sentences
+  scan_terms:
+    - POLICE
+    - POLICING
+    - SHERIFF
+    - SHERIFFS
+    - DEPUTIES
+    - LAW ENFORCEMENT
+    - TROOPERS
+    - TROOPER
+    - CORRECTIONAL
+    - CORRECTIONS
+    - PRISON
+    - PRISONS
+    - JAIL
+    - JAILS
+    - INCARCERATION
+    - BAIL
+    - PROSECUTORS
+    - DISTRICT ATTORNEYS
+    - PUBLIC DEFENDERS
+    - CRIMINAL JUSTICE
+    - PUBLIC SAFETY
+    - CRIME
+  exclusions:
+    - RAILROADERS
   approved_on: null

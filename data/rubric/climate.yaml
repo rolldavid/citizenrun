@@ -94,7 +94,37 @@ families:
         - congress:118:hr:1023
       not_counted: []
 money:
-  subject: Climate and energy
-  scan_terms: []
-  exclusions: []
+  subject: Greenhouse-gas emissions, fossil-fuel plants and pipelines, clean-energy standards and the switch to electric power
+  scan_terms:
+    - CLIMATE
+    - CARBON
+    - EMISSIONS
+    - GREENHOUSE
+    - CLEAN ENERGY
+    - SOLAR
+    - WIND ENERGY
+    - RENEWABLE
+    - RENEWABLES
+    - ELECTRIFICATION
+    - ELECTRIC VEHICLE
+    - ELECTRIC VEHICLES
+    - EV
+    - COAL
+    - OIL
+    - PETROLEUM
+    - NATURAL GAS
+    - LNG
+    - PIPELINE
+    - PIPELINES
+    - FOSSIL FUEL
+    - FOSSIL FUELS
+    - REFINERS
+    - NUCLEAR ENERGY
+    - ENVIRONMENT
+    - ENVIRONMENTAL
+    - CONSERVATION VOTERS
+  exclusions:
+    - OLIVE OIL
+    - RURAL ELECTRIFICATION
+    - ENVIRONMENTAL CONSULTANTS
   approved_on: null

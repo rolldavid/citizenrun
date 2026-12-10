@@ -25,7 +25,14 @@ families:
         - congress:118:hjres:30
         - congress:118:hr:5339
 money:
-  subject: Public investments
-  scan_terms: []
+  subject: Where public funds such as pension funds are invested, and divestment from named sectors or countries
+  scan_terms:
+    - DIVEST
+    - DIVESTMENT
+    - BOYCOTT
+    - PENSION
+    - PENSIONS
+    - ESG
+    - FIDUCIARY
   exclusions: []
   approved_on: null

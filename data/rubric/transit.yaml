@@ -42,7 +42,19 @@ families:
       counted: []
       not_counted: []
 money:
-  subject: Public transit
-  scan_terms: []
-  exclusions: []
+  subject: Public transit service, its funding and its fares
+  scan_terms:
+    - TRANSIT
+    - PUBLIC TRANSPORTATION
+    - BUS
+    - BUSES
+    - PASSENGER RAIL
+    - LIGHT RAIL
+    - COMMUTER
+    - COMMUTERS
+    - RIDERS
+    - SUBWAY
+    - AMTRAK
+  exclusions:
+    - MOTORCYCLE RIDERS
   approved_on: null

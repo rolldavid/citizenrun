@@ -60,7 +60,15 @@ families:
       not_counted:
         - congress:119:s:146
 money:
-  subject: Data centers and AI use
-  scan_terms: []
-  exclusions: []
+  subject: Data centers, the cost of the grid upgrades large electricity users need, and the use of artificial intelligence by government or employers
+  scan_terms:
+    - DATA CENTER
+    - DATA CENTERS
+    - DATACENTER
+    - HYPERSCALE
+    - RATEPAYERS
+    - AI
+    - ARTIFICIAL INTELLIGENCE
+  exclusions:
+    - APPRAISAL INSTITUTE
   approved_on: null

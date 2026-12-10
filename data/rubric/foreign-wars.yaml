@@ -219,7 +219,25 @@ families:
       not_counted:
         - congress:118:hr:1530
 money:
-  subject: Forces abroad
-  scan_terms: []
+  subject: The use of United States military force abroad, military aid to other countries and military spending
+  scan_terms:
+    - WAR
+    - WARS
+    - PEACE
+    - MILITARY
+    - NATIONAL DEFENSE
+    - NATIONAL SECURITY
+    - SHIPBUILDERS
+    - ARMS CONTROL
+    - NUCLEAR WEAPONS
+    - UKRAINE
+    - IRAN
+    - IRAQ
+    - SYRIA
+    - VENEZUELA
+    - CUBA
+    - SOMALIA
+    - NIGER
+    - LEBANON
   exclusions: []
   approved_on: null

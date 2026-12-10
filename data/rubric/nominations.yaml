@@ -23,7 +23,13 @@ families:
       counted: []
       not_counted: []
 money:
-  subject: Party nominations
-  scan_terms: []
-  exclusions: []
+  subject: Who may vote in party primaries
+  scan_terms:
+    - PRIMARY
+    - PRIMARIES
+    - INDEPENDENT VOTERS
+    - UNAFFILIATED VOTERS
+    - TOP TWO
+  exclusions:
+    - PRIMARY PRODUCTS
   approved_on: null

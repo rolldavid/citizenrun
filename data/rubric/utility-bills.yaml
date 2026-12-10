@@ -42,7 +42,20 @@ families:
       counted: []
       not_counted: []
 money:
-  subject: Utility rates
-  scan_terms: []
-  exclusions: []
+  subject: The rates utilities charge for electricity and gas, and how grid costs are shared among customers
+  scan_terms:
+    - UTILITY
+    - UTILITIES
+    - RATEPAYERS
+    - RATEPAYER
+    - ELECTRIC
+    - ELECTRICITY
+    - PUBLIC POWER
+    - NATURAL GAS
+    - GRID
+    - ENERGY CONSUMERS
+  exclusions:
+    - GE AEROSPACE
+    - UTILITY CONTRACTORS
+    - ELECTRIC FLEETS
   approved_on: null

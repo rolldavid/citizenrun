@@ -42,7 +42,17 @@ families:
       counted: []
       not_counted: []
 money:
-  subject: Business tax breaks and subsidies
-  scan_terms: []
+  subject: Tax breaks, incentives and subsidies given to businesses, and the clawback and disclosure rules attached to them
+  scan_terms:
+    - SUBSIDIES
+    - SUBSIDY
+    - INCENTIVES
+    - TAX BREAKS
+    - TAX CREDIT
+    - TAX CREDITS
+    - ECONOMIC DEVELOPMENT
+    - CHAMBER OF COMMERCE
+    - TAXPAYERS ASSOCIATION
+    - TAXPAYERS UNION
   exclusions: []
   approved_on: null

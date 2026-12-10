@@ -41,7 +41,17 @@ families:
       counted: []
       not_counted: []
 money:
-  subject: Property taxes
-  scan_terms: []
+  subject: Property taxes on homes and how fast assessed property values may rise
+  scan_terms:
+    - PROPERTY TAX
+    - PROPERTY TAXES
+    - HOMEOWNERS
+    - HOMEOWNER
+    - HOMESTEAD
+    - ASSESSORS
+    - TAX RELIEF
+    - TAXPAYERS ASSOCIATION
+    - TAXPAYER ASSOCIATION
+    - TAXPAYERS UNION
   exclusions: []
   approved_on: null

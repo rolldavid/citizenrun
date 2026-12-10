@@ -82,7 +82,34 @@ families:
       counted: []
       not_counted: []
 money:
-  subject: Wages and labor rules
-  scan_terms: []
-  exclusions: []
+  subject: Wages, labor standards and their enforcement, collective bargaining, and who sets labor rules
+  scan_terms:
+    - WORKERS
+    - WORKER
+    - LABOR
+    - UNION
+    - UNIONS
+    - AFL CIO
+    - TEAMSTERS
+    - WAGE
+    - WAGES
+    - COLLECTIVE BARGAINING
+    - RIGHT TO WORK
+    - MERIT SHOP
+    - EMPLOYERS
+    - CONTRACTORS
+    - RESTAURANT
+    - RESTAURANTS
+    - FRANCHISE
+    - SMALL BUSINESS
+    - INDEPENDENT BUSINESS
+    - RETAIL
+  exclusions:
+    - CREDIT UNION
+    - CREDIT UNIONS
+    - UNION PACIFIC
+    - PERFECT UNION
+    - STUDENT UNION
+    - FARMERS UNION
+    - COOPERATIVE UNION
   approved_on: null

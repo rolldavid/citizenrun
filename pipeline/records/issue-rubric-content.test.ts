@@ -11,8 +11,15 @@ import {
   parseMeasureKey,
   scanRubricPhrase,
 } from '@citizenrun/shared/record';
+import { isIdentityName } from '@citizenrun/shared/funding';
 import { describe, expect, it } from 'vitest';
-import { RubricFileSchema, parseDataYaml } from '../lib/data-files.ts';
+import {
+  FORBIDDEN_SCAN_TERMS,
+  IdentityTermsFileSchema,
+  RubricFileSchema,
+  RubricMoneyBlockSchema,
+  parseDataYaml,
+} from '../lib/data-files.ts';
 import type { RubricFile } from '../lib/data-files.ts';
 import { dataDir } from '../lib/paths.ts';
 import { parseYaml } from '../lib/yaml.ts';
@@ -22,6 +29,10 @@ type IssueRow = { id: string; name: string; sort: number };
 const ISSUES_WITH_FULL_AUDIT: ReadonlySet<string> = new Set(['defund-israel', 'medicare-for-all']);
 const FUNDING_RULES_FOR_NAMES: ReadonlySet<string> = new Set(['identity', 'causal', 'forecast']);
 const VERSION = /^[0-9]{4}\.[0-9]+$/;
+const SCAN_TERM = /^[A-Z0-9]+( [A-Z0-9]+)*$/;
+/** Terms whose subject is guns, abortion or crypto that `FORBIDDEN_SCAN_TERMS` does not list (L-34). */
+const OTHER_FORBIDDEN_WORDS: readonly string[] = ['SHOOTING', 'HUNTING', 'TOKEN'];
+const ISRAEL_SUBJECT = 'United States policy toward Israel or Palestine';
 
 function issues(): readonly IssueRow[] {
   const rows = parseYaml(readFileSync(join(dataDir(), 'issues.yaml'), 'utf8'), 'issues.yaml');
@@ -65,6 +76,34 @@ function neverUsedIn(text: string): string[] {
     found.push('second_person');
   }
   return found;
+}
+
+/**
+ * The ids of the rules a published money field breaks (L-never-used): every `FUNDING_NEVER_USED`
+ * rule that applies everywhere, and the second person; [] when it passes.
+ */
+function moneyFieldProblems(text: string): string[] {
+  const found = FUNDING_NEVER_USED.filter(
+    (rule) => rule.applies === 'everywhere' && rule.pattern.test(text),
+  ).map((rule) => rule.id);
+  if (SECOND_PERSON.en.test(text)) {
+    found.push('second_person');
+  }
+  return found;
+}
+
+function identityTerms(): readonly string[] {
+  const path = join(dataDir(), 'funding', 'identity-terms.yaml');
+  return IdentityTermsFileSchema.parse(parseDataYaml(readFileSync(path, 'utf8'), path))
+    .identity_terms;
+}
+
+/** True when the words of `phrase` occur as consecutive whole words of `text`. */
+function hasWords(text: string, phrase: string): boolean {
+  const words = (value: string) => value.split(/[^A-Z0-9]+/).filter((word) => word !== '');
+  const have = words(text);
+  const want = words(phrase);
+  return have.some((_, start) => want.every((word, i) => have[start + i] === word));
 }
 
 /** A version `YYYY.n` as its year and number, compared as numbers, never as a float. */
@@ -249,6 +288,85 @@ describe('DATA-rubric content', () => {
         ],
         family.id,
       ).toEqual([null, null, null, null]);
+    }
+  });
+
+  it('every file has a money block with approved_on null', () => {
+    expect(FILES.size).toBe(issues().length);
+    for (const file of FILES.values()) {
+      expect(RubricMoneyBlockSchema.safeParse(file.money).success, file.issue).toBe(true);
+      expect(file.money.approved_on, file.issue).toBeNull();
+    }
+  });
+
+  it('scan terms have the published form and are unique', () => {
+    for (const file of FILES.values()) {
+      const terms = file.money.scan_terms;
+      expect(terms.length, file.issue).toBeGreaterThanOrEqual(1);
+      expect(terms.length, file.issue).toBeLessThanOrEqual(100);
+      expect(new Set(terms).size, file.issue).toBe(terms.length);
+      for (const term of terms) {
+        expect(term, file.issue).toMatch(SCAN_TERM);
+        expect(term.length, `${file.issue}: ${term}`).toBeLessThanOrEqual(60);
+      }
+    }
+  });
+
+  it("the defund-israel subject is the proposal's", () => {
+    expect(FILES.get('defund-israel')?.money.subject).toBe(ISRAEL_SUBJECT);
+  });
+
+  it('no scan term is an identity term', () => {
+    const terms = identityTerms();
+    expect(terms.length).toBeGreaterThan(0);
+    expect(isIdentityName('ISRAELI', terms)).toBe(true);
+    for (const file of FILES.values()) {
+      for (const term of file.money.scan_terms) {
+        expect(isIdentityName(term, terms), `${file.issue}: ${term}`).toBe(false);
+      }
+    }
+  });
+
+  it('money fields carry no never-used word', () => {
+    expect(moneyFieldProblems('LOBBY')).toEqual(['lobby_sum']);
+    expect(moneyFieldProblems('JEWISH')).toEqual(['identity']);
+    expect(moneyFieldProblems('policy that affects you')).toEqual(['second_person']);
+    for (const file of FILES.values()) {
+      const { subject, scan_terms: terms, exclusions } = file.money;
+      for (const text of [subject, ...terms, ...exclusions]) {
+        expect(moneyFieldProblems(text), `${file.issue}: ${text}`).toEqual([]);
+      }
+    }
+  });
+
+  it('no gun, abortion or crypto term', () => {
+    expect(
+      RubricMoneyBlockSchema.safeParse({
+        subject: 'A fixture subject',
+        scan_terms: ['FIREARMS'],
+        exclusions: [],
+        approved_on: null,
+      }).success,
+    ).toBe(false);
+    expect(hasWords('DEER HUNTING CLUB', 'HUNTING')).toBe(true);
+    for (const file of FILES.values()) {
+      for (const term of file.money.scan_terms) {
+        expect(FORBIDDEN_SCAN_TERMS.test(term), `${file.issue}: ${term}`).toBe(false);
+        for (const word of OTHER_FORBIDDEN_WORDS) {
+          expect(hasWords(term, word), `${file.issue}: ${term}`).toBe(false);
+        }
+      }
+    }
+  });
+
+  it('exclusions are whole-word phrases', () => {
+    for (const file of FILES.values()) {
+      const { exclusions } = file.money;
+      expect(exclusions.length, file.issue).toBeLessThanOrEqual(50);
+      for (const phrase of exclusions) {
+        expect(phrase, file.issue).toMatch(SCAN_TERM);
+        expect(phrase.length, `${file.issue}: ${phrase}`).toBeLessThanOrEqual(60);
+      }
     }
   });
 });

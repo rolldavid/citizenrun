@@ -63,7 +63,22 @@ families:
         - congress:118:hr:5349
         - congress:119:hr:1069
 money:
-  subject: Public schools
-  scan_terms: []
-  exclusions: []
+  subject: Public school funding, vouchers and charter schools, and what public schools may teach
+  scan_terms:
+    - SCHOOL
+    - SCHOOLS
+    - TEACHERS
+    - TEACHER
+    - EDUCATORS
+    - PUBLIC EDUCATION
+    - EDUCATION ASSOCIATION
+    - EDUCATION REFORM
+    - VOUCHERS
+    - VOUCHER
+    - PARENTS
+    - STUDENTS
+    - CURRICULUM
+  exclusions:
+    - COSMETOLOGY SCHOOLS
+    - TEACHERS INSURANCE
   approved_on: null

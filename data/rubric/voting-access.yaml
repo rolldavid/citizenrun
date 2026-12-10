@@ -64,7 +64,18 @@ families:
       counted: []
       not_counted: []
 money:
-  subject: Voting rules
-  scan_terms: []
-  exclusions: []
+  subject: 'How people vote and register to vote: voting by mail, voter identification and voter registration'
+  scan_terms:
+    - VOTING
+    - VOTER ID
+    - VOTER REGISTRATION
+    - BALLOT
+    - BALLOTS
+    - MAIL VOTING
+    - VOTE BY MAIL
+    - ELECTION INTEGRITY
+    - ELECTION SECURITY
+    - FAIR ELECTIONS
+  exclusions:
+    - ACTIVE BALLOT CLUB
   approved_on: null

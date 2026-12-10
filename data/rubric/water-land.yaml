@@ -45,7 +45,27 @@ families:
       not_counted:
         - congress:118:hr:8812
 money:
-  subject: Land and water
-  scan_terms: []
-  exclusions: []
+  subject: The protection of land and water from development or extraction, and water rights and allocations for large users
+  scan_terms:
+    - WATER
+    - LAND
+    - LANDS
+    - CONSERVATION
+    - ENVIRONMENT
+    - ENVIRONMENTAL
+    - WILDLIFE
+    - WILDERNESS
+    - FOREST
+    - FORESTS
+    - TIMBER
+    - MINING
+    - MINERS
+    - IRRIGATION
+    - RANCHERS
+    - DRILLING
+  exclusions:
+    - LAND O LAKES
+    - LAND TITLE
+    - BLUE WATER AUTONOMY
+    - ENVIRONMENTAL CONSULTANTS
   approved_on: null
