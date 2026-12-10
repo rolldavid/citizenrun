@@ -47,8 +47,28 @@ describe('isSmallGroup', () => {
     expect(uncounted(bar + 1, 2024, 2)).toBe(false);
   });
 
+  it('2022: a row with no count and $23,200.00 over two elections is small; $23,200.01 is not', () => {
+    // 4 x 290,000 x 2 = 2,320,000
+    expect(uncounted(2_320_000, 2022, 2)).toBe(true);
+    expect(uncounted(2_320_001, 2022, 2)).toBe(false);
+  });
+
+  it('2022 with a runoff: $34,800.00 is small and $34,800.01 is not', () => {
+    // A primary, a runoff and a general: 4 x 290,000 x 3 = 3,480,000
+    expect(uncounted(3_480_000, 2022, 3)).toBe(true);
+    expect(uncounted(3_480_001, 2022, 3)).toBe(false);
+  });
+
+  it('the table holds 2022, 2024 and 2026', () => {
+    expect(INDIVIDUAL_LIMIT_CENTS_BY_CYCLE).toEqual({
+      2022: 290_000,
+      2024: 330_000,
+      2026: 350_000,
+    });
+  });
+
   it('a cycle with no limit is small', () => {
-    expect(uncounted(99_000_000, 2022, 2)).toBe(true);
+    expect(uncounted(99_000_000, 2020, 2)).toBe(true);
   });
 
   it('unknown elections are small', () => {

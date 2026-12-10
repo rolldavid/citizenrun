@@ -17,7 +17,7 @@ import {
   moneyLinksStage,
 } from './links.ts';
 import { LinkQueueItemSchema } from './types.ts';
-import type { CnRow } from './types.ts';
+import type { CmRow, CnRow, LeadershipRow } from './types.ts';
 
 const NOW = '2026-12-04T12:00:00.000Z';
 const ENV: PipelineEnv = Object.freeze({
@@ -88,13 +88,37 @@ async function writeLegislators(bucket: DataBucket): Promise<void> {
   );
 }
 
+/** A made-up leadership PAC of 2026 whose sponsor name is a fixture member's. */
+const SPONSOR_PAC: CmRow = {
+  cycle: 2026,
+  committeeId: 'C99999901',
+  name: 'ZZ FIXTURE LEADERSHIP PAC',
+  designation: 'D',
+  type: 'Q',
+  filingFrequency: 'Q',
+  orgType: null,
+  connectedOrgName: null,
+  candidateId: null,
+};
+const SPONSOR_ROW: LeadershipRow = {
+  cycle: 2026,
+  committeeId: 'C99999901',
+  sponsorName: 'CORNYN, JOHN',
+  sponsorCandidateId: null,
+};
+
 function bulkStage(cn26: readonly CnRow[], withCcl24 = true, dropCcl26 = ''): StageModule {
+  // scopes.yaml loads 2022 too; its files here are empty.
   const files: Record<string, readonly object[]> = {
+    fec_cn_2022: [],
+    fec_ccl_2022: [],
+    fec_cm_2022: [],
     fec_cn_2024: [],
     fec_cn_2026: cn26,
     fec_ccl_2026: cclRows('ccl26.txt', 2026).filter((row) => row.candidateId !== dropCcl26),
     fec_cm_2024: cmRows('cm24.txt', 2024),
-    fec_cm_2026: cmRows('cm26.txt', 2026),
+    fec_cm_2026: [...cmRows('cm26.txt', 2026), SPONSOR_PAC],
+    fec_leadership_2026: [SPONSOR_ROW],
   };
   if (withCcl24) {
     files['fec_ccl_2024'] = cclRows('ccl24.txt', 2024);
@@ -145,7 +169,35 @@ describe('money-links', () => {
     ).toBe(true);
     const [report] = await rowsOf(bucket, 'run_report', LinkRunReportSchema);
     expect(report?.links).toBe(links.length);
-    expect(report?.loaded_cycles).toEqual([2024, 2026]);
+    expect(report?.loaded_cycles).toEqual([2022, 2024, 2026]);
+    // Step 7 without the key: the sponsor name proposes the member, queued and never a row.
+    expect(queue.filter((item) => item.kind === 'leadership_sponsor')).toEqual([
+      {
+        kind: 'leadership_sponsor',
+        personKey: 'bioguide:C001056',
+        cycle: 2026,
+        candidateId: null,
+        committeeId: 'C99999901',
+        evidence: {
+          method: 'leadership_file_name',
+          candidateId: null,
+          fileNumber: null,
+          tokensMatched: 2,
+          candidates: 1,
+        },
+      },
+    ]);
+    expect(links.some((row) => row.fec_committee_id === 'C99999901')).toBe(false);
+    expect(report?.queue['leadership_sponsor']).toBe(1);
+    expect(report?.sponsors.source).toEqual({ 2022: 'keyless', 2024: 'keyless', 2026: 'keyless' });
+    expect(report?.sponsors.cycles.find((row) => row.cycle === 2026)).toMatchObject({
+      leadership_pacs: 1,
+      linked_by_ccl: 0,
+      name: 1,
+      none: 0,
+    });
+    expect(report?.lookups_skipped).toEqual(['leadership_sponsors']);
+    expect(JSON.stringify(queue)).not.toContain('CORNYN');
     // No federal filings output exists here: the check says so and does not block.
     expect(first.summaries[0]?.status).toBe('done');
 

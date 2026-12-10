@@ -1,6 +1,6 @@
-// OpenFEC's filing list, used only when FEC_API_KEY is set (12b 1.8; OI-datagov-key). The key goes
-// in the X-Api-Key header and never in a URL (12b 1.7 rule 7); a 429 stops every later OpenFEC
-// call of the run. Only the seven fields of OpenFecFiling are kept.
+// OpenFEC's filing list, affiliated committee names and leadership PAC sponsors, used only when
+// FEC_API_KEY is set (OI-datagov-key). The key goes in the X-Api-Key header and never in a URL; a
+// 429 stops every later OpenFEC call of the run. Only the seven fields of OpenFecFiling are kept.
 import { z } from 'zod';
 import type { RunContext } from '../../lib/runner.ts';
 
@@ -230,4 +230,101 @@ export async function affiliatedCommitteeNames(
     }
   }
   return names;
+}
+
+/** The FEC's candidate id pattern; a sponsor id that does not match it is dropped. */
+const CANDIDATE_ID = /^[HSP][0-9][A-Z0-9]{2}[0-9]{5}$/;
+
+/** At most this many pages of leadership PACs are read for one cycle (about 10 are expected). */
+const MAX_LEADERSHIP_PAGES = 60;
+
+const LeadershipCommitteeSchema = z.looseObject({
+  committee_id: z.string().max(20).nullable().optional(),
+  sponsor_candidate_ids: z.array(z.string().max(20)).nullable().optional(),
+});
+
+const LeadershipPageSchema = z.looseObject({
+  pagination: z.looseObject({ pages: z.number().int().min(0) }),
+  results: z.array(LeadershipCommitteeSchema),
+});
+
+/** The leadership PAC committees URL of one page; it never holds the key. */
+export function leadershipCommitteesUrl(cycle: number, page: number): string {
+  const query = new URLSearchParams({
+    designation: 'D',
+    cycle: String(cycle),
+    per_page: '100',
+    page: String(page),
+  });
+  return `${OPENFEC_BASE_URL}committees/?${query.toString()}`;
+}
+
+/**
+ * The sponsor candidate ids OpenFEC gives each leadership PAC of a cycle (PIPE-money-links step
+ * 7), page by page until the reply's page count. Without `FEC_API_KEY` no request is made
+ * (`no_key`); a 429 stops every later OpenFEC call of the run (`rate_limited`). An id that is not a
+ * candidate id is dropped, so a committee may map to an empty list, which is no evidence. Any other
+ * failure ends the paging and returns what was read, logged with its reason only.
+ */
+export async function leadershipSponsors(
+  ctx: RunContext,
+  cycle: number,
+): Promise<Map<string, string[]> | { skipped: 'no_key' | 'rate_limited' }> {
+  const apiKey = ctx.env.FEC_API_KEY;
+  if (apiKey === null) {
+    return { skipped: 'no_key' };
+  }
+  const state = openFecRunState(ctx);
+  const sponsors = new Map<string, string[]>();
+  for (let page = 1; page <= MAX_LEADERSHIP_PAGES; page += 1) {
+    if (state.rateLimited) {
+      return { skipped: 'rate_limited' };
+    }
+    const result = await ctx.fetcher.fetch({
+      url: leadershipCommitteesUrl(cycle, page),
+      class: 'api',
+      headers: { 'X-Api-Key': apiKey },
+    });
+    if (result.kind !== 'ok') {
+      const status = 'status' in result ? result.status : null;
+      if (status === 429) {
+        state.rateLimited = true;
+        ctx.log.warn('openfec.rate_limited', { cycle, page });
+        return { skipped: 'rate_limited' };
+      }
+      ctx.log.warn('openfec.skipped', {
+        kind: result.kind,
+        reason: 'reason' in result ? result.reason : null,
+        status,
+      });
+      return sponsors;
+    }
+    const bytes = await ctx.bucket.getBytes(result.cacheKey);
+    let parsed;
+    try {
+      parsed = LeadershipPageSchema.safeParse(
+        JSON.parse(Buffer.from(bytes ?? new Uint8Array()).toString('utf8')) as unknown,
+      );
+    } catch {
+      parsed = null;
+    }
+    if (parsed === null || !parsed.success) {
+      ctx.log.warn('openfec.skipped', { kind: 'invalid', reason: null, status: result.status });
+      return sponsors;
+    }
+    for (const row of parsed.data.results) {
+      const id = text(row.committee_id);
+      if (id === null) {
+        continue;
+      }
+      const ids = (row.sponsor_candidate_ids ?? [])
+        .map((value) => value.trim())
+        .filter((value) => CANDIDATE_ID.test(value));
+      sponsors.set(id, [...new Set([...(sponsors.get(id) ?? []), ...ids])].sort());
+    }
+    if (page >= parsed.data.pagination.pages) {
+      return sponsors;
+    }
+  }
+  return sponsors;
 }

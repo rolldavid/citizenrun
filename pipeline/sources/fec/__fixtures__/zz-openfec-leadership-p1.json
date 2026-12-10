@@ -1,0 +1,30 @@
+{
+  "api_version": "1.0",
+  "pagination": { "count": 5, "page": 1, "pages": 2, "per_page": 3, "is_count_exact": true },
+  "results": [
+    {
+      "committee_id": "C99999102",
+      "name": "ZZ API PAC",
+      "designation": "D",
+      "committee_type": "Q",
+      "cycles": [2026],
+      "sponsor_candidate_ids": ["S6ZZ00002"]
+    },
+    {
+      "committee_id": "C99999104",
+      "name": "ZZ NAME PAC",
+      "designation": "D",
+      "committee_type": "Q",
+      "cycles": [2026],
+      "sponsor_candidate_ids": []
+    },
+    {
+      "committee_id": "C99999109",
+      "name": "ZZ UNCOVERED SPONSOR PAC",
+      "designation": "D",
+      "committee_type": "Q",
+      "cycles": [2026],
+      "sponsor_candidate_ids": ["H6ZZ00099", "NOT-AN-ID"]
+    }
+  ]
+}

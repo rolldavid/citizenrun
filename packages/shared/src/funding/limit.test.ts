@@ -38,8 +38,17 @@ describe('limitLine', () => {
     expect(limitLine({ ...ROW, cycle: 2024 }, false)?.values.limitCents).toBe(330_000);
   });
 
+  it('a 2022 direct row from a committee that is not multicandidate carries money.limit_other with limitCents 290000', () => {
+    expect(limitLine({ ...ROW, cycle: 2022 }, false)).toEqual({
+      template: 'money.limit_other',
+      values: { committee: 'A PAC', limitCents: 290_000 },
+    });
+    // A multicandidate committee's line is the same $5,000 in every period.
+    expect(limitLine({ ...ROW, cycle: 2022 }, true)?.values.limitCents).toBe(500_000);
+  });
+
   it('a cycle with no limit gives no line', () => {
-    expect(limitLine({ ...ROW, cycle: 2022 }, false)).toBeNull();
+    expect(limitLine({ ...ROW, cycle: 2020 }, false)).toBeNull();
   });
 
   it('an unknown status gives no line', () => {

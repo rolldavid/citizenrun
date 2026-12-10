@@ -3,6 +3,8 @@
 // `fec_ids`) or `data/funding/links.yaml` records become rows; every other case goes to the link
 // queue for the owner and is never a row (D-583 item 2). A `U` link and a party committee are never
 // stored, whatever the file says. Candidate names are read for matching only and never written.
+// Step 7 proposes a sponsor for each leadership PAC the `ccl` links do not tie to a covered person;
+// a proposal is only ever queued, and a sponsor link is a row only once `links.yaml` records it.
 import { IsoDateSchema, IsoInstantSchema } from '@citizenrun/shared';
 import { financeLinkKey } from '@citizenrun/shared/funding';
 import {
@@ -17,7 +19,11 @@ import type { FundingFiles, LinkEntry } from '../lib/data-files.ts';
 import { repoRoot } from '../lib/paths.ts';
 import { StageOutputMismatchError, StageOutputMissingError, readStageMeta } from '../lib/runner.ts';
 import type { RunContext, StageModule, StageOptions, StageResult } from '../lib/runner.ts';
-import { NdjsonLineError } from '../lib/ndjson.ts';
+import { NdjsonLineError, readNdjsonGz } from '../lib/ndjson.ts';
+import { loadFecMapping } from '../sources/fec-raw/mapping.ts';
+import type { FecMapping } from '../sources/fec-raw/mapping.ts';
+import { readFiling } from '../sources/fec-raw/reader.ts';
+import { leadershipSponsors } from '../sources/fec/openfec.ts';
 import {
   loadFederalElections,
   loadFederalFilings,
@@ -29,7 +35,15 @@ import {
 } from './inputs.ts';
 import type { FederalFiling } from './inputs.ts';
 import { cycleOfDate } from './period.ts';
-import { CclRowSchema, CmRowSchema, CnRowSchema, LinkQueueItemSchema } from './types.ts';
+import { deletePostedFiling, fetchPostedFiling } from './posted.ts';
+import {
+  CclRowSchema,
+  CmRowSchema,
+  CnRowSchema,
+  FilingLogEntrySchema,
+  LeadershipRowSchema,
+  LinkQueueItemSchema,
+} from './types.ts';
 import type {
   BFinanceFilerLink,
   CclRow,
@@ -37,6 +51,8 @@ import type {
   CnRow,
   FederalElection,
   FiledCandidate,
+  FilingLogEntry,
+  LeadershipRow,
   Legislator,
   LinkQueueItem,
 } from './types.ts';
@@ -108,6 +124,22 @@ export const LinkQueueStateSchema = z.strictObject({
 });
 export type LinkQueueState = z.infer<typeof LinkQueueStateSchema>;
 
+const SponsorSourceSchema = z.enum(['api', 'keyless', 'mixed']);
+
+/** Step 7's counts of one cycle, in the run report. */
+export const SponsorCycleReportSchema = z.strictObject({
+  cycle: CycleSchema,
+  source: SponsorSourceSchema,
+  leadership_pacs: z.int().min(0),
+  linked_by_ccl: z.int().min(0),
+  api: z.int().min(0),
+  form1: z.int().min(0),
+  name: z.int().min(0),
+  none: z.int().min(0),
+  ambiguous: z.int().min(0),
+});
+export type SponsorCycleReport = z.infer<typeof SponsorCycleReportSchema>;
+
 /** The one-line run report of the `s07-money-links` output: counts only. */
 export const LinkRunReportSchema = z.strictObject({
   run_id: z.string().min(1).max(64),
@@ -124,6 +156,11 @@ export const LinkRunReportSchema = z.strictObject({
   unregistered: z.int().min(0),
   ids_missing_from_cn: z.int().min(0),
   filed_candidates: z.int().min(0),
+  sponsors: z.strictObject({
+    source: z.record(z.string().regex(/^\d{4}$/), SponsorSourceSchema),
+    cycles: z.array(SponsorCycleReportSchema).max(10),
+  }),
+  lookups_skipped: z.array(z.string().min(1).max(60)).max(20),
   checked_on: IsoDateSchema,
 });
 export type LinkRunReport = z.infer<typeof LinkRunReportSchema>;
@@ -185,6 +222,17 @@ function cycleOfElectionKey(electionKey: string): number | null {
   return /^\d{4}-\d{2}-\d{2}$/.test(date) ? cycleOfDate(date) : null;
 }
 
+/** The queue's order: kind, person, cycle, candidate id, committee id. */
+function byQueueOrder(a: LinkQueueItem, b: LinkQueueItem): number {
+  return (
+    byText(a.kind, b.kind) ||
+    byText(a.personKey ?? '', b.personKey ?? '') ||
+    a.cycle - b.cycle ||
+    byText(a.candidateId ?? '', b.candidateId ?? '') ||
+    byText(a.committeeId ?? '', b.committeeId ?? '')
+  );
+}
+
 class Queue {
   readonly #items = new Map<string, LinkQueueItem>();
 
@@ -202,14 +250,7 @@ class Queue {
   }
 
   sorted(): LinkQueueItem[] {
-    return [...this.#items.values()].sort(
-      (a, b) =>
-        byText(a.kind, b.kind) ||
-        byText(a.personKey ?? '', b.personKey ?? '') ||
-        a.cycle - b.cycle ||
-        byText(a.candidateId ?? '', b.candidateId ?? '') ||
-        byText(a.committeeId ?? '', b.committeeId ?? ''),
-    );
+    return [...this.#items.values()].sort(byQueueOrder);
   }
 }
 
@@ -765,6 +806,386 @@ export function buildLinks(inputs: LinkInputs, checkedAt: string): LinkBuild {
 }
 
 // ---------------------------------------------------------------------------------------------
+// Step 7: leadership PAC sponsors
+
+/** What a sponsor proposal rests on: ids, codes and counts only, never a name. */
+export type SponsorEvidence = {
+  method: 'api' | 'form1' | 'leadership_file_name';
+  candidateId: string | null;
+  fileNumber: number | null;
+  tokensMatched: number | null;
+  candidates: number;
+};
+
+/** A person step 7 may propose as a sponsor: a member or a filed candidate, with their ids. */
+export type SponsorCoveredPerson = {
+  personKey: string;
+  candidateIds: readonly string[];
+  nameTokens: readonly string[];
+};
+
+export type SponsorCounts = {
+  leadershipPacs: number;
+  linkedByCcl: number;
+  api: number;
+  form1: number;
+  name: number;
+  none: number;
+  ambiguous: number;
+};
+
+/**
+ * The leadership PACs of a cycle (the committees `cm` designates D), split into those the cycle's
+ * `ccl` already links with designation D to a covered person's candidate id and the rest. `cm` is
+ * the cycle's committee master, keyed by committee id.
+ */
+export function leadershipPacsOf(input: {
+  cycle: number;
+  ccl: readonly CclRow[];
+  cm: ReadonlyMap<string, CmRow>;
+  covered: readonly SponsorCoveredPerson[];
+}): { pacs: string[]; linkedByCcl: string[]; unlinked: string[] } {
+  const coveredIds = new Set(input.covered.flatMap((person) => person.candidateIds));
+  const pacs = [...input.cm.values()]
+    .filter((row) => row.cycle === input.cycle && row.designation === 'D')
+    .map((row) => row.committeeId);
+  const linked = new Set(
+    input.ccl
+      .filter(
+        (row) =>
+          row.cycle === input.cycle && row.designation === 'D' && coveredIds.has(row.candidateId),
+      )
+      .map((row) => row.committeeId),
+  );
+  const sorted = [...new Set(pacs)].sort(byText);
+  return {
+    pacs: sorted,
+    linkedByCcl: sorted.filter((id) => linked.has(id)),
+    unlinked: sorted.filter((id) => !linked.has(id)),
+  };
+}
+
+/**
+ * Step 7's proposals for one cycle (PIPE-money-links). For each leadership PAC that `ccl` does
+ * not already tie to a covered person: an OpenFEC or Form 1 sponsor id, or a sponsor id read from
+ * the leadership file, that is one of a covered person's candidate ids proposes that person;
+ * otherwise every covered person all of whose name tokens appear among the sponsor name's tokens is
+ * proposed. A proposal is a queue item and never a row (D-583 item 2): a sponsor link becomes a row
+ * only through a reviewed `links.yaml` entry, which `buildLinks` writes. A proposal the file has
+ * already ruled on (`link` with `leadership_pac`, or `no_link`), or whose committee is already a
+ * row of that person and cycle, is not queued. Pure.
+ */
+export function proposeSponsors(input: {
+  cycle: number;
+  leadership: readonly LeadershipRow[];
+  ccl: readonly CclRow[];
+  cm: ReadonlyMap<string, CmRow>;
+  covered: readonly SponsorCoveredPerson[];
+  apiSponsors: ReadonlyMap<string, string[]> | null;
+  form1Sponsors: ReadonlyMap<string, { candidateId: string | null; fileNumber: number }>;
+  links: FundingFiles['links'];
+  existing: readonly BFinanceFilerLink[];
+}): { queue: LinkQueueItem[]; counts: SponsorCounts } {
+  const { cycle } = input;
+  const split = leadershipPacsOf(input);
+  const counts: SponsorCounts = {
+    leadershipPacs: split.pacs.length,
+    linkedByCcl: split.linkedByCcl.length,
+    api: 0,
+    form1: 0,
+    name: 0,
+    none: 0,
+    ambiguous: 0,
+  };
+  const personOfId = new Map<string, string>();
+  for (const person of input.covered) {
+    for (const id of person.candidateIds) {
+      if (!personOfId.has(id)) {
+        personOfId.set(id, person.personKey);
+      }
+    }
+  }
+  const leadershipOf = new Map<string, LeadershipRow>();
+  for (const row of input.leadership) {
+    if (row.cycle === cycle && !leadershipOf.has(row.committeeId)) {
+      leadershipOf.set(row.committeeId, row);
+    }
+  }
+  const ruled = new Set(
+    input.links
+      .filter(
+        (entry) =>
+          entry.scope === 'federal' &&
+          entry.cycle === cycle &&
+          entry.fec_committee_id !== null &&
+          (entry.decision === 'no_link' ||
+            (entry.decision === 'link' && entry.link_kind === 'leadership_pac')),
+      )
+      .map((entry) => `${entry.person}|${entry.fec_committee_id ?? ''}`),
+  );
+  for (const row of input.existing) {
+    if (row.scope === 'federal' && row.cycle === cycle && row.fec_committee_id !== null) {
+      ruled.add(`${row.person_key}|${row.fec_committee_id}`);
+    }
+  }
+
+  /** The covered persons a list of sponsor ids names, each with the id that named them. */
+  const byIds = (ids: readonly (string | null)[]): Map<string, string> => {
+    const found = new Map<string, string>();
+    for (const id of ids) {
+      const person = id === null ? undefined : personOfId.get(id);
+      if (id !== null && person !== undefined && !found.has(person)) {
+        found.set(person, id);
+      }
+    }
+    return found;
+  };
+
+  const queue: LinkQueueItem[] = [];
+  for (const committeeId of split.unlinked) {
+    type Proposal = { personKey: string; candidateId: string | null; tokens: number | null };
+    let method: SponsorEvidence['method'] | null = null;
+    let fileNumber: number | null = null;
+    let proposals: Proposal[] = [];
+    const fromApi = byIds(input.apiSponsors?.get(committeeId) ?? []);
+    const form1 = input.form1Sponsors.get(committeeId);
+    const fromForm1 = byIds([form1?.candidateId ?? null]);
+    const fileRow = leadershipOf.get(committeeId);
+    const fromFile = byIds([fileRow?.sponsorCandidateId ?? null]);
+    const asProposals = (found: Map<string, string>): Proposal[] =>
+      [...found].map(([personKey, candidateId]) => ({ personKey, candidateId, tokens: null }));
+    if (fromApi.size > 0) {
+      method = 'api';
+      proposals = asProposals(fromApi);
+    } else if (fromForm1.size > 0) {
+      method = 'form1';
+      fileNumber = form1?.fileNumber ?? null;
+      proposals = asProposals(fromForm1);
+    } else if (fromFile.size > 0) {
+      method = 'leadership_file_name';
+      proposals = asProposals(fromFile);
+    } else if (fileRow?.sponsorName !== null && fileRow?.sponsorName !== undefined) {
+      const tokens = new Set(nameTokens(fileRow.sponsorName));
+      const named = input.covered.filter(
+        (person) =>
+          person.nameTokens.length > 0 && person.nameTokens.every((token) => tokens.has(token)),
+      );
+      const seen = new Set<string>();
+      for (const person of named) {
+        if (!seen.has(person.personKey)) {
+          seen.add(person.personKey);
+          proposals.push({
+            personKey: person.personKey,
+            candidateId: null,
+            tokens: person.nameTokens.length,
+          });
+        }
+      }
+      if (proposals.length > 0) {
+        method = 'leadership_file_name';
+      }
+    }
+    if (method === null) {
+      counts.none += 1;
+      continue;
+    }
+    if (method === 'api') {
+      counts.api += 1;
+    } else if (method === 'form1') {
+      counts.form1 += 1;
+    } else {
+      counts.name += 1;
+    }
+    if (proposals.length >= 2) {
+      counts.ambiguous += 1;
+    }
+    for (const proposal of proposals) {
+      if (ruled.has(`${proposal.personKey}|${committeeId}`)) {
+        continue;
+      }
+      const evidence: SponsorEvidence = {
+        method,
+        candidateId: proposal.candidateId,
+        fileNumber,
+        tokensMatched: proposal.tokens,
+        candidates: proposals.length,
+      };
+      queue.push({
+        kind: 'leadership_sponsor',
+        personKey: proposal.personKey,
+        cycle,
+        candidateId: proposal.candidateId,
+        committeeId,
+        evidence: { ...evidence },
+      });
+    }
+  }
+  return { queue: queue.map((item) => LinkQueueItemSchema.parse(item)).sort(byQueueOrder), counts };
+}
+
+/** The newest Form 1 (`F1`, `F1N` or `F1A`) of each committee in the filings log. */
+function newestForm1Of(log: readonly FilingLogEntry[]): Map<string, FilingLogEntry> {
+  const order = (entry: FilingLogEntry) =>
+    `${entry.filedOn ?? entry.coverageThrough ?? ''}|${String(entry.fileNumber).padStart(8, '0')}`;
+  const out = new Map<string, FilingLogEntry>();
+  for (const entry of log) {
+    if (!/^F1[NA]?$/.test(entry.form)) {
+      continue;
+    }
+    const seen = out.get(entry.committeeId);
+    if (seen === undefined || order(entry) > order(seen)) {
+      out.set(entry.committeeId, entry);
+    }
+  }
+  return out;
+}
+
+/**
+ * Step 7's evidence, the one I/O step: with `FEC_API_KEY`, OpenFEC's sponsors of each cycle's
+ * leadership PACs; for every unlinked committee the API gave no sponsor id (no key, a 429, or an
+ * empty list), the sponsor id of its newest Form 1 in the filings log, read from the posted file and
+ * deleted at once. The rest fall to the leadership file's sponsor name in `proposeSponsors`.
+ * `lookupsSkipped` names `leadership_sponsors` when the API was not used for a cycle.
+ */
+export async function gatherSponsorEvidence(
+  ctx: RunContext,
+  input: {
+    cycles: readonly number[];
+    unlinked: ReadonlyMap<number, readonly string[]>;
+    log: readonly FilingLogEntry[];
+  },
+  mapping?: FecMapping,
+): Promise<{
+  api: Map<number, Map<string, string[]>> | null;
+  form1: Map<string, { candidateId: string | null; fileNumber: number }>;
+  lookupsSkipped: string[];
+}> {
+  const lookupsSkipped = new Set<string>();
+  let api: Map<number, Map<string, string[]>> | null = null;
+  if (ctx.env.FEC_API_KEY === null) {
+    lookupsSkipped.add('leadership_sponsors');
+  } else {
+    api = new Map();
+    for (const cycle of input.cycles) {
+      const answer = await leadershipSponsors(ctx, cycle);
+      if (answer instanceof Map) {
+        api.set(cycle, answer);
+      } else {
+        lookupsSkipped.add('leadership_sponsors');
+      }
+    }
+  }
+
+  const wanted = new Set<string>();
+  for (const cycle of input.cycles) {
+    const answered = api?.get(cycle);
+    for (const committeeId of input.unlinked.get(cycle) ?? []) {
+      if ((answered?.get(committeeId) ?? []).length === 0) {
+        wanted.add(committeeId);
+      }
+    }
+  }
+  const form1 = new Map<string, { candidateId: string | null; fileNumber: number }>();
+  const newest = newestForm1Of(input.log);
+  let fecMapping = mapping ?? null;
+  const tally = { read: 0, notInLog: 0, unread: 0, deferred: 0 };
+  let stop = false;
+  for (const committeeId of [...wanted].sort(byText)) {
+    const entry = newest.get(committeeId);
+    if (entry === undefined) {
+      tally.notInLog += 1;
+      continue;
+    }
+    if (stop) {
+      tally.deferred += 1;
+      continue;
+    }
+    const req = { committeeId, fileNumber: entry.fileNumber, filedOn: entry.filedOn };
+    const result = await fetchPostedFiling(ctx, req);
+    if (result.kind !== 'ok') {
+      // A refused Form 1 leaves the committee on the name path; the daily cap stops the rest.
+      stop = result.kind === 'deferred';
+      tally.unread += 1;
+      continue;
+    }
+    try {
+      fecMapping ??= loadFecMapping(repoRoot());
+      const read = readFiling(result.bytes, fecMapping, {
+        fileNumber: entry.fileNumber,
+        lines: ['F1'],
+      });
+      const row = read.kind === 'ok' ? read.rows.find((r) => r.type === 'F1') : undefined;
+      if (row?.type === 'F1') {
+        form1.set(committeeId, {
+          candidateId: row.leadershipSponsorCandidateId,
+          fileNumber: entry.fileNumber,
+        });
+        tally.read += 1;
+      } else {
+        tally.unread += 1;
+      }
+    } finally {
+      // The raw filing names people; it is deleted as soon as it is read (INV-86).
+      await deletePostedFiling(ctx, req);
+    }
+  }
+  ctx.log.info('money.sponsor_evidence', {
+    apiCycles: api?.size ?? 0,
+    form1Wanted: wanted.size,
+    form1Read: tally.read,
+    form1NotInLog: tally.notInLog,
+    form1Unread: tally.unread,
+    form1Deferred: tally.deferred,
+  });
+  return { api, form1, lookupsSkipped: [...lookupsSkipped].sort(byText) };
+}
+
+/** The persons step 7 may propose: members with their ids, and filed candidates with their linked ids. */
+export function sponsorCoveredPersons(
+  legislators: readonly Legislator[],
+  filedCandidates: readonly FiledCandidate[],
+  rows: readonly BFinanceFilerLink[],
+): SponsorCoveredPerson[] {
+  const linkedIds = new Map<string, Set<string>>();
+  for (const row of rows) {
+    if (row.filer_kind === 'fec_candidate' && row.fec_candidate_id !== null) {
+      const set = linkedIds.get(row.person_key) ?? new Set<string>();
+      set.add(row.fec_candidate_id);
+      linkedIds.set(row.person_key, set);
+    }
+  }
+  const out = new Map<string, SponsorCoveredPerson>();
+  for (const member of legislators) {
+    out.set(member.personKey, {
+      personKey: member.personKey,
+      candidateIds: [
+        ...new Set([...member.fecIds, ...(linkedIds.get(member.personKey) ?? [])]),
+      ].sort(byText),
+      nameTokens: member.nameTokens,
+    });
+  }
+  for (const filed of filedCandidates) {
+    if (out.has(filed.personKey)) {
+      continue;
+    }
+    out.set(filed.personKey, {
+      personKey: filed.personKey,
+      candidateIds: [...(linkedIds.get(filed.personKey) ?? [])].sort(byText),
+      nameTokens: filed.nameTokens,
+    });
+  }
+  return [...out.values()].sort((a, b) => byText(a.personKey, b.personKey));
+}
+
+/** The source of a cycle's sponsor evidence, for the run report. */
+function sponsorSource(apiUsed: boolean, counts: SponsorCounts): SponsorCycleReport['source'] {
+  if (!apiUsed) {
+    return 'keyless';
+  }
+  return counts.form1 + counts.name > 0 ? 'mixed' : 'api';
+}
+
+// ---------------------------------------------------------------------------------------------
 // Reading the earlier outputs
 
 /** The file name of one dataset and cycle in the `s07-money-bulk` output: `fec-cm` 2026 is `fec_cm_2026`. */
@@ -809,6 +1230,19 @@ export function readBulkRows<T>(
   schema: z.ZodType<T>,
 ): Promise<T[] | null> {
   return completeStageRows(ctx, BULK_STAGE, moneyBulkFile(dataset, cycle), schema);
+}
+
+/** `pipeline-state/funding/filings.ndjson.gz`, or [] when it does not exist. */
+async function readFilingsLog(ctx: RunContext): Promise<FilingLogEntry[]> {
+  const found = await ctx.bucket.getStream(bucketKeys.fundingStateKey('filings.ndjson.gz'));
+  if (found === null) {
+    return [];
+  }
+  const out: FilingLogEntry[] = [];
+  for await (const entry of readNdjsonGz(found.body, FilingLogEntrySchema)) {
+    out.push(entry);
+  }
+  return out;
 }
 
 /** The federal cycles `data/funding/scopes.yaml` loads. */
@@ -861,7 +1295,9 @@ function failed(name: string, detail: string): StageResult {
  * `money-links` (stage `s07-money-links`, scope `US`): reads the legislators, the federal filings
  * and the loaded cycles' `cn`, `ccl` and `cm` rows, builds the links and writes `links`,
  * `checked`, `unregistered`, `queue` and `run_report`, and the queue to
- * `pipeline-state/funding/link-queue.json`. Nothing queued is written as a row.
+ * `pipeline-state/funding/link-queue.json`. Step 7 then adds the leadership PAC sponsor proposals to
+ * the queue, with their counts and the skipped lookups in the run report. Nothing queued is written
+ * as a row.
  */
 export async function runMoneyLinks(ctx: RunContext, opts: StageOptions): Promise<StageResult> {
   const files = loadFundingFiles(repoRoot());
@@ -904,8 +1340,67 @@ export async function runMoneyLinks(ctx: RunContext, opts: StageOptions): Promis
     { legislators, filedCandidates, cn, ccl, cm, links: files.links, loadedCycles, previous },
     ctx.now.toISOString(),
   );
+
+  // Step 7: leadership PAC sponsors, proposed and queued, never written as rows.
+  const covered = sponsorCoveredPersons(legislators, filedCandidates, build.rows);
+  const cmOfCycle = new Map<number, Map<string, CmRow>>();
+  for (const row of cm) {
+    const map = cmOfCycle.get(row.cycle) ?? new Map<string, CmRow>();
+    map.set(row.committeeId, row);
+    cmOfCycle.set(row.cycle, map);
+  }
+  const unlinked = new Map<number, string[]>();
+  for (const cycle of loadedCycles) {
+    unlinked.set(
+      cycle,
+      leadershipPacsOf({ cycle, ccl, cm: cmOfCycle.get(cycle) ?? new Map(), covered }).unlinked,
+    );
+  }
+  const evidence = await gatherSponsorEvidence(ctx, {
+    cycles: loadedCycles,
+    unlinked,
+    log: await readFilingsLog(ctx),
+  });
+  const sponsorItems: LinkQueueItem[] = [];
+  const sponsorCycles: SponsorCycleReport[] = [];
+  for (const cycle of loadedCycles) {
+    // A cycle with no leadership output (or one of an older shape) proposes by ids only.
+    const leadership =
+      (await completeStageRows(
+        ctx,
+        BULK_STAGE,
+        moneyBulkFile('fec-leadership', cycle),
+        LeadershipRowSchema,
+      )) ?? [];
+    const proposed = proposeSponsors({
+      cycle,
+      leadership,
+      ccl,
+      cm: cmOfCycle.get(cycle) ?? new Map(),
+      covered,
+      apiSponsors: evidence.api?.get(cycle) ?? null,
+      form1Sponsors: evidence.form1,
+      links: files.links,
+      existing: build.rows,
+    });
+    sponsorItems.push(...proposed.queue);
+    const c = proposed.counts;
+    sponsorCycles.push({
+      cycle,
+      source: sponsorSource(evidence.api?.has(cycle) === true, c),
+      leadership_pacs: c.leadershipPacs,
+      linked_by_ccl: c.linkedByCcl,
+      api: c.api,
+      form1: c.form1,
+      name: c.name,
+      none: c.none,
+      ambiguous: c.ambiguous,
+    });
+  }
+  const queue = [...build.queue, ...sponsorItems].sort(byQueueOrder);
+
   const queueSizes: Record<string, number> = {};
-  for (const item of build.queue) {
+  for (const item of queue) {
     queueSizes[item.kind] = (queueSizes[item.kind] ?? 0) + 1;
   }
   const report: LinkRunReport = {
@@ -923,27 +1418,33 @@ export async function runMoneyLinks(ctx: RunContext, opts: StageOptions): Promis
     unregistered: build.unregistered.length,
     ids_missing_from_cn: build.checked.filter((row) => !row.candidateIdsChecked).length,
     filed_candidates: filedCandidates.length,
+    sponsors: {
+      source: Object.fromEntries(sponsorCycles.map((row) => [String(row.cycle), row.source])),
+      cycles: sponsorCycles,
+    },
+    lookups_skipped: evidence.lookupsSkipped,
     checked_on: ctx.today,
   };
   const written = [
     await writeStageRows(opts.out, 'links', BFinanceFilerLinkSchema, build.rows),
     await writeStageRows(opts.out, 'checked', LinkCheckedRowSchema, build.checked),
     await writeStageRows(opts.out, 'unregistered', LinkUnregisteredRowSchema, build.unregistered),
-    await writeStageRows(opts.out, 'queue', LinkQueueItemSchema, build.queue),
+    await writeStageRows(opts.out, 'queue', LinkQueueItemSchema, queue),
     await writeStageRows(opts.out, 'run_report', LinkRunReportSchema, [report]),
   ];
   if (!opts.dryRun) {
     await ctx.bucket.putJson(
       bucketKeys.fundingStateKey('link-queue.json'),
-      { version: 1, updated_at: ctx.now.toISOString(), items: build.queue },
+      { version: 1, updated_at: ctx.now.toISOString(), items: queue },
       LinkQueueStateSchema,
     );
   }
   ctx.log.info('money.links_built', {
     links: report.links,
-    queue: build.queue.length,
+    queue: queue.length,
     uLinks: report.u_links,
     proposals: report.proposals,
+    sponsorProposals: sponsorItems.length,
   });
   return {
     files: written,

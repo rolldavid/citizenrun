@@ -2,6 +2,7 @@ export const SMALL_GROUP_MIN = 5; // L-money-small-group: five contributions, or
 export const LAWFUL_MAXIMUM_PEOPLE = 4; // L-money-small-group
 /** Individual limit per election, by two-year period (L-money-small-group). */
 export const INDIVIDUAL_LIMIT_CENTS_BY_CYCLE: Readonly<Record<number, number>> = {
+  2022: 290_000, // $2,900 per election, 2021-22 (fec.gov https://www.fec.gov/updates/contribution-limits-2021-2022/, read 2026-12-10)
   2024: 330_000, // $3,300 per election, 2023-24 (fec.gov 2023-2024 contribution limits, read 2026-12-04)
   2026: 350_000, // $3,500 per election, 2025-26 (fec.gov 2025-2026 contribution limits, read 2026-11-15)
 };
