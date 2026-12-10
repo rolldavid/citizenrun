@@ -7,10 +7,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { azRules } from '@citizenrun/rules/states/az';
 import { azCourtsPart } from '@citizenrun/rules/states/az/courts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { parse as parseYaml } from 'yaml';
 import { FAMILY_OFFICE_TYPES } from '../../templates/families.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import { StateTemplateSchema } from '../../templates/schema.ts';
+import type { StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries, validateTemplateText } from '../../templates/validate.ts';
@@ -443,3 +448,185 @@ const EXPECTED_STATE_OFFICES: readonly (readonly unknown[])[] = [
   ],
   ['Justice, Arizona Supreme Court', 'state-appellate-judge', 7, 6, false, false, 'tiger:state:04'],
 ];
+
+describe('Arizona statute pass, court', () => {
+  // The merged template (data/templates/az/) with the registered module, over the family's saved
+  // units. Every expected value is written by hand from the fragment and the sections it cites.
+  let merged: PilotRun;
+  let template: StateTemplate;
+
+  beforeAll(async () => {
+    const text = await readTemplateFile(join(repoRoot(), 'data', 'templates', 'az'));
+    template = StateTemplateSchema.parse(parseYaml(text));
+    merged = await runPilotExpansion({
+      templatePath: join(repoRoot(), 'data', 'templates', 'az'),
+      rules: azRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  const SECTION_14 = 'https://www.azleg.gov/const/6/14.htm';
+  const CRIMINAL = {
+    power_id: 'bail-and-sentencing',
+    relevance: 3,
+    quote:
+      '4. Criminal cases amounting to felony, and cases of misdemeanor not otherwise provided for by law.',
+    source_url: SECTION_14,
+  };
+  const EVICTIONS = {
+    power_id: 'housing-court',
+    relevance: 2,
+    quote: '5. Actions of forcible entry and detainer.',
+    source_url: SECTION_14,
+  };
+
+  const mergedCourtEntries = () =>
+    templateOfficeEntries(template)
+      .map(({ entry }) => entry)
+      .filter((e) => COURT_TYPES.has(e.office_type));
+
+  function courtOffice(key: string, title: string) {
+    return only(
+      officesOf(merged, key).filter((o) => COURT_TYPES.has(o.office_type_id) && o.title === title),
+    );
+  }
+
+  function powersOf(key: string, title: string) {
+    const slug = courtOffice(key, title).slug;
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => ({
+        power_id: p.power_id,
+        relevance: p.relevance,
+        quote: p.quote,
+        source_url: p.source_url,
+      }));
+  }
+
+  it('statute powers carry their quotes', () => {
+    // Ariz. Const. art. VI, sec. 14: the superior court tries felonies, which no other court does
+    // (A.R.S. 22-301(A)(2) stops a justice court at the preliminary examination), and hears forcible
+    // entry and detainer, which the justice courts share (22-201(C)), so relevance 2.
+    for (const [key, title] of [
+      [MARICOPA, 'Judge of the Superior Court, Maricopa County'],
+      [PIMA, 'Judge of the Superior Court, Pima County'],
+      [GREENLEE, 'Judge of the Superior Court, Greenlee County'],
+      [MOHAVE, 'Judge of the Superior Court, Mohave County'],
+    ] as const) {
+      expect(powersOf(key, title), title).toEqual([CRIMINAL, EVICTIONS]);
+    }
+    const superior = mergedCourtEntries().filter((e) => e.key.startsWith('superior-court-judge-'));
+    expect(superior).toHaveLength(15);
+    for (const entry of superior) {
+      expect(
+        entry.powers.map((p) => [p.power, p.relevance, p.citation, p.source_url]),
+        entry.key,
+      ).toEqual([
+        ['bail-and-sentencing', 3, 'Ariz. Const. art. VI, sec. 14(4)', SECTION_14],
+        ['housing-court', 2, 'Ariz. Const. art. VI, sec. 14(5)', SECTION_14],
+      ]);
+    }
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The appellate type has no default, and no id covers the jurisdiction art. VI, sec. 5 gives
+    // (listed in the record): no rows.
+    expect(powersOf(STATE_KEY, 'Justice, Arizona Supreme Court')).toEqual([]);
+    expect(
+      powersOf(STATE_KEY, 'Judge, Arizona Court of Appeals, Division Two (Pima County)'),
+    ).toEqual([]);
+    // The justice of the peace is the county type's placeholder entry, whose office carries no
+    // powers.
+    expect(powersOf(MARICOPA, 'Justice of the Peace, Maricopa County')).toEqual([]);
+  });
+
+  it('courts of one county are county offices', () => {
+    // Ariz. Const. art. VI, sec. 12: a superior court for each county, retained (Maricopa, by its
+    // population) or elected (Greenlee) by that county's voters alone.
+    const maricopa = courtOffice(MARICOPA, 'Judge of the Superior Court, Maricopa County');
+    expect([
+      maricopa.office_type_id,
+      maricopa.seats,
+      maricopa.term_years,
+      maricopa.partisan,
+      maricopa.district_key,
+    ]).toEqual(['trial-judge', 98, 4, false, 'tiger:county:04013']);
+    const greenlee = courtOffice(GREENLEE, 'Judge of the Superior Court, Greenlee County');
+    expect([
+      greenlee.office_type_id,
+      greenlee.seats,
+      greenlee.term_years,
+      greenlee.partisan,
+      greenlee.district_key,
+    ]).toEqual(['trial-judge', 1, 4, true, 'tiger:county:04011']);
+    // No trial court sits on a county union: the only unions are the Court of Appeals'.
+    expect(
+      officesOf(merged, STATE_KEY)
+        .filter((o) => o.office_type_id === 'trial-judge')
+        .map((o) => o.title),
+    ).toEqual([]);
+  });
+
+  it('terms start as the law says', () => {
+    const byKey = new Map(mergedCourtEntries().map((e) => [e.key, e]));
+    const start = (key: string) => {
+      const e = byKey.get(key);
+      return [e?.term_start?.value ?? null, e?.term_start?.citation ?? null];
+    };
+    const firstMondayInJanuary = {
+      month: 1,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'mon' },
+      year_offset: 1,
+    };
+    // A.R.S. 12-101 and 12-120.01(B): the first Monday in January after the retention election.
+    expect(start('supreme-court-justice')).toEqual([firstMondayInJanuary, 'A.R.S. § 12-101']);
+    expect(start('court-of-appeals-division-2-pima-judge')).toEqual([
+      firstMondayInJanuary,
+      'A.R.S. § 12-120.01(B)',
+    ]);
+    // Ariz. Const. art. VI, sec. 12(A): an elected superior court judge's term from the first
+    // Monday in January next succeeding the election.
+    expect(start('superior-court-judge-greenlee')).toEqual([
+      firstMondayInJanuary,
+      'Ariz. Const. art. VI, sec. 12(A)',
+    ]);
+    // A.R.S. 22-111: a justice of the peace holds office for four years from January 1 following
+    // the election.
+    expect(start('justice-of-the-peace-placeholder')).toEqual([
+      { month: 1, day: 1, nth_weekday: null, year_offset: 1 },
+      'A.R.S. § 22-111',
+    ]);
+    expect(byKey.get('justice-of-the-peace-placeholder')?.term_years?.value).toBe(4);
+    // Sec. 12 fixes no start for a retained superior court judge's term: none is written.
+    expect(start('superior-court-judge-maricopa')).toEqual([null, null]);
+  });
+
+  it('the registered rules ask no retention question without a derived year', () => {
+    const ref = {
+      state: 'AZ',
+      templateKey: 'superior-court-judge-maricopa',
+      officeTypeId: 'trial-judge',
+      jurisdictionKind: 'county' as const,
+      countyGeoid: '04013',
+      partisan: false,
+      schedule: 'az_court_retention',
+      trackSet: 'az_court_retention',
+      staggerGroup: null,
+      termYears: 4,
+      payAnnualCents: null,
+      population: null,
+      derivedCycle: null,
+    };
+    // No cited source anchors a retained judge's year (art. VI, sec. 37(C)): no contest (D-923).
+    expect(azRules.contests({ office: ref, year: 2026 })).toEqual([]);
+    expect(
+      electionsOf(
+        merged,
+        courtOffice(MARICOPA, 'Judge of the Superior Court, Maricopa County').slug,
+      ),
+    ).toEqual([]);
+  });
+});
