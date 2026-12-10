@@ -213,11 +213,16 @@ export type DocumentsDeps = {
   readonly text: (ctx: RunContext, sha: string) => Promise<string | null>;
   /** The state reader table's rows in place of STATE_READERS' (tests). */
   readonly stateReaders?: Partial<Readonly<Record<StateReaderScope, StateReaders>>>;
+  /** The filing type table in place of FD_KIND_BY_CODE (tests). */
+  readonly fdKinds?: typeof FD_KIND_BY_CODE;
 };
 
 // ---- The report and the queue ------------------------------------------------------------------
 
 const count = z.int().min(0);
+
+/** The most DocIDs of each list of the report's `name_disagrees`; the counts carry the rest. */
+export const NAME_DISAGREES_MAX = 5000;
 
 export const DocumentsReportSchema = z.strictObject({
   scope: z.string(),
@@ -230,6 +235,14 @@ export const DocumentsReportSchema = z.strictObject({
     }),
   ),
   unknown_codes: z.array(z.string().max(10)),
+  /**
+   * The House filings whose seat named a holder (M1: a Member, M2: a filed candidate) whose name
+   * disagreed, by DocID, sorted: each is a conflict kept for review, never linked (D-944).
+   */
+  name_disagrees: z.strictObject({
+    m1: z.array(z.string().max(40)).max(NAME_DISAGREES_MAX),
+    m2: z.array(z.string().max(40)).max(NAME_DISAGREES_MAX),
+  }),
 });
 export type DocumentsReport = z.infer<typeof DocumentsReportSchema>;
 
@@ -282,6 +295,8 @@ type SourceOutcome = {
   rows: BPersonDocument[];
   faults: string[];
   counts: Counter;
+  /** House FD only: the DocIDs whose seat holder's name disagreed, by matching rule. */
+  nameDisagrees?: { m1: string[]; m2: string[] };
 };
 
 type Proposal = DocumentsQueue['proposals'][number];
@@ -334,12 +349,14 @@ function fdRows(
   index: MemberIndex,
   candidates: readonly CandidateFiling[],
   nicknames: NicknameIndex,
+  kinds: typeof FD_KIND_BY_CODE,
 ): SourceOutcome {
   const counts: Counter = { filings: read.filings.length };
   const rows: BPersonDocument[] = [];
+  const nameDisagrees = { m1: [] as string[], m2: [] as string[] };
   const checkedAt = build.ctx.now.toISOString();
   for (const filing of read.filings) {
-    const entry = FD_KIND_BY_CODE[filing.filingType];
+    const entry = kinds[filing.filingType];
     if (entry === undefined) {
       bump(counts, 'unknown_code');
       continue;
@@ -350,6 +367,9 @@ function fdRows(
         : matchMemberFiling(filing, index, nicknames);
     if (!isLink(match)) {
       bump(counts, `unlinked_${match.miss}`);
+      if (match.miss === 'name_disagrees') {
+        nameDisagrees[entry.kind === 'candidate_report' ? 'm2' : 'm1'].push(filing.docId);
+      }
       continue;
     }
     if (!match.personKey.startsWith('filing:') && !build.people.known.has(match.personKey)) {
@@ -378,7 +398,7 @@ function fdRows(
       quote_text_sha256: null,
     });
   }
-  return { id: 'house-fd', rows, faults: [...read.faults], counts };
+  return { id: 'house-fd', rows, faults: [...read.faults], counts, nameDisagrees };
 }
 
 /** M3 over the printed name and its leading words, longest first: the first that any Member agrees with decides. */
@@ -628,7 +648,8 @@ async function buildUs(
   const { ctx } = build;
   const now = ctx.now.toISOString();
   const fd = await deps.readHouseFd(ctx, houseFdYears(ctx.today));
-  const unknownCodes = unknownFdCodes(fd.filings);
+  const kinds = deps.fdKinds ?? FD_KIND_BY_CODE;
+  const unknownCodes = unknownFdCodes(fd.filings, kinds);
   const person = (key: string) => personOf(build.people, key);
   const index = buildMemberIndex(await deps.congress(ctx), person);
   const outcomes: SourceOutcome[] = [];
@@ -636,10 +657,10 @@ async function buildUs(
   const datasets: Datasets = {};
   if (unknownCodes.length === 0) {
     const fdNeedsFilings = fd.filings.some(
-      (filing) => FD_KIND_BY_CODE[filing.filingType]?.kind === 'candidate_report',
+      (filing) => kinds[filing.filingType]?.kind === 'candidate_report',
     );
     const candidates = fdNeedsFilings ? await deps.candidates(ctx) : [];
-    outcomes.push(fdRows(build, fd, index, candidates, await deps.nicknames(ctx)));
+    outcomes.push(fdRows(build, fd, index, candidates, await deps.nicknames(ctx), kinds));
   }
   const years = Object.keys(fd.editions).map(Number);
   states.push({
@@ -881,6 +902,15 @@ export function finalRows(outcomes: readonly SourceOutcome[]): {
   };
 }
 
+/** Every source's DocIDs of `name_disagrees`, each list sorted and capped. */
+function disagreements(outcomes: readonly SourceOutcome[]): DocumentsReport['name_disagrees'] {
+  const list = (pick: 'm1' | 'm2') =>
+    [...new Set(outcomes.flatMap((outcome) => outcome.nameDisagrees?.[pick] ?? []))]
+      .sort(byteOrder)
+      .slice(0, NAME_DISAGREES_MAX);
+  return { m1: list('m1'), m2: list('m2') };
+}
+
 // ---- The stage ---------------------------------------------------------------------------------
 
 export type DocumentsStageOptions = {
@@ -950,6 +980,7 @@ export function makeDocumentsStage(deps: DocumentsDeps, opts: DocumentsStageOpti
           counts: outcome.counts,
         })),
         unknown_codes: built.unknownCodes,
+        name_disagrees: disagreements(built.outcomes),
       };
       const queue: DocumentsQueue = {
         scope,

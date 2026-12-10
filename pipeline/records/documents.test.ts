@@ -162,6 +162,8 @@ describe('records-documents for US', () => {
       unlinked_name_disagrees: 1,
       linked_state_district_name: 1,
     });
+    // The filing whose seat named a Member with another name is listed by DocID under M1.
+    expect(report?.name_disagrees).toEqual({ m1: ['20000003'], m2: [] });
     const houseCounts = report?.sources.find((source) => source.id === 'house-ethics')?.counts;
     expect(houseCounts?.no_quote).toBe(1);
     expect(await jsonOf(bucket, 'US', DOCUMENTS_QUEUE_FILE, DocumentsQueueSchema)).toEqual({
@@ -181,6 +183,48 @@ describe('records-documents for US', () => {
       'house-ethics',
       'house-fd',
       'senate-ethics',
+    ]);
+  });
+
+  it("a candidate report whose seat's filed candidate has another name is listed under M2", async () => {
+    const bucket = createMemoryBucket();
+    const { deps } = fixtureDocumentsDeps({
+      filings: [
+        ...fixtureFilings(),
+        fdFiling({
+          docId: '10000002',
+          filingType: 'C',
+          stateDistrict: 'ZZ07',
+          lastName: 'Fixturefar',
+          firstName: 'Jordan',
+        }),
+        fdFiling({
+          docId: '10000001',
+          filingType: 'C',
+          stateDistrict: 'ZZ07',
+          lastName: 'Fixturefield',
+          firstName: 'Morgan',
+        }),
+      ],
+      over: {
+        fdKinds: {
+          ...FD_KIND_BY_CODE,
+          C: { kind: 'candidate_report', title: 'Fixture Candidate Report' },
+        },
+      },
+    });
+    const { ctx } = context(bucket);
+    const run = await runStage(makeDocumentsStage(deps, { ifChanged: false }), ctx, ['US'], {
+      dryRun: false,
+    });
+    expect(run.exitCode).toBe(0);
+    const report = await jsonOf(bucket, 'US', DOCUMENTS_REPORT_FILE, DocumentsReportSchema);
+    expect(report?.name_disagrees).toEqual({ m1: ['20000003'], m2: ['10000002'] });
+    // The candidate whose name agrees links through the filing key; the other links nobody.
+    const fd = (await rowsOf(bucket, 'US')).filter((row) => row.publisher === 'house-fd');
+    expect(fd.map((row) => [row.source_key, row.person_key])).toEqual([
+      ['doc:house-fd:10000001', 'filing:fixture-zz-07-1'],
+      ['doc:house-fd:20000001', ROBERT],
     ]);
   });
 
