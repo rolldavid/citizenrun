@@ -580,6 +580,11 @@ government_types:
           quote: Each is elected for a term of four years with no limitations as to the number of terms that may be served.
           citation: Philadelphia Home Rule Charter
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-263582
+          quote: 'The terms of councilmembers shall be four years from the first Monday of January following the year in which they were elected'
+          citation: 'Philadelphia Home Rule Charter § 2-100'
         schedule: pa_muni_regular
         track_set: pa_muni_first_class_city
         partisan:
@@ -587,7 +592,42 @@ government_types:
           source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM
           quote: Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.
           citation: 25 P.S. § 2754
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-263753
+            quote: 'The Council shall not enact any bill which shall in any manner affect any zoning ordinance, the Physical Development Plan of the City, plans of streets and revisions of such plans, and land subdivision plans or any bill which would authorize the acquisition or sale of City real estate without first receiving the recommendation thereon through the Mayor of the City Planning Commission.'
+            citation: 'Philadelphia Home Rule Charter § 2-307'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-263721
+            quote: 'Not later than the passage of the annual operating budget ordinance, the Council shall ordain such revenue measures as will, in the opinion of the Mayor, yield sufficient revenue to balance the budget.'
+            citation: 'Philadelphia Home Rule Charter § 2-302'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-263670
+            quote: 'The annual operating budget ordinance shall provide for discharging any deficit and shall make appropriations to the Council, the Mayor, and all officers, departments, boards and commissions which form a part of the executive or administrative branch of the City government'
+            citation: 'Philadelphia Home Rule Charter § 2-300(2)'
+          - power: local-wage-labor-standards
+            relevance: 2
+            source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-263764
+            quote: "Council's power to enact Minimum Wage and Benefits Ordinances is hereby confirmed"
+            citation: 'Philadelphia Home Rule Charter § 2-309(5)'
+          - power: local-campaign-finance
+            relevance: 2
+            source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-263764
+            quote: "Council shall have power by ordinance to address public confidence in the integrity of the City's contracting process by requiring certain disclosures by persons seeking City leases, contracts, concessions, or other agreements of any kind, and persons who have entered into such agreements, including, but not limited to, disclosure of campaign contributions"
+            citation: 'Philadelphia Home Rule Charter § 2-309(3)'
+          - power: rent-tenant-rules
+            relevance: 2
+            source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-303620
+            quote: 'The Fair Housing Commission shall administer and enforce all statutes and ordinances concerning unfair rental practices, and such other statutes, ordinances, or other matters concerning the landlord and tenant relationship as determined by ordinance.'
+            citation: 'Philadelphia Home Rule Charter § 4-2600(a)'
+          - power: water-supply-rates
+            relevance: 2
+            source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-265070
+            quote: 'City Council may by ordinance, establish an independent rate-making body to be responsible for fixing and regulating rates and charges for water and sewer services'
+            citation: 'Philadelphia Home Rule Charter § 5-801'
         pay: null
         pay_range: null
         benefits: null
@@ -624,6 +664,95 @@ government_types:
           quote: Each is elected for a term of four years with no limitations as to the number of terms that may be served.
           citation: Philadelphia Home Rule Charter
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-263582
+          quote: 'The terms of councilmembers shall be four years from the first Monday of January following the year in which they were elected'
+          citation: 'Philadelphia Home Rule Charter § 2-100'
+        schedule: pa_muni_regular
+        track_set: pa_muni_first_class_city
+        partisan:
+          value: true
+          source_url: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM
+          quote: Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.
+          citation: 25 P.S. § 2754
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-263753
+            quote: 'The Council shall not enact any bill which shall in any manner affect any zoning ordinance, the Physical Development Plan of the City, plans of streets and revisions of such plans, and land subdivision plans or any bill which would authorize the acquisition or sale of City real estate without first receiving the recommendation thereon through the Mayor of the City Planning Commission.'
+            citation: 'Philadelphia Home Rule Charter § 2-307'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-263721
+            quote: 'Not later than the passage of the annual operating budget ordinance, the Council shall ordain such revenue measures as will, in the opinion of the Mayor, yield sufficient revenue to balance the budget.'
+            citation: 'Philadelphia Home Rule Charter § 2-302'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-263670
+            quote: 'The annual operating budget ordinance shall provide for discharging any deficit and shall make appropriations to the Council, the Mayor, and all officers, departments, boards and commissions which form a part of the executive or administrative branch of the City government'
+            citation: 'Philadelphia Home Rule Charter § 2-300(2)'
+          - power: local-wage-labor-standards
+            relevance: 2
+            source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-263764
+            quote: "Council's power to enact Minimum Wage and Benefits Ordinances is hereby confirmed"
+            citation: 'Philadelphia Home Rule Charter § 2-309(5)'
+          - power: local-campaign-finance
+            relevance: 2
+            source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-263764
+            quote: "Council shall have power by ordinance to address public confidence in the integrity of the City's contracting process by requiring certain disclosures by persons seeking City leases, contracts, concessions, or other agreements of any kind, and persons who have entered into such agreements, including, but not limited to, disclosure of campaign contributions"
+            citation: 'Philadelphia Home Rule Charter § 2-309(3)'
+          - power: rent-tenant-rules
+            relevance: 2
+            source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-303620
+            quote: 'The Fair Housing Commission shall administer and enforce all statutes and ordinances concerning unfair rental practices, and such other statutes, ordinances, or other matters concerning the landlord and tenant relationship as determined by ordinance.'
+            citation: 'Philadelphia Home Rule Charter § 4-2600(a)'
+          - power: water-supply-rates
+            relevance: 2
+            source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-265070
+            quote: 'City Council may by ordinance, establish an independent rate-making body to be responsible for fixing and regulating rates and charges for water and sewer services'
+            citation: 'Philadelphia Home Rule Charter § 5-801'
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: philadelphia-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: ^Philadelphia city$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-307221
+            quote: 'At the municipal election in the year 1951 and in every fourth year thereafter, a Mayor shall be elected.'
+            citation: 'Philadelphia Home Rule Charter § 3-200'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-264079
+          quote: "The Mayor shall serve for a term of four years beginning on the first Monday of January following the Mayor's election."
+          citation: 'Philadelphia Home Rule Charter § 3-400'
+        term_limit_terms:
+          value: 2
+          source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-264079
+          quote: 'The Mayor shall not be eligible for election for more than two successive terms'
+          citation: 'Philadelphia Home Rule Charter § 3-400'
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: https://codelibrary.amlegal.com/codes/philadelphia/latest/philadelphia_pa/0-0-0-264079
+          quote: "The Mayor shall serve for a term of four years beginning on the first Monday of January following the Mayor's election."
+          citation: 'Philadelphia Home Rule Charter § 3-400'
         schedule: pa_muni_regular
         track_set: pa_muni_first_class_city
         partisan:
