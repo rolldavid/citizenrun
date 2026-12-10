@@ -5,7 +5,8 @@ import { z } from 'zod';
 import { bucketKeys } from '../bucket.ts';
 import type { DataBucket } from '../bucket.ts';
 import type { Clock } from './clock.ts';
-import { isChallenge } from './challenge.ts';
+import { classifyChallenge } from './challenge.ts';
+import type { ChallengeMarker } from './challenge.ts';
 
 /** RFC 9309 asks parsers to read at least 500 KiB. */
 export const ROBOTS_MAX_BYTES = 512_000;
@@ -168,6 +169,8 @@ export type RobotsVerdict = {
   status: number | null;
   kind: 'rules' | 'absent' | 'unavailable' | 'challenge';
   rules: RobotsRules | null;
+  /** The kind of challenge page answered in place of robots.txt, when the kind is `challenge`. */
+  marker?: ChallengeMarker;
 };
 
 /** What a stored answer means: 2xx rules, 4xx absent, a challenge page, else unavailable. */
@@ -177,8 +180,9 @@ export function verdictOf(record: RobotsRecord): RobotsVerdict {
     return { status, kind: 'unavailable', rules: null };
   }
   // A challenge page is not an answer: the markers are checked before the 4xx rule.
-  if (isChallenge(status, record.body)) {
-    return { status, kind: 'challenge', rules: null };
+  const marker = classifyChallenge({ status, bodyHead: record.body });
+  if (marker !== null) {
+    return { status, kind: 'challenge', rules: null, marker };
   }
   if (status >= 200 && status < 300) {
     return { status, kind: 'rules', rules: parseRobots(record.body) };

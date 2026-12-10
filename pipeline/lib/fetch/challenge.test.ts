@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { CHALLENGE_MARKERS, classifyChallenge, isChallenge } from './challenge.ts';
+import {
+  CHALLENGE_MARKERS,
+  classifyChallenge,
+  isChallenge,
+  isRateLimitAnswer,
+  isStrikeMarker,
+} from './challenge.ts';
 
 describe('isChallenge', () => {
   it('each marker with 403, 429 and 503', () => {
@@ -151,5 +157,30 @@ describe('classifyChallenge', () => {
     expect(classifyChallenge({ status: 403, bodyHead: 'cf-chl', firstRequestToHost: true })).toBe(
       'cloudflare',
     );
+  });
+});
+
+describe('strikes and rate limits (D-1005)', () => {
+  it('only a challenge page or a reload loop strikes; a plain first 403 does not', () => {
+    expect(isStrikeMarker('cloudflare')).toBe(true);
+    expect(isStrikeMarker('akamai')).toBe(true);
+    expect(isStrikeMarker('incapsula')).toBe(true);
+    expect(isStrikeMarker('reload_loop')).toBe(true);
+    expect(isStrikeMarker('forbidden_first')).toBe(false);
+    expect(isStrikeMarker(null)).toBe(false);
+    expect(isStrikeMarker(undefined)).toBe(false);
+  });
+
+  it("GitHub's rate-limit 403, a 403 with Retry-After and any 429 are rate limits", () => {
+    const headers =
+      (values: Record<string, string>) =>
+      (name: string): string | null =>
+        values[name] ?? null;
+    expect(isRateLimitAnswer(403, headers({ 'x-ratelimit-remaining': '0' }))).toBe(true);
+    expect(isRateLimitAnswer(403, headers({ 'retry-after': '60' }))).toBe(true);
+    expect(isRateLimitAnswer(429, headers({}))).toBe(true);
+    expect(isRateLimitAnswer(403, headers({ 'x-ratelimit-remaining': '12' }))).toBe(false);
+    expect(isRateLimitAnswer(403, headers({}))).toBe(false);
+    expect(isRateLimitAnswer(503, headers({ 'retry-after': '60' }))).toBe(false);
   });
 });
