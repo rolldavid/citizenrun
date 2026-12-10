@@ -35,7 +35,7 @@ export const DAILY_SOURCE_FORMATS = ['html', 'xml', 'json', 'pdf', 'soap_xml'] a
 
 /**
  * Chambers a daily file may name before bodies.yaml registers them: the two chambers of each of
- * the six states the milestone 16 legislatures stage adds. Once registered, bodies.yaml decides.
+ * six states whose legislatures are added later. Once registered, bodies.yaml decides.
  */
 export const CHAMBERS_REGISTERED_LATER: readonly string[] = [
   'al-house',
