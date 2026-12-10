@@ -68,8 +68,11 @@ export function PersonRow({
   // Word spaces keep the printed parts apart in the page's text, so it reads as the row's name does.
   const subtitle: ReactNode = tagInLine ? (
     <View style={TAGGED_LINE}>
-      <WordSpace />
-      {mark}
+      {/* The space stands at the tag's top, so it is on screen whenever the tag's word is. */}
+      <View>
+        <WordSpace />
+        {mark}
+      </View>
       {line === null ? null : (
         <View style={LINE}>
           <WordSpace />
