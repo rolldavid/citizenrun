@@ -135,6 +135,15 @@ government_types:
           source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
           quote: 'D. All county officers, after having served two consecutive four-year terms, shall be ineligible to hold any county office for two years thereafter.'
           citation: 'N.M. Const. art. X, § 2(D)'
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         schedule: 'nm_county_commission'
         track_set: 'nm_county_partisan'
         partisan:
@@ -142,7 +151,57 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: 'C. Candidates for any county office listed in the proclamation issued pursuant to Section 1-8-13 NMSA 1978 shall have their names placed on the primary election ballot by filing declarations of candidacy and paying a fifty-dollar ($50.00) filing fee or filing a nominating petition containing no fewer than ten signatures for offices elected by district or twenty signatures for offices elected countywide at the time of filing declarations of candidacy with the proper filing officer.'
           citation: 'NMSA 1978, § 1-8-21(C)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do'
+            quote: 'a county zoning authority may adopt a zoning ordinance applicable to all or any portion of the territory within the county that is not within the zoning jurisdiction of a municipality;'
+            citation: 'NMSA 1978, § 3-21-2(A)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do'
+            quote: 'Counties having authority to regulate building and zoning under Sections 3-21-1 through 3-21-14 NMSA 1978, may enact ordinances to carry out that authority the same as a municipality, except where inconsistent with statutory or constitutional limitations placed on counties.'
+            citation: 'NMSA 1978, § 3-21-13(A)'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18447/1/document.do'
+            quote: 'The local or regional government shall review each application for public support submitted pursuant to Section 5-10-8 NMSA 1978, and any public support shall be approved by ordinance.'
+            citation: 'NMSA 1978, § 5-10-9(A)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18533/1/document.do'
+            quote: 'The common jails shall be under the control of the respective sheriffs, independent contractors or jail administrators hired by the board of county commissioners or other local public body or combination thereof, and the same shall be used as prisons in the respective counties.'
+            citation: 'NMSA 1978, § 33-3-1(A)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18527/1/document.do'
+            quote: 'A county: A. may budget for expenditure on ambulance services, burial expenses, hospital or medical expenses for indigent residents of that county and for costs of development of a countywide or multicounty health plan.'
+            citation: 'NMSA 1978, § 27-5-6(A)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18570/1/document.do'
+            quote: 'The board of county commissioners of any county in this state may employ a county road superintendent and by resolution provide that such county road superintendent, subject to supervisory powers in the board of county commissioners, shall have charge of all work of construction and maintenance of county roads and bridges, and the purchasing of equipment, materials and supplies therefor.'
+            citation: 'NMSA 1978, § 67-4-3'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18505/1/document.do'
+            quote: 'Boards of county commissioners are authorized to levy a tax on all taxable property in the county for general county purposes, including salaries and expenses of county officers, deputies and employees, subject to maximum rates provided by law.'
+            citation: 'NMSA 1978, § 4-38-17'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18505/1/document.do'
+            quote: 'A board of county commissioners may set the salaries of such employees and deputies as it feels necessary to discharge the functions of the county, except that elected county officials have the authority to hire and recommend the salaries of persons employed by them to carry out the duties and responsibilities of the offices to which they are elected.'
+            citation: 'NMSA 1978, § 4-38-19(A)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18506/1/document.do'
+            quote: 'The board of county commissioners in each county in the state shall, ex officio and without additional compensation, constitute a county board of finance and as such shall, subject to the limitations of this act, have supervision over the determination of the qualifications and selection of banks, savings and loan associations and credit unions, whose deposits are insured by an agency of the United States, to receive the public money of their respective counties'
+            citation: 'NMSA 1978, § 6-10-8'
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: 'The board of county commissioners shall designate as the polling place or places, as the case may be, in each precinct, other than a mail ballot election precinct, the most convenient and suitable public building or public school building in the precinct that can be obtained.'
+            citation: 'NMSA 1978, § 1-3-7(B)'
         pay:
           local: true
         pay_range: null
@@ -194,6 +253,15 @@ government_types:
           source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
           quote: 'D. All county officers, after having served two consecutive four-year terms, shall be ineligible to hold any county office for two years thereafter.'
           citation: 'N.M. Const. art. X, § 2(D)'
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         schedule: 'nm_county_commission'
         track_set: 'nm_county_partisan'
         partisan:
@@ -201,7 +269,57 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: 'C. Candidates for any county office listed in the proclamation issued pursuant to Section 1-8-13 NMSA 1978 shall have their names placed on the primary election ballot by filing declarations of candidacy and paying a fifty-dollar ($50.00) filing fee or filing a nominating petition containing no fewer than ten signatures for offices elected by district or twenty signatures for offices elected countywide at the time of filing declarations of candidacy with the proper filing officer.'
           citation: 'NMSA 1978, § 1-8-21(C)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do'
+            quote: 'a county zoning authority may adopt a zoning ordinance applicable to all or any portion of the territory within the county that is not within the zoning jurisdiction of a municipality;'
+            citation: 'NMSA 1978, § 3-21-2(A)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do'
+            quote: 'Counties having authority to regulate building and zoning under Sections 3-21-1 through 3-21-14 NMSA 1978, may enact ordinances to carry out that authority the same as a municipality, except where inconsistent with statutory or constitutional limitations placed on counties.'
+            citation: 'NMSA 1978, § 3-21-13(A)'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18447/1/document.do'
+            quote: 'The local or regional government shall review each application for public support submitted pursuant to Section 5-10-8 NMSA 1978, and any public support shall be approved by ordinance.'
+            citation: 'NMSA 1978, § 5-10-9(A)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18533/1/document.do'
+            quote: 'The common jails shall be under the control of the respective sheriffs, independent contractors or jail administrators hired by the board of county commissioners or other local public body or combination thereof, and the same shall be used as prisons in the respective counties.'
+            citation: 'NMSA 1978, § 33-3-1(A)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18527/1/document.do'
+            quote: 'A county: A. may budget for expenditure on ambulance services, burial expenses, hospital or medical expenses for indigent residents of that county and for costs of development of a countywide or multicounty health plan.'
+            citation: 'NMSA 1978, § 27-5-6(A)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18570/1/document.do'
+            quote: 'The board of county commissioners of any county in this state may employ a county road superintendent and by resolution provide that such county road superintendent, subject to supervisory powers in the board of county commissioners, shall have charge of all work of construction and maintenance of county roads and bridges, and the purchasing of equipment, materials and supplies therefor.'
+            citation: 'NMSA 1978, § 67-4-3'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18505/1/document.do'
+            quote: 'Boards of county commissioners are authorized to levy a tax on all taxable property in the county for general county purposes, including salaries and expenses of county officers, deputies and employees, subject to maximum rates provided by law.'
+            citation: 'NMSA 1978, § 4-38-17'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18505/1/document.do'
+            quote: 'A board of county commissioners may set the salaries of such employees and deputies as it feels necessary to discharge the functions of the county, except that elected county officials have the authority to hire and recommend the salaries of persons employed by them to carry out the duties and responsibilities of the offices to which they are elected.'
+            citation: 'NMSA 1978, § 4-38-19(A)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18506/1/document.do'
+            quote: 'The board of county commissioners in each county in the state shall, ex officio and without additional compensation, constitute a county board of finance and as such shall, subject to the limitations of this act, have supervision over the determination of the qualifications and selection of banks, savings and loan associations and credit unions, whose deposits are insured by an agency of the United States, to receive the public money of their respective counties'
+            citation: 'NMSA 1978, § 6-10-8'
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: 'The board of county commissioners shall designate as the polling place or places, as the case may be, in each precinct, other than a mail ballot election precinct, the most convenient and suitable public building or public school building in the precinct that can be obtained.'
+            citation: 'NMSA 1978, § 1-3-7(B)'
         pay:
           local: true
         pay_range: null
@@ -253,6 +371,15 @@ government_types:
           source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
           quote: 'D. All county officers, after having served two consecutive four-year terms, shall be ineligible to hold any county office for two years thereafter.'
           citation: 'N.M. Const. art. X, § 2(D)'
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         schedule: 'nm_county_commission'
         track_set: 'nm_county_partisan'
         partisan:
@@ -260,7 +387,57 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: 'C. Candidates for any county office listed in the proclamation issued pursuant to Section 1-8-13 NMSA 1978 shall have their names placed on the primary election ballot by filing declarations of candidacy and paying a fifty-dollar ($50.00) filing fee or filing a nominating petition containing no fewer than ten signatures for offices elected by district or twenty signatures for offices elected countywide at the time of filing declarations of candidacy with the proper filing officer.'
           citation: 'NMSA 1978, § 1-8-21(C)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do'
+            quote: 'a county zoning authority may adopt a zoning ordinance applicable to all or any portion of the territory within the county that is not within the zoning jurisdiction of a municipality;'
+            citation: 'NMSA 1978, § 3-21-2(A)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do'
+            quote: 'Counties having authority to regulate building and zoning under Sections 3-21-1 through 3-21-14 NMSA 1978, may enact ordinances to carry out that authority the same as a municipality, except where inconsistent with statutory or constitutional limitations placed on counties.'
+            citation: 'NMSA 1978, § 3-21-13(A)'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18447/1/document.do'
+            quote: 'The local or regional government shall review each application for public support submitted pursuant to Section 5-10-8 NMSA 1978, and any public support shall be approved by ordinance.'
+            citation: 'NMSA 1978, § 5-10-9(A)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18533/1/document.do'
+            quote: 'The common jails shall be under the control of the respective sheriffs, independent contractors or jail administrators hired by the board of county commissioners or other local public body or combination thereof, and the same shall be used as prisons in the respective counties.'
+            citation: 'NMSA 1978, § 33-3-1(A)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18527/1/document.do'
+            quote: 'A county: A. may budget for expenditure on ambulance services, burial expenses, hospital or medical expenses for indigent residents of that county and for costs of development of a countywide or multicounty health plan.'
+            citation: 'NMSA 1978, § 27-5-6(A)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18570/1/document.do'
+            quote: 'The board of county commissioners of any county in this state may employ a county road superintendent and by resolution provide that such county road superintendent, subject to supervisory powers in the board of county commissioners, shall have charge of all work of construction and maintenance of county roads and bridges, and the purchasing of equipment, materials and supplies therefor.'
+            citation: 'NMSA 1978, § 67-4-3'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18505/1/document.do'
+            quote: 'Boards of county commissioners are authorized to levy a tax on all taxable property in the county for general county purposes, including salaries and expenses of county officers, deputies and employees, subject to maximum rates provided by law.'
+            citation: 'NMSA 1978, § 4-38-17'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18505/1/document.do'
+            quote: 'A board of county commissioners may set the salaries of such employees and deputies as it feels necessary to discharge the functions of the county, except that elected county officials have the authority to hire and recommend the salaries of persons employed by them to carry out the duties and responsibilities of the offices to which they are elected.'
+            citation: 'NMSA 1978, § 4-38-19(A)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18506/1/document.do'
+            quote: 'The board of county commissioners in each county in the state shall, ex officio and without additional compensation, constitute a county board of finance and as such shall, subject to the limitations of this act, have supervision over the determination of the qualifications and selection of banks, savings and loan associations and credit unions, whose deposits are insured by an agency of the United States, to receive the public money of their respective counties'
+            citation: 'NMSA 1978, § 6-10-8'
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: 'The board of county commissioners shall designate as the polling place or places, as the case may be, in each precinct, other than a mail ballot election precinct, the most convenient and suitable public building or public school building in the precinct that can be obtained.'
+            citation: 'NMSA 1978, § 1-3-7(B)'
         pay:
           local: true
         pay_range: null
@@ -312,6 +489,15 @@ government_types:
           source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
           quote: 'D. All county officers, after having served two consecutive four-year terms, shall be ineligible to hold any county office for two years thereafter.'
           citation: 'N.M. Const. art. X, § 2(D)'
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         schedule: 'nm_county_commission'
         track_set: 'nm_county_partisan'
         partisan:
@@ -319,7 +505,57 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: 'C. Candidates for any county office listed in the proclamation issued pursuant to Section 1-8-13 NMSA 1978 shall have their names placed on the primary election ballot by filing declarations of candidacy and paying a fifty-dollar ($50.00) filing fee or filing a nominating petition containing no fewer than ten signatures for offices elected by district or twenty signatures for offices elected countywide at the time of filing declarations of candidacy with the proper filing officer.'
           citation: 'NMSA 1978, § 1-8-21(C)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do'
+            quote: 'a county zoning authority may adopt a zoning ordinance applicable to all or any portion of the territory within the county that is not within the zoning jurisdiction of a municipality;'
+            citation: 'NMSA 1978, § 3-21-2(A)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do'
+            quote: 'Counties having authority to regulate building and zoning under Sections 3-21-1 through 3-21-14 NMSA 1978, may enact ordinances to carry out that authority the same as a municipality, except where inconsistent with statutory or constitutional limitations placed on counties.'
+            citation: 'NMSA 1978, § 3-21-13(A)'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18447/1/document.do'
+            quote: 'The local or regional government shall review each application for public support submitted pursuant to Section 5-10-8 NMSA 1978, and any public support shall be approved by ordinance.'
+            citation: 'NMSA 1978, § 5-10-9(A)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18533/1/document.do'
+            quote: 'The common jails shall be under the control of the respective sheriffs, independent contractors or jail administrators hired by the board of county commissioners or other local public body or combination thereof, and the same shall be used as prisons in the respective counties.'
+            citation: 'NMSA 1978, § 33-3-1(A)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18527/1/document.do'
+            quote: 'A county: A. may budget for expenditure on ambulance services, burial expenses, hospital or medical expenses for indigent residents of that county and for costs of development of a countywide or multicounty health plan.'
+            citation: 'NMSA 1978, § 27-5-6(A)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18570/1/document.do'
+            quote: 'The board of county commissioners of any county in this state may employ a county road superintendent and by resolution provide that such county road superintendent, subject to supervisory powers in the board of county commissioners, shall have charge of all work of construction and maintenance of county roads and bridges, and the purchasing of equipment, materials and supplies therefor.'
+            citation: 'NMSA 1978, § 67-4-3'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18505/1/document.do'
+            quote: 'Boards of county commissioners are authorized to levy a tax on all taxable property in the county for general county purposes, including salaries and expenses of county officers, deputies and employees, subject to maximum rates provided by law.'
+            citation: 'NMSA 1978, § 4-38-17'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18505/1/document.do'
+            quote: 'A board of county commissioners may set the salaries of such employees and deputies as it feels necessary to discharge the functions of the county, except that elected county officials have the authority to hire and recommend the salaries of persons employed by them to carry out the duties and responsibilities of the offices to which they are elected.'
+            citation: 'NMSA 1978, § 4-38-19(A)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18506/1/document.do'
+            quote: 'The board of county commissioners in each county in the state shall, ex officio and without additional compensation, constitute a county board of finance and as such shall, subject to the limitations of this act, have supervision over the determination of the qualifications and selection of banks, savings and loan associations and credit unions, whose deposits are insured by an agency of the United States, to receive the public money of their respective counties'
+            citation: 'NMSA 1978, § 6-10-8'
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: 'The board of county commissioners shall designate as the polling place or places, as the case may be, in each precinct, other than a mail ballot election precinct, the most convenient and suitable public building or public school building in the precinct that can be obtained.'
+            citation: 'NMSA 1978, § 1-3-7(B)'
         pay:
           local: true
         pay_range: null
@@ -371,6 +607,15 @@ government_types:
           source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
           quote: 'D. All county officers, after having served two consecutive four-year terms, shall be ineligible to hold any county office for two years thereafter.'
           citation: 'N.M. Const. art. X, § 2(D)'
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         schedule: 'nm_county_commission'
         track_set: 'nm_county_partisan'
         partisan:
@@ -378,7 +623,57 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: 'C. Candidates for any county office listed in the proclamation issued pursuant to Section 1-8-13 NMSA 1978 shall have their names placed on the primary election ballot by filing declarations of candidacy and paying a fifty-dollar ($50.00) filing fee or filing a nominating petition containing no fewer than ten signatures for offices elected by district or twenty signatures for offices elected countywide at the time of filing declarations of candidacy with the proper filing officer.'
           citation: 'NMSA 1978, § 1-8-21(C)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do'
+            quote: 'a county zoning authority may adopt a zoning ordinance applicable to all or any portion of the territory within the county that is not within the zoning jurisdiction of a municipality;'
+            citation: 'NMSA 1978, § 3-21-2(A)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do'
+            quote: 'Counties having authority to regulate building and zoning under Sections 3-21-1 through 3-21-14 NMSA 1978, may enact ordinances to carry out that authority the same as a municipality, except where inconsistent with statutory or constitutional limitations placed on counties.'
+            citation: 'NMSA 1978, § 3-21-13(A)'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18447/1/document.do'
+            quote: 'The local or regional government shall review each application for public support submitted pursuant to Section 5-10-8 NMSA 1978, and any public support shall be approved by ordinance.'
+            citation: 'NMSA 1978, § 5-10-9(A)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18533/1/document.do'
+            quote: 'The common jails shall be under the control of the respective sheriffs, independent contractors or jail administrators hired by the board of county commissioners or other local public body or combination thereof, and the same shall be used as prisons in the respective counties.'
+            citation: 'NMSA 1978, § 33-3-1(A)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18527/1/document.do'
+            quote: 'A county: A. may budget for expenditure on ambulance services, burial expenses, hospital or medical expenses for indigent residents of that county and for costs of development of a countywide or multicounty health plan.'
+            citation: 'NMSA 1978, § 27-5-6(A)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18570/1/document.do'
+            quote: 'The board of county commissioners of any county in this state may employ a county road superintendent and by resolution provide that such county road superintendent, subject to supervisory powers in the board of county commissioners, shall have charge of all work of construction and maintenance of county roads and bridges, and the purchasing of equipment, materials and supplies therefor.'
+            citation: 'NMSA 1978, § 67-4-3'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18505/1/document.do'
+            quote: 'Boards of county commissioners are authorized to levy a tax on all taxable property in the county for general county purposes, including salaries and expenses of county officers, deputies and employees, subject to maximum rates provided by law.'
+            citation: 'NMSA 1978, § 4-38-17'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18505/1/document.do'
+            quote: 'A board of county commissioners may set the salaries of such employees and deputies as it feels necessary to discharge the functions of the county, except that elected county officials have the authority to hire and recommend the salaries of persons employed by them to carry out the duties and responsibilities of the offices to which they are elected.'
+            citation: 'NMSA 1978, § 4-38-19(A)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18506/1/document.do'
+            quote: 'The board of county commissioners in each county in the state shall, ex officio and without additional compensation, constitute a county board of finance and as such shall, subject to the limitations of this act, have supervision over the determination of the qualifications and selection of banks, savings and loan associations and credit unions, whose deposits are insured by an agency of the United States, to receive the public money of their respective counties'
+            citation: 'NMSA 1978, § 6-10-8'
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: 'The board of county commissioners shall designate as the polling place or places, as the case may be, in each precinct, other than a mail ballot election precinct, the most convenient and suitable public building or public school building in the precinct that can be obtained.'
+            citation: 'NMSA 1978, § 1-3-7(B)'
         pay:
           local: true
         pay_range: null
@@ -430,6 +725,15 @@ government_types:
           source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
           quote: 'D. All county officers, after having served two consecutive four-year terms, shall be ineligible to hold any county office for two years thereafter.'
           citation: 'N.M. Const. art. X, § 2(D)'
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         schedule: 'nm_county_commission'
         track_set: 'nm_county_partisan'
         partisan:
@@ -437,7 +741,57 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: 'C. Candidates for any county office listed in the proclamation issued pursuant to Section 1-8-13 NMSA 1978 shall have their names placed on the primary election ballot by filing declarations of candidacy and paying a fifty-dollar ($50.00) filing fee or filing a nominating petition containing no fewer than ten signatures for offices elected by district or twenty signatures for offices elected countywide at the time of filing declarations of candidacy with the proper filing officer.'
           citation: 'NMSA 1978, § 1-8-21(C)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do'
+            quote: 'a county zoning authority may adopt a zoning ordinance applicable to all or any portion of the territory within the county that is not within the zoning jurisdiction of a municipality;'
+            citation: 'NMSA 1978, § 3-21-2(A)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do'
+            quote: 'Counties having authority to regulate building and zoning under Sections 3-21-1 through 3-21-14 NMSA 1978, may enact ordinances to carry out that authority the same as a municipality, except where inconsistent with statutory or constitutional limitations placed on counties.'
+            citation: 'NMSA 1978, § 3-21-13(A)'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18447/1/document.do'
+            quote: 'The local or regional government shall review each application for public support submitted pursuant to Section 5-10-8 NMSA 1978, and any public support shall be approved by ordinance.'
+            citation: 'NMSA 1978, § 5-10-9(A)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18533/1/document.do'
+            quote: 'The common jails shall be under the control of the respective sheriffs, independent contractors or jail administrators hired by the board of county commissioners or other local public body or combination thereof, and the same shall be used as prisons in the respective counties.'
+            citation: 'NMSA 1978, § 33-3-1(A)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18527/1/document.do'
+            quote: 'A county: A. may budget for expenditure on ambulance services, burial expenses, hospital or medical expenses for indigent residents of that county and for costs of development of a countywide or multicounty health plan.'
+            citation: 'NMSA 1978, § 27-5-6(A)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18570/1/document.do'
+            quote: 'The board of county commissioners of any county in this state may employ a county road superintendent and by resolution provide that such county road superintendent, subject to supervisory powers in the board of county commissioners, shall have charge of all work of construction and maintenance of county roads and bridges, and the purchasing of equipment, materials and supplies therefor.'
+            citation: 'NMSA 1978, § 67-4-3'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18505/1/document.do'
+            quote: 'Boards of county commissioners are authorized to levy a tax on all taxable property in the county for general county purposes, including salaries and expenses of county officers, deputies and employees, subject to maximum rates provided by law.'
+            citation: 'NMSA 1978, § 4-38-17'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18505/1/document.do'
+            quote: 'A board of county commissioners may set the salaries of such employees and deputies as it feels necessary to discharge the functions of the county, except that elected county officials have the authority to hire and recommend the salaries of persons employed by them to carry out the duties and responsibilities of the offices to which they are elected.'
+            citation: 'NMSA 1978, § 4-38-19(A)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18506/1/document.do'
+            quote: 'The board of county commissioners in each county in the state shall, ex officio and without additional compensation, constitute a county board of finance and as such shall, subject to the limitations of this act, have supervision over the determination of the qualifications and selection of banks, savings and loan associations and credit unions, whose deposits are insured by an agency of the United States, to receive the public money of their respective counties'
+            citation: 'NMSA 1978, § 6-10-8'
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: 'The board of county commissioners shall designate as the polling place or places, as the case may be, in each precinct, other than a mail ballot election precinct, the most convenient and suitable public building or public school building in the precinct that can be obtained.'
+            citation: 'NMSA 1978, § 1-3-7(B)'
         pay:
           local: true
         pay_range: null
@@ -489,6 +843,15 @@ government_types:
           source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
           quote: 'D. All county officers, after having served two consecutive four-year terms, shall be ineligible to hold any county office for two years thereafter.'
           citation: 'N.M. Const. art. X, § 2(D)'
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         schedule: 'nm_county_commission'
         track_set: 'nm_county_partisan'
         partisan:
@@ -496,7 +859,57 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: 'C. Candidates for any county office listed in the proclamation issued pursuant to Section 1-8-13 NMSA 1978 shall have their names placed on the primary election ballot by filing declarations of candidacy and paying a fifty-dollar ($50.00) filing fee or filing a nominating petition containing no fewer than ten signatures for offices elected by district or twenty signatures for offices elected countywide at the time of filing declarations of candidacy with the proper filing officer.'
           citation: 'NMSA 1978, § 1-8-21(C)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do'
+            quote: 'a county zoning authority may adopt a zoning ordinance applicable to all or any portion of the territory within the county that is not within the zoning jurisdiction of a municipality;'
+            citation: 'NMSA 1978, § 3-21-2(A)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do'
+            quote: 'Counties having authority to regulate building and zoning under Sections 3-21-1 through 3-21-14 NMSA 1978, may enact ordinances to carry out that authority the same as a municipality, except where inconsistent with statutory or constitutional limitations placed on counties.'
+            citation: 'NMSA 1978, § 3-21-13(A)'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18447/1/document.do'
+            quote: 'The local or regional government shall review each application for public support submitted pursuant to Section 5-10-8 NMSA 1978, and any public support shall be approved by ordinance.'
+            citation: 'NMSA 1978, § 5-10-9(A)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18533/1/document.do'
+            quote: 'The common jails shall be under the control of the respective sheriffs, independent contractors or jail administrators hired by the board of county commissioners or other local public body or combination thereof, and the same shall be used as prisons in the respective counties.'
+            citation: 'NMSA 1978, § 33-3-1(A)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18527/1/document.do'
+            quote: 'A county: A. may budget for expenditure on ambulance services, burial expenses, hospital or medical expenses for indigent residents of that county and for costs of development of a countywide or multicounty health plan.'
+            citation: 'NMSA 1978, § 27-5-6(A)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18570/1/document.do'
+            quote: 'The board of county commissioners of any county in this state may employ a county road superintendent and by resolution provide that such county road superintendent, subject to supervisory powers in the board of county commissioners, shall have charge of all work of construction and maintenance of county roads and bridges, and the purchasing of equipment, materials and supplies therefor.'
+            citation: 'NMSA 1978, § 67-4-3'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18505/1/document.do'
+            quote: 'Boards of county commissioners are authorized to levy a tax on all taxable property in the county for general county purposes, including salaries and expenses of county officers, deputies and employees, subject to maximum rates provided by law.'
+            citation: 'NMSA 1978, § 4-38-17'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18505/1/document.do'
+            quote: 'A board of county commissioners may set the salaries of such employees and deputies as it feels necessary to discharge the functions of the county, except that elected county officials have the authority to hire and recommend the salaries of persons employed by them to carry out the duties and responsibilities of the offices to which they are elected.'
+            citation: 'NMSA 1978, § 4-38-19(A)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18506/1/document.do'
+            quote: 'The board of county commissioners in each county in the state shall, ex officio and without additional compensation, constitute a county board of finance and as such shall, subject to the limitations of this act, have supervision over the determination of the qualifications and selection of banks, savings and loan associations and credit unions, whose deposits are insured by an agency of the United States, to receive the public money of their respective counties'
+            citation: 'NMSA 1978, § 6-10-8'
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: 'The board of county commissioners shall designate as the polling place or places, as the case may be, in each precinct, other than a mail ballot election precinct, the most convenient and suitable public building or public school building in the precinct that can be obtained.'
+            citation: 'NMSA 1978, § 1-3-7(B)'
         pay:
           local: true
         pay_range: null
@@ -548,6 +961,15 @@ government_types:
           source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
           quote: 'D. All county officers, after having served two consecutive four-year terms, shall be ineligible to hold any county office for two years thereafter.'
           citation: 'N.M. Const. art. X, § 2(D)'
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         schedule: 'nm_county_commission'
         track_set: 'nm_county_partisan'
         partisan:
@@ -555,7 +977,57 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: 'C. Candidates for any county office listed in the proclamation issued pursuant to Section 1-8-13 NMSA 1978 shall have their names placed on the primary election ballot by filing declarations of candidacy and paying a fifty-dollar ($50.00) filing fee or filing a nominating petition containing no fewer than ten signatures for offices elected by district or twenty signatures for offices elected countywide at the time of filing declarations of candidacy with the proper filing officer.'
           citation: 'NMSA 1978, § 1-8-21(C)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do'
+            quote: 'a county zoning authority may adopt a zoning ordinance applicable to all or any portion of the territory within the county that is not within the zoning jurisdiction of a municipality;'
+            citation: 'NMSA 1978, § 3-21-2(A)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do'
+            quote: 'Counties having authority to regulate building and zoning under Sections 3-21-1 through 3-21-14 NMSA 1978, may enact ordinances to carry out that authority the same as a municipality, except where inconsistent with statutory or constitutional limitations placed on counties.'
+            citation: 'NMSA 1978, § 3-21-13(A)'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18447/1/document.do'
+            quote: 'The local or regional government shall review each application for public support submitted pursuant to Section 5-10-8 NMSA 1978, and any public support shall be approved by ordinance.'
+            citation: 'NMSA 1978, § 5-10-9(A)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18533/1/document.do'
+            quote: 'The common jails shall be under the control of the respective sheriffs, independent contractors or jail administrators hired by the board of county commissioners or other local public body or combination thereof, and the same shall be used as prisons in the respective counties.'
+            citation: 'NMSA 1978, § 33-3-1(A)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18527/1/document.do'
+            quote: 'A county: A. may budget for expenditure on ambulance services, burial expenses, hospital or medical expenses for indigent residents of that county and for costs of development of a countywide or multicounty health plan.'
+            citation: 'NMSA 1978, § 27-5-6(A)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18570/1/document.do'
+            quote: 'The board of county commissioners of any county in this state may employ a county road superintendent and by resolution provide that such county road superintendent, subject to supervisory powers in the board of county commissioners, shall have charge of all work of construction and maintenance of county roads and bridges, and the purchasing of equipment, materials and supplies therefor.'
+            citation: 'NMSA 1978, § 67-4-3'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18505/1/document.do'
+            quote: 'Boards of county commissioners are authorized to levy a tax on all taxable property in the county for general county purposes, including salaries and expenses of county officers, deputies and employees, subject to maximum rates provided by law.'
+            citation: 'NMSA 1978, § 4-38-17'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18505/1/document.do'
+            quote: 'A board of county commissioners may set the salaries of such employees and deputies as it feels necessary to discharge the functions of the county, except that elected county officials have the authority to hire and recommend the salaries of persons employed by them to carry out the duties and responsibilities of the offices to which they are elected.'
+            citation: 'NMSA 1978, § 4-38-19(A)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18506/1/document.do'
+            quote: 'The board of county commissioners in each county in the state shall, ex officio and without additional compensation, constitute a county board of finance and as such shall, subject to the limitations of this act, have supervision over the determination of the qualifications and selection of banks, savings and loan associations and credit unions, whose deposits are insured by an agency of the United States, to receive the public money of their respective counties'
+            citation: 'NMSA 1978, § 6-10-8'
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: 'The board of county commissioners shall designate as the polling place or places, as the case may be, in each precinct, other than a mail ballot election precinct, the most convenient and suitable public building or public school building in the precinct that can be obtained.'
+            citation: 'NMSA 1978, § 1-3-7(B)'
         pay:
           local: true
         pay_range: null
@@ -607,6 +1079,15 @@ government_types:
           source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
           quote: 'D. All county officers, after having served two consecutive four-year terms, shall be ineligible to hold any county office for two years thereafter.'
           citation: 'N.M. Const. art. X, § 2(D)'
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         schedule: 'nm_county_commission'
         track_set: 'nm_county_partisan'
         partisan:
@@ -614,7 +1095,57 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: 'C. Candidates for any county office listed in the proclamation issued pursuant to Section 1-8-13 NMSA 1978 shall have their names placed on the primary election ballot by filing declarations of candidacy and paying a fifty-dollar ($50.00) filing fee or filing a nominating petition containing no fewer than ten signatures for offices elected by district or twenty signatures for offices elected countywide at the time of filing declarations of candidacy with the proper filing officer.'
           citation: 'NMSA 1978, § 1-8-21(C)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do'
+            quote: 'a county zoning authority may adopt a zoning ordinance applicable to all or any portion of the territory within the county that is not within the zoning jurisdiction of a municipality;'
+            citation: 'NMSA 1978, § 3-21-2(A)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do'
+            quote: 'Counties having authority to regulate building and zoning under Sections 3-21-1 through 3-21-14 NMSA 1978, may enact ordinances to carry out that authority the same as a municipality, except where inconsistent with statutory or constitutional limitations placed on counties.'
+            citation: 'NMSA 1978, § 3-21-13(A)'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18447/1/document.do'
+            quote: 'The local or regional government shall review each application for public support submitted pursuant to Section 5-10-8 NMSA 1978, and any public support shall be approved by ordinance.'
+            citation: 'NMSA 1978, § 5-10-9(A)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18533/1/document.do'
+            quote: 'The common jails shall be under the control of the respective sheriffs, independent contractors or jail administrators hired by the board of county commissioners or other local public body or combination thereof, and the same shall be used as prisons in the respective counties.'
+            citation: 'NMSA 1978, § 33-3-1(A)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18527/1/document.do'
+            quote: 'A county: A. may budget for expenditure on ambulance services, burial expenses, hospital or medical expenses for indigent residents of that county and for costs of development of a countywide or multicounty health plan.'
+            citation: 'NMSA 1978, § 27-5-6(A)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18570/1/document.do'
+            quote: 'The board of county commissioners of any county in this state may employ a county road superintendent and by resolution provide that such county road superintendent, subject to supervisory powers in the board of county commissioners, shall have charge of all work of construction and maintenance of county roads and bridges, and the purchasing of equipment, materials and supplies therefor.'
+            citation: 'NMSA 1978, § 67-4-3'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18505/1/document.do'
+            quote: 'Boards of county commissioners are authorized to levy a tax on all taxable property in the county for general county purposes, including salaries and expenses of county officers, deputies and employees, subject to maximum rates provided by law.'
+            citation: 'NMSA 1978, § 4-38-17'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18505/1/document.do'
+            quote: 'A board of county commissioners may set the salaries of such employees and deputies as it feels necessary to discharge the functions of the county, except that elected county officials have the authority to hire and recommend the salaries of persons employed by them to carry out the duties and responsibilities of the offices to which they are elected.'
+            citation: 'NMSA 1978, § 4-38-19(A)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18506/1/document.do'
+            quote: 'The board of county commissioners in each county in the state shall, ex officio and without additional compensation, constitute a county board of finance and as such shall, subject to the limitations of this act, have supervision over the determination of the qualifications and selection of banks, savings and loan associations and credit unions, whose deposits are insured by an agency of the United States, to receive the public money of their respective counties'
+            citation: 'NMSA 1978, § 6-10-8'
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: 'The board of county commissioners shall designate as the polling place or places, as the case may be, in each precinct, other than a mail ballot election precinct, the most convenient and suitable public building or public school building in the precinct that can be obtained.'
+            citation: 'NMSA 1978, § 1-3-7(B)'
         pay:
           local: true
         pay_range: null
@@ -666,6 +1197,15 @@ government_types:
           source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
           quote: 'D. All county officers, after having served two consecutive four-year terms, shall be ineligible to hold any county office for two years thereafter.'
           citation: 'N.M. Const. art. X, § 2(D)'
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         schedule: 'nm_county_commission'
         track_set: 'nm_county_partisan'
         partisan:
@@ -673,7 +1213,57 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: 'C. Candidates for any county office listed in the proclamation issued pursuant to Section 1-8-13 NMSA 1978 shall have their names placed on the primary election ballot by filing declarations of candidacy and paying a fifty-dollar ($50.00) filing fee or filing a nominating petition containing no fewer than ten signatures for offices elected by district or twenty signatures for offices elected countywide at the time of filing declarations of candidacy with the proper filing officer.'
           citation: 'NMSA 1978, § 1-8-21(C)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do'
+            quote: 'a county zoning authority may adopt a zoning ordinance applicable to all or any portion of the territory within the county that is not within the zoning jurisdiction of a municipality;'
+            citation: 'NMSA 1978, § 3-21-2(A)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do'
+            quote: 'Counties having authority to regulate building and zoning under Sections 3-21-1 through 3-21-14 NMSA 1978, may enact ordinances to carry out that authority the same as a municipality, except where inconsistent with statutory or constitutional limitations placed on counties.'
+            citation: 'NMSA 1978, § 3-21-13(A)'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18447/1/document.do'
+            quote: 'The local or regional government shall review each application for public support submitted pursuant to Section 5-10-8 NMSA 1978, and any public support shall be approved by ordinance.'
+            citation: 'NMSA 1978, § 5-10-9(A)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18533/1/document.do'
+            quote: 'The common jails shall be under the control of the respective sheriffs, independent contractors or jail administrators hired by the board of county commissioners or other local public body or combination thereof, and the same shall be used as prisons in the respective counties.'
+            citation: 'NMSA 1978, § 33-3-1(A)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18527/1/document.do'
+            quote: 'A county: A. may budget for expenditure on ambulance services, burial expenses, hospital or medical expenses for indigent residents of that county and for costs of development of a countywide or multicounty health plan.'
+            citation: 'NMSA 1978, § 27-5-6(A)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18570/1/document.do'
+            quote: 'The board of county commissioners of any county in this state may employ a county road superintendent and by resolution provide that such county road superintendent, subject to supervisory powers in the board of county commissioners, shall have charge of all work of construction and maintenance of county roads and bridges, and the purchasing of equipment, materials and supplies therefor.'
+            citation: 'NMSA 1978, § 67-4-3'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18505/1/document.do'
+            quote: 'Boards of county commissioners are authorized to levy a tax on all taxable property in the county for general county purposes, including salaries and expenses of county officers, deputies and employees, subject to maximum rates provided by law.'
+            citation: 'NMSA 1978, § 4-38-17'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18505/1/document.do'
+            quote: 'A board of county commissioners may set the salaries of such employees and deputies as it feels necessary to discharge the functions of the county, except that elected county officials have the authority to hire and recommend the salaries of persons employed by them to carry out the duties and responsibilities of the offices to which they are elected.'
+            citation: 'NMSA 1978, § 4-38-19(A)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18506/1/document.do'
+            quote: 'The board of county commissioners in each county in the state shall, ex officio and without additional compensation, constitute a county board of finance and as such shall, subject to the limitations of this act, have supervision over the determination of the qualifications and selection of banks, savings and loan associations and credit unions, whose deposits are insured by an agency of the United States, to receive the public money of their respective counties'
+            citation: 'NMSA 1978, § 6-10-8'
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: 'The board of county commissioners shall designate as the polling place or places, as the case may be, in each precinct, other than a mail ballot election precinct, the most convenient and suitable public building or public school building in the precinct that can be obtained.'
+            citation: 'NMSA 1978, § 1-3-7(B)'
         pay:
           local: true
         pay_range: null
@@ -710,6 +1300,15 @@ government_types:
           quote: 'A. In each county all county commissioners shall be elected to serve four-year terms, subject to the provisions of Subsection B of this section.'
           citation: 'NMSA 1978, § 4-38-6(A)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         schedule: 'nm_county_commission'
         track_set: 'nm_county_partisan'
         partisan:
@@ -717,7 +1316,57 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: 'C. Candidates for any county office listed in the proclamation issued pursuant to Section 1-8-13 NMSA 1978 shall have their names placed on the primary election ballot by filing declarations of candidacy and paying a fifty-dollar ($50.00) filing fee or filing a nominating petition containing no fewer than ten signatures for offices elected by district or twenty signatures for offices elected countywide at the time of filing declarations of candidacy with the proper filing officer.'
           citation: 'NMSA 1978, § 1-8-21(C)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do'
+            quote: 'a county zoning authority may adopt a zoning ordinance applicable to all or any portion of the territory within the county that is not within the zoning jurisdiction of a municipality;'
+            citation: 'NMSA 1978, § 3-21-2(A)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do'
+            quote: 'Counties having authority to regulate building and zoning under Sections 3-21-1 through 3-21-14 NMSA 1978, may enact ordinances to carry out that authority the same as a municipality, except where inconsistent with statutory or constitutional limitations placed on counties.'
+            citation: 'NMSA 1978, § 3-21-13(A)'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18447/1/document.do'
+            quote: 'The local or regional government shall review each application for public support submitted pursuant to Section 5-10-8 NMSA 1978, and any public support shall be approved by ordinance.'
+            citation: 'NMSA 1978, § 5-10-9(A)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18533/1/document.do'
+            quote: 'The common jails shall be under the control of the respective sheriffs, independent contractors or jail administrators hired by the board of county commissioners or other local public body or combination thereof, and the same shall be used as prisons in the respective counties.'
+            citation: 'NMSA 1978, § 33-3-1(A)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18527/1/document.do'
+            quote: 'A county: A. may budget for expenditure on ambulance services, burial expenses, hospital or medical expenses for indigent residents of that county and for costs of development of a countywide or multicounty health plan.'
+            citation: 'NMSA 1978, § 27-5-6(A)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18570/1/document.do'
+            quote: 'The board of county commissioners of any county in this state may employ a county road superintendent and by resolution provide that such county road superintendent, subject to supervisory powers in the board of county commissioners, shall have charge of all work of construction and maintenance of county roads and bridges, and the purchasing of equipment, materials and supplies therefor.'
+            citation: 'NMSA 1978, § 67-4-3'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18505/1/document.do'
+            quote: 'Boards of county commissioners are authorized to levy a tax on all taxable property in the county for general county purposes, including salaries and expenses of county officers, deputies and employees, subject to maximum rates provided by law.'
+            citation: 'NMSA 1978, § 4-38-17'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18505/1/document.do'
+            quote: 'A board of county commissioners may set the salaries of such employees and deputies as it feels necessary to discharge the functions of the county, except that elected county officials have the authority to hire and recommend the salaries of persons employed by them to carry out the duties and responsibilities of the offices to which they are elected.'
+            citation: 'NMSA 1978, § 4-38-19(A)'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18506/1/document.do'
+            quote: 'The board of county commissioners in each county in the state shall, ex officio and without additional compensation, constitute a county board of finance and as such shall, subject to the limitations of this act, have supervision over the determination of the qualifications and selection of banks, savings and loan associations and credit unions, whose deposits are insured by an agency of the United States, to receive the public money of their respective counties'
+            citation: 'NMSA 1978, § 6-10-8'
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: 'The board of county commissioners shall designate as the polling place or places, as the case may be, in each precinct, other than a mail ballot election precinct, the most convenient and suitable public building or public school building in the precinct that can be obtained.'
+            citation: 'NMSA 1978, § 1-3-7(B)'
         pay: null
         pay_range: null
         benefits: null
@@ -763,6 +1412,15 @@ government_types:
           quote: 'The Council consists of seven councilors elected at large for four-year, staggered terms.'
           citation: 'Los Alamos County, County Council'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         schedule: 'nm_county_commission'
         track_set: 'nm_county_partisan'
         partisan:
@@ -814,6 +1472,15 @@ government_types:
           source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
           quote: 'D. All county officers, after having served two consecutive four-year terms, shall be ineligible to hold any county office for two years thereafter.'
           citation: 'N.M. Const. art. X, § 2(D)'
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         schedule: 'nm_county_row'
         track_set: 'nm_county_partisan'
         partisan:
@@ -821,7 +1488,17 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: 'C. Candidates for any county office listed in the proclamation issued pursuant to Section 1-8-13 NMSA 1978 shall have their names placed on the primary election ballot by filing declarations of candidacy and paying a fifty-dollar ($50.00) filing fee or filing a nominating petition containing no fewer than ten signatures for offices elected by district or twenty signatures for offices elected countywide at the time of filing declarations of candidacy with the proper filing officer.'
           citation: 'NMSA 1978, § 1-8-21(C)'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: 'The county clerk shall prepare and supply the ballots used in elections conducted under the Election Code [Chapter 1 NMSA 1978]. The secretary of state may assist in preparing and supplying ballots.'
+            citation: 'NMSA 1978, § 1-10-2'
+          - power: 'poll-worker-appointments'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
+            quote: 'The county clerk on or before forty-two days next preceding a statewide election shall appoint the necessary election boards for that election, and before twenty-one days next preceding a special election the county clerk shall appoint the necessary election boards for that election.'
+            citation: 'NMSA 1978, § 1-2-6(A)'
         pay:
           local: true
         pay_range: null
@@ -868,6 +1545,15 @@ government_types:
           source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
           quote: 'D. All county officers, after having served two consecutive four-year terms, shall be ineligible to hold any county office for two years thereafter.'
           citation: 'N.M. Const. art. X, § 2(D)'
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         schedule: 'nm_county_row'
         track_set: 'nm_county_partisan'
         partisan:
@@ -875,7 +1561,12 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: 'C. Candidates for any county office listed in the proclamation issued pursuant to Section 1-8-13 NMSA 1978 shall have their names placed on the primary election ballot by filing declarations of candidacy and paying a fifty-dollar ($50.00) filing fee or filing a nominating petition containing no fewer than ten signatures for offices elected by district or twenty signatures for offices elected countywide at the time of filing declarations of candidacy with the proper filing officer.'
           citation: 'NMSA 1978, § 1-8-21(C)'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18506/1/document.do'
+            quote: 'County or municipal treasurers, with the advice and consent of their respective boards of finance charged with the supervision and control of the respective funds, may invest all sinking funds or money remaining unexpended from the proceeds of any issue of bonds or other negotiable securities of any county, municipality or school district that is entrusted to their care and custody'
+            citation: 'NMSA 1978, § 6-10-10(F)'
         pay:
           local: true
         pay_range: null
@@ -919,6 +1610,15 @@ government_types:
           source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
           quote: 'D. All county officers, after having served two consecutive four-year terms, shall be ineligible to hold any county office for two years thereafter.'
           citation: 'N.M. Const. art. X, § 2(D)'
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         schedule: 'nm_county_row'
         track_set: 'nm_county_partisan'
         partisan:
@@ -926,7 +1626,12 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: 'C. Candidates for any county office listed in the proclamation issued pursuant to Section 1-8-13 NMSA 1978 shall have their names placed on the primary election ballot by filing declarations of candidacy and paying a fifty-dollar ($50.00) filing fee or filing a nominating petition containing no fewer than ten signatures for offices elected by district or twenty signatures for offices elected countywide at the time of filing declarations of candidacy with the proper filing officer.'
           citation: 'NMSA 1978, § 1-8-21(C)'
-        powers: []
+        powers:
+          - power: 'property-assessment'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18507/1/document.do'
+            quote: 'The county assessor is responsible and has the authority for the valuation of all property subject to valuation for property taxation purposes in the county except the property specified by Subsections B and C of this section.'
+            citation: 'NMSA 1978, § 7-36-2(A)'
         pay:
           local: true
         pay_range: null
@@ -970,6 +1675,15 @@ government_types:
           source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
           quote: 'D. All county officers, after having served two consecutive four-year terms, shall be ineligible to hold any county office for two years thereafter.'
           citation: 'N.M. Const. art. X, § 2(D)'
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         schedule: 'nm_county_row'
         track_set: 'nm_county_partisan'
         partisan:
@@ -977,7 +1691,12 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: 'C. Candidates for any county office listed in the proclamation issued pursuant to Section 1-8-13 NMSA 1978 shall have their names placed on the primary election ballot by filing declarations of candidacy and paying a fifty-dollar ($50.00) filing fee or filing a nominating petition containing no fewer than ten signatures for offices elected by district or twenty signatures for offices elected countywide at the time of filing declarations of candidacy with the proper filing officer.'
           citation: 'NMSA 1978, § 1-8-21(C)'
-        powers: []
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18505/1/document.do'
+            quote: 'The sheriff shall be conservator of the peace within his county; shall suppress assaults and batteries, and apprehend and commit to jail, all felons and traitors, and cause all offenders to keep the peace and to appear at the next term of the court and answer such charges as may be preferred against them.'
+            citation: 'NMSA 1978, § 4-41-2'
         pay:
           local: true
         pay_range: null
@@ -1020,6 +1739,15 @@ government_types:
           quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
           citation: 'N.M. Const. art. VI, § 24'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         schedule: 'nm_county_district_attorney'
         track_set: 'nm_county_partisan'
         partisan:
@@ -1027,7 +1755,12 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: "C. the date on which declarations of candidacy and nominating petitions for United States representative, any office voted upon by all the voters of the state, a legislative office, the office of district judge, district attorney, public education commission or magistrate shall be filed and the places where they shall be filed in order to have the candidates' names printed on the official ballot of their party at the primary election or in order to have the candidates' names printed on the official ballot at the general election, as applicable;"
           citation: 'NMSA 1978, § 1-8-13(C)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18536/1/document.do'
+            quote: 'Each district attorney shall: (1) prosecute and defend for the state in all courts of record of the counties of his district all cases, criminal and civil, in which the state or any county in his district may be a party or may be interested;'
+            citation: 'NMSA 1978, § 36-1-18(A)(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -1080,6 +1813,15 @@ government_types:
           quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
           citation: 'N.M. Const. art. VI, § 24'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         schedule: 'nm_county_district_attorney'
         track_set: 'nm_county_partisan'
         partisan:
@@ -1087,7 +1829,12 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: "C. the date on which declarations of candidacy and nominating petitions for United States representative, any office voted upon by all the voters of the state, a legislative office, the office of district judge, district attorney, public education commission or magistrate shall be filed and the places where they shall be filed in order to have the candidates' names printed on the official ballot of their party at the primary election or in order to have the candidates' names printed on the official ballot at the general election, as applicable;"
           citation: 'NMSA 1978, § 1-8-13(C)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18536/1/document.do'
+            quote: 'Each district attorney shall: (1) prosecute and defend for the state in all courts of record of the counties of his district all cases, criminal and civil, in which the state or any county in his district may be a party or may be interested;'
+            citation: 'NMSA 1978, § 36-1-18(A)(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -1139,6 +1886,15 @@ government_types:
           quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
           citation: 'N.M. Const. art. VI, § 24'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         schedule: 'nm_county_district_attorney'
         track_set: 'nm_county_partisan'
         partisan:
@@ -1146,7 +1902,12 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: "C. the date on which declarations of candidacy and nominating petitions for United States representative, any office voted upon by all the voters of the state, a legislative office, the office of district judge, district attorney, public education commission or magistrate shall be filed and the places where they shall be filed in order to have the candidates' names printed on the official ballot of their party at the primary election or in order to have the candidates' names printed on the official ballot at the general election, as applicable;"
           citation: 'NMSA 1978, § 1-8-13(C)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18536/1/document.do'
+            quote: 'Each district attorney shall: (1) prosecute and defend for the state in all courts of record of the counties of his district all cases, criminal and civil, in which the state or any county in his district may be a party or may be interested;'
+            citation: 'NMSA 1978, § 36-1-18(A)(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -1198,6 +1959,15 @@ government_types:
           quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
           citation: 'N.M. Const. art. VI, § 24'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         schedule: 'nm_county_district_attorney'
         track_set: 'nm_county_partisan'
         partisan:
@@ -1205,7 +1975,12 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: "C. the date on which declarations of candidacy and nominating petitions for United States representative, any office voted upon by all the voters of the state, a legislative office, the office of district judge, district attorney, public education commission or magistrate shall be filed and the places where they shall be filed in order to have the candidates' names printed on the official ballot of their party at the primary election or in order to have the candidates' names printed on the official ballot at the general election, as applicable;"
           citation: 'NMSA 1978, § 1-8-13(C)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18536/1/document.do'
+            quote: 'Each district attorney shall: (1) prosecute and defend for the state in all courts of record of the counties of his district all cases, criminal and civil, in which the state or any county in his district may be a party or may be interested;'
+            citation: 'NMSA 1978, § 36-1-18(A)(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -1258,6 +2033,15 @@ government_types:
           quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
           citation: 'N.M. Const. art. VI, § 24'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         schedule: 'nm_county_district_attorney'
         track_set: 'nm_county_partisan'
         partisan:
@@ -1265,7 +2049,12 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: "C. the date on which declarations of candidacy and nominating petitions for United States representative, any office voted upon by all the voters of the state, a legislative office, the office of district judge, district attorney, public education commission or magistrate shall be filed and the places where they shall be filed in order to have the candidates' names printed on the official ballot of their party at the primary election or in order to have the candidates' names printed on the official ballot at the general election, as applicable;"
           citation: 'NMSA 1978, § 1-8-13(C)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18536/1/document.do'
+            quote: 'Each district attorney shall: (1) prosecute and defend for the state in all courts of record of the counties of his district all cases, criminal and civil, in which the state or any county in his district may be a party or may be interested;'
+            citation: 'NMSA 1978, § 36-1-18(A)(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -1318,6 +2107,15 @@ government_types:
           quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
           citation: 'N.M. Const. art. VI, § 24'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         schedule: 'nm_county_district_attorney'
         track_set: 'nm_county_partisan'
         partisan:
@@ -1325,7 +2123,12 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: "C. the date on which declarations of candidacy and nominating petitions for United States representative, any office voted upon by all the voters of the state, a legislative office, the office of district judge, district attorney, public education commission or magistrate shall be filed and the places where they shall be filed in order to have the candidates' names printed on the official ballot of their party at the primary election or in order to have the candidates' names printed on the official ballot at the general election, as applicable;"
           citation: 'NMSA 1978, § 1-8-13(C)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18536/1/document.do'
+            quote: 'Each district attorney shall: (1) prosecute and defend for the state in all courts of record of the counties of his district all cases, criminal and civil, in which the state or any county in his district may be a party or may be interested;'
+            citation: 'NMSA 1978, § 36-1-18(A)(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -1378,6 +2181,15 @@ government_types:
           quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
           citation: 'N.M. Const. art. VI, § 24'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         schedule: 'nm_county_district_attorney'
         track_set: 'nm_county_partisan'
         partisan:
@@ -1385,7 +2197,12 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: "C. the date on which declarations of candidacy and nominating petitions for United States representative, any office voted upon by all the voters of the state, a legislative office, the office of district judge, district attorney, public education commission or magistrate shall be filed and the places where they shall be filed in order to have the candidates' names printed on the official ballot of their party at the primary election or in order to have the candidates' names printed on the official ballot at the general election, as applicable;"
           citation: 'NMSA 1978, § 1-8-13(C)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18536/1/document.do'
+            quote: 'Each district attorney shall: (1) prosecute and defend for the state in all courts of record of the counties of his district all cases, criminal and civil, in which the state or any county in his district may be a party or may be interested;'
+            citation: 'NMSA 1978, § 36-1-18(A)(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -1438,6 +2255,15 @@ government_types:
           quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
           citation: 'N.M. Const. art. VI, § 24'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         schedule: 'nm_county_district_attorney'
         track_set: 'nm_county_partisan'
         partisan:
@@ -1445,7 +2271,12 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: "C. the date on which declarations of candidacy and nominating petitions for United States representative, any office voted upon by all the voters of the state, a legislative office, the office of district judge, district attorney, public education commission or magistrate shall be filed and the places where they shall be filed in order to have the candidates' names printed on the official ballot of their party at the primary election or in order to have the candidates' names printed on the official ballot at the general election, as applicable;"
           citation: 'NMSA 1978, § 1-8-13(C)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18536/1/document.do'
+            quote: 'Each district attorney shall: (1) prosecute and defend for the state in all courts of record of the counties of his district all cases, criminal and civil, in which the state or any county in his district may be a party or may be interested;'
+            citation: 'NMSA 1978, § 36-1-18(A)(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -1498,6 +2329,15 @@ government_types:
           quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
           citation: 'N.M. Const. art. VI, § 24'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         schedule: 'nm_county_district_attorney'
         track_set: 'nm_county_partisan'
         partisan:
@@ -1505,7 +2345,12 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: "C. the date on which declarations of candidacy and nominating petitions for United States representative, any office voted upon by all the voters of the state, a legislative office, the office of district judge, district attorney, public education commission or magistrate shall be filed and the places where they shall be filed in order to have the candidates' names printed on the official ballot of their party at the primary election or in order to have the candidates' names printed on the official ballot at the general election, as applicable;"
           citation: 'NMSA 1978, § 1-8-13(C)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18536/1/document.do'
+            quote: 'Each district attorney shall: (1) prosecute and defend for the state in all courts of record of the counties of his district all cases, criminal and civil, in which the state or any county in his district may be a party or may be interested;'
+            citation: 'NMSA 1978, § 36-1-18(A)(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -1558,6 +2403,15 @@ government_types:
           quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
           citation: 'N.M. Const. art. VI, § 24'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         schedule: 'nm_county_district_attorney'
         track_set: 'nm_county_partisan'
         partisan:
@@ -1565,7 +2419,12 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: "C. the date on which declarations of candidacy and nominating petitions for United States representative, any office voted upon by all the voters of the state, a legislative office, the office of district judge, district attorney, public education commission or magistrate shall be filed and the places where they shall be filed in order to have the candidates' names printed on the official ballot of their party at the primary election or in order to have the candidates' names printed on the official ballot at the general election, as applicable;"
           citation: 'NMSA 1978, § 1-8-13(C)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18536/1/document.do'
+            quote: 'Each district attorney shall: (1) prosecute and defend for the state in all courts of record of the counties of his district all cases, criminal and civil, in which the state or any county in his district may be a party or may be interested;'
+            citation: 'NMSA 1978, § 36-1-18(A)(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -1618,6 +2477,15 @@ government_types:
           quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
           citation: 'N.M. Const. art. VI, § 24'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         schedule: 'nm_county_district_attorney'
         track_set: 'nm_county_partisan'
         partisan:
@@ -1625,7 +2493,12 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: "C. the date on which declarations of candidacy and nominating petitions for United States representative, any office voted upon by all the voters of the state, a legislative office, the office of district judge, district attorney, public education commission or magistrate shall be filed and the places where they shall be filed in order to have the candidates' names printed on the official ballot of their party at the primary election or in order to have the candidates' names printed on the official ballot at the general election, as applicable;"
           citation: 'NMSA 1978, § 1-8-13(C)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18536/1/document.do'
+            quote: 'Each district attorney shall: (1) prosecute and defend for the state in all courts of record of the counties of his district all cases, criminal and civil, in which the state or any county in his district may be a party or may be interested;'
+            citation: 'NMSA 1978, § 36-1-18(A)(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -1677,6 +2550,15 @@ government_types:
           quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
           citation: 'N.M. Const. art. VI, § 24'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         schedule: 'nm_county_district_attorney'
         track_set: 'nm_county_partisan'
         partisan:
@@ -1684,7 +2566,12 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: "C. the date on which declarations of candidacy and nominating petitions for United States representative, any office voted upon by all the voters of the state, a legislative office, the office of district judge, district attorney, public education commission or magistrate shall be filed and the places where they shall be filed in order to have the candidates' names printed on the official ballot of their party at the primary election or in order to have the candidates' names printed on the official ballot at the general election, as applicable;"
           citation: 'NMSA 1978, § 1-8-13(C)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18536/1/document.do'
+            quote: 'Each district attorney shall: (1) prosecute and defend for the state in all courts of record of the counties of his district all cases, criminal and civil, in which the state or any county in his district may be a party or may be interested;'
+            citation: 'NMSA 1978, § 36-1-18(A)(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -1736,6 +2623,15 @@ government_types:
           quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
           citation: 'N.M. Const. art. VI, § 24'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         schedule: 'nm_county_district_attorney'
         track_set: 'nm_county_partisan'
         partisan:
@@ -1743,7 +2639,12 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: "C. the date on which declarations of candidacy and nominating petitions for United States representative, any office voted upon by all the voters of the state, a legislative office, the office of district judge, district attorney, public education commission or magistrate shall be filed and the places where they shall be filed in order to have the candidates' names printed on the official ballot of their party at the primary election or in order to have the candidates' names printed on the official ballot at the general election, as applicable;"
           citation: 'NMSA 1978, § 1-8-13(C)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18536/1/document.do'
+            quote: 'Each district attorney shall: (1) prosecute and defend for the state in all courts of record of the counties of his district all cases, criminal and civil, in which the state or any county in his district may be a party or may be interested;'
+            citation: 'NMSA 1978, § 36-1-18(A)(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -1796,6 +2697,15 @@ government_types:
           quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
           citation: 'N.M. Const. art. VI, § 24'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          quote: "The term of office of every state, county or district officer, except those elected to fill vacancies, shall commence on the first day of January next after the officer's election."
+          citation: 'N.M. Const. art. XX, § 3(A)'
         schedule: 'nm_county_district_attorney'
         track_set: 'nm_county_partisan'
         partisan:
@@ -1803,7 +2713,12 @@ government_types:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: "C. the date on which declarations of candidacy and nominating petitions for United States representative, any office voted upon by all the voters of the state, a legislative office, the office of district judge, district attorney, public education commission or magistrate shall be filed and the places where they shall be filed in order to have the candidates' names printed on the official ballot of their party at the primary election or in order to have the candidates' names printed on the official ballot at the general election, as applicable;"
           citation: 'NMSA 1978, § 1-8-13(C)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18536/1/document.do'
+            quote: 'Each district attorney shall: (1) prosecute and defend for the state in all courts of record of the counties of his district all cases, criminal and civil, in which the state or any county in his district may be a party or may be interested;'
+            citation: 'NMSA 1978, § 36-1-18(A)(1)'
         pay: null
         pay_range: null
         benefits: null
