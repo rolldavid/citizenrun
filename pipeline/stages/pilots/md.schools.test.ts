@@ -11,6 +11,7 @@ import { mdSchoolsPart } from '@citizenrun/rules/states/md/schools';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
 import type { StateTemplate } from '../../templates/schema.ts';
+import { fillLabel } from '../../templates/title.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries } from '../../templates/validate.ts';
@@ -217,6 +218,37 @@ describe('MD school and education boards', () => {
         appointed.has(entry.office_type),
       ),
     ).toEqual([]);
+  });
+
+  it("Harford's district members carry the councilmanic districts' letters", () => {
+    // Harford's school system is not among the saved units, so its entry is checked in the
+    // fragment: one member from each of the six councilmanic districts (§ 3-6A-01(d)(1)(i)), which
+    // are lettered A to F, as the county council's districts are.
+    const harford = templateOfficeEntries(fragment.template).find(
+      ({ entry }) => entry.key === 'harford-board-of-education',
+    )?.entry;
+    expect([
+      harford?.applies_to?.name_pattern,
+      harford?.seats.arrangement,
+      harford?.seats.district_count?.value,
+      harford?.seats.district_count?.citation,
+      harford?.seats.label_pattern,
+    ]).toEqual([
+      '^Harford County Public Schools$',
+      'by_district',
+      6,
+      'Md. Code, Educ. § 3-6A-01(d)(1)(i)',
+      'District {letter}',
+    ]);
+    const pattern = harford?.seats.label_pattern ?? '';
+    expect([1, 2, 3, 4, 5, 6].map((n) => fillLabel(pattern, n))).toEqual([
+      'District A',
+      'District B',
+      'District C',
+      'District D',
+      'District E',
+      'District F',
+    ]);
   });
 
   it('each saved unit expands to its offices', () => {
