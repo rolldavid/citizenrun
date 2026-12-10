@@ -4,7 +4,6 @@
 // Secretary by May 26 and may withdraw until May 29; federal and statewide party candidates May 5,
 // June 2 and June 5, each at 5:00 p.m. One party-primary case per office on the 2026 ballot.
 import type { RulesFixture } from '../../../types.ts';
-import { GUIDE_2026 } from './calendars.ts';
 import { DISTRICT_OFFICES, FEDERAL_AND_STATEWIDE_OFFICES, GOVERNOR, caseKey } from './offices.ts';
 
 const DATES =
@@ -20,7 +19,12 @@ const PRIMARY = { date: '2026-09-01', kind: 'primary', party: 'republican' } as 
 
 export const fixture: RulesFixture = {
   state: 'MA',
-  source: GUIDE_2026,
+  source: {
+    title: "Secretary of the Commonwealth of Massachusetts, A Candidate's Guide to Running for Office in 2026",
+    url: 'https://www.sec.state.ma.us/divisions/elections/download/getting-on-the-ballot/Candidates-Guide-2026.pdf',
+    retrievedOn: '2026-12-08',
+    sha256: '9e4dfea9047591a83e9360196c7874f9999e9940c742c20e7c0e22787ce878f5',
+  },
   contests: [
     {
       id: 'ma-2026-governor-contests',
