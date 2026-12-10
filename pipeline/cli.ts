@@ -106,6 +106,7 @@ import { HOME_COPY_SOURCE, HomeCopyError, assertRemoteTarget, homeCopy } from '.
 import { notePolls, readSources, runFreshness } from './lib/freshness.ts';
 import { housekeeping } from './lib/housekeeping.ts';
 import { runCollectLocal } from './collect/local.ts';
+import type { CollectLocalOptions } from './collect/local.ts';
 import {
   MAX_COLLECT_SHARDS,
   entriesForIds,
@@ -3333,6 +3334,31 @@ function localFetchArgs(args: ParsedArgs): CollectLocalArgs | null {
   return { state, item: null, source: null };
 }
 
+/**
+ * collect-local's options over the repository's data files: the owner's folder from
+ * OWNER_SAVES_DIR, and every collect recipe, which runs through the visible window (A9).
+ */
+export function collectLocalRepoOptions(
+  ctx: RunContext,
+  local: CollectLocalArgs,
+  fetcher: PipelineFetcher,
+  data: Pick<CollectLocalOptions, 'items' | 'sources' | 'snapshots' | 'browser'>,
+): CollectLocalOptions {
+  return {
+    fetcher,
+    ...local,
+    dir: ctx.env.OWNER_SAVES_DIR ?? null,
+    ...data,
+    recipes: COLLECT_RECIPES,
+    print: (line) => {
+      console.log(line);
+    },
+    printError: (line) => {
+      console.error(line);
+    },
+  };
+}
+
 /** collect-local over the repository's data files, with the owner's folder from OWNER_SAVES_DIR. */
 const collectLocalFromRepo: CollectLocalRunner = async (ctx, local, fetcher) => {
   const [items, sources, snapshots] = await Promise.all([
@@ -3342,21 +3368,15 @@ const collectLocalFromRepo: CollectLocalRunner = async (ctx, local, fetcher) => 
   ]);
   const browser = lazyBrowser(fetcher, ctx.log);
   try {
-    const result = await runCollectLocal(ctx, {
-      fetcher,
-      ...local,
-      dir: ctx.env.OWNER_SAVES_DIR ?? null,
-      items,
-      sources,
-      snapshots,
-      browser: browser.open,
-      print: (line) => {
-        console.log(line);
-      },
-      printError: (line) => {
-        console.error(line);
-      },
-    });
+    const result = await runCollectLocal(
+      ctx,
+      collectLocalRepoOptions(ctx, local, fetcher, {
+        items,
+        sources,
+        snapshots,
+        browser: browser.open,
+      }),
+    );
     return result.exitCode;
   } finally {
     await browser.close();
@@ -3491,6 +3511,20 @@ function collectCommand(deps: CliDeps): Command {
           shards: plan.shards.map((ids) => [...ids]),
         });
         console.log(`shards=${String(plan.shards.length)} sources=${String(plan.entries.length)}`);
+        // The rows the plan leaves out, by reason (terms_unread: no terms reading yet, ruling R2).
+        const { dropped } = plan.summary;
+        console.log(
+          `dropped local_only=${String(dropped.local_only)} terms_forbid=${String(dropped.terms_forbid)} ` +
+            `terms_unread=${String(dropped.terms_unread)} not_planned=${String(dropped.not_planned)}`,
+        );
+        ctx.log.info('collect.plan', {
+          shards: plan.shards.length,
+          planned: plan.summary.planned,
+          localOnly: dropped.local_only,
+          termsForbid: dropped.terms_forbid,
+          termsUnread: dropped.terms_unread,
+          notPlanned: dropped.not_planned,
+        });
         return 0;
       }
       // The shards this process collects: one of the run's plan, or the whole plan.

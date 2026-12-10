@@ -109,7 +109,10 @@ export type ItemOutcome =
   | {
       readonly item: string;
       readonly result: 'saved';
-      /** The file written into the owner's folder; null for a candidate list kept in raw/filings/. */
+      /**
+       * The file written into the owner's folder; null when a recipe's files stay at the keys their
+       * consumer reads (a candidate list in raw/filings/, a bulk file at its dataset edition).
+       */
       readonly file: { readonly folder: string; readonly name: string } | null;
       readonly bytes: number;
     }

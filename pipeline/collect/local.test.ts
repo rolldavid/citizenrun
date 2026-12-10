@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PipelineEnv } from '../env.ts';
 import { bucketKeys } from '../lib/bucket.ts';
-import { SourceEntrySchema } from '../lib/data-files.ts';
+import { SnapshotSourceSchema, SourceEntrySchema } from '../lib/data-files.ts';
 import type { SourceEntry } from '../lib/data-files.ts';
 import type { BrowserSession } from '../lib/fetch/browser.ts';
 import { readManifest } from '../lib/fetch/browser-manifest.ts';
@@ -39,6 +39,7 @@ import {
   savedName,
 } from './local.ts';
 import type { CollectLocalOptions } from './local.ts';
+import { COLLECT_RECIPES } from './registry.ts';
 import type { CollectOutcome, CollectRecipe, CollectedFile } from './types.ts';
 
 const START = '2026-12-09T15:00:00.000Z';
@@ -634,6 +635,38 @@ describe('collect-local never loads a manual or terms-refused page (R2, A9)', ()
     );
   });
 
+  it('a blocked snapshot entry whose page is refused is left out of the run, with no request', async () => {
+    const window = new FakeWindow({ kind: 'document', status: 200, body: COUNCIL });
+    const requested: string[] = [];
+    const snapshot = (source: string, url: string) =>
+      SnapshotSourceSchema.parse({
+        source,
+        state: 'NC',
+        always: true,
+        blocked: true,
+        recipe: { kind: 'get', url },
+      });
+    const ran = await run(window, {
+      sources: [MANUAL_ROW],
+      items: [MANUAL_ITEM],
+      termsRefusedHosts: ['refused.example.gov'],
+      snapshots: [
+        snapshot('zz-manual-list', 'https://manual.example.gov/page'),
+        snapshot('zz-refused-list', 'https://refused.example.gov/list'),
+      ],
+      requested,
+    });
+    expect(requested).toEqual([]);
+    expect(window.built).toBe(false);
+    expect(
+      events(ran.lines, 'local_fetch.refused').map((line) => [line.source, line.host, line.reason]),
+    ).toEqual([
+      ['zz-manual-list', 'manual.example.gov', MANUAL_MODE],
+      ['zz-refused-list', 'refused.example.gov', MANUAL_MODE],
+    ]);
+    expect(ran.exitCode).toBe(0);
+  });
+
   it('the gate refuses a manual URL, a terms-refused host and a non-URL, and nothing else', () => {
     const gate = localGate({
       sources: [LOCAL_ROW, MANUAL_ROW],
@@ -729,6 +762,30 @@ describe('collect-local, a source with a recipe', () => {
     expect(ran.printed).toContain('  saved zz-local-page: at the keys its consumer reads');
     expect(await filesIn(join(folder, 'nc'))).toEqual([]);
     expect(ran.exitCode).toBe(0);
+  });
+
+  it("with the registry's recipes, Ohio's flag check still saves the window's page", async () => {
+    const ohio = sourceRow({
+      id: 'oh-cfs',
+      owner_item: 'zz-local-page',
+      mode: 'browser-local',
+      mode_reason: 'challenge_honest_browser',
+      mode_checked_on: '2026-12-08',
+    });
+    const ran = await run(new FakeWindow({ kind: 'document', status: 200, body: COUNCIL }), {
+      items: [GENERIC],
+      sources: [ohio],
+      recipes: COLLECT_RECIPES,
+    });
+    expect(ran.items).toEqual([
+      {
+        item: 'zz-local-page',
+        result: 'saved',
+        file: { folder: 'nc', name: 'zz-local-page-20261209.html' },
+        bytes: Buffer.byteLength(COUNCIL),
+      },
+    ]);
+    expect(events(ran.lines, 'collect_local.check')).toHaveLength(1);
   });
 
   it('a check recipe saves no file, so the page the window shows is the save', async () => {

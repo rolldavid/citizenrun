@@ -1443,7 +1443,7 @@
   closed: false
 - id: nh-cfs-downloads-page
   state: NH
-  title: 'New Hampshire Campaign Finance System: the downloads page'
+  title: 'New Hampshire Campaign Finance System: the receipts and expenditures exports, run from the downloads page'
   url: https://cfs.sos.nh.gov/public/cf/downloads
   folder: nh
   save_as: 'nh-cfs-downloads-page.html'
