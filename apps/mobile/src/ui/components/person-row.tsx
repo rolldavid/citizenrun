@@ -65,11 +65,14 @@ export function PersonRow({
   const written = handle === null ? null : AT + handle;
   const tagInLine = mark !== null && action !== null;
 
+  // Word spaces keep the printed parts apart in the page's text, so it reads as the row's name does.
   const subtitle: ReactNode = tagInLine ? (
     <View style={TAGGED_LINE}>
+      <WordSpace />
       {mark}
       {line === null ? null : (
         <View style={LINE}>
+          <WordSpace />
           <Text role="caption" tone="secondary">
             {line}
           </Text>
@@ -119,6 +122,7 @@ export function PersonRow({
           : {
               titleSuffix: (
                 <View style={HANDLE}>
+                  <WordSpace />
                   <Text role="meta" tone="secondary" numberOfLines={1}>
                     {written}
                   </Text>
