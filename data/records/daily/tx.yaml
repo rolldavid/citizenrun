@@ -1,0 +1,30 @@
+# DATA-records-daily (Texas). Sessions: the rows of the Open States monthly dump of 2026-12
+# (opencivicdata_legislativesession) for 2025 to 2027, read 2026-12-09. Own source: the
+# legislature's roll-call listing, opened 2026-12-09.
+state: TX
+openstates:
+  jurisdiction: 'ocd-jurisdiction/country:us/state:tx/government'
+  sessions:
+    - id: '89R'
+      name: '89th Legislature (2025)'
+      start: 2025-01-10
+      end: 2025-06-02
+    - id: '891'
+      name: '89th Legislature, 1st Called Session (2025)'
+      start: 2025-07-21
+      end: 2025-08-15
+    - id: '892'
+      name: '89th Legislature, 2nd Called Session (2025)'
+      start: 2025-08-18
+      end: 2025-09-18
+    - id: '90R'
+      name: '90th Legislature (2027)'
+      start: 2027-01-12
+      end: 2027-05-31
+own_source:
+  host: journals.house.texas.gov
+  listing_url: 'https://journals.house.texas.gov/'
+  format: html
+  parser: null
+  reason: "needs a search: the House and Senate journals carry the roll calls, and the journal index links no day's journal without script"
+chambers: [tx-house, tx-senate]

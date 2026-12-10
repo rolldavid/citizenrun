@@ -1,0 +1,22 @@
+# DATA-records-daily (Georgia). Sessions: the rows of the Open States monthly dump of 2026-12
+# (opencivicdata_legislativesession) for 2025 to 2027, read 2026-12-09. Own source: the
+# legislature's roll-call listing, opened 2026-12-09.
+state: GA
+openstates:
+  jurisdiction: 'ocd-jurisdiction/country:us/state:ga/government'
+  sessions:
+    - id: '2025_26'
+      name: '2025-2026 Regular Session'
+      start: 2025-01-13
+      end: 2026-04-02
+    - id: '2026_ss'
+      name: '2026 Special Session'
+      start: 2026-06-17
+      end: 2026-12-13
+own_source:
+  host: www.legis.ga.gov
+  listing_url: 'https://www.legis.ga.gov/'
+  format: html
+  parser: null
+  reason: 'needs a search: the site is a script application with no roll-call listing in its pages'
+chambers: [ga-house, ga-senate]
