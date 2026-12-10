@@ -8,7 +8,7 @@ import { z } from 'zod';
 
 import { SELECTORS } from '../selectors.ts';
 import { expectNoA11yViolations } from './helpers/a11y.ts';
-import { operationPath } from './helpers/api.ts';
+import { apiHeaders, operationPath } from './helpers/api.ts';
 import { t } from './helpers/catalog.ts';
 import { freezeClock } from './helpers/clock.ts';
 import { signedInState } from './helpers/session.ts';
@@ -109,6 +109,7 @@ test('a photo post goes live and shows on the profile', async ({
     const { officeWithDeadline } = seedFacts();
     const read = await page.request.get(
       operationPath('getOffice').replace('{idOrSlug}', encodeURIComponent(officeWithDeadline)),
+      { headers: await apiHeaders(page) },
     );
     expect(read.ok(), 'GET /v1/offices/:slug answers').toBe(true);
     const office = OfficeSchema.parse(await read.json());
