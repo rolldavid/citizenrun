@@ -46,7 +46,47 @@ government_types:
           source_url: https://www.legis.iowa.gov/docs/code/376.5.pdf
           quote: The published notice must list the names of all candidates, and must not contain any party designations.
           citation: Iowa Code § 376.5
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.legis.iowa.gov/docs/code/414.4.pdf
+            quote: 'The council of the city shall provide for the manner in which the regulations and restrictions and the boundaries of the districts shall be determined, established, and enforced, and from time to time amended, supplemented, or changed.'
+            citation: Iowa Code § 414.4
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://www.legis.iowa.gov/docs/code/103A.12.pdf
+            quote: 'The state building code is applicable in each governmental subdivision of the state in which the governing body has enacted an ordinance accepting the applicability of the code and has filed a certified copy of the ordinance in the office of the commissioner.'
+            citation: Iowa Code § 103A.12(1)
+          - power: rent-tenant-rules
+            relevance: 2
+            source_url: https://www.legis.iowa.gov/docs/code/364.17.pdf
+            quote: 'A city which adopts or is subject to a housing code under this section shall adopt enforcement procedures, which shall include a program for regular rental inspections, rental inspections upon receipt of complaints, and certification of inspected rental housing'
+            citation: Iowa Code § 364.17(3)(a)
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://www.legis.iowa.gov/docs/code/404.2.pdf
+            quote: 'A city or county may only exercise the authority conferred upon it in this chapter after the following conditions have been met: 1. The governing body has adopted a resolution finding that the rehabilitation, conservation, redevelopment, economic development, or a combination thereof of the area is necessary in the interest of the public health, safety, or welfare of the residents of the city, or county as applicable, and the area substantially meets the criteria of section 404.1.'
+            citation: Iowa Code § 404.2(1)
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://www.legis.iowa.gov/docs/code/384.16.pdf
+            quote: 'After the hearing, the council shall adopt by resolution a budget for at least the next fiscal year, and the clerk shall certify the necessary tax levy for the next fiscal year to the county auditor and the county board of supervisors.'
+            citation: Iowa Code § 384.16(5)
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.legis.iowa.gov/docs/code/372.13.pdf
+            quote: 'Except as otherwise provided by state or city law, the council may appoint city officers and employees, and prescribe their powers, duties, compensation, and terms.'
+            citation: Iowa Code § 372.13(4)
+          - power: water-supply-rates
+            relevance: 2
+            source_url: https://www.legis.iowa.gov/docs/code/384.84.pdf
+            quote: 'Rates must be established by ordinance of the council or by resolution of the trustees, published in the same manner as an ordinance.'
+            citation: Iowa Code § 384.84(1)
+          - power: public-power-governance
+            relevance: 2
+            source_url: https://www.legis.iowa.gov/docs/code/384.84.pdf
+            quote: 'Rates must be established by ordinance of the council or by resolution of the trustees, published in the same manner as an ordinance.'
+            citation: Iowa Code § 384.84(1)
         pay:
           local: true
         pay_range: null
@@ -92,7 +132,47 @@ government_types:
           source_url: https://www.legis.iowa.gov/docs/code/376.5.pdf
           quote: The published notice must list the names of all candidates, and must not contain any party designations.
           citation: Iowa Code § 376.5
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.legis.iowa.gov/docs/code/414.4.pdf
+            quote: 'The council of the city shall provide for the manner in which the regulations and restrictions and the boundaries of the districts shall be determined, established, and enforced, and from time to time amended, supplemented, or changed.'
+            citation: Iowa Code § 414.4
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://www.legis.iowa.gov/docs/code/103A.12.pdf
+            quote: 'The state building code is applicable in each governmental subdivision of the state in which the governing body has enacted an ordinance accepting the applicability of the code and has filed a certified copy of the ordinance in the office of the commissioner.'
+            citation: Iowa Code § 103A.12(1)
+          - power: rent-tenant-rules
+            relevance: 2
+            source_url: https://www.legis.iowa.gov/docs/code/364.17.pdf
+            quote: 'A city which adopts or is subject to a housing code under this section shall adopt enforcement procedures, which shall include a program for regular rental inspections, rental inspections upon receipt of complaints, and certification of inspected rental housing'
+            citation: Iowa Code § 364.17(3)(a)
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://www.legis.iowa.gov/docs/code/404.2.pdf
+            quote: 'A city or county may only exercise the authority conferred upon it in this chapter after the following conditions have been met: 1. The governing body has adopted a resolution finding that the rehabilitation, conservation, redevelopment, economic development, or a combination thereof of the area is necessary in the interest of the public health, safety, or welfare of the residents of the city, or county as applicable, and the area substantially meets the criteria of section 404.1.'
+            citation: Iowa Code § 404.2(1)
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://www.legis.iowa.gov/docs/code/384.16.pdf
+            quote: 'After the hearing, the council shall adopt by resolution a budget for at least the next fiscal year, and the clerk shall certify the necessary tax levy for the next fiscal year to the county auditor and the county board of supervisors.'
+            citation: Iowa Code § 384.16(5)
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.legis.iowa.gov/docs/code/372.13.pdf
+            quote: 'Except as otherwise provided by state or city law, the council may appoint city officers and employees, and prescribe their powers, duties, compensation, and terms.'
+            citation: Iowa Code § 372.13(4)
+          - power: water-supply-rates
+            relevance: 2
+            source_url: https://www.legis.iowa.gov/docs/code/384.84.pdf
+            quote: 'Rates must be established by ordinance of the council or by resolution of the trustees, published in the same manner as an ordinance.'
+            citation: Iowa Code § 384.84(1)
+          - power: public-power-governance
+            relevance: 2
+            source_url: https://www.legis.iowa.gov/docs/code/384.84.pdf
+            quote: 'Rates must be established by ordinance of the council or by resolution of the trustees, published in the same manner as an ordinance.'
+            citation: Iowa Code § 384.84(1)
         pay:
           local: true
         pay_range: null
@@ -134,7 +214,47 @@ government_types:
           source_url: https://www.legis.iowa.gov/docs/code/376.5.pdf
           quote: The published notice must list the names of all candidates, and must not contain any party designations.
           citation: Iowa Code § 376.5
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.legis.iowa.gov/docs/code/414.4.pdf
+            quote: 'The council of the city shall provide for the manner in which the regulations and restrictions and the boundaries of the districts shall be determined, established, and enforced, and from time to time amended, supplemented, or changed.'
+            citation: Iowa Code § 414.4
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://www.legis.iowa.gov/docs/code/103A.12.pdf
+            quote: 'The state building code is applicable in each governmental subdivision of the state in which the governing body has enacted an ordinance accepting the applicability of the code and has filed a certified copy of the ordinance in the office of the commissioner.'
+            citation: Iowa Code § 103A.12(1)
+          - power: rent-tenant-rules
+            relevance: 2
+            source_url: https://www.legis.iowa.gov/docs/code/364.17.pdf
+            quote: 'A city which adopts or is subject to a housing code under this section shall adopt enforcement procedures, which shall include a program for regular rental inspections, rental inspections upon receipt of complaints, and certification of inspected rental housing'
+            citation: Iowa Code § 364.17(3)(a)
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://www.legis.iowa.gov/docs/code/404.2.pdf
+            quote: 'A city or county may only exercise the authority conferred upon it in this chapter after the following conditions have been met: 1. The governing body has adopted a resolution finding that the rehabilitation, conservation, redevelopment, economic development, or a combination thereof of the area is necessary in the interest of the public health, safety, or welfare of the residents of the city, or county as applicable, and the area substantially meets the criteria of section 404.1.'
+            citation: Iowa Code § 404.2(1)
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://www.legis.iowa.gov/docs/code/384.16.pdf
+            quote: 'After the hearing, the council shall adopt by resolution a budget for at least the next fiscal year, and the clerk shall certify the necessary tax levy for the next fiscal year to the county auditor and the county board of supervisors.'
+            citation: Iowa Code § 384.16(5)
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.legis.iowa.gov/docs/code/372.13.pdf
+            quote: 'Except as otherwise provided by state or city law, the council may appoint city officers and employees, and prescribe their powers, duties, compensation, and terms.'
+            citation: Iowa Code § 372.13(4)
+          - power: water-supply-rates
+            relevance: 2
+            source_url: https://www.legis.iowa.gov/docs/code/384.84.pdf
+            quote: 'Rates must be established by ordinance of the council or by resolution of the trustees, published in the same manner as an ordinance.'
+            citation: Iowa Code § 384.84(1)
+          - power: public-power-governance
+            relevance: 2
+            source_url: https://www.legis.iowa.gov/docs/code/384.84.pdf
+            quote: 'Rates must be established by ordinance of the council or by resolution of the trustees, published in the same manner as an ordinance.'
+            citation: Iowa Code § 384.84(1)
         pay:
           local: true
         pay_range: null
@@ -192,7 +312,32 @@ government_types:
           source_url: https://www.legis.iowa.gov/docs/code/376.5.pdf
           quote: The published notice must list the names of all candidates, and must not contain any party designations.
           citation: Iowa Code § 376.5
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://www.legis.iowa.gov/docs/code/380.5.pdf
+            quote: 'The mayor may sign, veto, or take no action on an ordinance, amendment, or resolution passed by the council.'
+            citation: Iowa Code § 380.5
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://www.legis.iowa.gov/docs/code/380.5.pdf
+            quote: 'The mayor may sign, veto, or take no action on an ordinance, amendment, or resolution passed by the council.'
+            citation: Iowa Code § 380.5
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://www.legis.iowa.gov/docs/code/380.5.pdf
+            quote: 'The mayor may sign, veto, or take no action on an ordinance, amendment, or resolution passed by the council.'
+            citation: Iowa Code § 380.5
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.legis.iowa.gov/docs/code/380.5.pdf
+            quote: 'The mayor may sign, veto, or take no action on an ordinance, amendment, or resolution passed by the council.'
+            citation: Iowa Code § 380.5
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.legis.iowa.gov/docs/code/372.4.pdf
+            quote: 'The mayor shall appoint a council member as mayor pro tem, and shall appoint and dismiss the marshal or chief of police except where an intergovernmental agreement makes other provisions for police protection or as otherwise provided in section 400.13.'
+            citation: Iowa Code § 372.4(2)
         pay:
           local: true
         pay_range: null
@@ -242,7 +387,47 @@ government_types:
           source_url: https://www.legis.iowa.gov/docs/code/376.5.pdf
           quote: The published notice must list the names of all candidates, and must not contain any party designations.
           citation: Iowa Code § 376.5
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.legis.iowa.gov/docs/code/414.4.pdf
+            quote: 'The council of the city shall provide for the manner in which the regulations and restrictions and the boundaries of the districts shall be determined, established, and enforced, and from time to time amended, supplemented, or changed.'
+            citation: Iowa Code § 414.4
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://www.legis.iowa.gov/docs/code/103A.12.pdf
+            quote: 'The state building code is applicable in each governmental subdivision of the state in which the governing body has enacted an ordinance accepting the applicability of the code and has filed a certified copy of the ordinance in the office of the commissioner.'
+            citation: Iowa Code § 103A.12(1)
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://www.legis.iowa.gov/docs/code/404.2.pdf
+            quote: 'A city or county may only exercise the authority conferred upon it in this chapter after the following conditions have been met: 1. The governing body has adopted a resolution finding that the rehabilitation, conservation, redevelopment, economic development, or a combination thereof of the area is necessary in the interest of the public health, safety, or welfare of the residents of the city, or county as applicable, and the area substantially meets the criteria of section 404.1.'
+            citation: Iowa Code § 404.2(1)
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://www.legis.iowa.gov/docs/code/384.16.pdf
+            quote: 'After the hearing, the council shall adopt by resolution a budget for at least the next fiscal year, and the clerk shall certify the necessary tax levy for the next fiscal year to the county auditor and the county board of supervisors.'
+            citation: Iowa Code § 384.16(5)
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.legis.iowa.gov/docs/code/372.13.pdf
+            quote: 'Except as otherwise provided by state or city law, the council may appoint city officers and employees, and prescribe their powers, duties, compensation, and terms.'
+            citation: Iowa Code § 372.13(4)
+          - power: water-supply-rates
+            relevance: 2
+            source_url: https://www.legis.iowa.gov/docs/code/384.84.pdf
+            quote: 'Rates must be established by ordinance of the council or by resolution of the trustees, published in the same manner as an ordinance.'
+            citation: Iowa Code § 384.84(1)
+          - power: public-power-governance
+            relevance: 2
+            source_url: https://www.legis.iowa.gov/docs/code/384.84.pdf
+            quote: 'Rates must be established by ordinance of the council or by resolution of the trustees, published in the same manner as an ordinance.'
+            citation: Iowa Code § 384.84(1)
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.legis.iowa.gov/docs/code/372.4.pdf
+            quote: 'However, the appointment and dismissal of the marshal or chief of police are subject to the consent of a majority of the council.'
+            citation: Iowa Code § 372.4(2)
         pay:
           local: true
         pay_range: null
