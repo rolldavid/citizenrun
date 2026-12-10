@@ -209,20 +209,21 @@ describe('pipeline-base.yml', () => {
     expect(runs(base, 'base')).toEqual(['pnpm run pipeline base --state "${{ matrix.state }}"']);
   });
 
-  it('the base and lean jobs have the postgres service and no other job has a service', () => {
+  it('the base, base-us and lean jobs have the postgres service and no other job has a service', () => {
     const services = job(base, 'base').services;
     expect(Object.keys(services ?? {})).toEqual(['postgres']);
     expect(services?.postgres?.image).toMatch(/^postgis\/postgis:17-3\.7@sha256:[0-9a-f]{64}$/);
     expect(job(base, 'lean').services).toEqual(services);
+    expect(job(base, 'base-us').services).toEqual(services);
     for (const [id, entry] of Object.entries(base.jobs)) {
-      if (id !== 'base' && id !== 'lean') {
+      if (id !== 'base' && id !== 'lean' && id !== 'base-us') {
         expect(entry.services, id).toBeUndefined();
       }
     }
   });
 
   it('each job runs its command', () => {
-    expect(runs(base, 'base-us')).toEqual(['pnpm run pipeline base --state US']);
+    expect(runs(base, 'base-us')).toEqual([...PG_CLIENT, 'pnpm run pipeline base --state US']);
     expect(runs(base, 'lean')).toEqual([
       ...PG_CLIENT,
       'pnpm run pipeline lean --state "${{ matrix.state }}"',
