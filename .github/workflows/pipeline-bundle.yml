@@ -52,12 +52,15 @@ jobs:
           pnpm run pipeline bundle --kind full --state "$STATES" --plan-out "$RUNNER_TEMP/plan.json"
           echo "groups=$(jq -c .groups "$RUNNER_TEMP/plan.json")" >> "$GITHUB_OUTPUT"
 
+  # Template grounding reads pages the register marks `browser`, so the stage jobs run in the
+  # Playwright container with the browser on (D-1005).
   stages:
     needs: plan
     if: vars.RAILWAY_STAGING_READY == 'true' && needs.plan.outputs.groups != '[]'
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 120
+    container: mcr.microsoft.com/playwright:v1.65.1-noble
     strategy:
       matrix:
         group: ${{ fromJSON(needs.plan.outputs.groups) }}
@@ -71,6 +74,8 @@ jobs:
       DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
       PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
       PIPELINE_HOST_DAILY_CAP: '0'
+      PIPELINE_BROWSER: '1'
+      PIPELINE_BROWSER_HOST_CAP: '500'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup

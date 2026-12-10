@@ -553,10 +553,17 @@ describe('pipeline-bundle.yml', () => {
     ]) {
       expect(bundleJob.if).toContain(result);
     }
-    // The stage jobs carry the bundle job's settings but not its larger heap.
+    // The stage jobs carry the bundle job's settings but not its larger heap, and the browser:
+    // template grounding reads pages the register marks `browser` (D-1005).
     const { NODE_OPTIONS: heap, ...bundleEnv } = bundleJob.env ?? {};
     expect(heap).toBeDefined();
-    expect(stages.env).toEqual(bundleEnv);
+    expect(stages.env).toEqual({
+      ...bundleEnv,
+      PIPELINE_BROWSER: '1',
+      PIPELINE_BROWSER_HOST_CAP: '500',
+    });
+    expect(stages.container).toBe('mcr.microsoft.com/playwright:v1.65.1-noble');
+    expect(bundleJob.container).toBeUndefined();
   });
 
   it('the freshness job runs after the bundle, reports only and never blocks it', () => {
@@ -1393,6 +1400,7 @@ const ConsumerWorkflowSchema = z.looseObject({
 /** The jobs that may meet a page the register marks `browser` (D-1005), by workflow file. */
 const BROWSER_JOBS: readonly (readonly [string, string])[] = [
   ['pipeline-base.yml', 'pay'],
+  ['pipeline-bundle.yml', 'stages'],
   ['pipeline-crawl-daily.yml', 'crawl'],
   ['pipeline-crawl-daily.yml', 'reground'],
   ['pipeline-crawl.yml', 'crawl'],
