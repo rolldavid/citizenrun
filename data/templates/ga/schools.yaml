@@ -32,13 +32,13 @@ government_types:
           district_count:
             value: 5
             source_url: 'https://gov.georgia.gov/document/2022-signed-legislation/hb-872/download'
-            quote: 'For the purpose of electing members of the board of education, the Gwinnett County School District is divided into five education districts'
+            quote: 'School District is divided into five education districts which shall consist of the described'
             citation: 'Ga. L. 1972, p. 4058, § 1(b), as amended by HB 872 (2022)'
           label_pattern: 'District {n}'
         body_size:
           value: 5
           source_url: 'https://gov.georgia.gov/document/2022-signed-legislation/hb-872/download'
-          quote: 'For the purpose of electing members of the board of education, the Gwinnett County School District is divided into five education districts'
+          quote: 'School District is divided into five education districts which shall consist of the described'
           citation: 'Ga. L. 1972, p. 4058, § 1(b), as amended by HB 872 (2022)'
         stagger: []
         term_years:
@@ -52,7 +52,7 @@ government_types:
         partisan:
           value: false
           source_url: 'https://gov.georgia.gov/document/2022-signed-legislation/sb-369/download'
-          quote: 'All elections for members of the board conducted after the effective date of this subsection shall be nonpartisan elections as provided for in Code Section 21-2-139 of the O.C.G.A.'
+          quote: 'the effective date of this subsection shall be nonpartisan elections as provided for in Code'
           citation: 'Ga. L. 1972, p. 4058, § 1(g), as amended by SB 369 (2022)'
         powers:
           - power: 'school-governance'
@@ -92,13 +92,13 @@ government_types:
           district_count:
             value: 7
             source_url: 'https://gov.georgia.gov/document/2022-signed-legislation/sb-466/download'
-            quote: 'For purposes of electing members of the board of education, the DeKalb County School District is divided into seven education districts. One member of the board shall be elected from each such district.'
+            quote: 'School District is divided into seven education districts. One member of the board shall'
             citation: 'Ga. L. 1963, p. 3424, § 1(b)(1), as amended by SB 466 (2022)'
           label_pattern: 'District {n}'
         body_size:
           value: 7
           source_url: 'https://gov.georgia.gov/document/2022-signed-legislation/sb-466/download'
-          quote: 'The board of education shall consist of seven members elected as provided in subsection (b) of this section.'
+          quote: 'shall consist of seven members elected as provided in subsection (b) of this section.'
           citation: 'Ga. L. 1963, p. 3424, § 1(a), as amended by SB 466 (2022)'
         stagger: []
         term_years: null
@@ -153,13 +153,13 @@ government_types:
           district_count:
             value: 7
             source_url: 'https://gov.georgia.gov/document/2022-signed-legislation/hb-991/download'
-            quote: 'For the purpose of electing members of the Board of Education of Fulton County, the Fulton County School District is divided into seven education districts. One member of the board shall be elected from each such district.'
+            quote: 'Education of Fulton County, the Fulton County School District is divided into seven'
             citation: 'Ga. L. 1984, p. 3591, § 1(a), as amended by HB 991 (2022)'
           label_pattern: 'District {n}'
         body_size:
           value: 7
           source_url: 'https://gov.georgia.gov/document/2022-signed-legislation/hb-991/download'
-          quote: 'The Board of Education of Fulton County shall be comprised of seven members to be elected as hereinafter provided.'
+          quote: 'The Board of Education of Fulton County shall be comprised of seven members to be'
           citation: 'Ga. L. 1984, p. 3591, § 1(a), as amended by HB 991 (2022)'
         stagger: []
         term_years: null
