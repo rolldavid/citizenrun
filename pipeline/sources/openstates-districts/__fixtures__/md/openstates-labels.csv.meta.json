@@ -1,8 +1,9 @@
 {
-  "sourceKey": "datasets/openstates/2026-12-04/md.csv",
   "url": "https://data.openstates.org/people/current/md.csv",
-  "sourceSha256": "c7dda6ed8becb43aab0b5d5c6c8bbda6df7bb1d44222cb8807658f6a4340dbac",
+  "fetchedAt": "2026-12-04T10:09:30.000Z",
   "sha256": "4f76b6a1bd27a61f7fe9c8edf9bbb47a215e86ce2df3d679f2eb6f29d36af228",
+  "contentType": "text/csv",
+  "originalSha256": "c7dda6ed8becb43aab0b5d5c6c8bbda6df7bb1d44222cb8807658f6a4340dbac",
   "transformations": [
     "kept the columns current_chamber and current_district only, one row per distinct pair, every other column dropped",
     "118 distinct labels of 188 rows, sorted by chamber then district number then letter"
