@@ -218,7 +218,7 @@ jobs:
       # place), build (money-build and money-bundle). `next` names the chain's following phase.
       - id: run
         run: |
-          set -eu
+          set -euo pipefail
           dry=""; [ "$DRY_RUN" = true ] && dry="--dry-run"
           one=""
           if [ -n "$COMMITTEE" ]; then
