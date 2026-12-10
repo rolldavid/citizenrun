@@ -6,9 +6,17 @@
 // the same window, is written into the owner's folder under the item's name with a provenance row,
 // and the folder is loaded through the owner-saves loader. The fetch queue of the hosts blocked
 // from CI is then finished as PIPE-local-fetch finishes it, its pages through the same window.
+// A URL whose effective mode is `manual`, or whose host's terms were read as a refusal, is never
+// loaded here: the owner saves it from their own browser (ruling R2; A9).
 import { createHash } from 'node:crypto';
+import { existsSync } from 'node:fs';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import {
+  TERMS_DECISIONS_FILE,
+  TermsDecisionsFileSchema,
+  crawlRegistriesDir,
+} from '../crawl/registry-schema.ts';
 import type { SnapshotSource, SourceEntry } from '../lib/data-files.ts';
 import { sourceHostRules } from '../lib/data-files.ts';
 import type { OwnerSaveItem } from '../lib/data-files-owner-saves.ts';
@@ -42,6 +50,7 @@ import {
 } from '../lib/fetch/untrusted.ts';
 import { runLocalFetch } from '../lib/local-fetch.ts';
 import type { RunContext } from '../lib/runner.ts';
+import { readYamlFile } from '../lib/yaml.ts';
 import { runOwnerSavesLoad } from '../owner-saves/load.ts';
 import { extOf, matchSave, saveIdOf } from '../owner-saves/match.ts';
 import { OwnerFolderError, scanOwnerFolder } from '../owner-saves/scan.ts';
@@ -80,6 +89,8 @@ export type CollectLocalOptions = {
   readonly recipes?: readonly CollectRecipe[];
   /** The hosts' recorded modes; read from the bucket when absent. */
   readonly hostModes?: HostModes;
+  /** The hosts `terms-decisions.yaml` refuses; read from the crawl registries when absent. */
+  readonly termsRefusedHosts?: readonly string[];
   readonly clock?: Clock;
   /** Another browser than the owner's Chrome: a test's fake. */
   readonly driver?: PathDriverFactory;
@@ -118,6 +129,71 @@ export type LocalTarget = { readonly item: OwnerSaveItem; readonly source: Sourc
 /** A `--item` or `--source` the data files do not have; the command exits 2. */
 export class CollectLocalUsageError extends Error {
   override readonly name = 'CollectLocalUsageError';
+}
+
+/** Why an item or a queued URL is never loaded: the owner saves it from their own browser. */
+export const MANUAL_MODE = 'manual_mode';
+
+/** Decides whether collect-local may load a URL at all. */
+export type LocalGate = {
+  /** True when the URL's effective mode is `manual`, or its host's terms were read as a refusal. */
+  readonly refuses: (url: string) => boolean;
+};
+
+function hostOrNull(url: string): string | null {
+  try {
+    return new URL(url).hostname.toLowerCase();
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The gate of a run: the register's mode rules with the hosts' recorded modes, and the hosts whose
+ * terms `terms-decisions.yaml` refuses. A URL that is not a URL is refused.
+ */
+export function localGate(input: {
+  readonly sources: readonly SourceEntry[];
+  readonly hostModes: HostModes;
+  readonly termsRefusedHosts: readonly string[];
+}): LocalGate {
+  const rules: ModeRules = sourceHostRules(input.sources).modeRules ?? NO_MODE_RULES;
+  const refused = new Set(input.termsRefusedHosts.map((host) => host.toLowerCase()));
+  return {
+    refuses: (url) => {
+      const host = hostOrNull(url);
+      return (
+        host === null ||
+        refused.has(host) ||
+        effectiveMode(url, rules, input.hostModes).mode === 'manual'
+      );
+    },
+  };
+}
+
+/** The hosts `terms-decisions.yaml` refuses; none when the file is absent. */
+export async function readTermsRefusedHosts(
+  dir: string = crawlRegistriesDir(),
+): Promise<readonly string[]> {
+  const path = join(dir, TERMS_DECISIONS_FILE);
+  if (!existsSync(path)) {
+    return [];
+  }
+  const rows = await readYamlFile(path, TermsDecisionsFileSchema);
+  return rows.filter((row) => row.decision === 'refuse').map((row) => row.host);
+}
+
+/**
+ * True when collect-local must not open the item: its URL, or its source's URL, is refused by the
+ * gate, its source is `manual`, or its source's recipe reaches a refused host.
+ */
+function refusesTarget(gate: LocalGate, target: LocalTarget, recipe: CollectRecipe | undefined) {
+  const { item, source } = target;
+  return (
+    gate.refuses(item.url) ||
+    (source !== null && (source.mode === 'manual' || gate.refuses(source.url))) ||
+    (recipe?.hosts ?? []).some((host) => gate.refuses(`https://${host}/`))
+  );
 }
 
 /**
@@ -363,17 +439,25 @@ type ItemRun = {
   readonly manifest: RunManifestWriter;
   readonly clock: Clock;
   readonly print: (line: string) => void;
+  readonly gate: LocalGate;
 };
 
 function left(item: OwnerSaveItem, reason: string): ItemOutcome {
   return { item: item.id, result: 'left', reason };
 }
 
-/** The file a recipe's outcome saved, read back from where the recipe stored it. */
+/**
+ * The file a recipe's outcome saved, read back from where the recipe stored it. Only an outcome of
+ * one file is saved under the item's name: several files are never saved under one name, so the
+ * item is left (`multi_file_recipe`) and the files stay where the recipe stored them.
+ */
 async function recipeContent(ctx: RunContext, outcome: CollectOutcome): Promise<Content | Left> {
   switch (outcome.result) {
     case 'saved':
     case 'unchanged': {
+      if (outcome.files.length > 1) {
+        return { left: 'multi_file_recipe' };
+      }
       const file = outcome.files[0];
       if (file === undefined) {
         return { left: 'recipe_saved_nothing' };
@@ -485,6 +569,11 @@ async function collectItem(run: ItemRun, target: LocalTarget): Promise<ItemOutco
     source === null
       ? undefined
       : opts.recipes?.find((candidate) => candidate.sourceId === source.id);
+  if (refusesTarget(run.gate, target, recipe)) {
+    // Ruling R2, A9: a manual or terms-refused page is the owner's to save by hand; never loaded.
+    ctx.log.info('collect_local.item', { host, result: 'refused', reason: MANUAL_MODE });
+    return { item: item.id, result: 'refused', reason: MANUAL_MODE };
+  }
 
   let content: Content | Left = await windowContent(run, item);
   if (!('left' in content) && recipe !== undefined) {
@@ -497,13 +586,31 @@ async function collectItem(run: ItemRun, target: LocalTarget): Promise<ItemOutco
       state: item.state,
       local: true,
     });
-    const read = await recipeContent(ctx, outcome);
-    if (recipe.sink === 'raw_filings' && !('left' in read)) {
-      // A candidate list stays at its raw/filings/ key only (7.1 rule 8): no copy is made.
-      ctx.log.info('collect_local.item', { host, result: 'saved', sink: 'raw_filings' });
-      return { item: item.id, result: 'saved', file: null, bytes: read.bytes.byteLength };
+    if (recipe.kind === 'check') {
+      // A check reads a flag and saves no file: the page the window shows is the item's save.
+      ctx.log.info('collect_local.check', { host, result: outcome.result });
+    } else if (
+      recipe.sink !== 'collected' &&
+      (outcome.result === 'saved' || outcome.result === 'unchanged') &&
+      outcome.files.length > 0
+    ) {
+      // A candidate list stays at its raw/filings/ key only (7.1 rule 8), and a bulk file at its
+      // dataset edition, where its consumer reads it (ruling R6): no copy is made.
+      ctx.log.info('collect_local.item', {
+        host,
+        result: 'saved',
+        sink: recipe.sink,
+        files: outcome.files.length,
+      });
+      return {
+        item: item.id,
+        result: 'saved',
+        file: null,
+        bytes: outcome.files.reduce((sum, file) => sum + file.bytes, 0),
+      };
+    } else {
+      content = await recipeContent(ctx, outcome);
     }
-    content = read;
   }
   if ('left' in content) {
     ctx.log.info('collect_local.item', { host, result: 'left', reason: content.left });
@@ -580,7 +687,7 @@ function summaryLines(result: CollectLocalResult): string[] {
       case 'saved':
         lines.push(
           outcome.file === null
-            ? `  saved ${outcome.item}: its raw/filings key`
+            ? `  saved ${outcome.item}: at the keys its consumer reads`
             : `  saved ${outcome.item}: ${outcome.file.folder}/${outcome.file.name}`,
         );
         break;
@@ -608,12 +715,18 @@ export async function runCollectLocal(
     return { exitCode: 2, ...NOTHING_DONE };
   }
   const clock = opts.clock ?? systemClock;
+  const hostModes = opts.hostModes ?? (await readHostModes(ctx.bucket));
+  const gate = localGate({
+    sources: opts.sources,
+    hostModes,
+    termsRefusedHosts: opts.termsRefusedHosts ?? (await readTermsRefusedHosts()),
+  });
   let selected: ReturnType<typeof collectLocalTargets>;
   try {
     selected = collectLocalTargets({
       items: opts.items,
       sources: opts.sources,
-      hostModes: opts.hostModes ?? (await readHostModes(ctx.bucket)),
+      hostModes,
       item: opts.item,
       source: opts.source,
       state: opts.state,
@@ -655,7 +768,7 @@ export async function runCollectLocal(
   let loaded = 0;
   try {
     if (dir !== null) {
-      const run: ItemRun = { ctx, opts, dir, window: window.open, manifest, clock, print };
+      const run: ItemRun = { ctx, opts, dir, window: window.open, manifest, clock, print, gate };
       for (const target of selected.targets) {
         outcomes.push(await collectItem(run, target));
       }
@@ -666,6 +779,7 @@ export async function runCollectLocal(
         snapshots: opts.snapshots,
         browser: opts.browser,
         pages: async () => (await window.open()).path,
+        refuses: gate.refuses,
       });
       queue = { fetched: done.fetched, left: done.left };
       queueExit = done.exitCode;

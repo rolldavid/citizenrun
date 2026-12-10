@@ -2,6 +2,8 @@
 // It uses the same fetcher, so every rule of the crawl policy holds; it never changes address.
 // Under collect-local (D-1005) a queued page is rendered by the owner's visible browser, which
 // sends the same user agent and passes the same host lock; files still go through the fetcher.
+// A queued URL collect-local refuses (a `manual` mode, or a host whose terms refuse) is never
+// loaded: it is left in the queue for the owner to save by hand (ruling R2).
 import {
   logSnapshotOutcome,
   runSnapshots,
@@ -104,13 +106,21 @@ async function renderQueued(entry: QueueEntry, pages: () => Promise<BrowserPath>
   }
 }
 
+/** Why a queued URL is never loaded: the owner saves it from their own browser. */
+const MANUAL_MODE = 'manual_mode';
+
 /** One queued URL, finished as the CI run would have finished it. */
 async function finishQueued(
   ctx: RunContext,
   entry: QueueEntry,
   host: string,
   pages: (() => Promise<BrowserPath>) | null,
+  refuses: (url: string) => boolean,
 ): Promise<Step> {
+  if (refuses(entry.url)) {
+    ctx.log.info('local_fetch.refused', { host, reason: MANUAL_MODE });
+    return 'left';
+  }
   const snapshot = SNAPSHOT_PURPOSE.exec(entry.purpose);
   if (snapshot !== null) {
     const source = snapshot[1] ?? '';
@@ -182,9 +192,12 @@ export async function runLocalFetch(
     browser: () => Promise<BrowserSession>;
     /** collect-local: the headed browser path that renders queued pages; absent, the fetcher reads them. */
     pages?: (() => Promise<BrowserPath>) | undefined;
+    /** collect-local: true for a URL never to be loaded (`manual` mode or a terms refusal). */
+    refuses?: ((url: string) => boolean) | undefined;
   },
 ): Promise<{ exitCode: 0 | 1; fetched: number; left: number }> {
   const pages = opts.pages ?? null;
+  const refuses = opts.refuses ?? (() => false);
   const registry = new HostRegistry(ctx.bucket);
   await registry.load();
   const hosts = registry.blockedHosts();
@@ -207,7 +220,7 @@ export async function runLocalFetch(
         hostLeft += 1;
         continue;
       }
-      const step = await finishQueued(ctx, entry, host, pages);
+      const step = await finishQueued(ctx, entry, host, pages, refuses);
       switch (step) {
         case 'fetched':
           await removeFromQueue(ctx.bucket, host, [entry.url]);
