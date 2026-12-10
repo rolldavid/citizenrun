@@ -57,6 +57,7 @@
       'clerk of the supreme court',
       'lt. governor',
       'auditor general',
+      "governor's council",
     ]
 - id: attorney-general
   name: 'State attorney general'
@@ -116,7 +117,13 @@
   level: state
   illustration: oil-gas-land-commission
   electorate: public
-  aliases: ['railroad commissioner', 'land commissioner', 'commissioner of school and public lands']
+  aliases:
+    [
+      'railroad commissioner',
+      'land commissioner',
+      'commissioner of school and public lands',
+      'commissioner of public lands',
+    ]
 - id: insurance-commissioner
   name: 'Insurance commissioner'
   level: state
@@ -140,6 +147,7 @@
       'superintendent of public instruction',
       'state school board',
       'state superintendent of public instruction',
+      'public education commissioner',
     ]
 - id: university-regent
   name: 'Elected university regent, trustee or governor'
@@ -163,6 +171,9 @@
       'supreme court chief justice',
       'supreme court',
       'court of appeals',
+      'justice supreme court',
+      'judge appellate court',
+      'appellate court justice',
     ]
 - id: county-commission
   name: 'County commissioner, supervisor or council member'
@@ -176,6 +187,7 @@
       'county supervisor',
       'board of supervisors',
       'county council',
+      'president of the county council',
     ]
 - id: county-executive
   name: 'County executive, county judge or county mayor'
@@ -188,13 +200,14 @@
   level: county
   illustration: sheriff
   electorate: public
-  aliases: ['sheriff']
+  aliases: ['sheriff', 'county sheriff']
 - id: district-attorney
   name: "District, state's or county attorney"
   level: county
   illustration: district-attorney
   electorate: public
-  aliases: ['district attorney', "state's attorney", 'county attorney']
+  aliases:
+    ['district attorney', "state's attorney", 'county attorney', 'county prosecuting attorney']
 - id: county-clerk
   name: 'County clerk, auditor or elections official'
   level: county
@@ -212,7 +225,7 @@
   level: county
   illustration: county-assessor
   electorate: public
-  aliases: ['assessor', 'property appraiser']
+  aliases: ['assessor', 'property appraiser', 'county assessor']
 - id: board-of-review
   name: 'Board of review or equalization member'
   level: county
@@ -239,6 +252,14 @@
       'associate county court',
       'juvenile court',
       'probate court',
+      'judge of the metropolitan court',
+      'magistrate judge',
+      'probate judge',
+      'municipal judge',
+      'judge of the circuit court',
+      "judge of the orphans' court",
+      'district judge',
+      'circuit judge',
     ]
 - id: justice-of-the-peace
   name: 'Justice of the peace (justice court, elected by precinct)'
@@ -251,7 +272,17 @@
   level: county
   illustration: county-row-other
   electorate: public
-  aliases: ['coroner', 'recorder', 'clerk of court', 'surveyor', 'constable']
+  aliases:
+    [
+      'coroner',
+      'recorder',
+      'clerk of court',
+      'surveyor',
+      'constable',
+      'clerk of the circuit court',
+      'register of wills',
+      'county coroner',
+    ]
 - id: school-superintendent
   name: 'Elected school superintendent (county or district)'
   level: county
@@ -356,6 +387,7 @@
       'port commissioner',
       'metropolitan district',
       'cemetery district',
+      'highway district commissioner',
     ]
 - id: coop-board
   name: 'Electric co-op director'
@@ -381,6 +413,7 @@
       'precinct committeewoman',
       'precinct chair',
       'precinct delegate',
+      'precinct committeemen',
     ]
 - id: party-committee
   name: 'County or state party committee member'
