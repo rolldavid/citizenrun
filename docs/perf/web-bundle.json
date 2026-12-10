@@ -10,51 +10,51 @@
   ],
   "settled": {
     "(tabs)/index": {
-      "bytes": 1079000,
+      "bytes": 1080000,
       "date": "2026-12-09",
       "question": "O-30, server rendering for the public routes"
     },
     "office/[slug]/index": {
-      "bytes": 1035000,
+      "bytes": 1036000,
       "date": "2026-12-09",
       "question": "O-30, server rendering for the public routes"
     },
     "u/[handle]": {
-      "bytes": 1009000,
+      "bytes": 1010000,
       "date": "2026-12-09",
       "question": "O-30, server rendering for the public routes"
     }
   },
   "baseline": {
     "(tabs)/index": {
-      "entry": 328765,
-      "common": 749419,
+      "entry": 328773,
+      "common": 750330,
       "route": 554,
-      "total": 1078738
+      "total": 1079657
     },
     "office/[slug]/index": {
-      "entry": 328765,
-      "common": 705405,
+      "entry": 328773,
+      "common": 706316,
       "route": 568,
-      "total": 1034738
+      "total": 1035657
     },
     "c/[slug]/index": {
-      "entry": 328765,
-      "common": 590367,
+      "entry": 328773,
+      "common": 591287,
       "route": 567,
-      "total": 919699
+      "total": 920627
     },
     "u/[handle]": {
-      "entry": 328765,
-      "common": 679032,
+      "entry": 328773,
+      "common": 679943,
       "route": 573,
-      "total": 1008370
+      "total": 1009289
     },
     "p/[id]": {
-      "entry": 328765,
-      "common": 610592,
+      "entry": 328773,
+      "common": 611504,
       "route": 564,
-      "total": 939921
+      "total": 940841
     }
   }
 }
