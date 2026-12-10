@@ -197,6 +197,7 @@ function stopFor(error: unknown): Stop | null {
       // A browser URL this run cannot read stops the host like a block (D-1005).
       case 'needs_browser':
       case 'local_only':
+      case 'terms_unread':
         return 'blocked_host';
       case 'answer':
       case 'challenge':
