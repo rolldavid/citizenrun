@@ -1,5 +1,6 @@
 import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
+import { bucketKeys } from '../lib/bucket.ts';
 import { CsvFormatError } from '../lib/csv.ts';
 import {
   ACS_DIRECTORY,
@@ -13,6 +14,7 @@ import {
   writeParsedAcs,
 } from './acs.ts';
 import type { AcsRow } from './acs.ts';
+import { EDITION_RECORD_FILE, EditionRecordSchema } from './dataset.ts';
 import { s01Sample, scriptedRun } from './dataset.fixtures.ts';
 
 const SAMPLE = 'acs/b01001-dc-nc.dat';
@@ -45,6 +47,46 @@ describe('acs', () => {
       AcsFileError,
     );
     expect(() => pickB01001(['acsdt5y2024-b01001.dat', 'other_b01001.dat'])).toThrow(AcsFileError);
+  });
+
+  it('listAcsFile falls back to the recorded file when the listing is a rejection page', async () => {
+    const rejected = Buffer.from(
+      '<html><head><title>Request Rejected</title></head><body>The requested URL was rejected.</body></html>',
+    );
+    const script = (url: string) =>
+      url === ACS_DIRECTORY
+        ? { kind: 'body' as const, contentType: 'text/html; charset=utf-8', body: rejected }
+        : undefined;
+    const bare = scriptedRun(script);
+    await expect(listAcsFile(bare.ctx)).rejects.toThrow(AcsFileError);
+
+    const { ctx, bucket } = scriptedRun(script);
+    const fileUrl = `${ACS_DIRECTORY}acsdt5y2024-b01001.dat`;
+    await bucket.putJson(
+      bucketKeys.dataset('acs5', '2020-2024', EDITION_RECORD_FILE),
+      {
+        dataset: 'acs5',
+        edition: '2020-2024',
+        downloaded_on: '2026-12-01',
+        source_url: ACS_DIRECTORY,
+        seeded: false,
+        files: [
+          {
+            name: 'acsdt5y2024-b01001.dat',
+            url: fileUrl,
+            sha256: '0'.repeat(64),
+            bytes: 10,
+            etag: null,
+            last_modified: null,
+          },
+        ],
+      },
+      EditionRecordSchema,
+    );
+    await expect(listAcsFile(ctx)).resolves.toEqual({
+      name: 'acsdt5y2024-b01001.dat',
+      url: fileUrl,
+    });
   });
 
   it('ensureAcsFile stores the listed file, which the host sends with no content type', async () => {
