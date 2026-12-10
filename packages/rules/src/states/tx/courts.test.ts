@@ -207,11 +207,12 @@ describe('Texas courts part', () => {
       base: 'last_governor',
     });
     expect(supreme.whereToFile?.value).toBe('the secretary of state');
-    // The fifteenth district is the whole state (Gov't Code § 22.201(p)).
+    // The fifteenth district holds every county (Gov't Code § 22.201(p)), but its independent
+    // candidates petition as a district office's do: the 2026 guide's table gives "5% 500".
     expect(
       only(office(THIRD_COURT_JUSTICE, 'court-of-appeals-15-justice-place-2'), GENERAL_2026)
         .signatures?.value,
-    ).toEqual({ kind: 'percent_of_votes', percent: 1, base: 'last_governor' });
+    ).toEqual({ kind: 'fixed', count: 500 });
     expect(only(office(EIGHTH_COURT_JUSTICE), GENERAL_2026).signatures?.value).toEqual({
       kind: 'fixed',
       count: 500,

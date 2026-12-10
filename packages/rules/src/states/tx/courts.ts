@@ -223,9 +223,14 @@ export const TX_COURT_LARGE_APPEALS_DISTRICTS: ReadonlySet<number> = new Set([
   1, 2, 3, 4, 5, 14, 15,
 ]);
 
-/** The fifteenth district is the whole state (Gov't Code § 22.201(p)). */
+/**
+ * The offices § 142.007(1) counts as statewide. The fifteenth district holds every county (Gov't
+ * Code § 22.201(p)), but its court is a court of appeals district office: the Secretary of State's
+ * 2026 guide lists its independent candidates with the district offices ("5% 500") and says "the
+ * qualifications and filing requirements are the same as the other court of appeals districts".
+ */
 function isStatewide(templateKey: string): boolean {
-  return isHighCourt(templateKey) || appealsDistrict(templateKey) === 15;
+  return isHighCourt(templateKey);
 }
 
 function assertServed(year: number): void {
