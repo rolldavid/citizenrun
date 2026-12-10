@@ -3,7 +3,7 @@ import { act } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { writeMeToCache } from '@/features/system';
-import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
+import { markNavigationReady, resetNavigationState, trackCurrentPath } from '@/lib/navigation';
 import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import { queryClient } from '@/platform/query-client';
@@ -322,7 +322,8 @@ describe('useCreateViewModel', () => {
     expect(ops('release')).toHaveLength(0);
   });
 
-  it('posting from the dialog closes it and opens Home', async () => {
+  it('posting from the dialog over another page closes it and opens Home', async () => {
+    trackCurrentPath('/explore');
     const onClose = vi.fn();
     const hook = mount({ presentation: 'dialog', onClose });
     await toDetails(hook);
@@ -331,6 +332,18 @@ describe('useCreateViewModel', () => {
     });
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(routerCalls).toEqual([{ op: 'push', path: '/' }]);
+  });
+
+  it('posting from the dialog over Home only closes it, pushing no second Home', async () => {
+    trackCurrentPath('/');
+    const onClose = vi.fn();
+    const hook = mount({ presentation: 'dialog', onClose });
+    await toDetails(hook);
+    act(() => {
+      hook.result.current.onPost('');
+    });
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(routerCalls).toEqual([]);
   });
 
   it('keeps one post id for the life of the screen', async () => {

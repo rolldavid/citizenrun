@@ -4,7 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useMe } from '@/features/system';
-import { goBack, navigateTo, replaceWith } from '@/lib/navigation';
+import { currentPath, goBack, navigateTo, replaceWith } from '@/lib/navigation';
 import { useIsOnline } from '@/lib/view-models/query';
 import { links } from '@/platform/links';
 import { storage } from '@/platform/storage';
@@ -420,7 +420,9 @@ export function useCreateViewModel(input: {
         replaceWith('/');
       } else {
         onClose.current?.();
-        navigateTo('/');
+        // The dialog opens with no URL change: over Home it only closes, since pushing Home again
+        // would leave a second, hidden Home in the stack.
+        if (currentPath() !== '/') navigateTo('/');
       }
     },
     [client, flushDraft, presentation, tags],
