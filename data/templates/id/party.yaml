@@ -53,6 +53,11 @@ party_committee:
         quote: 'The term of office of a precinct committeeman shall be from the eighth day following the primary election until the eighth day following the next succeeding primary election.'
         citation: 'Idaho Code § 34-624(1)'
       term_limit_terms: null
+      # 34-624(1) starts the term on the eighth day following the primary (the third Tuesday in
+      # May, 34-601(1)): a Wednesday from 23 to 29 May, which no month with a fixed day or an nth
+      # weekday states in every year (2030: the primary is 21 May, the term starts 29 May, the
+      # fourth Wednesday is 22 May), so no term start is written (O-D).
+      term_start: null
       schedule: 'id_party_primary'
       track_set: 'id_party_precinct_committee'
       partisan:
