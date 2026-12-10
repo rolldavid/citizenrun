@@ -69,7 +69,7 @@ government_types:
           - power: 'property-tax-levy'
             relevance: 2
             source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=137.055'
-            quote: 'After the assessor''s book of each county, except in any city not within a county or any county with a charter form of government, shall be corrected and adjusted according to law, but not later than September twentieth, of each year, the county governing body shall ascertain the sum necessary to be raised for county purposes, and fix the rate of taxes on the several subjects of taxation so as to raise the required sum, and the same to be entered in the proper columns in the tax book.'
+            quote: "After the assessor's book of each county, except in any city not within a county or any county with a charter form of government, shall be corrected and adjusted according to law, but not later than September twentieth, of each year, the county governing body shall ascertain the sum necessary to be raised for county purposes, and fix the rate of taxes on the several subjects of taxation so as to raise the required sum, and the same to be entered in the proper columns in the tax book."
             citation: 'RSMo 137.055.1'
           - power: 'police-jail-budget'
             relevance: 2
@@ -153,7 +153,7 @@ government_types:
           - power: 'property-tax-levy'
             relevance: 2
             source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=137.055'
-            quote: 'After the assessor''s book of each county, except in any city not within a county or any county with a charter form of government, shall be corrected and adjusted according to law, but not later than September twentieth, of each year, the county governing body shall ascertain the sum necessary to be raised for county purposes, and fix the rate of taxes on the several subjects of taxation so as to raise the required sum, and the same to be entered in the proper columns in the tax book.'
+            quote: "After the assessor's book of each county, except in any city not within a county or any county with a charter form of government, shall be corrected and adjusted according to law, but not later than September twentieth, of each year, the county governing body shall ascertain the sum necessary to be raised for county purposes, and fix the rate of taxes on the several subjects of taxation so as to raise the required sum, and the same to be entered in the proper columns in the tax book."
             citation: 'RSMo 137.055.1'
           - power: 'police-jail-budget'
             relevance: 2
@@ -853,7 +853,7 @@ government_types:
           - power: 'charging-decisions'
             relevance: 3
             source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=56.060'
-            quote: 'Each prosecuting attorney shall commence and prosecute all civil and criminal actions in the prosecuting attorney''s county in which the county or state is concerned, defend all suits against the state or county, and prosecute forfeited recognizances and actions for the recovery of debts, fines, penalties and forfeitures accruing to the state or county.'
+            quote: "Each prosecuting attorney shall commence and prosecute all civil and criminal actions in the prosecuting attorney's county in which the county or state is concerned, defend all suits against the state or county, and prosecute forfeited recognizances and actions for the recovery of debts, fines, penalties and forfeitures accruing to the state or county."
             citation: 'RSMo 56.060.1'
         pay:
           local: true
@@ -910,7 +910,7 @@ government_types:
             nth_weekday: null
             year_offset: 1
           source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=57.010'
-          quote: 'When any person shall be elected sheriff, such person shall enter upon the discharge of the duties of such person''s office as chief law enforcement officer of that county on the first day of January next succeeding said election.'
+          quote: "When any person shall be elected sheriff, such person shall enter upon the discharge of the duties of such person's office as chief law enforcement officer of that county on the first day of January next succeeding said election."
           citation: 'RSMo 57.010.1'
         schedule: 'mo_county_presidential'
         track_set: 'mo_county_partisan'
@@ -1616,7 +1616,7 @@ government_types:
           - power: 'charging-decisions'
             relevance: 3
             source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=56.060'
-            quote: 'Each prosecuting attorney shall commence and prosecute all civil and criminal actions in the prosecuting attorney''s county in which the county or state is concerned, defend all suits against the state or county, and prosecute forfeited recognizances and actions for the recovery of debts, fines, penalties and forfeitures accruing to the state or county.'
+            quote: "Each prosecuting attorney shall commence and prosecute all civil and criminal actions in the prosecuting attorney's county in which the county or state is concerned, defend all suits against the state or county, and prosecute forfeited recognizances and actions for the recovery of debts, fines, penalties and forfeitures accruing to the state or county."
             citation: 'RSMo 56.060.1'
         pay:
           local: true
