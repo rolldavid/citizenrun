@@ -8,6 +8,23 @@
     "apps/mobile/src/ui/components/composer.tsx",
     "apps/mobile/src/ui/components/cropper.tsx"
   ],
+  "settled": {
+    "(tabs)/index": {
+      "bytes": 1079000,
+      "date": "2026-12-09",
+      "question": "O-30, server rendering for the public routes"
+    },
+    "office/[slug]/index": {
+      "bytes": 1035000,
+      "date": "2026-12-09",
+      "question": "O-30, server rendering for the public routes"
+    },
+    "u/[handle]": {
+      "bytes": 1009000,
+      "date": "2026-12-09",
+      "question": "O-30, server rendering for the public routes"
+    }
+  },
   "baseline": {
     "(tabs)/index": {
       "entry": 328765,

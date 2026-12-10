@@ -18,6 +18,7 @@ import {
   parseChunk,
   parseModuleDefinition,
   readChunks,
+  settledNotes,
   sizeGroups,
   sourcesOf,
   writeBaseline,
@@ -332,6 +333,57 @@ describe('check-bundle', () => {
       'route index: 500000 gzipped bytes, the limit is under 500000 (D-448, D-822)',
     ]);
     expect(bundleProblems([measure(499999)], 500000)).toEqual([]);
+  });
+
+  it('a settled route passes at or under its settled figure and fails past it', () => {
+    const settled = { index: { bytes: 520000, date: '2026-12-09', question: 'O-30' } };
+    expect(bundleProblems([measure(520000)], 500000, settled)).toEqual([]);
+    expect(bundleProblems([measure(510000)], 500000, settled)).toEqual([]);
+    expect(bundleProblems([measure(520001)], 500000, settled)).toEqual([
+      'route index: 520001 gzipped bytes, over its settled miss of 520000 (D-711; O-30)',
+    ]);
+  });
+
+  it('a route with no settled entry keeps the limit, and removing the entry restores it', () => {
+    const settled = { other: { bytes: 520000, date: '2026-12-09', question: 'O-30' } };
+    const other = { ...measure(510000), route: 'other' };
+    expect(bundleProblems([measure(510000), other], 500000, settled)).toEqual([
+      'route index: 510000 gzipped bytes, the limit is under 500000 (D-448, D-822)',
+    ]);
+    expect(bundleProblems([other], 500000)).toEqual([
+      'route other: 510000 gzipped bytes, the limit is under 500000 (D-448, D-822)',
+    ]);
+  });
+
+  it('a settled route still fails on a lazy module', () => {
+    const settled = { index: { bytes: 520000, date: '2026-12-09', question: 'O-30' } };
+    expect(bundleProblems([measure(400000, [MAPLIBRE_MODULE])], 500000, settled)).toEqual([
+      `route index: the lazy module ${MAPLIBRE_MODULE} is in the route's entry, common or route chunk (D-164)`,
+    ]);
+  });
+
+  it('a settled entry for a route the check does not measure fails', () => {
+    const settled = { gone: { bytes: 520000, date: '2026-12-09', question: 'O-30' } };
+    expect(bundleProblems([measure(400000)], 500000, settled)).toEqual([
+      'settled miss for gone: the route is not measured, remove the entry',
+    ]);
+  });
+
+  it('reads settled entries from the configuration and notes each one it applies', () => {
+    const config = BundleConfigSchema.parse({
+      ...CONFIG,
+      settled: { index: { bytes: 520000, date: '2026-12-09', question: 'O-30' } },
+    });
+    expect(settledNotes([measure(510000)], config)).toEqual([
+      'route index: settled miss since 2026-12-09, allowed up to 520000 instead of under 500000; waits on O-30',
+    ]);
+    expect(settledNotes([measure(510000)], CONFIG)).toEqual([]);
+    expect(
+      BundleConfigSchema.safeParse({
+        ...CONFIG,
+        settled: { index: { bytes: 520000, date: 'soon', question: 'O-30' } },
+      }).success,
+    ).toBe(false);
   });
 
   it('a lazy module in a shared chunk the route loads fails', () => {
