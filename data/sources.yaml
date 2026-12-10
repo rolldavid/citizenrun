@@ -2767,6 +2767,7 @@
     { none: 'Not fetched: the host challenged the check, and its files wait for a hand download.' }
   publication:
     { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
+  link_only: true
   mode: manual
   mode_reason: terms_forbid
   mode_checked_on: 2026-12-10
@@ -2804,6 +2805,7 @@
     }
   publication:
     { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
+  link_only: true
   mode: manual
   mode_reason: terms_forbid
   mode_checked_on: 2026-12-10
@@ -2882,6 +2884,7 @@
     }
   publication:
     { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
+  link_only: true
   mode: manual
   mode_reason: terms_forbid
   mode_checked_on: 2026-12-10
@@ -4322,6 +4325,7 @@
   notes: "Serves the Cook County Clerk's important-dates handouts and candidate pages that the Illinois template's calendar pages and the Illinois fixtures cite. robots.txt allows every path for User-agent *. Terms page not read."
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+  link_only: true
   mode: manual
   mode_reason: terms_forbid
   mode_checked_on: 2026-12-10
@@ -5653,6 +5657,7 @@
   cadence: hourly_in_filing_window
   schedule:
     none: 'The State terms forbid automated collection; no snapshot entry or filing adapter reads this list.'
+  link_only: true
   mode: manual
   mode_reason: terms_forbid
   mode_checked_on: 2026-12-10
@@ -5872,6 +5877,7 @@
   cadence: hourly_in_filing_window
   schedule:
     none: "The office's terms forbid automated collection; no snapshot entry or filing adapter reads this list."
+  link_only: true
   mode: manual
   mode_reason: terms_forbid
   mode_checked_on: 2026-12-10
@@ -5896,6 +5902,7 @@
   cadence: hourly_in_filing_window
   schedule:
     none: "The office's terms forbid automated collection; no snapshot entry or filing adapter reads this list."
+  link_only: true
   mode: manual
   mode_reason: terms_forbid
   mode_checked_on: 2026-12-10
@@ -8636,6 +8643,7 @@
   publication: { name: 'Form 100R employee compensation reports', every_days: 400 }
   schedule:
     none: 'Not read: the use condition of the report page and the postback-only reports leave nothing to fetch.'
+  link_only: true
   mode: manual
   mode_reason: terms_forbid
   mode_checked_on: 2026-12-10
@@ -9226,6 +9234,7 @@
         checked_on: 2026-12-06,
       }
   notes: "The reports page links a yearly workbook of active registered voters by party and county (party-affiliation-by-county-2026-post.xlsx, on files.floridados.gov, one sheet per month, header on row 4: County, the parties, Totals; active voters only), and book-closing reports per election. Read once on 2026-12-06 to classify; not read again: the Department's Copyright | Terms of Use page forbids copying or republishing its material beyond personal, non-commercial use."
+  link_only: true
   mode: manual
   mode_reason: terms_forbid
   mode_checked_on: 2026-12-10
