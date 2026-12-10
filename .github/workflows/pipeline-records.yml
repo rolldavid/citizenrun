@@ -4,7 +4,7 @@ on:
   schedule:
     - cron: '11 7 * * *' # nightly: reports-pull, then congress, then promote
     - cron: '19 8 * * 3' # weekly (Wednesday): the states, own words and the monthly audit draw
-    - cron: '23 15 * * *' # daily: the disclosures and ethics documents, bundled only when one changed
+    - cron: '47 16 * * *' # daily: the disclosures and ethics documents, bundled only when one changed
   workflow_dispatch:
     inputs:
       command:
@@ -276,7 +276,7 @@ jobs:
     needs: reports-pull
     # A skipped reports-pull (no production yet, or a dispatch) must not skip this job. It answers
     # the daily cron and a dispatch of records-documents.
-    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '23 15 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'records-documents')) && needs.reports-pull.result != 'failure' }}
+    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '47 16 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'records-documents')) && needs.reports-pull.result != 'failure' }}
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 120

@@ -83,7 +83,7 @@ describe('pipeline-records workflow', () => {
   it('the records workflow has exactly the three crons and workflow_dispatch, and no push trigger', () => {
     const on = asMap(workflow(RECORDS).on, 'on');
     expect(Object.keys(on).sort()).toEqual(['schedule', 'workflow_dispatch']);
-    expect(crons(RECORDS)).toEqual(['11 7 * * *', '19 8 * * 3', '23 15 * * *']);
+    expect(crons(RECORDS)).toEqual(['11 7 * * *', '19 8 * * 3', '47 16 * * *']);
     expect(on.push).toBeUndefined();
     expect(workflow(RECORDS).concurrency).toEqual({
       group: 'pipeline-records',
@@ -438,7 +438,7 @@ describe('pipeline-records workflow', () => {
   it('the documents job runs daily and builds only on changed=true', () => {
     const documents = job(RECORDS, 'documents');
     expect(condition(documents)).toBe(
-      `\${{ !cancelled() && ${STAGING_READY} && (github.event.schedule == '23 15 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'records-documents')) && needs.reports-pull.result != 'failure' }}`,
+      `\${{ !cancelled() && ${STAGING_READY} && (github.event.schedule == '47 16 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'records-documents')) && needs.reports-pull.result != 'failure' }}`,
     );
     expect(documents.needs).toBe('reports-pull');
     const list = steps(documents);

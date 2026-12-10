@@ -2113,7 +2113,7 @@ const records = z
     jobs: z.record(z.string(), JobSchema.extend({ outputs: z.unknown().optional() })),
   })
   .parse(parse(text('pipeline-records.yml')));
-const DOCUMENTS_DAILY = '23 15 * * *';
+const DOCUMENTS_DAILY = '47 16 * * *';
 const DOCUMENT_SOURCES = [
   'house-fd',
   'house-ethics',
