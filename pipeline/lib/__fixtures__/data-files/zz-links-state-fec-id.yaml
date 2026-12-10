@@ -1,0 +1,9 @@
+- person: openstates:ocd-person/00000000-0000-4000-8000-000000000001
+  scope: ZZ
+  decision: link
+  cycle: 2025
+  fec_candidate_id: H9ZZ99999
+  fec_committee_id: null
+  state_filer_id: FIXTURE-1
+  link_kind: null
+  decided_on: 2026-12-01

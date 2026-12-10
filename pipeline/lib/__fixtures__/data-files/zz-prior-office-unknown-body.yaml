@@ -1,0 +1,6 @@
+- person: openstates:ocd-person/00000000-0000-4000-8000-000000000001
+  earlier_person: openstates:ocd-person/00000000-0000-4000-8000-000000000001
+  body: zz-house
+  from: 2023-01-01
+  to: 2024-12-31
+  reviewed_on: 2026-12-01

@@ -3,3 +3,31 @@
   topic_lines_live: false
   window_rule: fec_period
   cycles: [2024, 2026]
+- scope: WA
+  topic_lines_live: false
+  window_rule: latest_campaign
+  topics_matched_on: null
+  official_hosts: [data.wa.gov, www.pdc.wa.gov, my.pdc.wa.gov]
+  totals_as_filed: false
+  state_site_url: https://www.pdc.wa.gov/political-disclosure-reporting-data
+- scope: TX
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: [prd.tecprd.ethicsefile.com, dv2dphbeckkgm.cloudfront.net, www.ethics.texas.gov]
+  totals_as_filed: false
+  state_site_url: https://www.ethics.texas.gov/data-reports/campaign-finance/search/
+- scope: VA
+  topic_lines_live: false
+  window_rule: election_cycle_by_chamber
+  topics_matched_on: null
+  official_hosts: [apps.elections.virginia.gov, cfreports.elections.virginia.gov]
+  totals_as_filed: false
+  state_site_url: https://cfreports.elections.virginia.gov/
+- scope: NC
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: [cf.ncsbe.gov]
+  totals_as_filed: false
+  state_site_url: https://cf.ncsbe.gov/CFTxnLkup/AdvancedSearch

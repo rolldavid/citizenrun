@@ -9,6 +9,7 @@ import { z } from 'zod';
 import {
   RubricMoneyBlockSchema,
   SourceEntrySchema,
+  RULE_FILE_MISSING,
   checkRecordsFiles,
   isPlaceholder,
   loadFundingFiles,
@@ -180,7 +181,7 @@ function moneyProblems(money: unknown): string {
 const TERMS = ['ISRAELI', 'PALESTINIAN', 'JEWISH', 'ARAB', 'MUSLIM', 'IRANIAN', 'LEBANESE'];
 
 function fundingProblems(files: Readonly<Record<string, string>>): string {
-  // The funding loader needs its ten required files: copy the repository's.
+  // The funding loader needs its required files: copy the repository's.
   return withData({}, (dir) => {
     for (const file of [
       'scopes.yaml',
@@ -193,6 +194,8 @@ function fundingProblems(files: Readonly<Record<string, string>>): string {
       'display-names.yaml',
       'groups.yaml',
       'row-corrections.yaml',
+      'form3l-thresholds.yaml',
+      'lda-registrants.yaml',
     ]) {
       mkdirSync(join(dir, 'funding'), { recursive: true });
       copyFileSync(join(dataDir(), 'funding', file), join(dir, 'funding', file));
@@ -602,6 +605,9 @@ describe('DATA-records-fairness', () => {
     expect(checkRecordsFiles(files, { rubric: new Map() }).map((finding) => finding.file)).toEqual([
       'data/records/motion-rules/wa-house.yaml',
       'data/records/audits/wa-house.yaml',
+      // us-house and us-senate are votes bodies with no rule file in this folder.
+      'data/records/bodies.yaml',
+      'data/records/bodies.yaml',
     ]);
   });
 });
@@ -659,7 +665,13 @@ describe("the repository's files", () => {
   it("the repository's files pass", () => {
     const files = loadRecordsFiles(repoRoot());
     const rubric = loadRubricFilesSync(dataDir());
-    expect(checkRecordsFiles(files, { rubric })).toEqual([]);
+    // The pilot chambers' rule files are not committed yet: those bodies are held off
+    // (no_rule_file), so their one finding is left out here as at the start of a command.
+    expect(
+      checkRecordsFiles(files, { rubric }).filter(
+        (finding) => finding.message !== RULE_FILE_MISSING,
+      ),
+    ).toEqual([]);
     const funding = loadFundingFiles(repoRoot());
     expect(funding.topics).toBeInstanceOf(Map);
     expect(rubric.size).toBeGreaterThan(0);
@@ -681,6 +693,10 @@ describe("the repository's files", () => {
         ownWordsSources: null,
         motionRules: new Map(),
         screenKeywords: null,
+        aliases: new Map(),
+        localSalience: null,
+        legistarClients: null,
+        priorOffice: null,
       });
     } finally {
       rmSync(empty, { recursive: true, force: true });

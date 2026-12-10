@@ -1,0 +1,11 @@
+- scope: federal
+  topic_lines_live: false
+  window_rule: fec_period
+  cycles: [2024, 2026]
+- scope: ZZ
+  topic_lines_live: false
+  window_rule: fec_period
+  topics_matched_on: null
+  official_hosts: [finance.example.test, search.example.test]
+  totals_as_filed: false
+  state_site_url: https://search.example.test/finance
