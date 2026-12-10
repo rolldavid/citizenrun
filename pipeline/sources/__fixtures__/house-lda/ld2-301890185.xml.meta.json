@@ -1,0 +1,16 @@
+{
+  "url": "https://disclosurespreview.house.gov/data/LD/2026_2ndQuarter_XML.zip",
+  "fetchedAt": "2026-12-10T08:58:36.207Z",
+  "sha256": "e31e7a65b5de5ea2c115eca7fcfc322e5744244d1bca9986a8b65ad62b9da467",
+  "contentType": "application/xml",
+  "originalSha256": "3a98f9bc6ddb9da5e184843044b726ad0d7a36ef3b04931514b19796fb011385",
+  "transformations": [
+    "cut to organizationName, senateID, houseID, signedDate, alis/ali_info/issueAreaCode of filing 301890185",
+    "removed the lobbyists: alis/ali_info/lobbyists",
+    "removed the contact person, telephone and email: prefix, firstName, lastName, contactIntlPhone, printedName",
+    "removed the addresses: registrantDifferentAddress, address1, address2, city, state, zip, zipext, country, principal_city, principal_state, principal_zip, principal_zipext, principal_country",
+    "removed the contribution and expense items: income, expenses, expensesMethod",
+    "removed the other elements: imported, pages, submitURL, selfSelect, clientName, clientGovtEntity, reportYear, reportType, terminationDate, noLobbying, alis/ali_info/specific_issues",
+    "removed the other elements (continued): alis/ali_info/federal_agencies, alis/ali_info/foreign_entity_issues, convictionDisclosure, updates"
+  ]
+}

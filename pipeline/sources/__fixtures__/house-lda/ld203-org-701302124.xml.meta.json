@@ -1,0 +1,15 @@
+{
+  "url": "https://disclosurespreview.house.gov/data/LC/2026_MidYear_XML.zip",
+  "fetchedAt": "2026-12-10T08:55:41.405Z",
+  "sha256": "2a63c9ca29e83aa540df1cc36a11c0060abf766441f50731a58859e8d5d5c5d7",
+  "contentType": "application/xml",
+  "originalSha256": "483bc4ddb8dc7b4fe5cbceb522cd9a998435a3d75d3d02e8a0e1ba150554e2ea",
+  "transformations": [
+    "cut to filerType, organizationName, senateRegID, houseRegID, pacs/pac/name of filing 701302124",
+    "removed the lobbyists: lobbyistPrefix, lobbyistFirstName, lobbyistMiddleName, lobbyistLastName, lobbyistSuffix, lobbyistID",
+    "removed the contact person, telephone and email: contactName",
+    "removed the addresses: address2, zipext",
+    "removed the contribution and expense items: noContributions, contributions",
+    "removed the other elements: reportYear, reportType, amendment, comments, signedDate, certifiedcontent"
+  ]
+}
