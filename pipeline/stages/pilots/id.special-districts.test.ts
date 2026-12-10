@@ -10,11 +10,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { idRules } from '@citizenrun/rules/states/id';
 import { idSpecialDistrictsPart } from '@citizenrun/rules/states/id/special-districts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
 import { SidecarSchema } from '../../testing/saved-sample.ts';
 import type { StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { templateOfficeEntries } from '../../templates/validate.ts';
 import { matchUnit } from '../expand/match.ts';
@@ -413,6 +415,355 @@ describe('Idaho special districts', () => {
       for (const office of officesOf(run, `census:${pid6}`)) {
         expect(office.seats_up_next, pid6).toBeNull();
       }
+    }
+  });
+});
+
+// D-942: the statute pass on the merged template (the folder data/templates/id), expanded with the
+// registered Idaho module over this family's saved units. Every expected value is written by hand
+// from the fragment's cited sections of the Idaho Code.
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'id');
+const CODE = 'https://legislature.idaho.gov/statutesrules/idstat/';
+const FIRE = 'census:102412'; // Whitney Fire Protection District
+const WATER = 'census:144988'; // Eagle Sewer District
+const HOSPITAL = 'census:145338'; // Power County Hospital District
+const CONSERVATION = 'census:192472'; // Ada Soil and Water Conservation District
+const CEMETERY = 'census:144977'; // Meridian Cemetery District
+const ADA_HIGHWAY = 'census:102416'; // Ada County Highway District
+const POWER_HIGHWAY = 'census:124808'; // Power County Highway District (countywide)
+const HIGHWAY = 'census:145105'; // Nampa Highway District 1
+const LIBRARY = 'census:144992'; // Meridian Library District
+const RECREATION = 'census:201594'; // Western Ada Recreation District
+const AUDITORIUM = 'census:144991'; // Greater Boise Auditorium District
+const UNCLASSIFIED = 'census:137861'; // Caldwell Irrigation Lateral District (placeholder)
+
+type PowerRow = [string, number, string | null, string | null];
+
+/** The expansion's row order is not the template's; compare by power id. */
+function byPowerId(a: PowerRow, b: PowerRow): number {
+  return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0;
+}
+
+const COUNTYWIDE_POWERS: readonly PowerRow[] = [
+  [
+    'property-tax-levy',
+    3,
+    'The highway commissioners of a county-wide highway district shall exercise all of the powers and duties provided in chapter 13, title 40 , Idaho Code, and are empowered to make highway ad valorem tax levies as provided by chapter 8, title 40 , Idaho Code.',
+    `${CODE}Title40/T40CH14/SECT40-1406/`,
+  ],
+  [
+    'local-transport-funding',
+    3,
+    'The district shall specifically be responsible for all county secondary and city highways and is hereby recognized as a body politic of this state.',
+    `${CODE}Title40/T40CH14/SECT40-1406/`,
+  ],
+];
+
+const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
+  [FIRE]: [
+    [
+      'property-tax-levy',
+      3,
+      '(3) To levy and apply such taxes for purposes under its exclusive jurisdiction as are authorized by law, and to approve the annual district budget by resolution of the board.',
+      `${CODE}Title31/T31CH14/SECT31-1417/`,
+    ],
+    [
+      'public-employee-bargaining',
+      3,
+      '(7) To set compensation and benefit levels for employees, commissioners, contractors and agents.',
+      `${CODE}Title31/T31CH14/SECT31-1417/`,
+    ],
+  ],
+  [WATER]: [
+    [
+      'water-supply-rates',
+      3,
+      '(l) To fix and from time to time to increase or decrease water and sewer rates, tolls or charges for services or facilities furnished by the district, and to pledge such revenue for the payment of any indebtedness of the district.',
+      `${CODE}Title42/T42CH32/SECT42-3212/`,
+    ],
+    [
+      'property-tax-levy',
+      3,
+      'In addition to the other means providing revenue for such districts as herein provided, the board shall have power and authority to levy and collect ad valorem taxes on and against all taxable property within the district.',
+      `${CODE}Title42/T42CH32/SECT42-3213/`,
+    ],
+  ],
+  [HOSPITAL]: [
+    [
+      'public-hospital-governance',
+      3,
+      'h. To have the management, control and supervision of all the business and affairs of the district, and the construction, installation, operation and maintenance of district improvements therein or therefor.',
+      `${CODE}Title39/T39CH13/SECT39-1331/`,
+    ],
+    [
+      'property-tax-levy',
+      3,
+      'e. In addition to the other means providing revenue for such districts as herein provided, the board shall have the power and authority to levy and collect ad valorem taxes on and against all taxable property within the district, as hereinafter provided.',
+      `${CODE}Title39/T39CH13/SECT39-1331/`,
+    ],
+  ],
+  [CONSERVATION]: [
+    [
+      'soil-water-conservation',
+      3,
+      '(8) To develop comprehensive plans for the conservation of soil resources and for the control and prevention of soil erosion and for flood prevention or the conservation, development, utilization, and disposal of water within the district',
+      `${CODE}Title22/T22CH27/SECT22-2722/`,
+    ],
+    [
+      'public-employee-bargaining',
+      3,
+      '(8) The supervisors may employ a secretary, technical experts, and such other officers, agents, and employees, permanent and temporary, as they may require and shall determine their qualifications, duties and compensation.',
+      `${CODE}Title22/T22CH27/SECT22-2721/`,
+    ],
+  ],
+  [CEMETERY]: [
+    [
+      'property-tax-levy',
+      3,
+      'thereafter the cemetery board shall levy the taxes herein provided for.',
+      `${CODE}Title27/T27CH1/SECT27-120/`,
+    ],
+    [
+      'public-employee-bargaining',
+      3,
+      'The board shall fix the compensation, if any, to be paid to the commissioners and other officers named in this chapter, and of the agents and employees of the board to be paid out of the treasury of the district.',
+      `${CODE}Title27/T27CH1/SECT27-119/`,
+    ],
+  ],
+  [ADA_HIGHWAY]: COUNTYWIDE_POWERS,
+  [POWER_HIGHWAY]: COUNTYWIDE_POWERS,
+  [HIGHWAY]: [
+    [
+      'local-transport-funding',
+      3,
+      '(1) The commissioners of a highway district have exclusive general supervision and jurisdiction over all highways and public rights-of-way within their highway system, with full power to construct, maintain, repair, acquire, purchase and improve all highways within their highway system, whether directly or by their own agents and employees or by contract.',
+      `${CODE}Title40/T40CH13/SECT40-1310/`,
+    ],
+    [
+      'property-tax-levy',
+      3,
+      'The highway district board shall levy the taxes provided for.',
+      `${CODE}Title40/T40CH8/SECT40-802/`,
+    ],
+    [
+      'public-employee-bargaining',
+      3,
+      'The board shall fix the salary and benefits to be paid to the other officers and agents and employees of the highway district, to be paid out of the treasury of the highway district.',
+      `${CODE}Title40/T40CH13/SECT40-1314/`,
+    ],
+  ],
+  [LIBRARY]: [
+    [
+      'property-tax-levy',
+      3,
+      'For the maintenance and operation of the library district, the board of trustees may also levy upon the taxable property within the district a tax not to exceed six hundredths percent (.06%) of market value for assessment purposes.',
+      `${CODE}Title33/T33CH27/SECT33-2724/`,
+    ],
+    [
+      'public-employee-bargaining',
+      3,
+      '(2) The board shall fix and pay employee salaries and compensation, classify employees, adopt personnel policies, and discipline or discharge any library director or director team member for cause.',
+      `${CODE}Title33/T33CH27/SECT33-2721/`,
+    ],
+    [
+      'public-fund-investment',
+      3,
+      '(k) To invest any funds of the district in accordance with the public depository law and other applicable state and federal laws;',
+      `${CODE}Title33/T33CH27/SECT33-2720/`,
+    ],
+  ],
+  [RECREATION]: [
+    [
+      'property-tax-levy',
+      3,
+      '(3) The board shall by resolution fix the levy to be made for such district for such year',
+      `${CODE}Title31/T31CH43/SECT31-4318/`,
+    ],
+    [
+      'public-employee-bargaining',
+      3,
+      '(k) to hire and to dismiss all necessary agents, attorneys and other employees and to fix and pay their compensation and expenses out of the district funds;',
+      `${CODE}Title31/T31CH43/SECT31-4317/`,
+    ],
+    [
+      'public-fund-investment',
+      3,
+      '(o) to invest any funds of the district not then required for district purposes in any securities of the state or the United States or in time certificates of deposit of authorized public depositories;',
+      `${CODE}Title31/T31CH43/SECT31-4317/`,
+    ],
+  ],
+};
+
+const JAN1_NEXT_YEAR = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+
+describe('Idaho statute pass, special-district', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: idRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  function onlyOffice(jurisdictionKey: string) {
+    const found = officesOf(merged, jurisdictionKey);
+    expect(found, jurisdictionKey).toHaveLength(1);
+    const [office] = found;
+    if (office === undefined) {
+      throw new Error(`no office for ${jurisdictionKey}`);
+    }
+    return office;
+  }
+
+  function powersOf(jurisdictionKey: string): PowerRow[] {
+    const office = onlyOffice(jurisdictionKey);
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === office.slug)
+      .map((p): PowerRow => [p.power_id, p.relevance, p.quote, p.source_url])
+      .sort(byPowerId);
+  }
+
+  function entryOf(officeKey: string) {
+    const entry = merged.template.template.special_districts
+      .flatMap((b) => b.offices)
+      .find((o) => o.key === officeKey);
+    if (entry === undefined) {
+      throw new Error(`no office entry ${officeKey}`);
+    }
+    return entry;
+  }
+
+  it('statute powers carry their quotes', () => {
+    for (const [key, expected] of Object.entries(STATUTE_POWERS)) {
+      expect(powersOf(key), key).toEqual([...expected].sort(byPowerId));
+    }
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The auditorium directors' act (67-4912) grants rate and promotion powers no id names, and
+    // the property tax (67-4913) only to districts formed after 1987 or of 25,000 people or fewer;
+    // `special-district-other` has no default, so the entry's empty list leaves no rows. A
+    // placeholder office has none either.
+    expect(powersOf(AUDITORIUM)).toEqual([]);
+    expect(powersOf(UNCLASSIFIED)).toEqual([]);
+  });
+
+  it('terms start as the law says', () => {
+    // 31-1409(1): the second Monday of January after the election.
+    const fire = entryOf('fire-protection-district-commissioners');
+    expect(fire.term_start).toEqual({
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: 'mon' }, year_offset: 1 },
+      source_url: `${CODE}Title31/T31CH14/SECT31-1409/`,
+      quote:
+        'The term of office for fire protection commissioners shall commence on the second Monday of January succeeding the general election.',
+      citation: 'Idaho Code § 31-1409(1)',
+    });
+    // 22-2721(5), 31-4305, 40-1404 and 40-1404A(4): the first day of January after the election.
+    expect(entryOf('soil-water-conservation-district-supervisors').term_start).toEqual({
+      value: JAN1_NEXT_YEAR,
+      source_url: `${CODE}Title22/T22CH27/SECT22-2721/`,
+      quote:
+        'The term of office of each supervisor shall be four (4) years commencing on the first day of January next following election, except that the two (2) supervisors who are first appointed shall be designated to serve for terms of two (2) years.',
+      citation: 'Idaho Code § 22-2721(5)',
+    });
+    expect(entryOf('recreation-district-directors').term_start?.value).toEqual(JAN1_NEXT_YEAR);
+    expect(entryOf('ada-county-highway-district-commissioners').term_start).toEqual({
+      value: JAN1_NEXT_YEAR,
+      source_url: `${CODE}Title40/T40CH14/SECT40-1404A/`,
+      quote:
+        '(4) The highway commissioners shall take office on January 1 of the year immediately following their election',
+      citation: 'Idaho Code § 40-1404A(4)',
+    });
+    expect(entryOf('countywide-highway-district-commissioners').term_start?.value).toEqual(
+      JAN1_NEXT_YEAR,
+    );
+    if (fire.term_start !== null) {
+      // Elected 2 November 2027 and 6 November 2029.
+      expect(termStartDate(fire.term_start.value, 2027)).toBe('2028-01-10');
+      expect(termStartDate(fire.term_start.value, 2029)).toBe('2030-01-14');
+    }
+    expect(termStartDate(JAN1_NEXT_YEAR, 2026)).toBe('2027-01-01');
+    // The water and sewer, hospital, cemetery, highway, library and auditorium acts fix the term
+    // and the election but no day a term begins.
+    for (const key of [
+      'water-sewer-district-directors',
+      'hospital-district-trustees',
+      'cemetery-maintenance-district-commissioners',
+      'highway-district-commissioners',
+      'library-district-trustees',
+      'auditorium-district-directors',
+    ]) {
+      expect(entryOf(key).term_start, key).toBeNull();
+    }
+  });
+
+  it('school and district pay and ceilings', () => {
+    // Each of these boards fixes its own members' pay: fire (31-1421(1)), hospital (39-1328, within
+    // $600 a year), cemetery (27-119, within $25 a day), highway (40-1314(1)) and the countywide
+    // highway boards (40-1404, 40-1404A(4), by 40-1314). Water and sewer directors (42-3209) and
+    // auditorium directors (67-4909) have a maximum only, and conservation supervisors are paid only
+    // from special project funds (22-2721(6), (7)): pay not known. A maximum is not a template field,
+    // so no office carries a pay column.
+    for (const key of [
+      'fire-protection-district-commissioners',
+      'hospital-district-trustees',
+      'cemetery-maintenance-district-commissioners',
+      'highway-district-commissioners',
+      'ada-county-highway-district-commissioners',
+      'countywide-highway-district-commissioners',
+    ]) {
+      expect(entryOf(key).pay, key).toEqual({ local: true });
+    }
+    for (const key of [
+      'water-sewer-district-directors',
+      'soil-water-conservation-district-supervisors',
+      'auditorium-district-directors',
+    ]) {
+      expect(entryOf(key).pay, key).toBeNull();
+    }
+    for (const key of [
+      FIRE,
+      WATER,
+      HOSPITAL,
+      CONSERVATION,
+      CEMETERY,
+      ADA_HIGHWAY,
+      POWER_HIGHWAY,
+      HIGHWAY,
+      AUDITORIUM,
+    ]) {
+      const office = onlyOffice(key);
+      expect(
+        [
+          office.pay_kind,
+          office.pay_amount_cents,
+          office.pay_period,
+          office.pay_annual_cents,
+          office.pay_max_cents,
+          office.pay_max_period,
+        ],
+        key,
+      ).toEqual([null, null, null, null, null, null]);
+    }
+    // Library trustees serve without salary (33-2715(4)) and recreation directors receive no
+    // compensation (31-4305): pay of kind none.
+    for (const key of [LIBRARY, RECREATION]) {
+      const office = onlyOffice(key);
+      expect(
+        [
+          office.pay_kind,
+          office.pay_amount_cents,
+          office.pay_period,
+          office.pay_annual_cents,
+          office.pay_max_cents,
+          office.pay_max_period,
+        ],
+        key,
+      ).toEqual(['none', 0, 'year', 0, null, null]);
     }
   });
 });
