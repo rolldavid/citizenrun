@@ -17,6 +17,21 @@
 - state: LA
   eia_name: La Salle
   geoids: ['22059']
+- state: MD
+  eia_name: Baltimore
+  geoids: ['24005']
+- state: MD
+  eia_name: Baltimore City
+  geoids: ['24510']
+- state: MO
+  eia_name: St Louis
+  geoids: ['29189']
+- state: MO
+  eia_name: St Louis City
+  geoids: ['29510']
+- state: NM
+  eia_name: Dona Ana
+  geoids: ['35013']
 - state: VA
   eia_name: Alexandria City
   geoids: ['51510']

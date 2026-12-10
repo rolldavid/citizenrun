@@ -2383,6 +2383,38 @@
   fetch_class: dataset
   schedule: { workflow: pipeline-results.yml, job: money, cron: '37 * * * *' }
 
+- id: ma-ocpf
+  kind: dataset
+  name: 'OCPF report data by year (ocpf-<year>-reports.zip)'
+  publisher: 'Massachusetts Office of Campaign and Political Finance'
+  url: https://ocpf2.blob.core.windows.net/downloads/data2/ocpf-2026-reports.zip
+  terms_url: https://www.ocpf.us/Data/Downloads
+  terms_read_on: 2026-12-09
+  basis: 'Public records of the Office of Campaign and Political Finance, offered for download to everyone on its Data Downloads page, which states no restriction on reuse; the office publishes no terms of use.'
+  licence_spdx: null
+  attribution: 'Massachusetts Office of Campaign and Political Finance'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  state: MA
+  robots_decisions:
+    - {
+        url: 'https://ocpf2.blob.core.windows.net/downloads/data2/ocpf-2026-reports.zip',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-09,
+      }
+    - {
+        url: 'https://www.ocpf.us/Data/Downloads',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-09,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-09 }
+  notes: 'One zip a year at https://ocpf2.blob.core.windows.net/downloads/data2/ocpf-<year>-reports.zip, linked "Click to download report data by year" from https://www.ocpf.us/Data/Downloads, which says the data is updated nightly and tab-delimited; laid out in https://ocpf2.blob.core.windows.net/downloads/ocpf_data_dictionary.pdf (2026-03-26). Each zip holds reports.txt (the latest version of every report: one header line of 47 columns, the last unnamed, every line ending with a tab, CRLF line ends), report-items.txt and readme.txt. Only reports.txt of this year and the year before is opened, for End_Balance at End_Date of statewide and legislative candidates. reports.txt names candidates, committees, depository banks and, on some report types, a reimbursee or vendor (Reimbursee, Vendor_Name, Account_Name, Check_Number); none of those is read. report-items.txt names contributors and payees with their addresses and is never opened. 19,778,228 bytes for 2026 on 2026-12-09. robots.txt of ocpf2.blob.core.windows.net answered 404 (no rules).'
+  cadence: weekly
+  fetch_class: dataset
+  schedule: { workflow: pipeline-results.yml, job: money, cron: '37 * * * *' }
+
 - id: nc-enrs
   kind: dataset
   name: North Carolina election results by precinct (ENRS)
@@ -4982,6 +5014,154 @@
   cadence: yearly
   schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
 
+- id: nm-albuquerque-council-districts
+  kind: crawl_host
+  name: 'Albuquerque council district boundaries'
+  publisher: 'City of Albuquerque'
+  url: https://coageo.cabq.gov/cabqgeo/rest/services/agis/City_Council_Districts/FeatureServer/0
+  terms_url: null
+  terms_read_on: null
+  basis: 'A boundary layer the publisher serves on its own GIS portal; its licence text is recorded in data/boundary_sources.yaml (D-320).'
+  licence_spdx: null
+  attribution: 'City of Albuquerque'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  notes: "The ward layer of Albuquerque's council districts, read as GeoJSON by the base load with the district number only (the layer's other fields hold councillors' names and contacts). robots.txt of coageo.cabq.gov is absent (2026-12-09). No terms page found beyond the layer's copyright text."
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: nm-las-cruces-council-districts
+  kind: crawl_host
+  name: 'Las Cruces council district boundaries'
+  publisher: 'City of Las Cruces'
+  url: https://maps.las-cruces.org/gis/rest/services/Community_gis_app/FeatureServer/7
+  terms_url: null
+  terms_read_on: null
+  basis: 'A boundary layer the publisher serves on its own GIS portal; its licence text is recorded in data/boundary_sources.yaml (D-320).'
+  licence_spdx: null
+  attribution: 'City of Las Cruces'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  notes: "The ward layer of Las Cruces's council districts, read as GeoJSON by the base load with the district id only. robots.txt of maps.las-cruces.org disallows the layer's path for the product token (2026-12-09); robots is recorded, not a reason to stop (D-982). No terms page found beyond the disclaimer on the layer's ArcGIS Online item."
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: nm-rio-rancho-council-districts
+  kind: crawl_host
+  name: 'Rio Rancho council district boundaries'
+  publisher: 'City of Rio Rancho'
+  url: https://services2.arcgis.com/KQGAxSQd2SGmmuxN/arcgis/rest/services/E1_Districts_for_Lookup/FeatureServer/1
+  terms_url: null
+  terms_read_on: null
+  basis: 'A boundary layer the publisher serves on its own GIS portal; its licence text is recorded in data/boundary_sources.yaml (D-320).'
+  licence_spdx: null
+  attribution: 'City of Rio Rancho'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  notes: "The ward layer of Rio Rancho's council districts (the City's E-1 Districts layer, used by its Council District Lookup map), read as GeoJSON by the base load with the district only. robots.txt of services2.arcgis.com is absent (2026-12-09). No terms page or licence found on the layer or its ArcGIS Online item."
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: md-baltimore-council-districts
+  kind: crawl_host
+  name: 'Baltimore City Council district boundaries'
+  publisher: 'Baltimore City'
+  url: https://services1.arcgis.com/UWYHeuuJISiGmgXx/ArcGIS/rest/services/Baltimore_City_Council_Districts_UPDATED_04302026_USE_THIS_LAYER/FeatureServer/0
+  terms_url: null
+  terms_read_on: null
+  basis: 'A boundary layer the City publishes in its own ArcGIS Online organisation; no licence is stated, accepted because the City publishes it (D-320).'
+  licence_spdx: null
+  attribution: 'Baltimore City'
+  robots_checked_on: 2026-12-10
+  ci_status: unknown
+  state: MD
+  notes: "The ward layer of Baltimore City's 14 council districts, read as GeoJSON by the base load (outFields AREA_NAME only: the layer also carries each member's contact columns, which are never requested). The organisation is named Baltimore City (urlKey baltimore). Layer read through the fetcher on 2026-12-10: 200, 14 features, AREA_NAME 1 to 14, data last edited 2026-04-30. The City's own server gisdata.baltimorecity.gov did not answer (network error) the same day."
+  hosts: [services1.arcgis.com]
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: md-bowie-council-districts
+  kind: crawl_host
+  name: 'Bowie council district boundaries'
+  publisher: 'City of Bowie'
+  url: https://gis.cityofbowie.org/arcgis/rest/services/City_Elections/City_Elections/MapServer/1
+  terms_url: null
+  terms_read_on: null
+  basis: 'A boundary layer the City serves on its own GIS server; its copyright text names the City, and no other licence is stated (D-320).'
+  licence_spdx: null
+  attribution: 'City of Bowie'
+  robots_checked_on: 2026-12-10
+  ci_status: unknown
+  state: MD
+  notes: "The ward layer of Bowie's four council districts (City Council Districts, layer 1 of the City_Elections map service), read as GeoJSON by the base load (outFields DISTRICT_NUMBER only: the layer also carries each member's name, email and polling place columns, which are never requested). Read through the fetcher on 2026-12-10: 200, 4 features, DISTRICT_NUMBER 1 to 4."
+  hosts: [gis.cityofbowie.org]
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: ma-boston-council-districts
+  kind: crawl_host
+  name: 'Boston City Council Districts - 2023-2032'
+  publisher: 'City of Boston'
+  url: https://services.arcgis.com/sFnw0xNflSi8J0uh/arcgis/rest/services/CityCouncilDistricts_2023_5_25/FeatureServer/0
+  terms_url: null
+  terms_read_on: null
+  basis: 'A boundary layer the publisher serves on its own GIS portal; its licence text is recorded in data/boundary_sources.yaml (D-320).'
+  licence_spdx: null
+  attribution: 'City of Boston'
+  robots_checked_on: null
+  ci_status: unknown
+  notes: "The ward layer of Boston's nine council districts as drawn for 2023 to 2032 (ArcGIS Online item 549ac75ff3f24588a7a49f52a140483c of BostonGIS, public), read as GeoJSON by the base load. Nine features whose LONGNAME holds District 1 to District 9. robots.txt of services.arcgis.com was not requested (the Philadelphia layer's row records a 403 challenge for it on 2026-12-08); the layer's query answered 200 on 2026-12-09."
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: ma-worcester-council-districts
+  kind: crawl_host
+  name: 'Worcester City Council Districts with Councilors'
+  publisher: 'City of Worcester'
+  url: https://services1.arcgis.com/j8dqo2DJE7mVUBU1/arcgis/rest/services/Council_Districts_2026/FeatureServer/0
+  terms_url: null
+  terms_read_on: null
+  basis: 'A boundary layer the publisher serves on its own GIS portal; its licence text is recorded in data/boundary_sources.yaml (D-320).'
+  licence_spdx: null
+  attribution: 'City of Worcester'
+  robots_checked_on: null
+  ci_status: unknown
+  notes: "The ward layer of Worcester's five council districts (ArcGIS Online item 4ebba6488f9e4e77b8a2f25b5ae148ea of Worcester_GIS, public), read as GeoJSON by the base load. Five features whose Council_District_Text holds 1 to 5; a Councilor_Name field names each district's councillor and is not read. robots.txt of services1.arcgis.com was not requested; the layer's query answered 200 on 2026-12-09."
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: ny-nyc-council-districts
+  kind: crawl_host
+  name: 'New York City council district boundaries'
+  publisher: 'New York City Department of City Planning'
+  url: https://services5.arcgis.com/GfwWNkhOj9bNBqoJ/arcgis/rest/services/NYC_City_Council_Districts/FeatureServer/0
+  terms_url: null
+  terms_read_on: null
+  basis: 'A boundary layer the publisher serves on its own GIS portal; its licence text is recorded in data/boundary_sources.yaml (D-320).'
+  licence_spdx: null
+  attribution: 'New York City Department of City Planning'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  notes: "The ward layer of New York City's 51 council districts clipped to the shoreline (item NYC_City_Council_Districts of the Department of City Planning's ArcGIS organisation, DCP_GIS), read as GeoJSON by the base load. 51 features whose CounDist field holds 1 to 51. robots.txt of services5.arcgis.com answered 403 with the text Invalid URL (not a challenge page) on 2026-12-09, so every path is allowed; the layer's own query answered 200."
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
+- id: ny-yonkers-council-districts
+  kind: crawl_host
+  name: 'Yonkers council district boundaries'
+  publisher: 'City of Yonkers'
+  url: https://services1.arcgis.com/gBhxGcfCoIWU5257/arcgis/rest/services/Yonkers_City_Council_Districts/FeatureServer/0
+  terms_url: null
+  terms_read_on: null
+  basis: 'A boundary layer the publisher serves on its own GIS portal; its licence text is recorded in data/boundary_sources.yaml (D-320).'
+  licence_spdx: null
+  attribution: 'City of Yonkers'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  notes: "The ward layer of Yonkers's six council districts (item Yonkers_City_Council_Districts of the ArcGIS organisation named City of Yonkers, url key COY), read as GeoJSON by the base load. 6 features whose DISTRICT field holds 1 to 6. The item states no licence; the publisher is the city itself (D-320). robots.txt of services1.arcgis.com answered 403 with the text Invalid URL (not a challenge page) on 2026-12-09; the layer's own query answered 200."
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
+
 - id: ak-elections
   kind: crawl_host
   name: 'Candidates'
@@ -5352,21 +5532,38 @@
     none: 'No snapshot entry or filing adapter reads this candidate list yet.'
 
 - id: id-sos
-  kind: crawl_host
+  kind: adapter
   name: Search Filed Candidates
   publisher: Idaho Secretary of State
   url: https://run.voteidaho.gov/search
   terms_url: https://sos.idaho.gov/privacy-policy/
-  terms_read_on: '2026-11-29'
-  basis: public records, terms do not restrict automated access or reuse
+  terms_read_on: 2026-11-29
+  basis: "Candidate filings published by the Idaho Secretary of State; its privacy policy says official business with the office is governed by Idaho's Public Records Law and is subject to disclosure, and states no restriction on automated access, copying or reuse."
   licence_spdx: null
   attribution: Idaho Secretary of State
-  robots_checked_on: '2026-11-29'
+  robots_checked_on: 2026-12-10
   ci_status: unknown
-  notes: 'A rendered search with filters, list and grid views and an Export control; it loads with no candidates shown. Covers offices not stated on the page. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class (b), and (c) for local offices. Seen 2026-11-29: 200; robots.txt answers 200 with the application page, no rules.'
+  state: ID
+  list_format: csv_export
+  export_control: Export
+  robots_decisions:
+    - {
+        url: 'https://run.voteidaho.gov/search',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-10,
+      }
+    - {
+        url: 'https://api-run.voteidaho.gov/api/PublicReport/GetReport',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-10,
+      }
+  validators: { etag: false, last_modified: false, checked_on: 2026-12-10 }
+  notes: "Adapter class fragmented, read from the portal's own export. The search page (an Angular application) loads with the newest election chosen in its Election Date-Name chooser and every filing status ticked; for each election the chooser offers, the adapter presses Reset All Filters, chooses the election by its text, and presses Export, which answers a workbook (Search Candidate Export.xlsx, sheet Filed_Candidates_ExcelReport) of every filed candidate of the election, withdrawn ones with a Withdrawal Date. Columns: Ballot Name, Election Date - Name, District Type, Office, District, Seat/Zone, Party Affiliation, Filing Date, Write-In, Withdrawal Date, Mailing Street, Mailing Apartment/Unit Number, Mailing Address Line 2, Mailing City, Mailing State, Mailing Zipcode. Personal-data columns: the six Mailing columns, never copied into the stored body. The list holds federal, statewide, legislative, judicial, county and precinct committee candidates and a few local races; city, school and most district candidates file with the county clerk (Idaho Code 34-1404). Robots: run.voteidaho.gov/robots.txt answers 200 with the application page and no rules; the page's own requests to api-run.voteidaho.gov pass the route decision and are never made directly. Read 2026-12-10: 2026 primary 2,545 rows, 2026 general 592 rows. No snapshot entry: the list is a search (recipe_unfit), so the adapter's own fetch makes the copies."
+  hosts: [run.voteidaho.gov, api-run.voteidaho.gov]
   cadence: hourly_in_filing_window
-  schedule:
-    none: 'No snapshot entry or filing adapter reads this candidate list yet.'
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: in-sos
   kind: crawl_host
@@ -5419,10 +5616,12 @@
   schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
 
 - id: ma-sos
-  kind: crawl_host
+  kind: adapter
   name: 2026 State Election Candidates
   publisher: Secretary of the Commonwealth of Massachusetts
   url: https://www.sec.state.ma.us/divisions/elections/research-and-statistics/2026-state-election-candidates.htm
+  adapter: none
+  reason: blocked
   terms_url: null
   terms_read_on: null
   basis: 'public records, terms not read: the host challenged automated requests'
@@ -5430,42 +5629,65 @@
   attribution: Secretary of the Commonwealth of Massachusetts
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: 'An HTML page per election, with candidate entries under office headings and no table. Covers federal, state and county offices, by its headings. Cadence not stated. Columns not seen; each entry shows name, street address, city or town, and party or designation. Personal-data columns: street address. Class (a), and (c) for local offices. Seen 2026-11-29: the list page and robots.txt 200; the terms page answered an Incapsula block page to an automated request.'
+  state: MA
+  notes: "No adapter (blocked): the terms page answered an Incapsula block page to the owner's machine on 2026-11-29, and on 2026-12-07 robots.txt and the Candidates' Guide answered it with an Incapsula challenge (a 302 loop setting visid_incap and incap_ses cookies); no copy exists, so the terms and the format were not checked. An HTML page per election, with candidate entries under office headings and no table, covering federal, state and county offices; city and town candidates file with the clerk. Each entry shows name, street address, city or town, and party or designation. Personal-data columns: street address. Every Massachusetts candidate stays with the crawler, reported as partial. Read again only from a copy the owner saves in a browser (OI-local-fetches)."
   cadence: hourly_in_filing_window
   schedule:
-    none: 'No snapshot entry or filing adapter reads this candidate list yet.'
+    none: 'The host challenged automated requests; no snapshot entry or filing adapter reads this candidate list.'
 
 - id: md-sbe-statewide
-  kind: crawl_host
-  name: 2026 Gubernatorial General Election State Candidates List
+  kind: adapter
+  name: Maryland State Board of Elections candidate list, statewide offices
   publisher: Maryland State Board of Elections
   url: https://elections.maryland.gov/elections/2026/general_candidates/2026_GG_statewide_candidatelist.html
   terms_url: https://elections.maryland.gov/privacy.html
   terms_read_on: '2026-11-29'
-  basis: public records, terms do not restrict automated access or reuse
+  basis: Candidate filings published by the Maryland State Board of Elections; the site's footer links a Web Site Privacy Policy and no terms or disclaimer page, and no sentence restricts automated access, copying or reuse.
   licence_spdx: null
   attribution: Maryland State Board of Elections
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: 'An HTML page per election with a Download (CSV) file of the whole statewide part, and one CSV per office. Covers Governor / Lt. Governor, Comptroller, Attorney General, Representative in Congress, State Senator and House of Delegates. Cadence not stated; the page shows a Last updated time. Columns not seen; the page labels Jurisdiction, Status, Filed, Committee Name, Address, Phone, Email, Website, Social. Personal-data columns: Address, Phone, Email. Class (a). Seen 2026-11-29: 200.'
+  state: MD
+  robots_decisions:
+    - {
+        url: 'https://elections.maryland.gov/elections/2026/general_candidates/2026_GG_statewide_candidatelist.csv',
+        decision: allowed,
+        rule: null,
+        checked_on: '2026-11-29',
+      }
+  validators: { etag: true, last_modified: true, checked_on: '2026-12-09' }
+  list_format: csv_file
+  notes: 'Adapter class single_file, coversLocalOffices false: the "Statewide Offices" part of the State Board''s list of each election, one CSV file of the whole part (Download (CSV)), 2026_GG_statewide_candidatelist.csv for the 2026 Gubernatorial General: Governor / Lt. Governor, Comptroller, Attorney General, Representative in Congress, State Senator, House of Delegates and the judicial seats (Judge of the Circuit Court, Justice of the Supreme Court of Maryland, Judge of the Appellate Court of Maryland). The county and municipal offices are the other part, md-sbe-local. The file''s name carries the election''s year and type, so a new election is a new URL. 34 columns, from Office Name to Related Candidate Other Social; a ticket''s running mate is the row''s Related Candidate columns. Personal-data columns, never read: Campaign Mailing Address, Campaign Mailing City State and Zip, Public Phone, Email, Website, Facebook, X, Other and the Related Candidate address, email, website and social columns. Robots, elections.maryland.gov: /robots.txt answered 200 on 2026-11-29; its User-agent * group disallows /cdn-cgi/, /system/, /search/, /elections/results_data/ and a few other folders, none matching the list. The file answers with an ETag and a Last-Modified, so an unchanged file costs one 304. The host answered the pipeline''s fetcher 200 for the file on 2026-12-09 and a 403 challenge for a forms page on 2026-12-10.'
+  hosts: [elections.maryland.gov]
   cadence: hourly_in_filing_window
-  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: md-sbe-local
-  kind: crawl_host
-  name: 2026 Gubernatorial General Election Local Candidates List
+  kind: adapter
+  name: Maryland State Board of Elections candidate list, local offices
   publisher: Maryland State Board of Elections
   url: https://elections.maryland.gov/elections/2026/general_candidates/2026_GG_all_counties_candidatelist.html
   terms_url: https://elections.maryland.gov/privacy.html
   terms_read_on: '2026-11-29'
-  basis: public records, terms do not restrict automated access or reuse
+  basis: Candidate filings published by the Maryland State Board of Elections; the site's footer links a Web Site Privacy Policy and no terms or disclaimer page, and no sentence restricts automated access, copying or reuse.
   licence_spdx: null
   attribution: Maryland State Board of Elections
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: 'An HTML page per election with a Download (CSV) file of the whole local part. Covers the county offices of the 23 counties and Baltimore City and the municipal offices on the ballot. Cadence not stated; the page shows a Last updated time. Columns not seen; the page labels Jurisdiction, Status, Filed, Committee Name, Address, Phone, Email, Website, Social. Personal-data columns: Address, Phone, Email. Class (a), and (c) for municipal offices outside Baltimore City. Seen 2026-11-29: 200.'
+  state: MD
+  robots_decisions:
+    - {
+        url: 'https://elections.maryland.gov/elections/2026/general_candidates/2026_GG_all_counties_candidatelist.csv',
+        decision: allowed,
+        rule: null,
+        checked_on: '2026-11-29',
+      }
+  validators: { etag: true, last_modified: true, checked_on: '2026-12-09' }
+  list_format: csv_file
+  notes: 'Adapter class single_file, coversLocalOffices true: the "Local Offices" part of the State Board''s list of each election, one CSV file of the whole part (Download (CSV)), 2026_GG_all_counties_candidatelist.csv for the 2026 Gubernatorial General: the county offices of the 23 counties and Baltimore City (County Executive, County Council, County Commissioner, Board of Education, Sheriff, State''s Attorney, Clerk of the Circuit Court, Register of Wills, Judge of the Orphans'' Court) and the municipal offices on the State''s ballot (Mayor and Council of the City of Cumberland in 2026). Other municipal elections are not elections under the Election Law Article (section 1-101(v)(3)) and their candidates file with the town. Same 34 columns as md-sbe-statewide; personal-data columns, never read: Campaign Mailing Address, Campaign Mailing City State and Zip, Public Phone, Email, Website, Facebook, X, Other and the Related Candidate address, email, website and social columns. Robots and validators as md-sbe-statewide. The host answered the pipeline''s fetcher 200 for the file on 2026-12-09 and a 403 challenge for a forms page on 2026-12-10.'
+  hosts: [elections.maryland.gov]
   cadence: hourly_in_filing_window
-  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: me-sos
   kind: adapter
@@ -5545,20 +5767,37 @@
     none: "The office's terms forbid automated collection; no snapshot entry or filing adapter reads this list."
 
 - id: mo-sos
-  kind: crawl_host
+  kind: adapter
   name: Cumulative List of Candidates
   publisher: Missouri Secretary of State
   url: https://s1.sos.mo.gov/candidatesonweb/
   terms_url: https://www.sos.mo.gov/ipolicy
-  terms_read_on: '2026-11-29'
-  basis: public records, terms do not restrict automated access or reuse
+  terms_read_on: 2026-11-29
+  basis: "Candidate filings published by the Missouri Secretary of State; its Internet Privacy Policy Statement, the only policy the application's footer links, says that information on documents filed with the office may be subject to public disclosure and states no restriction on automated access, copying or reuse."
   licence_spdx: null
   attribution: Missouri Secretary of State
-  robots_checked_on: '2026-11-29'
+  robots_checked_on: 2026-11-29
   ci_status: unknown
-  notes: 'One HTML page per election with a table per office, linked as Cumulative List of Candidates from the Certified Candidate Filing page; withdrawn candidates are on a separate page. Covers statewide, congressional, state senate, state representative and circuit judge offices. Cadence not stated. Columns: Name, Mailing Address, Random Number, Date Filed. Personal-data columns: Mailing Address. Class (a), and (c) for local offices. Seen 2026-11-29: 200; robots.txt has an empty Disallow line.'
+  state: MO
+  robots_decisions:
+    - {
+        url: 'https://s1.sos.mo.gov/candidatesonweb/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-11-29,
+      }
+    - {
+        url: 'https://s1.sos.mo.gov/candidatesonweb/DisplayCandidatesPlacement.aspx?ElectionCode=750006905',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-11-29,
+      }
+  validators: { etag: false, last_modified: false, checked_on: 2026-12-04 }
+  list_format: html_table
+  notes: "Adapter class fragmented: statewide, congressional, legislative and circuit judge candidates, who file with the Secretary of State (RSMo 115.353); county candidates file with the county election authority and April candidates with each political subdivision. The Certified Candidate Filing front page links the current election's Cumulative List of Candidates, DisplayCandidatesPlacement.aspx?ElectionCode=<code>: one HTML page with an office heading per office and one table per party, captioned with the party, columns Name, Mailing Address, Random Number and Date Filed. Personal-data columns: Mailing Address, never read. Withdrawn and removed candidates are on a separate page and leave this one. Robots, s1.sos.mo.gov: /robots.txt answers 200 with User-agent: * and an empty Disallow, so every path is allowed. The list answers with neither ETag nor Last-Modified, so an equal body is detected by its hash."
+  hosts: [s1.sos.mo.gov]
   cadence: hourly_in_filing_window
-  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: ms-sos
   kind: adapter
@@ -5715,20 +5954,32 @@
   schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
 
 - id: nm-sos
-  kind: crawl_host
+  kind: adapter
   name: Contest/Candidate List
   publisher: New Mexico Secretary of State
   url: https://candidateportal.servis.sos.state.nm.us/CandidateList.aspx
   terms_url: https://www.sos.nm.gov/disclaimer/
-  terms_read_on: '2026-11-29'
-  basis: public records, terms do not restrict automated access or reuse
+  terms_read_on: 2026-11-29
+  basis: "Candidate filings published by the New Mexico Secretary of State; the Disclaimer, the site footer's only policy page, says only that website information is not a substitute for researching the law, and states no restriction on automated access, copying or reuse. The portal links no terms page."
   licence_spdx: null
   attribution: New Mexico Secretary of State
-  robots_checked_on: '2026-11-29'
+  robots_checked_on: 2026-11-29
   ci_status: unknown
-  notes: 'An ASP.NET page of the current election with Filing County, Office and Party selects and an Export List control (Excel (xls) by default, PDF or Text File (csv)). Covers federal, statewide, legislative, judicial and Public Education Commissioner contests, with county filings under their filing county. Cadence not stated. Columns: Contest, District, Filing County, Name, First Name, Middle Name, Last Name, Party, Physical Address, Mailing Address, Email/Phone, Address, City, State, Zip, Phone, Email, Website, Filing Date/Time, Ballot Order, Status, DistrictType, Confidential Public Official. Personal-data columns: Physical Address, Mailing Address, Email/Phone, Address, City, State, Zip, Phone, Email. Class (b). Seen 2026-11-29: robots.txt 200; the list page 200.'
+  state: NM
+  robots_decisions:
+    - {
+        url: 'https://candidateportal.servis.sos.state.nm.us/CandidateList.aspx',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-11-29,
+      }
+  validators: { etag: false, last_modified: false, checked_on: 2026-12-09 }
+  list_format: csv_export
+  export_control: Export List
+  notes: 'Adapter class fragmented, offices whose candidates file for the election the portal has set current: federal, statewide, Public Education Commission and judicial (retention included) candidates, who file with the Secretary of State, and legislative, county, magistrate and probate candidates, whom county clerks take and the portal keeps under their filing county. Municipal, school and special-district candidates of the regular local election are not on the list for a general election. The page (ASP.NET, Filing County "State" by default) shows the election in its header ("2026 General Election Contest/Candidate List") and has an Export List control beside a format select whose default, Excel (xls), returns an HTML table; the adapter reads the header and the default export in one browser session and stores one CSV of the election and the export''s columns. Columns of the 2026 general export: Contest, District, Filing County, First Name, Middle Name, Last Name, Party, Mailing Address, Address, City, State, Zip, Phone, Email, Website, Filing Date/Time, Ballot Order, Status. Personal-data columns: Mailing Address, Address, City, State, Zip, Phone and Email, never read. Status labels Qualified, Withdrawn, Disqualified; party codes DEM, REP, LIB, DTS (declined to select, no party) and FWD (Forward). Robots, candidateportal.servis.sos.state.nm.us: /robots.txt answers 200; its groups name GPTBot, ChatGPT-User and OAI-SearchBot, and the * group disallows only /App_Data/, /bin/ and /Scripts/. The export answers with neither ETag nor Last-Modified.'
+  hosts: [candidateportal.servis.sos.state.nm.us]
   cadence: hourly_in_filing_window
-  schedule: { workflow: pipeline-snapshots.yml, job: snapshots, cron: '53 5 * * *' }
+  schedule: { workflow: pipeline-filings.yml, job: filings, cron: '29 * * * *' }
 
 - id: nv-sos
   kind: crawl_host
@@ -5748,21 +5999,23 @@
     none: 'No snapshot entry or filing adapter reads this candidate list yet.'
 
 - id: ny-sbe
-  kind: crawl_host
+  kind: adapter
   name: New York State Board of Elections candidate information
   publisher: New York State Board of Elections
   url: https://elections.ny.gov/running-office-new-york
+  adapter: none
+  reason: blocked
   terms_url: null
   terms_read_on: null
   basis: 'public records, terms not read: the host challenged automated requests'
   licence_spdx: null
   attribution: New York State Board of Elections
-  robots_checked_on: '2026-11-29'
+  robots_checked_on: '2026-12-09'
   ci_status: unknown
-  notes: 'Format not seen. Covers: not seen. Cadence not stated. Columns not seen. Personal-data columns: none seen. Class not seen, and (c) for offices voted for within one county. Seen 2026-11-29: robots.txt of elections.ny.gov and of publicreporting.elections.ny.gov a challenge page (403) to one automated request; their pages a 403 to another.'
+  notes: 'Format not seen. Covers: not seen. Columns not seen. Personal-data columns: none seen. Class not seen, and (c) for offices voted for within one county, whose petitions are filed with the county boards (Election Law 6-144). robots.txt of elections.ny.gov and of publicreporting.elections.ny.gov answered a Cloudflare challenge page (403) on 2026-11-29 and again on 2026-12-09 (one request to each host each day); no page of either host was requested after it (D-331). The host also serves the forms of data/forms/ny.yaml, link only until seeded.'
   cadence: hourly_in_filing_window
   schedule:
-    none: 'No snapshot entry or filing adapter reads this candidate list yet.'
+    none: 'No filing adapter reads it: the host answered a challenge (adapter none, reason blocked); a copy the owner saves in a browser is the way back (OI-local-fetches).'
 
 - id: ok-sbe
   kind: crawl_host
@@ -7937,6 +8190,918 @@
   ci_status: unknown
   notes: 'Serves the trustees roster page the Hawaii template cites (D-965). Read only with the research tool on 2026-12-07; robots.txt and the terms page not read.'
   hosts: [www.oha.org]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: nm-onesource
+  kind: crawl_host
+  name: 'New Mexico Statutes Annotated, unannotated (NMOneSource)'
+  publisher: 'New Mexico Compilation Commission'
+  url: https://nmonesource.com/nmos/en/nav.do
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: the chapters of the New Mexico Statutes and the Constitution the New Mexico template and rules module cite, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'New Mexico Compilation Commission'
+  robots_checked_on: 2026-12-07
+  ci_status: unknown
+  notes: 'Serves the unannotated NMSA 1978 one chapter to a PDF (/nmos/nmsa-unanno/en/<id>/1/document.do) and the Constitution, which the New Mexico template, rules module and fixtures cite. robots.txt (200): the * group disallows four /icm/ item paths only, none of them cited. Terms page not read.'
+  hosts: [nmonesource.com]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: nm-sos-site
+  kind: crawl_host
+  name: 'New Mexico Secretary of State: election proclamations, candidate guides and forms'
+  publisher: 'New Mexico Secretary of State'
+  url: https://www.sos.nm.gov/
+  terms_url: https://www.sos.nm.gov/disclaimer/
+  terms_read_on: 2026-11-29
+  basis: 'Public government records: the proclamations, candidate guides, calendars and candidate forms the New Mexico template, rules fixtures and data/forms/nm.yaml cite, linked to their source.'
+  licence_spdx: null
+  attribution: 'New Mexico Secretary of State'
+  robots_checked_on: 2026-12-07
+  ci_status: unknown
+  notes: "Serves the election proclamations, candidate guides and calendars the New Mexico template and rules fixtures cite and the 2026 candidate forms of data/forms/nm.yaml (wp-content/uploads), which answered the pipeline on 2026-12-09 with ETag and Last-Modified. robots.txt of www.sos.nm.gov (200) disallows /wp-admin/ only. www.sos.state.nm.us is the office's former host name, cited once by a fixture. The Disclaimer, the footer's only policy page, states no restriction on reuse."
+  hosts: [www.sos.nm.gov, www.sos.state.nm.us]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: nm-courts
+  kind: crawl_host
+  name: 'New Mexico Supreme Court and Court of Appeals'
+  publisher: 'New Mexico Judicial Branch'
+  url: https://supremecourt.nmcourts.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: "Public government records: the appellate courts' pages the New Mexico template cites as rosters, linked to their source."
+  licence_spdx: null
+  attribution: 'New Mexico Judicial Branch'
+  robots_checked_on: null
+  ci_status: unknown
+  notes: "The Supreme Court's and the Court of Appeals' pages the New Mexico template cites. robots.txt and terms page not read by this unit; the templates run reads robots.txt before each page."
+  hosts: [supremecourt.nmcourts.gov, coa.nmcourts.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: nm-ped
+  kind: crawl_host
+  name: 'New Mexico Public Education Department: Public Education Commission'
+  publisher: 'New Mexico Public Education Department'
+  url: https://webnew.ped.state.nm.us/bureaus/public-education-commission/
+  terms_url: null
+  terms_read_on: null
+  basis: "Public government records: the Public Education Commission's member page the New Mexico template cites as its roster, linked to its source."
+  licence_spdx: null
+  attribution: 'New Mexico Public Education Department'
+  robots_checked_on: null
+  ci_status: unknown
+  notes: "The Public Education Commission's pages the New Mexico template cites. On 2026-12-07 the host refused connections from the owner's machine and from a web reader (robots.txt not read), so the pages are queued for an owner save (OI-local-fetches). Terms page not read."
+  hosts: [webnew.ped.state.nm.us]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: nm-county-sites
+  kind: crawl_host
+  name: 'New Mexico county clerks and commissions'
+  publisher: 'New Mexico counties'
+  url: https://www.santafecountynm.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: county proclamations, filing notices and commission pages, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'New Mexico counties'
+  robots_checked_on: 2026-12-07
+  ci_status: unknown
+  notes: 'The county pages the New Mexico template and rules fixtures cite: Santa Fe County (robots.txt 200, empty Disallow), Sandoval County (robots.txt 200, empty Disallow), Doña Ana County (www.donaana.gov), Los Alamos County (robots.txt 200), San Juan County (www.sjcounty.net, which answered 403 to the pipeline on 2026-12-07; its page is an owner save) and the Bernalillo County Clerk (www.berncoclerk.gov, which answered 403 on 2026-12-07; its notices are owner saves). Terms pages not read.'
+  hosts:
+    [
+      www.santafecountynm.gov,
+      www.sandovalcountynm.gov,
+      www.donaana.gov,
+      www.losalamosnm.gov,
+      www.sjcounty.net,
+      www.berncoclerk.gov,
+    ]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: nm-city-sites
+  kind: crawl_host
+  name: 'New Mexico city and town election pages'
+  publisher: 'New Mexico municipalities'
+  url: https://www.cabq.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: municipal charters, election proclamations and council pages, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'New Mexico municipalities'
+  robots_checked_on: 2026-12-07
+  ci_status: unknown
+  notes: 'The municipal pages the New Mexico template and rules fixtures cite: the City of Albuquerque (www.cabq.gov, robots.txt 200 with an empty Disallow), the City of Rio Rancho (rrnm.gov, robots.txt 200, admin and search paths disallowed), the Town of Taos (www.taosnm.gov, robots.txt 200, admin and search paths disallowed) and the City of Las Cruces (www.lascruces.gov, which answered 403 to the first request on 2026-12-07; its charter is an owner save). Terms pages not read.'
+  hosts: [www.cabq.gov, rrnm.gov, www.taosnm.gov, www.lascruces.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: nm-party-sites
+  kind: crawl_host
+  name: 'New Mexico party rules'
+  publisher: 'New Mexico political parties'
+  url: https://nmdemocrats.org/
+  terms_url: null
+  terms_read_on: null
+  basis: "The state parties' own published rules, which the New Mexico party template cites for how their committees are chosen, quoted with a link to the page."
+  licence_spdx: null
+  attribution: 'Democratic Party of New Mexico; Republican Party of New Mexico; Libertarian Party of New Mexico'
+  robots_checked_on: null
+  ci_status: unknown
+  notes: 'The rules pages of the three parties the New Mexico party template cites (nmdemocrats.org, newmexico.gop, lpnm.us). robots.txt and terms pages not read by this unit; the templates run reads robots.txt before each page.'
+  hosts: [nmdemocrats.org, newmexico.gop, lpnm.us]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: md-mgaleg
+  kind: crawl_host
+  name: 'Maryland Code and Constitution, General Assembly of Maryland'
+  publisher: 'Maryland General Assembly, Department of Legislative Services'
+  url: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=5-303&enactments=false
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statute sections, municipal charters and legislative publications, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Maryland General Assembly'
+  robots_checked_on: 2026-12-07
+  ci_status: unknown
+  state: MD
+  notes: 'Serves the Annotated Code sections (Laws/StatuteText), the statute PDFs (2026RS/Statute_Web), the municipal charters (Pubs/LegisLegal/Muni-Charters) and the Department of Legislative Services publications the Maryland template and rules module cite. robots.txt answered 404 when the template-and-rules half read it (2026-12-07), so every path is allowed. Terms page not read.'
+  hosts: [mgaleg.maryland.gov, www.mgaleg.maryland.gov, dls.maryland.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: md-baltimore-city-code
+  kind: crawl_host
+  name: 'Baltimore City Charter and Code'
+  publisher: 'Baltimore City Department of Legislative Reference'
+  url: https://codes.baltimorecity.gov/us/md/cities/baltimore/charter/III/index.full.html
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: the City Charter articles the Maryland template cites, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Baltimore City'
+  robots_checked_on: null
+  ci_status: unknown
+  state: MD
+  notes: 'Serves the Baltimore City Charter articles the Maryland template cites. robots.txt and terms page not read by this unit; the templates run reads robots.txt before each page.'
+  hosts: [codes.baltimorecity.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: md-special-taxing-districts
+  kind: crawl_host
+  name: 'Friendship Heights and Drummond special taxing district pages'
+  publisher: "Village of Friendship Heights; Drummond Citizens' Committee"
+  url: https://friendshipheightsmd.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: the election rules and notices of two special taxing districts, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: "Village of Friendship Heights; Drummond Citizens' Committee"
+  robots_checked_on: 2026-12-07
+  ci_status: unknown
+  state: MD
+  notes: "Serves the election rules and notices of the Friendship Heights Village Council and the Drummond Citizens' Committee that the Maryland template and rules fixtures cite (/wp-content/uploads/ PDFs). robots.txt of both hosts allowed /wp-content/uploads/ when the template-and-rules half read it (2026-12-07). Terms pages not read."
+  hosts: [friendshipheightsmd.gov, drummondmd.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: md-county-governments
+  kind: crawl_host
+  name: 'Maryland county government pages'
+  publisher: 'Maryland county governments'
+  url: https://www.montgomerycountymd.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: county charters, council pages and election information, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Maryland county governments'
+  robots_checked_on: null
+  ci_status: unknown
+  state: MD
+  notes: "The county pages the Maryland template and rules fixtures cite: Montgomery, Harford, Anne Arundel, Talbot, Howard and Baltimore County (its County Council's site). robots.txt and terms pages not read by this unit; the templates run reads robots.txt before each page."
+  hosts:
+    [
+      www.montgomerycountymd.gov,
+      www.harfordcountymd.gov,
+      www.aacounty.org,
+      www.talbotcountymd.gov,
+      www.howardcountymd.gov,
+      countycouncil.baltimorecountymd.gov,
+    ]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ma-ocpf-site
+  kind: crawl_host
+  name: 'Office of Campaign and Political Finance web site and forms'
+  publisher: 'Massachusetts Office of Campaign and Political Finance'
+  url: https://www.ocpf.us/
+  terms_url: null
+  terms_read_on: 2026-12-09
+  basis: 'Public records; the office publishes no terms of use. Its statements of organization are fetched for the forms list (D-334), and its Data Downloads page is the source page of every Massachusetts cash balance.'
+  licence_spdx: null
+  attribution: 'Massachusetts Office of Campaign and Political Finance'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  notes: "The office's site (www.ocpf.us, a script application whose lists come from api.ocpf.us) and its file storage, which serves the forms CPF 101 and CPF M 101 of data/forms/ma.yaml (https://ocpf2.blob.core.windows.net/pdf/forms/). robots.txt of www.ocpf.us has an empty Disallow for every agent; api.ocpf.us allows every path; ocpf2.blob.core.windows.net has none (404). Both forms answered 200 with ETag and Last-Modified to the fetcher on 2026-12-09, and 304 to the conditional request after."
+  hosts: [www.ocpf.us, api.ocpf.us]
+  cadence: weekly
+  schedule:
+    by_hand: 'Read by pnpm pipeline forms --state MA, which the weekly crawl workflow runs once GitHub Actions runs the pipeline.'
+
+- id: ma-legislature
+  kind: crawl_host
+  name: 'General Laws, Constitution and session laws of Massachusetts'
+  publisher: 'The General Court of the Commonwealth of Massachusetts'
+  url: https://malegislature.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: the General Laws, the Constitution and the session laws (city charters among them), quoted with a link to the page. Terms not read.'
+  licence_spdx: null
+  attribution: 'The General Court of the Commonwealth of Massachusetts'
+  robots_checked_on: 2026-12-07
+  ci_status: unknown
+  notes: "Serves the General Laws, the Constitution and the session laws that the Massachusetts template and rules module cite. robots.txt (200 on 2026-12-07) has a User-agent * group with an empty Disallow. On 2026-12-09 robots.txt and two sections answered 500 (the server's own error page)."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ma-mass-gov
+  kind: crawl_host
+  name: 'Mass.gov'
+  publisher: 'Commonwealth of Massachusetts'
+  url: https://www.mass.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: the pages of state offices that the template cites as roster pages, quoted with a link to the page. Terms not read: the site policies page answered 403 to the research tool on 2026-12-09.'
+  licence_spdx: null
+  attribution: 'Commonwealth of Massachusetts'
+  robots_checked_on: 2026-12-07
+  ci_status: unknown
+  notes: "Serves the office pages of the State Auditor, the Governor's Council and the Treasurer and Receiver-General that the Massachusetts template cites. robots.txt answered 200 on 2026-12-07, and the three pages 200."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ma-boston
+  kind: crawl_host
+  name: 'City of Boston web site'
+  publisher: 'City of Boston'
+  url: https://www.boston.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: the city charter and election calls, quoted with a link to the page. Terms not read.'
+  licence_spdx: null
+  attribution: 'City of Boston'
+  robots_checked_on: 2026-12-07
+  ci_status: unknown
+  notes: "Serves Boston's charter (the city's compilation, updated 2025) and election calls that the Massachusetts template and rules module cite. robots.txt answered 200 on 2026-12-07."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ma-cambridge
+  kind: crawl_host
+  name: 'City of Cambridge web site'
+  publisher: 'City of Cambridge'
+  url: https://www.cambridgema.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: council, school committee and election commission pages, quoted with a link to the page. Terms not read.'
+  licence_spdx: null
+  attribution: 'City of Cambridge'
+  robots_checked_on: 2026-12-07
+  ci_status: unknown
+  notes: 'Serves the Cambridge council, school committee and election commission pages that the Massachusetts template cites. robots.txt answered 200 on 2026-12-07.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ma-worcester
+  kind: crawl_host
+  name: 'City of Worcester web site'
+  publisher: 'City of Worcester'
+  url: https://www.worcesterma.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: the city charter and election commission documents, quoted with a link to the page. Terms not read.'
+  licence_spdx: null
+  attribution: 'City of Worcester'
+  robots_checked_on: 2026-12-07
+  ci_status: unknown
+  notes: "Serves Worcester's charter and election documents that the Massachusetts template cites. robots.txt of worcesterma.gov answered 200 on 2026-12-07; its election calendar page redirected to an unauthorized page and was not retried."
+  hosts: [www.worcesterma.gov, worcesterma.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ma-springfield
+  kind: crawl_host
+  name: 'City of Springfield web site'
+  publisher: 'City of Springfield, Massachusetts'
+  url: https://www.springfield-ma.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: school committee and election pages, quoted with a link to the page. Terms not read.'
+  licence_spdx: null
+  attribution: 'City of Springfield, Massachusetts'
+  robots_checked_on: 2026-12-07
+  ci_status: unknown
+  notes: 'Serves the Springfield pages that the Massachusetts template cites. robots.txt answered 200 on 2026-12-07; the ward representation page timed out and was not retried.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ma-lowell
+  kind: crawl_host
+  name: 'City of Lowell web site'
+  publisher: 'City of Lowell'
+  url: https://www.lowellma.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: council pages, quoted with a link to the page. Terms not read.'
+  licence_spdx: null
+  attribution: 'City of Lowell'
+  robots_checked_on: 2026-12-07
+  ci_status: unknown
+  notes: 'Serves the Lowell council pages that the Massachusetts template cites. robots.txt answered 200 on 2026-12-07.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ma-barnstable-county
+  kind: crawl_host
+  name: 'Barnstable County web site'
+  publisher: 'Barnstable County'
+  url: https://www.capecod.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: the county home rule charter, quoted with a link to the page. Terms not read.'
+  licence_spdx: null
+  attribution: 'Barnstable County'
+  robots_checked_on: 2026-12-07
+  ci_status: unknown
+  notes: "Serves Barnstable County's home rule charter (2010) that the Massachusetts template and rules module cite. robots.txt answered 200 on 2026-12-07."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ma-dukes-county
+  kind: crawl_host
+  name: 'Dukes County web site'
+  publisher: 'Dukes County'
+  url: https://www.dukescounty.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: the county commissioners page, quoted with a link to the page. Terms not read.'
+  licence_spdx: null
+  attribution: 'Dukes County'
+  robots_checked_on: 2026-12-07
+  ci_status: unknown
+  notes: 'Serves the Dukes County commissioners page that the Massachusetts template cites. robots.txt answered 200 on 2026-12-07.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ma-east-longmeadow
+  kind: crawl_host
+  name: 'Town of East Longmeadow web site'
+  publisher: 'Town of East Longmeadow'
+  url: https://www.eastlongmeadowma.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: "Public government records: the town clerk's election calendar, quoted with a link to the page. Terms not read."
+  licence_spdx: null
+  attribution: 'Town of East Longmeadow'
+  robots_checked_on: 2026-12-07
+  ci_status: unknown
+  notes: "Serves the town clerk's 2016 election calendar that a Massachusetts party fixture cites. robots.txt answered 200 on 2026-12-07."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ma-uxbridge
+  kind: crawl_host
+  name: 'Town of Uxbridge web site'
+  publisher: 'Town of Uxbridge'
+  url: https://www.uxbridge-ma.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: "Public government records: the town clerk's election calendar, quoted with a link to the page. Terms not read."
+  licence_spdx: null
+  attribution: 'Town of Uxbridge'
+  robots_checked_on: 2026-12-07
+  ci_status: unknown
+  notes: "Serves the town clerk's 2026 election calendar that a Massachusetts party fixture cites. robots.txt answered 200 on 2026-12-07."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: id-legislature
+  kind: crawl_host
+  name: 'Idaho Statutes and Constitution'
+  publisher: 'Idaho Legislature'
+  url: https://legislature.idaho.gov/statutesrules/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes and constitutional sections, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Idaho Legislature'
+  robots_checked_on: null
+  ci_status: unknown
+  notes: 'Serves the Idaho Code sections and constitutional sections the Idaho template and rules module cite (statutesrules/idstat/Title<n>/..., statutesrules/idconst/...). Read by the template packages with the web fetch tool; robots.txt and terms page not read by this unit; the templates run reads robots.txt before each page.'
+  hosts: [legislature.idaho.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: id-sos-publications
+  kind: crawl_host
+  name: 'Idaho Secretary of State election publications, forms and results'
+  publisher: 'Idaho Secretary of State'
+  url: https://sos.idaho.gov/
+  terms_url: https://sos.idaho.gov/privacy-policy/
+  terms_read_on: 2026-11-29
+  basis: 'Public government records: election calendars, forms and canvass pages, quoted or linked to their source.'
+  licence_spdx: null
+  attribution: 'Idaho Secretary of State'
+  robots_checked_on: null
+  ci_status: unknown
+  notes: "The Secretary of State's hosts the Idaho template, rules fixtures and forms list cite: election calendars (sos.idaho.gov/elections/publications/, several read through Wayback captures), the archived calendars and the withdrawal form (archive.voteidaho.gov/download/), and the canvass of results (canvass.sos.idaho.gov, robots.txt 200 allowing the paths read on 2026-12-07). The 2026 petition PDFs under sos.idaho.gov/elections/forms/even_year/ answered 404 on 2026-12-10. robots.txt of sos.idaho.gov and archive.voteidaho.gov not read by this unit."
+  hosts: [sos.idaho.gov, archive.voteidaho.gov, canvass.sos.idaho.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: id-state-agencies
+  kind: crawl_host
+  name: 'Idaho state agencies: courts, controller, treasurer, education'
+  publisher: 'State of Idaho'
+  url: https://isc.idaho.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records, linked to their source.'
+  licence_spdx: null
+  attribution: 'State of Idaho'
+  robots_checked_on: null
+  ci_status: unknown
+  notes: 'The agency pages the Idaho template cites: the Idaho Supreme Court (isc.idaho.gov), the State Controller (sco.idaho.gov), the State Treasurer (sto.idaho.gov) and the State Department of Education (www.sde.idaho.gov). robots.txt and terms pages not read by this unit.'
+  hosts: [isc.idaho.gov, sco.idaho.gov, sto.idaho.gov, www.sde.idaho.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: id-county-notices
+  kind: crawl_host
+  name: 'Idaho county election calendars and notices'
+  publisher: 'Idaho county clerks'
+  url: https://twinfallscounty.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: county election calendars and candidate filing notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Idaho county clerks'
+  robots_checked_on: null
+  ci_status: unknown
+  notes: "The county pages the Idaho rules fixtures cite: Twin Falls County's election calendars, Bingham County's calendars and filing notices (www.binghamid.gov and web.binghamid.gov, robots.txt read 2026-12-07 by the party family), Canyon County's elections pages and Owyhee County's notice. robots.txt of the other hosts and every terms page not read by this unit."
+  hosts:
+    [
+      twinfallscounty.org,
+      www.binghamid.gov,
+      web.binghamid.gov,
+      elections.canyoncounty.id.gov,
+      owyheecounty.net,
+    ]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: id-boise
+  kind: crawl_host
+  name: 'City of Boise council districts'
+  publisher: 'City of Boise'
+  url: https://www.cityofboise.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'City of Boise'
+  robots_checked_on: null
+  ci_status: unknown
+  notes: "The council districts page the Idaho template cites for Boise's six council districts. robots.txt and terms page not read by this unit."
+  hosts: [www.cityofboise.org]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: mo-revisor
+  kind: crawl_host
+  name: 'Missouri Revised Statutes and Constitution'
+  publisher: 'Missouri Revisor of Statutes'
+  url: https://revisor.mo.gov/main/Home.aspx
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes and constitutional sections, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Missouri Revisor of Statutes'
+  robots_checked_on: 2026-12-07
+  ci_status: unknown
+  notes: "Serves the sections of the Revised Statutes of Missouri and the Constitution that the Missouri template and rules module cite (OneSection.aspx, OneChapter.aspx). robots.txt answers with the site's home page and holds no rules, so every path is allowed. Terms page not read."
+  hosts: [revisor.mo.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: mo-courts
+  kind: crawl_host
+  name: 'Missouri Courts: circuits, divisions and judges'
+  publisher: 'Supreme Court of Missouri, Office of State Courts Administrator'
+  url: https://www.courts.mo.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: the circuits, their counties and the court pages the Missouri template cites, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Supreme Court of Missouri'
+  robots_checked_on: 2026-12-07
+  ci_status: unknown
+  notes: 'Serves the circuit and appellate district county lists and court pages the Missouri template cites (page.jsp, file.jsp). robots.txt (200): the * group disallows Case.net and a few pages, none of them cited. Terms page not read.'
+  hosts: [www.courts.mo.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: mo-mec-forms
+  kind: crawl_host
+  name: 'Missouri Ethics Commission forms'
+  publisher: 'Missouri Ethics Commission'
+  url: https://www.mec.mo.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: the official committee registration form data/forms/mo.yaml lists, linked to its source.'
+  licence_spdx: null
+  attribution: 'Missouri Ethics Commission'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  notes: "The Statement of Committee Organization (WebDocs/PDF/Fillable/CampaignFinance/CO1.pdf) on www.mec.mo.gov, which answered 200 to the pipeline on 2026-12-09 with robots allowed. The Commission's campaign finance application on mec.mo.gov (without www) answered the same day with a bot-challenge page in place of the requested page, so nothing there is read. Terms page not read."
+  hosts: [www.mec.mo.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: mo-stlouis
+  kind: crawl_host
+  name: 'City of St. Louis charter, aldermen pages and ward boundaries'
+  publisher: 'City of St. Louis'
+  url: https://www.stlouis-mo.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: "Public government records and the City's own ward boundary layer, linked to their source."
+  licence_spdx: null
+  attribution: 'City of St. Louis'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  notes: "Serves the City charter and the aldermen and election pages the Missouri template cites, and the 2020 Wards layer of data/boundary_sources.yaml (the City's map server maps8.stlouis-mo.gov, listed on its Ward Boundaries dataset page, which states no licence). robots.txt of www.stlouis-mo.gov has no disallow for the paths read. Terms page not read."
+  hosts: [www.stlouis-mo.gov, maps8.stlouis-mo.gov, static.stlouis-mo.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: mo-jackson-county
+  kind: crawl_host
+  name: 'Jackson County, Missouri charter'
+  publisher: 'Jackson County, Missouri'
+  url: https://www.jacksongov.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: the county charter the Missouri template cites, linked to its source.'
+  licence_spdx: null
+  attribution: 'Jackson County, Missouri'
+  robots_checked_on: null
+  ci_status: unknown
+  notes: 'Serves the Jackson County charter PDF the Missouri template cites. robots.txt and terms page not read by this unit; the templates run reads robots.txt before each page.'
+  hosts: [www.jacksongov.org]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: mo-auditor
+  kind: crawl_host
+  name: 'Missouri State Auditor'
+  publisher: 'Missouri State Auditor'
+  url: https://auditor.mo.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records, linked to their source.'
+  licence_spdx: null
+  attribution: 'Missouri State Auditor'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  notes: "The State Auditor's home page the Missouri template cites; answered 200 to the pipeline on 2026-12-09 with robots allowed. Its Show-Me Local Government map draws its lists by script, so no registry columns were read. Terms page not read."
+  hosts: [auditor.mo.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: mo-treasurer
+  kind: crawl_host
+  name: 'Missouri State Treasurer'
+  publisher: 'Missouri State Treasurer'
+  url: https://www.treasurer.mo.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records, linked to their source.'
+  licence_spdx: null
+  attribution: 'Missouri State Treasurer'
+  robots_checked_on: null
+  ci_status: unknown
+  notes: "The State Treasurer's home page the Missouri template cites. robots.txt and terms page not read by this unit."
+  hosts: [www.treasurer.mo.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: mo-county-notices
+  kind: crawl_host
+  name: 'Missouri county election notices and calendars'
+  publisher: 'Missouri county clerks'
+  url: https://www.phelpscounty.org/2026-election-calendar
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: county election calendars, notices of offices and filing information, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Missouri county clerks'
+  robots_checked_on: null
+  ci_status: unknown
+  notes: "The county pages the Missouri template and rules fixtures cite: Phelps County's 2026 election calendar, Texas County's townships page, Carroll County's 2022 notice of offices (robots.txt 404) and Scott County's committee filing information. robots.txt of the other hosts not read by this unit; terms pages not read."
+  hosts:
+    [
+      www.phelpscounty.org,
+      www.texascountymissouri.gov,
+      www.carrollcountymo.gov,
+      www.scottcountymo.com,
+    ]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ny-legislature
+  kind: crawl_host
+  name: 'New York State Senate laws and bills'
+  publisher: 'New York State Senate'
+  url: https://legislation.nysenate.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, the constitution and bills, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'New York State Senate'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  notes: 'Serves the Election, Town, Village, County, Education, Judiciary and General Construction Law sections and the constitution articles the New York template and rules module cite (legislation.nysenate.gov/pdf/laws/), and bill texts. robots.txt of legislation.nysenate.gov answered 200 with one User-agent * group and no Disallow line on 2026-12-09. robots.txt of www.nysenate.gov answered a Cloudflare challenge (403) on 2026-12-09, so no page of that host was requested. Terms page not read.'
+  hosts: [legislation.nysenate.gov, www.nysenate.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ny-dos
+  kind: crawl_host
+  name: 'New York Department of State publications'
+  publisher: 'New York State Department of State'
+  url: https://dos.ny.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: the Local Government Handbook and the constitution as published, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'New York State Department of State'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  notes: 'Serves the Local Government Handbook (2024) and the constitution text the New York template and rules module cite. robots.txt answered 200 on 2026-12-09 with one User-agent * group whose Disallow lines (administrative and search paths) do not match /system/files/. Terms page not read.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ny-osc
+  kind: crawl_host
+  name: 'New York State Comptroller'
+  publisher: 'Office of the New York State Comptroller'
+  url: https://www.osc.ny.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: official pages, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Office of the New York State Comptroller'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  notes: "Serves the Comptroller's biography page the New York template names as the office's roster page. robots.txt answered 200 on 2026-12-09 with one User-agent * group whose Disallow lines (administrative and search paths) do not match /about/. Terms page not read."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ny-nyc-charter
+  kind: crawl_host
+  name: 'New York City Charter'
+  publisher: 'City of New York (published by American Legal Publishing)'
+  url: https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1
+  terms_url: null
+  terms_read_on: null
+  basis: "Public government records: the City Charter as the City's code publisher prints it, quoted with a link to the page."
+  licence_spdx: null
+  attribution: 'City of New York; American Legal Publishing'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  notes: 'Serves the New York City Charter sections the New York template and rules module cite (the Mayor, Public Advocate, Comptroller, Council and Borough Presidents). robots.txt answered 200 on 2026-12-09: its User-agent * group allows / with a Content-Signal line (search=yes, ai-train=no, use=reference). Terms page not read.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ny-city-charters-ecode360
+  kind: crawl_host
+  name: 'Charters of Buffalo, Rochester, Albany and Yonkers'
+  publisher: 'Cities of Buffalo, Rochester, Albany and Yonkers (published by General Code)'
+  url: https://ecode360.com/
+  terms_url: null
+  terms_read_on: null
+  basis: "Public government records: city charters as the cities' code publisher prints them, quoted with a link to the page."
+  licence_spdx: null
+  attribution: 'General Code (eCode360), for the cities of Buffalo, Rochester, Albany and Yonkers'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  notes: 'Serves the charter sections of Buffalo, Rochester, Albany and Yonkers the New York template and rules module cite. robots.txt answered 200 on 2026-12-09: a User-agent * group allows / with a Content-Signal line (search=yes, ai-train=no, use=reference), and another disallows administrative and archive paths, which the cited section pages are not. Terms page not read.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ny-nyc-boe
+  kind: crawl_host
+  name: 'Board of Elections in the City of New York'
+  publisher: 'Board of Elections in the City of New York'
+  url: https://vote.nyc/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: contest lists and calendars, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Board of Elections in the City of New York'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  notes: "Serves the City board's general election contest lists (2023, 2025) the New York template and rules module cite. robots.txt answered 200 on 2026-12-09 with one User-agent * group whose Disallow lines (administrative and search paths) do not match /sites/default/files/. Terms page not read."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ny-erie-boe
+  kind: crawl_host
+  name: 'Erie County Board of Elections'
+  publisher: 'Erie County Board of Elections'
+  url: https://elections.erie.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: political calendars and canvass books, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Erie County Board of Elections'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  notes: "Serves the county board's political calendars (2022 to 2026) and canvass books the New York rules fixtures and template cite. robots.txt of elections.erie.gov and of www.elections.erie.gov redirected to the site's not-found page on 2026-12-09: no robots file, so every path is allowed. Terms page not read."
+  hosts: [elections.erie.gov, www.elections.erie.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ny-putnam-boe
+  kind: crawl_host
+  name: 'Putnam County Board of Elections'
+  publisher: 'Putnam County Board of Elections'
+  url: https://boe.putnamcountyny.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: official pages, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Putnam County Board of Elections'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  notes: "Serves the county board's page the New York template cites. robots.txt answered 200 on 2026-12-09 with one User-agent * group that disallows only /wp-admin/. Terms page not read."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ny-westchester-county
+  kind: crawl_host
+  name: 'Westchester County election dates and calendars'
+  publisher: 'Westchester County'
+  url: https://citizenparticipation.westchestergov.com/election-dates/overview
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: election calendars, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Westchester County'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  notes: "Serves the county's election dates page and village election calendar the New York template and rules fixtures cite. robots.txt of citizenparticipation.westchestergov.com redirected to citizenparticipation.westchestercountyny.gov and answered 200 on 2026-12-09; its User-agent * group allows script, style and image paths and disallows none of the cited paths. Terms page not read."
+  hosts: [citizenparticipation.westchestergov.com, citizenparticipation.westchestercountyny.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ny-monroe-county
+  kind: crawl_host
+  name: 'Monroe County Board of Elections'
+  publisher: 'Monroe County'
+  url: https://www.monroecounty.gov/elections
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: official pages, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Monroe County'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  notes: 'Serves the county board of elections page the New York template cites. robots.txt answered 200 on 2026-12-09 with every line commented out, so every path is allowed. Terms page not read.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ny-nassau-county
+  kind: crawl_host
+  name: 'Nassau County political calendar'
+  publisher: 'Nassau County'
+  url: https://www.nassaucountyny.gov/3409/Political-Calendar
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: political calendars, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Nassau County'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  notes: "Serves the county's political calendar page the New York template cites. robots.txt answered 200 on 2026-12-09; its User-agent * group allows /. Terms page not read."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ny-tompkins-county
+  kind: crawl_host
+  name: 'Tompkins County Board of Elections'
+  publisher: 'Tompkins County'
+  url: https://www.tompkinscountyny.gov/All-Departments/Board-of-Elections
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: political and village election calendars, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Tompkins County'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  notes: "Serves the county board's political calendar (2026) and village election calendars (2024, 2025) the New York template and rules fixtures cite. robots.txt of tompkinscountyny.gov redirects to www.tompkinscountyny.gov, which answered 200 on 2026-12-09 with one User-agent * group whose Disallow lines (test pages) do not match the cited paths. Terms page not read."
+  hosts: [www.tompkinscountyny.gov, tompkinscountyny.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ny-copake
+  kind: crawl_host
+  name: 'Town of Copake public notices'
+  publisher: 'Town of Copake'
+  url: https://townofcopakeny.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: legal notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Town of Copake'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  notes: "Serves the Copake Fire District's dated legal notices the New York rules fixtures cite. robots.txt answered 200 on 2026-12-09 with one User-agent * group that disallows only /wp-admin/. Terms page not read."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ny-hudson-csd
+  kind: crawl_host
+  name: 'Hudson City School District notices'
+  publisher: 'Hudson City School District'
+  url: https://www.hudsoncsd.org/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: board election notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Hudson City School District'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  notes: "Serves the district's board election and nominating petition notices (2024 to 2026) the New York rules fixtures cite. robots.txt answered 200 on 2026-12-09 with one User-agent * group and an empty Disallow. Terms page not read."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ny-saratoga-schools
+  kind: crawl_host
+  name: 'Saratoga Springs City School District board petition information'
+  publisher: 'Saratoga Springs City School District'
+  url: https://www.saratogaschools.org/board-of-education-petition-information/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: board election information, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Saratoga Springs City School District'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  notes: "Serves the district's board petition page the New York template cites. robots.txt answered 200 on 2026-12-09 with one User-agent * group and an empty Disallow. Terms page not read."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ny-wynantskill-ufsd
+  kind: crawl_host
+  name: 'Wynantskill Union Free School District budget and election notices'
+  publisher: 'Wynantskill Union Free School District'
+  url: https://www.wynantskillufsd.org/district/budget-taxes/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: legal notices, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Wynantskill Union Free School District'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  notes: "Serves the district's budget and election legal notices the New York template and rules fixtures cite. robots.txt answered 200 on 2026-12-09 with one User-agent * group that disallows only /wp-admin/. Terms page not read."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ny-syracuse
+  kind: crawl_host
+  name: 'City of Syracuse charter'
+  publisher: 'City of Syracuse'
+  url: https://www.syr.gov/files/sharedassets/public/v/2/government/charter-of-the-city-of-syracuse-1960-with-watermark.pdf
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: the city charter as the city publishes it, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'City of Syracuse'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  notes: 'Serves the Syracuse City Charter the New York template and rules module cite. robots.txt answered 200 on 2026-12-09 with one User-agent * group whose Disallow lines (named pages) do not match /files/. Terms page not read.'
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
