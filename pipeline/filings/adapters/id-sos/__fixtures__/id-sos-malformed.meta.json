@@ -1,0 +1,11 @@
+{
+  "url": "https://run.voteidaho.gov/search",
+  "fetchedAt": "2026-12-10T07:05:00.000Z",
+  "sha256": "27072ee583989b54e70bcd43ee5e68d8ac9fd833b029ee1badb34a2fce2cf2f0",
+  "contentType": "text/csv",
+  "originalSha256": "b1716299d7cbbd5c01743a782e957e125deafe915988b7a4cadecca48940c156",
+  "transformations": [
+    "a copy of id-sos-2026-12-10.csv with the header Office renamed Office Title",
+    "CRLF line ends converted to LF"
+  ]
+}
