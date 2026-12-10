@@ -3,7 +3,10 @@
 // offices from the expansion and, for the congressional and General Assembly seats, s02-known;
 // elections of 2026 from the expansion), cut to the offices the fixture's rows place, their
 // siblings of one type in one jurisdiction and the school-board, city-council offices of the rows' counties, and one
-// general election of May 2026. Today is the day of the list's first copy.
+// general election of May 2026. Today is the day of the list's first copy. Harford's six school board
+// district offices and their districts are relabelled as the expansion now writes them, the
+// template labelling those seats by the councilmanic districts' letters ('District {letter}'):
+// titles, slugs, keys and names end in A to F where the 2026-11-29 expansion wrote 1 to 6.
 import type { ParseContext } from '../../../types.ts';
 
 export const mdLocalParseContext: ParseContext = {
@@ -467,34 +470,34 @@ export const mdLocalParseContext: ParseContext = {
       "name": "Baltimore city District 9"
     },
     {
-      "key": "parent_fallback:census:212738:district-1",
+      "key": "parent_fallback:census:212738:district-a",
       "jurisdictionKey": "census:212738",
-      "name": "Harford County Public Schools District 1"
+      "name": "Harford County Public Schools District A"
     },
     {
-      "key": "parent_fallback:census:212738:district-2",
+      "key": "parent_fallback:census:212738:district-b",
       "jurisdictionKey": "census:212738",
-      "name": "Harford County Public Schools District 2"
+      "name": "Harford County Public Schools District B"
     },
     {
-      "key": "parent_fallback:census:212738:district-3",
+      "key": "parent_fallback:census:212738:district-c",
       "jurisdictionKey": "census:212738",
-      "name": "Harford County Public Schools District 3"
+      "name": "Harford County Public Schools District C"
     },
     {
-      "key": "parent_fallback:census:212738:district-4",
+      "key": "parent_fallback:census:212738:district-d",
       "jurisdictionKey": "census:212738",
-      "name": "Harford County Public Schools District 4"
+      "name": "Harford County Public Schools District D"
     },
     {
-      "key": "parent_fallback:census:212738:district-5",
+      "key": "parent_fallback:census:212738:district-e",
       "jurisdictionKey": "census:212738",
-      "name": "Harford County Public Schools District 5"
+      "name": "Harford County Public Schools District E"
     },
     {
-      "key": "parent_fallback:census:212738:district-6",
+      "key": "parent_fallback:census:212738:district-f",
       "jurisdictionKey": "census:212738",
-      "name": "Harford County Public Schools District 6"
+      "name": "Harford County Public Schools District F"
     },
     {
       "key": "tiger:county:24001",
@@ -1089,55 +1092,55 @@ export const mdLocalParseContext: ParseContext = {
       "placeholder": false
     },
     {
-      "slug": "md-harford-county-public-schools-board-of-education-district-1",
-      "title": "Harford County Public Schools Board of Education, District 1",
+      "slug": "md-harford-county-public-schools-board-of-education-district-a",
+      "title": "Harford County Public Schools Board of Education, District A",
       "jurisdictionKey": "census:212738",
-      "districtKey": "parent_fallback:census:212738:district-1",
+      "districtKey": "parent_fallback:census:212738:district-a",
       "officeTypeId": "school-board",
       "seats": 1,
       "placeholder": false
     },
     {
-      "slug": "md-harford-county-public-schools-board-of-education-district-2",
-      "title": "Harford County Public Schools Board of Education, District 2",
+      "slug": "md-harford-county-public-schools-board-of-education-district-b",
+      "title": "Harford County Public Schools Board of Education, District B",
       "jurisdictionKey": "census:212738",
-      "districtKey": "parent_fallback:census:212738:district-2",
+      "districtKey": "parent_fallback:census:212738:district-b",
       "officeTypeId": "school-board",
       "seats": 1,
       "placeholder": false
     },
     {
-      "slug": "md-harford-county-public-schools-board-of-education-district-3",
-      "title": "Harford County Public Schools Board of Education, District 3",
+      "slug": "md-harford-county-public-schools-board-of-education-district-c",
+      "title": "Harford County Public Schools Board of Education, District C",
       "jurisdictionKey": "census:212738",
-      "districtKey": "parent_fallback:census:212738:district-3",
+      "districtKey": "parent_fallback:census:212738:district-c",
       "officeTypeId": "school-board",
       "seats": 1,
       "placeholder": false
     },
     {
-      "slug": "md-harford-county-public-schools-board-of-education-district-4",
-      "title": "Harford County Public Schools Board of Education, District 4",
+      "slug": "md-harford-county-public-schools-board-of-education-district-d",
+      "title": "Harford County Public Schools Board of Education, District D",
       "jurisdictionKey": "census:212738",
-      "districtKey": "parent_fallback:census:212738:district-4",
+      "districtKey": "parent_fallback:census:212738:district-d",
       "officeTypeId": "school-board",
       "seats": 1,
       "placeholder": false
     },
     {
-      "slug": "md-harford-county-public-schools-board-of-education-district-5",
-      "title": "Harford County Public Schools Board of Education, District 5",
+      "slug": "md-harford-county-public-schools-board-of-education-district-e",
+      "title": "Harford County Public Schools Board of Education, District E",
       "jurisdictionKey": "census:212738",
-      "districtKey": "parent_fallback:census:212738:district-5",
+      "districtKey": "parent_fallback:census:212738:district-e",
       "officeTypeId": "school-board",
       "seats": 1,
       "placeholder": false
     },
     {
-      "slug": "md-harford-county-public-schools-board-of-education-district-6",
-      "title": "Harford County Public Schools Board of Education, District 6",
+      "slug": "md-harford-county-public-schools-board-of-education-district-f",
+      "title": "Harford County Public Schools Board of Education, District F",
       "jurisdictionKey": "census:212738",
-      "districtKey": "parent_fallback:census:212738:district-6",
+      "districtKey": "parent_fallback:census:212738:district-f",
       "officeTypeId": "school-board",
       "seats": 1,
       "placeholder": false
