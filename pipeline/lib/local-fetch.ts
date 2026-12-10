@@ -109,6 +109,28 @@ async function renderQueued(entry: QueueEntry, pages: () => Promise<BrowserPath>
 /** Why a queued URL is never loaded: the owner saves it from their own browser. */
 const MANUAL_MODE = 'manual_mode';
 
+/** The page a snapshot entry's recipe opens first; null for a collect recipe, which names none. */
+function snapshotUrl(entry: SnapshotSource): string | null {
+  switch (entry.recipe.kind) {
+    case 'get':
+    case 'playwright_export':
+      return entry.recipe.url;
+    case 'discover_get':
+      return entry.recipe.page;
+    case 'collect':
+      return null;
+  }
+}
+
+/** The host of a URL for a log line; null when it is not a URL. */
+function hostOfUrl(url: string): string | null {
+  try {
+    return new URL(url).hostname.toLowerCase();
+  } catch {
+    return null;
+  }
+}
+
 /** One queued URL, finished as the CI run would have finished it. */
 async function finishQueued(
   ctx: RunContext,
@@ -242,8 +264,23 @@ export async function runLocalFetch(
     left += hostLeft;
   }
 
-  // Snapshot sources whose host refuses CI runners are attempted only here (PIPE-snapshot-archiver).
-  const blocked = opts.snapshots.filter((entry) => entry.blocked === true);
+  // Snapshot sources whose host refuses CI runners are attempted only here (PIPE-snapshot-archiver),
+  // except one whose page collect-local refuses (ruling R2): it is never loaded.
+  const blocked = opts.snapshots.filter((entry) => {
+    if (entry.blocked !== true) {
+      return false;
+    }
+    const url = snapshotUrl(entry);
+    if (url !== null && refuses(url)) {
+      ctx.log.info('local_fetch.refused', {
+        host: hostOfUrl(url),
+        source: entry.source,
+        reason: MANUAL_MODE,
+      });
+      return false;
+    }
+    return true;
+  });
   if (blocked.length > 0) {
     const outcomes = await runSnapshots(ctx, blocked, {
       includeBlocked: true,

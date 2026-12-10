@@ -8,7 +8,8 @@ import { SampleTooLarge } from './bundle/sample.ts';
 import type { SampleOptions } from './bundle/sample.ts';
 import { defaultBundleDeps, runBundle } from './bundle/writer.ts';
 import type { BundleRunResult } from './bundle/writer.ts';
-import { commandNames, defaultCliDeps, main } from './cli.ts';
+import { collectLocalRepoOptions, commandNames, defaultCliDeps, main } from './cli.ts';
+import { COLLECT_RECIPES } from './collect/registry.ts';
 import type { BundleOptions, CliDeps, CollectLocalArgs } from './cli.ts';
 import { SourceEntrySchema } from './lib/data-files.ts';
 import type { SourceEntry } from './lib/data-files.ts';
@@ -20,7 +21,7 @@ import { bucketKeys } from './lib/bucket.ts';
 import type { DataBucket } from './lib/bucket.ts';
 import { validateDataFiles } from './lib/data-files.ts';
 import { dataDir, repoRoot } from './lib/paths.ts';
-import type { StageModule, StageOptions } from './lib/runner.ts';
+import type { RunContext, StageModule, StageOptions } from './lib/runner.ts';
 import type { OpenstatesStageOptions } from './records/openstates.ts';
 import type { RecordsBundleOptions } from './records/bundle.ts';
 import { makeDocumentsStage } from './records/documents.ts';
@@ -1450,6 +1451,28 @@ describe('collect-local', () => {
     return { ...made, calls, fetchers };
   }
 
+  it("runs every collect recipe through the owner's window, with the folder from OWNER_SAVES_DIR", () => {
+    const ctx = { env: { OWNER_SAVES_DIR: '/owner/saves' } } as unknown as RunContext;
+    const opts = collectLocalRepoOptions(
+      ctx,
+      { state: null, item: 'zz-fixture-item', source: null },
+      refusingFetcher,
+      {
+        items: [],
+        sources: [],
+        snapshots: [],
+        browser: () => Promise.reject(new Error('no form session here')),
+      },
+    );
+    expect(opts.recipes).toBe(COLLECT_RECIPES);
+    expect(opts.dir).toBe('/owner/saves');
+    expect(opts.item).toBe('zz-fixture-item');
+    // Ohio's check saves the window's page; New Hampshire's export keeps its dataset editions.
+    const bySource = new Map(COLLECT_RECIPES.map((recipe) => [recipe.sourceId, recipe] as const));
+    expect(bySource.get('oh-cfs')).toMatchObject({ kind: 'check' });
+    expect(bySource.get('nh-cfs')).toMatchObject({ sink: 'dataset' });
+  });
+
   it('is registered with its options, and fetch --hosts blocked stays as its alias', async () => {
     const { deps } = fixtureDeps(quick);
     expect(await main(['--help'], deps)).toBe(0);
@@ -1617,9 +1640,16 @@ describe('collect', () => {
 
   it('--plan-out writes the shards to the file and to the run plan, and collects nothing', async () => {
     bucketCalls.memory = true;
+    // A browser page whose terms are not read yet: left out, and counted as terms_unread.
+    const unread = SourceEntrySchema.parse({
+      ...fixtureRows()[0],
+      id: 'zz-unread-page',
+      url: 'https://unread.example.test/board',
+      terms_read_on: null,
+    });
     const { deps } = fixtureDeps({
       ...quick,
-      collectSources: () => Promise.resolve(fixtureRows()),
+      collectSources: () => Promise.resolve([...fixtureRows(), unread]),
       makeFetcher: () => Promise.reject(new Error('planning makes no fetcher')),
     });
     const out = join(dir, 'plan.json');
@@ -1628,6 +1658,7 @@ describe('collect', () => {
       shards: [['zz-nc-page'], ['zz-wa-page']],
     });
     expect(printed).toContain('shards=2 sources=2');
+    expect(printed).toContain('dropped local_only=0 terms_forbid=0 terms_unread=1 not_planned=1');
     const [bucket] = bucketCalls.made;
     expect(bucket?.keys().filter((key) => key.startsWith('pipeline-state/browser/'))).toEqual([
       expect.stringMatching(/^pipeline-state\/browser\/collect-plans\/[A-Za-z0-9-]+\.json$/),
