@@ -339,4 +339,32 @@ describe('records-documents for WA', () => {
       },
     ]);
   });
+
+  it('reads WA enforcement PDF text only for documents whose respondent links through a reviewed alias', async () => {
+    const bucket = createMemoryBucket();
+    const { deps } = fixtureDocumentsDeps();
+    const decisions: [string[], boolean][] = [];
+    const wrapped: typeof deps = {
+      ...deps,
+      readWaEnforcement: async (ctx, opts) => {
+        const read = await deps.readWaEnforcement(ctx, opts);
+        expect(opts.readText).toBeDefined();
+        for (const doc of read.documents) {
+          decisions.push([[...doc.namedPersons], opts.readText?.(doc) ?? false]);
+        }
+        return read;
+      },
+    };
+    const run = await runStage(
+      makeDocumentsStage(wrapped, { ifChanged: false }),
+      context(bucket).ctx,
+      ['WA'],
+      { dryRun: false },
+    );
+    expect(run.exitCode).toBe(0);
+    expect(decisions).toEqual([
+      [['Casey Fixturebrook'], true],
+      [['Drew Fixturemont'], false],
+    ]);
+  });
 });

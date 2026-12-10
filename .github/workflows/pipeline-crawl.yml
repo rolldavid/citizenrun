@@ -9,7 +9,7 @@ on:
       command:
         description: Which command to run
         type: choice
-        options: [crawl, browser-probe, collect]
+        options: [crawl, forms, browser-probe, collect]
         default: crawl
       states:
         description: State codes separated by commas, or all
@@ -90,6 +90,29 @@ jobs:
         run: pnpm run pipeline forms --state "$STATE" --weekly
         env:
           STATE: ${{ matrix.state }}
+
+  # On-demand filing forms collection for the listed states (or all). Dispatch only.
+  forms:
+    if: vars.RAILWAY_STAGING_READY == 'true' && github.event_name == 'workflow_dispatch' && inputs.command == 'forms'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 120
+    container: mcr.microsoft.com/playwright:v1.65.1-noble
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      PIPELINE_HOST_DAILY_CAP: '0'
+      PIPELINE_BROWSER: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - env:
+          STATES: ${{ inputs.states || 'all' }}
+        run: pnpm run pipeline forms --state "$STATES"
 
   # What the plain client and an honest headless browser get from each host (D-1005). Dispatch only.
   # The report goes to the staging bucket; the log prints host names and results only.

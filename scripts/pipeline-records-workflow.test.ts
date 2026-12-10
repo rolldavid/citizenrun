@@ -315,9 +315,10 @@ describe('pipeline-records workflow', () => {
     expect(source).not.toContain('ANTHROPIC_API_KEY');
     expect(source).not.toContain('AI_LABELS_BUDGET_USD');
     expect(source).not.toContain('FEC_API_KEY');
+    const browserJobs = new Set(['weekly-words', 'documents', 'dispatch']);
     for (const [id, value] of Object.entries(jobs(RECORDS))) {
       const env = asMap(value.env, `${id} env`);
-      expect(Object.keys(env).sort(), id).toEqual([
+      const expected = [
         'DATA_ACCESS_KEY_ID',
         'DATA_BUCKET',
         'DATA_ENDPOINT',
@@ -325,7 +326,9 @@ describe('pipeline-records workflow', () => {
         'DATA_SECRET_ACCESS_KEY',
         'PIPELINE_HOST_DAILY_CAP',
         'PIPELINE_RUN_ID',
-      ]);
+        ...(browserJobs.has(id) ? ['PIPELINE_BROWSER'] : []),
+      ].sort();
+      expect(Object.keys(env).sort(), id).toEqual(expected);
       expect(env.PIPELINE_RUN_ID).toBe('${{ github.run_id }}-${{ github.run_attempt }}');
     }
   });
@@ -490,7 +493,7 @@ describe('pipeline-records workflow', () => {
       changeTest.indexOf('args=(records-documents --scope "$scope")'),
     );
     expect(changeTest.trimEnd().split('\n').at(-1)).toBe(
-      'pnpm -s run pipeline "${args[@]}" | grep -E \'^changed=(true|false)$\' >> "$GITHUB_OUTPUT"',
+      'pnpm -s run pipeline "${args[@]}" | while IFS= read -r line; do printf \'%s\\n\' "$line" >&2; printf \'%s\\n\' "$line"; done | grep -E \'^changed=(true|false)$\' >> "$GITHUB_OUTPUT"',
     );
     expect(asMap(list[check]?.env, 'env')).toEqual({
       EVENT: '${{ github.event_name }}',

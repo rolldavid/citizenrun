@@ -137,7 +137,7 @@ import {
   runCounts,
   writeRunRecord,
 } from './lib/run-record.ts';
-import { NO_FETCHER, createRunContext, runStage } from './lib/runner.ts';
+import { NO_FETCHER, createRunContext, readStageMeta, runStage } from './lib/runner.ts';
 import type { RunContext, StageModule, StageOptions } from './lib/runner.ts';
 import { loadTimezoneRegister, zoneForState } from './lib/timezones.ts';
 import { runWaves } from './lib/waves.ts';
@@ -945,10 +945,15 @@ function formsCommand(module: StageModule): Command {
         writeFileSync(planOut, `${JSON.stringify({ states: due })}\n`);
         return 0;
       }
+      const runStates = [...due];
       for (const state of notDue) {
-        ctx.log.info('forms.not_due', { state });
+        if ((await readStageMeta(ctx.bucket, module.id, state)) === null) {
+          runStates.push(state);
+        } else {
+          ctx.log.info('forms.not_due', { state });
+        }
       }
-      const { exitCode } = await runStage(module, ctx, due, { dryRun: args.dryRun });
+      const { exitCode } = await runStage(module, ctx, runStates, { dryRun: args.dryRun });
       return exitCode;
     },
   };

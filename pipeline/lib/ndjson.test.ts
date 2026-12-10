@@ -119,4 +119,16 @@ describe('ndjson', () => {
     expect(back).toHaveLength(200_000);
     expect(back[199_999]).toEqual(input[199_999]);
   }, 30_000);
+
+  it('destroys the source stream when the caller breaks out early', async () => {
+    const bytes = encodeNdjsonGz(rows(10_000));
+    const body = Readable.from([bytes]);
+    let seen = -1;
+    for await (const row of readNdjsonGz(body, RowSchema)) {
+      seen = row.id;
+      break;
+    }
+    expect(seen).toBe(0);
+    expect(body.destroyed).toBe(true);
+  });
 });

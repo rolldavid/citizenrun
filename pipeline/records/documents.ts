@@ -753,6 +753,7 @@ async function buildState(
   const enforcement = await deps.readWaEnforcement(ctx, {
     prior: enforcementBefore.listings,
     known: seenMap(enforcementBefore, 'documentUrl'),
+    readText: (document) => document.namedPersons.some((name) => isLink(link(name))),
   });
   outcomes.push(
     await ethicsRows(build, enforcement, {

@@ -557,10 +557,10 @@ describe('pipeline-bundle.yml', () => {
     ]) {
       expect(bundleJob.if).toContain(result);
     }
-    // The stage jobs carry the bundle job's settings but not its larger heap.
+    // The stage jobs carry the bundle job's settings (with the browser on) but not its larger heap.
     const { NODE_OPTIONS: heap, ...bundleEnv } = bundleJob.env ?? {};
     expect(heap).toBeDefined();
-    expect(stages.env).toEqual(bundleEnv);
+    expect(stages.env).toEqual({ ...bundleEnv, PIPELINE_BROWSER: '1' });
   });
 
   it('the freshness job runs after the bundle, reports only and never blocks it', () => {
@@ -848,7 +848,7 @@ describe('the stage 6 workflows', () => {
       command: {
         description: expect.any(String),
         type: 'choice',
-        options: ['crawl', 'browser-probe', 'collect'],
+        options: ['crawl', 'forms', 'browser-probe', 'collect'],
         default: 'crawl',
       },
       states,
@@ -876,6 +876,7 @@ describe('the stage 6 workflows', () => {
     expect(Object.keys(crawl.jobs)).toEqual([
       'plan',
       'crawl',
+      'forms',
       'browser-probe',
       'collect-plan',
       'collect',
@@ -889,6 +890,7 @@ describe('the stage 6 workflows', () => {
     expect(Object.keys(collect.jobs)).toEqual(['ai-collect']);
     expect(job(crawl, 'plan')['timeout-minutes']).toBe(15);
     expect(job(crawl, 'crawl')['timeout-minutes']).toBe(360);
+    expect(job(crawl, 'forms')['timeout-minutes']).toBe(120);
     expect(job(crawl, 'browser-probe')['timeout-minutes']).toBe(60);
     expect(job(crawl, 'collect-plan')['timeout-minutes']).toBe(15);
     expect(job(crawl, 'collect')['timeout-minutes']).toBe(360);
@@ -1396,14 +1398,24 @@ const ConsumerWorkflowSchema = z.looseObject({
 
 /** The jobs that may meet a page the register marks `browser` (D-1005), by workflow file. */
 const BROWSER_JOBS: readonly (readonly [string, string])[] = [
+  ['pipeline-base.yml', 'known'],
+  ['pipeline-base.yml', 'coops'],
+  ['pipeline-base.yml', 'registration'],
+  ['pipeline-base.yml', 'budgets'],
   ['pipeline-base.yml', 'pay'],
+  ['pipeline-base.yml', 'finance-links'],
+  ['pipeline-bundle.yml', 'stages'],
   ['pipeline-crawl-daily.yml', 'crawl'],
   ['pipeline-crawl-daily.yml', 'reground'],
   ['pipeline-crawl.yml', 'crawl'],
+  ['pipeline-crawl.yml', 'forms'],
   ['pipeline-crawl.yml', 'browser-probe'],
   ['pipeline-crawl.yml', 'collect'],
   ['pipeline-filings.yml', 'filings'],
   ['pipeline-local.yml', 'local-bodies'],
+  ['pipeline-records.yml', 'weekly-words'],
+  ['pipeline-records.yml', 'documents'],
+  ['pipeline-records.yml', 'dispatch'],
   ['pipeline-snapshots.yml', 'snapshots'],
 ];
 
