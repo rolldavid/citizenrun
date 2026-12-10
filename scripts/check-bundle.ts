@@ -18,12 +18,14 @@ export type RouteSizes = z.infer<typeof SizesSchema>;
 /**
  * A route whose budget miss settled (D-711): it passes at or under `bytes`, its measured gzipped
  * size rounded up to the next 1,000, and fails when it grows past it. `question` is the owner
- * question the miss waits on (for example O-30); removing the entry restores `limitBytes`.
+ * question the miss waits on (for example O-30); `note`, when present, says what a re-measure's
+ * growth came from. Removing the entry restores `limitBytes`.
  */
 const SettledSchema = z.strictObject({
   bytes: z.number().int().positive(),
   date: z.iso.date(),
   question: z.string().min(1),
+  note: z.string().min(1).optional(),
 });
 export type SettledMiss = z.infer<typeof SettledSchema>;
 

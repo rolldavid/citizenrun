@@ -12,17 +12,20 @@
     "(tabs)/index": {
       "bytes": 1080000,
       "date": "2026-12-09",
-      "question": "O-30, server rendering for the public routes"
+      "question": "O-30, server rendering for the public routes",
+      "note": "re-measured 2026-12-09: +708 bytes from the overlay accessibility fix, +211 bytes from main"
     },
     "office/[slug]/index": {
       "bytes": 1036000,
       "date": "2026-12-09",
-      "question": "O-30, server rendering for the public routes"
+      "question": "O-30, server rendering for the public routes",
+      "note": "re-measured 2026-12-09: +708 bytes from the overlay accessibility fix, +211 bytes from main"
     },
     "u/[handle]": {
       "bytes": 1010000,
       "date": "2026-12-09",
-      "question": "O-30, server rendering for the public routes"
+      "question": "O-30, server rendering for the public routes",
+      "note": "re-measured 2026-12-09: +708 bytes from the overlay accessibility fix, +211 bytes from main"
     }
   },
   "baseline": {

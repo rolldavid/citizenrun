@@ -386,6 +386,19 @@ describe('check-bundle', () => {
     ).toBe(false);
   });
 
+  it('a settled entry may carry a note on its growth, never an empty one', () => {
+    const entry = { bytes: 520000, date: '2026-12-09', question: 'O-30' };
+    const parsed = BundleConfigSchema.parse({
+      ...CONFIG,
+      settled: { index: { ...entry, note: 'grew with the overlay fix' } },
+    });
+    expect(parsed.settled?.['index']?.note).toBe('grew with the overlay fix');
+    expect(
+      BundleConfigSchema.safeParse({ ...CONFIG, settled: { index: { ...entry, note: '' } } })
+        .success,
+    ).toBe(false);
+  });
+
   it('a lazy module in a shared chunk the route loads fails', () => {
     writeFixtureExport({ smallShared: ['/packages/shared/src/small.ts', `/${MAPLIBRE_MODULE}`] });
     const measures = measureBundle(distDir, root, CONFIG);
