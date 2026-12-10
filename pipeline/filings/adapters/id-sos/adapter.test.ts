@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { crc32 } from 'node:zlib';
 import { AllowedFilingRowSchema, CandidacyStatusFromFilingSchema } from '@citizenrun/shared';
 import { parse as parseCsv } from 'csv-parse/sync';
 import { describe, expect, it } from 'vitest';
@@ -102,6 +103,91 @@ async function workbook(records: readonly (readonly string[])[]): Promise<Uint8A
   return writeXlsx([
     { name: 'Filed_Candidates_ExcelReport', rows: [[...ID_SOS_COLUMNS], ...rows] },
   ]);
+}
+
+/** A stored (uncompressed) zip of the given parts. */
+function storedZip(parts: Readonly<Record<string, string>>): Uint8Array {
+  const locals: Buffer[] = [];
+  const centrals: Buffer[] = [];
+  let offset = 0;
+  for (const [name, text] of Object.entries(parts)) {
+    const nameBytes = Buffer.from(name, 'utf8');
+    const data = Buffer.from(text, 'utf8');
+    const crc = crc32(data);
+    const local = Buffer.alloc(30);
+    local.writeUInt32LE(0x04034b50, 0);
+    local.writeUInt16LE(20, 4);
+    local.writeUInt32LE(crc, 14);
+    local.writeUInt32LE(data.length, 18);
+    local.writeUInt32LE(data.length, 22);
+    local.writeUInt16LE(nameBytes.length, 26);
+    locals.push(local, nameBytes, data);
+    const central = Buffer.alloc(46);
+    central.writeUInt32LE(0x02014b50, 0);
+    central.writeUInt16LE(20, 4);
+    central.writeUInt16LE(20, 6);
+    central.writeUInt32LE(crc, 16);
+    central.writeUInt32LE(data.length, 20);
+    central.writeUInt32LE(data.length, 24);
+    central.writeUInt16LE(nameBytes.length, 28);
+    central.writeUInt32LE(offset, 42);
+    centrals.push(central, nameBytes);
+    offset += 30 + nameBytes.length + data.length;
+  }
+  const directory = Buffer.concat(centrals);
+  const end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0);
+  end.writeUInt16LE(Object.keys(parts).length, 8);
+  end.writeUInt16LE(Object.keys(parts).length, 10);
+  end.writeUInt32LE(directory.length, 12);
+  end.writeUInt32LE(offset, 16);
+  return new Uint8Array(Buffer.concat([...locals, directory, end]));
+}
+
+/** The column letters of a zero-based column index (0 is A, 26 is AA). */
+function columnName(index: number): string {
+  const letter = String.fromCharCode(65 + (index % 26));
+  return index < 26 ? letter : `${columnName(Math.floor(index / 26) - 1)}${letter}`;
+}
+
+function xmlText(text: string): string {
+  return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+}
+
+/**
+ * One election's workbook written as the portal's report export writes it: every text cell a
+ * shared string, and every empty cell, the header's trailing cell among them, a shared-string cell
+ * with no value.
+ */
+function portalWorkbook(records: readonly (readonly string[])[]): Uint8Array {
+  const strings: string[] = [];
+  const cell = (ref: string, value: string): string => {
+    if (value === '') {
+      return `<c r="${ref}" s="2" t="s"></c>`;
+    }
+    strings.push(value);
+    return `<c r="${ref}" s="1" t="s"><v>${String(strings.length - 1)}</v></c>`;
+  };
+  const header = [...ID_SOS_COLUMNS, ''];
+  const rows = [
+    header,
+    ...records.map((record) =>
+      ID_SOS_COLUMNS.map((column) => SYNTHETIC[column] ?? field(record, column)),
+    ),
+  ].map(
+    (values, r) =>
+      `<row r="${String(r + 1)}">${values
+        .map((value, c) => cell(`${columnName(c)}${String(r + 1)}`, value))
+        .join('')}</row>`,
+  );
+  const main = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+  const rel = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+  return storedZip({
+    'xl/workbook.xml': `<?xml version="1.0" encoding="UTF-8"?><workbook xmlns="${main}" xmlns:r="${rel}"><sheets><sheet name="Filed_Candidates_ExcelReport" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+    'xl/_rels/workbook.xml.rels': `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${rel}/worksheet" Target="worksheets/sheet1.xml"/></Relationships>`,
+    'xl/sharedStrings.xml': `<?xml version="1.0" encoding="UTF-8"?><sst xmlns="${main}" count="${String(strings.length)}" uniqueCount="${String(strings.length)}">${strings.map((text) => `<si><t>${xmlText(text)}</t></si>`).join('')}</sst>`,
+    'xl/worksheets/sheet1.xml': `<?xml version="1.0" encoding="UTF-8"?><worksheet xmlns="${main}"><sheetData>${rows.join('')}</sheetData></worksheet>`,
+  });
 }
 
 function part(label: string, bytes: Uint8Array): RawPart {
@@ -397,6 +483,20 @@ describe('the Idaho adapter', () => {
       idParseContext,
     );
     expect([differs.rows.length, differs.errors]).toEqual([1, 1]);
+  });
+
+  it("the portal's empty shared-string cells are read as empty cells", () => {
+    // The export writes an empty cell as a shared-string cell with no value: the header's trailing
+    // cell and every empty District or Seat/Zone cell. Rows with such cells combine as the saved list.
+    const records = fixtureRecords().filter((r) => field(r, 'PartLabel') === PRIMARY);
+    const empty = records.filter(
+      (r) => field(r, 'District') === '' || field(r, 'Seat/Zone') === '',
+    );
+    expect(empty.length).toBeGreaterThan(0);
+    const combined = combineIdParts([part(PRIMARY, portalWorkbook(records))]);
+    expect(Buffer.from(combined).toString('utf8')).toBe(
+      Buffer.from(body(records)).toString('utf8'),
+    );
   });
 
   it('combining parts is stable', async () => {
