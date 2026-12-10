@@ -1,0 +1,26 @@
+# DATA-records-daily (New Hampshire). Sessions: the rows of the Open States monthly dump of 2026-12
+# (opencivicdata_legislativesession) for 2025 to 2027, read 2026-12-09. Own source: the
+# legislature's roll-call listing, opened 2026-12-09.
+state: NH
+openstates:
+  jurisdiction: 'ocd-jurisdiction/country:us/state:nh/government'
+  sessions:
+    - id: '2025'
+      name: '2025 Regular Session'
+      start: 2025-01-08
+      end: 2025-06-30
+    - id: '2026'
+      name: '2026 Regular Session'
+      start: 2026-01-08
+      end: 2026-06-30
+    - id: '2027'
+      name: '2027 Regular Session'
+      start: 2027-01-06
+      end: 2027-06-30
+own_source:
+  host: gc.nh.gov
+  listing_url: 'https://gc.nh.gov/nhgcrollcalls/'
+  format: html
+  parser: null
+  reason: 'needs a search: the roll-call page answers a search form'
+chambers: [nh-house, nh-senate]
