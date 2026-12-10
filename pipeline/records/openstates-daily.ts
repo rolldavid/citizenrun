@@ -1,0 +1,428 @@
+// The daily path of PIPE-records-openstates (OI-openstates-key): a state's bills updated since its
+// cursor, read from the Open States API, laid out as the rows the dump's tables give, so the
+// extraction and every later step of `records-openstates` run on them unchanged. The API's
+// `ocd-vote`, `ocd-bill` and `ocd-person` ids are the dump's, so the rows reconcile by key with the
+// next monthly dump, whose member options stand. The cursor is written only after the state's
+// `_meta.json`.
+import { IsoInstantSchema, StateCodeSchema } from '@citizenrun/shared';
+import { z } from 'zod';
+import { BucketJsonError, RECORDS_PREFIXES } from '../lib/bucket.ts';
+import type { RunContext } from '../lib/runner.ts';
+import {
+  OPENSTATES_DAILY_BUDGET,
+  openstatesApiKey,
+  readUpdatedBills,
+} from '../sources/openstates-api.ts';
+import type { ApiBill, UpdatedBillsStop } from '../sources/openstates-api.ts';
+import type { DumpTables, TableRead } from '../sources/openstates-dump/source.ts';
+import type { DumpRow, DumpTableName } from '../sources/openstates-dump/tables.ts';
+import { DUMP_TABLES } from '../sources/openstates-dump/tables.ts';
+import { writeRecordsState } from './io.ts';
+import { bump } from './openstates-build.ts';
+import type { Counts } from './openstates-build.ts';
+import type { RecordsMemberVoteRowSchema } from './rows.ts';
+
+type MemberVoteRow = z.infer<typeof RecordsMemberVoteRowSchema>;
+
+/** `pipeline-state/records/api-cursor.json`: each state's last `updated_since`. */
+export const API_CURSOR_KEY = `${RECORDS_PREFIXES.state}api-cursor.json`;
+
+/** A state with no cursor yet reads the bills changed in these last days (D-945). */
+export const DAILY_FIRST_SINCE_DAYS = 30;
+
+/**
+ * A finished read moves the cursor to the run's start less this much, so a change the API had not
+ * yet shown when the run began is read by the next run. A bill read twice is merged by key.
+ */
+export const CURSOR_OVERLAP_MS = 60 * 60 * 1000;
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+export const ApiCursorSchema = z.strictObject({
+  states: z.record(
+    StateCodeSchema,
+    z.strictObject({
+      updated_since: IsoInstantSchema,
+      finished_at: IsoInstantSchema,
+    }),
+  ),
+});
+export type ApiCursor = z.infer<typeof ApiCursorSchema>;
+
+// --- The API's bills as the dump's rows ---
+
+const ARRAY_PLAIN = /^[^\s",{}\\]+$/;
+
+/** A PostgreSQL text array literal, as the dump's COPY text holds one: `{bill,"joint resolution"}`. */
+export function pgTextArray(values: readonly string[]): string {
+  const elements = values.map((value) =>
+    ARRAY_PLAIN.test(value) && value.toUpperCase() !== 'NULL'
+      ? value
+      : `"${value.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`,
+  );
+  return `{${elements.join(',')}}`;
+}
+
+export type ApiTableRows = {
+  readonly rows: ReadonlyMap<DumpTableName, readonly DumpRow[]>;
+  readonly counts: Counts;
+};
+
+/**
+ * The rows the dump's tables would hold for `bills`, with the columns DUMP_TABLES reads:
+ * the jurisdiction, the sessions (keyed by their identifier, which is what the outputs carry), the
+ * chambers, the vote events with their counts, member votes and sources, the voters' person ids,
+ * and each bill with its abstracts, versions, sponsorships and sources. A bill read twice keeps its
+ * last copy; a vote event read twice keeps its first. The API gives no party or chamber
+ * memberships and no bill text, so those tables are empty: a roll call read here has no party
+ * tallies until the monthly dump gives them (PC12B-38), and service dates come from the linked
+ * roll calls (PC12B-39).
+ */
+export function apiTableRows(bills: readonly ApiBill[]): ApiTableRows {
+  const counts: Counts = {};
+  const latest = new Map<string, ApiBill>();
+  for (const bill of bills) {
+    if (latest.has(bill.id)) {
+      bump(counts, 'api_bills_repeated');
+      latest.delete(bill.id);
+    }
+    latest.set(bill.id, bill);
+  }
+
+  const jurisdictions = new Map<string, DumpRow>();
+  const sessions = new Map<string, DumpRow>();
+  const organizations = new Map<string, DumpRow>();
+  const voteEvents: DumpRow[] = [];
+  const voteCounts: DumpRow[] = [];
+  const personVotes: DumpRow[] = [];
+  const persons = new Map<string, DumpRow>();
+  const voteSources: DumpRow[] = [];
+  const billRows: DumpRow[] = [];
+  const abstracts: DumpRow[] = [];
+  const versions: DumpRow[] = [];
+  const sponsorships: DumpRow[] = [];
+  const billSources: DumpRow[] = [];
+  const seenEvents = new Set<string>();
+
+  const organization = (org: ApiBill['from_organization'], jurisdictionId: string): void => {
+    if (!organizations.has(org.id)) {
+      organizations.set(org.id, {
+        id: org.id,
+        name: org.name,
+        classification: org.classification === '' ? null : org.classification,
+        jurisdiction_id: jurisdictionId,
+      });
+    }
+  };
+
+  for (const bill of latest.values()) {
+    const jurisdictionId = bill.jurisdiction.id;
+    jurisdictions.set(jurisdictionId, { id: jurisdictionId, classification: null });
+    sessions.set(`${jurisdictionId}|${bill.session}`, {
+      id: bill.session,
+      identifier: bill.session,
+      start_date: null,
+      end_date: null,
+      jurisdiction_id: jurisdictionId,
+    });
+    organization(bill.from_organization, jurisdictionId);
+    billRows.push({
+      id: bill.id,
+      identifier: bill.identifier,
+      title: bill.title,
+      classification: pgTextArray(bill.classification ?? []),
+      subject: pgTextArray(bill.subject ?? []),
+      legislative_session_id: bill.session,
+      from_organization_id: bill.from_organization.id,
+    });
+    (bill.abstracts ?? []).forEach((abstract, i) => {
+      // The API's abstracts have no id: their place in the bill's list keeps its order.
+      abstracts.push({ id: String(i + 1), bill_id: bill.id, abstract: abstract.abstract });
+    });
+    for (const version of bill.versions ?? []) {
+      versions.push({ bill_id: bill.id, note: version.note, date: version.date });
+    }
+    for (const sponsorship of bill.sponsorships ?? []) {
+      sponsorships.push({
+        bill_id: bill.id,
+        primary: sponsorship.primary ? 't' : 'f',
+        classification: sponsorship.classification,
+        person_id: sponsorship.person?.id ?? null,
+        entity_type: sponsorship.entity_type,
+      });
+    }
+    (bill.sources ?? []).forEach((source, i) => {
+      billSources.push({ id: String(i + 1), bill_id: bill.id, url: source.url });
+    });
+
+    for (const event of bill.votes ?? []) {
+      if (seenEvents.has(event.id)) {
+        bump(counts, 'api_vote_events_repeated');
+        continue;
+      }
+      seenEvents.add(event.id);
+      bump(counts, 'api_vote_events');
+      organization(event.organization, jurisdictionId);
+      voteEvents.push({
+        id: event.id,
+        motion_text: event.motion_text,
+        motion_classification: pgTextArray(event.motion_classification ?? []),
+        start_date: event.start_date,
+        result: event.result,
+        organization_id: event.organization.id,
+        legislative_session_id: bill.session,
+        bill_id: bill.id,
+      });
+      for (const count of event.counts ?? []) {
+        voteCounts.push({
+          vote_event_id: event.id,
+          option: count.option,
+          value: String(count.value),
+        });
+      }
+      for (const vote of event.votes ?? []) {
+        const voterId = vote.voter?.id ?? null;
+        if (voterId !== null) persons.set(voterId, { id: voterId });
+        personVotes.push({
+          vote_event_id: event.id,
+          option: vote.option,
+          voter_name: vote.voter_name,
+          voter_id: voterId,
+        });
+      }
+      (event.sources ?? []).forEach((source, i) => {
+        voteSources.push({ id: String(i + 1), vote_event_id: event.id, url: source.url });
+      });
+    }
+  }
+  counts['api_bills'] = latest.size;
+
+  const rows = new Map<DumpTableName, readonly DumpRow[]>([
+    ['opencivicdata_jurisdiction', [...jurisdictions.values()]],
+    ['opencivicdata_legislativesession', [...sessions.values()]],
+    ['opencivicdata_organization', [...organizations.values()]],
+    ['opencivicdata_membership', []],
+    ['opencivicdata_voteevent', voteEvents],
+    ['opencivicdata_votecount', voteCounts],
+    ['opencivicdata_personvote', personVotes],
+    ['opencivicdata_person', [...persons.values()]],
+    ['opencivicdata_personidentifier', []],
+    ['opencivicdata_votesource', voteSources],
+    ['opencivicdata_bill', billRows],
+    ['opencivicdata_billabstract', abstracts],
+    ['opencivicdata_billversion', versions],
+    ['opencivicdata_billsponsorship', sponsorships],
+    ['opencivicdata_billsource', billSources],
+    ['opencivicdata_searchablebill', []],
+  ]);
+  for (const spec of DUMP_TABLES) {
+    if (!rows.has(spec.table)) rows.set(spec.table, []);
+  }
+  return { rows, counts };
+}
+
+/**
+ * `bills` as the dump's tables: each table's rows handed to the reader in order, as
+ * `openDumpTables` hands the decoded rows of a byte range. The rows were fetched, so the transport
+ * is `fetch`; no compressed bytes were read.
+ */
+export function apiTables(bills: readonly ApiBill[]): DumpTables & { readonly counts: Counts } {
+  const { rows, counts } = apiTableRows(bills);
+  return {
+    transport: 'fetch',
+    counts,
+    read(table, keep, onRow): Promise<TableRead> {
+      const list = rows.get(table) ?? [];
+      for (const row of list) {
+        if (keep(row)) onRow(row);
+      }
+      return Promise.resolve({ rows: list.length, bytes: 0, sha256: null });
+    },
+  };
+}
+
+// --- The cursor ---
+
+/** The cursor file, or an empty one when it is absent or unreadable. */
+export async function readApiCursor(ctx: RunContext): Promise<ApiCursor> {
+  try {
+    return (await ctx.bucket.getJson(API_CURSOR_KEY, ApiCursorSchema)) ?? { states: {} };
+  } catch (error) {
+    if (!(error instanceof BucketJsonError)) throw error;
+    ctx.log.warn('records.api_cursor_unreadable', {});
+    return { states: {} };
+  }
+}
+
+/** Sets `state`'s cursor; called from the stage's `afterCommit`, after the state's `_meta.json`. */
+export async function writeApiCursor(
+  ctx: RunContext,
+  state: string,
+  updatedSince: string,
+): Promise<void> {
+  const current = await readApiCursor(ctx);
+  const next: ApiCursor = {
+    states: {
+      ...current.states,
+      [state]: { updated_since: updatedSince, finished_at: ctx.now.toISOString() },
+    },
+  };
+  await writeRecordsState(ctx, API_CURSOR_KEY, [next], ApiCursorSchema);
+}
+
+// --- One state's daily read ---
+
+export type DailyStateInput = {
+  readonly state: string;
+  /** `ocd-jurisdiction/country:us/state:<st>/government`. */
+  readonly jurisdiction: string;
+  /** The session identifiers of the state's daily records file. */
+  readonly sessions: readonly string[];
+  /** Requests for the whole state; OPENSTATES_DAILY_BUDGET when absent. */
+  readonly budget?: number;
+};
+
+export type DailyRead =
+  | { readonly skipped: 'no_key' }
+  | {
+      readonly skipped: null;
+      /** The bills read, as the dump's tables. */
+      readonly tables: DumpTables;
+      readonly bills: number;
+      readonly requests: number;
+      /** True when every session's last page was read. */
+      readonly complete: boolean;
+      /** What ended the read early; a 429 ends the state's run. */
+      readonly stop: UpdatedBillsStop | null;
+      /** The `updated_since` this run read from. */
+      readonly since: string;
+      /** The cursor `writeApiCursor` writes after the state's `_meta.json`. */
+      readonly nextCursor: string;
+      readonly counts: Counts;
+    };
+
+function isoAt(ms: number): string {
+  return new Date(ms).toISOString();
+}
+
+/**
+ * Reads every session of a state from its cursor (the last DAILY_FIRST_SINCE_DAYS days when it
+ * has none), sharing one budget. A session whose last page was read moves the cursor to the run's
+ * start less CURSOR_OVERLAP_MS; a session the read stopped in, to the `updated_at` of its last
+ * bill read (the pages come oldest change first); a session not reached, nowhere. The next cursor
+ * is the earliest of these and never before this run's. A 429, the budget or any failure ends the
+ * state's reading; what was read before it stands. Without the key nothing is read or requested.
+ */
+export async function readDailyBills(ctx: RunContext, input: DailyStateInput): Promise<DailyRead> {
+  if (openstatesApiKey(ctx.env) === null) {
+    return { skipped: 'no_key' };
+  }
+  const cursor = await readApiCursor(ctx);
+  const since =
+    cursor.states[input.state]?.updated_since ??
+    isoAt(ctx.now.getTime() - DAILY_FIRST_SINCE_DAYS * DAY_MS);
+  const sinceMs = Date.parse(since);
+  const finishedMs = ctx.now.getTime() - CURSOR_OVERLAP_MS;
+  let left = Math.max(0, Math.floor(input.budget ?? OPENSTATES_DAILY_BUDGET));
+  const bills: ApiBill[] = [];
+  const counts: Counts = {};
+  let requests = 0;
+  let stop: UpdatedBillsStop | null = null;
+  let nextMs = Number.POSITIVE_INFINITY;
+
+  for (const session of input.sessions) {
+    if (stop !== null) {
+      nextMs = Math.min(nextMs, sinceMs);
+      continue;
+    }
+    const read = await readUpdatedBills(ctx, {
+      jurisdiction: input.jurisdiction,
+      session,
+      since,
+      budget: left,
+    });
+    if (read.skipped !== null) {
+      return read;
+    }
+    requests += read.requests;
+    left -= read.requests;
+    bills.push(...read.bills);
+    bump(counts, 'api_sessions_read');
+    if (read.complete) {
+      nextMs = Math.min(nextMs, finishedMs);
+      continue;
+    }
+    stop = read.stop;
+    bump(counts, `api_stop_${read.stop ?? 'failed'}`);
+    const last = read.lastUpdatedAt === null ? Number.NaN : Date.parse(read.lastUpdatedAt);
+    nextMs = Math.min(nextMs, Number.isFinite(last) ? last : sinceMs);
+  }
+  if (!Number.isFinite(nextMs)) {
+    nextMs = input.sessions.length === 0 ? sinceMs : finishedMs;
+  }
+  const tables = apiTables(bills);
+  for (const [name, value] of Object.entries(tables.counts)) bump(counts, name, value);
+  counts['api_requests'] = requests;
+  ctx.log.info('records.openstates_api_read', {
+    state: input.state,
+    requests,
+    bills: tables.counts['api_bills'] ?? 0,
+    voteEvents: tables.counts['api_vote_events'] ?? 0,
+    complete: stop === null,
+  });
+  return {
+    skipped: null,
+    tables,
+    bills: tables.counts['api_bills'] ?? 0,
+    requests,
+    complete: stop === null,
+    stop,
+    since,
+    nextCursor: isoAt(Math.max(sinceMs, nextMs)),
+    counts,
+  };
+}
+
+// --- Reconciling with the monthly dump ---
+
+export type MemberVoteConflict = {
+  readonly source_key: string;
+  readonly dump_option: MemberVoteRow['option'];
+  readonly daily_option: MemberVoteRow['option'];
+};
+
+/**
+ * The member votes of a state's monthly output and its daily rows, merged by key: a row both hold
+ * keeps the dump's option, and a different option is a conflict for the state's run report; a row
+ * only the daily read holds is added. Sorted by key.
+ */
+export function reconcileMemberVotes(
+  dump: readonly MemberVoteRow[],
+  daily: readonly MemberVoteRow[],
+): {
+  readonly rows: readonly MemberVoteRow[];
+  readonly added: number;
+  readonly conflicts: readonly MemberVoteConflict[];
+} {
+  const byKey = new Map<string, MemberVoteRow>();
+  for (const row of dump) byKey.set(row.source_key, row);
+  const conflicts: MemberVoteConflict[] = [];
+  let added = 0;
+  for (const row of daily) {
+    const kept = byKey.get(row.source_key);
+    if (kept === undefined) {
+      byKey.set(row.source_key, row);
+      added += 1;
+    } else if (kept.option !== row.option) {
+      conflicts.push({
+        source_key: row.source_key,
+        dump_option: kept.option,
+        daily_option: row.option,
+      });
+    }
+  }
+  const rows = [...byKey.values()].sort((a, b) =>
+    a.source_key < b.source_key ? -1 : a.source_key > b.source_key ? 1 : 0,
+  );
+  return { rows, added, conflicts };
+}
