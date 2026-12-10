@@ -1,0 +1,130 @@
+// Idaho's Open States district labels to TIGER GEOIDs (D-313). Each of the 35 legislative districts
+// elects one senator and two representatives, the representatives to seats A and B (the template's
+// positions). Senate labels are the district numbers 1 to 35. Open States writes a House label as
+// the district number and the seat letter ('16B'), so the default numbered mapping reads it as a
+// district code TIGER does not have; the table below gives each House label the SLDL GEOID of its
+// district ('tiger:sldl:16016', "State House District 16"). The seat letter is the position, not part
+// of the district. A bare House number names no seat.
+
+/** Senate label to SLDU GEOID, one row per TIGER SLDU district of the state (35). */
+export const ID_UPPER: Readonly<Record<string, string>> = Object.freeze({
+  '1': '16001',
+  '2': '16002',
+  '3': '16003',
+  '4': '16004',
+  '5': '16005',
+  '6': '16006',
+  '7': '16007',
+  '8': '16008',
+  '9': '16009',
+  '10': '16010',
+  '11': '16011',
+  '12': '16012',
+  '13': '16013',
+  '14': '16014',
+  '15': '16015',
+  '16': '16016',
+  '17': '16017',
+  '18': '16018',
+  '19': '16019',
+  '20': '16020',
+  '21': '16021',
+  '22': '16022',
+  '23': '16023',
+  '24': '16024',
+  '25': '16025',
+  '26': '16026',
+  '27': '16027',
+  '28': '16028',
+  '29': '16029',
+  '30': '16030',
+  '31': '16031',
+  '32': '16032',
+  '33': '16033',
+  '34': '16034',
+  '35': '16035',
+});
+
+/**
+ * House label to SLDL GEOID: both seats of each of the 35 TIGER SLDL districts (70 labels; 22A, a
+ * seat with no current member in the edition of 2026-12-09, is the district's other seat).
+ */
+export const ID_LOWER: Readonly<Record<string, string>> = Object.freeze({
+  '1A': '16001',
+  '1B': '16001',
+  '2A': '16002',
+  '2B': '16002',
+  '3A': '16003',
+  '3B': '16003',
+  '4A': '16004',
+  '4B': '16004',
+  '5A': '16005',
+  '5B': '16005',
+  '6A': '16006',
+  '6B': '16006',
+  '7A': '16007',
+  '7B': '16007',
+  '8A': '16008',
+  '8B': '16008',
+  '9A': '16009',
+  '9B': '16009',
+  '10A': '16010',
+  '10B': '16010',
+  '11A': '16011',
+  '11B': '16011',
+  '12A': '16012',
+  '12B': '16012',
+  '13A': '16013',
+  '13B': '16013',
+  '14A': '16014',
+  '14B': '16014',
+  '15A': '16015',
+  '15B': '16015',
+  '16A': '16016',
+  '16B': '16016',
+  '17A': '16017',
+  '17B': '16017',
+  '18A': '16018',
+  '18B': '16018',
+  '19A': '16019',
+  '19B': '16019',
+  '20A': '16020',
+  '20B': '16020',
+  '21A': '16021',
+  '21B': '16021',
+  '22A': '16022',
+  '22B': '16022',
+  '23A': '16023',
+  '23B': '16023',
+  '24A': '16024',
+  '24B': '16024',
+  '25A': '16025',
+  '25B': '16025',
+  '26A': '16026',
+  '26B': '16026',
+  '27A': '16027',
+  '27B': '16027',
+  '28A': '16028',
+  '28B': '16028',
+  '29A': '16029',
+  '29B': '16029',
+  '30A': '16030',
+  '30B': '16030',
+  '31A': '16031',
+  '31B': '16031',
+  '32A': '16032',
+  '32B': '16032',
+  '33A': '16033',
+  '33B': '16033',
+  '34A': '16034',
+  '34B': '16034',
+  '35A': '16035',
+  '35B': '16035',
+});
+
+/** The GEOID of a label, trimmed and upper-cased; null for a label the chamber's table lacks. */
+export function toGeoid(chamber: 'upper' | 'lower', label: string): string | null {
+  const table = chamber === 'upper' ? ID_UPPER : ID_LOWER;
+  const code = label.trim().toUpperCase();
+  return Object.hasOwn(table, code) ? (table[code] ?? null) : null;
+}

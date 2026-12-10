@@ -1,0 +1,10 @@
+{
+  "sourceKey": "datasets/openstates/2026-12-09/id.csv",
+  "url": "https://data.openstates.org/people/current/id.csv",
+  "sourceSha256": "dc7a1b8fd195339a1df01daa9e704bf3f2dba2a54fd809593f8c5655884ddcb8",
+  "sha256": "2da00b269b7eaea6b6c51c28259d6f09a79bfdb1f9437c6be491e74ee66d7065",
+  "transformations": [
+    "kept the columns current_chamber and current_district only, one row per distinct pair, every other column dropped",
+    "104 distinct labels of 105 rows, sorted by chamber then district number then letter"
+  ]
+}

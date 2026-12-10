@@ -1,0 +1,9 @@
+{
+  "sourceKey": "stage-out/s01-base/ID/districts.ndjson.gz",
+  "sourceSha256": "3a0eb8cf58197294c9b7f051d59a8984f30a1f348b4e1c104789c0eb7e7479d7",
+  "sha256": "e5a51aa1e9cceec3bc44f418366600bd2842b138cbc84db260e1283d11e31449",
+  "transformations": [
+    "kept the rows whose source_key is tiger:sldu: or tiger:sldl:, written as the layer (SLDU or SLDL), the GEOID after the prefix and the name (TIGER NAMELSAD)",
+    "70 rows, sorted by layer then GEOID"
+  ]
+}
