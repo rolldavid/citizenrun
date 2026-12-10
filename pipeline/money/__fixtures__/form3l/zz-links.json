@@ -1,0 +1,38 @@
+[
+  {
+    "source_key": "bioguide:Z000001|C99999101|2026",
+    "person_key": "bioguide:Z000001",
+    "scope": "federal",
+    "cycle": 2026,
+    "filer_kind": "fec_committee",
+    "fec_candidate_id": "H6ZZ01001",
+    "fec_committee_id": "C99999101",
+    "state_filer_id": null,
+    "committee_name": "FIXTURE FOR CONGRESS",
+    "fec_committee_type": "H",
+    "fec_designation": "P",
+    "link_kind": "campaign",
+    "campaign_group": "house",
+    "method": "congress_legislators",
+    "reviewed_on": null,
+    "checked_at": "2026-12-01T10:00:00.000Z"
+  },
+  {
+    "source_key": "bioguide:Z000001|C99999102|2026",
+    "person_key": "bioguide:Z000001",
+    "scope": "federal",
+    "cycle": 2026,
+    "filer_kind": "fec_committee",
+    "fec_candidate_id": "H6ZZ01001",
+    "fec_committee_id": "C99999102",
+    "state_filer_id": null,
+    "committee_name": "FIXTURE LEADERSHIP PAC",
+    "fec_committee_type": "Q",
+    "fec_designation": "D",
+    "link_kind": "leadership_pac",
+    "campaign_group": null,
+    "method": "admin",
+    "reviewed_on": "2026-12-01",
+    "checked_at": "2026-12-01T10:00:00.000Z"
+  }
+]

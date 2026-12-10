@@ -316,3 +316,220 @@ describe('writeFixture', () => {
     ).rejects.toThrow(FixtureWriteError);
   });
 });
+
+describe('redactFecFiling on Form 3L and Form 1', () => {
+  // Made-up lobbyists and officers; no real person or committee.
+  const LOBBYISTS = [
+    { last: 'Quillfeather', first: 'Marenka', street: '41 Brindlewood Ln', city: 'Oxhollow' },
+    { last: 'Thornvale', first: 'Desmira', street: '7 Larkspur Ct', city: 'Pennyrise' },
+  ];
+
+  function f3l(extra: Readonly<Record<string, string>> = {}): Uint8Array {
+    const rows = [...LOBBYISTS, LOBBYISTS[0]].map((person, at) =>
+      line('SA3L', {
+        form_type: 'SA3L',
+        filer_committee_id_number: FILER,
+        transaction_id: `SA3L.${String(at + 1)}`,
+        entity_type: 'IND',
+        lobbyist_registrant_last_name: person?.last ?? '',
+        lobbyist_registrant_first_name: person?.first ?? '',
+        lobbyist_registrant_street_1: person?.street ?? '',
+        lobbyist_registrant_city: person?.city ?? '',
+        lobbyist_registrant_state: 'NY',
+        lobbyist_registrant_zip_code: '10001',
+        lobbyist_registrant_employer: 'Vantorell Widgets',
+        lobbyist_registrant_occupation: 'Glassblower',
+        bundled_amount_period: '30000.00',
+        bundled_amount_semi_annual: '45000.00',
+        ...(at === 0 ? extra : {}),
+      }),
+    );
+    const lines = [
+      hdr(),
+      line('F3LN', {
+        form_type: 'F3LN',
+        filer_committee_id_number: FILER,
+        committee_name: 'Fixture for Congress',
+        report_code: 'Q3',
+        coverage_from_date: '20260701',
+        coverage_through_date: '20260930',
+        quarterly_monthly_bundled_contributions: '115000.00',
+        treasurer_last_name: 'Zyxwold',
+        treasurer_first_name: 'Quentara',
+      }),
+      ...rows,
+      line('SA3L', {
+        form_type: 'SA3L',
+        filer_committee_id_number: FILER,
+        transaction_id: 'SA3L.9',
+        entity_type: 'PAC',
+        lobbyist_registrant_organization_name: 'Fixture Bundling PAC',
+        bundled_amount_period: '25000.00',
+        donor_committee_fec_id: 'C00000009',
+        donor_committee_name: 'Fixture Bundling PAC',
+      }),
+    ];
+    return new TextEncoder().encode(`${lines.join('\n')}\n`);
+  }
+
+  const valuesOf = (out: string, type: string): Record<string, string>[] => {
+    const names = fieldsFor(mapping, type, VERSION) ?? [];
+    return out
+      .split('\n')
+      .filter((row) => typeOf(row) === type)
+      .map((row) => {
+        const fields = row.split(FIELD_SEPARATOR);
+        return Object.fromEntries(names.map((name, at) => [name, fields[at] ?? '']));
+      });
+  };
+
+  it("an individual SA3L row's name, address, employer and occupation are replaced and amounts kept", () => {
+    const { bytes, transformations } = redactFecFiling(f3l(), mapping);
+    const out = text(bytes);
+    for (const original of [
+      'Quillfeather',
+      'Marenka',
+      'Thornvale',
+      'Desmira',
+      'Brindlewood',
+      'Oxhollow',
+      'Pennyrise',
+      'Vantorell',
+      'Glassblower',
+      'Zyxwold',
+      'Quentara',
+      '10001',
+    ]) {
+      expect([original, out.includes(original)]).toEqual([original, false]);
+    }
+    const rows = valuesOf(out, 'SA3L');
+    // The same original name gets the same number.
+    expect(rows.slice(0, 3).map((row) => row['lobbyist_registrant_first_name'])).toEqual([
+      'Lobbyist 1',
+      'Lobbyist 2',
+      'Lobbyist 1',
+    ]);
+    for (const row of rows.slice(0, 3)) {
+      expect(row).toMatchObject({
+        lobbyist_registrant_last_name: 'Fixture',
+        lobbyist_registrant_street_1: '123 Fixture St',
+        lobbyist_registrant_city: 'Testville',
+        lobbyist_registrant_state: 'ZZ',
+        lobbyist_registrant_zip_code: '00000',
+        lobbyist_registrant_employer: 'Fixture',
+        lobbyist_registrant_occupation: 'Fixture',
+        bundled_amount_period: '30000.00',
+        bundled_amount_semi_annual: '45000.00',
+        entity_type: 'IND',
+      });
+    }
+    // The committee bundler's row keeps its id, name and amount.
+    expect(rows[3]).toMatchObject({
+      donor_committee_fec_id: 'C00000009',
+      donor_committee_name: 'Fixture Bundling PAC',
+      bundled_amount_period: '25000.00',
+    });
+    // The cover keeps its dates and total.
+    expect(valuesOf(out, 'F3LN')[0]).toMatchObject({
+      coverage_from_date: '20260701',
+      coverage_through_date: '20260930',
+      quarterly_monthly_bundled_contributions: '115000.00',
+      treasurer_last_name: 'Fixture',
+      treasurer_first_name: 'Person',
+    });
+    expect(transformations[0]?.startsWith('redacted: ')).toBe(true);
+    expect(transformations.join('\n')).toMatch(
+      /replaced 3 first names of individual lobbyists on Form 3L rows with Lobbyist <n> \(2 distinct names\)/,
+    );
+    expect(transformations.every((entry) => entry.length <= 200)).toBe(true);
+  });
+
+  it("a Form 1's treasurer name, phone and email are replaced", () => {
+    const lines = [
+      hdr(),
+      line('F1A', {
+        form_type: 'F1A',
+        filer_committee_id_number: FILER,
+        committee_name: 'Fixture Leadership PAC',
+        street_1: '9 Orchardvale Rd',
+        city: 'Marblecrest',
+        state: 'NY',
+        zip_code: '10001',
+        committee_email: 'quentara@example.com',
+        leadership_pac: 'X',
+        affiliated_candidate_id_number: 'H0ZZ00001',
+        affiliated_relationship_code: 'LPS',
+        custodian_last_name: 'Thornvale',
+        custodian_first_name: 'Desmira',
+        custodian_telephone: '2025550199',
+        treasurer_last_name: 'Zyxwold',
+        treasurer_first_name: 'Quentara',
+        treasurer_street_1: '41 Brindlewood Ln',
+        treasurer_city: 'Oxhollow',
+        treasurer_state: 'NY',
+        treasurer_zip_code: '10001',
+        treasurer_telephone: '2025550123',
+        agent_last_name: 'Quillfeather',
+        agent_first_name: 'Marenka',
+        agent_telephone: '2025550145',
+      }),
+    ];
+    const { bytes, transformations } = redactFecFiling(
+      new TextEncoder().encode(`${lines.join('\n')}\n`),
+      mapping,
+    );
+    const out = text(bytes);
+    for (const original of [
+      'Zyxwold',
+      'Quentara',
+      'Thornvale',
+      'Desmira',
+      'Quillfeather',
+      'Marenka',
+      'Brindlewood',
+      'Oxhollow',
+      'Orchardvale',
+      'Marblecrest',
+      '2025550123',
+      '2025550199',
+      '2025550145',
+      'quentara@example.com',
+    ]) {
+      expect([original, out.includes(original)]).toEqual([original, false]);
+    }
+    expect(valuesOf(out, 'F1A')[0]).toMatchObject({
+      treasurer_last_name: 'Fixture',
+      treasurer_first_name: 'Person',
+      treasurer_street_1: '123 Fixture St',
+      treasurer_city: 'Testville',
+      treasurer_state: 'ZZ',
+      treasurer_zip_code: '00000',
+      treasurer_telephone: '555-0100',
+      custodian_telephone: '555-0100',
+      agent_telephone: '555-0100',
+      committee_email: 'fixture@example.test',
+      custodian_last_name: 'Fixture',
+      agent_last_name: 'Fixture',
+      // Ids and the committee's own name are kept.
+      filer_committee_id_number: FILER,
+      affiliated_candidate_id_number: 'H0ZZ00001',
+      committee_name: 'Fixture Leadership PAC',
+    });
+    expect(transformations.join('\n')).toMatch(
+      /replaced 4 on Form 1 with 555-0100 and fixture@example\.test/,
+    );
+  });
+
+  it('the redactor refuses to write when an original name token survives', () => {
+    // A lobbyist's surname left in a field the redactor keeps.
+    expect(() =>
+      redactFecFiling(f3l({ election_other_description: 'Quillfeather' }), mapping),
+    ).toThrow(RedactionRefusedError);
+    // An individual's row names no organisation: whatever it holds is dropped, never kept.
+    const out = text(
+      redactFecFiling(f3l({ lobbyist_registrant_organization_name: 'Quillfeather Group' }), mapping)
+        .bytes,
+    );
+    expect(out).not.toContain('Quillfeather');
+  });
+});

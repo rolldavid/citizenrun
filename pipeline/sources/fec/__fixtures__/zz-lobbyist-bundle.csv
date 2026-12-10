@@ -1,0 +1,4 @@
+Committee_Id,Committee_Name,Link_Image,Committee_Election_State,Committee_Election_District,Report_Type,Receipt_Date,Coverage_Start_Date,Coverage_End_Date,Quarterly_Contribution,Semi_Annual_Contribution
+"C99999101","FIXTURE FOR CONGRESS","https://docquery.fec.gov/cgi-bin/forms/C99999101/1000009/","ZZ","01","OCTOBER QUARTERLY","15-OCT-26","01-JUL-26","30-SEP-26","20000","0"
+"C99999101","FIXTURE FOR CONGRESS","http://docquery.fec.gov/cgi-bin/fecimg/?_202604159999999999+0","ZZ","01","APRIL QUARTERLY","15-APR-26","01-JAN-26","31-MAR-26","170000.5","0"
+"C99999102","FIXTURE LEADERSHIP PAC","https://docquery.fec.gov/dcdev/posted/1000013.fec","","","APRIL QUARTERLY","15-APR-26","01-JAN-26","31-MAR-26","45000","45000"

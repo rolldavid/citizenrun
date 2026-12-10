@@ -71,8 +71,13 @@ export const KEPT_FIELDS: { readonly [T in FecLineType]: Readonly<Record<string,
     electionCode: 'election_code', // PIPE-fec-reader
     transactionId: 'transaction_id_number', // PIPE-fec-reader
   },
+  // The Form 3L cover (F3LN, F3LA in 8.1 to 8.5) is read only for `report_code`,
+  // `coverage_from_date` and `coverage_through_date` (SUMMARY_FIELDS) and the HDR line's
+  // `report_id` (`FEC-<n>` names the file amended); its amounts and treasurer fields are not read.
   SA3L: {
-    // The mapping names position 43, the memo code of every Schedule A row, so on SA3L.
+    // SA3L rows of 8.1 to 8.5 by the mapping's names: `entity_type`, `donor_committee_fec_id`
+    // (field 26), `bundled_amount_period` and `associated_text_record`. The mapping names position
+    // 43, the memo code of every Schedule A row, so on SA3L.
     memoCode: 'associated_text_record', // PIPE-fec-reader
     bundlerEntityType: 'entity_type', // PIPE-fec-reader
     bundlerCommitteeId: 'donor_committee_fec_id', // PIPE-fec-reader (field 26)

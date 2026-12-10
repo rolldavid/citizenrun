@@ -577,6 +577,15 @@ export function noticeListKey(
   return `${RECORDS_PREFIXES.noticesPrivate}${kind}/${runIdValue}.ndjson.gz`;
 }
 
+/**
+ * `funding-private/txn/<cycle>/<recipient committee>/form3l.ndjson.gz`: one line per Form 3L file
+ * of that recipient read (PIPE-money-3l); private (INV-86), because a file's count of individual
+ * lobbyists may be under five.
+ */
+export function form3lCacheKey(cycleValue: number, recipientCommitteeId: string): string {
+  return `${MONEY_PREFIXES.txn}${cycle(cycleValue)}/${committee(recipientCommitteeId)}/form3l.ndjson.gz`;
+}
+
 /** `funding-private/equal-treatment/<version>.json`; private (INV-86). */
 export function equalTreatmentKey(version: string): string {
   return `${RECORDS_PREFIXES.equalTreatment}${check(version, VERSION, 'bundle version')}.json`;
