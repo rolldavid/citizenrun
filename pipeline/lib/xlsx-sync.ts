@@ -252,8 +252,11 @@ function sheetRows(sheetText: string, shared: readonly string[]): (string | null
       const type = cell['@_t'];
       const raw = cell['v'] === undefined ? null : textOf(cell['v']);
       let value: string | null;
-      if (type === 's') {
-        const at = raw === null ? Number.NaN : Number(raw);
+      if (type === 's' && raw === null) {
+        // A shared-string cell may leave out its value (ECMA-376 Part 1, 18.3.1.4): it is empty.
+        value = null;
+      } else if (type === 's') {
+        const at = raw === null || raw.trim() === '' ? Number.NaN : Number(raw);
         if (!Number.isInteger(at) || at < 0 || at >= shared.length) {
           throw new XlsxFormatError('a shared string index is not readable');
         }
