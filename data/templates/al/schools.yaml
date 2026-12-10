@@ -777,6 +777,2216 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: 'blount-county-superintendent-of-education'
+        office_type: 'school-superintendent'
+        applies_to:
+          name_pattern: '^Blount County School District$'
+          population_min: null
+          population_max: null
+        title: 'Blount County Superintendent of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/gen/Blount-Sample.pdf'
+            quote: 'FOR SUPERINTENDENT, BLOUNT COUNTY BOARD OF EDUCATION'
+            citation: 'Blount County general election sample ballot, November 5, 2024'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/gen/Blount-Sample.pdf'
+          quote: 'FOR SUPERINTENDENT, BLOUNT COUNTY BOARD OF EDUCATION'
+          citation: 'Blount County general election sample ballot, November 5, 2024'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'al_school_partisan'
+        track_set: 'al_school_county'
+        partisan:
+          value: true
+          source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+          quote: 'In every county where the county superintendent of education is elected by popular vote, he shall be nominated and elected in the same manner as other county officers are nominated and elected under the state election laws.'
+          citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'holds an Alabama certificate in administration and supervision'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Holds an Alabama certificate in administration and supervision based upon requirements established by the State Board of Education for such certificate;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(1)'
+          - kind: 'other'
+            value: 'at least five years of experience in public school work when taking office'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Has had not less than five years of experience in public school work at the time he assumes office;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(2)'
+          - kind: 'other'
+            value: 'three years of successful educational experience in the five years before the election'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the State Superintendent of Education of three years of successful educational experience as a teacher, principal, supervisor, superintendent, educational administrator or instructor in school administration during the five years next preceding his appointment or election;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(3)'
+          - kind: 'other'
+            value: 'holds a degree from a recognized four-year college or university'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the county board of education that he holds a degree from a recognized four-year college or university; and'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(4)'
+          - kind: 'residency'
+            value: 'need not be a resident or qualified elector of the county'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'A county superintendent of education, whether elected or appointed, need not be a resident or qualified elector of the county in which he is to serve.'
+            citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'chambers-county-superintendent-of-education'
+        office_type: 'school-superintendent'
+        applies_to:
+          name_pattern: '^Chambers County School District$'
+          population_min: null
+          population_max: null
+        title: 'Chambers County Superintendent of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/gen/Chambers-Sample.pdf'
+            quote: 'FOR SUPERINTENDENT, CHAMBERS COUNTY, BOARD OF EDUCATION'
+            citation: 'Chambers County general election sample ballot, November 5, 2024'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/gen/Chambers-Sample.pdf'
+          quote: 'FOR SUPERINTENDENT, CHAMBERS COUNTY, BOARD OF EDUCATION'
+          citation: 'Chambers County general election sample ballot, November 5, 2024'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'al_school_partisan'
+        track_set: 'al_school_county'
+        partisan:
+          value: true
+          source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+          quote: 'In every county where the county superintendent of education is elected by popular vote, he shall be nominated and elected in the same manner as other county officers are nominated and elected under the state election laws.'
+          citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'holds an Alabama certificate in administration and supervision'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Holds an Alabama certificate in administration and supervision based upon requirements established by the State Board of Education for such certificate;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(1)'
+          - kind: 'other'
+            value: 'at least five years of experience in public school work when taking office'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Has had not less than five years of experience in public school work at the time he assumes office;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(2)'
+          - kind: 'other'
+            value: 'three years of successful educational experience in the five years before the election'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the State Superintendent of Education of three years of successful educational experience as a teacher, principal, supervisor, superintendent, educational administrator or instructor in school administration during the five years next preceding his appointment or election;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(3)'
+          - kind: 'other'
+            value: 'holds a degree from a recognized four-year college or university'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the county board of education that he holds a degree from a recognized four-year college or university; and'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(4)'
+          - kind: 'residency'
+            value: 'need not be a resident or qualified elector of the county'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'A county superintendent of education, whether elected or appointed, need not be a resident or qualified elector of the county in which he is to serve.'
+            citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'cherokee-county-superintendent-of-education'
+        office_type: 'school-superintendent'
+        applies_to:
+          name_pattern: '^Cherokee County School District$'
+          population_min: null
+          population_max: null
+        title: 'Cherokee County Superintendent of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/gen/Cherokee-Sample.pdf'
+            quote: 'FOR SUPERINTENDENT, CHEROKEE COUNTY BOARD OF EDUCATION (Vote for One)'
+            citation: 'Cherokee County general election sample ballot, November 5, 2024'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/gen/Cherokee-Sample.pdf'
+          quote: 'FOR SUPERINTENDENT, CHEROKEE COUNTY BOARD OF EDUCATION (Vote for One)'
+          citation: 'Cherokee County general election sample ballot, November 5, 2024'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'al_school_partisan'
+        track_set: 'al_school_county'
+        partisan:
+          value: true
+          source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+          quote: 'In every county where the county superintendent of education is elected by popular vote, he shall be nominated and elected in the same manner as other county officers are nominated and elected under the state election laws.'
+          citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'holds an Alabama certificate in administration and supervision'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Holds an Alabama certificate in administration and supervision based upon requirements established by the State Board of Education for such certificate;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(1)'
+          - kind: 'other'
+            value: 'at least five years of experience in public school work when taking office'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Has had not less than five years of experience in public school work at the time he assumes office;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(2)'
+          - kind: 'other'
+            value: 'three years of successful educational experience in the five years before the election'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the State Superintendent of Education of three years of successful educational experience as a teacher, principal, supervisor, superintendent, educational administrator or instructor in school administration during the five years next preceding his appointment or election;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(3)'
+          - kind: 'other'
+            value: 'holds a degree from a recognized four-year college or university'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the county board of education that he holds a degree from a recognized four-year college or university; and'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(4)'
+          - kind: 'residency'
+            value: 'need not be a resident or qualified elector of the county'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'A county superintendent of education, whether elected or appointed, need not be a resident or qualified elector of the county in which he is to serve.'
+            citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'chilton-county-superintendent-of-education'
+        office_type: 'school-superintendent'
+        applies_to:
+          name_pattern: '^Chilton County School District$'
+          population_min: null
+          population_max: null
+        title: 'Chilton County Superintendent of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2026/gen/Chilton-Sample.pdf'
+            quote: 'FOR SUPERINTENDENT, CHILTON COUNTY BOARD OF EDUCATION (Vote for One)'
+            citation: 'Chilton County general election sample ballot, November 3, 2026'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2026/gen/Chilton-Sample.pdf'
+          quote: 'FOR SUPERINTENDENT, CHILTON COUNTY BOARD OF EDUCATION (Vote for One)'
+          citation: 'Chilton County general election sample ballot, November 3, 2026'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'al_school_partisan'
+        track_set: 'al_school_county'
+        partisan:
+          value: true
+          source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+          quote: 'In every county where the county superintendent of education is elected by popular vote, he shall be nominated and elected in the same manner as other county officers are nominated and elected under the state election laws.'
+          citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'holds an Alabama certificate in administration and supervision'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Holds an Alabama certificate in administration and supervision based upon requirements established by the State Board of Education for such certificate;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(1)'
+          - kind: 'other'
+            value: 'at least five years of experience in public school work when taking office'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Has had not less than five years of experience in public school work at the time he assumes office;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(2)'
+          - kind: 'other'
+            value: 'three years of successful educational experience in the five years before the election'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the State Superintendent of Education of three years of successful educational experience as a teacher, principal, supervisor, superintendent, educational administrator or instructor in school administration during the five years next preceding his appointment or election;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(3)'
+          - kind: 'other'
+            value: 'holds a degree from a recognized four-year college or university'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the county board of education that he holds a degree from a recognized four-year college or university; and'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(4)'
+          - kind: 'residency'
+            value: 'need not be a resident or qualified elector of the county'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'A county superintendent of education, whether elected or appointed, need not be a resident or qualified elector of the county in which he is to serve.'
+            citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'choctaw-county-superintendent-of-education'
+        office_type: 'school-superintendent'
+        applies_to:
+          name_pattern: '^Choctaw County School District$'
+          population_min: null
+          population_max: null
+        title: 'Choctaw County Superintendent of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2026/gen/Choctaw-Sample.pdf'
+            quote: 'FOR SUPERINTENDENT, CHOCTAW COUNTY BOARD OF EDUCATION (Vote for One)'
+            citation: 'Choctaw County general election sample ballot, November 3, 2026'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2026/gen/Choctaw-Sample.pdf'
+          quote: 'FOR SUPERINTENDENT, CHOCTAW COUNTY BOARD OF EDUCATION (Vote for One)'
+          citation: 'Choctaw County general election sample ballot, November 3, 2026'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'al_school_partisan'
+        track_set: 'al_school_county'
+        partisan:
+          value: true
+          source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+          quote: 'In every county where the county superintendent of education is elected by popular vote, he shall be nominated and elected in the same manner as other county officers are nominated and elected under the state election laws.'
+          citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'holds an Alabama certificate in administration and supervision'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Holds an Alabama certificate in administration and supervision based upon requirements established by the State Board of Education for such certificate;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(1)'
+          - kind: 'other'
+            value: 'at least five years of experience in public school work when taking office'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Has had not less than five years of experience in public school work at the time he assumes office;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(2)'
+          - kind: 'other'
+            value: 'three years of successful educational experience in the five years before the election'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the State Superintendent of Education of three years of successful educational experience as a teacher, principal, supervisor, superintendent, educational administrator or instructor in school administration during the five years next preceding his appointment or election;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(3)'
+          - kind: 'other'
+            value: 'holds a degree from a recognized four-year college or university'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the county board of education that he holds a degree from a recognized four-year college or university; and'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(4)'
+          - kind: 'residency'
+            value: 'need not be a resident or qualified elector of the county'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'A county superintendent of education, whether elected or appointed, need not be a resident or qualified elector of the county in which he is to serve.'
+            citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'clarke-county-superintendent-of-education'
+        office_type: 'school-superintendent'
+        applies_to:
+          name_pattern: '^Clarke County School District$'
+          population_min: null
+          population_max: null
+        title: 'Clarke County Superintendent of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/gen/Clarke-Sample.pdf'
+            quote: 'FOR SUPERINTENDENT, CLARKE COUNTY BOARD OF EDUCATION (Vote for One)'
+            citation: 'Clarke County general election sample ballot, November 5, 2024'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/gen/Clarke-Sample.pdf'
+          quote: 'FOR SUPERINTENDENT, CLARKE COUNTY BOARD OF EDUCATION (Vote for One)'
+          citation: 'Clarke County general election sample ballot, November 5, 2024'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'al_school_partisan'
+        track_set: 'al_school_county'
+        partisan:
+          value: true
+          source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+          quote: 'In every county where the county superintendent of education is elected by popular vote, he shall be nominated and elected in the same manner as other county officers are nominated and elected under the state election laws.'
+          citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'holds an Alabama certificate in administration and supervision'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Holds an Alabama certificate in administration and supervision based upon requirements established by the State Board of Education for such certificate;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(1)'
+          - kind: 'other'
+            value: 'at least five years of experience in public school work when taking office'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Has had not less than five years of experience in public school work at the time he assumes office;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(2)'
+          - kind: 'other'
+            value: 'three years of successful educational experience in the five years before the election'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the State Superintendent of Education of three years of successful educational experience as a teacher, principal, supervisor, superintendent, educational administrator or instructor in school administration during the five years next preceding his appointment or election;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(3)'
+          - kind: 'other'
+            value: 'holds a degree from a recognized four-year college or university'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the county board of education that he holds a degree from a recognized four-year college or university; and'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(4)'
+          - kind: 'residency'
+            value: 'need not be a resident or qualified elector of the county'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'A county superintendent of education, whether elected or appointed, need not be a resident or qualified elector of the county in which he is to serve.'
+            citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'clay-county-superintendent-of-education'
+        office_type: 'school-superintendent'
+        applies_to:
+          name_pattern: '^Clay County School District$'
+          population_min: null
+          population_max: null
+        title: 'Clay County Superintendent of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/gen/Clay-Sample.pdf'
+            quote: 'FOR SUPERINTENDENT, CLAY COUNTY BOARD OF EDUCATION (Vote for One)'
+            citation: 'Clay County general election sample ballot, November 5, 2024'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/gen/Clay-Sample.pdf'
+          quote: 'FOR SUPERINTENDENT, CLAY COUNTY BOARD OF EDUCATION (Vote for One)'
+          citation: 'Clay County general election sample ballot, November 5, 2024'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'al_school_partisan'
+        track_set: 'al_school_county'
+        partisan:
+          value: true
+          source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+          quote: 'In every county where the county superintendent of education is elected by popular vote, he shall be nominated and elected in the same manner as other county officers are nominated and elected under the state election laws.'
+          citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'holds an Alabama certificate in administration and supervision'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Holds an Alabama certificate in administration and supervision based upon requirements established by the State Board of Education for such certificate;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(1)'
+          - kind: 'other'
+            value: 'at least five years of experience in public school work when taking office'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Has had not less than five years of experience in public school work at the time he assumes office;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(2)'
+          - kind: 'other'
+            value: 'three years of successful educational experience in the five years before the election'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the State Superintendent of Education of three years of successful educational experience as a teacher, principal, supervisor, superintendent, educational administrator or instructor in school administration during the five years next preceding his appointment or election;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(3)'
+          - kind: 'other'
+            value: 'holds a degree from a recognized four-year college or university'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the county board of education that he holds a degree from a recognized four-year college or university; and'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(4)'
+          - kind: 'residency'
+            value: 'need not be a resident or qualified elector of the county'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'A county superintendent of education, whether elected or appointed, need not be a resident or qualified elector of the county in which he is to serve.'
+            citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'cleburne-county-superintendent-of-education'
+        office_type: 'school-superintendent'
+        applies_to:
+          name_pattern: '^Cleburne County School District$'
+          population_min: null
+          population_max: null
+        title: 'Cleburne County Superintendent of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/gen/Cleburne-Sample.pdf'
+            quote: 'FOR SUPERINTENDENT, CLEBURNE COUNTY BOARD OF EDUCATION (Vote for One)'
+            citation: 'Cleburne County general election sample ballot, November 5, 2024'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/gen/Cleburne-Sample.pdf'
+          quote: 'FOR SUPERINTENDENT, CLEBURNE COUNTY BOARD OF EDUCATION (Vote for One)'
+          citation: 'Cleburne County general election sample ballot, November 5, 2024'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'al_school_partisan'
+        track_set: 'al_school_county'
+        partisan:
+          value: true
+          source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+          quote: 'In every county where the county superintendent of education is elected by popular vote, he shall be nominated and elected in the same manner as other county officers are nominated and elected under the state election laws.'
+          citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'holds an Alabama certificate in administration and supervision'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Holds an Alabama certificate in administration and supervision based upon requirements established by the State Board of Education for such certificate;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(1)'
+          - kind: 'other'
+            value: 'at least five years of experience in public school work when taking office'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Has had not less than five years of experience in public school work at the time he assumes office;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(2)'
+          - kind: 'other'
+            value: 'three years of successful educational experience in the five years before the election'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the State Superintendent of Education of three years of successful educational experience as a teacher, principal, supervisor, superintendent, educational administrator or instructor in school administration during the five years next preceding his appointment or election;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(3)'
+          - kind: 'other'
+            value: 'holds a degree from a recognized four-year college or university'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the county board of education that he holds a degree from a recognized four-year college or university; and'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(4)'
+          - kind: 'residency'
+            value: 'need not be a resident or qualified elector of the county'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'A county superintendent of education, whether elected or appointed, need not be a resident or qualified elector of the county in which he is to serve.'
+            citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'colbert-county-superintendent-of-education'
+        office_type: 'school-superintendent'
+        applies_to:
+          name_pattern: '^Colbert County School District$'
+          population_min: null
+          population_max: null
+        title: 'Colbert County Superintendent of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/gen/Colbert-Sample.pdf'
+            quote: 'FOR SUPERINTENDENT, COLBERT COUNTY BOARD OF EDUCATION (Vote for One)'
+            citation: 'Colbert County general election sample ballot, November 5, 2024'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/gen/Colbert-Sample.pdf'
+          quote: 'FOR SUPERINTENDENT, COLBERT COUNTY BOARD OF EDUCATION (Vote for One)'
+          citation: 'Colbert County general election sample ballot, November 5, 2024'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'al_school_partisan'
+        track_set: 'al_school_county'
+        partisan:
+          value: true
+          source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+          quote: 'In every county where the county superintendent of education is elected by popular vote, he shall be nominated and elected in the same manner as other county officers are nominated and elected under the state election laws.'
+          citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'holds an Alabama certificate in administration and supervision'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Holds an Alabama certificate in administration and supervision based upon requirements established by the State Board of Education for such certificate;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(1)'
+          - kind: 'other'
+            value: 'at least five years of experience in public school work when taking office'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Has had not less than five years of experience in public school work at the time he assumes office;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(2)'
+          - kind: 'other'
+            value: 'three years of successful educational experience in the five years before the election'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the State Superintendent of Education of three years of successful educational experience as a teacher, principal, supervisor, superintendent, educational administrator or instructor in school administration during the five years next preceding his appointment or election;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(3)'
+          - kind: 'other'
+            value: 'holds a degree from a recognized four-year college or university'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the county board of education that he holds a degree from a recognized four-year college or university; and'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(4)'
+          - kind: 'residency'
+            value: 'need not be a resident or qualified elector of the county'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'A county superintendent of education, whether elected or appointed, need not be a resident or qualified elector of the county in which he is to serve.'
+            citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'conecuh-county-superintendent-of-education'
+        office_type: 'school-superintendent'
+        applies_to:
+          name_pattern: '^Conecuh County School District$'
+          population_min: null
+          population_max: null
+        title: 'Conecuh County Superintendent of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/gen/Conecuh-Sample.pdf'
+            quote: 'FOR SUPERINTENDENT, CONECUH COUNTY BOARD OF EDUCATION (Vote for One)'
+            citation: 'Conecuh County general election sample ballot, November 5, 2024'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/gen/Conecuh-Sample.pdf'
+          quote: 'FOR SUPERINTENDENT, CONECUH COUNTY BOARD OF EDUCATION (Vote for One)'
+          citation: 'Conecuh County general election sample ballot, November 5, 2024'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'al_school_partisan'
+        track_set: 'al_school_county'
+        partisan:
+          value: true
+          source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+          quote: 'In every county where the county superintendent of education is elected by popular vote, he shall be nominated and elected in the same manner as other county officers are nominated and elected under the state election laws.'
+          citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'holds an Alabama certificate in administration and supervision'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Holds an Alabama certificate in administration and supervision based upon requirements established by the State Board of Education for such certificate;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(1)'
+          - kind: 'other'
+            value: 'at least five years of experience in public school work when taking office'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Has had not less than five years of experience in public school work at the time he assumes office;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(2)'
+          - kind: 'other'
+            value: 'three years of successful educational experience in the five years before the election'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the State Superintendent of Education of three years of successful educational experience as a teacher, principal, supervisor, superintendent, educational administrator or instructor in school administration during the five years next preceding his appointment or election;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(3)'
+          - kind: 'other'
+            value: 'holds a degree from a recognized four-year college or university'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the county board of education that he holds a degree from a recognized four-year college or university; and'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(4)'
+          - kind: 'residency'
+            value: 'need not be a resident or qualified elector of the county'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'A county superintendent of education, whether elected or appointed, need not be a resident or qualified elector of the county in which he is to serve.'
+            citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'coosa-county-superintendent-of-education'
+        office_type: 'school-superintendent'
+        applies_to:
+          name_pattern: '^Coosa County School District$'
+          population_min: null
+          population_max: null
+        title: 'Coosa County Superintendent of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/gen/Coosa-Sample.pdf'
+            quote: 'FOR SUPERINTENDENT, COOSA COUNTY BOARD OF EDUCATION (Vote for One)'
+            citation: 'Coosa County general election sample ballot, November 5, 2024'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/gen/Coosa-Sample.pdf'
+          quote: 'FOR SUPERINTENDENT, COOSA COUNTY BOARD OF EDUCATION (Vote for One)'
+          citation: 'Coosa County general election sample ballot, November 5, 2024'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'al_school_partisan'
+        track_set: 'al_school_county'
+        partisan:
+          value: true
+          source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+          quote: 'In every county where the county superintendent of education is elected by popular vote, he shall be nominated and elected in the same manner as other county officers are nominated and elected under the state election laws.'
+          citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'holds an Alabama certificate in administration and supervision'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Holds an Alabama certificate in administration and supervision based upon requirements established by the State Board of Education for such certificate;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(1)'
+          - kind: 'other'
+            value: 'at least five years of experience in public school work when taking office'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Has had not less than five years of experience in public school work at the time he assumes office;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(2)'
+          - kind: 'other'
+            value: 'three years of successful educational experience in the five years before the election'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the State Superintendent of Education of three years of successful educational experience as a teacher, principal, supervisor, superintendent, educational administrator or instructor in school administration during the five years next preceding his appointment or election;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(3)'
+          - kind: 'other'
+            value: 'holds a degree from a recognized four-year college or university'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the county board of education that he holds a degree from a recognized four-year college or university; and'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(4)'
+          - kind: 'residency'
+            value: 'need not be a resident or qualified elector of the county'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'A county superintendent of education, whether elected or appointed, need not be a resident or qualified elector of the county in which he is to serve.'
+            citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'dale-county-superintendent-of-education'
+        office_type: 'school-superintendent'
+        applies_to:
+          name_pattern: '^Dale County School District$'
+          population_min: null
+          population_max: null
+        title: 'Dale County Superintendent of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/gen/Dale-Sample.pdf'
+            quote: 'FOR SUPERINTENDENT, DALE COUNTY BOARD OF EDUCATION'
+            citation: 'Dale County general election sample ballot, November 5, 2024'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/gen/Dale-Sample.pdf'
+          quote: 'FOR SUPERINTENDENT, DALE COUNTY BOARD OF EDUCATION'
+          citation: 'Dale County general election sample ballot, November 5, 2024'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'al_school_partisan'
+        track_set: 'al_school_county'
+        partisan:
+          value: true
+          source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+          quote: 'In every county where the county superintendent of education is elected by popular vote, he shall be nominated and elected in the same manner as other county officers are nominated and elected under the state election laws.'
+          citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'holds an Alabama certificate in administration and supervision'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Holds an Alabama certificate in administration and supervision based upon requirements established by the State Board of Education for such certificate;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(1)'
+          - kind: 'other'
+            value: 'at least five years of experience in public school work when taking office'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Has had not less than five years of experience in public school work at the time he assumes office;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(2)'
+          - kind: 'other'
+            value: 'three years of successful educational experience in the five years before the election'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the State Superintendent of Education of three years of successful educational experience as a teacher, principal, supervisor, superintendent, educational administrator or instructor in school administration during the five years next preceding his appointment or election;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(3)'
+          - kind: 'other'
+            value: 'holds a degree from a recognized four-year college or university'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the county board of education that he holds a degree from a recognized four-year college or university; and'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(4)'
+          - kind: 'residency'
+            value: 'need not be a resident or qualified elector of the county'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'A county superintendent of education, whether elected or appointed, need not be a resident or qualified elector of the county in which he is to serve.'
+            citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'dekalb-county-superintendent-of-education'
+        office_type: 'school-superintendent'
+        applies_to:
+          name_pattern: '^DeKalb County School District$'
+          population_min: null
+          population_max: null
+        title: 'DeKalb County Superintendent of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/gen/DeKalb-Sample.pdf'
+            quote: 'FOR SUPERINTENDENT, DEKALB COUNTY BOARD OF EDUCATION'
+            citation: 'DeKalb County general election sample ballot, November 5, 2024'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/gen/DeKalb-Sample.pdf'
+          quote: 'FOR SUPERINTENDENT, DEKALB COUNTY BOARD OF EDUCATION'
+          citation: 'DeKalb County general election sample ballot, November 5, 2024'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'al_school_partisan'
+        track_set: 'al_school_county'
+        partisan:
+          value: true
+          source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+          quote: 'In every county where the county superintendent of education is elected by popular vote, he shall be nominated and elected in the same manner as other county officers are nominated and elected under the state election laws.'
+          citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'holds an Alabama certificate in administration and supervision'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Holds an Alabama certificate in administration and supervision based upon requirements established by the State Board of Education for such certificate;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(1)'
+          - kind: 'other'
+            value: 'at least five years of experience in public school work when taking office'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Has had not less than five years of experience in public school work at the time he assumes office;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(2)'
+          - kind: 'other'
+            value: 'three years of successful educational experience in the five years before the election'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the State Superintendent of Education of three years of successful educational experience as a teacher, principal, supervisor, superintendent, educational administrator or instructor in school administration during the five years next preceding his appointment or election;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(3)'
+          - kind: 'other'
+            value: 'holds a degree from a recognized four-year college or university'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the county board of education that he holds a degree from a recognized four-year college or university; and'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(4)'
+          - kind: 'residency'
+            value: 'need not be a resident or qualified elector of the county'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'A county superintendent of education, whether elected or appointed, need not be a resident or qualified elector of the county in which he is to serve.'
+            citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'fayette-county-superintendent-of-education'
+        office_type: 'school-superintendent'
+        applies_to:
+          name_pattern: '^Fayette County School District$'
+          population_min: null
+          population_max: null
+        title: 'Fayette County Superintendent of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2026/gen/Fayette-Sample.pdf'
+            quote: 'FOR SUPERINTENDENT, FAYETTE COUNTY BOARD OF EDUCATION (Vote for One)'
+            citation: 'Fayette County general election sample ballot, November 3, 2026'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2026/gen/Fayette-Sample.pdf'
+          quote: 'FOR SUPERINTENDENT, FAYETTE COUNTY BOARD OF EDUCATION (Vote for One)'
+          citation: 'Fayette County general election sample ballot, November 3, 2026'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'al_school_partisan'
+        track_set: 'al_school_county'
+        partisan:
+          value: true
+          source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+          quote: 'In every county where the county superintendent of education is elected by popular vote, he shall be nominated and elected in the same manner as other county officers are nominated and elected under the state election laws.'
+          citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'holds an Alabama certificate in administration and supervision'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Holds an Alabama certificate in administration and supervision based upon requirements established by the State Board of Education for such certificate;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(1)'
+          - kind: 'other'
+            value: 'at least five years of experience in public school work when taking office'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Has had not less than five years of experience in public school work at the time he assumes office;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(2)'
+          - kind: 'other'
+            value: 'three years of successful educational experience in the five years before the election'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the State Superintendent of Education of three years of successful educational experience as a teacher, principal, supervisor, superintendent, educational administrator or instructor in school administration during the five years next preceding his appointment or election;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(3)'
+          - kind: 'other'
+            value: 'holds a degree from a recognized four-year college or university'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the county board of education that he holds a degree from a recognized four-year college or university; and'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(4)'
+          - kind: 'residency'
+            value: 'need not be a resident or qualified elector of the county'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'A county superintendent of education, whether elected or appointed, need not be a resident or qualified elector of the county in which he is to serve.'
+            citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'franklin-county-superintendent-of-education'
+        office_type: 'school-superintendent'
+        applies_to:
+          name_pattern: '^Franklin County School District$'
+          population_min: null
+          population_max: null
+        title: 'Franklin County Superintendent of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/gen/Franklin-Sample.pdf'
+            quote: 'FOR SUPERINTENDENT, FRANKLIN COUNTY BOARD OF EDUCATION'
+            citation: 'Franklin County general election sample ballot, November 5, 2024'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/gen/Franklin-Sample.pdf'
+          quote: 'FOR SUPERINTENDENT, FRANKLIN COUNTY BOARD OF EDUCATION'
+          citation: 'Franklin County general election sample ballot, November 5, 2024'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'al_school_partisan'
+        track_set: 'al_school_county'
+        partisan:
+          value: true
+          source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+          quote: 'In every county where the county superintendent of education is elected by popular vote, he shall be nominated and elected in the same manner as other county officers are nominated and elected under the state election laws.'
+          citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'holds an Alabama certificate in administration and supervision'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Holds an Alabama certificate in administration and supervision based upon requirements established by the State Board of Education for such certificate;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(1)'
+          - kind: 'other'
+            value: 'at least five years of experience in public school work when taking office'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Has had not less than five years of experience in public school work at the time he assumes office;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(2)'
+          - kind: 'other'
+            value: 'three years of successful educational experience in the five years before the election'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the State Superintendent of Education of three years of successful educational experience as a teacher, principal, supervisor, superintendent, educational administrator or instructor in school administration during the five years next preceding his appointment or election;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(3)'
+          - kind: 'other'
+            value: 'holds a degree from a recognized four-year college or university'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the county board of education that he holds a degree from a recognized four-year college or university; and'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(4)'
+          - kind: 'residency'
+            value: 'need not be a resident or qualified elector of the county'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'A county superintendent of education, whether elected or appointed, need not be a resident or qualified elector of the county in which he is to serve.'
+            citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'geneva-county-superintendent-of-education'
+        office_type: 'school-superintendent'
+        applies_to:
+          name_pattern: '^Geneva County School District$'
+          population_min: null
+          population_max: null
+        title: 'Geneva County Superintendent of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/gen/Geneva-Sample.pdf'
+            quote: 'FOR SUPERINTENDENT, GENEVA COUNTY BOARD OF EDUCATION'
+            citation: 'Geneva County general election sample ballot, November 5, 2024'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/gen/Geneva-Sample.pdf'
+          quote: 'FOR SUPERINTENDENT, GENEVA COUNTY BOARD OF EDUCATION'
+          citation: 'Geneva County general election sample ballot, November 5, 2024'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'al_school_partisan'
+        track_set: 'al_school_county'
+        partisan:
+          value: true
+          source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+          quote: 'In every county where the county superintendent of education is elected by popular vote, he shall be nominated and elected in the same manner as other county officers are nominated and elected under the state election laws.'
+          citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'holds an Alabama certificate in administration and supervision'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Holds an Alabama certificate in administration and supervision based upon requirements established by the State Board of Education for such certificate;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(1)'
+          - kind: 'other'
+            value: 'at least five years of experience in public school work when taking office'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Has had not less than five years of experience in public school work at the time he assumes office;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(2)'
+          - kind: 'other'
+            value: 'three years of successful educational experience in the five years before the election'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the State Superintendent of Education of three years of successful educational experience as a teacher, principal, supervisor, superintendent, educational administrator or instructor in school administration during the five years next preceding his appointment or election;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(3)'
+          - kind: 'other'
+            value: 'holds a degree from a recognized four-year college or university'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the county board of education that he holds a degree from a recognized four-year college or university; and'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(4)'
+          - kind: 'residency'
+            value: 'need not be a resident or qualified elector of the county'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'A county superintendent of education, whether elected or appointed, need not be a resident or qualified elector of the county in which he is to serve.'
+            citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'henry-county-superintendent-of-education'
+        office_type: 'school-superintendent'
+        applies_to:
+          name_pattern: '^Henry County School District$'
+          population_min: null
+          population_max: null
+        title: 'Henry County Superintendent of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/gen/Henry-Sample.pdf'
+            quote: 'FOR SUPERINTENDENT, HENRY COUNTY BOARD OF EDUCATION (Vote for One)'
+            citation: 'Henry County general election sample ballot, November 5, 2024'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/gen/Henry-Sample.pdf'
+          quote: 'FOR SUPERINTENDENT, HENRY COUNTY BOARD OF EDUCATION (Vote for One)'
+          citation: 'Henry County general election sample ballot, November 5, 2024'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'al_school_partisan'
+        track_set: 'al_school_county'
+        partisan:
+          value: true
+          source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+          quote: 'In every county where the county superintendent of education is elected by popular vote, he shall be nominated and elected in the same manner as other county officers are nominated and elected under the state election laws.'
+          citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'holds an Alabama certificate in administration and supervision'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Holds an Alabama certificate in administration and supervision based upon requirements established by the State Board of Education for such certificate;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(1)'
+          - kind: 'other'
+            value: 'at least five years of experience in public school work when taking office'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Has had not less than five years of experience in public school work at the time he assumes office;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(2)'
+          - kind: 'other'
+            value: 'three years of successful educational experience in the five years before the election'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the State Superintendent of Education of three years of successful educational experience as a teacher, principal, supervisor, superintendent, educational administrator or instructor in school administration during the five years next preceding his appointment or election;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(3)'
+          - kind: 'other'
+            value: 'holds a degree from a recognized four-year college or university'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the county board of education that he holds a degree from a recognized four-year college or university; and'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(4)'
+          - kind: 'residency'
+            value: 'need not be a resident or qualified elector of the county'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'A county superintendent of education, whether elected or appointed, need not be a resident or qualified elector of the county in which he is to serve.'
+            citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'houston-county-superintendent-of-education'
+        office_type: 'school-superintendent'
+        applies_to:
+          name_pattern: '^Houston County School District$'
+          population_min: null
+          population_max: null
+        title: 'Houston County Superintendent of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/gen/Houston-Sample.pdf'
+            quote: 'FOR SUPERINTENDENT, HOUSTON COUNTY BOARD OF EDUCATION'
+            citation: 'Houston County general election sample ballot, November 5, 2024'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/gen/Houston-Sample.pdf'
+          quote: 'FOR SUPERINTENDENT, HOUSTON COUNTY BOARD OF EDUCATION'
+          citation: 'Houston County general election sample ballot, November 5, 2024'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'al_school_partisan'
+        track_set: 'al_school_county'
+        partisan:
+          value: true
+          source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+          quote: 'In every county where the county superintendent of education is elected by popular vote, he shall be nominated and elected in the same manner as other county officers are nominated and elected under the state election laws.'
+          citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'holds an Alabama certificate in administration and supervision'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Holds an Alabama certificate in administration and supervision based upon requirements established by the State Board of Education for such certificate;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(1)'
+          - kind: 'other'
+            value: 'at least five years of experience in public school work when taking office'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Has had not less than five years of experience in public school work at the time he assumes office;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(2)'
+          - kind: 'other'
+            value: 'three years of successful educational experience in the five years before the election'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the State Superintendent of Education of three years of successful educational experience as a teacher, principal, supervisor, superintendent, educational administrator or instructor in school administration during the five years next preceding his appointment or election;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(3)'
+          - kind: 'other'
+            value: 'holds a degree from a recognized four-year college or university'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the county board of education that he holds a degree from a recognized four-year college or university; and'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(4)'
+          - kind: 'residency'
+            value: 'need not be a resident or qualified elector of the county'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'A county superintendent of education, whether elected or appointed, need not be a resident or qualified elector of the county in which he is to serve.'
+            citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'jackson-county-superintendent-of-education'
+        office_type: 'school-superintendent'
+        applies_to:
+          name_pattern: '^Jackson County School District$'
+          population_min: null
+          population_max: null
+        title: 'Jackson County Superintendent of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/gen/Jackson-Sample.pdf'
+            quote: 'FOR SUPERINTENDENT, JACKSON COUNTY BOARD OF EDUCATION (Vote for One)'
+            citation: 'Jackson County general election sample ballot, November 5, 2024'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/gen/Jackson-Sample.pdf'
+          quote: 'FOR SUPERINTENDENT, JACKSON COUNTY BOARD OF EDUCATION (Vote for One)'
+          citation: 'Jackson County general election sample ballot, November 5, 2024'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'al_school_partisan'
+        track_set: 'al_school_county'
+        partisan:
+          value: true
+          source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+          quote: 'In every county where the county superintendent of education is elected by popular vote, he shall be nominated and elected in the same manner as other county officers are nominated and elected under the state election laws.'
+          citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'holds an Alabama certificate in administration and supervision'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Holds an Alabama certificate in administration and supervision based upon requirements established by the State Board of Education for such certificate;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(1)'
+          - kind: 'other'
+            value: 'at least five years of experience in public school work when taking office'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Has had not less than five years of experience in public school work at the time he assumes office;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(2)'
+          - kind: 'other'
+            value: 'three years of successful educational experience in the five years before the election'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the State Superintendent of Education of three years of successful educational experience as a teacher, principal, supervisor, superintendent, educational administrator or instructor in school administration during the five years next preceding his appointment or election;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(3)'
+          - kind: 'other'
+            value: 'holds a degree from a recognized four-year college or university'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the county board of education that he holds a degree from a recognized four-year college or university; and'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(4)'
+          - kind: 'residency'
+            value: 'need not be a resident or qualified elector of the county'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'A county superintendent of education, whether elected or appointed, need not be a resident or qualified elector of the county in which he is to serve.'
+            citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'lamar-county-superintendent-of-education'
+        office_type: 'school-superintendent'
+        applies_to:
+          name_pattern: '^Lamar County School District$'
+          population_min: null
+          population_max: null
+        title: 'Lamar County Superintendent of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/gen/Lamar-Sample.pdf'
+            quote: 'FOR SUPERINTENDENT, LAMAR COUNTY BOARD OF EDUCATION (Vote for One)'
+            citation: 'Lamar County general election sample ballot, November 5, 2024'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/gen/Lamar-Sample.pdf'
+          quote: 'FOR SUPERINTENDENT, LAMAR COUNTY BOARD OF EDUCATION (Vote for One)'
+          citation: 'Lamar County general election sample ballot, November 5, 2024'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'al_school_partisan'
+        track_set: 'al_school_county'
+        partisan:
+          value: true
+          source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+          quote: 'In every county where the county superintendent of education is elected by popular vote, he shall be nominated and elected in the same manner as other county officers are nominated and elected under the state election laws.'
+          citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'holds an Alabama certificate in administration and supervision'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Holds an Alabama certificate in administration and supervision based upon requirements established by the State Board of Education for such certificate;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(1)'
+          - kind: 'other'
+            value: 'at least five years of experience in public school work when taking office'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Has had not less than five years of experience in public school work at the time he assumes office;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(2)'
+          - kind: 'other'
+            value: 'three years of successful educational experience in the five years before the election'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the State Superintendent of Education of three years of successful educational experience as a teacher, principal, supervisor, superintendent, educational administrator or instructor in school administration during the five years next preceding his appointment or election;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(3)'
+          - kind: 'other'
+            value: 'holds a degree from a recognized four-year college or university'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the county board of education that he holds a degree from a recognized four-year college or university; and'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(4)'
+          - kind: 'residency'
+            value: 'need not be a resident or qualified elector of the county'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'A county superintendent of education, whether elected or appointed, need not be a resident or qualified elector of the county in which he is to serve.'
+            citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'lauderdale-county-superintendent-of-education'
+        office_type: 'school-superintendent'
+        applies_to:
+          name_pattern: '^Lauderdale County School District$'
+          population_min: null
+          population_max: null
+        title: 'Lauderdale County Superintendent of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/gen/Lauderdale-Sample.pdf'
+            quote: 'FOR SUPERINTENDENT, LAUDERDALE COUNTY BOARD OF EDUCATION (Vote for One)'
+            citation: 'Lauderdale County general election sample ballot, November 5, 2024'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/gen/Lauderdale-Sample.pdf'
+          quote: 'FOR SUPERINTENDENT, LAUDERDALE COUNTY BOARD OF EDUCATION (Vote for One)'
+          citation: 'Lauderdale County general election sample ballot, November 5, 2024'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'al_school_partisan'
+        track_set: 'al_school_county'
+        partisan:
+          value: true
+          source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+          quote: 'In every county where the county superintendent of education is elected by popular vote, he shall be nominated and elected in the same manner as other county officers are nominated and elected under the state election laws.'
+          citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'holds an Alabama certificate in administration and supervision'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Holds an Alabama certificate in administration and supervision based upon requirements established by the State Board of Education for such certificate;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(1)'
+          - kind: 'other'
+            value: 'at least five years of experience in public school work when taking office'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Has had not less than five years of experience in public school work at the time he assumes office;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(2)'
+          - kind: 'other'
+            value: 'three years of successful educational experience in the five years before the election'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the State Superintendent of Education of three years of successful educational experience as a teacher, principal, supervisor, superintendent, educational administrator or instructor in school administration during the five years next preceding his appointment or election;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(3)'
+          - kind: 'other'
+            value: 'holds a degree from a recognized four-year college or university'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the county board of education that he holds a degree from a recognized four-year college or university; and'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(4)'
+          - kind: 'residency'
+            value: 'need not be a resident or qualified elector of the county'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'A county superintendent of education, whether elected or appointed, need not be a resident or qualified elector of the county in which he is to serve.'
+            citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'lawrence-county-superintendent-of-education'
+        office_type: 'school-superintendent'
+        applies_to:
+          name_pattern: '^Lawrence County School District$'
+          population_min: null
+          population_max: null
+        title: 'Lawrence County Superintendent of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/gen/Lawrence-Sample.pdf'
+            quote: 'FOR SUPERINTENDENT, LAWRENCE COUNTY BOARD OF EDUCATION (Vote for One)'
+            citation: 'Lawrence County general election sample ballot, November 5, 2024'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/gen/Lawrence-Sample.pdf'
+          quote: 'FOR SUPERINTENDENT, LAWRENCE COUNTY BOARD OF EDUCATION (Vote for One)'
+          citation: 'Lawrence County general election sample ballot, November 5, 2024'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'al_school_partisan'
+        track_set: 'al_school_county'
+        partisan:
+          value: true
+          source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+          quote: 'In every county where the county superintendent of education is elected by popular vote, he shall be nominated and elected in the same manner as other county officers are nominated and elected under the state election laws.'
+          citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'holds an Alabama certificate in administration and supervision'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Holds an Alabama certificate in administration and supervision based upon requirements established by the State Board of Education for such certificate;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(1)'
+          - kind: 'other'
+            value: 'at least five years of experience in public school work when taking office'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Has had not less than five years of experience in public school work at the time he assumes office;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(2)'
+          - kind: 'other'
+            value: 'three years of successful educational experience in the five years before the election'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the State Superintendent of Education of three years of successful educational experience as a teacher, principal, supervisor, superintendent, educational administrator or instructor in school administration during the five years next preceding his appointment or election;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(3)'
+          - kind: 'other'
+            value: 'holds a degree from a recognized four-year college or university'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the county board of education that he holds a degree from a recognized four-year college or university; and'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(4)'
+          - kind: 'residency'
+            value: 'need not be a resident or qualified elector of the county'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'A county superintendent of education, whether elected or appointed, need not be a resident or qualified elector of the county in which he is to serve.'
+            citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'madison-county-superintendent-of-education'
+        office_type: 'school-superintendent'
+        applies_to:
+          name_pattern: '^Madison County School District$'
+          population_min: null
+          population_max: null
+        title: 'Madison County Superintendent of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2026/gen/Madison-Sample.pdf'
+            quote: 'FOR SUPERINTENDENT, MADISON COUNTY BOARD OF EDUCATION'
+            citation: 'Madison County general election sample ballot, November 3, 2026'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2026/gen/Madison-Sample.pdf'
+          quote: 'FOR SUPERINTENDENT, MADISON COUNTY BOARD OF EDUCATION'
+          citation: 'Madison County general election sample ballot, November 3, 2026'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'al_school_partisan'
+        track_set: 'al_school_county'
+        partisan:
+          value: true
+          source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+          quote: 'In every county where the county superintendent of education is elected by popular vote, he shall be nominated and elected in the same manner as other county officers are nominated and elected under the state election laws.'
+          citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'holds an Alabama certificate in administration and supervision'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Holds an Alabama certificate in administration and supervision based upon requirements established by the State Board of Education for such certificate;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(1)'
+          - kind: 'other'
+            value: 'at least five years of experience in public school work when taking office'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Has had not less than five years of experience in public school work at the time he assumes office;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(2)'
+          - kind: 'other'
+            value: 'three years of successful educational experience in the five years before the election'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the State Superintendent of Education of three years of successful educational experience as a teacher, principal, supervisor, superintendent, educational administrator or instructor in school administration during the five years next preceding his appointment or election;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(3)'
+          - kind: 'other'
+            value: 'holds a degree from a recognized four-year college or university'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the county board of education that he holds a degree from a recognized four-year college or university; and'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(4)'
+          - kind: 'residency'
+            value: 'need not be a resident or qualified elector of the county'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'A county superintendent of education, whether elected or appointed, need not be a resident or qualified elector of the county in which he is to serve.'
+            citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'marion-county-superintendent-of-education'
+        office_type: 'school-superintendent'
+        applies_to:
+          name_pattern: '^Marion County School District$'
+          population_min: null
+          population_max: null
+        title: 'Marion County Superintendent of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/gen/Marion-Sample.pdf'
+            quote: 'FOR SUPERINTENDENT, MARION COUNTY BOARD OF EDUCATION (Vote for One)'
+            citation: 'Marion County general election sample ballot, November 5, 2024'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/gen/Marion-Sample.pdf'
+          quote: 'FOR SUPERINTENDENT, MARION COUNTY BOARD OF EDUCATION (Vote for One)'
+          citation: 'Marion County general election sample ballot, November 5, 2024'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'al_school_partisan'
+        track_set: 'al_school_county'
+        partisan:
+          value: true
+          source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+          quote: 'In every county where the county superintendent of education is elected by popular vote, he shall be nominated and elected in the same manner as other county officers are nominated and elected under the state election laws.'
+          citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'holds an Alabama certificate in administration and supervision'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Holds an Alabama certificate in administration and supervision based upon requirements established by the State Board of Education for such certificate;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(1)'
+          - kind: 'other'
+            value: 'at least five years of experience in public school work when taking office'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Has had not less than five years of experience in public school work at the time he assumes office;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(2)'
+          - kind: 'other'
+            value: 'three years of successful educational experience in the five years before the election'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the State Superintendent of Education of three years of successful educational experience as a teacher, principal, supervisor, superintendent, educational administrator or instructor in school administration during the five years next preceding his appointment or election;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(3)'
+          - kind: 'other'
+            value: 'holds a degree from a recognized four-year college or university'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the county board of education that he holds a degree from a recognized four-year college or university; and'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(4)'
+          - kind: 'residency'
+            value: 'need not be a resident or qualified elector of the county'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'A county superintendent of education, whether elected or appointed, need not be a resident or qualified elector of the county in which he is to serve.'
+            citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'marshall-county-superintendent-of-education'
+        office_type: 'school-superintendent'
+        applies_to:
+          name_pattern: '^Marshall County School District$'
+          population_min: null
+          population_max: null
+        title: 'Marshall County Superintendent of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2026/gen/Marshall-Sample.pdf'
+            quote: 'FOR SUPERINTENDENT, MARSHALL COUNTY BOARD OF EDUCATION'
+            citation: 'Marshall County general election sample ballot, November 3, 2026'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2026/gen/Marshall-Sample.pdf'
+          quote: 'FOR SUPERINTENDENT, MARSHALL COUNTY BOARD OF EDUCATION'
+          citation: 'Marshall County general election sample ballot, November 3, 2026'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'al_school_partisan'
+        track_set: 'al_school_county'
+        partisan:
+          value: true
+          source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+          quote: 'In every county where the county superintendent of education is elected by popular vote, he shall be nominated and elected in the same manner as other county officers are nominated and elected under the state election laws.'
+          citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'holds an Alabama certificate in administration and supervision'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Holds an Alabama certificate in administration and supervision based upon requirements established by the State Board of Education for such certificate;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(1)'
+          - kind: 'other'
+            value: 'at least five years of experience in public school work when taking office'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Has had not less than five years of experience in public school work at the time he assumes office;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(2)'
+          - kind: 'other'
+            value: 'three years of successful educational experience in the five years before the election'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the State Superintendent of Education of three years of successful educational experience as a teacher, principal, supervisor, superintendent, educational administrator or instructor in school administration during the five years next preceding his appointment or election;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(3)'
+          - kind: 'other'
+            value: 'holds a degree from a recognized four-year college or university'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the county board of education that he holds a degree from a recognized four-year college or university; and'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(4)'
+          - kind: 'residency'
+            value: 'need not be a resident or qualified elector of the county'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'A county superintendent of education, whether elected or appointed, need not be a resident or qualified elector of the county in which he is to serve.'
+            citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'morgan-county-superintendent-of-education'
+        office_type: 'school-superintendent'
+        applies_to:
+          name_pattern: '^Morgan County School District$'
+          population_min: null
+          population_max: null
+        title: 'Morgan County Superintendent of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2026/gen/Morgan-Sample.pdf'
+            quote: 'FOR SUPERINTENDENT, MORGAN COUNTY BOARD OF EDUCATION (Vote for One)'
+            citation: 'Morgan County general election sample ballot, November 3, 2026'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2026/gen/Morgan-Sample.pdf'
+          quote: 'FOR SUPERINTENDENT, MORGAN COUNTY BOARD OF EDUCATION (Vote for One)'
+          citation: 'Morgan County general election sample ballot, November 3, 2026'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'al_school_partisan'
+        track_set: 'al_school_county'
+        partisan:
+          value: true
+          source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+          quote: 'In every county where the county superintendent of education is elected by popular vote, he shall be nominated and elected in the same manner as other county officers are nominated and elected under the state election laws.'
+          citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'holds an Alabama certificate in administration and supervision'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Holds an Alabama certificate in administration and supervision based upon requirements established by the State Board of Education for such certificate;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(1)'
+          - kind: 'other'
+            value: 'at least five years of experience in public school work when taking office'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Has had not less than five years of experience in public school work at the time he assumes office;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(2)'
+          - kind: 'other'
+            value: 'three years of successful educational experience in the five years before the election'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the State Superintendent of Education of three years of successful educational experience as a teacher, principal, supervisor, superintendent, educational administrator or instructor in school administration during the five years next preceding his appointment or election;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(3)'
+          - kind: 'other'
+            value: 'holds a degree from a recognized four-year college or university'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the county board of education that he holds a degree from a recognized four-year college or university; and'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(4)'
+          - kind: 'residency'
+            value: 'need not be a resident or qualified elector of the county'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'A county superintendent of education, whether elected or appointed, need not be a resident or qualified elector of the county in which he is to serve.'
+            citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'pickens-county-superintendent-of-education'
+        office_type: 'school-superintendent'
+        applies_to:
+          name_pattern: '^Pickens County School District$'
+          population_min: null
+          population_max: null
+        title: 'Pickens County Superintendent of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/gen/Pickens-Sample.pdf'
+            quote: 'FOR SUPERINTENDENT, PICKENS COUNTY BOARD OF EDUCATION (Vote for One)'
+            citation: 'Pickens County general election sample ballot, November 5, 2024'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/gen/Pickens-Sample.pdf'
+          quote: 'FOR SUPERINTENDENT, PICKENS COUNTY BOARD OF EDUCATION (Vote for One)'
+          citation: 'Pickens County general election sample ballot, November 5, 2024'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'al_school_partisan'
+        track_set: 'al_school_county'
+        partisan:
+          value: true
+          source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+          quote: 'In every county where the county superintendent of education is elected by popular vote, he shall be nominated and elected in the same manner as other county officers are nominated and elected under the state election laws.'
+          citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'holds an Alabama certificate in administration and supervision'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Holds an Alabama certificate in administration and supervision based upon requirements established by the State Board of Education for such certificate;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(1)'
+          - kind: 'other'
+            value: 'at least five years of experience in public school work when taking office'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Has had not less than five years of experience in public school work at the time he assumes office;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(2)'
+          - kind: 'other'
+            value: 'three years of successful educational experience in the five years before the election'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the State Superintendent of Education of three years of successful educational experience as a teacher, principal, supervisor, superintendent, educational administrator or instructor in school administration during the five years next preceding his appointment or election;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(3)'
+          - kind: 'other'
+            value: 'holds a degree from a recognized four-year college or university'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the county board of education that he holds a degree from a recognized four-year college or university; and'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(4)'
+          - kind: 'residency'
+            value: 'need not be a resident or qualified elector of the county'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'A county superintendent of education, whether elected or appointed, need not be a resident or qualified elector of the county in which he is to serve.'
+            citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'randolph-county-superintendent-of-education'
+        office_type: 'school-superintendent'
+        applies_to:
+          name_pattern: '^Randolph County School District$'
+          population_min: null
+          population_max: null
+        title: 'Randolph County Superintendent of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/gen/Randolph-Sample.pdf'
+            quote: 'FOR SUPERINTENDENT, RANDOLPH COUNTY BOARD OF EDUCATION (Vote for One)'
+            citation: 'Randolph County general election sample ballot, November 5, 2024'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/gen/Randolph-Sample.pdf'
+          quote: 'FOR SUPERINTENDENT, RANDOLPH COUNTY BOARD OF EDUCATION (Vote for One)'
+          citation: 'Randolph County general election sample ballot, November 5, 2024'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'al_school_partisan'
+        track_set: 'al_school_county'
+        partisan:
+          value: true
+          source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+          quote: 'In every county where the county superintendent of education is elected by popular vote, he shall be nominated and elected in the same manner as other county officers are nominated and elected under the state election laws.'
+          citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'holds an Alabama certificate in administration and supervision'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Holds an Alabama certificate in administration and supervision based upon requirements established by the State Board of Education for such certificate;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(1)'
+          - kind: 'other'
+            value: 'at least five years of experience in public school work when taking office'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Has had not less than five years of experience in public school work at the time he assumes office;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(2)'
+          - kind: 'other'
+            value: 'three years of successful educational experience in the five years before the election'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the State Superintendent of Education of three years of successful educational experience as a teacher, principal, supervisor, superintendent, educational administrator or instructor in school administration during the five years next preceding his appointment or election;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(3)'
+          - kind: 'other'
+            value: 'holds a degree from a recognized four-year college or university'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the county board of education that he holds a degree from a recognized four-year college or university; and'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(4)'
+          - kind: 'residency'
+            value: 'need not be a resident or qualified elector of the county'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'A county superintendent of education, whether elected or appointed, need not be a resident or qualified elector of the county in which he is to serve.'
+            citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'shelby-county-superintendent-of-education'
+        office_type: 'school-superintendent'
+        applies_to:
+          name_pattern: '^Shelby County School District$'
+          population_min: null
+          population_max: null
+        title: 'Shelby County Superintendent of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2026/gen/Shelby-Sample.pdf'
+            quote: 'FOR SUPERINTENDENT, SHELBY COUNTY BOARD OF EDUCATION (Vote for One)'
+            citation: 'Shelby County general election sample ballot, November 3, 2026'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2026/gen/Shelby-Sample.pdf'
+          quote: 'FOR SUPERINTENDENT, SHELBY COUNTY BOARD OF EDUCATION (Vote for One)'
+          citation: 'Shelby County general election sample ballot, November 3, 2026'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'al_school_partisan'
+        track_set: 'al_school_county'
+        partisan:
+          value: true
+          source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+          quote: 'In every county where the county superintendent of education is elected by popular vote, he shall be nominated and elected in the same manner as other county officers are nominated and elected under the state election laws.'
+          citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'holds an Alabama certificate in administration and supervision'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Holds an Alabama certificate in administration and supervision based upon requirements established by the State Board of Education for such certificate;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(1)'
+          - kind: 'other'
+            value: 'at least five years of experience in public school work when taking office'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Has had not less than five years of experience in public school work at the time he assumes office;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(2)'
+          - kind: 'other'
+            value: 'three years of successful educational experience in the five years before the election'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the State Superintendent of Education of three years of successful educational experience as a teacher, principal, supervisor, superintendent, educational administrator or instructor in school administration during the five years next preceding his appointment or election;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(3)'
+          - kind: 'other'
+            value: 'holds a degree from a recognized four-year college or university'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the county board of education that he holds a degree from a recognized four-year college or university; and'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(4)'
+          - kind: 'residency'
+            value: 'need not be a resident or qualified elector of the county'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'A county superintendent of education, whether elected or appointed, need not be a resident or qualified elector of the county in which he is to serve.'
+            citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'st-clair-county-superintendent-of-education'
+        office_type: 'school-superintendent'
+        applies_to:
+          name_pattern: '^St\. Clair County School District$'
+          population_min: null
+          population_max: null
+        title: 'St. Clair County Superintendent of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2026/gen/StClair-Sample.pdf'
+            quote: 'FOR SUPERINTENDENT, ST. CLAIR COUNTY BOARD OF EDUCATION (Vote for One)'
+            citation: 'St. Clair County general election sample ballot, November 3, 2026'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2026/gen/StClair-Sample.pdf'
+          quote: 'FOR SUPERINTENDENT, ST. CLAIR COUNTY BOARD OF EDUCATION (Vote for One)'
+          citation: 'St. Clair County general election sample ballot, November 3, 2026'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'al_school_partisan'
+        track_set: 'al_school_county'
+        partisan:
+          value: true
+          source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+          quote: 'In every county where the county superintendent of education is elected by popular vote, he shall be nominated and elected in the same manner as other county officers are nominated and elected under the state election laws.'
+          citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'holds an Alabama certificate in administration and supervision'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Holds an Alabama certificate in administration and supervision based upon requirements established by the State Board of Education for such certificate;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(1)'
+          - kind: 'other'
+            value: 'at least five years of experience in public school work when taking office'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Has had not less than five years of experience in public school work at the time he assumes office;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(2)'
+          - kind: 'other'
+            value: 'three years of successful educational experience in the five years before the election'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the State Superintendent of Education of three years of successful educational experience as a teacher, principal, supervisor, superintendent, educational administrator or instructor in school administration during the five years next preceding his appointment or election;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(3)'
+          - kind: 'other'
+            value: 'holds a degree from a recognized four-year college or university'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the county board of education that he holds a degree from a recognized four-year college or university; and'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(4)'
+          - kind: 'residency'
+            value: 'need not be a resident or qualified elector of the county'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'A county superintendent of education, whether elected or appointed, need not be a resident or qualified elector of the county in which he is to serve.'
+            citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'tallapoosa-county-superintendent-of-education'
+        office_type: 'school-superintendent'
+        applies_to:
+          name_pattern: '^Tallapoosa County School District$'
+          population_min: null
+          population_max: null
+        title: 'Tallapoosa County Superintendent of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/gen/Tallapoosa-Sample.pdf'
+            quote: 'FOR SUPERINTENDENT, TALLAPOOSA COUNTY BOARD OF EDUCATION'
+            citation: 'Tallapoosa County general election sample ballot, November 5, 2024'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/gen/Tallapoosa-Sample.pdf'
+          quote: 'FOR SUPERINTENDENT, TALLAPOOSA COUNTY BOARD OF EDUCATION'
+          citation: 'Tallapoosa County general election sample ballot, November 5, 2024'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'al_school_partisan'
+        track_set: 'al_school_county'
+        partisan:
+          value: true
+          source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+          quote: 'In every county where the county superintendent of education is elected by popular vote, he shall be nominated and elected in the same manner as other county officers are nominated and elected under the state election laws.'
+          citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'holds an Alabama certificate in administration and supervision'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Holds an Alabama certificate in administration and supervision based upon requirements established by the State Board of Education for such certificate;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(1)'
+          - kind: 'other'
+            value: 'at least five years of experience in public school work when taking office'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Has had not less than five years of experience in public school work at the time he assumes office;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(2)'
+          - kind: 'other'
+            value: 'three years of successful educational experience in the five years before the election'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the State Superintendent of Education of three years of successful educational experience as a teacher, principal, supervisor, superintendent, educational administrator or instructor in school administration during the five years next preceding his appointment or election;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(3)'
+          - kind: 'other'
+            value: 'holds a degree from a recognized four-year college or university'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the county board of education that he holds a degree from a recognized four-year college or university; and'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(4)'
+          - kind: 'residency'
+            value: 'need not be a resident or qualified elector of the county'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'A county superintendent of education, whether elected or appointed, need not be a resident or qualified elector of the county in which he is to serve.'
+            citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'walker-county-superintendent-of-education'
+        office_type: 'school-superintendent'
+        applies_to:
+          name_pattern: '^Walker County School District$'
+          population_min: null
+          population_max: null
+        title: 'Walker County Superintendent of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2026/gen/Walker-Sample.pdf'
+            quote: 'FOR SUPERINTENDENT, WALKER COUNTY BOARD OF EDUCATION (Vote for One)'
+            citation: 'Walker County general election sample ballot, November 3, 2026'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2026/gen/Walker-Sample.pdf'
+          quote: 'FOR SUPERINTENDENT, WALKER COUNTY BOARD OF EDUCATION (Vote for One)'
+          citation: 'Walker County general election sample ballot, November 3, 2026'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'al_school_partisan'
+        track_set: 'al_school_county'
+        partisan:
+          value: true
+          source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+          quote: 'In every county where the county superintendent of education is elected by popular vote, he shall be nominated and elected in the same manner as other county officers are nominated and elected under the state election laws.'
+          citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'holds an Alabama certificate in administration and supervision'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Holds an Alabama certificate in administration and supervision based upon requirements established by the State Board of Education for such certificate;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(1)'
+          - kind: 'other'
+            value: 'at least five years of experience in public school work when taking office'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Has had not less than five years of experience in public school work at the time he assumes office;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(2)'
+          - kind: 'other'
+            value: 'three years of successful educational experience in the five years before the election'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the State Superintendent of Education of three years of successful educational experience as a teacher, principal, supervisor, superintendent, educational administrator or instructor in school administration during the five years next preceding his appointment or election;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(3)'
+          - kind: 'other'
+            value: 'holds a degree from a recognized four-year college or university'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the county board of education that he holds a degree from a recognized four-year college or university; and'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(4)'
+          - kind: 'residency'
+            value: 'need not be a resident or qualified elector of the county'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'A county superintendent of education, whether elected or appointed, need not be a resident or qualified elector of the county in which he is to serve.'
+            citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'washington-county-superintendent-of-education'
+        office_type: 'school-superintendent'
+        applies_to:
+          name_pattern: '^Washington County School District$'
+          population_min: null
+          population_max: null
+        title: 'Washington County Superintendent of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/gen/Washington-Sample.pdf'
+            quote: 'FOR SUPERINTENDENT, WASHINGTON COUNTY BOARD OF EDUCATION (Vote for One)'
+            citation: 'Washington County general election sample ballot, November 5, 2024'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/gen/Washington-Sample.pdf'
+          quote: 'FOR SUPERINTENDENT, WASHINGTON COUNTY BOARD OF EDUCATION (Vote for One)'
+          citation: 'Washington County general election sample ballot, November 5, 2024'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'al_school_partisan'
+        track_set: 'al_school_county'
+        partisan:
+          value: true
+          source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+          quote: 'In every county where the county superintendent of education is elected by popular vote, he shall be nominated and elected in the same manner as other county officers are nominated and elected under the state election laws.'
+          citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'holds an Alabama certificate in administration and supervision'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Holds an Alabama certificate in administration and supervision based upon requirements established by the State Board of Education for such certificate;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(1)'
+          - kind: 'other'
+            value: 'at least five years of experience in public school work when taking office'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Has had not less than five years of experience in public school work at the time he assumes office;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(2)'
+          - kind: 'other'
+            value: 'three years of successful educational experience in the five years before the election'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the State Superintendent of Education of three years of successful educational experience as a teacher, principal, supervisor, superintendent, educational administrator or instructor in school administration during the five years next preceding his appointment or election;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(3)'
+          - kind: 'other'
+            value: 'holds a degree from a recognized four-year college or university'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the county board of education that he holds a degree from a recognized four-year college or university; and'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(4)'
+          - kind: 'residency'
+            value: 'need not be a resident or qualified elector of the county'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'A county superintendent of education, whether elected or appointed, need not be a resident or qualified elector of the county in which he is to serve.'
+            citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'winston-county-superintendent-of-education'
+        office_type: 'school-superintendent'
+        applies_to:
+          name_pattern: '^Winston County School District$'
+          population_min: null
+          population_max: null
+        title: 'Winston County Superintendent of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/gen/Winston-Sample.pdf'
+            quote: 'FOR SUPERINTENDENT, WINSTON COUNTY BOARD OF EDUCATION (Vote for One)'
+            citation: 'Winston County general election sample ballot, November 5, 2024'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/gen/Winston-Sample.pdf'
+          quote: 'FOR SUPERINTENDENT, WINSTON COUNTY BOARD OF EDUCATION (Vote for One)'
+          citation: 'Winston County general election sample ballot, November 5, 2024'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'al_school_partisan'
+        track_set: 'al_school_county'
+        partisan:
+          value: true
+          source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+          quote: 'In every county where the county superintendent of education is elected by popular vote, he shall be nominated and elected in the same manner as other county officers are nominated and elected under the state election laws.'
+          citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'holds an Alabama certificate in administration and supervision'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Holds an Alabama certificate in administration and supervision based upon requirements established by the State Board of Education for such certificate;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(1)'
+          - kind: 'other'
+            value: 'at least five years of experience in public school work when taking office'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Has had not less than five years of experience in public school work at the time he assumes office;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(2)'
+          - kind: 'other'
+            value: 'three years of successful educational experience in the five years before the election'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the State Superintendent of Education of three years of successful educational experience as a teacher, principal, supervisor, superintendent, educational administrator or instructor in school administration during the five years next preceding his appointment or election;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(3)'
+          - kind: 'other'
+            value: 'holds a degree from a recognized four-year college or university'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the county board of education that he holds a degree from a recognized four-year college or university; and'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(4)'
+          - kind: 'residency'
+            value: 'need not be a resident or qualified elector of the county'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'A county superintendent of education, whether elected or appointed, need not be a resident or qualified elector of the county in which he is to serve.'
+            citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
 statewide:
   - key: 'state-board-of-education-district-1'
     office_type: 'state-education-board'

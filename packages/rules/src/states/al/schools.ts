@@ -174,8 +174,289 @@ export function stateBoardKey(n: number): string {
   return `state-board-of-education-district-${String(n)}`;
 }
 
+/**
+ * The other county superintendents of education elected by popular vote: the key, the county, the
+ * name of its general election sample ballot on the Secretary of State's host, and each general
+ * election year whose sample ballot lists the office, with the ballot's words.
+ */
+const SUPERINTENDENT_BALLOTS: readonly (readonly [
+  string,
+  string,
+  string,
+  readonly (readonly [number, string])[],
+])[] = [
+  [
+    'blount-county-superintendent-of-education',
+    'Blount',
+    'Blount',
+    [[2024, 'FOR SUPERINTENDENT, BLOUNT COUNTY BOARD OF EDUCATION']],
+  ],
+  [
+    'chambers-county-superintendent-of-education',
+    'Chambers',
+    'Chambers',
+    [[2024, 'FOR SUPERINTENDENT, CHAMBERS COUNTY, BOARD OF EDUCATION']],
+  ],
+  [
+    'cherokee-county-superintendent-of-education',
+    'Cherokee',
+    'Cherokee',
+    [[2024, 'FOR SUPERINTENDENT, CHEROKEE COUNTY BOARD OF EDUCATION (Vote for One)']],
+  ],
+  [
+    'chilton-county-superintendent-of-education',
+    'Chilton',
+    'Chilton',
+    [
+      [2022, 'FOR SUPERINTENDENT, CHILTON COUNTY BOARD OF EDUCATION (Vote for One)'],
+      [2026, 'FOR SUPERINTENDENT, CHILTON COUNTY BOARD OF EDUCATION (Vote for One)'],
+    ],
+  ],
+  [
+    'choctaw-county-superintendent-of-education',
+    'Choctaw',
+    'Choctaw',
+    [
+      [2022, 'FOR SUPERINTENDENT, CHOCTAW COUNTY BOARD OF EDUCATION (Vote for One)'],
+      [2026, 'FOR SUPERINTENDENT, CHOCTAW COUNTY BOARD OF EDUCATION (Vote for One)'],
+    ],
+  ],
+  [
+    'clarke-county-superintendent-of-education',
+    'Clarke',
+    'Clarke',
+    [[2024, 'FOR SUPERINTENDENT, CLARKE COUNTY BOARD OF EDUCATION (Vote for One)']],
+  ],
+  [
+    'clay-county-superintendent-of-education',
+    'Clay',
+    'Clay',
+    [[2024, 'FOR SUPERINTENDENT, CLAY COUNTY BOARD OF EDUCATION (Vote for One)']],
+  ],
+  [
+    'cleburne-county-superintendent-of-education',
+    'Cleburne',
+    'Cleburne',
+    [[2024, 'FOR SUPERINTENDENT, CLEBURNE COUNTY BOARD OF EDUCATION (Vote for One)']],
+  ],
+  [
+    'colbert-county-superintendent-of-education',
+    'Colbert',
+    'Colbert',
+    [[2024, 'FOR SUPERINTENDENT, COLBERT COUNTY BOARD OF EDUCATION (Vote for One)']],
+  ],
+  [
+    'conecuh-county-superintendent-of-education',
+    'Conecuh',
+    'Conecuh',
+    [[2024, 'FOR SUPERINTENDENT, CONECUH COUNTY BOARD OF EDUCATION (Vote for One)']],
+  ],
+  [
+    'coosa-county-superintendent-of-education',
+    'Coosa',
+    'Coosa',
+    [[2024, 'FOR SUPERINTENDENT, COOSA COUNTY BOARD OF EDUCATION (Vote for One)']],
+  ],
+  [
+    'dale-county-superintendent-of-education',
+    'Dale',
+    'Dale',
+    [[2024, 'FOR SUPERINTENDENT, DALE COUNTY BOARD OF EDUCATION']],
+  ],
+  [
+    'dekalb-county-superintendent-of-education',
+    'DeKalb',
+    'DeKalb',
+    [[2024, 'FOR SUPERINTENDENT, DEKALB COUNTY BOARD OF EDUCATION']],
+  ],
+  [
+    'fayette-county-superintendent-of-education',
+    'Fayette',
+    'Fayette',
+    [
+      [2022, 'FOR SUPERINTENDENT, FAYETTE COUNTY BOARD OF EDUCATION (Vote for One)'],
+      [2026, 'FOR SUPERINTENDENT, FAYETTE COUNTY BOARD OF EDUCATION (Vote for One)'],
+    ],
+  ],
+  [
+    'franklin-county-superintendent-of-education',
+    'Franklin',
+    'Franklin',
+    [[2024, 'FOR SUPERINTENDENT, FRANKLIN COUNTY BOARD OF EDUCATION']],
+  ],
+  [
+    'geneva-county-superintendent-of-education',
+    'Geneva',
+    'Geneva',
+    [[2024, 'FOR SUPERINTENDENT, GENEVA COUNTY BOARD OF EDUCATION']],
+  ],
+  [
+    'henry-county-superintendent-of-education',
+    'Henry',
+    'Henry',
+    [[2024, 'FOR SUPERINTENDENT, HENRY COUNTY BOARD OF EDUCATION (Vote for One)']],
+  ],
+  [
+    'houston-county-superintendent-of-education',
+    'Houston',
+    'Houston',
+    [[2024, 'FOR SUPERINTENDENT, HOUSTON COUNTY BOARD OF EDUCATION']],
+  ],
+  [
+    'jackson-county-superintendent-of-education',
+    'Jackson',
+    'Jackson',
+    [[2024, 'FOR SUPERINTENDENT, JACKSON COUNTY BOARD OF EDUCATION (Vote for One)']],
+  ],
+  [
+    'lamar-county-superintendent-of-education',
+    'Lamar',
+    'Lamar',
+    [[2024, 'FOR SUPERINTENDENT, LAMAR COUNTY BOARD OF EDUCATION (Vote for One)']],
+  ],
+  [
+    'lauderdale-county-superintendent-of-education',
+    'Lauderdale',
+    'Lauderdale',
+    [[2024, 'FOR SUPERINTENDENT, LAUDERDALE COUNTY BOARD OF EDUCATION (Vote for One)']],
+  ],
+  [
+    'lawrence-county-superintendent-of-education',
+    'Lawrence',
+    'Lawrence',
+    [[2024, 'FOR SUPERINTENDENT, LAWRENCE COUNTY BOARD OF EDUCATION (Vote for One)']],
+  ],
+  [
+    'madison-county-superintendent-of-education',
+    'Madison',
+    'Madison',
+    [
+      [2022, 'FOR SUPERINTENDENT, MADISON COUNTY BOARD OF EDUCATION (Vote for One)'],
+      [2026, 'FOR SUPERINTENDENT, MADISON COUNTY BOARD OF EDUCATION'],
+    ],
+  ],
+  [
+    'marion-county-superintendent-of-education',
+    'Marion',
+    'Marion',
+    [[2024, 'FOR SUPERINTENDENT, MARION COUNTY BOARD OF EDUCATION (Vote for One)']],
+  ],
+  [
+    'marshall-county-superintendent-of-education',
+    'Marshall',
+    'Marshall',
+    [
+      [2022, 'FOR SUPERINTENDENT, MARSHALL COUNTY BOARD OF EDUCATION'],
+      [2026, 'FOR SUPERINTENDENT, MARSHALL COUNTY BOARD OF EDUCATION'],
+    ],
+  ],
+  [
+    'morgan-county-superintendent-of-education',
+    'Morgan',
+    'Morgan',
+    [
+      [2022, 'FOR SUPERINTENDENT, MORGAN COUNTY BOARD OF EDUCATION (Vote for One)'],
+      [2026, 'FOR SUPERINTENDENT, MORGAN COUNTY BOARD OF EDUCATION (Vote for One)'],
+    ],
+  ],
+  [
+    'pickens-county-superintendent-of-education',
+    'Pickens',
+    'Pickens',
+    [[2024, 'FOR SUPERINTENDENT, PICKENS COUNTY BOARD OF EDUCATION (Vote for One)']],
+  ],
+  [
+    'randolph-county-superintendent-of-education',
+    'Randolph',
+    'Randolph',
+    [[2024, 'FOR SUPERINTENDENT, RANDOLPH COUNTY BOARD OF EDUCATION (Vote for One)']],
+  ],
+  [
+    'shelby-county-superintendent-of-education',
+    'Shelby',
+    'Shelby',
+    [
+      [2022, 'FOR SUPERINTENDENT, SHELBY COUNTY BOARD OF EDUCATION (Vote for One)'],
+      [2026, 'FOR SUPERINTENDENT, SHELBY COUNTY BOARD OF EDUCATION (Vote for One)'],
+    ],
+  ],
+  [
+    'st-clair-county-superintendent-of-education',
+    'St. Clair',
+    'StClair',
+    [
+      [2022, 'FOR SUPERINTENDENT, ST. CLAIR COUNTY BOARD OF EDUCATION (Vote for One)'],
+      [2026, 'FOR SUPERINTENDENT, ST. CLAIR COUNTY BOARD OF EDUCATION (Vote for One)'],
+    ],
+  ],
+  [
+    'tallapoosa-county-superintendent-of-education',
+    'Tallapoosa',
+    'Tallapoosa',
+    [[2024, 'FOR SUPERINTENDENT, TALLAPOOSA COUNTY BOARD OF EDUCATION']],
+  ],
+  [
+    'walker-county-superintendent-of-education',
+    'Walker',
+    'Walker',
+    [
+      [2022, 'FOR SUPERINTENDENT, WALKER COUNTY BOARD OF EDUCATION (Vote for One)'],
+      [2026, 'FOR SUPERINTENDENT, WALKER COUNTY BOARD OF EDUCATION (Vote for One)'],
+    ],
+  ],
+  [
+    'washington-county-superintendent-of-education',
+    'Washington',
+    'Washington',
+    [[2024, 'FOR SUPERINTENDENT, WASHINGTON COUNTY BOARD OF EDUCATION (Vote for One)']],
+  ],
+  [
+    'winston-county-superintendent-of-education',
+    'Winston',
+    'Winston',
+    [[2024, 'FOR SUPERINTENDENT, WINSTON COUNTY BOARD OF EDUCATION (Vote for One)']],
+  ],
+];
+
+/** The general election day of each year whose sample ballots the table cites. */
+const GENERAL_DATES: ReadonlyMap<number, string> = new Map([
+  [2022, 'November 8, 2022'],
+  [2024, 'November 5, 2024'],
+  [2026, 'November 3, 2026'],
+]);
+
+/** The keys of every county superintendent the fragment writes, Bibb's and Cullman's among them. */
+export const SUPERINTENDENT_KEYS: readonly string[] = [
+  'bibb-county-superintendent-of-education',
+  'cullman-county-superintendent-of-education',
+  ...SUPERINTENDENT_BALLOTS.map(([key]) => key),
+].sort();
+
+function superintendentYears(
+  county: string,
+  file: string,
+  years: readonly (readonly [number, string])[],
+): ReadonlyMap<number, Citation> {
+  return new Map(
+    years.map(([year, quote]): [number, Citation] => [
+      year,
+      cite(
+        `${county} County general election sample ballot, ${GENERAL_DATES.get(year) ?? String(year)} (Code of Ala. 1975, § 16-9-2(b))`,
+        `${SAMPLE_BALLOTS}/${String(year)}/gen/${file}-Sample.pdf`,
+        quote,
+      ),
+    ]),
+  );
+}
+
 /** Years an official ballot lists a keyed office, each with the ballot that lists it. */
 export const CITED_YEARS: ReadonlyMap<string, ReadonlyMap<number, Citation>> = new Map([
+  ...SUPERINTENDENT_BALLOTS.map(
+    ([key, county, file, years]): [string, ReadonlyMap<number, Citation>] => [
+      key,
+      superintendentYears(county, file, years),
+    ],
+  ),
   [
     BIBB_SUPERINTENDENT_KEY,
     new Map([

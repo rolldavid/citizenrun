@@ -36,6 +36,8 @@ import {
   AL_SCHOOL_PARTISAN,
   AL_SCHOOL_STATE,
   CITED_CYCLES,
+  CITED_YEARS,
+  SUPERINTENDENT_KEYS,
   alSchoolsPart,
 } from './schools.ts';
 
@@ -185,6 +187,49 @@ describe('AL school and education rules', () => {
     expect(dates(derived, 2028)).toHaveLength(5);
     expect(dates(derived, 2026)).toEqual([]);
     expect(dates(office(CULLMAN_BOARD_2), 2027)).toEqual([]);
+  });
+
+  it('each county superintendent is elected in the years its ballots list it', () => {
+    const superintendent = (templateKey: string): OfficeRef => ({
+      ...office(BIBB_SUPERINTENDENT),
+      templateKey,
+    });
+    // On the 2022 and 2026 general election sample ballots: Madison, St. Clair.
+    for (const key of [
+      'madison-county-superintendent-of-education',
+      'st-clair-county-superintendent-of-education',
+    ]) {
+      expect(dates(superintendent(key), 2022), key).toHaveLength(5);
+      expect(dates(superintendent(key), 2026), key).toHaveLength(5);
+      expect(dates(superintendent(key), 2024), key).toEqual([]);
+    }
+    // On the 2024 sample ballot only: Blount, Chambers; a later year needs a ballot or a derived cycle.
+    for (const key of [
+      'blount-county-superintendent-of-education',
+      'chambers-county-superintendent-of-education',
+    ]) {
+      expect(dates(superintendent(key), 2024), key).toHaveLength(5);
+      expect(dates(superintendent(key), 2026), key).toEqual([]);
+      expect(dates(superintendent(key), 2028), key).toEqual([]);
+    }
+    expect(dates(superintendent('blount-county-superintendent-of-education'), 2024)[0]).toEqual([
+      '2024-03-05',
+      'primary',
+      'democratic',
+    ]);
+    // Bibb, Cullman and the 34 counties of the table: 36 elected superintendents.
+    expect(SUPERINTENDENT_KEYS).toHaveLength(36);
+    for (const key of SUPERINTENDENT_KEYS) {
+      expect(
+        CITED_YEARS.has(key) || CITED_CYCLES.has(key),
+        `${key} has a cited year or cycle`,
+      ).toBe(true);
+    }
+    const chambers = CITED_YEARS.get('chambers-county-superintendent-of-education')?.get(2024);
+    expect(chambers?.sourceUrl).toBe(
+      'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/gen/Chambers-Sample.pdf',
+    );
+    expect(chambers?.quote).toBe('FOR SUPERINTENDENT, CHAMBERS COUNTY, BOARD OF EDUCATION');
   });
 
   it('qualifying is with the party', () => {
