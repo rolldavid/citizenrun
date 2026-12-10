@@ -120,6 +120,12 @@ function seatOffices(
       // A body the template holds as one office (its members elected countywide, or by residence
       // districts it does not model) has no district seats: every district's row is that office's.
       const bySeat = offices.filter((office) => DISTRICT_TITLE.test(title(office)));
+      if (district === null && whole.length === 0) {
+        // A row that names no seat of a body with only district and at-large seats (Howard's
+        // board, whose at-large and district seats are elected in different years): every seat
+        // office, of which `pickOne` keeps the one with an election on the row's date.
+        return [...offices];
+      }
       if (district === null || bySeat.length === 0) {
         return whole;
       }
