@@ -10,6 +10,7 @@ import { dirname, join } from 'node:path';
 import {
   KindManifestSchema,
   KindPointerSchema,
+  RECORDS_FILES_R16,
   RECORDS_FILES_R7,
   RECORDS_FILE_PART,
   RECORDS_ROW_SCHEMAS,
@@ -17,9 +18,11 @@ import {
 import type {
   BIssueFamily,
   BMeasureLabel,
+  BPersonDocument,
   BPositionClaim,
   BRecordBody,
   KindManifest,
+  RecordsBundleFileName,
   RecordsFileName,
 } from '@citizenrun/shared/kinds';
 import { BucketJsonError } from '../lib/bucket.ts';
@@ -27,11 +30,12 @@ import type { DataBucket } from '../lib/bucket.ts';
 import type { RubricFile } from '../lib/data-files-records.ts';
 import type { RunContext } from '../lib/runner.ts';
 import type { FinalRows } from '../records/bundle-assemble.ts';
+import { encodePersonDocuments } from '../records/bundle-documents.ts';
 import { checkRecordsGates, personalDataCheck } from '../records/bundle-gates.ts';
 import { recordsPointerKey } from '../records/bundle-inputs.ts';
 import { readScopeOutput } from '../records/bundle-rows.ts';
 import { directedMeasures } from '../records/bundle-visibility.ts';
-import { encodeRecordsFiles, rowParts } from '../records/bundle-write.ts';
+import { encodeRecordsFiles, filePath, rowParts } from '../records/bundle-write.ts';
 import { buildVoteClaims } from '../records/claims.ts';
 import type { ClaimRows } from '../records/claims.ts';
 import { issueFamilyRows } from '../records/rubric.ts';
@@ -63,7 +67,7 @@ export const RECORDS_SAMPLE_BODIES = [
 export type RecordsSampleResult = {
   sourceVersion: string;
   version: string;
-  files: ReadonlyArray<{ name: RecordsFileName; part: string; rows: number; bytes: number }>;
+  files: ReadonlyArray<{ name: RecordsBundleFileName; part: string; rows: number; bytes: number }>;
   peopleKept: number;
   claimsComputed: number;
 };
@@ -77,8 +81,8 @@ const TMP_DIR = '.records-tmp';
 /** The per-body checks of a records manifest, `<prefix>:<body key>`. */
 const PER_BODY_PREFIXES = ['motion_rules', 'recall', 'people_missing'] as const;
 
-const isRecordsFile = (name: string): name is RecordsFileName =>
-  (RECORDS_FILES_R7 as readonly string[]).includes(name);
+const isRecordsFile = (name: string): name is RecordsBundleFileName =>
+  (RECORDS_FILES_R16 as readonly string[]).includes(name);
 
 function emptyRecordsRows(): FinalRows {
   const out: Partial<Record<RecordsFileName, unknown[]>> = {};
@@ -91,7 +95,17 @@ function emptyRecordsRows(): FinalRows {
 // ---------------------------------------------------------------------------------------------
 // The source (steps 1 and 7)
 
-type RecordsSource = { manifest: KindManifest; rows: FinalRows; attribution: Uint8Array };
+/**
+ * `documents` is the source's person_documents rows, or null when its manifest lists no such file
+ * (a bundle below revision 16). The sample keeps none of them (step 4), and lists an empty file
+ * only when its source lists one.
+ */
+type RecordsSource = {
+  manifest: KindManifest;
+  rows: FinalRows;
+  documents: BPersonDocument[] | null;
+  attribution: Uint8Array;
+};
 
 /** The published `records` bundle, every file and part checked and parsed strictly; null without a valid pointer. */
 async function readRecordsSource(store: DataBucket): Promise<RecordsSource | null> {
@@ -126,6 +140,7 @@ async function readRecordsSource(store: DataBucket): Promise<RecordsSource | nul
     );
   }
   const rows = emptyRecordsRows();
+  let documents: BPersonDocument[] | null = null;
   const seen = new Set<string>();
   for (const entry of manifest.files) {
     const label = entry.part === '' ? entry.name : `${entry.name} ${entry.part}`;
@@ -151,7 +166,13 @@ async function readRecordsSource(store: DataBucket): Promise<RecordsSource | nul
       throw new SampleError('sample.source_invalid', `${label} is not gzip`);
     }
     const schema = RECORDS_ROW_SCHEMAS[entry.name];
-    const list = rows[entry.name] as unknown[];
+    let list: unknown[];
+    if (entry.name === 'person_documents') {
+      documents = [];
+      list = documents;
+    } else {
+      list = rows[entry.name];
+    }
     for (const [i, line] of lines.entries()) {
       const parsed = parseLine(line, schema);
       if (parsed === null) {
@@ -170,7 +191,7 @@ async function readRecordsSource(store: DataBucket): Promise<RecordsSource | nul
   if (attribution === null) {
     throw new SampleError('sample.source_invalid', `${ATTRIBUTION_FILE} does not exist`);
   }
-  return { manifest, rows, attribution };
+  return { manifest, rows, documents, attribution };
 }
 
 /** The kept bodies the source has, in RECORDS_SAMPLE_BODIES order. */
@@ -408,6 +429,16 @@ async function writeRecords(
     bodies: meta.bodies,
     partOf: parts.partOf,
   });
+  // As the records bundle writes it: the person_documents file, here with no row, beside empty
+  // publisher and text blocks.
+  if (source.documents !== null) {
+    encoded.push({
+      name: 'person_documents',
+      part: '',
+      path: filePath('person_documents', ''),
+      ...encodePersonDocuments([]),
+    });
+  }
   const tmp = join(outDir, TMP_DIR);
   await rm(tmp, { recursive: true, force: true });
   await mkdir(tmp, { recursive: true });
@@ -441,6 +472,7 @@ async function writeRecords(
     checks: recordsSampleChecks(s.checks, meta.bodies),
     reports_path: null,
     attribution_path: ATTRIBUTION_FILE,
+    ...(source.documents === null ? {} : { document_publishers: {}, document_texts: [] }),
   });
   await writeFile(join(tmp, MANIFEST_FILE), `${JSON.stringify(manifest, null, 2)}\n`);
   await swapFolder(outDir, TMP_DIR, RECORDS_DIR);
