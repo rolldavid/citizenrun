@@ -437,6 +437,20 @@ describe('loadEnv', () => {
     expect(message).not.toContain('kkkk');
   });
 
+  it('the Open States key is optional, empty in the example, kept when set and never logged', () => {
+    const { log, lines } = captureLogger();
+    expect(loadEnv(BASE, log).OPENSTATES_API_KEY).toBeUndefined();
+    expect(loadEnv(readExample(), log).OPENSTATES_API_KEY).toBeUndefined();
+    const env = loadEnv({ ...BASE, OPENSTATES_API_KEY: 'fixture-openstates-key' }, log);
+    expect(env.OPENSTATES_API_KEY).toBe('fixture-openstates-key');
+    expect(lines.map((line) => line.raw).join('\n')).not.toContain('fixture-openstates-key');
+    const message = envErrorMessage(() =>
+      loadEnv({ ...BASE, OPENSTATES_API_KEY: 'k'.repeat(513) }, log),
+    );
+    expect(message).toContain('OPENSTATES_API_KEY');
+    expect(message).not.toContain('kkkk');
+  });
+
   it('the Corpus Law monthly cap defaults to 900 and is refused above the quota', () => {
     const { log } = captureLogger();
     expect(loadEnv(BASE, log).CORPUS_LAW_MONTHLY_CAP).toBe(900);

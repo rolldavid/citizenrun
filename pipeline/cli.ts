@@ -2722,7 +2722,7 @@ function recordsStatesBeforeParse(argv: readonly string[], log: Logger): readonl
 async function recordsOpenstatesDaily(ctx: RunContext, args: ParsedArgs): Promise<number> {
   const state = args.states === null || args.states === 'all' ? '' : (args.states[0] ?? '');
   // The key (OI-openstates-key) reaches the run through its env, as `OPENSTATES_API_KEY`; while
-  // the env module does not carry it, nothing is requested from the API.
+  // it is unset, nothing is requested from the API.
   const outcome = await runOpenstatesDaily(ctx, repositoryRecordsMethod(), state);
   console.log(
     `daily=${outcome.source ?? outcome.skipped ?? 'none'} roll_calls=${String(outcome.rollCalls)} added=${String(outcome.added)} conflicts=${String(outcome.conflicts)}`,

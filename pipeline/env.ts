@@ -116,6 +116,8 @@ export const PipelineEnvSchema = z.object({
     .regex(/^\d{1,4}$/)
     .refine((value) => Number(value) <= CORPUS_LAW_MONTHLY_QUOTA)
     .optional(),
+  // D-945: the Open States API v3 key, sent only in its X-API-KEY header and never logged.
+  OPENSTATES_API_KEY: z.string().max(MAX_VALUE_LENGTH).optional(),
 });
 
 export type PipelineEnv = Readonly<{
@@ -162,6 +164,8 @@ export type PipelineEnv = Readonly<{
   CORPUS_LAW_KEY?: string | undefined;
   /** The pipeline's Corpus Law calls in one month; CORPUS_LAW_MONTHLY_CAP_DEFAULT when unset. */
   CORPUS_LAW_MONTHLY_CAP?: number | undefined;
+  /** The Open States API v3 key (OI-openstates-key); unset reads no state from the API. */
+  OPENSTATES_API_KEY?: string | undefined;
 }>;
 
 /**
@@ -221,6 +225,7 @@ export function loadEnv(
       parsed.CORPUS_LAW_MONTHLY_CAP === undefined
         ? CORPUS_LAW_MONTHLY_CAP_DEFAULT
         : Number(parsed.CORPUS_LAW_MONTHLY_CAP),
+    OPENSTATES_API_KEY: parsed.OPENSTATES_API_KEY,
   });
   const missing: { variable: string; ownerInput: string }[] = [];
   if (env.FEC_API_KEY === null) {
