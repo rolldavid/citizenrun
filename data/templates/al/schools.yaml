@@ -1,0 +1,1116 @@
+# Alabama: school and education boards (PIPE-template-schema; a fragment of the folder data/templates/al/).
+schema_version: 1
+state: 'AL'
+calendar_pages:
+  - url: 'https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf'
+    scope: 'school_district'
+    notes: 'The Secretary of State election cycle chart: the State Board of Education districts by year, the county boards of education and the county superintendents elected with the county offices, and the primary, runoff and general election dates through 2036.'
+government_types:
+  # Every county and city school system. A county board of education has five members unless a
+  # local law provides otherwise, at large or from five or seven districts each board draws (16-8-1);
+  # its seats are written where a local law was read and placed per unit otherwise. City boards
+  # are chosen by the city council unless a local law provides otherwise: no entry, so each city
+  # system takes PIPE-expand step 3's placeholder (no schedule, no election).
+  - key: 'school-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-8-1'
+      quote: 'The county board of education shall be composed of five members, who shall be elected by the qualified electors of the county.'
+      citation: 'Code of Ala. 1975, § 16-8-1(a)'
+    offices:
+      - key: 'cullman-county-board-of-education-district-1'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Cullman County School District$'
+          population_min: null
+          population_max: null
+        title: 'Cullman County Board of Education Member, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=45-22-100.01'
+            quote: 'One member shall be elected from each of the school attendance areas hereinafter described and shall be a qualified elector of and shall reside in the district, and each member shall be elected by the qualified electors residing in his or her district'
+            citation: 'Code of Ala. 1975, § 45-22-100.01(a)'
+          label_pattern: 'District 1'
+        body_size:
+          value: 7
+          source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=45-22-100.01'
+          quote: 'The Cullman County Commission on Education shall be composed of seven members elected by districts as follows:'
+          citation: 'Code of Ala. 1975, § 45-22-100.01(a)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=45-22-100.01'
+          quote: 'The members for districts one, three, and five shall be elected at the general election in November 1968, and every four years thereafter.'
+          citation: 'Code of Ala. 1975, § 45-22-100.01(b)'
+        term_limit_terms: null
+        schedule: 'al_school_partisan'
+        track_set: 'al_school_county'
+        partisan:
+          value: true
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/pri/Cullman%20-%20Rep.pdf'
+          quote: 'FOR MEMBER, CULLMAN COUNTY BOARD OF EDUCATION/ WEST POINT/ DISTRICT NO. 1'
+          citation: 'Cullman County Republican primary sample ballot, March 5, 2024'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'a qualified elector of Cullman County and of the district, at election and in office'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=45-22-100.01'
+            quote: 'All members of the commission shall be, at the time of their election or appointment, and during their continuance in office, qualified electors of Cullman County and of the district for which elected or appointed.'
+            citation: 'Code of Ala. 1975, § 45-22-100.01(b)'
+          - kind: 'other'
+            value: 'of good moral character'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-8-1'
+            quote: 'Is a person of good moral character.'
+            citation: 'Code of Ala. 1975, § 16-8-1(c)(1)'
+          - kind: 'other'
+            value: 'has a high school diploma or its equivalent'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-8-1'
+            quote: 'Has obtained a high school diploma or its equivalent.'
+            citation: 'Code of Ala. 1975, § 16-8-1(c)(2)'
+          - kind: 'other'
+            value: 'not employed by that county board of education'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-8-1'
+            quote: 'Is not employed by that county board of education, unless serving as a member of the county board of education on April 20, 2012.'
+            citation: 'Code of Ala. 1975, § 16-8-1(c)(3)'
+          - kind: 'other'
+            value: 'not serving on the governing board of a private elementary or secondary school'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-8-1'
+            quote: 'Is not serving on the governing board of a private elementary or secondary educational institution.'
+            citation: 'Code of Ala. 1975, § 16-8-1(c)(4)'
+          - kind: 'other'
+            value: 'not on the national or state sex offender registry'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-8-1'
+            quote: 'Is not on the National Sex Offender Registry or the state sex offender registry.'
+            citation: 'Code of Ala. 1975, § 16-8-1(c)(5)'
+          - kind: 'other'
+            value: 'not convicted of a felony'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-8-1'
+            quote: 'Has not been convicted of a felony.'
+            citation: 'Code of Ala. 1975, § 16-8-1(c)(6)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'cullman-county-board-of-education-district-2'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Cullman County School District$'
+          population_min: null
+          population_max: null
+        title: 'Cullman County Board of Education Member, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=45-22-100.01'
+            quote: 'One member shall be elected from each of the school attendance areas hereinafter described and shall be a qualified elector of and shall reside in the district, and each member shall be elected by the qualified electors residing in his or her district'
+            citation: 'Code of Ala. 1975, § 45-22-100.01(a)'
+          label_pattern: 'District 2'
+        body_size:
+          value: 7
+          source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=45-22-100.01'
+          quote: 'The Cullman County Commission on Education shall be composed of seven members elected by districts as follows:'
+          citation: 'Code of Ala. 1975, § 45-22-100.01(a)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=45-22-100.01'
+          quote: 'The members of the commission for districts two and four shall each be elected at the general election in November 1970, and every four years thereafter.'
+          citation: 'Code of Ala. 1975, § 45-22-100.01(b)'
+        term_limit_terms: null
+        schedule: 'al_school_partisan'
+        track_set: 'al_school_county'
+        partisan:
+          value: true
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/pri/Cullman%20-%20Rep.pdf'
+          quote: 'FOR MEMBER, CULLMAN COUNTY BOARD OF EDUCATION/ WEST POINT/ DISTRICT NO. 1'
+          citation: 'Cullman County Republican primary sample ballot, March 5, 2024'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'a qualified elector of Cullman County and of the district, at election and in office'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=45-22-100.01'
+            quote: 'All members of the commission shall be, at the time of their election or appointment, and during their continuance in office, qualified electors of Cullman County and of the district for which elected or appointed.'
+            citation: 'Code of Ala. 1975, § 45-22-100.01(b)'
+          - kind: 'other'
+            value: 'of good moral character'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-8-1'
+            quote: 'Is a person of good moral character.'
+            citation: 'Code of Ala. 1975, § 16-8-1(c)(1)'
+          - kind: 'other'
+            value: 'has a high school diploma or its equivalent'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-8-1'
+            quote: 'Has obtained a high school diploma or its equivalent.'
+            citation: 'Code of Ala. 1975, § 16-8-1(c)(2)'
+          - kind: 'other'
+            value: 'not employed by that county board of education'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-8-1'
+            quote: 'Is not employed by that county board of education, unless serving as a member of the county board of education on April 20, 2012.'
+            citation: 'Code of Ala. 1975, § 16-8-1(c)(3)'
+          - kind: 'other'
+            value: 'not serving on the governing board of a private elementary or secondary school'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-8-1'
+            quote: 'Is not serving on the governing board of a private elementary or secondary educational institution.'
+            citation: 'Code of Ala. 1975, § 16-8-1(c)(4)'
+          - kind: 'other'
+            value: 'not on the national or state sex offender registry'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-8-1'
+            quote: 'Is not on the National Sex Offender Registry or the state sex offender registry.'
+            citation: 'Code of Ala. 1975, § 16-8-1(c)(5)'
+          - kind: 'other'
+            value: 'not convicted of a felony'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-8-1'
+            quote: 'Has not been convicted of a felony.'
+            citation: 'Code of Ala. 1975, § 16-8-1(c)(6)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'cullman-county-board-of-education-district-3'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Cullman County School District$'
+          population_min: null
+          population_max: null
+        title: 'Cullman County Board of Education Member, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=45-22-100.01'
+            quote: 'One member shall be elected from each of the school attendance areas hereinafter described and shall be a qualified elector of and shall reside in the district, and each member shall be elected by the qualified electors residing in his or her district'
+            citation: 'Code of Ala. 1975, § 45-22-100.01(a)'
+          label_pattern: 'District 3'
+        body_size:
+          value: 7
+          source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=45-22-100.01'
+          quote: 'The Cullman County Commission on Education shall be composed of seven members elected by districts as follows:'
+          citation: 'Code of Ala. 1975, § 45-22-100.01(a)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=45-22-100.01'
+          quote: 'The members for districts one, three, and five shall be elected at the general election in November 1968, and every four years thereafter.'
+          citation: 'Code of Ala. 1975, § 45-22-100.01(b)'
+        term_limit_terms: null
+        schedule: 'al_school_partisan'
+        track_set: 'al_school_county'
+        partisan:
+          value: true
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/pri/Cullman%20-%20Rep.pdf'
+          quote: 'FOR MEMBER, CULLMAN COUNTY BOARD OF EDUCATION/ WEST POINT/ DISTRICT NO. 1'
+          citation: 'Cullman County Republican primary sample ballot, March 5, 2024'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'a qualified elector of Cullman County and of the district, at election and in office'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=45-22-100.01'
+            quote: 'All members of the commission shall be, at the time of their election or appointment, and during their continuance in office, qualified electors of Cullman County and of the district for which elected or appointed.'
+            citation: 'Code of Ala. 1975, § 45-22-100.01(b)'
+          - kind: 'other'
+            value: 'of good moral character'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-8-1'
+            quote: 'Is a person of good moral character.'
+            citation: 'Code of Ala. 1975, § 16-8-1(c)(1)'
+          - kind: 'other'
+            value: 'has a high school diploma or its equivalent'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-8-1'
+            quote: 'Has obtained a high school diploma or its equivalent.'
+            citation: 'Code of Ala. 1975, § 16-8-1(c)(2)'
+          - kind: 'other'
+            value: 'not employed by that county board of education'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-8-1'
+            quote: 'Is not employed by that county board of education, unless serving as a member of the county board of education on April 20, 2012.'
+            citation: 'Code of Ala. 1975, § 16-8-1(c)(3)'
+          - kind: 'other'
+            value: 'not serving on the governing board of a private elementary or secondary school'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-8-1'
+            quote: 'Is not serving on the governing board of a private elementary or secondary educational institution.'
+            citation: 'Code of Ala. 1975, § 16-8-1(c)(4)'
+          - kind: 'other'
+            value: 'not on the national or state sex offender registry'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-8-1'
+            quote: 'Is not on the National Sex Offender Registry or the state sex offender registry.'
+            citation: 'Code of Ala. 1975, § 16-8-1(c)(5)'
+          - kind: 'other'
+            value: 'not convicted of a felony'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-8-1'
+            quote: 'Has not been convicted of a felony.'
+            citation: 'Code of Ala. 1975, § 16-8-1(c)(6)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'cullman-county-board-of-education-district-4'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Cullman County School District$'
+          population_min: null
+          population_max: null
+        title: 'Cullman County Board of Education Member, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=45-22-100.01'
+            quote: 'One member shall be elected from each of the school attendance areas hereinafter described and shall be a qualified elector of and shall reside in the district, and each member shall be elected by the qualified electors residing in his or her district'
+            citation: 'Code of Ala. 1975, § 45-22-100.01(a)'
+          label_pattern: 'District 4'
+        body_size:
+          value: 7
+          source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=45-22-100.01'
+          quote: 'The Cullman County Commission on Education shall be composed of seven members elected by districts as follows:'
+          citation: 'Code of Ala. 1975, § 45-22-100.01(a)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=45-22-100.01'
+          quote: 'The members of the commission for districts two and four shall each be elected at the general election in November 1970, and every four years thereafter.'
+          citation: 'Code of Ala. 1975, § 45-22-100.01(b)'
+        term_limit_terms: null
+        schedule: 'al_school_partisan'
+        track_set: 'al_school_county'
+        partisan:
+          value: true
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/pri/Cullman%20-%20Rep.pdf'
+          quote: 'FOR MEMBER, CULLMAN COUNTY BOARD OF EDUCATION/ WEST POINT/ DISTRICT NO. 1'
+          citation: 'Cullman County Republican primary sample ballot, March 5, 2024'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'a qualified elector of Cullman County and of the district, at election and in office'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=45-22-100.01'
+            quote: 'All members of the commission shall be, at the time of their election or appointment, and during their continuance in office, qualified electors of Cullman County and of the district for which elected or appointed.'
+            citation: 'Code of Ala. 1975, § 45-22-100.01(b)'
+          - kind: 'other'
+            value: 'of good moral character'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-8-1'
+            quote: 'Is a person of good moral character.'
+            citation: 'Code of Ala. 1975, § 16-8-1(c)(1)'
+          - kind: 'other'
+            value: 'has a high school diploma or its equivalent'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-8-1'
+            quote: 'Has obtained a high school diploma or its equivalent.'
+            citation: 'Code of Ala. 1975, § 16-8-1(c)(2)'
+          - kind: 'other'
+            value: 'not employed by that county board of education'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-8-1'
+            quote: 'Is not employed by that county board of education, unless serving as a member of the county board of education on April 20, 2012.'
+            citation: 'Code of Ala. 1975, § 16-8-1(c)(3)'
+          - kind: 'other'
+            value: 'not serving on the governing board of a private elementary or secondary school'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-8-1'
+            quote: 'Is not serving on the governing board of a private elementary or secondary educational institution.'
+            citation: 'Code of Ala. 1975, § 16-8-1(c)(4)'
+          - kind: 'other'
+            value: 'not on the national or state sex offender registry'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-8-1'
+            quote: 'Is not on the National Sex Offender Registry or the state sex offender registry.'
+            citation: 'Code of Ala. 1975, § 16-8-1(c)(5)'
+          - kind: 'other'
+            value: 'not convicted of a felony'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-8-1'
+            quote: 'Has not been convicted of a felony.'
+            citation: 'Code of Ala. 1975, § 16-8-1(c)(6)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'cullman-county-board-of-education-district-5'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Cullman County School District$'
+          population_min: null
+          population_max: null
+        title: 'Cullman County Board of Education Member, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=45-22-100.01'
+            quote: 'One member shall be elected from each of the school attendance areas hereinafter described and shall be a qualified elector of and shall reside in the district, and each member shall be elected by the qualified electors residing in his or her district'
+            citation: 'Code of Ala. 1975, § 45-22-100.01(a)'
+          label_pattern: 'District 5'
+        body_size:
+          value: 7
+          source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=45-22-100.01'
+          quote: 'The Cullman County Commission on Education shall be composed of seven members elected by districts as follows:'
+          citation: 'Code of Ala. 1975, § 45-22-100.01(a)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=45-22-100.01'
+          quote: 'The members for districts one, three, and five shall be elected at the general election in November 1968, and every four years thereafter.'
+          citation: 'Code of Ala. 1975, § 45-22-100.01(b)'
+        term_limit_terms: null
+        schedule: 'al_school_partisan'
+        track_set: 'al_school_county'
+        partisan:
+          value: true
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/pri/Cullman%20-%20Rep.pdf'
+          quote: 'FOR MEMBER, CULLMAN COUNTY BOARD OF EDUCATION/ WEST POINT/ DISTRICT NO. 1'
+          citation: 'Cullman County Republican primary sample ballot, March 5, 2024'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'a qualified elector of Cullman County and of the district, at election and in office'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=45-22-100.01'
+            quote: 'All members of the commission shall be, at the time of their election or appointment, and during their continuance in office, qualified electors of Cullman County and of the district for which elected or appointed.'
+            citation: 'Code of Ala. 1975, § 45-22-100.01(b)'
+          - kind: 'other'
+            value: 'of good moral character'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-8-1'
+            quote: 'Is a person of good moral character.'
+            citation: 'Code of Ala. 1975, § 16-8-1(c)(1)'
+          - kind: 'other'
+            value: 'has a high school diploma or its equivalent'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-8-1'
+            quote: 'Has obtained a high school diploma or its equivalent.'
+            citation: 'Code of Ala. 1975, § 16-8-1(c)(2)'
+          - kind: 'other'
+            value: 'not employed by that county board of education'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-8-1'
+            quote: 'Is not employed by that county board of education, unless serving as a member of the county board of education on April 20, 2012.'
+            citation: 'Code of Ala. 1975, § 16-8-1(c)(3)'
+          - kind: 'other'
+            value: 'not serving on the governing board of a private elementary or secondary school'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-8-1'
+            quote: 'Is not serving on the governing board of a private elementary or secondary educational institution.'
+            citation: 'Code of Ala. 1975, § 16-8-1(c)(4)'
+          - kind: 'other'
+            value: 'not on the national or state sex offender registry'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-8-1'
+            quote: 'Is not on the National Sex Offender Registry or the state sex offender registry.'
+            citation: 'Code of Ala. 1975, § 16-8-1(c)(5)'
+          - kind: 'other'
+            value: 'not convicted of a felony'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-8-1'
+            quote: 'Has not been convicted of a felony.'
+            citation: 'Code of Ala. 1975, § 16-8-1(c)(6)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'cullman-county-board-of-education-district-6'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Cullman County School District$'
+          population_min: null
+          population_max: null
+        title: 'Cullman County Board of Education Member, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=45-22-100.01'
+            quote: 'One member shall be elected from each of the school attendance areas hereinafter described and shall be a qualified elector of and shall reside in the district, and each member shall be elected by the qualified electors residing in his or her district'
+            citation: 'Code of Ala. 1975, § 45-22-100.01(a)'
+          label_pattern: 'District 6'
+        body_size:
+          value: 7
+          source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=45-22-100.01'
+          quote: 'The Cullman County Commission on Education shall be composed of seven members elected by districts as follows:'
+          citation: 'Code of Ala. 1975, § 45-22-100.01(a)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=45-22-100.01'
+          quote: 'The first members of the commission for districts six and seven shall be appointed by the Governor, and their successors shall be elected at the general election in November 1970, and every four years thereafter.'
+          citation: 'Code of Ala. 1975, § 45-22-100.01(b)'
+        term_limit_terms: null
+        schedule: 'al_school_partisan'
+        track_set: 'al_school_county'
+        partisan:
+          value: true
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/pri/Cullman%20-%20Rep.pdf'
+          quote: 'FOR MEMBER, CULLMAN COUNTY BOARD OF EDUCATION/ WEST POINT/ DISTRICT NO. 1'
+          citation: 'Cullman County Republican primary sample ballot, March 5, 2024'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'a qualified elector of Cullman County and of the district, at election and in office'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=45-22-100.01'
+            quote: 'All members of the commission shall be, at the time of their election or appointment, and during their continuance in office, qualified electors of Cullman County and of the district for which elected or appointed.'
+            citation: 'Code of Ala. 1975, § 45-22-100.01(b)'
+          - kind: 'other'
+            value: 'of good moral character'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-8-1'
+            quote: 'Is a person of good moral character.'
+            citation: 'Code of Ala. 1975, § 16-8-1(c)(1)'
+          - kind: 'other'
+            value: 'has a high school diploma or its equivalent'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-8-1'
+            quote: 'Has obtained a high school diploma or its equivalent.'
+            citation: 'Code of Ala. 1975, § 16-8-1(c)(2)'
+          - kind: 'other'
+            value: 'not employed by that county board of education'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-8-1'
+            quote: 'Is not employed by that county board of education, unless serving as a member of the county board of education on April 20, 2012.'
+            citation: 'Code of Ala. 1975, § 16-8-1(c)(3)'
+          - kind: 'other'
+            value: 'not serving on the governing board of a private elementary or secondary school'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-8-1'
+            quote: 'Is not serving on the governing board of a private elementary or secondary educational institution.'
+            citation: 'Code of Ala. 1975, § 16-8-1(c)(4)'
+          - kind: 'other'
+            value: 'not on the national or state sex offender registry'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-8-1'
+            quote: 'Is not on the National Sex Offender Registry or the state sex offender registry.'
+            citation: 'Code of Ala. 1975, § 16-8-1(c)(5)'
+          - kind: 'other'
+            value: 'not convicted of a felony'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-8-1'
+            quote: 'Has not been convicted of a felony.'
+            citation: 'Code of Ala. 1975, § 16-8-1(c)(6)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'cullman-county-board-of-education-district-7'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Cullman County School District$'
+          population_min: null
+          population_max: null
+        title: 'Cullman County Board of Education Member, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 1
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=45-22-100.01'
+            quote: 'One member shall be elected from each of the school attendance areas hereinafter described and shall be a qualified elector of and shall reside in the district, and each member shall be elected by the qualified electors residing in his or her district'
+            citation: 'Code of Ala. 1975, § 45-22-100.01(a)'
+          label_pattern: 'District 7'
+        body_size:
+          value: 7
+          source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=45-22-100.01'
+          quote: 'The Cullman County Commission on Education shall be composed of seven members elected by districts as follows:'
+          citation: 'Code of Ala. 1975, § 45-22-100.01(a)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=45-22-100.01'
+          quote: 'The first members of the commission for districts six and seven shall be appointed by the Governor, and their successors shall be elected at the general election in November 1970, and every four years thereafter.'
+          citation: 'Code of Ala. 1975, § 45-22-100.01(b)'
+        term_limit_terms: null
+        schedule: 'al_school_partisan'
+        track_set: 'al_school_county'
+        partisan:
+          value: true
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/pri/Cullman%20-%20Rep.pdf'
+          quote: 'FOR MEMBER, CULLMAN COUNTY BOARD OF EDUCATION/ WEST POINT/ DISTRICT NO. 1'
+          citation: 'Cullman County Republican primary sample ballot, March 5, 2024'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'a qualified elector of Cullman County and of the district, at election and in office'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=45-22-100.01'
+            quote: 'All members of the commission shall be, at the time of their election or appointment, and during their continuance in office, qualified electors of Cullman County and of the district for which elected or appointed.'
+            citation: 'Code of Ala. 1975, § 45-22-100.01(b)'
+          - kind: 'other'
+            value: 'of good moral character'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-8-1'
+            quote: 'Is a person of good moral character.'
+            citation: 'Code of Ala. 1975, § 16-8-1(c)(1)'
+          - kind: 'other'
+            value: 'has a high school diploma or its equivalent'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-8-1'
+            quote: 'Has obtained a high school diploma or its equivalent.'
+            citation: 'Code of Ala. 1975, § 16-8-1(c)(2)'
+          - kind: 'other'
+            value: 'not employed by that county board of education'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-8-1'
+            quote: 'Is not employed by that county board of education, unless serving as a member of the county board of education on April 20, 2012.'
+            citation: 'Code of Ala. 1975, § 16-8-1(c)(3)'
+          - kind: 'other'
+            value: 'not serving on the governing board of a private elementary or secondary school'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-8-1'
+            quote: 'Is not serving on the governing board of a private elementary or secondary educational institution.'
+            citation: 'Code of Ala. 1975, § 16-8-1(c)(4)'
+          - kind: 'other'
+            value: 'not on the national or state sex offender registry'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-8-1'
+            quote: 'Is not on the National Sex Offender Registry or the state sex offender registry.'
+            citation: 'Code of Ala. 1975, § 16-8-1(c)(5)'
+          - kind: 'other'
+            value: 'not convicted of a felony'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-8-1'
+            quote: 'Has not been convicted of a felony.'
+            citation: 'Code of Ala. 1975, § 16-8-1(c)(6)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Every other county system: the board's seats are set by its own vote or a local law not
+      # read, so one placeholder office per unit that carries the board's schedule (PIPE-expand step 2).
+      - key: 'county-board-of-education'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^.+ County School District$'
+          population_min: null
+          population_max: null
+        title: 'County Board of Education, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 6
+          source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-8-2'
+          quote: 'At the general election of state and county officers, a member or members shall be elected for terms of six years to succeed the member or members whose term or terms of office expire at that time.'
+          citation: 'Code of Ala. 1975, § 16-8-2'
+        term_limit_terms: null
+        placeholder: true
+        schedule: 'al_school_partisan'
+        track_set: 'al_school_county'
+        partisan:
+          value: true
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2026/pri/Baldwin%20-%20Rep.pdf'
+          quote: 'FOR MEMBER, BALDWIN COUNTY BOARD OF EDUCATION, DISTRICT NO. 5'
+          citation: 'Baldwin County Republican primary sample ballot, May 19, 2026'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'of good moral character'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-8-1'
+            quote: 'Is a person of good moral character.'
+            citation: 'Code of Ala. 1975, § 16-8-1(c)(1)'
+          - kind: 'other'
+            value: 'has a high school diploma or its equivalent'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-8-1'
+            quote: 'Has obtained a high school diploma or its equivalent.'
+            citation: 'Code of Ala. 1975, § 16-8-1(c)(2)'
+          - kind: 'other'
+            value: 'not employed by that county board of education'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-8-1'
+            quote: 'Is not employed by that county board of education, unless serving as a member of the county board of education on April 20, 2012.'
+            citation: 'Code of Ala. 1975, § 16-8-1(c)(3)'
+          - kind: 'other'
+            value: 'not serving on the governing board of a private elementary or secondary school'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-8-1'
+            quote: 'Is not serving on the governing board of a private elementary or secondary educational institution.'
+            citation: 'Code of Ala. 1975, § 16-8-1(c)(4)'
+          - kind: 'other'
+            value: 'not on the national or state sex offender registry'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-8-1'
+            quote: 'Is not on the National Sex Offender Registry or the state sex offender registry.'
+            citation: 'Code of Ala. 1975, § 16-8-1(c)(5)'
+          - kind: 'other'
+            value: 'not convicted of a felony'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-8-1'
+            quote: 'Has not been convicted of a felony.'
+            citation: 'Code of Ala. 1975, § 16-8-1(c)(6)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'bibb-county-superintendent-of-education'
+        office_type: 'school-superintendent'
+        applies_to:
+          name_pattern: '^Bibb County School District$'
+          population_min: null
+          population_max: null
+        title: 'Bibb County Superintendent of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2026/pri/Bibb%20-%20Rep.pdf'
+            quote: 'FOR SUPERINTENDENT, BIBB COUNTY BOARD OF EDUCATION (Vote for One)'
+            citation: 'Bibb County Republican primary sample ballot, May 19, 2026'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2026/pri/Bibb%20-%20Rep.pdf'
+          quote: 'FOR SUPERINTENDENT, BIBB COUNTY BOARD OF EDUCATION (Vote for One)'
+          citation: 'Bibb County Republican primary sample ballot, May 19, 2026'
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'al_school_partisan'
+        track_set: 'al_school_county'
+        partisan:
+          value: true
+          source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+          quote: 'In every county where the county superintendent of education is elected by popular vote, he shall be nominated and elected in the same manner as other county officers are nominated and elected under the state election laws.'
+          citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'holds an Alabama certificate in administration and supervision'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Holds an Alabama certificate in administration and supervision based upon requirements established by the State Board of Education for such certificate;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(1)'
+          - kind: 'other'
+            value: 'at least five years of experience in public school work when taking office'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Has had not less than five years of experience in public school work at the time he assumes office;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(2)'
+          - kind: 'other'
+            value: 'three years of successful educational experience in the five years before the election'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the State Superintendent of Education of three years of successful educational experience as a teacher, principal, supervisor, superintendent, educational administrator or instructor in school administration during the five years next preceding his appointment or election;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(3)'
+          - kind: 'other'
+            value: 'holds a degree from a recognized four-year college or university'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the county board of education that he holds a degree from a recognized four-year college or university; and'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(4)'
+          - kind: 'residency'
+            value: 'need not be a resident or qualified elector of the county'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'A county superintendent of education, whether elected or appointed, need not be a resident or qualified elector of the county in which he is to serve.'
+            citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'cullman-county-superintendent-of-education'
+        office_type: 'school-superintendent'
+        applies_to:
+          name_pattern: '^Cullman County School District$'
+          population_min: null
+          population_max: null
+        title: 'Cullman County Superintendent of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/pri/Cullman%20-%20Rep.pdf'
+            quote: 'FOR SUPERINTENDENT, CULLMAN COUNTY BOARD OF EDUCATION (Vote for One)'
+            citation: 'Cullman County Republican primary sample ballot, March 5, 2024'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2024/pri/Cullman%20-%20Rep.pdf'
+          quote: 'FOR SUPERINTENDENT, CULLMAN COUNTY BOARD OF EDUCATION (Vote for One)'
+          citation: 'Cullman County Republican primary sample ballot, March 5, 2024'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2022/gen/Cullman-Sample.pdf'
+          quote: 'Relating to Cullman County, proposing an amendment to the Constitution of Alabama of 1901, to provide that the county superintendent of education shall be elected by the qualified electors of the county in 2024 for a four-year term.'
+          citation: 'Cullman County Local Amendment 1 (Act 2021-343), as the Cullman County general election sample ballot of November 8, 2022 states it'
+        term_limit_terms: null
+        schedule: 'al_school_partisan'
+        track_set: 'al_school_county'
+        partisan:
+          value: true
+          source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+          quote: 'In every county where the county superintendent of education is elected by popular vote, he shall be nominated and elected in the same manner as other county officers are nominated and elected under the state election laws.'
+          citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'holds an Alabama certificate in administration and supervision'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Holds an Alabama certificate in administration and supervision based upon requirements established by the State Board of Education for such certificate;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(1)'
+          - kind: 'other'
+            value: 'at least five years of experience in public school work when taking office'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Has had not less than five years of experience in public school work at the time he assumes office;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(2)'
+          - kind: 'other'
+            value: 'three years of successful educational experience in the five years before the election'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the State Superintendent of Education of three years of successful educational experience as a teacher, principal, supervisor, superintendent, educational administrator or instructor in school administration during the five years next preceding his appointment or election;'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(3)'
+          - kind: 'other'
+            value: 'holds a degree from a recognized four-year college or university'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'Submits proof to the county board of education that he holds a degree from a recognized four-year college or university; and'
+            citation: 'Code of Ala. 1975, § 16-9-2(a)(4)'
+          - kind: 'residency'
+            value: 'need not be a resident or qualified elector of the county'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-9-2'
+            quote: 'A county superintendent of education, whether elected or appointed, need not be a resident or qualified elector of the county in which he is to serve.'
+            citation: 'Code of Ala. 1975, § 16-9-2(b)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+statewide:
+  - key: 'state-board-of-education-district-1'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'State Board of Education Member, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-3-1'
+        quote: 'the member from each district shall be elected by the qualified electors of the district at the general election immediately preceding the expiration of the term of office of the member'
+        citation: 'Code of Ala. 1975, § 16-3-1'
+      label_pattern: 'District 1'
+    body_size:
+      value: 9
+      source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-3-1'
+      quote: 'The State Board of Education shall be composed of the Governor as an ex officio member and eight members elected from districts provided by general law.'
+      citation: 'Code of Ala. 1975, § 16-3-1'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-3-1'
+      quote: 'Members of the board shall serve for terms of four years each'
+      citation: 'Code of Ala. 1975, § 16-3-1'
+    term_limit_terms: null
+    schedule: 'al_school_partisan'
+    track_set: 'al_school_state'
+    partisan:
+      value: true
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2026/pri/Madison%20-%20Rep.pdf'
+      quote: 'FOR MEMBER, STATE BOARD OF EDUCATION, DISTRICT NO. 8'
+      citation: 'Madison County Republican primary sample ballot, May 19, 2026'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    # D-965: no Wikidata position item; holders come from the Department of Education's own roster.
+    wikidata_position: null
+    roster_url: 'https://www.alabamaachieves.org/state-board-of-education/'
+  - key: 'state-board-of-education-district-2'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'State Board of Education Member, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-3-1'
+        quote: 'the member from each district shall be elected by the qualified electors of the district at the general election immediately preceding the expiration of the term of office of the member'
+        citation: 'Code of Ala. 1975, § 16-3-1'
+      label_pattern: 'District 2'
+    body_size:
+      value: 9
+      source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-3-1'
+      quote: 'The State Board of Education shall be composed of the Governor as an ex officio member and eight members elected from districts provided by general law.'
+      citation: 'Code of Ala. 1975, § 16-3-1'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-3-1'
+      quote: 'Members of the board shall serve for terms of four years each'
+      citation: 'Code of Ala. 1975, § 16-3-1'
+    term_limit_terms: null
+    schedule: 'al_school_partisan'
+    track_set: 'al_school_state'
+    partisan:
+      value: true
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2026/pri/Madison%20-%20Rep.pdf'
+      quote: 'FOR MEMBER, STATE BOARD OF EDUCATION, DISTRICT NO. 8'
+      citation: 'Madison County Republican primary sample ballot, May 19, 2026'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    # D-965: no Wikidata position item; holders come from the Department of Education's own roster.
+    wikidata_position: null
+    roster_url: 'https://www.alabamaachieves.org/state-board-of-education/'
+  - key: 'state-board-of-education-district-3'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'State Board of Education Member, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-3-1'
+        quote: 'the member from each district shall be elected by the qualified electors of the district at the general election immediately preceding the expiration of the term of office of the member'
+        citation: 'Code of Ala. 1975, § 16-3-1'
+      label_pattern: 'District 3'
+    body_size:
+      value: 9
+      source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-3-1'
+      quote: 'The State Board of Education shall be composed of the Governor as an ex officio member and eight members elected from districts provided by general law.'
+      citation: 'Code of Ala. 1975, § 16-3-1'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-3-1'
+      quote: 'Members of the board shall serve for terms of four years each'
+      citation: 'Code of Ala. 1975, § 16-3-1'
+    term_limit_terms: null
+    schedule: 'al_school_partisan'
+    track_set: 'al_school_state'
+    partisan:
+      value: true
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2026/pri/Madison%20-%20Rep.pdf'
+      quote: 'FOR MEMBER, STATE BOARD OF EDUCATION, DISTRICT NO. 8'
+      citation: 'Madison County Republican primary sample ballot, May 19, 2026'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    # D-965: no Wikidata position item; holders come from the Department of Education's own roster.
+    wikidata_position: null
+    roster_url: 'https://www.alabamaachieves.org/state-board-of-education/'
+  - key: 'state-board-of-education-district-4'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'State Board of Education Member, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-3-1'
+        quote: 'the member from each district shall be elected by the qualified electors of the district at the general election immediately preceding the expiration of the term of office of the member'
+        citation: 'Code of Ala. 1975, § 16-3-1'
+      label_pattern: 'District 4'
+    body_size:
+      value: 9
+      source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-3-1'
+      quote: 'The State Board of Education shall be composed of the Governor as an ex officio member and eight members elected from districts provided by general law.'
+      citation: 'Code of Ala. 1975, § 16-3-1'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-3-1'
+      quote: 'Members of the board shall serve for terms of four years each'
+      citation: 'Code of Ala. 1975, § 16-3-1'
+    term_limit_terms: null
+    schedule: 'al_school_partisan'
+    track_set: 'al_school_state'
+    partisan:
+      value: true
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2026/pri/Madison%20-%20Rep.pdf'
+      quote: 'FOR MEMBER, STATE BOARD OF EDUCATION, DISTRICT NO. 8'
+      citation: 'Madison County Republican primary sample ballot, May 19, 2026'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    # D-965: no Wikidata position item; holders come from the Department of Education's own roster.
+    wikidata_position: null
+    roster_url: 'https://www.alabamaachieves.org/state-board-of-education/'
+  - key: 'state-board-of-education-district-5'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'State Board of Education Member, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-3-1'
+        quote: 'the member from each district shall be elected by the qualified electors of the district at the general election immediately preceding the expiration of the term of office of the member'
+        citation: 'Code of Ala. 1975, § 16-3-1'
+      label_pattern: 'District 5'
+    body_size:
+      value: 9
+      source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-3-1'
+      quote: 'The State Board of Education shall be composed of the Governor as an ex officio member and eight members elected from districts provided by general law.'
+      citation: 'Code of Ala. 1975, § 16-3-1'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-3-1'
+      quote: 'Members of the board shall serve for terms of four years each'
+      citation: 'Code of Ala. 1975, § 16-3-1'
+    term_limit_terms: null
+    schedule: 'al_school_partisan'
+    track_set: 'al_school_state'
+    partisan:
+      value: true
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2026/pri/Madison%20-%20Rep.pdf'
+      quote: 'FOR MEMBER, STATE BOARD OF EDUCATION, DISTRICT NO. 8'
+      citation: 'Madison County Republican primary sample ballot, May 19, 2026'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    # D-965: no Wikidata position item; holders come from the Department of Education's own roster.
+    wikidata_position: null
+    roster_url: 'https://www.alabamaachieves.org/state-board-of-education/'
+  - key: 'state-board-of-education-district-6'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'State Board of Education Member, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-3-1'
+        quote: 'the member from each district shall be elected by the qualified electors of the district at the general election immediately preceding the expiration of the term of office of the member'
+        citation: 'Code of Ala. 1975, § 16-3-1'
+      label_pattern: 'District 6'
+    body_size:
+      value: 9
+      source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-3-1'
+      quote: 'The State Board of Education shall be composed of the Governor as an ex officio member and eight members elected from districts provided by general law.'
+      citation: 'Code of Ala. 1975, § 16-3-1'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-3-1'
+      quote: 'Members of the board shall serve for terms of four years each'
+      citation: 'Code of Ala. 1975, § 16-3-1'
+    term_limit_terms: null
+    schedule: 'al_school_partisan'
+    track_set: 'al_school_state'
+    partisan:
+      value: true
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2026/pri/Madison%20-%20Rep.pdf'
+      quote: 'FOR MEMBER, STATE BOARD OF EDUCATION, DISTRICT NO. 8'
+      citation: 'Madison County Republican primary sample ballot, May 19, 2026'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    # D-965: no Wikidata position item; holders come from the Department of Education's own roster.
+    wikidata_position: null
+    roster_url: 'https://www.alabamaachieves.org/state-board-of-education/'
+  - key: 'state-board-of-education-district-7'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'State Board of Education Member, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-3-1'
+        quote: 'the member from each district shall be elected by the qualified electors of the district at the general election immediately preceding the expiration of the term of office of the member'
+        citation: 'Code of Ala. 1975, § 16-3-1'
+      label_pattern: 'District 7'
+    body_size:
+      value: 9
+      source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-3-1'
+      quote: 'The State Board of Education shall be composed of the Governor as an ex officio member and eight members elected from districts provided by general law.'
+      citation: 'Code of Ala. 1975, § 16-3-1'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-3-1'
+      quote: 'Members of the board shall serve for terms of four years each'
+      citation: 'Code of Ala. 1975, § 16-3-1'
+    term_limit_terms: null
+    schedule: 'al_school_partisan'
+    track_set: 'al_school_state'
+    partisan:
+      value: true
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2026/pri/Madison%20-%20Rep.pdf'
+      quote: 'FOR MEMBER, STATE BOARD OF EDUCATION, DISTRICT NO. 8'
+      citation: 'Madison County Republican primary sample ballot, May 19, 2026'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    # D-965: no Wikidata position item; holders come from the Department of Education's own roster.
+    wikidata_position: null
+    roster_url: 'https://www.alabamaachieves.org/state-board-of-education/'
+  - key: 'state-board-of-education-district-8'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'State Board of Education Member, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-3-1'
+        quote: 'the member from each district shall be elected by the qualified electors of the district at the general election immediately preceding the expiration of the term of office of the member'
+        citation: 'Code of Ala. 1975, § 16-3-1'
+      label_pattern: 'District 8'
+    body_size:
+      value: 9
+      source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-3-1'
+      quote: 'The State Board of Education shall be composed of the Governor as an ex officio member and eight members elected from districts provided by general law.'
+      citation: 'Code of Ala. 1975, § 16-3-1'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-3-1'
+      quote: 'Members of the board shall serve for terms of four years each'
+      citation: 'Code of Ala. 1975, § 16-3-1'
+    term_limit_terms: null
+    schedule: 'al_school_partisan'
+    track_set: 'al_school_state'
+    partisan:
+      value: true
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/sample-ballots/2026/pri/Madison%20-%20Rep.pdf'
+      quote: 'FOR MEMBER, STATE BOARD OF EDUCATION, DISTRICT NO. 8'
+      citation: 'Madison County Republican primary sample ballot, May 19, 2026'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    # D-965: no Wikidata position item; holders come from the Department of Education's own roster.
+    wikidata_position: null
+    roster_url: 'https://www.alabamaachieves.org/state-board-of-education/'
