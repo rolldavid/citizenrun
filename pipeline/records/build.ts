@@ -41,6 +41,7 @@ import { BuildReads, bodyLabelWork } from './build-labels.ts';
 import type { BodyLabelWork, LabelledText } from './build-labels.ts';
 import { loadRecordsBuildInputs, readIngestOutput } from './build-inputs.ts';
 import type { IngestOutput, RecordsBuildInputs } from './build-inputs.ts';
+import type { BodyOutput } from './build-rows.ts';
 import {
   bodyOutput,
   bundleMeasure,
@@ -87,6 +88,7 @@ import {
 } from './reports-stability.ts';
 import type { StabilityReport } from './reports-stability.ts';
 import { familyVersionMap, issueFamilyRows, rubricFamilies, rubricForPrompt } from './rubric.ts';
+import { mergeDailyAdditions, readDailyAdditions } from './openstates.ts';
 import { buildSponsorshipClaims } from './sponsors.ts';
 import type { RecordsRollCallRow } from './rows.ts';
 import type { IngestRollCall, SelectionRow } from './types.ts';
@@ -108,6 +110,73 @@ export type RecordsBuildOptions = {
   /** The repository files; `data/` when absent. */
   readonly inputs?: RecordsBuildInputs;
 };
+
+/**
+ * A roll call voted within this many days before the run is sent out with its member votes whether
+ * or not its measure has a label (D-945); it is in no claim until a label passes the gates.
+ */
+export const RECENT_VOTE_DAYS = 30;
+
+/** The kinds of roll call never sent out, whatever their measure (T-roll_calls). */
+const NEVER_SENT: ReadonlySet<BRollCall['kind']> = new Set(['committee', 'nomination']);
+
+/** The first day of the recent window: `today` less RECENT_VOTE_DAYS days. */
+export function recentFrom(today: string): string {
+  const day = Date.parse(`${today}T00:00:00.000Z`) - RECENT_VOTE_DAYS * 86_400_000;
+  return new Date(day).toISOString().slice(0, 10);
+}
+
+/**
+ * A body's output with the 30-day rule (D-945): each roll call voted on or after `from` that the labels did not
+ * send out (no committee or nomination vote) is added with its kept member votes, its measure, its
+ * version and the measure's sponsors, when the measure goes out (it has an https source) and its
+ * version is known. No label, claim or evidence row is added.
+ */
+export function withRecentRollCalls(
+  sent: BodyOutput,
+  i: {
+    readonly from: string;
+    readonly rollCalls: readonly BRollCall[];
+    readonly memberVotes: readonly BMemberVote[];
+    readonly sponsors: readonly BMeasureSponsor[];
+    readonly measureSent: (key: string) => boolean;
+    readonly versionKnown: (key: string) => boolean;
+  },
+): BodyOutput {
+  const already = new Set(sent.rollCalls.map((row) => row.source_key));
+  const recent = i.rollCalls.filter(
+    (row) =>
+      row.vote_date >= i.from &&
+      !already.has(row.source_key) &&
+      !NEVER_SENT.has(row.kind) &&
+      i.measureSent(row.measure_key) &&
+      (row.version_key === null || i.versionKnown(row.version_key)),
+  );
+  if (recent.length === 0) return sent;
+  const keys = new Set(recent.map((row) => row.source_key));
+  const measureKeys = new Set(sent.measureKeys);
+  const versionKeys = new Set(sent.versionKeys);
+  const newMeasures = new Set<string>();
+  for (const row of recent) {
+    if (!measureKeys.has(row.measure_key)) newMeasures.add(row.measure_key);
+    measureKeys.add(row.measure_key);
+    if (row.version_key !== null) versionKeys.add(row.version_key);
+  }
+  return {
+    rollCalls: [...sent.rollCalls, ...recent],
+    memberVotes: [
+      ...sent.memberVotes,
+      ...i.memberVotes.filter((vote) => keys.has(vote.roll_call_key)),
+    ],
+    measureKeys,
+    versionKeys,
+    labels: sent.labels,
+    sponsors: [
+      ...sent.sponsors,
+      ...i.sponsors.filter((sponsor) => newMeasures.has(sponsor.measure_key)),
+    ],
+  };
+}
 
 /** Why a body is held where it is: the first check that held it, or `ok`. */
 export type HeldReason =
@@ -333,8 +402,22 @@ export async function runRecordsBuild(
     throw new RecordsScopeError();
   }
   const people = await readPeopleFacts(ctx);
-  const ingested = await readIngestOutput(ctx, scope);
+  const monthly = await readIngestOutput(ctx, scope);
+  // A state's daily additions are merged with its last monthly output by roll-call key (D-945).
+  const daily = scope === 'US' ? null : await readDailyAdditions(ctx, scope);
+  let ingested = monthly;
+  if (daily !== null) {
+    const merged = mergeDailyAdditions(monthly, daily);
+    ingested = merged.output;
+    ctx.log.info('records.daily_merged', {
+      scope,
+      added: merged.added,
+      duplicates: merged.duplicates,
+      conflicts: merged.conflicts.length,
+    });
+  }
   const ingest = ingested ?? EMPTY_INGEST;
+  const recentStart = recentFrom(ctx.today);
   const files: RecordsFiles = {
     bodies: inputs.bodies,
     motionRules: inputs.motionRules,
@@ -596,12 +679,25 @@ export async function runRecordsBuild(
         ? recordBodyRow({ ...rowInput, composition: publishedComposition(report) })
         : first;
     // 2.12 What goes out.
-    const sent = bodyOutput({
-      rollCalls: rollCallsB,
-      memberVotes: work.keptVotes,
-      labels: bodyLabels,
-      sponsors: keptSponsors,
-    });
+    const sent = withRecentRollCalls(
+      bodyOutput({
+        rollCalls: rollCallsB,
+        memberVotes: work.keptVotes,
+        labels: bodyLabels,
+        sponsors: keptSponsors,
+      }),
+      {
+        from: recentStart,
+        rollCalls: rollCallsB,
+        memberVotes: work.keptVotes,
+        sponsors: keptSponsors,
+        measureSent: (key) => {
+          const row = measuresByKey.get(key);
+          return row !== undefined && bundleMeasure(row) !== null;
+        },
+        versionKnown: (key) => versionsByKey.has(key),
+      },
+    );
     out.bodies.push(row);
     out.measures.push(
       ...[...sent.measureKeys].map((key) => {

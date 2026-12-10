@@ -2111,9 +2111,8 @@
   ci_status: unknown
   notes: 'HTTP 503 from a local run on 2026-12-09 ("The service is unavailable.", no challenge page, robots.txt answered the same); not tried from CI yet. The site notice of clerk.house.gov could not be read for the same reason; the terms given are those of www.house.gov, which say government-produced materials on that site are not copyright protected.'
   fetch_class: adapter
-  cadence: daily
-  schedule:
-    none: 'Read by the records pipeline, whose workflow is not yet in place.'
+  cadence: intraday
+  schedule: { workflow: pipeline-records-daily.yml, job: congress, cron: '23 1-23/2 * * *' }
 
 - id: senate-lis-votes
   kind: dataset
@@ -2142,9 +2141,32 @@
     - roll_call_vote/count
     - roll_call_vote/members/member/lis_member_id
     - roll_call_vote/members/member/vote_cast
-  cadence: daily
-  schedule:
-    none: 'Read by the records pipeline, whose workflow is not yet in place.'
+  cadence: intraday
+  schedule: { workflow: pipeline-records-daily.yml, job: congress, cron: '23 1-23/2 * * *' }
+
+- id: senate-list
+  kind: dataset
+  name: Senate roll-call vote lists (XML)
+  publisher: U.S. Senate
+  url: https://www.senate.gov/legislative/LIS/roll_call_lists/vote_menu_<congress>_<session>.xml
+  terms_url: https://www.senate.gov/usage/internetpolicy.htm
+  terms_read_on: 2026-12-09
+  basis: U.S. government work, public domain
+  licence_spdx: null
+  attribution: U.S. Senate
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  notes: "The session's list of roll-call votes, read by the same-day run only for the vote numbers and dates, so it knows which votes' XML (senate-lis-votes) to request; nothing of the list is shown. https://www.senate.gov/robots.txt answered with the site's not-found page on 2026-12-09 (no rules). The terms page is the usage policy the site links from every page; read on 2026-12-09, it sets the rules for Senate offices' use of the site and no limit on reading it. Its data is credited through senate-lis-votes."
+  fetch_class: adapter
+  credit: false
+  fields:
+    - vote_summary/congress
+    - vote_summary/session
+    - vote_summary/congress_year
+    - vote_summary/votes/vote/vote_number
+    - vote_summary/votes/vote/vote_date
+  cadence: intraday
+  schedule: { workflow: pipeline-records-daily.yml, job: congress, cron: '23 1-23/2 * * *' }
 
 - id: govinfo-billstatus
   kind: dataset
@@ -2183,6 +2205,44 @@
   cadence: daily
   schedule:
     none: 'Read by the records pipeline, whose workflow is not yet in place.'
+
+- id: govinfo-billstatus-bill
+  kind: dataset
+  name: Bill Status bulk data, one measure's file (BILLSTATUS XML)
+  publisher: U.S. Government Publishing Office
+  url: https://www.govinfo.gov/bulkdata/BILLSTATUS/<congress>/<type>/BILLSTATUS-<congress><type><number>.xml
+  terms_url: https://www.govinfo.gov/about/policies
+  terms_read_on: 2026-11-30
+  basis: U.S. federal government work, not subject to copyright (17 U.S.C. 105).
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: 'U.S. Government Publishing Office, GovInfo'
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  notes: "One measure's status file, served alone in the folder of its type's zip with the same bytes (govinfo-billstatus, verified 2026-11-30), read by the same-day run for a measure the nightly run has not read yet, with a conditional request from the newest stored copy, and parsed exactly as the zip's entries. robots.txt of www.govinfo.gov, read on 2026-12-09, disallows only site paths such as /search/, /app/search/ and /user/login; /bulkdata/ is allowed. The policies page states 17 U.S.C. 105. Its data is credited through govinfo-billstatus."
+  fetch_class: dataset
+  credit: false
+  fields:
+    - billStatus/bill/congress
+    - billStatus/bill/type
+    - billStatus/bill/number
+    - billStatus/bill/title
+    - billStatus/bill/titles/item/titleType
+    - billStatus/bill/titles/item/title
+    - billStatus/bill/textVersions/item/type
+    - billStatus/bill/textVersions/item/date
+    - billStatus/bill/textVersions/item/formats/item/url
+    - billStatus/bill/actions/item/actionDate
+    - billStatus/bill/actions/item/recordedVotes/recordedVote/chamber
+    - billStatus/bill/actions/item/recordedVotes/recordedVote/congress
+    - billStatus/bill/actions/item/recordedVotes/recordedVote/sessionNumber
+    - billStatus/bill/actions/item/recordedVotes/recordedVote/rollNumber
+    - billStatus/bill/policyArea/name
+    - billStatus/bill/subjects/legislativeSubjects/item/name
+    - billStatus/bill/summaries/summary/actionDate
+    - billStatus/bill/summaries/summary/versionCode
+    - billStatus/bill/summaries/summary/text
+  cadence: intraday
+  schedule: { workflow: pipeline-records-daily.yml, job: congress, cron: '23 1-23/2 * * *' }
 
 - id: govinfo-bills
   kind: dataset
@@ -2230,6 +2290,74 @@
   cadence: monthly
   schedule:
     none: 'Read by the records pipeline, whose workflow is not yet in place.'
+
+- id: openstates-api
+  kind: dataset
+  name: Open States API v3, bills with their votes
+  publisher: Open States (Plural Policy)
+  url: https://v3.openstates.org/bills
+  terms_url: https://docs.openstates.org/api-v3/
+  terms_read_on: 2026-12-09
+  basis: The same records as the Open States bulk data (openstates-dump), which Open States provides under a public domain dedication; the API's vote, bill and person ids are the dump's.
+  licence_spdx: null
+  attribution: Open States
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  notes: 'Read by records-openstates --daily for each state with a daily file, only while the owner''s key is set (OI-openstates-key); without it nothing is requested. The documentation page, read on 2026-12-09, says "API keys are required", that a key is registered through an account on open.pluralpolicy.com, and that it is passed in the X-API-KEY header or the apikey query parameter; the key travels only in the header. The page states no rate limit and links no terms; the account page''s limit is recorded at the key''s activation. https://v3.openstates.org/robots.txt answered 404 on 2026-12-09 (no rules). Its data is credited through openstates-dump.'
+  fetch_class: api
+  credit: false
+  cadence: daily
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
+
+- id: wa-lws
+  kind: dataset
+  name: Washington State Legislative Web Services, legislation service
+  publisher: Washington State Legislature, Legislative Service Center
+  url: https://wslwebservices.leg.wa.gov/legislationservice.asmx
+  terms_url: https://wslwebservices.leg.wa.gov/
+  terms_read_on: 2026-12-09
+  basis: The Legislature states it provides the information free of charge to all interested parties through its web services; roll-call votes of the Legislature are public records.
+  licence_spdx: null
+  attribution: Washington State Legislature
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  notes: "Read by records-openstates --daily for Washington (parser wa-lws): the status changes of the biennium for the days since the last run, then the roll calls of each bill whose history records a vote. The service's home page, read on 2026-12-09, says the Legislature provides the information free of charge to all interested parties, that the content represents no legally binding agreement, and that the Legislative Service Center aims to give 30 days' notice of changes; it states no licence. robots.txt of wslwebservices.leg.wa.gov (User-agent: * Disallow: /) is recorded and no longer limits the request (D-982)."
+  fetch_class: adapter
+  credit: false
+  fields:
+    - ArrayOfLegislativeStatus/LegislativeStatus/BillId
+    - ArrayOfLegislativeStatus/LegislativeStatus/HistoryLine
+    - ArrayOfLegislativeStatus/LegislativeStatus/ActionDate
+    - ArrayOfRollCall/RollCall/Agency
+    - ArrayOfRollCall/RollCall/BillId
+    - ArrayOfRollCall/RollCall/Biennium
+    - ArrayOfRollCall/RollCall/Motion
+    - ArrayOfRollCall/RollCall/SequenceNumber
+    - ArrayOfRollCall/RollCall/VoteDate
+    - ArrayOfRollCall/RollCall/YeaVotes
+    - ArrayOfRollCall/RollCall/NayVotes
+    - ArrayOfRollCall/RollCall/AbsentVotes
+    - ArrayOfRollCall/RollCall/ExcusedVotes
+  cadence: daily
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
+
+- id: nc-votes
+  kind: dataset
+  name: North Carolina General Assembly roll-call vote pages
+  publisher: North Carolina General Assembly
+  url: https://www.ncleg.gov/Legislation/Votes
+  terms_url: https://www.ncleg.gov/Disclaimer
+  terms_read_on: 2026-12-09
+  basis: Roll-call votes of the General Assembly are public records; the site's disclaimer sets no limit on using its legislative information.
+  licence_spdx: null
+  attribution: North Carolina General Assembly
+  robots_checked_on: 2026-12-09
+  ci_status: unknown
+  notes: "Read by records-openstates --daily for North Carolina (parser nc-votes): each chamber's roll-call vote history of a current session, then the transcript of each roll call dated since the last run. The disclaimer, read on 2026-12-09, says the information is not intended to replace any official source and is presented as is, and that photographs and graphics may be under copyright; it says nothing of reading the vote pages. robots.txt of www.ncleg.gov (User-agent: * Disallow: /WHPTest/ Disallow: /Ethics/ Crawl-delay: 2) allows /Legislation/Votes/."
+  fetch_class: adapter
+  credit: false
+  cadence: daily
+  schedule: { workflow: pipeline-records-daily.yml, job: states, cron: '41 11 * * *' }
 
 - id: vest
   kind: dataset

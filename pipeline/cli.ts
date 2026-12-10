@@ -103,7 +103,7 @@ import { NO_MODE_RULES, effectiveMode } from './lib/fetch/modes.ts';
 import { nodeTransport } from './lib/fetch/transport.ts';
 import { userAgent } from './lib/fetch/user-agent.ts';
 import { HOME_COPY_SOURCE, HomeCopyError, assertRemoteTarget, homeCopy } from './lib/home-copy.ts';
-import { readSources, runFreshness } from './lib/freshness.ts';
+import { notePolls, readSources, runFreshness } from './lib/freshness.ts';
 import { housekeeping } from './lib/housekeeping.ts';
 import { runCollectLocal } from './collect/local.ts';
 import {
@@ -175,7 +175,19 @@ import {
 import { spikeLabelsCommand } from './spike/22/commands.ts';
 import { runFecSelftest } from './spike/22/fec-selftest.ts';
 import { spikeLabelSource } from './spike/22/resolver.ts';
-import { BadStateError, parseStateArg, recordsIngestStages } from './records/ingest.ts';
+import {
+  BadStateError,
+  createRecordsMethod,
+  parseStateArg,
+  recordsIngestStages,
+} from './records/ingest.ts';
+import { congressToday } from './records/congress-today.ts';
+import { loadDailyFiles } from './records/daily-file.ts';
+import { runDailyPlan } from './records/daily-plan.ts';
+import { commitLocalDaily, localDaily } from './records/local-daily.ts';
+import { LocalDailyReportSchema } from './records/local-daily.ts';
+import { runOpenstatesDaily } from './records/openstates.ts';
+import { writeRecordsState } from './records/io.ts';
 import { RecordsScopeError, runRecordsBuild } from './records/build.ts';
 import {
   RECORDS_AUDIT_USAGE,
@@ -2431,13 +2443,23 @@ const opsSnapshotCommand: Command = {
 
 // --- the records ingest (PIPE-records-congress, PIPE-records-openstates) ---
 
-const RECORDS_CONGRESS_USAGE = 'records-congress [--dry-run]';
+const RECORDS_CONGRESS_USAGE = 'records-congress [--today] [--dry-run]';
+const RECORDS_DAILY_PLAN_USAGE = 'records-daily-plan';
+const RECORDS_LOCAL_USAGE = 'records-local --daily [--dry-run]';
+/** `records-congress --today` and `records-openstates --daily`, `records-local --daily` (D-945). */
+const TODAY = 'today';
+const DAILY = 'daily';
 const RECORDS_OPENSTATES_USAGE =
-  'records-openstates --state <ST,ST|pilots> [--from-restore <dir> --month <YYYY-MM>] [--dry-run] [--plan-out <path>]';
+  'records-openstates --state <ST,ST|pilots> [--from-restore <dir> --month <YYYY-MM>] [--dry-run] [--plan-out <path>], or records-openstates --daily --state <ST> [--dry-run]';
 const RECORDS_OPENSTATES = 'records-openstates';
 const FROM_RESTORE = 'from-restore';
 const MONTH = 'month';
-const RECORDS_OPENSTATES_FLAGS: ReadonlySet<string> = new Set([FROM_RESTORE, MONTH, PLAN_OUT]);
+const RECORDS_OPENSTATES_FLAGS: ReadonlySet<string> = new Set([
+  FROM_RESTORE,
+  MONTH,
+  PLAN_OUT,
+  DAILY,
+]);
 const RESTORE_MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 /**
@@ -2481,20 +2503,51 @@ function printDryRunSummaries(summaries: Awaited<ReturnType<typeof runStage>>['s
   }
 }
 
-/** `records-congress [--dry-run]`: stage `s13-records-congress` for scope `US`. */
+/** The records method of the repository's files, for the same-day and daily commands. */
+function repositoryRecordsMethod(): ReturnType<typeof createRecordsMethod> {
+  return createRecordsMethod(loadRecordsFiles(repoRoot()), loadRubricFilesSync(dataDir()));
+}
+
+/**
+ * `records-congress [--dry-run]`: stage `s13-records-congress` for scope `US`. With `--today`
+ * (PIPE-records-congress step 7): the same-day read, printing `changed=true` or
+ * `changed=false` for the workflow, and the poll of each source it reached (D-945).
+ */
 function recordsCongressCommand(deps: CliDeps): Command {
   return {
     name: 'records-congress',
     usage: RECORDS_CONGRESS_USAGE,
     needsFetcher: () => true,
     beforeEnv(args) {
-      if (args.states !== null || args.flags.size > 0) {
+      const flags = [...args.flags.entries()];
+      if (
+        args.states !== null ||
+        flags.some(([flag, value]) => flag !== TODAY || value !== SWITCH_ON)
+      ) {
         console.error(`usage: pnpm run pipeline ${RECORDS_CONGRESS_USAGE}`);
         return Promise.resolve(2);
       }
       return Promise.resolve(recordsFilesOrNull(deps.makeLogger('info')) === null ? 1 : null);
     },
     async run(ctx, args) {
+      if (args.flags.has(TODAY)) {
+        const outcome = await congressToday(ctx, {
+          method: repositoryRecordsMethod(),
+          dryRun: args.dryRun,
+        });
+        console.log(`changed=${String(outcome.changed)}`);
+        console.log(
+          `house=${String(outcome.house)} senate=${outcome.senate === 'refused' ? 'refused' : String(outcome.senate)}`,
+        );
+        if (outcome.exitCode === 0) {
+          await notePolls(ctx, [
+            'house-clerk-votes',
+            'govinfo-billstatus-bill',
+            ...(outcome.senate === 'refused' ? [] : ['senate-list', 'senate-lis-votes']),
+          ]);
+        }
+        return outcome.exitCode;
+      }
       const stages = (deps.recordsStages ?? defaultRecordsStages)({});
       const { exitCode, summaries } = await runStage(stages.congress, ctx, ['US'], {
         dryRun: args.dryRun,
@@ -2549,6 +2602,19 @@ function recordsOpenstatesCommand(deps: CliDeps): Command {
       }
       const restore = args.flags.get(FROM_RESTORE);
       const month = args.flags.get(MONTH);
+      if (args.flags.has(DAILY)) {
+        // `--daily` reads one state and takes no other option.
+        if (
+          args.flags.get(DAILY) !== SWITCH_ON ||
+          args.flags.size !== 1 ||
+          args.states === null ||
+          args.states === 'all' ||
+          args.states.length !== 1
+        ) {
+          return Promise.resolve(usageExit());
+        }
+        return Promise.resolve(recordsFilesOrNull(log) === null ? 1 : null);
+      }
       if (restore !== undefined && month === undefined) {
         log.error('cli.missing_month', {});
         return Promise.resolve(2);
@@ -2578,6 +2644,9 @@ function recordsOpenstatesCommand(deps: CliDeps): Command {
       const files = recordsFilesOrNull(ctx.log);
       if (files === null) {
         return 1;
+      }
+      if (args.flags.has(DAILY)) {
+        return recordsOpenstatesDaily(ctx, args);
       }
       const states = openstatesStates(args, files.bodies ?? [], ctx.log);
       if (states === 2) {
@@ -2643,6 +2712,92 @@ function recordsStatesBeforeParse(argv: readonly string[], log: Logger): readonl
         ...argv.slice(at + 1),
       ]
     : [...argv.slice(0, at + 1), states, ...argv.slice(at + 2)];
+}
+
+/**
+ * `records-openstates --daily --state <ST>` (PIPE-records-openstates step 0): the state's daily rows from the API with the key
+ * (OI-openstates-key), else from its own site where its parser exists, else nothing; prints one
+ * line `daily=<source|skipped reason> roll_calls=<n> added=<n> conflicts=<n>` (counts only).
+ */
+async function recordsOpenstatesDaily(ctx: RunContext, args: ParsedArgs): Promise<number> {
+  const state = args.states === null || args.states === 'all' ? '' : (args.states[0] ?? '');
+  // The key (OI-openstates-key) reaches the run through its env, as `OPENSTATES_API_KEY`; while
+  // the env module does not carry it, nothing is requested from the API.
+  const outcome = await runOpenstatesDaily(ctx, repositoryRecordsMethod(), state);
+  console.log(
+    `daily=${outcome.source ?? outcome.skipped ?? 'none'} roll_calls=${String(outcome.rollCalls)} added=${String(outcome.added)} conflicts=${String(outcome.conflicts)}`,
+  );
+  if (outcome.source !== null) {
+    await notePolls(ctx, [outcome.source === 'api' ? 'openstates-api' : outcome.source]);
+  }
+  return 0;
+}
+
+/** `records-daily-plan` (PIPE-wf-records, D-945): prints `states=<JSON array>`; no request, nothing written. */
+function recordsDailyPlanCommand(deps: CliDeps): Command {
+  return {
+    name: 'records-daily-plan',
+    usage: RECORDS_DAILY_PLAN_USAGE,
+    description:
+      'print states=<JSON array>: the states with a daily records file in session or whose roll-call listing changed',
+    needsFetcher: () => false,
+    beforeEnv(args) {
+      if (args.states !== null || args.flags.size > 0) {
+        console.error(`usage: pnpm run pipeline ${RECORDS_DAILY_PLAN_USAGE}`);
+        return Promise.resolve(2);
+      }
+      return Promise.resolve(recordsFilesOrNull(deps.makeLogger('info')) === null ? 1 : null);
+    },
+    async run(ctx) {
+      const files = recordsFilesOrNull(ctx.log);
+      if (files === null) return 1;
+      const plan = await runDailyPlan(ctx, loadDailyFiles(repoRoot()), files.bodies ?? []);
+      console.log(plan.line);
+      return 0;
+    },
+  };
+}
+
+/**
+ * `records-local --daily` (PIPE-records-legistar, D-945): never on a Saturday (UTC); the Legistar events changed since each
+ * client's cursor when the local adapter exists, and the minutes and agenda change events since
+ * the last run, written as the run report `pipeline-state/records/local-daily/<day>.json`, then
+ * the cursor. Prints `states=<JSON array>`, the states whose local output changed.
+ */
+function recordsLocalCommand(): Command {
+  return {
+    name: 'records-local',
+    usage: RECORDS_LOCAL_USAGE,
+    description:
+      "read the local bodies' changed Legistar events and the minutes and agenda changes of the day",
+    needsFetcher: () => true,
+    beforeEnv(args) {
+      if (args.states !== null || args.flags.size !== 1 || args.flags.get(DAILY) !== SWITCH_ON) {
+        console.error(`usage: pnpm run pipeline ${RECORDS_LOCAL_USAGE}`);
+        return Promise.resolve(2);
+      }
+      return Promise.resolve(null);
+    },
+    async run(ctx) {
+      const result = await localDaily(ctx, ctx.now);
+      if (result.skipped !== null) {
+        console.log('states=[]');
+        return 0;
+      }
+      await writeRecordsState(
+        ctx,
+        `pipeline-state/records/local-daily/${ctx.today}.json`,
+        [result.report],
+        LocalDailyReportSchema,
+      );
+      await commitLocalDaily(ctx, result);
+      if (result.report.votes.status !== 'not_available') {
+        await notePolls(ctx, ['legistar']);
+      }
+      console.log(`states=${JSON.stringify(result.states)}`);
+      return 0;
+    },
+  };
 }
 
 // --- the records build, bundle, audit, own words, notice lists and dump check (PIPE-records) ---
@@ -3457,6 +3612,8 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     sampleCommand(deps),
     recordsCongressCommand(deps),
     recordsOpenstatesCommand(deps),
+    recordsDailyPlanCommand(deps),
+    recordsLocalCommand(),
     ...recordsCommands(deps),
     ...aiCommands({
       aiFor: (env) => createAiClient(env.ANTHROPIC_API_KEY),
@@ -4260,7 +4417,9 @@ export async function main(
   const noPublish = fetchSwitch === null ? null : takeSwitch(fetchSwitch.argv, NO_PUBLISH);
   const hourlySwitch = noPublish === null ? null : takeSwitch(noPublish.argv, HOURLY);
   const fromRegister = hourlySwitch === null ? null : takeSwitch(hourlySwitch.argv, FROM_REGISTER);
-  const replayState = fromRegister === null ? null : takeReplayState(fromRegister.argv);
+  const todaySwitch = fromRegister === null ? null : takeSwitch(fromRegister.argv, TODAY);
+  const dailySwitch = todaySwitch === null ? null : takeSwitch(todaySwitch.argv, DAILY);
+  const replayState = dailySwitch === null ? null : takeReplayState(dailySwitch.argv);
   if (
     help === null ||
     check === null ||
@@ -4279,6 +4438,8 @@ export async function main(
     noPublish === null ||
     hourlySwitch === null ||
     fromRegister === null ||
+    todaySwitch === null ||
+    dailySwitch === null ||
     replayState === null
   ) {
     console.error(usage(commands));
@@ -4322,6 +4483,8 @@ export async function main(
       [noPublish.on, NO_PUBLISH],
       [hourlySwitch.on, HOURLY],
       [fromRegister.on, FROM_REGISTER],
+      [todaySwitch.on, TODAY],
+      [dailySwitch.on, DAILY],
     ] as const) {
       if (on) {
         if (args.flags.has(name)) {

@@ -10,6 +10,7 @@ import type { Schedule, SourceEntry } from './data-files.ts';
 import {
   FreshnessReportSchema,
   freshnessRow,
+  notePolls,
   runFreshness,
   scheduleBelowTarget,
   sourceStatus,
@@ -28,6 +29,11 @@ const HOURLY_JOB: Schedule = {
   workflow: 'pipeline-filings.yml',
   job: 'filings',
   cron: '29 * * * *',
+};
+const INTRADAY_JOB: Schedule = {
+  workflow: 'pipeline-records-daily.yml',
+  job: 'congress',
+  cron: '23 1-23/2 * * *',
 };
 const YEARLY_JOB: Schedule = { workflow: 'pipeline-base.yml', job: 'base', cron: '23 6 20 10 *' };
 
@@ -105,6 +111,42 @@ describe('sourceStatus', () => {
     expect(sourceStatus(entry, ago(3), NOW, true)).toBe('stale');
     expect(sourceStatus(entry, ago(1.5), NOW, true)).toBe('fresh');
     expect(sourceStatus(entry, ago(3), NOW, false)).toBe('fresh');
+  });
+
+  it('intraday: fetched 2 hours ago is fresh, 4 hours ago stale', () => {
+    const entry: Entry = { cadence: 'intraday', schedule: INTRADAY_JOB };
+    expect(sourceStatus(entry, ago(2), NOW, false)).toBe('fresh');
+    expect(sourceStatus(entry, ago(4), NOW, false)).toBe('stale');
+  });
+
+  it('intraday needs a poll at least every 3 hours of the day', () => {
+    expect(scheduleBelowTarget({ cadence: 'intraday', schedule: INTRADAY_JOB })).toBe(false);
+    // Once a day, or a gap of 4 hours round midnight, is below the target.
+    expect(scheduleBelowTarget({ cadence: 'intraday', schedule: DAILY_JOB })).toBe(true);
+    expect(
+      scheduleBelowTarget({
+        cadence: 'intraday',
+        schedule: { ...INTRADAY_JOB, cron: '23 2-22/2 * * *' },
+      }),
+    ).toBe(true);
+    // Every two hours from 01:23 to 23:23 meets it, and so does a daily cadence.
+    expect(scheduleBelowTarget({ cadence: 'daily', schedule: INTRADAY_JOB })).toBe(false);
+  });
+
+  it('a records poll is the last fetch of its source', async () => {
+    const bucket = createMemoryBucket();
+    const polled = filingsRunContext({ bucket, now: new Date(ago(2)) });
+    await notePolls(polled, ['house-clerk-votes']);
+    const ctx = filingsRunContext({ bucket, now: NOW });
+    const result = await runFreshness(ctx, {
+      check: true,
+      sources: ['house-clerk-votes'],
+      states: 'all',
+      out: null,
+    });
+    expect(result.report.sources).toEqual([
+      expect.objectContaining({ id: 'house-clerk-votes', last_fetch: ago(2), status: 'fresh' }),
+    ]);
   });
 
   it('on publication', () => {

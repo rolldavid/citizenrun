@@ -277,6 +277,8 @@ describe('the command line', () => {
         'ops-snapshot',
         'records-congress',
         'records-openstates',
+        'records-daily-plan',
+        'records-local',
         'records-build',
         'records-bundle',
         'records-audit',
@@ -1992,10 +1994,12 @@ describe('the records ingest commands', () => {
     const { deps } = fixtureDeps();
     expect(await main(['--help'], deps)).toBe(0);
     const help = printed.join('\n');
-    expect(help).toContain('  records-congress [--dry-run]\n');
+    expect(help).toContain('  records-congress [--today] [--dry-run]\n');
     expect(help).toContain(
-      '  records-openstates --state <ST,ST|pilots> [--from-restore <dir> --month <YYYY-MM>] [--dry-run] [--plan-out <path>]',
+      '  records-openstates --state <ST,ST|pilots> [--from-restore <dir> --month <YYYY-MM>] [--dry-run] [--plan-out <path>], or records-openstates --daily --state <ST> [--dry-run]',
     );
+    expect(help).toContain('  records-daily-plan\n');
+    expect(help).toContain('  records-local --daily [--dry-run]\n');
   });
 
   it('--state pilots --plan-out writes the five pilot states in sort order', async () => {

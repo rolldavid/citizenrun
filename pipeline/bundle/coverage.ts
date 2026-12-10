@@ -1,11 +1,13 @@
 // PIPE-coverage-stats: written with every full bundle to reports/coverage/<version>.json.
 import {
   FRESHNESS_FAMILIES,
+  IsoDateSchema,
   IsoInstantSchema,
   RefIdSchema,
   StateCodeSchema,
 } from '@citizenrun/shared';
 import type { BResult, FreshnessFamily } from '@citizenrun/shared';
+import { BRecordBodySchema } from '@citizenrun/shared/kinds';
 import { z } from 'zod';
 import type { CrawlPage } from '../crawl/change.ts';
 import { CRAWL_CATEGORIES, changeEventKeys, readChangeEvents } from '../crawl/change-events.ts';
@@ -30,7 +32,15 @@ import { bucketKeys } from '../lib/bucket.ts';
 import { HostRegistry } from '../lib/fetch/hosts.ts';
 import { FRESHNESS_TABLES, freshnessRow, staleFieldCounts } from '../lib/freshness.ts';
 import type { FreshnessRow } from '../lib/freshness.ts';
+import {
+  StageOutputMismatchError,
+  StageOutputMissingError,
+  readStageMeta,
+  readStageRows,
+} from '../lib/runner.ts';
 import type { RunContext, StageMeta } from '../lib/runner.ts';
+import { NdjsonLineError } from '../lib/ndjson.ts';
+import { RECORDS_STAGE } from '../records/bundle-rows.ts';
 import { FINANCE_ADAPTERS } from '../sources/finance-adapters.ts';
 import { isStateExportRow } from '../sources/state-results/merge.ts';
 import type { AssembledRows } from './assemble.ts';
@@ -112,6 +122,18 @@ const RegistrationCoverageSchema = z.strictObject({
   conflicts: n,
 });
 
+/**
+ * A record body's "records as of" line (D-945): the latest vote date its scope's newest
+ * records output holds, null when it holds none, and when that output was built, so a body past
+ * its target shows its age.
+ */
+export const RecordsAsOfSchema = z.strictObject({
+  body_key: z.string().min(1).max(80),
+  as_of: IsoDateSchema.nullable(),
+  built_at: IsoInstantSchema,
+});
+export type RecordsAsOf = z.infer<typeof RecordsAsOfSchema>;
+
 const StateStatsSchema = z.strictObject({
   units: z.strictObject({
     county: n,
@@ -178,6 +200,8 @@ const StateStatsSchema = z.strictObject({
   budgets: BudgetCoverageSchema.optional(),
   /** The districts' registered voters (PIPE-registration); always written, absent from older reports. */
   registration: RegistrationCoverageSchema.optional(),
+  /** Each record body's records as of, present when the writer read them (`recordsAsOf`). */
+  records: z.array(RecordsAsOfSchema).optional(),
 });
 
 /** PIPE-coverage-stats, with each state's `filing_adapters` and `results_export`. */
@@ -243,6 +267,8 @@ export type CoverageInput = {
   readonly conflicts?: ReadonlyMap<string, number>;
   /** Each state's daily crawl counts (`crawlCoverage`); a state not in the map has none known. */
   readonly crawl?: ReadonlyMap<string, CrawlCoverage>;
+  /** Each scope's record bodies as of (`recordsAsOf`); a scope not in the map has none. */
+  readonly records?: ReadonlyMap<string, readonly RecordsAsOf[]>;
 };
 
 /** The number of conflict rows of each state, read from reports/conflicts/ (PIPE-coverage-stats). */
@@ -258,6 +284,46 @@ export async function conflictCounts(
 }
 
 const DAY_MS = 86_400_000;
+
+/**
+ * Each scope's record bodies as of (D-945), from the newest complete records output of each
+ * of `scopes` (`US` and the states): its `record_bodies` rows' `as_of` and the output's
+ * `finished_at`. A scope with no output, or one that does not read, is left out (logged).
+ */
+export async function recordsAsOf(
+  ctx: Pick<RunContext, 'bucket' | 'log'>,
+  scopes: readonly string[],
+): Promise<ReadonlyMap<string, readonly RecordsAsOf[]>> {
+  const out = new Map<string, readonly RecordsAsOf[]>();
+  for (const scope of scopes) {
+    const meta = await readStageMeta(ctx.bucket, RECORDS_STAGE, scope);
+    if (meta === null) continue;
+    const rows: RecordsAsOf[] = [];
+    try {
+      for await (const body of readStageRows(
+        ctx.bucket,
+        RECORDS_STAGE,
+        scope,
+        'record_bodies',
+        BRecordBodySchema,
+      )) {
+        rows.push({ body_key: body.source_key, as_of: body.as_of, built_at: meta.finished_at });
+      }
+    } catch (error) {
+      if (
+        !(error instanceof StageOutputMismatchError) &&
+        !(error instanceof StageOutputMissingError) &&
+        !(error instanceof NdjsonLineError)
+      ) {
+        throw error;
+      }
+      ctx.log.warn('coverage.records_unreadable', { scope });
+      continue;
+    }
+    out.set(scope, rows);
+  }
+  return out;
+}
 const CRAWL_WINDOW_DAYS = 7;
 
 function dayBefore(today: string, days: number): string {
@@ -932,6 +998,7 @@ function stateStats(
     freshness: freshnessCounts(input.state, rows, ctx),
     conflicts: ctx.conflicts?.get(input.state) ?? 0,
     ...(ctx.crawl === undefined ? {} : { crawl: ctx.crawl.get(input.state) ?? CRAWL_NOT_KNOWN }),
+    ...(ctx.records === undefined ? {} : { records: [...(ctx.records.get(input.state) ?? [])] }),
     budgets: budgetCounts(rows),
     registration: registrationCounts(rows, input.registration?.coverage ?? []),
   };

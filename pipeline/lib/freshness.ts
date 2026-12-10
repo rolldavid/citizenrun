@@ -20,9 +20,9 @@ import { FinancePageRowSchema, S05_FINANCE_FILES } from '../stages/s05-finance-r
 import { openWindowStates } from '../stages/s06-crawl.ts';
 import { StageFileInvalid, listStageStates, loadStageRows } from '../stages/shared/stage-io.ts';
 import { QuoteRowSchema, S03_FILES } from '../templates/output.ts';
-import { bucketKeys } from './bucket.ts';
+import { BucketJsonError, RECORDS_PREFIXES, bucketKeys } from './bucket.ts';
 import { CronError, firesEvery, parseCron } from './cron.ts';
-import type { CronPeriod } from './cron.ts';
+import type { Cron, CronPeriod } from './cron.ts';
 import {
   CADENCES,
   ScheduleSchema,
@@ -144,9 +144,14 @@ const PERIOD_DAYS: readonly [CronPeriod, number][] = [
   ['day', 1],
 ];
 
+/** An `intraday` source is fresh while its last fetch is at most this old (D-945). */
+export const INTRADAY_WINDOW_HOURS = 3;
+
 /** How often a schedule must fire for a cadence. */
 function neededPeriod(cadence: Cadence, everyDays: number | null): CronPeriod {
   switch (cadence) {
+    case 'intraday':
+      return 'day';
     case 'hourly_in_filing_window':
       return 'hour';
     case 'nightly':
@@ -166,6 +171,8 @@ function neededPeriod(cadence: Cadence, everyDays: number | null): CronPeriod {
 /** The cadence's window, in milliseconds: a last fetch at most this old is fresh. */
 function cadenceWindowMs(cadence: Cadence, everyDays: number | null, windowOpen: boolean): number {
   switch (cadence) {
+    case 'intraday':
+      return INTRADAY_WINDOW_HOURS * HOUR_MS;
     case 'nightly':
     case 'daily':
       return 30 * HOUR_MS;
@@ -182,6 +189,22 @@ function cadenceWindowMs(cadence: Cadence, everyDays: number | null, windowOpen:
   }
 }
 
+/**
+ * True when a cron leaves more than INTRADAY_WINDOW_HOURS between two firing hours of a day,
+ * counted round midnight: an `intraday` source needs a poll inside each window.
+ */
+function intradayGapTooLong(cron: Cron): boolean {
+  const hours = [...cron.hours].sort((a, b) => a - b);
+  const first = hours[0];
+  if (first === undefined) return true;
+  let previous = first;
+  for (const hour of hours.slice(1)) {
+    if (hour - previous > INTRADAY_WINDOW_HOURS) return true;
+    previous = hour;
+  }
+  return first + 24 - previous > INTRADAY_WINDOW_HOURS;
+}
+
 /** True when the schedule's job runs less often than the cadence needs. */
 export function scheduleBelowTarget(
   entry: Pick<SourceEntry, 'cadence' | 'schedule' | 'publication'>,
@@ -193,7 +216,8 @@ export function scheduleBelowTarget(
   const needed = neededPeriod(cadence, entry.publication?.every_days ?? null);
   let fires: boolean;
   try {
-    fires = firesEvery(parseCron(schedule.cron), needed);
+    const cron = parseCron(schedule.cron);
+    fires = firesEvery(cron, needed) && (cadence !== 'intraday' || !intradayGapTooLong(cron));
   } catch (error) {
     if (error instanceof CronError) {
       return true;
@@ -226,6 +250,41 @@ export function sourceStatus(
   const age = now.getTime() - Date.parse(lastFetch);
   const window = cadenceWindowMs(cadence, entry.publication?.every_days ?? null, windowOpen);
   return age <= window ? 'fresh' : 'stale';
+}
+
+/**
+ * `pipeline-state/records/polls.json`: the last poll of each records source read by the same-day
+ * and daily runs (D-945), whose stage output is rewritten only when a run adds a row, so a poll that
+ * found nothing new still counts as a fetch. Written by those commands after a run, never read
+ * from a source.
+ */
+export const RECORDS_POLLS_KEY = `${RECORDS_PREFIXES.state}polls.json`;
+
+export const RecordsPollsSchema = z.strictObject({
+  sources: z.record(z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/), IsoInstantSchema),
+});
+export type RecordsPolls = z.infer<typeof RecordsPollsSchema>;
+
+/** The polls file, or an empty one when it is absent or unreadable (logged). */
+export async function readRecordsPolls(
+  ctx: Pick<RunContext, 'bucket' | 'log'>,
+): Promise<RecordsPolls> {
+  try {
+    return (await ctx.bucket.getJson(RECORDS_POLLS_KEY, RecordsPollsSchema)) ?? { sources: {} };
+  } catch (error) {
+    if (!(error instanceof BucketJsonError)) throw error;
+    ctx.log.warn('freshness.unreadable', { file: RECORDS_POLLS_KEY });
+    return { sources: {} };
+  }
+}
+
+/** Records `ctx.now` as the last poll of each source id (a read-modify-write of the polls file). */
+export async function notePolls(ctx: RunContext, sourceIds: readonly string[]): Promise<void> {
+  if (sourceIds.length === 0) return;
+  const current = await readRecordsPolls(ctx);
+  const sources = { ...current.sources };
+  for (const id of sourceIds) sources[id] = ctx.now.toISOString();
+  await ctx.bucket.putJson(RECORDS_POLLS_KEY, { sources }, RecordsPollsSchema);
 }
 
 /** What the home shows was fetched, newest instant per dataset id, source id, host and photo run. */
@@ -334,6 +393,10 @@ export async function collectFetchEvidence(ctx: RunContext): Promise<FetchEviden
   // attempt is its proof: like a dataset's revalidation (D-968), it counts as a fetch.
   for (const [source, attempt] of Object.entries(await readAttempts(ctx.bucket))) {
     if (attempt.outcome === 'not_modified') newer(snapshots, source, attempt.attempted_at);
+  }
+  // The records sources polled by the same-day and daily runs (D-945).
+  for (const [source, at] of Object.entries((await readRecordsPolls(ctx)).sources)) {
+    newer(snapshots, source, at);
   }
   for (const state of await listStageStates(ctx, 's03-templates')) {
     for (const quote of await readRowsQuietly(

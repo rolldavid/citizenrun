@@ -464,7 +464,14 @@ describe('SourcesFileSchema', () => {
     for (const cadence of ['quarterly', 'per_filing', 'per_run']) {
       expect(problemsOf(sourceYaml({ cadence }), SourcesFileSchema), cadence).toHaveLength(1);
     }
-    for (const cadence of ['nightly', 'hourly_in_filing_window', 'daily', 'weekly', 'monthly']) {
+    for (const cadence of [
+      'intraday',
+      'nightly',
+      'hourly_in_filing_window',
+      'daily',
+      'weekly',
+      'monthly',
+    ]) {
       expect(problemsOf(sourceYaml({ cadence }), SourcesFileSchema), cadence).toEqual([]);
     }
   });

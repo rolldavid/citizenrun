@@ -142,6 +142,8 @@ const ZipFileSchema = z.strictObject({
 
 /** How often a source must be read again to meet its field family's target (PIPE-data-registers, D-945). */
 export const CADENCES = [
+  // Polled several times a day; target: the same day (D-945).
+  'intraday',
   'nightly',
   'hourly_in_filing_window',
   'daily',

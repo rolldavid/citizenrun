@@ -1,0 +1,201 @@
+// records-daily-plan (PIPE-wf-records, D-945): which states the daily states job reads; and the two records
+// workflows, which share one publisher group.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { parse } from 'yaml';
+import { writeChangeEvents } from '../crawl/change-events.ts';
+import type { ChangeEvent } from '../crawl/change-events.ts';
+import { loadRecordsBodies } from '../lib/data-files-records.ts';
+import { dataDir, repoRoot } from '../lib/paths.ts';
+import { filingsRunContext } from '../testing/filings.ts';
+import { createMemoryBucket } from '../testing/memory-bucket.ts';
+import { loadDailyFiles } from './daily-file.ts';
+import type { DailyRecordsFile } from './daily-file.ts';
+import { inSession, isListingChange, planDailyStates, runDailyPlan } from './daily-plan.ts';
+import { writeDailyAdditions } from './openstates.ts';
+
+const bodies = loadRecordsBodies(dataDir()) ?? [];
+const files = loadDailyFiles(repoRoot());
+
+function fileOf(state: string): DailyRecordsFile {
+  const file = files.get(state);
+  if (file === undefined) throw new Error(`no daily file for ${state}`);
+  return file;
+}
+
+/** North Carolina's file with one session, from `start` to `end`. */
+function ncWith(start: string, end: string | null): DailyRecordsFile {
+  const nc = fileOf('NC');
+  return {
+    ...nc,
+    openstates: {
+      ...nc.openstates,
+      sessions: [{ id: '2027', name: 'Fixture session', start, end }],
+    },
+  };
+}
+
+function listingEvent(file: DailyRecordsFile, observedAt: string): ChangeEvent {
+  return {
+    url: file.own_source.listing_url,
+    host: file.own_source.host,
+    state: file.state,
+    site_key: 'legislature:fixture',
+    category: 'legislature',
+    page_kind: 'roll_calls',
+    kind: 'changed',
+    previous_change_sha256: 'a'.repeat(64),
+    change_sha256: 'b'.repeat(64),
+    text_sha256: 'c'.repeat(64),
+    observed_at: observedAt,
+    previous_checked_at: null,
+  };
+}
+
+describe('records-daily-plan', () => {
+  const outOfSession = ncWith('2025-01-11', '2026-07-01');
+  const only = (file: DailyRecordsFile) => new Map([[file.state, file]]);
+
+  it('a state out of session with no listing change is not planned', () => {
+    expect(inSession(outOfSession, '2026-12-09')).toBe(false);
+    expect(
+      planDailyStates({
+        files: only(outOfSession),
+        bodies,
+        today: '2026-12-09',
+        changed: new Set(),
+      }),
+    ).toEqual([]);
+  });
+
+  it('a listing change plans it', () => {
+    expect(
+      planDailyStates({
+        files: only(outOfSession),
+        bodies,
+        today: '2026-12-09',
+        changed: new Set(['NC']),
+      }),
+    ).toEqual(['NC']);
+  });
+
+  it('a current session plans it, an open-ended one included', () => {
+    for (const file of [ncWith('2026-12-01', '2027-07-01'), ncWith('2026-12-01', null)]) {
+      expect(
+        planDailyStates({ files: only(file), bodies, today: '2026-12-09', changed: new Set() }),
+      ).toEqual(['NC']);
+    }
+    // A session that has not started yet does not.
+    expect(inSession(ncWith('2027-01-14', null), '2026-12-09')).toBe(false);
+  });
+
+  it('a state with a daily file and no Open States body is never planned', () => {
+    const al = fileOf('AL');
+    expect(bodies.some((body) => body.state === 'AL')).toBe(false);
+    expect(
+      planDailyStates({
+        files: only({ ...al, openstates: ncWith('2026-12-01', null).openstates }),
+        bodies,
+        today: '2026-12-09',
+        changed: new Set(['AL']),
+      }),
+    ).toEqual([]);
+  });
+
+  it("the crawl's change event on the listing after the state's last daily run plans it", async () => {
+    const bucket = createMemoryBucket();
+    const nc = fileOf('NC');
+    const ctx = filingsRunContext({ bucket, now: '2026-12-09T11:41:00.000Z' });
+    const map = new Map([['NC', outOfSession]]);
+    // No change event: nothing planned, and the line is the empty array.
+    expect((await runDailyPlan(ctx, map, bodies)).line).toBe('states=[]');
+    // A page gone is not a change; another page of the host is not the listing.
+    expect(isListingChange(nc, { ...listingEvent(nc, ctx.now.toISOString()), kind: 'gone' })).toBe(
+      false,
+    );
+    expect(
+      isListingChange(nc, {
+        ...listingEvent(nc, ctx.now.toISOString()),
+        url: 'https://www.ncleg.gov/Members/MemberList/H',
+        page_kind: 'roster',
+      }),
+    ).toBe(false);
+    await writeChangeEvents(ctx, 'NC', '2026-12-09', 'NC-0', [
+      listingEvent(nc, '2026-12-09T06:00:00.000Z'),
+    ]);
+    expect((await runDailyPlan(ctx, map, bodies)).line).toBe('states=["NC"]');
+    // A daily run after the change: the change is behind it.
+    const after = filingsRunContext({ bucket, now: '2026-12-09T07:00:00.000Z' });
+    await writeDailyAdditions(
+      after,
+      'NC',
+      { rollCalls: [], memberVotes: [], members: [], measures: [], versions: [], sponsors: [] },
+      { source: 'nc-votes', counts: {}, conflicts: [] },
+    );
+    expect((await runDailyPlan(ctx, map, bodies)).states).toEqual([]);
+  });
+});
+
+// --- The records workflows (PIPE-wf-records) ---
+
+type YamlMap = Record<string, unknown>;
+
+function workflow(file: string): YamlMap {
+  return parse(readFileSync(join(repoRoot(), '.github', 'workflows', file), 'utf8')) as YamlMap; // a workflow file is a YAML map
+}
+
+function jobs(flow: YamlMap): Record<string, YamlMap> {
+  return flow['jobs'] as Record<string, YamlMap>; // the workflow file's jobs map
+}
+
+describe('the records workflows', () => {
+  const daily = workflow('pipeline-records-daily.yml');
+  const records = workflow('pipeline-records.yml');
+
+  it('both name the one pipeline-records concurrency group, so two publishers never race', () => {
+    for (const flow of [daily, records]) {
+      expect(flow['concurrency']).toEqual({
+        group: 'pipeline-records',
+        'cancel-in-progress': false,
+      });
+    }
+  });
+
+  it('the daily workflow runs Congress every two hours and the states daily at 11:41', () => {
+    const on = daily['on'] as { schedule: { cron: string }[] }; // the workflow's triggers
+    expect(on.schedule.map((entry) => entry.cron)).toEqual(['23 1-23/2 * * *', '41 11 * * *']);
+    const ids = Object.keys(jobs(daily));
+    expect(ids).toEqual(['congress', 'states-plan', 'states', 'states-build', 'local', 'promote']);
+    expect(String(jobs(daily)['congress']?.['if'])).toContain(
+      "github.event.schedule == '23 1-23/2 * * *'",
+    );
+    for (const id of ['states-plan', 'local']) {
+      expect(String(jobs(daily)[id]?.['if']), id).toContain(
+        "github.event.schedule == '41 11 * * *'",
+      );
+    }
+  });
+
+  it('the Open States key reaches the states matrix job only, as an environment value', () => {
+    const text = readFileSync(
+      join(repoRoot(), '.github', 'workflows', 'pipeline-records-daily.yml'),
+      'utf8',
+    );
+    expect(text.match(/secrets\.OPENSTATES_API_KEY/g)).toHaveLength(1);
+    for (const [id, job] of Object.entries(jobs(daily))) {
+      const mentions = JSON.stringify(job).includes('OPENSTATES_API_KEY');
+      expect(mentions, id).toBe(id === 'states');
+    }
+    expect(JSON.stringify(jobs(records))).not.toContain('OPENSTATES_API_KEY');
+  });
+
+  it('the local job skips Saturday (UTC) and no job runs in a container', () => {
+    const local = JSON.stringify(jobs(daily)['local']);
+    expect(local).toContain('date -u +%u');
+    expect(local).toContain("= '6'");
+    for (const [id, job] of Object.entries(jobs(daily))) {
+      expect(job['container'], id).toBeUndefined();
+    }
+  });
+});
