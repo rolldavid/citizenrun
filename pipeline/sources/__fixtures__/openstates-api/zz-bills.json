@@ -1,0 +1,186 @@
+{
+  "results": [
+    {
+      "id": "ocd-bill/00000000-0000-4000-8000-00000000b001",
+      "session": "2026",
+      "jurisdiction": {
+        "id": "ocd-jurisdiction/country:us/state:zz/government",
+        "name": "Fixture State",
+        "classification": "state"
+      },
+      "from_organization": {
+        "id": "ocd-organization/00000000-0000-4000-8000-0000000000c1",
+        "name": "Fixture House",
+        "classification": "lower"
+      },
+      "identifier": "HB 1",
+      "title": "Fixture Act",
+      "classification": ["bill"],
+      "subject": ["FIXTURE; SUBJECT", "Fixture \"quoted\" subject"],
+      "extras": {},
+      "created_at": "2026-12-01T10:00:00.000000+00:00",
+      "updated_at": "2026-12-08T19:04:05.123456+00:00",
+      "openstates_url": "https://fixture.example.test/zz/bills/2026/HB1/",
+      "first_action_date": "2026-12-01",
+      "latest_action_date": "2026-12-08",
+      "latest_action_description": "Passed third reading",
+      "latest_passage_date": "2026-12-08",
+      "abstracts": [{ "abstract": "A fixture abstract.", "note": "" }],
+      "sponsorships": [
+        {
+          "id": "00000000-0000-4000-8000-0000000000f1",
+          "name": "Fixture One",
+          "entity_type": "person",
+          "organization": null,
+          "person": {
+            "id": "ocd-person/00000000-0000-4000-8000-0000000000a1",
+            "name": "Fixture One",
+            "party": "Fixture Party",
+            "current_role": null
+          },
+          "primary": true,
+          "classification": "primary"
+        },
+        {
+          "id": "00000000-0000-4000-8000-0000000000f2",
+          "name": "Fixture Two",
+          "entity_type": "person",
+          "organization": null,
+          "person": {
+            "id": "ocd-person/00000000-0000-4000-8000-0000000000a2",
+            "name": "Fixture Two",
+            "party": "Fixture Party",
+            "current_role": null
+          },
+          "primary": false,
+          "classification": "cosponsor"
+        }
+      ],
+      "versions": [
+        {
+          "id": "00000000-0000-4000-8000-0000000000d1",
+          "note": "Introduced",
+          "date": "2026-12-01",
+          "classification": "",
+          "links": [
+            {
+              "url": "https://legislature.example.test/2026/hb1/introduced.pdf",
+              "media_type": "application/pdf"
+            }
+          ]
+        },
+        {
+          "id": "00000000-0000-4000-8000-0000000000d2",
+          "note": "Engrossed",
+          "date": "2026-12-08",
+          "classification": "",
+          "links": [
+            {
+              "url": "https://legislature.example.test/2026/hb1/engrossed.pdf",
+              "media_type": "application/pdf"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        { "url": "https://legislature.example.test/2026/hb1", "note": null }
+      ],
+      "votes": [
+        {
+          "id": "ocd-vote/00000000-0000-4000-8000-00000000e001",
+          "motion_text": "Third Reading",
+          "motion_classification": ["passage", "reading-3"],
+          "start_date": "2026-12-08T13:47:00-05:00",
+          "result": "pass",
+          "identifier": "",
+          "extras": {},
+          "organization": {
+            "id": "ocd-organization/00000000-0000-4000-8000-0000000000c1",
+            "name": "Fixture House",
+            "classification": "lower"
+          },
+          "votes": [
+            {
+              "id": "00000000-0000-4000-8000-000000000101",
+              "option": "yes",
+              "voter_name": "Fixture One",
+              "voter": {
+                "id": "ocd-person/00000000-0000-4000-8000-0000000000a1",
+                "name": "Fixture One",
+                "party": "Fixture Party",
+                "current_role": null
+              }
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000000102",
+              "option": "no",
+              "voter_name": "Fixture Two",
+              "voter": {
+                "id": "ocd-person/00000000-0000-4000-8000-0000000000a2",
+                "name": "Fixture Two",
+                "party": "Fixture Party",
+                "current_role": null
+              }
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000000103",
+              "option": "not voting",
+              "voter_name": "Fixture Three",
+              "voter": {
+                "id": "ocd-person/00000000-0000-4000-8000-0000000000a3",
+                "name": "Fixture Three",
+                "party": "Fixture Party",
+                "current_role": null
+              }
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000000104",
+              "option": "excused",
+              "voter_name": "Fixture Four",
+              "voter": {
+                "id": "ocd-person/00000000-0000-4000-8000-0000000000a4",
+                "name": "Fixture Four",
+                "party": "Fixture Party",
+                "current_role": null
+              }
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000000105",
+              "option": "other",
+              "voter_name": "Fixture Five",
+              "voter": {
+                "id": "ocd-person/00000000-0000-4000-8000-0000000000a5",
+                "name": "Fixture Five",
+                "party": "Fixture Party",
+                "current_role": null
+              }
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000000106",
+              "option": "yes",
+              "voter_name": "Present",
+              "voter": null
+            },
+            {
+              "id": "00000000-0000-4000-8000-000000000107",
+              "option": "yes",
+              "voter_name": "Fixture Six",
+              "voter": null
+            }
+          ],
+          "counts": [
+            { "option": "yes", "value": 2 },
+            { "option": "no", "value": 1 },
+            { "option": "not voting", "value": 1 },
+            { "option": "excused", "value": 1 },
+            { "option": "other", "value": 1 }
+          ],
+          "sources": [
+            { "url": "https://legislature.example.test/2026/votes/house/1", "note": null }
+          ]
+        }
+      ]
+    }
+  ],
+  "pagination": { "per_page": 20, "page": 1, "max_page": 1, "total_items": 1 }
+}
