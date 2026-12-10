@@ -133,13 +133,17 @@ function disallowedResult(
       logOutcome(ctx, req, 'deferred', { reason });
       return { kind: 'deferred', reason };
     case 'blocked_host':
-      // A host stopped for this run, or marked from CI (the fetcher queued the URL then).
+    case 'needs_browser':
+    case 'local_only':
+      // A host stopped for this run, or marked from CI (the fetcher queued the URL then), or one
+      // this process cannot read without a browser.
       logOutcome(ctx, req, 'refused', { reason });
       return { kind: 'refused', host: DOCQUERY_HOST, status: null };
     case 'election_night':
     case 'election_night_pace':
     case 'not_https':
     case 'retry_later':
+    case 'host_cap':
       logOutcome(ctx, req, 'unavailable', { reason: 'fetch_error' });
       return { kind: 'unavailable', reason: 'fetch_error' };
   }

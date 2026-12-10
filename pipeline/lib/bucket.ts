@@ -433,12 +433,35 @@ export const bucketKeys = Object.freeze({
   ownerSaveSidecar: (folder: string, id: string) =>
     `owner-saves/${ownerFolder(folder)}/${saveId(id)}.meta.json`,
   ownerSavesIndex: () => 'pipeline-state/owner-saves/index.json',
+  /** Each host's collection mode and strikes (PIPE-host-registry, D-1005). */
+  browserHostModes: () => 'pipeline-state/browser/host-modes.json',
+  /** One day's browser probe report. */
+  browserProbe: (d: string) => `pipeline-state/browser/probe/${date(d)}.json`,
+  /** One run's provenance rows of rendered pages and downloads (PIPE-browser). */
+  browserManifest: (run: string) => `pipeline-state/browser/manifests/${runId(run)}.ndjson.gz`,
+  /** A collected copy for an authoring stage or a dataset reader; the stamp is `YYYYMMDDTHHMMSSZ`. */
+  collected: (sourceId: string, stamp: string, extension: string) =>
+    `collected/${slug(sourceId)}/${opsStamp(stamp)}.${ext(extension)}`,
+  /** The manifest row of a collected copy, as its sidecar. */
+  collectedMeta: (sourceId: string, stamp: string) =>
+    `collected/${slug(sourceId)}/${opsStamp(stamp)}.meta.json`,
+  /** A probe capture, deleted after 14 days by housekeeping. */
+  fixtureCapture: (run: string, sha256: string, extension: string) =>
+    `fixtures-capture/${runId(run)}/${sha(sha256)}.${ext(extension)}`,
+  /** The Corpus Law calls of one month (D-1005). */
+  corpusLawLedger: (m: string) => `pipeline-state/corpus-law/${month(m)}.json`,
+  /** The coverage difference between two bundle versions. */
+  coverageDiff: (before: string, after: string) =>
+    `reports/coverage-diff/${check(before, VERSION, 'bundle version')}..${check(after, VERSION, 'bundle version')}.json`,
 
   // Listing prefixes.
   runRecordsPrefix: (d?: string) =>
     d === undefined ? 'reports/runs/' : `reports/runs/${date(d)}/`,
   opsPrefix: () => 'reports/ops/',
   ownerSavesPrefix: () => 'owner-saves/',
+  collectedPrefix: (sourceId?: string) =>
+    sourceId === undefined ? 'collected/' : `collected/${slug(sourceId)}/`,
+  fixtureCapturePrefix: () => 'fixtures-capture/',
   rawFilingsPrefix: (st?: string) =>
     st === undefined ? 'raw/filings/' : `raw/filings/${state(st)}/`,
   rawFecFilingsPrefix: () => 'raw/fec-filings/',

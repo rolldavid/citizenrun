@@ -1,5 +1,7 @@
 // The owner's fetch of the URLs that hosts refused to CI runners (PIPE-local-fetch; D-087, D-326).
 // It uses the same fetcher, so every rule of the crawl policy holds; it never changes address.
+// Under collect-local (D-1005) a queued page is rendered by the owner's visible browser, which
+// sends the same user agent and passes the same host lock; files still go through the fetcher.
 import {
   logSnapshotOutcome,
   runSnapshots,
@@ -10,6 +12,7 @@ import type { SnapshotOutcome } from '../crawlers/archiver.ts';
 import { bucketKeys } from './bucket.ts';
 import type { SnapshotSource } from './data-files.ts';
 import type { BrowserSession } from './fetch/browser.ts';
+import type { BrowserPath } from './fetch/types.ts';
 import { HostRegistry, readQueue, removeFromQueue } from './fetch/hosts.ts';
 import type { QueueEntry } from './fetch/hosts.ts';
 import type { RunContext } from './runner.ts';
@@ -53,8 +56,61 @@ async function finishFecRaw(
 
 type Step = 'fetched' | 'left' | 'stopped';
 
+/** The extensions of a URL's last path segment that name a page rather than a file. */
+const PAGE_EXTENSIONS: ReadonlySet<string> = new Set([
+  'htm',
+  'html',
+  'shtml',
+  'xhtml',
+  'asp',
+  'aspx',
+  'php',
+  'jsp',
+  'cfm',
+  'do',
+]);
+
+/** True when the URL names a page: its last path segment has no extension, or a page's. */
+export function isPageUrl(url: string): boolean {
+  let path: string;
+  try {
+    path = new URL(url).pathname;
+  } catch {
+    return false;
+  }
+  const last = path.slice(path.lastIndexOf('/') + 1);
+  const dot = last.lastIndexOf('.');
+  return dot <= 0 || PAGE_EXTENSIONS.has(last.slice(dot + 1).toLowerCase());
+}
+
+/** A queued page rendered by the headed browser path into the raw cache, as the CI run would have. */
+async function renderQueued(entry: QueueEntry, pages: () => Promise<BrowserPath>): Promise<Step> {
+  const path = await pages();
+  const result = await path.render({
+    url: entry.url,
+    class: entry.class,
+    purpose: entry.purpose,
+    ...(entry.state === null ? {} : { state: entry.state }),
+  });
+  switch (result.kind) {
+    case 'ok':
+    case 'not_modified':
+      return 'fetched';
+    case 'challenge':
+      return 'stopped';
+    case 'disallowed':
+    case 'error':
+      return 'left';
+  }
+}
+
 /** One queued URL, finished as the CI run would have finished it. */
-async function finishQueued(ctx: RunContext, entry: QueueEntry, host: string): Promise<Step> {
+async function finishQueued(
+  ctx: RunContext,
+  entry: QueueEntry,
+  host: string,
+  pages: (() => Promise<BrowserPath>) | null,
+): Promise<Step> {
   const snapshot = SNAPSHOT_PURPOSE.exec(entry.purpose);
   if (snapshot !== null) {
     const source = snapshot[1] ?? '';
@@ -95,6 +151,9 @@ async function finishQueued(ctx: RunContext, entry: QueueEntry, host: string): P
     ctx.log.warn('local_fetch.unknown_purpose', { host, purpose: entry.purpose });
     return 'left';
   }
+  if (pages !== null && isPageUrl(entry.url)) {
+    return renderQueued(entry, pages);
+  }
   const result = await ctx.fetcher.fetch({
     url: entry.url,
     class: entry.class,
@@ -121,8 +180,11 @@ export async function runLocalFetch(
     /** The entries of data/snapshot-sources.yaml; those marked `blocked: true` are taken here. */
     snapshots: readonly SnapshotSource[];
     browser: () => Promise<BrowserSession>;
+    /** collect-local: the headed browser path that renders queued pages; absent, the fetcher reads them. */
+    pages?: (() => Promise<BrowserPath>) | undefined;
   },
 ): Promise<{ exitCode: 0 | 1; fetched: number; left: number }> {
+  const pages = opts.pages ?? null;
   const registry = new HostRegistry(ctx.bucket);
   await registry.load();
   const hosts = registry.blockedHosts();
@@ -145,7 +207,7 @@ export async function runLocalFetch(
         hostLeft += 1;
         continue;
       }
-      const step = await finishQueued(ctx, entry, host);
+      const step = await finishQueued(ctx, entry, host, pages);
       switch (step) {
         case 'fetched':
           await removeFromQueue(ctx.bucket, host, [entry.url]);

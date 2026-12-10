@@ -13,6 +13,8 @@ import {
   WV_COURT_CIRCUIT,
   WV_COURT_FAMILY,
   WV_COURT_MAGISTRATE,
+  WV_COURT_MUNICIPAL_LOCAL,
+  WV_COURT_MUNICIPAL_LOCAL_FILING,
   WV_COURT_NONPARTISAN,
   WV_COURT_SUPREME,
   wvCourtsPart,
@@ -88,7 +90,7 @@ let run: PilotRun;
 let countyKeys: ReadonlyMap<string, string>;
 
 beforeAll(async () => {
-  fragment = await fragmentTemplateForTest(FRAGMENT);
+  fragment = await fragmentTemplateForTest(FRAGMENT, { stubKinds: { municipality: 'city' } });
   rules = withStubIds(PART_RULES, fragment.template);
 });
 
@@ -136,10 +138,15 @@ describe('West Virginia courts fragment', () => {
         t.offices.filter((e) => COURT_TYPES.has(e.office_type)),
       ),
     ];
-    expect(entries).toHaveLength(2 + 30 + 27 + 55);
+    // Charleston's municipal judge (charter § 35) beside the state's courts.
+    expect(entries).toHaveLength(2 + 30 + 27 + 55 + 1);
     for (const entry of entries) {
       expect(wvCourtsPart.schedules, entry.key).toContain(entry.schedule);
-      expect(entry.track_set, entry.key).toBe(WV_COURT_NONPARTISAN);
+      expect(entry.track_set, entry.key).toBe(
+        entry.schedule === WV_COURT_MUNICIPAL_LOCAL
+          ? WV_COURT_MUNICIPAL_LOCAL_FILING
+          : WV_COURT_NONPARTISAN,
+      );
     }
     for (const id of [...wvCourtsPart.schedules, ...wvCourtsPart.trackSets]) {
       expect(id.startsWith('wv_court_'), id).toBe(true);
@@ -155,6 +162,7 @@ describe('West Virginia courts fragment', () => {
         WV_COURT_CIRCUIT,
         WV_COURT_FAMILY,
         WV_COURT_MAGISTRATE,
+        WV_COURT_MUNICIPAL_LOCAL,
       ]),
     );
   });

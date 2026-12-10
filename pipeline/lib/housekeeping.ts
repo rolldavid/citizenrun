@@ -58,11 +58,17 @@ const FILINGS_RUNS_PREFIX = 'pipeline-state/filings/runs/';
 const FILINGS_REPORTS_PREFIX = 'reports/filings/';
 const FILINGS_RUN_KEY =
   /^pipeline-state\/filings\/runs\/[A-Za-z0-9-]{1,64}\/(plan|[A-Z]{2})\.json$/;
+/** The browser collect runs' plans 30 days, by LastModified (their keys carry a run id, not a date). */
+const COLLECT_PLAN_DAYS = 30;
+const COLLECT_PLANS_PREFIX = 'pipeline-state/browser/collect-plans/';
+const COLLECT_PLAN_KEY = /^pipeline-state\/browser\/collect-plans\/[A-Za-z0-9-]{1,64}\.json$/;
 const FILINGS_REPORT_KEY = /^reports\/filings\/(\d{4}-\d{2}-\d{2})\/[A-Za-z0-9-]{1,64}\.json$/;
 /** An unnamed saved page is kept 400 days after its last naming (PIPE-housekeeping). */
 const PAGE_KEEP_DAYS = 400;
 const MONEY_POINTER = `${bucketKeys.bundlesIndexPrefix()}money.json`;
 const TXN_CYCLE = /^funding-private\/txn\/(\d{4})\//;
+/** Browser probe captures are kept 14 days by LastModified (PIPE-bucket-layout, D-1005). */
+const FIXTURE_CAPTURE_DAYS = 14;
 /** The owner's equal-treatment figures are kept 400 days by LastModified (12a section 13). */
 const EQUAL_TREATMENT_DAYS = 400;
 const VERSION_MAP_FILE = /^pipeline-state\/records\/version-map\/[a-z]{2}-[a-z]+\.ndjson\.gz$/;
@@ -89,11 +95,13 @@ export type HousekeepingReport = {
   readonly crawlReports: number;
   readonly filingsRuns: number;
   readonly filingsReports: number;
+  readonly collectPlans: number;
   readonly runRecords: number;
   readonly opsSnapshots: number;
   readonly fundingTxn: number;
   readonly fundingPages: number;
   readonly equalTreatment: number;
+  readonly fixtureCaptures: number;
 };
 
 /** A delete that would reach a prefix housekeeping never touches. */
@@ -102,7 +110,7 @@ export class HousekeepingGuardError extends Error {
 
   constructor() {
     super(
-      'housekeeping refused to delete under bundles/, assets/, reports/ (but reports/crawl/, reports/runs/, reports/filings/ and dated reports/ops/ files), field-reports/, pipeline-state/ (but pipeline-state/crawl/plan/, pipeline-state/changes/ and pipeline-state/filings/runs/), owner-saves/, record-reports/ or record-overrides/',
+      'housekeeping refused to delete under bundles/, assets/, reports/ (but reports/crawl/, reports/runs/, reports/filings/ and dated reports/ops/ files), field-reports/, pipeline-state/ (but pipeline-state/crawl/plan/, pipeline-state/changes/, pipeline-state/filings/runs/ and pipeline-state/browser/collect-plans/), owner-saves/, record-reports/ or record-overrides/',
     );
   }
 }
@@ -465,12 +473,14 @@ function expiredPages(
  * `pipeline-state/changes/` and `reports/crawl/` objects more than 400 days old, by their key's date
  * (PIPE-bucket-layout); the filings runs' `pipeline-state/filings/runs/` records more than 30 days
  * old by LastModified and their `reports/filings/` reports more than 400 days old by their key's
- * date (PIPE-bucket-layout); `reports/runs/` records more than 400 days old by their day folder and
- * dated `reports/ops/` snapshots more than 30 days old by their stamp. Never a key under
+ * date (PIPE-bucket-layout); the browser collect runs' `pipeline-state/browser/collect-plans/` plans
+ * more than 30 days old by LastModified; `reports/runs/` records more than 400 days old by their day folder and
+ * dated `reports/ops/` snapshots more than 30 days old by their stamp; `fixtures-capture/` objects
+ * more than 14 days old by LastModified (their keys carry a run id, not a date). Never a key under
  * `bundles/`, `assets/`, `reports/` (but `reports/crawl/`, `reports/runs/`, `reports/filings/` and
  * the dated snapshots; never `reports/ops/latest.json`), `field-reports/`, `pipeline-state/` (but
- * `pipeline-state/crawl/plan/`, `pipeline-state/changes/` and `pipeline-state/filings/runs/`),
- * `owner-saves/`, `record-reports/` or `record-overrides/`. A dry-run bucket deletes nothing.
+ * `pipeline-state/crawl/plan/`, `pipeline-state/changes/`, `pipeline-state/filings/runs/` and
+ * `pipeline-state/browser/collect-plans/`), `owner-saves/`, `record-reports/` or `record-overrides/`. A dry-run bucket deletes nothing.
  */
 export async function housekeeping(
   bucket: DataBucket,
@@ -572,6 +582,10 @@ export async function housekeeping(
     .filter((info) => now.getTime() - info.lastModified.getTime() > EQUAL_TREATMENT_DAYS * DAY_MS)
     .map((info) => info.key);
 
+  const fixtureCaptures = (await listAll(bucket, bucketKeys.fixtureCapturePrefix()))
+    .filter((info) => now.getTime() - info.lastModified.getTime() > FIXTURE_CAPTURE_DAYS * DAY_MS)
+    .map((info) => info.key);
+
   const pageObjects = await listAll(bucket, MONEY_PREFIXES.pages);
   const namedKey = bucketKeys.fundingStateKey('pages-named.json');
   const previous = (await bucket.readIndexFile(namedKey, PagesNamedSchema)) ?? {};
@@ -619,6 +633,15 @@ export async function housekeeping(
     FILINGS_REPORT_DAYS,
   );
 
+  // The browser collect runs' plans by LastModified.
+  const collectPlans = (await listAll(bucket, COLLECT_PLANS_PREFIX))
+    .filter(
+      (info) =>
+        COLLECT_PLAN_KEY.test(info.key) &&
+        now.getTime() - info.lastModified.getTime() > COLLECT_PLAN_DAYS * DAY_MS,
+    )
+    .map((info) => info.key);
+
   // The run records and dated ops snapshots (PIPE-run-records, PIPE-ops-snapshot); never
   // `reports/ops/latest.json`.
   const runRecords = await olderThan(
@@ -640,12 +663,13 @@ export async function housekeeping(
     ...fundingTxn,
     ...fundingPages,
     ...equalTreatment,
+    ...fixtureCaptures,
   ];
   if (doomed.some((key) => PROTECTED_PREFIXES.some((prefix) => key.startsWith(prefix)))) {
     throw new HousekeepingGuardError();
   }
   // The daily crawl's plans, change events and run reports, the filings runs' records and reports,
-  // the run records and the dated ops snapshots are the only keys under a protected prefix that housekeeping deletes
+  // the browser collect runs' plans, the run records and the dated ops snapshots are the only keys under a protected prefix that housekeeping deletes
   // (PIPE-bucket-layout, D-945, D-986); each list holds only keys under its own prefix.
   for (const [prefix, keys] of [
     [CRAWL_PLAN_PREFIX, crawlPlans],
@@ -653,6 +677,7 @@ export async function housekeeping(
     [CRAWL_REPORTS_PREFIX, crawlReports],
     [FILINGS_RUNS_PREFIX, filingsRuns],
     [FILINGS_REPORTS_PREFIX, filingsReports],
+    [COLLECT_PLANS_PREFIX, collectPlans],
     [RUN_RECORDS_PREFIX, runRecords],
     [OPS_PREFIX, opsSnapshots],
   ] as const) {
@@ -688,11 +713,13 @@ export async function housekeeping(
     crawlReports: crawlReports.length,
     filingsRuns: filingsRuns.length,
     filingsReports: filingsReports.length,
+    collectPlans: collectPlans.length,
     runRecords: runRecords.length,
     opsSnapshots: opsSnapshots.length,
     fundingTxn: fundingTxn.length,
     fundingPages: fundingPages.length,
     equalTreatment: equalTreatment.length,
+    fixtureCaptures: fixtureCaptures.length,
   };
   log.info('housekeeping.done', { ...report });
   return report;

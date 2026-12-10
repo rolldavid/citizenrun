@@ -1,0 +1,628 @@
+{
+  "jurisdiction": "FL",
+  "cycle": 2026,
+  "calendar": "read",
+  "sources": [
+    {
+      "id": "statute",
+      "title": "§ 106.07, Fla. Stat.: Reports; certification and filing",
+      "url": "https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0106/Sections/0106.07.html",
+      "retrievedOn": "2026-12-08",
+      "sha256": "bdf1166c2ffe4fd3b7e57174a2436bc141935b8e043ae574b9c6daaf63f13ca9"
+    },
+    {
+      "id": "primary_date",
+      "title": "§ 100.061, Fla. Stat.: Primary election",
+      "url": "https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0100/Sections/0100.061.html",
+      "retrievedOn": "2026-12-08",
+      "sha256": "6af01a31eaa3e975b14c651345dd4b2c66d9a0a55fe8f9dd2d892c835fb7a739"
+    },
+    {
+      "id": "statewide",
+      "title": "Calendar of Reporting Dates for 2026 Statewide Candidates registered with the Division of Elections",
+      "url": "https://files.floridados.gov/media/709819/2026-reporting-dates-statewide-candidates.pdf",
+      "retrievedOn": "2026-12-08",
+      "sha256": "630565ca9991e086bea030fde55955554394b8839d9e9077c9a2351c40daf823"
+    },
+    {
+      "id": "other",
+      "title": "Calendar of Reporting Dates for 2026 Candidates (other than statewide candidates) registered with the Division of Elections",
+      "url": "https://files.floridados.gov/media/709876/2026-reporting-dates-other-than-statewide-candidates.pdf",
+      "retrievedOn": "2026-12-08",
+      "sha256": "8456e06ab94ecd3b6d1b2877ac1ffa84fd579b37eb4707ceddb5c5fcb8a746a9"
+    }
+  ],
+  "reports": [
+    {
+      "source": "statewide",
+      "label": "2025 Q4",
+      "state": null,
+      "rule": "fl_q4",
+      "election": null,
+      "dueOn": "2026-01-12",
+      "periodEnd": "2025-12-31",
+      "recorded": {}
+    },
+    {
+      "source": "statewide",
+      "label": "2026 Q1",
+      "state": null,
+      "rule": "fl_q1",
+      "election": null,
+      "dueOn": "2026-04-10",
+      "periodEnd": "2026-03-31",
+      "recorded": {}
+    },
+    {
+      "source": "statewide",
+      "label": "2026 Q2",
+      "state": null,
+      "rule": "fl_q2",
+      "election": null,
+      "dueOn": "2026-06-10",
+      "periodEnd": "2026-05-31",
+      "recorded": {}
+    },
+    {
+      "source": "statewide",
+      "label": "2026 P1",
+      "state": null,
+      "rule": "fl_sw_p1",
+      "election": {
+        "date": "2026-08-18",
+        "kind": "primary"
+      },
+      "dueOn": "2026-06-19",
+      "periodEnd": "2026-06-12",
+      "recorded": {}
+    },
+    {
+      "source": "statewide",
+      "label": "2026 P1A",
+      "state": null,
+      "rule": "fl_sw_p1a",
+      "election": {
+        "date": "2026-08-18",
+        "kind": "primary"
+      },
+      "dueOn": "2026-06-26",
+      "periodEnd": "2026-06-19",
+      "recorded": {}
+    },
+    {
+      "source": "statewide",
+      "label": "2026 P2",
+      "state": null,
+      "rule": "fl_sw_p2",
+      "election": {
+        "date": "2026-08-18",
+        "kind": "primary"
+      },
+      "dueOn": "2026-07-03",
+      "periodEnd": "2026-06-26",
+      "recorded": {}
+    },
+    {
+      "source": "statewide",
+      "label": "2026 P2A",
+      "state": null,
+      "rule": "fl_sw_p2a",
+      "election": {
+        "date": "2026-08-18",
+        "kind": "primary"
+      },
+      "dueOn": "2026-07-10",
+      "periodEnd": "2026-07-03",
+      "recorded": {}
+    },
+    {
+      "source": "statewide",
+      "label": "2026 P3",
+      "state": null,
+      "rule": "fl_sw_p3",
+      "election": {
+        "date": "2026-08-18",
+        "kind": "primary"
+      },
+      "dueOn": "2026-07-17",
+      "periodEnd": "2026-07-10",
+      "recorded": {}
+    },
+    {
+      "source": "statewide",
+      "label": "2026 P4",
+      "state": null,
+      "rule": "fl_sw_p4",
+      "election": {
+        "date": "2026-08-18",
+        "kind": "primary"
+      },
+      "dueOn": "2026-07-24",
+      "periodEnd": "2026-07-17",
+      "recorded": {}
+    },
+    {
+      "source": "statewide",
+      "label": "2026 P5",
+      "state": null,
+      "rule": "fl_sw_p5",
+      "election": {
+        "date": "2026-08-18",
+        "kind": "primary"
+      },
+      "dueOn": "2026-07-31",
+      "periodEnd": "2026-07-24",
+      "recorded": {}
+    },
+    {
+      "source": "statewide",
+      "label": "2026 P6",
+      "state": null,
+      "rule": "fl_sw_p6",
+      "election": {
+        "date": "2026-08-18",
+        "kind": "primary"
+      },
+      "dueOn": "2026-08-07",
+      "periodEnd": "2026-07-31",
+      "recorded": {}
+    },
+    {
+      "source": "statewide",
+      "label": "2026 P7",
+      "state": null,
+      "rule": "fl_sw_p7",
+      "election": {
+        "date": "2026-08-18",
+        "kind": "primary"
+      },
+      "dueOn": "2026-08-14",
+      "periodEnd": "2026-08-13",
+      "recorded": {}
+    },
+    {
+      "source": "statewide",
+      "label": "2026 P7A",
+      "state": null,
+      "rule": "fl_sw_p7a",
+      "election": {
+        "date": "2026-08-18",
+        "kind": "primary"
+      },
+      "dueOn": "2026-08-21",
+      "periodEnd": "2026-08-14",
+      "recorded": {}
+    },
+    {
+      "source": "statewide",
+      "label": "2026 G1",
+      "state": null,
+      "rule": "fl_sw_g1",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-08-28",
+      "periodEnd": "2026-08-21",
+      "recorded": {}
+    },
+    {
+      "source": "statewide",
+      "label": "2026 G1A",
+      "state": null,
+      "rule": "fl_sw_g1a",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-09-04",
+      "periodEnd": "2026-08-28",
+      "recorded": {}
+    },
+    {
+      "source": "statewide",
+      "label": "2026 G2",
+      "state": null,
+      "rule": "fl_sw_g2",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-09-11",
+      "periodEnd": "2026-09-04",
+      "recorded": {}
+    },
+    {
+      "source": "statewide",
+      "label": "2026 G2A",
+      "state": null,
+      "rule": "fl_sw_g2a",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-09-18",
+      "periodEnd": "2026-09-11",
+      "recorded": {}
+    },
+    {
+      "source": "statewide",
+      "label": "2026 G3",
+      "state": null,
+      "rule": "fl_sw_g3",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-09-25",
+      "periodEnd": "2026-09-18",
+      "recorded": {}
+    },
+    {
+      "source": "statewide",
+      "label": "2026 G3A",
+      "state": null,
+      "rule": "fl_sw_g3a",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-10-02",
+      "periodEnd": "2026-09-25",
+      "recorded": {}
+    },
+    {
+      "source": "statewide",
+      "label": "2026 G4",
+      "state": null,
+      "rule": "fl_sw_g4",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-10-09",
+      "periodEnd": "2026-10-02",
+      "recorded": {}
+    },
+    {
+      "source": "statewide",
+      "label": "2026 G4A",
+      "state": null,
+      "rule": "fl_sw_g4a",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-10-16",
+      "periodEnd": "2026-10-09",
+      "recorded": {}
+    },
+    {
+      "source": "statewide",
+      "label": "2026 G5",
+      "state": null,
+      "rule": "fl_sw_g5",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-10-23",
+      "periodEnd": "2026-10-16",
+      "recorded": {}
+    },
+    {
+      "source": "statewide",
+      "label": "2026 D1",
+      "state": null,
+      "rule": "fl_sw_d1",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-10-24",
+      "periodEnd": "2026-10-23",
+      "recorded": {}
+    },
+    {
+      "source": "statewide",
+      "label": "2026 D2",
+      "state": null,
+      "rule": "fl_sw_d2",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-10-25",
+      "periodEnd": "2026-10-24",
+      "recorded": {}
+    },
+    {
+      "source": "statewide",
+      "label": "2026 D3",
+      "state": null,
+      "rule": "fl_sw_d3",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-10-26",
+      "periodEnd": "2026-10-25",
+      "recorded": {}
+    },
+    {
+      "source": "statewide",
+      "label": "2026 D4",
+      "state": null,
+      "rule": "fl_sw_d4",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-10-27",
+      "periodEnd": "2026-10-26",
+      "recorded": {}
+    },
+    {
+      "source": "statewide",
+      "label": "2026 D5",
+      "state": null,
+      "rule": "fl_sw_d5",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-10-28",
+      "periodEnd": "2026-10-27",
+      "recorded": {}
+    },
+    {
+      "source": "statewide",
+      "label": "2026 D6",
+      "state": null,
+      "rule": "fl_sw_d6",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-10-29",
+      "periodEnd": "2026-10-28",
+      "recorded": {}
+    },
+    {
+      "source": "statewide",
+      "label": "2026 G6",
+      "state": null,
+      "rule": "fl_sw_g6",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-10-30",
+      "periodEnd": "2026-10-29",
+      "recorded": {}
+    },
+    {
+      "source": "other",
+      "label": "2025 Q4",
+      "state": null,
+      "rule": "fl_q4",
+      "election": null,
+      "dueOn": "2026-01-12",
+      "periodEnd": "2025-12-31",
+      "recorded": {}
+    },
+    {
+      "source": "other",
+      "label": "2026 Q1",
+      "state": null,
+      "rule": "fl_q1",
+      "election": null,
+      "dueOn": "2026-04-10",
+      "periodEnd": "2026-03-31",
+      "recorded": {}
+    },
+    {
+      "source": "other",
+      "label": "2026 Q2",
+      "state": null,
+      "rule": "fl_q2",
+      "election": null,
+      "dueOn": "2026-06-10",
+      "periodEnd": "2026-05-31",
+      "recorded": {}
+    },
+    {
+      "source": "other",
+      "label": "2026 P1",
+      "state": null,
+      "rule": "fl_leg_p1",
+      "election": {
+        "date": "2026-08-18",
+        "kind": "primary"
+      },
+      "dueOn": "2026-06-19",
+      "periodEnd": "2026-06-12",
+      "recorded": {}
+    },
+    {
+      "source": "other",
+      "label": "2026 P2",
+      "state": null,
+      "rule": "fl_leg_p2",
+      "election": {
+        "date": "2026-08-18",
+        "kind": "primary"
+      },
+      "dueOn": "2026-07-03",
+      "periodEnd": "2026-06-26",
+      "recorded": {}
+    },
+    {
+      "source": "other",
+      "label": "2026 P3",
+      "state": null,
+      "rule": "fl_leg_p3",
+      "election": {
+        "date": "2026-08-18",
+        "kind": "primary"
+      },
+      "dueOn": "2026-07-17",
+      "periodEnd": "2026-07-10",
+      "recorded": {}
+    },
+    {
+      "source": "other",
+      "label": "2026 P4",
+      "state": null,
+      "rule": "fl_leg_p4",
+      "election": {
+        "date": "2026-08-18",
+        "kind": "primary"
+      },
+      "dueOn": "2026-07-24",
+      "periodEnd": "2026-07-17",
+      "recorded": {}
+    },
+    {
+      "source": "other",
+      "label": "2026 P5",
+      "state": null,
+      "rule": "fl_leg_p5",
+      "election": {
+        "date": "2026-08-18",
+        "kind": "primary"
+      },
+      "dueOn": "2026-07-31",
+      "periodEnd": "2026-07-24",
+      "recorded": {}
+    },
+    {
+      "source": "other",
+      "label": "2026 P6",
+      "state": null,
+      "rule": "fl_leg_p6",
+      "election": {
+        "date": "2026-08-18",
+        "kind": "primary"
+      },
+      "dueOn": "2026-08-07",
+      "periodEnd": "2026-07-31",
+      "recorded": {}
+    },
+    {
+      "source": "other",
+      "label": "2026 P7",
+      "state": null,
+      "rule": "fl_leg_p7",
+      "election": {
+        "date": "2026-08-18",
+        "kind": "primary"
+      },
+      "dueOn": "2026-08-14",
+      "periodEnd": "2026-08-13",
+      "recorded": {}
+    },
+    {
+      "source": "other",
+      "label": "2026 G1",
+      "state": null,
+      "rule": "fl_leg_g1",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-08-28",
+      "periodEnd": "2026-08-21",
+      "recorded": {}
+    },
+    {
+      "source": "other",
+      "label": "2026 G2",
+      "state": null,
+      "rule": "fl_leg_g2",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-09-11",
+      "periodEnd": "2026-09-04",
+      "recorded": {}
+    },
+    {
+      "source": "other",
+      "label": "2026 G3",
+      "state": null,
+      "rule": "fl_leg_g3",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-09-25",
+      "periodEnd": "2026-09-18",
+      "recorded": {}
+    },
+    {
+      "source": "other",
+      "label": "2026 G4",
+      "state": null,
+      "rule": "fl_leg_g4",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-10-09",
+      "periodEnd": "2026-10-02",
+      "recorded": {}
+    },
+    {
+      "source": "other",
+      "label": "2026 G5",
+      "state": null,
+      "rule": "fl_leg_g5",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-10-23",
+      "periodEnd": "2026-10-16",
+      "recorded": {}
+    },
+    {
+      "source": "other",
+      "label": "2026 G6",
+      "state": null,
+      "rule": "fl_leg_g6",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-10-30",
+      "periodEnd": "2026-10-29",
+      "recorded": {}
+    }
+  ],
+  "notModeled": [
+    {
+      "label": "TR Primary Election",
+      "date": "2026-08-18",
+      "dueOn": "2026-11-16",
+      "periodEnd": null,
+      "reason": "A termination report is due from a candidate who withdraws, loses or is unopposed; the rules date reports for every candidate of an office."
+    },
+    {
+      "label": "TR General Election",
+      "date": "2026-11-03",
+      "dueOn": "2027-02-01",
+      "periodEnd": null,
+      "reason": "A termination report is due from a candidate who withdraws, loses or is unopposed; the rules date reports for every candidate of an office."
+    }
+  ],
+  "conflicts": [
+    {
+      "rule": "fl_q2",
+      "label": "2026 Q2",
+      "computed": "2026-07-10",
+      "published": "2026-06-10"
+    }
+  ]
+}

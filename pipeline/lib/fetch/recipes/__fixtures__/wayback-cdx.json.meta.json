@@ -1,0 +1,10 @@
+{
+  "url": "https://web.archive.org/cdx/search/cdx?url=sos.nh.gov/elections&output=json&limit=-3&filter=statuscode:200&fl=timestamp,original,statuscode,mimetype",
+  "fetchedAt": "2026-12-09T19:49:53.000Z",
+  "sha256": "d56da9ba9d56fc8ecc0ef8faf979c440ade22a7180c6af7ca6d7b3c68aff3c3b",
+  "contentType": "application/json",
+  "originalSha256": "d56da9ba9d56fc8ecc0ef8faf979c440ade22a7180c6af7ca6d7b3c68aff3c3b",
+  "transformations": [
+    "none"
+  ]
+}

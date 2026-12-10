@@ -3,3 +3,4 @@ export type { LocalDateTime } from './days-until.ts';
 export { filingWindowState } from './filing-window.ts';
 export type { FilingWindowInput, FilingWindowState } from './filing-window.ts';
 export { isValidTimeZone } from './zone.ts';
+export { addBusinessDays } from './business-days.ts';

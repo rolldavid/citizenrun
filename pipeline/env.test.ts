@@ -395,6 +395,65 @@ describe('loadEnv', () => {
     }
   });
 
+  it('the browser switch is off by default and in the example, on only for 1', () => {
+    const { log } = captureLogger();
+    expect(loadEnv(BASE, log).PIPELINE_BROWSER).toBe(false);
+    expect(loadEnv(readExample(), log).PIPELINE_BROWSER).toBe(false);
+    expect(loadEnv({ ...BASE, PIPELINE_BROWSER: '' }, log).PIPELINE_BROWSER).toBe(false);
+    expect(loadEnv({ ...BASE, PIPELINE_BROWSER: '1' }, log).PIPELINE_BROWSER).toBe(true);
+    for (const value of ['0', 'true', 'yes', '2']) {
+      const message = envErrorMessage(() => loadEnv({ ...BASE, PIPELINE_BROWSER: value }, log));
+      expect(message).toContain('PIPELINE_BROWSER');
+    }
+  });
+
+  it('the browser host cap is unset by default, 0 in the example, and a whole number when set', () => {
+    const { log } = captureLogger();
+    expect(loadEnv(BASE, log).PIPELINE_BROWSER_HOST_CAP).toBeUndefined();
+    expect(loadEnv(readExample(), log).PIPELINE_BROWSER_HOST_CAP).toBe(0);
+    expect(
+      loadEnv({ ...BASE, PIPELINE_BROWSER_HOST_CAP: '500' }, log).PIPELINE_BROWSER_HOST_CAP,
+    ).toBe(500);
+    for (const value of ['-1', 'many', '1.5', '1e3', '9999999999']) {
+      const message = envErrorMessage(() =>
+        loadEnv({ ...BASE, PIPELINE_BROWSER_HOST_CAP: value }, log),
+      );
+      expect(message).toContain('PIPELINE_BROWSER_HOST_CAP');
+    }
+  });
+
+  it('the Corpus Law key is optional, empty in the example, kept when set and never logged', () => {
+    const { log, lines } = captureLogger();
+    expect(loadEnv(BASE, log).CORPUS_LAW_KEY).toBeUndefined();
+    expect(loadEnv(readExample(), log).CORPUS_LAW_KEY).toBeUndefined();
+    const env = loadEnv({ ...BASE, CORPUS_LAW_KEY: 'fixture-corpus-key' }, log);
+    expect(env.CORPUS_LAW_KEY).toBe('fixture-corpus-key');
+    expect(lines.map((line) => line.raw).join('\n')).not.toContain('fixture-corpus-key');
+    expect(missingLines(lines, 'CORPUS_LAW_KEY')).toEqual([]);
+    const message = envErrorMessage(() =>
+      loadEnv({ ...BASE, CORPUS_LAW_KEY: 'k'.repeat(513) }, log),
+    );
+    expect(message).toContain('CORPUS_LAW_KEY');
+    expect(message).not.toContain('kkkk');
+  });
+
+  it('the Corpus Law monthly cap defaults to 900 and is refused above the quota', () => {
+    const { log } = captureLogger();
+    expect(loadEnv(BASE, log).CORPUS_LAW_MONTHLY_CAP).toBe(900);
+    expect(loadEnv(readExample(), log).CORPUS_LAW_MONTHLY_CAP).toBe(900);
+    expect(loadEnv({ ...BASE, CORPUS_LAW_MONTHLY_CAP: '' }, log).CORPUS_LAW_MONTHLY_CAP).toBe(900);
+    expect(loadEnv({ ...BASE, CORPUS_LAW_MONTHLY_CAP: '0' }, log).CORPUS_LAW_MONTHLY_CAP).toBe(0);
+    expect(loadEnv({ ...BASE, CORPUS_LAW_MONTHLY_CAP: '1000' }, log).CORPUS_LAW_MONTHLY_CAP).toBe(
+      1000,
+    );
+    for (const value of ['1001', '-1', 'many', '1.5', '90000']) {
+      const message = envErrorMessage(() =>
+        loadEnv({ ...BASE, CORPUS_LAW_MONTHLY_CAP: value }, log),
+      );
+      expect(message).toContain('CORPUS_LAW_MONTHLY_CAP');
+    }
+  });
+
   it('a run attempt that is not a positive whole number fails naming it', () => {
     const { log } = captureLogger();
     for (const value of ['0', 'x', '1.5']) {

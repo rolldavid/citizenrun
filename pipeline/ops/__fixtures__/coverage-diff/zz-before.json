@@ -1,0 +1,259 @@
+{
+  "version": "20261201T090700Z-full",
+  "generated_at": "2026-12-01T09:30:00.000Z",
+  "states": {
+    "TN": {
+      "units": {
+        "county": 2,
+        "city": 2,
+        "township": 0,
+        "school_district": 1,
+        "special_district": 0,
+        "coop": 0,
+        "party": 2
+      },
+      "units_with_website": 3,
+      "units_website_valid": 3,
+      "districts": {
+        "exact": 4,
+        "parent_fallback": 0,
+        "county_approx": 0
+      },
+      "offices": {
+        "total": 29,
+        "placeholder": 0
+      },
+      "by_office_type": {
+        "governor": {
+          "offices": 1,
+          "pay_known": 1,
+          "deadline_known": 0,
+          "fee_known": 0,
+          "signatures_known": 0,
+          "where_known": 1,
+          "results_source": "medsl",
+          "confidence": {
+            "high": 0,
+            "medium": 1,
+            "low": 0
+          }
+        },
+        "us-house": {
+          "offices": 9,
+          "pay_known": 9,
+          "deadline_known": 9,
+          "fee_known": 0,
+          "signatures_known": 0,
+          "where_known": 9,
+          "results_source": "medsl",
+          "confidence": {
+            "high": 0,
+            "medium": 9,
+            "low": 0
+          }
+        },
+        "county-commission": {
+          "offices": 10,
+          "pay_known": 2,
+          "deadline_known": 3,
+          "fee_known": 0,
+          "signatures_known": 0,
+          "where_known": 10,
+          "results_source": "medsl",
+          "confidence": {
+            "high": 0,
+            "medium": 10,
+            "low": 0
+          }
+        },
+        "sheriff": {
+          "offices": 5,
+          "pay_known": 1,
+          "deadline_known": 0,
+          "fee_known": 0,
+          "signatures_known": 0,
+          "where_known": 5,
+          "results_source": "medsl",
+          "confidence": {
+            "high": 0,
+            "medium": 5,
+            "low": 0
+          }
+        },
+        "mayor": {
+          "offices": 4,
+          "pay_known": 0,
+          "deadline_known": 0,
+          "fee_known": 0,
+          "signatures_known": 0,
+          "where_known": 4,
+          "results_source": "medsl",
+          "confidence": {
+            "high": 0,
+            "medium": 4,
+            "low": 0
+          }
+        }
+      },
+      "template": "valid",
+      "rules": {
+        "fixtures": 3,
+        "passing": true,
+        "newest_source": null
+      },
+      "filing_adapter": {
+        "id": null,
+        "status": "none",
+        "reason": "fixture"
+      },
+      "blocked_hosts": [],
+      "filing_adapters": [],
+      "results_export": null,
+      "ai": {
+        "units_extracted": 0,
+        "units_queued": 0,
+        "budget_exhausted": false
+      },
+      "quotes_ungrounded": 0,
+      "reported": {},
+      "freshness": {
+        "registrations": {
+          "fields": 0,
+          "past_target": 0
+        },
+        "votes_congress": {
+          "fields": 0,
+          "past_target": 0
+        },
+        "votes_state": {
+          "fields": 0,
+          "past_target": 0
+        },
+        "votes_local": {
+          "fields": 0,
+          "past_target": 0
+        },
+        "holders": {
+          "fields": 0,
+          "past_target": 0
+        },
+        "money": {
+          "fields": 0,
+          "past_target": 0
+        },
+        "official_pages": {
+          "fields": 0,
+          "past_target": 0
+        },
+        "results": {
+          "fields": 0,
+          "past_target": 0
+        },
+        "reference": {
+          "fields": 0,
+          "past_target": 0
+        }
+      },
+      "conflicts": 0
+    },
+    "VT": {
+      "units": {
+        "county": 1,
+        "city": 2,
+        "township": 0,
+        "school_district": 1,
+        "special_district": 0,
+        "coop": 0,
+        "party": 2
+      },
+      "units_with_website": 3,
+      "units_website_valid": 3,
+      "districts": {
+        "exact": 4,
+        "parent_fallback": 0,
+        "county_approx": 0
+      },
+      "offices": {
+        "total": 1,
+        "placeholder": 0
+      },
+      "by_office_type": {
+        "governor": {
+          "offices": 1,
+          "pay_known": 0,
+          "deadline_known": 0,
+          "fee_known": 0,
+          "signatures_known": 0,
+          "where_known": 1,
+          "results_source": "medsl",
+          "confidence": {
+            "high": 0,
+            "medium": 1,
+            "low": 0
+          }
+        }
+      },
+      "template": "valid",
+      "rules": {
+        "fixtures": 3,
+        "passing": true,
+        "newest_source": null
+      },
+      "filing_adapter": {
+        "id": null,
+        "status": "none",
+        "reason": "fixture"
+      },
+      "blocked_hosts": [],
+      "filing_adapters": [],
+      "results_export": null,
+      "ai": {
+        "units_extracted": 0,
+        "units_queued": 0,
+        "budget_exhausted": false
+      },
+      "quotes_ungrounded": 0,
+      "reported": {},
+      "freshness": {
+        "registrations": {
+          "fields": 0,
+          "past_target": 0
+        },
+        "votes_congress": {
+          "fields": 0,
+          "past_target": 0
+        },
+        "votes_state": {
+          "fields": 0,
+          "past_target": 0
+        },
+        "votes_local": {
+          "fields": 0,
+          "past_target": 0
+        },
+        "holders": {
+          "fields": 0,
+          "past_target": 0
+        },
+        "money": {
+          "fields": 0,
+          "past_target": 0
+        },
+        "official_pages": {
+          "fields": 0,
+          "past_target": 0
+        },
+        "results": {
+          "fields": 0,
+          "past_target": 0
+        },
+        "reference": {
+          "fields": 0,
+          "past_target": 0
+        }
+      },
+      "conflicts": 0
+    }
+  },
+  "missing_states": []
+}

@@ -10630,3 +10630,61 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+  - key: municipality
+    offices:
+      - key: charleston-municipal-judge
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^Charleston city$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Municipal Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://library.municode.com/wv/charleston/codes/code_of_ordinances
+            quote: 'Thereafter, the mayor, members of council, municipal judge and treasurer shall be elected at intervals of four years in conjunction with the state and county election administered by the clerk of the county court of Kanawha County, West Virginia'
+            citation: 'Charleston City Charter § 35'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://library.municode.com/wv/charleston/codes/code_of_ordinances
+          quote: 'Thereafter, the mayor, members of council, municipal judge and treasurer shall be elected at intervals of four years in conjunction with the state and county election administered by the clerk of the county court of Kanawha County, West Virginia'
+          citation: 'Charleston City Charter § 35'
+        term_limit_terms: null
+        schedule: wv_court_municipal_local
+        track_set: wv_court_municipal_local_filing
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: an attorney at law
+            source_url: https://library.municode.com/wv/charleston/codes/code_of_ordinances
+            quote: 'The municipal judge shall be an attorney at law and shall have attained the age of twenty-eight years at the date of the beginning of his term of service'
+            citation: 'Charleston City Charter § 45'
+          - kind: min_age
+            value: '28'
+            source_url: https://library.municode.com/wv/charleston/codes/code_of_ordinances
+            quote: 'The municipal judge shall be an attorney at law and shall have attained the age of twenty-eight years at the date of the beginning of his term of service'
+            citation: 'Charleston City Charter § 45'
+          - kind: residency
+            value: resident of West Virginia and of the City of Charleston for five years before the term begins
+            source_url: https://library.municode.com/wv/charleston/codes/code_of_ordinances
+            quote: 'shall have been a resident of this state for the period of five years and of the City of Charleston previous to the beginning of his term of service for the period of five years'
+            citation: 'Charleston City Charter § 45'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: does not appear as counsel in any criminal case in any court during the term
+            source_url: https://library.municode.com/wv/charleston/codes/code_of_ordinances
+            quote: 'He shall not appear as counsel in any criminal case in any court during his term of service.'
+            citation: 'Charleston City Charter § 45'
+        district: null
+        wikidata_position: null
+        roster_url: null

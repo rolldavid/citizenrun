@@ -456,12 +456,35 @@ function refusalOf(result: FetchResult): PageRefusal | null {
     case 'challenge':
       return 'challenge';
     case 'disallowed':
-      // The election-night pace (D-945) is an election-night refusal to a crawl.
-      return result.reason === 'election_night_pace' ? 'election_night' : result.reason;
+      return disallowedRefusal(result.reason);
     case 'ok':
     case 'not_modified':
     case 'error':
       return null;
+  }
+}
+
+/** The page refusal a fetcher's `disallowed` reason counts as. */
+function disallowedRefusal(
+  reason: Extract<FetchResult, { kind: 'disallowed' }>['reason'],
+): PageRefusal {
+  switch (reason) {
+    // The election-night pace (D-945) is an election-night refusal to a crawl.
+    case 'election_night_pace':
+      return 'election_night';
+    // A browser URL this crawl cannot read stops its host like a block (D-1005).
+    case 'needs_browser':
+    case 'local_only':
+      return 'blocked_host';
+    // The browser path's per-host cap is a cap like the daily one.
+    case 'host_cap':
+      return 'daily_cap';
+    case 'blocked_host':
+    case 'daily_cap':
+    case 'election_night':
+    case 'not_https':
+    case 'retry_later':
+      return reason;
   }
 }
 

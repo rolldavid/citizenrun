@@ -215,4 +215,29 @@ describe('stage 13 in the runner', () => {
     expect(written).toEqual([]);
     expect(failing.keys().filter((key) => key.includes('report.json'))).toEqual([]);
   });
+
+  it('a JSON name with hyphens is written and listed in _meta.json', async () => {
+    const bucket = createMemoryBucket();
+    const module: StageModule = {
+      ...stage({}, []),
+      async run(_ctx, _state, opts) {
+        if (opts.out.writeJson === undefined) throw new Error('the runner gives writeJson');
+        const file = await opts.out.writeJson('report-own-words.json', { count: 2 }, ReportSchema);
+        return { files: [file], checks: [], datasets: {} };
+      },
+    };
+    const result = await runStage(module, context(bucket, 'run-hyphen').ctx, 'all', {
+      dryRun: false,
+    });
+    expect(result.exitCode).toBe(0);
+    const meta = await readStageMeta(bucket, 's13-records-congress', 'US');
+    expect(meta?.files.map((file) => file.name)).toEqual(['report-own-words.json']);
+    expect(
+      await objectBytes(
+        bucket,
+        bucketKeys.stageOut('s13-records-congress', 'US', 'report-own-words.json'),
+      ),
+    ).not.toBeNull();
+    expect(await verifyStageOutput(bucket, 's13-records-congress', 'US')).toBe(true);
+  });
 });

@@ -13,9 +13,10 @@ export type AgeSignalOutcome = { kind: 'adult' } | { kind: 'minor'; deletion: Ac
 /**
  * E-ME-12 (CTL-71, D-492): records a store age signal. A web client answers 400 (a browser has no
  * store signal). `adult` replaces the age record with the store's. `under_18` and `under_13`
- * suspend the account with the reason `under_18`, mark it deleting and enqueue account.delete in one
- * transaction (`skipDeferral` only for `under_13`), then log `account.age_minor` with the band. Nothing
- * else of the signal is stored or logged (D-350).
+ * suspend the account with the reason `under_18`, mark it deleting and enqueue account.delete and
+ * the replay-log entry `user_suspended` in one transaction (`skipDeferral` only for `under_13`),
+ * then log `account.age_minor` with the band. Nothing else of the signal is stored or logged
+ * (D-350).
  */
 export async function recordAgeSignal(
   deps: Deps,
@@ -54,7 +55,19 @@ export async function recordAgeSignal(
       .update(users)
       .set({ suspendedAt: now, suspendedReason: 'under_18' })
       .where(eq(users.id, userId));
-    return startAccountDeletion(tx, enqueue, { userId, skipDeferral: band === 'under_13' });
+    const view = await startAccountDeletion(tx, enqueue, {
+      userId,
+      skipDeferral: band === 'under_13',
+    });
+    // D-469: the suspension enters the replay log in this transaction, so a rollback leaves no
+    // entry. No admin acted, so no admin_actions row is written and the id is null. The reason is
+    // the account's suspended_reason for both minor bands.
+    await enqueue(
+      'replay.log',
+      { kind: 'user_suspended', targetId: userId, adminActionId: null, reason: 'under_18' },
+      { tx },
+    );
+    return view;
   });
   logger.warn('account.age_minor', { userId, band });
   return { kind: 'minor', deletion };

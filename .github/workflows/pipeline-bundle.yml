@@ -22,10 +22,74 @@ concurrency:
   group: pipeline-bundle
   cancel-in-progress: false
 
+# A full bundle's stages 3 to 5 and PIPE-derived fan out over a matrix (D-1006): the plan groups the
+# states whose templates name a common host into one job, so each host keeps its two-second spacing
+# in one process. The bundle job then reruns no stage: it publishes only when every state's stage
+# outputs were written by this run (--stages-ran), and a failed state's job stops it as before.
 jobs:
+  plan:
+    if: vars.RAILWAY_STAGING_READY == 'true' && (inputs.kind || 'full') == 'full'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 15
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      PIPELINE_HOST_DAILY_CAP: '0'
+    outputs:
+      groups: ${{ steps.plan.outputs.groups }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - id: plan
+        env:
+          STATES: ${{ inputs.states || 'all' }}
+        run: |
+          pnpm run pipeline bundle --kind full --state "$STATES" --plan-out "$RUNNER_TEMP/plan.json"
+          echo "groups=$(jq -c .groups "$RUNNER_TEMP/plan.json")" >> "$GITHUB_OUTPUT"
+
+  stages:
+    needs: plan
+    if: vars.RAILWAY_STAGING_READY == 'true' && needs.plan.outputs.groups != '[]'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 120
+    strategy:
+      matrix:
+        group: ${{ fromJSON(needs.plan.outputs.groups) }}
+      max-parallel: 20
+      fail-fast: false
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      PIPELINE_HOST_DAILY_CAP: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - env:
+          GROUP: ${{ matrix.group }}
+        run: |
+          pnpm run pipeline templates --state "$GROUP"
+          pnpm run pipeline expand --state "$GROUP"
+          pnpm run pipeline deadlines --state "$GROUP"
+      # A state whose derivation fails keeps its last good derived output; the bundle goes on (D-945).
+      - continue-on-error: true
+        env:
+          GROUP: ${{ matrix.group }}
+        run: pnpm run pipeline derive --state "$GROUP"
+
   bundle:
+    needs: [plan, stages]
     # Runs once staging exists: it reads the staging Environment's data bucket (D-561).
-    if: vars.RAILWAY_STAGING_READY == 'true'
+    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && needs.plan.result != 'failure' && needs.stages.result != 'failure' && needs.stages.result != 'cancelled' }}
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 240
@@ -44,10 +108,12 @@ jobs:
       - uses: ./.github/actions/setup
       # A failing rules fixture stops the run before any bundle is written.
       - run: pnpm --filter @citizenrun/rules test
+      # A full bundle reruns no stage: the stage jobs of this run wrote every state's outputs.
       - env:
           KIND: ${{ inputs.kind || 'full' }}
           STATES: ${{ inputs.states || 'all' }}
-        run: pnpm run pipeline bundle --kind "$KIND" --state "$STATES"
+          STAGES_RAN: ${{ (inputs.kind || 'full') == 'full' && format('--stages-ran {0}', github.run_id) || '' }}
+        run: pnpm run pipeline bundle --kind "$KIND" --state "$STATES" $STAGES_RAN
 
   freshness:
     # The day's freshness report to the home (PIPE-freshness); report only, so it never blocks a bundle.

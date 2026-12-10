@@ -315,6 +315,28 @@ describe('housekeeping', () => {
     );
   });
 
+  it('browser collect plans older than 30 days by LastModified go; other browser state stays', async () => {
+    const { bucket } = await getTestBucket('data');
+    const plan = 'pipeline-state/browser/collect-plans/run-1.json';
+    const hostModes = bucketKeys.browserHostModes();
+    await put(bucket, [plan, hostModes]);
+    const uploaded = (await bucket.head(plan))?.lastModified ?? new Date();
+    const early = await housekeeping(
+      bucket,
+      new Date(uploaded.getTime() + 29 * DAY_MS),
+      captureLogger().log,
+    );
+    expect(early.collectPlans).toBe(0);
+    expect(await keysOf(bucket)).toEqual([hostModes, plan].sort());
+    const late = await housekeeping(
+      bucket,
+      new Date(uploaded.getTime() + 31 * DAY_MS),
+      captureLogger().log,
+    );
+    expect(late.collectPlans).toBe(1);
+    expect(await keysOf(bucket)).toEqual([hostModes]);
+  });
+
   it('run records and snapshots expire', async () => {
     const { bucket } = await getTestBucket('data');
     const recordId = '0193d2c4-7a1e-7c3b-9f00-5e1d2c3b4a59';

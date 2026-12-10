@@ -485,6 +485,9 @@ function recipeHost(entry: SnapshotSource): string | null {
       return hostOf(recipe.page);
     case 'playwright_export':
       return hostOf(recipe.url);
+    case 'collect':
+      // A collect recipe names its pages in code (PIPE-collect), not in the register.
+      return null;
   }
 }
 

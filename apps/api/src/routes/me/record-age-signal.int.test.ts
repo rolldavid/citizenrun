@@ -8,7 +8,7 @@ import {
   MeSchema,
 } from '@citizenrun/shared';
 import type { AccountDeletionView, ErrorCode, Me } from '@citizenrun/shared';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { signIn } from '../../testing/auth.ts';
 import { createTestApp } from '../../testing/app.ts';
@@ -91,6 +91,11 @@ async function deletionJobsFor(userId: string) {
   return jobs
     .map((job) => JOB_PAYLOADS['account.delete'].parse(job.data))
     .filter((payload) => payload.userId === userId);
+}
+
+async function replayJobs() {
+  const jobs = await queuedJobs(testApp.deps.db, 'replay.log');
+  return jobs.map((job) => JOB_PAYLOADS['replay.log'].parse(job.data));
 }
 
 const adult = { result: 'adult', sourceTier: 'confirmed' };
@@ -338,6 +343,61 @@ describe('POST /v1/me/age', () => {
     const response = await report({ result: 'under_18', sourceTier: 'declared' }, { auth });
     await expectDeletion(response);
     expect(response.headers.get('set-cookie') ?? '').toContain('Max-Age=0');
+  });
+
+  it('under_18 enqueues one replay.log job', async () => {
+    const { user, auth } = await member();
+    await expectDeletion(await report({ result: 'under_18', sourceTier: 'confirmed' }, { auth }));
+    expect(await replayJobs()).toEqual([
+      { kind: 'user_suspended', targetId: user.id, adminActionId: null, reason: 'under_18' },
+    ]);
+    expect(await deletionJobsFor(user.id)).toEqual([{ userId: user.id, skipDeferral: false }]);
+  });
+
+  it('under_13 enqueues one replay.log job with reason under_18', async () => {
+    const { user, auth } = await member();
+    await expectDeletion(await report({ result: 'under_13', sourceTier: 'confirmed' }, { auth }));
+    expect(await replayJobs()).toEqual([
+      { kind: 'user_suspended', targetId: user.id, adminActionId: null, reason: 'under_18' },
+    ]);
+    expect(await deletionJobsFor(user.id)).toEqual([{ userId: user.id, skipDeferral: true }]);
+  });
+
+  it('an adult result enqueues no replay.log job', async () => {
+    const { auth } = await member();
+    await expectMe(await report(adult, { auth }));
+    expect(await replayJobs()).toEqual([]);
+  });
+
+  it('a rolled-back minor result leaves no replay.log job', async () => {
+    const { user, auth } = await member();
+    const db = testApp.deps.db;
+    // Fails at commit, after both enqueues, so the whole transaction rolls back.
+    await db.execute(sql`
+      create function test_fail_at_commit() returns trigger language plpgsql as $$
+      begin
+        raise exception 'forced';
+      end;
+      $$`);
+    try {
+      await db.execute(sql`
+        create constraint trigger test_fail_at_commit after update on users
+        deferrable initially deferred for each row
+        when (new.suspended_reason is not distinct from 'under_18')
+        execute function test_fail_at_commit()`);
+      const response = await report({ result: 'under_18', sourceTier: 'confirmed' }, { auth });
+      await expectEnvelope(response, 'internal');
+      const row = await userRow(user.id);
+      expect(row.status).toBe('active');
+      expect(row.suspendedAt).toBeNull();
+      expect(row.suspendedReason).toBeNull();
+      expect(await sessionsOf(user.id)).toHaveLength(1);
+      expect(await queuedJobs(db, 'account.delete')).toEqual([]);
+      expect(await queuedJobs(db, 'replay.log')).toEqual([]);
+    } finally {
+      await db.execute(sql`drop trigger if exists test_fail_at_commit on users`);
+      await db.execute(sql`drop function if exists test_fail_at_commit()`);
+    }
   });
 
   it('rate-limited', async () => {

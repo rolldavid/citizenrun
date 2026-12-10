@@ -22,6 +22,7 @@ export type StageId =
   | 's03-pay'
   | 's04-expand'
   | 's05-deadlines'
+  | 's05-finance-reports'
   | 's06-crawl'
   | 's06-extract'
   | 's07-results'
@@ -33,6 +34,7 @@ export type StageId =
   | 's07-funding'
   | 's07-registration'
   | 's08-filings'
+  | 's08-campaign-links'
   | 's09-people'
   | 's09-local'
   | 's11-lean'
@@ -122,7 +124,7 @@ export interface StageOutput {
 
 const FileEntrySchema = z.strictObject({
   /** An NDJSON file's name without `.ndjson.gz`, or a JSON file's whole name (`report.json`). */
-  name: z.string().regex(/^([a-z0-9_]+|[a-z0-9][a-z0-9_]*\.json)$/),
+  name: z.string().regex(/^([a-z0-9_]+|[a-z0-9][a-z0-9_-]*\.json)$/),
   rows: z.int().min(0),
   sha256: Hex64Schema,
 });
@@ -142,6 +144,7 @@ const StageIdSchema = z.enum([
   's03-pay',
   's04-expand',
   's05-deadlines',
+  's05-finance-reports',
   's06-crawl',
   's06-extract',
   's07-results',
@@ -153,6 +156,7 @@ const StageIdSchema = z.enum([
   's07-funding',
   's07-registration',
   's08-filings',
+  's08-campaign-links',
   's09-people',
   's09-local',
   's11-lean',
@@ -286,7 +290,7 @@ const FILE_SUFFIX = '.ndjson.gz';
 const NDJSON_GZ_TYPE = 'application/gzip';
 const JSON_TYPE = 'application/json';
 const FILE_NAME = /^[a-z0-9_]+$/;
-const JSON_FILE_NAME = /^[a-z0-9][a-z0-9_]*\.json$/;
+const JSON_FILE_NAME = /^[a-z0-9][a-z0-9_-]*\.json$/;
 
 /** The object name of a listed stage file: a JSON file keeps its name, an NDJSON file gains `.ndjson.gz`. */
 export function stageFileObjectName(name: string): string {

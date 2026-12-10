@@ -173,7 +173,7 @@ describe('West Virginia, the merged template', () => {
       template.government_types.map((t) => [t.key, t.kind, t.elected.value, t.offices.length]),
     ).toEqual([
       ['county', 'county', true, 9 + 55],
-      ['municipality', 'city', true, 3],
+      ['municipality', 'city', true, 3 + 1],
       ['school-district', 'school_district', true, 1],
     ]);
     expect(template.special_districts).toHaveLength(23);
@@ -200,10 +200,12 @@ describe('West Virginia, the merged template', () => {
     expect(
       officeByTitle(capture('counties'), JEFFERSON_COUNTY, 'Jefferson County Commission').seats,
     ).toBe(5);
-    // Municipal: a mayor and a recorder (§ 8-5-7(a)) and the council's placeholder.
+    // Municipal: a mayor and a recorder (§ 8-5-7(a)), the council's placeholder and Charleston's
+    // elected municipal judge (courts family, charter § 35).
     expect(rows(capture('municipal'), CHARLESTON)).toEqual([
       ['Charleston city Council', 'city-council', 1, true],
       ['Charleston city Mayor', 'mayor', 1, false],
+      ['Charleston city Municipal Judge', 'trial-judge', 1, false],
       ['Charleston city Recorder', 'city-officer', 1, false],
     ]);
     // Schools: five members at large (§ 18-5-1).

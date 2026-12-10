@@ -1,0 +1,425 @@
+// The `s13-records` stage output: one scope's rows, its recall pool and its reports, written by
+// `records-build` and read by `records-bundle` and the audit command. Parts first, then the final
+// names, `_meta.json` last (PIPE-runner). The rows keep their directions here: the bundle nulls
+// them, the audit draws read them (INV-79).
+import { createHash } from 'node:crypto';
+import { BodyKeySchema, BRollCallSchema, RECORDS_ROW_SCHEMAS } from '@citizenrun/shared/kinds';
+import type {
+  BMeasure,
+  BMeasureLabel,
+  BMeasureSponsor,
+  BMeasureVersion,
+  BMemberVote,
+  BPositionClaim,
+  BRecordBody,
+  BRecordBodyMember,
+  BRollCall,
+} from '@citizenrun/shared/kinds';
+import { z } from 'zod';
+import { checkoutGitSha } from '../bundle/publish.ts';
+import { bucketKeys } from '../lib/bucket.ts';
+import { encodeNdjsonGz } from '../lib/ndjson.ts';
+import {
+  StageFailedSchema,
+  StageMetaSchema,
+  StageOutputMismatchError,
+  StageOutputMissingError,
+  readStageMeta,
+  readStageRows,
+  verifyStageOutput,
+} from '../lib/runner.ts';
+import type { RunContext, StageId, StageMeta, StageResult } from '../lib/runner.ts';
+import type { RecallPoolRow } from './audit-draws.ts';
+import type {
+  CoalitionPair,
+  CompositionReport,
+  MotionClassReport,
+  RecallPoolReport,
+  UnlabelledReport,
+} from './reports.ts';
+import type { StabilityReport } from './reports-stability.ts';
+
+export const RECORDS_STAGE: StageId = 's13-records';
+
+/** The nine row files of a scope, in the bundle's file order. */
+export const SCOPE_ROW_FILES = [
+  'record_bodies',
+  'measures',
+  'measure_versions',
+  'measure_labels',
+  'measure_sponsors',
+  'roll_calls',
+  'member_votes',
+  'record_body_members',
+  'position_claims',
+] as const;
+export type ScopeRowFile = (typeof SCOPE_ROW_FILES)[number];
+
+export const RECALL_POOL_FILE = 'recall_pool';
+
+/** One scope's rows, each sorted by `source_key` when written; the recall pool by body, then measure. */
+export type ScopeRows = {
+  readonly record_bodies: readonly BRecordBody[];
+  readonly measures: readonly BMeasure[];
+  readonly measure_versions: readonly BMeasureVersion[];
+  readonly measure_labels: readonly BMeasureLabel[];
+  readonly measure_sponsors: readonly BMeasureSponsor[];
+  readonly roll_calls: readonly BRollCall[];
+  readonly member_votes: readonly BMemberVote[];
+  readonly record_body_members: readonly BRecordBodyMember[];
+  readonly position_claims: readonly BPositionClaim[];
+  readonly recallPool: readonly RecallPoolRow[];
+};
+
+/** The report objects for the scope's bodies, each written as one `report-<name>.json`. */
+export type ScopeReports = {
+  readonly composition: { bodies: { body_key: string; report: CompositionReport }[] };
+  readonly unlabelled: UnlabelledReport;
+  readonly coalition: { pairs: CoalitionPair[] };
+  readonly motionClasses: { bodies: MotionClassReport[] };
+  readonly recallPool: RecallPoolReport;
+  readonly stability: StabilityReport | null;
+};
+
+export type CheckLine = StageResult['checks'][number];
+export type DatasetsBlock = StageResult['datasets'];
+
+/** The report files of a scope output, by their member of ScopeReports. */
+export const SCOPE_REPORT_FILES = {
+  composition: 'report-composition.json',
+  unlabelled: 'report-unlabelled.json',
+  coalition: 'report-coalition.json',
+  motionClasses: 'report-motion-classes.json',
+  recallPool: 'report-recall-pool.json',
+  stability: 'report-stability.json',
+} as const satisfies Record<keyof ScopeReports, string>;
+
+const Count = z.int().min(0);
+const Key = z.string().min(1).max(600);
+
+export const RecallPoolRowSchema: z.ZodType<RecallPoolRow> = z.strictObject({
+  body_key: BodyKeySchema,
+  measure_key: Key,
+  identifier: z.string().max(200),
+  title: z.string().max(4000),
+  version_key: Key.nullable(),
+  reason: z.enum(['no_label', 'screened_out']),
+  source_url: z.string().max(2000),
+});
+
+const CompositionReportSchema = z.strictObject({
+  since_year: z.int().min(2000).max(2100),
+  measures_counted: Count,
+  r_for_d_against: Count,
+  d_for_r_against: Count,
+  both_majorities: Count,
+  procedural_only: Count,
+  signed_on: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .nullable(),
+  procedural_split: z.record(z.string(), Count),
+});
+
+const ReportSchemas = {
+  composition: z.strictObject({
+    bodies: z.array(z.strictObject({ body_key: BodyKeySchema, report: CompositionReportSchema })),
+  }),
+  unlabelled: z.strictObject({
+    bodies: z.array(
+      z.strictObject({
+        body_key: BodyKeySchema,
+        measures: Count,
+        by_party: z.array(
+          z.strictObject({
+            party: z.string().max(80),
+            measures: Count,
+            measure_keys: z.array(Key),
+          }),
+        ),
+      }),
+    ),
+  }),
+  coalition: z.strictObject({
+    pairs: z.array(
+      z.strictObject({
+        body_key: BodyKeySchema,
+        family_id: Key,
+        label_a: Key,
+        label_b: Key,
+        overlap_bp: Count,
+      }),
+    ),
+  }),
+  motionClasses: z.strictObject({
+    bodies: z.array(
+      z.strictObject({
+        body_key: BodyKeySchema,
+        roll_calls: Count,
+        by_kind: z.array(z.strictObject({ kind: BRollCallSchema.shape.kind, roll_calls: Count })),
+        unknown_bp: Count.nullable(),
+      }),
+    ),
+  }),
+  recallPool: z.strictObject({
+    bodies: z.array(
+      z.strictObject({
+        body_key: BodyKeySchema,
+        no_label: Count,
+        screened_out: Count,
+        total: Count,
+      }),
+    ),
+  }),
+  stability: z
+    .strictObject({
+      sample_size: Count,
+      fingerprint: z.string().max(200),
+      last_run_fingerprint: z.string().max(200).nullable(),
+      due: z.boolean(),
+      status: z.literal('not_run'),
+    })
+    .nullable(),
+} as const satisfies Record<keyof ScopeReports, z.ZodType>;
+
+/** A row of the scope that fails its schema: a defect of the build. Names the file and key only. */
+export class ScopeRowInvalid extends Error {
+  override readonly name = 'ScopeRowInvalid';
+
+  constructor(file: string, key: string) {
+    super(`a ${file} row of the scope output fails its schema: ${key}`);
+  }
+}
+
+function byteOrder(a: string, b: string): number {
+  return Buffer.compare(Buffer.from(a, 'utf8'), Buffer.from(b, 'utf8'));
+}
+
+function keyOf(row: unknown): string {
+  const key = (row as { source_key?: unknown }).source_key;
+  return typeof key === 'string' ? key : '(no key)';
+}
+
+/** Each row parsed with its schema (keys come back in schema order), sorted by `source_key`. */
+function encodeRows(
+  file: ScopeRowFile,
+  rows: readonly unknown[],
+): { bytes: Uint8Array; rows: number } {
+  const schema = RECORDS_ROW_SCHEMAS[file];
+  const parsed = rows.map((row) => {
+    const result = schema.safeParse(row);
+    if (!result.success) {
+      throw new ScopeRowInvalid(file, keyOf(row));
+    }
+    return result.data as Record<string, unknown> & { source_key: string };
+  });
+  parsed.sort((a, b) => byteOrder(a.source_key, b.source_key));
+  return { bytes: encodeNdjsonGz(parsed), rows: parsed.length };
+}
+
+function encodePool(rows: readonly RecallPoolRow[]): { bytes: Uint8Array; rows: number } {
+  const parsed = rows.map((row) => {
+    const result = RecallPoolRowSchema.safeParse(row);
+    if (!result.success) {
+      throw new ScopeRowInvalid(RECALL_POOL_FILE, row.measure_key);
+    }
+    return result.data;
+  });
+  parsed.sort(
+    (a, b) =>
+      byteOrder(a.body_key, b.body_key) ||
+      byteOrder(a.measure_key, b.measure_key) ||
+      byteOrder(a.version_key ?? '', b.version_key ?? ''),
+  );
+  return {
+    bytes: encodeNdjsonGz(parsed),
+    rows: parsed.length,
+  };
+}
+
+function sha256(bytes: Uint8Array): string {
+  return createHash('sha256').update(bytes).digest('hex');
+}
+
+type Prepared = {
+  /** The name `_meta.json` lists: an NDJSON file's name without `.ndjson.gz`, a JSON file's whole name. */
+  name: string;
+  object: string;
+  bytes: Uint8Array;
+  rows: number;
+  contentType: string;
+};
+
+/**
+ * Writes one scope's output: the nine row files and the recall pool (each row parsed with its
+ * schema first), the six reports, then `_meta.json` last with the checks and datasets. A failed
+ * check is a blocking one (`audit_file:<body>`): nothing is written but `_failed-<run id>.json`,
+ * and the scope's last good output stays.
+ */
+export async function writeScopeOutput(
+  ctx: RunContext,
+  scope: string,
+  rows: ScopeRows,
+  reports: ScopeReports,
+  checks: readonly CheckLine[],
+  datasets: DatasetsBlock,
+): Promise<StageResult> {
+  const startedAt = ctx.now.toISOString();
+  if (checks.some((check) => !check.passed)) {
+    if (!ctx.bucket.dryRun) {
+      await ctx.bucket.putJson(
+        bucketKeys.stageFailed(RECORDS_STAGE, scope, ctx.runId),
+        {
+          stage: RECORDS_STAGE,
+          state: scope,
+          run_id: ctx.runId,
+          started_at: startedAt,
+          finished_at: new Date().toISOString(),
+          error: null,
+          checks: [...checks],
+        },
+        StageFailedSchema,
+      );
+    }
+    ctx.log.warn('records.scope_output_refused', {
+      scope,
+      failedChecks: checks.filter((check) => !check.passed).map((check) => check.name),
+    });
+    return { files: [], checks, datasets };
+  }
+  const prepared: Prepared[] = [];
+  for (const file of SCOPE_ROW_FILES) {
+    const encoded = encodeRows(file, rows[file]);
+    prepared.push({
+      name: file,
+      object: `${file}.ndjson.gz`,
+      bytes: encoded.bytes,
+      rows: encoded.rows,
+      contentType: 'application/gzip',
+    });
+  }
+  const pool = encodePool(rows.recallPool);
+  prepared.push({
+    name: RECALL_POOL_FILE,
+    object: `${RECALL_POOL_FILE}.ndjson.gz`,
+    bytes: pool.bytes,
+    rows: pool.rows,
+    contentType: 'application/gzip',
+  });
+  for (const [member, file] of Object.entries(SCOPE_REPORT_FILES) as [
+    keyof ScopeReports,
+    string,
+  ][]) {
+    const value: unknown = ReportSchemas[member].parse(reports[member]);
+    prepared.push({
+      name: file,
+      object: file,
+      bytes: Buffer.from(JSON.stringify(value), 'utf8'),
+      rows: 1,
+      contentType: 'application/json',
+    });
+  }
+  const partKey = (object: string) => bucketKeys.stagePart(RECORDS_STAGE, scope, object, ctx.runId);
+  try {
+    for (const file of prepared) {
+      await ctx.bucket.putBytes(partKey(file.object), file.bytes, file.contentType);
+    }
+    for (const file of prepared) {
+      await ctx.bucket.putBytes(
+        bucketKeys.stageOut(RECORDS_STAGE, scope, file.object),
+        file.bytes,
+        file.contentType,
+      );
+    }
+  } finally {
+    await ctx.bucket.delete(prepared.map((file) => partKey(file.object)));
+  }
+  const files = prepared.map((file) => ({
+    name: file.name,
+    rows: file.rows,
+    sha256: sha256(file.bytes),
+  }));
+  const meta: StageMeta = {
+    stage: RECORDS_STAGE,
+    state: scope,
+    run_id: ctx.runId,
+    started_at: startedAt,
+    finished_at: new Date().toISOString(),
+    git_sha: checkoutGitSha(),
+    files,
+    checks: [...checks],
+    datasets: { ...datasets },
+  };
+  await ctx.bucket.putJson(bucketKeys.stageMeta(RECORDS_STAGE, scope), meta, StageMetaSchema);
+  return { files, checks, datasets };
+}
+
+const LooseRowSchema = z.record(z.string(), z.unknown());
+
+async function allRows(ctx: RunContext, scope: string, name: string): Promise<unknown[]> {
+  const out: unknown[] = [];
+  for await (const row of readStageRows(ctx.bucket, RECORDS_STAGE, scope, name, LooseRowSchema)) {
+    out.push(row);
+  }
+  return out;
+}
+
+/**
+ * The newest complete output of one scope, or null when it has none: no `_meta.json`, a file it
+ * lists that is missing or whose SHA-256 differs, or a file of the layout it does not list. Rows
+ * are read as they were written; the bundle parses each with its schema before its gates.
+ */
+export async function readScopeOutput(
+  ctx: RunContext,
+  scope: string,
+): Promise<{
+  rows: ScopeRows;
+  reports: ScopeReports;
+  meta: StageMeta;
+  fileSha: Readonly<Record<string, string>>;
+} | null> {
+  const meta = await readStageMeta(ctx.bucket, RECORDS_STAGE, scope);
+  if (meta === null) {
+    return null;
+  }
+  const listed = new Set(meta.files.map((file) => file.name));
+  const expected = [...SCOPE_ROW_FILES, RECALL_POOL_FILE, ...Object.values(SCOPE_REPORT_FILES)];
+  if (expected.some((name) => !listed.has(name))) {
+    return null;
+  }
+  if (!(await verifyStageOutput(ctx.bucket, RECORDS_STAGE, scope))) {
+    return null;
+  }
+  try {
+    const read: Record<string, unknown[]> = {};
+    for (const file of [...SCOPE_ROW_FILES, RECALL_POOL_FILE]) {
+      read[file] = await allRows(ctx, scope, file);
+    }
+    const reports: Record<string, unknown> = {};
+    for (const [member, file] of Object.entries(SCOPE_REPORT_FILES) as [
+      keyof ScopeReports,
+      string,
+    ][]) {
+      const bytes = await ctx.bucket.getBytes(bucketKeys.stageOut(RECORDS_STAGE, scope, file));
+      if (bytes === null) {
+        return null;
+      }
+      reports[member] = ReportSchemas[member].parse(
+        JSON.parse(Buffer.from(bytes).toString('utf8')) as unknown,
+      );
+    }
+    const { [RECALL_POOL_FILE]: recallPool, ...tables } = read;
+    const rows = { ...tables, recallPool: recallPool ?? [] } as unknown as ScopeRows;
+    return {
+      rows,
+      reports: reports as unknown as ScopeReports,
+      meta,
+      fileSha: Object.fromEntries(meta.files.map((file) => [file.name, file.sha256])),
+    };
+  } catch (error) {
+    if (error instanceof StageOutputMismatchError || error instanceof StageOutputMissingError) {
+      return null;
+    }
+    throw error;
+  }
+}

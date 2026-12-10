@@ -23,6 +23,7 @@ import { crawlRegistry } from './crawl/registry-read.ts';
 import { CRAWL_CATEGORIES, loadCrawlRegistries } from './crawl/registry-schema.ts';
 import type { CrawlCategory } from './crawl/registry-schema.ts';
 import { SHARD_BUDGET_MINUTES, gatherSizingInput, sizeCrawl } from './crawl/sizing.ts';
+import { groupByHost, stagesNotRun, templateHosts } from './bundle/stage-plan.ts';
 import { defaultBundleDeps, runBundle } from './bundle/writer.ts';
 import type { BundleDeps, BundleRunResult } from './bundle/writer.ts';
 import {
@@ -84,22 +85,50 @@ import {
   sourceHostRules,
   validateDataFiles,
 } from './lib/data-files.ts';
-import type { RecordsBodyEntry, RecordsFiles, SnapshotSource } from './lib/data-files.ts';
-import { openBrowserSession } from './lib/fetch/browser.ts';
+import type {
+  RecordsBodyEntry,
+  RecordsFiles,
+  SnapshotSource,
+  SourceEntry,
+} from './lib/data-files.ts';
+import { openBrowserSession, refusePathFromRows } from './lib/fetch/browser.ts';
+import { openBrowserPath } from './lib/fetch/browser-path.ts';
 import type { BrowserSession } from './lib/fetch/browser.ts';
 import { systemClock } from './lib/fetch/clock.ts';
 import { createFetcher } from './lib/fetch/fetcher.ts';
 import type { PipelineFetcher } from './lib/fetch/fetcher.ts';
 import { fetchStateDir } from './lib/fetch/host-lock.ts';
+import { readHostModes as readRecordedHostModes } from './lib/fetch/host-modes.ts';
+import { NO_MODE_RULES, effectiveMode } from './lib/fetch/modes.ts';
 import { nodeTransport } from './lib/fetch/transport.ts';
 import { userAgent } from './lib/fetch/user-agent.ts';
 import { HOME_COPY_SOURCE, HomeCopyError, assertRemoteTarget, homeCopy } from './lib/home-copy.ts';
 import { readSources, runFreshness } from './lib/freshness.ts';
 import { housekeeping } from './lib/housekeeping.ts';
-import { runLocalFetch } from './lib/local-fetch.ts';
+import { runCollectLocal } from './collect/local.ts';
+import {
+  MAX_COLLECT_SHARDS,
+  entriesForIds,
+  planCollect,
+  readCollectPlan,
+  writeCollectPlan,
+} from './collect/plan.ts';
+import type { PlanInputs } from './collect/plan.ts';
+import { COLLECT_RECIPES, recipesById } from './collect/registry.ts';
+import { collectSummaryLine, runCollect } from './collect/run.ts';
 import { dataDir, repoRoot } from './lib/paths.ts';
 import { PIPELINE_STATES } from './lib/states.ts';
 import { ReachabilityReportSchema, probeReachability } from './lib/reachability.ts';
+import { createLoader, openProbeBrowser } from './spike/browser-probe/load.ts';
+import type { PageLoader } from './spike/browser-probe/load.ts';
+import {
+  captureUrl,
+  parseHosts,
+  probeHosts,
+  readHostModes,
+  registerHosts,
+  targetsForHosts,
+} from './spike/browser-probe/probe.ts';
 import type { ReachabilityTarget } from './lib/reachability.ts';
 import {
   buildRunRecord,
@@ -126,6 +155,8 @@ import { s03Pay } from './stages/s03-pay.ts';
 import type { S03PayModule } from './stages/s03-pay.ts';
 import { s04Expand } from './stages/s04-expand.ts';
 import { s05Deadlines } from './stages/s05-deadlines.ts';
+import { s05FinanceReports } from './stages/s05-finance-reports.ts';
+import { s08CampaignLinks } from './campaign/stage.ts';
 import { DERIVE_CHECK } from './stages/derive/output.ts';
 import { s10Derive } from './stages/s10-derive.ts';
 import {
@@ -145,6 +176,23 @@ import { spikeLabelsCommand } from './spike/22/commands.ts';
 import { runFecSelftest } from './spike/22/fec-selftest.ts';
 import { spikeLabelSource } from './spike/22/resolver.ts';
 import { BadStateError, parseStateArg, recordsIngestStages } from './records/ingest.ts';
+import { RecordsScopeError, runRecordsBuild } from './records/build.ts';
+import {
+  RECORDS_AUDIT_USAGE,
+  auditCommandProblem,
+  runAuditCheck,
+  runRecordsAudit,
+} from './records/build-audit.ts';
+import type { AuditCommand } from './records/build-audit.ts';
+import { dumpCheckLines, runDumpCheck } from './records/build-dump-check.ts';
+import { recordsBundleExitCode, runRecordsBundle } from './records/bundle.ts';
+import type { RecordsBundleOptions, RecordsBundleOutcome } from './records/bundle.ts';
+import { NoticeListError } from './records/notice-list-common.ts';
+import { runRecordsNoticeList } from './records/notice-list.ts';
+import { OwnWordsScopeError, runOwnWords } from './records/own-words.ts';
+import { FullBundleMissingError } from './records/own-words-people.ts';
+import { runMoneyNoticeList } from './money/notice-list.ts';
+import { BodyKeySchema } from '@citizenrun/shared/kinds';
 import { labelQueueKey, recordsLabelSource } from './records/label-queue.ts';
 import type { OpenstatesStageOptions } from './records/openstates.ts';
 import { s07Money } from './stages/s07-money.ts';
@@ -163,6 +211,7 @@ import type { LoadSource } from './owner-saves/load.ts';
 import { readOwnerSavesIndex } from './owner-saves/index-file.ts';
 import { OwnerFolderError } from './owner-saves/scan.ts';
 import { runOpsSnapshot, snapshotLines } from './ops/snapshot.ts';
+import { CoverageReportMissing, coverageDiffLines, runCoverageDiff } from './ops/coverage-diff.ts';
 import { MONEY_BULK_DATASETS } from './money/bulk.ts';
 import { moneyBundleExitCode, runMoneyBundle } from './money/bundle.ts';
 import { pullMoneyExports } from './money/exports-pull.ts';
@@ -177,7 +226,7 @@ import {
 import { federalCycles } from './money/links.ts';
 import { discover, discoveryDeps } from './pay/discover.ts';
 import { loadReferenceIds } from './stages/shared/reference.ts';
-import { defaultTemplatesDir } from './templates/load.ts';
+import { defaultTemplatesDir, listTemplateFiles } from './templates/load.ts';
 import { emptyRegroundCounts, regroundStates } from './templates/reground.ts';
 import type { RegroundCounts } from './templates/reground.ts';
 
@@ -190,6 +239,8 @@ export type StageCommandName =
   | 'contests'
   | 'expand'
   | 'deadlines'
+  | 'finance-reports'
+  | 'campaign-links'
   | 'people'
   | 'local-bodies'
   | 'results'
@@ -234,7 +285,29 @@ export type CliDeps = {
   readonly registration?: (opts: { readonly fetch: boolean }) => StageModule;
   /** `records-congress`, `records-openstates`: both ingest stages over the composed records method. */
   readonly recordsStages?: (openstates: OpenstatesStageOptions) => RecordsStages;
+  /** `collect-local` and its alias `fetch --hosts blocked`: runCollectLocal over the data files unless a test gives another. */
+  readonly collectLocal?: CollectLocalRunner;
+  /** `collect`: the register's rows it plans from; data/sources.yaml unless a test gives others. */
+  readonly collectSources?: () => Promise<readonly SourceEntry[]>;
+  /** `records-bundle`: runRecordsBundle unless a test gives another. */
+  readonly recordsBundle?: (
+    ctx: RunContext,
+    opts: RecordsBundleOptions,
+  ) => Promise<RecordsBundleOutcome>;
 };
+
+/** What `collect-local` and its alias `fetch --hosts blocked` hand the run (PIPE-collect). */
+export type CollectLocalArgs = {
+  readonly state: string | null;
+  readonly item: string | null;
+  readonly source: string | null;
+};
+
+export type CollectLocalRunner = (
+  ctx: RunContext,
+  local: CollectLocalArgs,
+  fetcher: PipelineFetcher,
+) => Promise<number>;
 
 export type RecordsStages = { readonly congress: StageModule; readonly openstates: StageModule };
 
@@ -242,6 +315,8 @@ export type Command = {
   name: string;
   /** The command's line in `--help`: its name and options. */
   usage: string;
+  /** A one-line description printed under the usage line in `--help`, when given. */
+  description?: string;
   needsFetcher: (args: ParsedArgs) => boolean;
   /** `fetcher` is the PipelineFetcher of a command that needs one (the same object as ctx.fetcher), else null. */
   run(ctx: RunContext, args: ParsedArgs, fetcher: PipelineFetcher | null): Promise<number>;
@@ -292,18 +367,29 @@ function lazyBrowser(
 /** The URL a reachability probe checks for an entry (PIPE-reachability "Targets"). */
 function reachabilityTarget(entry: SnapshotSource): ReachabilityTarget {
   const { recipe } = entry;
-  const base = { state: entry.state, source: entry.source, kind: recipe.kind };
+  const base = { state: entry.state, source: entry.source };
   switch (recipe.kind) {
     case 'get':
-      return { ...base, url: recipe.url, linkPattern: null };
+      return { ...base, kind: recipe.kind, url: recipe.url, linkPattern: null };
     case 'discover_get':
-      return { ...base, url: recipe.page, linkPattern: recipe.link_pattern };
+      return { ...base, kind: recipe.kind, url: recipe.page, linkPattern: recipe.link_pattern };
     case 'playwright_export':
-      return { ...base, url: recipe.election_ids_from ?? recipe.url, linkPattern: null };
+      return {
+        ...base,
+        kind: recipe.kind,
+        url: recipe.election_ids_from ?? recipe.url,
+        linkPattern: null,
+      };
+    case 'collect':
+      // The reachability command reports a collect entry as not requested and never calls this.
+      throw new Error('a collect recipe has no reachability target');
   }
 }
 
-/** The recipe value a marker entry would be checked at, which is itself still a marker. */
+/**
+ * The recipe value a marker entry would be checked at, which is itself still a marker; for a
+ * collect entry, its recipe id.
+ */
 function markerTarget(entry: SnapshotSource): string {
   const { recipe } = entry;
   switch (recipe.kind) {
@@ -313,6 +399,8 @@ function markerTarget(entry: SnapshotSource): string {
       return recipe.page;
     case 'playwright_export':
       return recipe.election_ids_from ?? recipe.url;
+    case 'collect':
+      return recipe.recipe;
   }
 }
 
@@ -545,7 +633,9 @@ function deriveCommand(module: StageModule): Command {
   };
 }
 
-const BUNDLE_USAGE = 'bundle [--kind full|geometry] [--state <ST,ST|all>] [--dry-run]';
+const BUNDLE_USAGE =
+  'bundle [--kind full|geometry] [--state <ST,ST|all>] [--plan-out <path> | --stages-ran <run id>] [--dry-run]';
+const STAGES_RAN = 'stages-ran';
 
 function bundleCommand(deps: CliDeps): Command {
   return {
@@ -555,16 +645,49 @@ function bundleCommand(deps: CliDeps): Command {
     needsFetcher: () => true,
     async run(ctx, args) {
       const kind = args.flags.get('kind') ?? 'full';
+      const planOut = args.flags.get(PLAN_OUT);
+      const stagesRan = args.flags.get(STAGES_RAN);
       if (
-        [...args.flags.keys()].some((flag) => flag !== 'kind') ||
-        (kind !== 'full' && kind !== 'geometry')
+        [...args.flags.keys()].some(
+          (flag) => flag !== 'kind' && flag !== PLAN_OUT && flag !== STAGES_RAN,
+        ) ||
+        (kind !== 'full' && kind !== 'geometry') ||
+        (planOut !== undefined && stagesRan !== undefined) ||
+        ((planOut !== undefined || stagesRan !== undefined) && kind !== 'full') ||
+        planOut === '' ||
+        (stagesRan !== undefined && !/^\d{1,20}$/.test(stagesRan))
       ) {
         console.error(`usage: pnpm run pipeline ${BUNDLE_USAGE}`);
         return 2;
       }
+      const wanted = args.states ?? 'all';
+      // D-1006: the states of stages 3 to 5, grouped so that no two groups name a common host.
+      const templateFiles = async () => {
+        const files = await listTemplateFiles(defaultTemplatesDir());
+        return wanted === 'all' ? files : files.filter((file) => wanted.includes(file.state));
+      };
+      if (planOut !== undefined) {
+        const groups = groupByHost(await templateHosts(await templateFiles()));
+        const path = isAbsolute(planOut) ? planOut : resolve(repoRoot(), planOut);
+        mkdirSync(dirname(path), { recursive: true });
+        writeFileSync(path, `${JSON.stringify({ groups: groups.map((g) => g.join(',')) })}\n`);
+        console.log(
+          `groups=${String(groups.length)} states=${String(groups.reduce((n, g) => n + g.length, 0))}`,
+        );
+        return 0;
+      }
+      // With --stages-ran, the matrix of that workflow run ran stages 3 to 5; the bundle reruns none.
+      if (stagesRan !== undefined) {
+        const states = (await templateFiles()).map((file) => file.state);
+        const missing = await stagesNotRun(ctx.bucket, states, stagesRan);
+        if (missing.length > 0) {
+          ctx.log.error('bundle.stages_not_run', { missing, missingCount: missing.length });
+          return 1;
+        }
+      }
       const result = await deps.runBundle(
         ctx,
-        { kind, dryRun: args.dryRun, states: args.states ?? 'all' },
+        { kind, dryRun: args.dryRun, states: stagesRan === undefined ? wanted : [] },
         deps.bundleDeps(),
       );
       ctx.log.info('bundle.result', {
@@ -2522,6 +2645,276 @@ function recordsStatesBeforeParse(argv: readonly string[], log: Logger): readonl
     : [...argv.slice(0, at + 1), states, ...argv.slice(at + 2)];
 }
 
+// --- the records build, bundle, audit, own words, notice lists and dump check (PIPE-records) ---
+
+const RECORDS_AUDIT = 'records-audit';
+const RECORDS_BUILD_USAGE = 'records-build --scope <US|ST> [--dry-run]';
+const RECORDS_BUNDLE_USAGE = 'records-bundle [--exports-dir <dir>] [--artifact-dir <dir>]';
+const OWN_WORDS_USAGE = 'own-words [--state <ST>]';
+const RECORDS_NOTICE_LIST_USAGE = 'records-notice-list --body <key>';
+const MONEY_NOTICE_LIST_USAGE = 'money-notice-list';
+const RECORDS_DUMP_CHECK_USAGE = 'records-dump-check';
+const SCOPE_CODE = /^(US|[A-Z]{2})$/;
+const AUDIT_DRAWS: readonly NonNullable<AuditCommand['draw']>[] = [
+  'golive',
+  'monthly',
+  'recall',
+  'fairness',
+];
+
+/** The usage line on standard error and exit 2. */
+function usageExit(line: string): Promise<number> {
+  console.error(`usage: pnpm run pipeline ${line}`);
+  return Promise.resolve(2);
+}
+
+/** Only the given flags, no `--state` unless `states` is true. */
+function onlyFlags(args: ParsedArgs, flags: readonly string[], states = false): boolean {
+  return (
+    (states || args.states === null) && [...args.flags.keys()].every((flag) => flags.includes(flag))
+  );
+}
+
+/** A `--body` value that is a body key, or null when the flag is absent; undefined when not valid. */
+function bodyFlag(args: ParsedArgs): string | null | undefined {
+  const value = args.flags.get('body');
+  if (value === undefined) return null;
+  return BodyKeySchema.safeParse(value).success ? value : undefined;
+}
+
+/** The scope codes of `bodies.yaml`; null after printing why when the file is absent or broken. */
+function recordScopes(log: Logger): ReadonlySet<string> | null {
+  const files = recordsFilesOrNull(log);
+  return files === null ? null : new Set((files.bodies ?? []).map((body) => body.scope));
+}
+
+/** The `--state` of `own-words`: one state code, or null for scope `US`; undefined when not valid. */
+function ownWordsScope(args: ParsedArgs): string | null | undefined {
+  if (args.states === null) return null;
+  if (args.states === 'all' || args.states.length !== 1) return undefined;
+  const [state] = args.states;
+  return state !== undefined && /^[A-Z]{2}$/.test(state) ? state : undefined;
+}
+
+/** The parsed flags of `records-audit`; null when a value is not one the command takes. */
+function auditCommandOf(args: ParsedArgs): AuditCommand | null {
+  const body = bodyFlag(args);
+  const draw = args.flags.get('draw');
+  const check = args.flags.get(CHECK);
+  if (
+    body === undefined ||
+    (draw !== undefined && !(AUDIT_DRAWS as readonly string[]).includes(draw)) ||
+    (check !== undefined && check !== SWITCH_ON)
+  ) {
+    return null;
+  }
+  return {
+    body,
+    draw: draw === undefined ? null : (draw as AuditCommand['draw']),
+    check: check !== undefined,
+  };
+}
+
+/** The command's exit when the people facts are missing: `full_bundle_missing`, exit 1. */
+function fullBundleMissing(ctx: RunContext, error: unknown): number {
+  if (!(error instanceof FullBundleMissingError)) throw error;
+  ctx.log.error('full_bundle_missing', {});
+  return 1;
+}
+
+/**
+ * The commands of the records family: the build, the bundle, the audit, own words, the
+ * two notice lists (run only by the owner's choice, D-588) and the read-only dump check. Each
+ * checks its arguments before the environment is read.
+ */
+function recordsCommands(deps: CliDeps): Command[] {
+  return [
+    {
+      name: 'records-build',
+      usage: RECORDS_BUILD_USAGE,
+      description: 'run the records method for one scope from its ingest output; fetches nothing',
+      needsFetcher: () => false,
+      beforeEnv(args) {
+        const scope = args.flags.get('scope');
+        if (!onlyFlags(args, ['scope']) || scope === undefined || !SCOPE_CODE.test(scope)) {
+          return usageExit(RECORDS_BUILD_USAGE);
+        }
+        const log = deps.makeLogger('info');
+        const scopes = recordScopes(log);
+        if (scopes === null) return Promise.resolve(1);
+        if (!scopes.has(scope)) {
+          log.error('records.unknown_scope', {});
+          return Promise.resolve(2);
+        }
+        return Promise.resolve(null);
+      },
+      async run(ctx, args) {
+        const scope = args.flags.get('scope') ?? '';
+        try {
+          const result = await runRecordsBuild(ctx, scope);
+          return result.checks.some((check) => !check.passed) ? 1 : 0;
+        } catch (error) {
+          if (error instanceof RecordsScopeError) {
+            ctx.log.error('records.unknown_scope', {});
+            return 2;
+          }
+          return fullBundleMissing(ctx, error);
+        }
+      },
+    },
+    {
+      name: 'records-bundle',
+      usage: RECORDS_BUNDLE_USAGE,
+      description: 'publish one complete records bundle from every scope output',
+      // The dispute loop fetches the official pages a report cites (PIPE-dispute-loop).
+      needsFetcher: () => true,
+      beforeEnv: (args) =>
+        onlyFlags(args, ['exports-dir', 'artifact-dir']) &&
+        folderFlag(args, 'exports-dir') !== undefined &&
+        folderFlag(args, 'artifact-dir') !== undefined
+          ? Promise.resolve(null)
+          : usageExit(RECORDS_BUNDLE_USAGE),
+      async run(ctx, args) {
+        const outcome = await (deps.recordsBundle ?? runRecordsBundle)(ctx, {
+          exportsDir: folderFlag(args, 'exports-dir') ?? null,
+          artifactDir: folderFlag(args, 'artifact-dir') ?? null,
+        });
+        return recordsBundleExitCode(outcome);
+      },
+    },
+    {
+      name: RECORDS_AUDIT,
+      usage: RECORDS_AUDIT_USAGE,
+      description: "draw an audit worksheet, or check a body's committed audits file",
+      needsFetcher: () => false,
+      beforeEnv(args) {
+        const cmd = onlyFlags(args, ['body', 'draw', CHECK]) ? auditCommandOf(args) : null;
+        if (cmd === null || auditCommandProblem(cmd) !== null) {
+          return usageExit(RECORDS_AUDIT_USAGE);
+        }
+        if (cmd.check && cmd.body !== null) {
+          // The check reads the repository only: no environment and no bucket.
+          return Promise.resolve(
+            runAuditCheck(
+              cmd.body,
+              dataDir(),
+              (line) => {
+                console.log(line);
+              },
+              (line) => {
+                console.error(line);
+              },
+            ),
+          );
+        }
+        return Promise.resolve(null);
+      },
+      async run(ctx, args) {
+        const cmd = auditCommandOf(args);
+        if (cmd === null) return usageExit(RECORDS_AUDIT_USAGE);
+        try {
+          return await runRecordsAudit(ctx, cmd, {
+            print: (line) => {
+              console.log(line);
+            },
+            printError: (line) => {
+              console.error(line);
+            },
+          });
+        } catch (error) {
+          return fullBundleMissing(ctx, error);
+        }
+      },
+    },
+    {
+      name: 'own-words',
+      usage: OWN_WORDS_USAGE,
+      description: "read each covered person's official pages for their own dated words",
+      needsFetcher: () => true,
+      beforeEnv(args) {
+        const scope = ownWordsScope(args);
+        if (!onlyFlags(args, [], true) || scope === undefined) {
+          return usageExit(OWN_WORDS_USAGE);
+        }
+        const log = deps.makeLogger('info');
+        const scopes = recordScopes(log);
+        if (scopes === null) return Promise.resolve(1);
+        if (!scopes.has(scope ?? 'US')) {
+          log.error('records.unknown_scope', {});
+          return Promise.resolve(2);
+        }
+        return Promise.resolve(null);
+      },
+      async run(ctx, args) {
+        try {
+          const result = await runOwnWords(ctx, ownWordsScope(args) ?? 'US');
+          return result.checks.some((check) => !check.passed) ? 1 : 0;
+        } catch (error) {
+          if (error instanceof OwnWordsScopeError) {
+            ctx.log.error('records.unknown_scope', {});
+            return 2;
+          }
+          return fullBundleMissing(ctx, error);
+        }
+      },
+    },
+    {
+      name: 'records-notice-list',
+      usage: RECORDS_NOTICE_LIST_USAGE,
+      description: "write a body's go-live notice list under notices-private/ (the owner's choice)",
+      needsFetcher: () => false,
+      beforeEnv: (args) =>
+        onlyFlags(args, ['body']) && typeof bodyFlag(args) === 'string'
+          ? Promise.resolve(null)
+          : usageExit(RECORDS_NOTICE_LIST_USAGE),
+      async run(ctx, args) {
+        try {
+          await runRecordsNoticeList(ctx, args.flags.get('body') ?? '');
+          return 0;
+        } catch (error) {
+          if (!(error instanceof NoticeListError)) throw error;
+          ctx.log.error('notice_list.refused', { reason: error.code });
+          return error.exitCode;
+        }
+      },
+    },
+    {
+      name: 'money-notice-list',
+      usage: MONEY_NOTICE_LIST_USAGE,
+      description:
+        "write the listed committees' notice list under notices-private/ (the owner's choice)",
+      needsFetcher: () => false,
+      beforeEnv: (args) =>
+        onlyFlags(args, []) ? Promise.resolve(null) : usageExit(MONEY_NOTICE_LIST_USAGE),
+      async run(ctx) {
+        try {
+          await runMoneyNoticeList(ctx);
+          return 0;
+        } catch (error) {
+          if (!(error instanceof NoticeListError)) throw error;
+          ctx.log.error('notice_list.refused', { reason: error.code });
+          return error.exitCode;
+        }
+      },
+    },
+    {
+      name: 'records-dump-check',
+      usage: RECORDS_DUMP_CHECK_USAGE,
+      description: 'print new=<true|false> and states=<JSON array> for the weekly states job',
+      // The one request: the located dump's range request.
+      needsFetcher: () => true,
+      beforeEnv: (args) =>
+        onlyFlags(args, []) ? Promise.resolve(null) : usageExit(RECORDS_DUMP_CHECK_USAGE),
+      async run(ctx) {
+        for (const line of dumpCheckLines(await runDumpCheck(ctx))) {
+          console.log(line);
+        }
+        return 0;
+      },
+    },
+  ];
+}
+
 /**
  * The label source of `ai-submit --kind label`: an open spike run's resolver and held set for the
  * entries that run submits itself, the records label source for every other entry.
@@ -2541,6 +2934,453 @@ async function recordsAndSpikeLabelSource(ctx: RunContext): ReturnType<LabelComm
     held: spike.held,
   };
 }
+
+const FROM_REGISTER = 'from-register';
+const BROWSER_PROBE_USAGE =
+  'browser-probe (--hosts <h,h> | --from-register) [--capture <url> [--local-out <dir>]] [--out <path>]';
+
+type BrowserProbeArgs =
+  | { readonly mode: 'hosts'; readonly hosts: readonly string[]; readonly out: string | null }
+  | { readonly mode: 'register'; readonly out: string | null }
+  | { readonly mode: 'capture'; readonly url: string; readonly localOut: string | null };
+
+/**
+ * The probe's arguments: `--hosts` or `--from-register`, with `--out`; or `--capture <url>` alone,
+ * with `--local-out`. Null for anything else.
+ */
+function browserProbeArgs(args: ParsedArgs): BrowserProbeArgs | null {
+  const allowed = new Set(['hosts', FROM_REGISTER, 'capture', 'local-out', 'out']);
+  if (args.states !== null || args.dryRun || [...args.flags.keys()].some((f) => !allowed.has(f))) {
+    return null;
+  }
+  const hosts = args.flags.get('hosts');
+  const fromRegister = args.flags.get(FROM_REGISTER);
+  const capture = args.flags.get('capture');
+  const localOut = args.flags.get('local-out') ?? null;
+  const out = args.flags.get('out') ?? null;
+  if (fromRegister !== undefined && fromRegister !== SWITCH_ON) {
+    return null;
+  }
+  const modes = [hosts, fromRegister, capture].filter((value) => value !== undefined);
+  if (modes.length !== 1) {
+    return null;
+  }
+  if (capture !== undefined) {
+    if (out !== null || !SafeUrlSchema.safeParse(capture).success) {
+      return null;
+    }
+    return { mode: 'capture', url: capture, localOut };
+  }
+  if (localOut !== null) {
+    return null;
+  }
+  if (hosts !== undefined) {
+    const parsed = parseHosts(hosts);
+    return parsed === null ? null : { mode: 'hosts', hosts: parsed, out };
+  }
+  return { mode: 'register', out };
+}
+
+/**
+ * `browser-probe` (D-1005): per host, what the plain client and an honest headless browser get. A
+ * capture renders one page into a scratch folder for a fixture, or into `fixtures-capture/` in a run.
+ */
+function browserProbeCommand(): Command {
+  return {
+    name: 'browser-probe',
+    usage: BROWSER_PROBE_USAGE,
+    needsFetcher: () => true,
+    beforeEnv(args) {
+      if (browserProbeArgs(args) === null) {
+        console.error(`usage: pnpm run pipeline ${BROWSER_PROBE_USAGE}`);
+        return Promise.resolve(2);
+      }
+      return Promise.resolve(null);
+    },
+    async run(ctx, args, fetcher) {
+      const parsed = browserProbeArgs(args);
+      if (parsed === null) {
+        console.error(`usage: pnpm run pipeline ${BROWSER_PROBE_USAGE}`);
+        return 2;
+      }
+      const live = requireFetcher(fetcher);
+      const browser: { opened: Promise<PageLoader> | null } = { opened: null };
+      const loader = (): Promise<PageLoader> => {
+        browser.opened ??= openProbeBrowser(live.userAgent).then((opened) =>
+          createLoader(opened, live, ctx.log),
+        );
+        return browser.opened;
+      };
+      try {
+        if (parsed.mode === 'capture') {
+          const captured = await captureUrl(
+            {
+              loader: await loader(),
+              bucket: ctx.bucket,
+              runId: ctx.runId,
+              localOut: parsed.localOut,
+            },
+            parsed.url,
+          );
+          if (captured.kind === 'not_saved') {
+            console.error(`browser-probe --capture: ${captured.result}`);
+            return 1;
+          }
+          console.log(
+            `browser-probe --capture: sha256=${captured.sha256} bytes=${String(captured.bytes)} saved=${captured.where}`,
+          );
+          return 0;
+        }
+        const sources = await loadSources();
+        const hosts =
+          parsed.mode === 'hosts'
+            ? parsed.hosts
+            : registerHosts(sources, await readHostModes(ctx.bucket));
+        const report = await probeHosts(
+          {
+            fetcher: live,
+            bucket: ctx.bucket,
+            log: ctx.log,
+            loader,
+            date: ctx.today,
+            isCi: ctx.isCi,
+          },
+          targetsForHosts(hosts, sources, (host) => live.isForbidden(host)),
+        );
+        const json = `${JSON.stringify(report, null, 2)}\n`;
+        process.stdout.write(json);
+        if (parsed.out !== null) {
+          writeFileSync(parsed.out, json);
+        }
+        return 0;
+      } finally {
+        if (browser.opened !== null) {
+          try {
+            await (await browser.opened).close();
+          } catch {
+            // A browser that failed to open has nothing to close.
+          }
+        }
+      }
+    },
+  };
+}
+
+const COLLECT_LOCAL_USAGE = 'collect-local [--state <ST>] [--item <id>] [--source <id>]';
+const LOCAL_FETCH_USAGE = 'fetch --hosts blocked [--state <ST>]';
+/** An owner item's or a source's id, as `--item` and `--source` take it. */
+const LOCAL_ID = /^[a-z0-9][a-z0-9-]{1,99}$/;
+
+/** The one `--state` of collect-local, null when none is given; undefined when the value is not one state. */
+function localState(args: ParsedArgs): string | null | undefined {
+  if (args.states === null) {
+    return null;
+  }
+  return args.states !== 'all' && args.states.length === 1 ? args.states[0] : undefined;
+}
+
+/** collect-local's arguments, or null for a usage error. */
+function collectLocalArgs(args: ParsedArgs): CollectLocalArgs | null {
+  const state = localState(args);
+  const item = args.flags.get('item') ?? null;
+  const source = args.flags.get('source') ?? null;
+  if (
+    state === undefined ||
+    args.dryRun ||
+    [...args.flags.keys()].some((flag) => flag !== 'item' && flag !== 'source') ||
+    (item !== null && source !== null) ||
+    (item !== null && !LOCAL_ID.test(item)) ||
+    (source !== null && !LOCAL_ID.test(source))
+  ) {
+    return null;
+  }
+  return { state, item, source };
+}
+
+/** `fetch --hosts blocked`'s arguments, the alias of collect-local; null for a usage error. */
+function localFetchArgs(args: ParsedArgs): CollectLocalArgs | null {
+  // The alias keeps its earlier reading of `--state all`: every state.
+  const state = args.states === 'all' ? null : localState(args);
+  if (
+    state === undefined ||
+    args.dryRun ||
+    args.flags.get('hosts') !== 'blocked' ||
+    args.flags.size !== 1
+  ) {
+    return null;
+  }
+  return { state, item: null, source: null };
+}
+
+/** collect-local over the repository's data files, with the owner's folder from OWNER_SAVES_DIR. */
+const collectLocalFromRepo: CollectLocalRunner = async (ctx, local, fetcher) => {
+  const [items, sources, snapshots] = await Promise.all([
+    loadOwnerSaves(),
+    loadSources(),
+    loadSnapshotSources(),
+  ]);
+  const browser = lazyBrowser(fetcher, ctx.log);
+  try {
+    const result = await runCollectLocal(ctx, {
+      fetcher,
+      ...local,
+      dir: ctx.env.OWNER_SAVES_DIR ?? null,
+      items,
+      sources,
+      snapshots,
+      browser: browser.open,
+      print: (line) => {
+        console.log(line);
+      },
+      printError: (line) => {
+        console.error(line);
+      },
+    });
+    return result.exitCode;
+  } finally {
+    await browser.close();
+  }
+};
+
+/**
+ * collect-local (A9), run by both its own name and `fetch --hosts blocked`. It is the owner's
+ * command: in CI it exits 2 before any request.
+ */
+function collectLocalCommand(
+  deps: CliDeps,
+  name: string,
+  usage: string,
+  parse: (args: ParsedArgs) => CollectLocalArgs | null,
+): Command {
+  return {
+    name,
+    usage,
+    needsFetcher: () => true,
+    beforeEnv(args) {
+      if (parse(args) === null) {
+        console.error(`usage: pnpm run pipeline ${usage}`);
+        return Promise.resolve(2);
+      }
+      return Promise.resolve(null);
+    },
+    async run(ctx, args, fetcher) {
+      const local = parse(args);
+      if (local === null) {
+        console.error(`usage: pnpm run pipeline ${usage}`);
+        return 2;
+      }
+      if (ctx.isCi) {
+        ctx.log.error('collect_local.ci_refused');
+        return 2;
+      }
+      return (deps.collectLocal ?? collectLocalFromRepo)(ctx, local, requireFetcher(fetcher));
+    },
+  };
+}
+
+const COLLECT_USAGE =
+  'collect [--state <ST,ST|all>] [--source <id>] [--plan-out <path>] [--shard <n>] [--dry-run]';
+const COLLECT_FLAGS: ReadonlySet<string> = new Set(['source', PLAN_OUT, 'shard']);
+/** A register row's id, as `--source` takes it. */
+const SOURCE_ID = /^[a-z0-9][a-z0-9-]{0,99}$/;
+
+/** What `collect` is asked to do (PIPE-collect). */
+type CollectArgs =
+  | { readonly mode: 'plan'; readonly out: string; readonly source: string | null }
+  | { readonly mode: 'shard'; readonly shard: number }
+  | { readonly mode: 'all'; readonly source: string | null };
+
+/** collect's arguments, or null for a usage error. `--shard` takes no other selection. */
+function collectArgs(args: ParsedArgs): CollectArgs | null {
+  if ([...args.flags.keys()].some((flag) => !COLLECT_FLAGS.has(flag))) {
+    return null;
+  }
+  const source = args.flags.get('source') ?? null;
+  const out = args.flags.get(PLAN_OUT);
+  const shard = args.flags.get('shard');
+  if (source !== null && !SOURCE_ID.test(source)) {
+    return null;
+  }
+  if (shard !== undefined) {
+    if (
+      out !== undefined ||
+      source !== null ||
+      args.states !== null ||
+      !/^\d{1,2}$/.test(shard) ||
+      Number(shard) >= MAX_COLLECT_SHARDS
+    ) {
+      return null;
+    }
+    return { mode: 'shard', shard: Number(shard) };
+  }
+  if (out !== undefined) {
+    return out === '' ? null : { mode: 'plan', out, source };
+  }
+  return { mode: 'all', source };
+}
+
+/** The plan's inputs: the register's rows and rules, the hosts' recorded modes and the recipes. */
+async function collectInputs(ctx: RunContext, rows: readonly SourceEntry[]): Promise<PlanInputs> {
+  return {
+    rows,
+    rules: sourceHostRules(rows).modeRules ?? NO_MODE_RULES,
+    hostModes: await readRecordedHostModes(ctx.bucket),
+    recipes: recipesById(COLLECT_RECIPES),
+  };
+}
+
+/**
+ * `collect` (PIPE-collect): with `--plan-out`, plans the sources and writes the shards to the
+ * file and to the run's plan in the bucket, collecting nothing; with `--shard <n>`, collects that
+ * shard of the run's plan (planned again when the run has none); otherwise collects every planned
+ * source in this process. `--dry-run` prints the shards and collects nothing.
+ */
+function collectCommand(deps: CliDeps): Command {
+  return {
+    name: 'collect',
+    usage: COLLECT_USAGE,
+    needsFetcher: (args) => !args.dryRun && !args.flags.has(PLAN_OUT),
+    beforeEnv(args) {
+      if (collectArgs(args) === null) {
+        console.error(`usage: pnpm run pipeline ${COLLECT_USAGE}`);
+        return Promise.resolve(2);
+      }
+      return Promise.resolve(null);
+    },
+    async run(ctx, args, fetcher) {
+      const parsed = collectArgs(args);
+      if (parsed === null) {
+        console.error(`usage: pnpm run pipeline ${COLLECT_USAGE}`);
+        return 2;
+      }
+      const rows = await (deps.collectSources ?? loadSources)();
+      const inputs = await collectInputs(ctx, rows);
+      const filter = {
+        states: args.states ?? ('all' as const),
+        source: parsed.mode === 'shard' ? null : parsed.source,
+      };
+      if (parsed.mode === 'plan') {
+        const plan = planCollect(inputs, filter);
+        const path = isAbsolute(parsed.out) ? parsed.out : resolve(repoRoot(), parsed.out);
+        mkdirSync(dirname(path), { recursive: true });
+        writeFileSync(path, `${JSON.stringify({ shards: plan.shards })}\n`);
+        await writeCollectPlan(ctx.bucket, {
+          run_id: ctx.runId,
+          made_at: ctx.now.toISOString(),
+          shards: plan.shards.map((ids) => [...ids]),
+        });
+        console.log(`shards=${String(plan.shards.length)} sources=${String(plan.entries.length)}`);
+        return 0;
+      }
+      // The shards this process collects: one of the run's plan, or the whole plan.
+      let shards: readonly (readonly string[])[];
+      let first = 0;
+      if (parsed.mode === 'shard') {
+        const stored = await readCollectPlan(ctx.bucket, ctx.runId);
+        if (stored === null) {
+          ctx.log.warn('collect.plan_recomputed', { shard: parsed.shard });
+        }
+        const shard = (stored?.shards ?? planCollect(inputs, filter).shards)[parsed.shard];
+        if (shard === undefined) {
+          console.error(`the plan has no shard ${String(parsed.shard)}`);
+          return 1;
+        }
+        shards = [shard];
+        first = parsed.shard;
+      } else {
+        shards = planCollect(inputs, filter).shards;
+      }
+      if (args.dryRun) {
+        shards.forEach((ids, index) => {
+          console.log(`shard ${String(first + index)}: ${ids.join(' ')}`);
+        });
+        return 0;
+      }
+      const live = requireFetcher(fetcher);
+      const selected = entriesForIds(shards.flat(), inputs);
+      const result = await runCollect(ctx, selected, {
+        fetcher: live,
+        rows,
+        recipes: inputs.recipes,
+        openBrowser:
+          ctx.env.PIPELINE_BROWSER === true
+            ? (manifest) =>
+                openBrowserPath(live, ctx.log, {
+                  bucket: ctx.bucket,
+                  manifest,
+                  hostCap: ctx.env.PIPELINE_BROWSER_HOST_CAP ?? 0,
+                  runId: ctx.runId,
+                  refusePath: refusePathFromRows(rows),
+                  sourceIdFor: (url) => effectiveMode(url, inputs.rules, {}).sourceId,
+                })
+            : null,
+      });
+      console.log(collectSummaryLine(result));
+      return result.exitCode;
+    },
+  };
+}
+
+const COVERAGE_DIFF_USAGE = 'coverage-diff --before <version> --after <version> [--out <path>]';
+const COVERAGE_DIFF_FLAGS: ReadonlySet<string> = new Set(['before', 'after', 'out']);
+
+/** True when both versions make a coverage-diff key. */
+function isDiffPair(before: string, after: string): boolean {
+  try {
+    bucketKeys.coverageDiff(before, after);
+    return isBundleVersion(before) && isBundleVersion(after);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * `coverage-diff` (D-1005): the per-state, per-level difference of two coverage reports, written to
+ * `reports/coverage-diff/<before>..<after>.json` and, with `--out`, a local file (a relative path
+ * from the repository root). Exit 1 when either report is missing, 2 on a usage error.
+ */
+const coverageDiffCommand: Command = {
+  name: 'coverage-diff',
+  usage: COVERAGE_DIFF_USAGE,
+  needsFetcher: () => false,
+  beforeEnv(args) {
+    const before = args.flags.get('before');
+    const after = args.flags.get('after');
+    const out = args.flags.get('out');
+    if (
+      [...args.flags.keys()].some((flag) => !COVERAGE_DIFF_FLAGS.has(flag)) ||
+      args.states !== null ||
+      before === undefined ||
+      after === undefined ||
+      out === '' ||
+      !isDiffPair(before, after)
+    ) {
+      console.error(`usage: pnpm run pipeline ${COVERAGE_DIFF_USAGE}`);
+      return Promise.resolve(2);
+    }
+    return Promise.resolve(null);
+  },
+  async run(ctx, args) {
+    const out = args.flags.get('out');
+    try {
+      const result = await runCoverageDiff(ctx, {
+        before: args.flags.get('before') ?? '',
+        after: args.flags.get('after') ?? '',
+        ...(out === undefined ? {} : { out: isAbsolute(out) ? out : resolve(repoRoot(), out) }),
+      });
+      for (const line of coverageDiffLines(result)) {
+        console.log(line);
+      }
+      return 0;
+    } catch (error) {
+      if (error instanceof CoverageReportMissing) {
+        console.error(error.message);
+        return 1;
+      }
+      throw error;
+    }
+  },
+};
 
 function buildCommands(deps: CliDeps): readonly Command[] {
   const { stages } = deps;
@@ -2573,6 +3413,20 @@ function buildCommands(deps: CliDeps): readonly Command[] {
       needsFetcher: false,
       module: stages.deadlines,
     }),
+    // PIPE-finance-reports: the report deadlines, with a conditional request of each statute and
+    // calendar page; PIPE-campaign-links: the campaign websites and their own links.
+    stageCommand({
+      name: 'finance-reports',
+      states: 'ST,ST|all',
+      needsFetcher: true,
+      module: stages['finance-reports'],
+    }),
+    stageCommand({
+      name: 'campaign-links',
+      states: 'ST,ST|all',
+      needsFetcher: true,
+      module: stages['campaign-links'],
+    }),
     stageCommand({
       name: 'people',
       states: 'ST,ST|all|US',
@@ -2603,6 +3457,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     sampleCommand(deps),
     recordsCongressCommand(deps),
     recordsOpenstatesCommand(deps),
+    ...recordsCommands(deps),
     ...aiCommands({
       aiFor: (env) => createAiClient(env.ANTHROPIC_API_KEY),
       // The spike's open runs hold their own entries (PIPE-spike-labels); the records label
@@ -2678,33 +3533,8 @@ function buildCommands(deps: CliDeps): readonly Command[] {
         }
       },
     },
-    {
-      name: 'fetch',
-      usage: 'fetch --hosts blocked [--state <ST>]',
-      needsFetcher: () => true,
-      async run(ctx, args, fetcher) {
-        if (args.flags.get('hosts') !== 'blocked' || args.flags.size !== 1) {
-          console.error('usage: pnpm run pipeline fetch --hosts blocked [--state <ST>]');
-          return 2;
-        }
-        let state: string | null = null;
-        if (args.states !== null && args.states !== 'all') {
-          if (args.states.length !== 1) {
-            console.error('fetch --hosts blocked takes one state');
-            return 2;
-          }
-          state = args.states[0] ?? null;
-        }
-        const snapshots = await loadSnapshotSources();
-        const browser = lazyBrowser(requireFetcher(fetcher), ctx.log);
-        try {
-          const outcome = await runLocalFetch(ctx, { state, snapshots, browser: browser.open });
-          return outcome.exitCode;
-        } finally {
-          await browser.close();
-        }
-      },
-    },
+    collectLocalCommand(deps, 'fetch', LOCAL_FETCH_USAGE, localFetchArgs),
+    collectLocalCommand(deps, 'collect-local', COLLECT_LOCAL_USAGE, collectLocalArgs),
     {
       name: 'snapshots',
       usage: 'snapshots [--state <ST,ST|all>] [--hourly] [--dry-run]',
@@ -2781,7 +3611,8 @@ function buildCommands(deps: CliDeps): readonly Command[] {
         const targets: ReachabilityTarget[] = [];
         const markers: SnapshotSource[] = [];
         for (const entry of entries) {
-          if (hasMarker(entry)) {
+          // A collect entry's pages are its recipe's (PIPE-collect); like a marker, it is not requested.
+          if (hasMarker(entry) || entry.recipe.kind === 'collect') {
             markers.push(entry);
             continue;
           }
@@ -2799,7 +3630,11 @@ function buildCommands(deps: CliDeps): readonly Command[] {
           results: [
             ...report.results,
             ...markers.map((entry) => {
-              ctx.log.info('reachability.marker', { source: entry.source, state: entry.state });
+              ctx.log.info('reachability.marker', {
+                source: entry.source,
+                state: entry.state,
+                kind: entry.recipe.kind,
+              });
               return {
                 state: entry.state,
                 source: entry.source,
@@ -2831,6 +3666,8 @@ function buildCommands(deps: CliDeps): readonly Command[] {
         return 0;
       },
     },
+    browserProbeCommand(),
+    collectCommand(deps),
     wavesCommand,
     freshnessCommand,
     contestsMeasureCommand,
@@ -2839,6 +3676,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     replayCommand(deps),
     filingsSeedCommand(deps),
     coverageCommand,
+    coverageDiffCommand,
     crawlSizeCommand,
     crawlInventoryCommand,
     crawlRegistryCommand,
@@ -3212,6 +4050,8 @@ export function defaultCliDeps(): CliDeps {
       contests: s03Contests,
       expand: s04Expand,
       deadlines: s05Deadlines,
+      'finance-reports': s05FinanceReports,
+      'campaign-links': s08CampaignLinks,
       people: s09People,
       'local-bodies': s09Local,
       results: s07Results,
@@ -3236,6 +4076,7 @@ export function defaultCliDeps(): CliDeps {
       // The registers it enforces are loaded once per command run.
       const sources = await loadSources();
       const register = await loadTimezoneRegister();
+      const hostRules = sourceHostRules(sources);
       return createFetcher({
         transport: nodeTransport,
         clock: systemClock,
@@ -3244,13 +4085,16 @@ export function defaultCliDeps(): CliDeps {
         isCi: env.isCi,
         userAgent: userAgent(pipelineVersion()),
         repoRoot: repoRoot(),
-        hostRules: sourceHostRules(sources),
-        apiKeys: { FEC_API_KEY: env.FEC_API_KEY },
+        hostRules,
+        apiKeys: { FEC_API_KEY: env.FEC_API_KEY, CORPUS_LAW_KEY: env.CORPUS_LAW_KEY ?? null },
         zoneForState: (st) => zoneForState(register, st),
         // no source is marked results_host yet
         electionDatesForState: () => [],
         stateDir: fetchStateDir(),
         hostDailyCap: env.PIPELINE_HOST_DAILY_CAP,
+        browser: env.PIPELINE_BROWSER === true,
+        browserHostCap: env.PIPELINE_BROWSER_HOST_CAP ?? 0,
+        modeRules: hostRules.modeRules,
       });
     },
     filingAdapters: FILING_ADAPTERS,
@@ -3271,7 +4115,9 @@ function usage(commands: readonly Command[]): string {
     ...commands.map((command) =>
       command.name === 'templates'
         ? `  ${command.usage}\n  ${TEMPLATES_CHECK_USAGE}`
-        : `  ${command.usage}`,
+        : command.description === undefined
+          ? `  ${command.usage}`
+          : `  ${command.usage}\n      ${command.description}`,
     ),
   ].join('\n');
 }
@@ -3413,7 +4259,8 @@ export async function main(
   const fetchSwitch = merge === null ? null : takeSwitch(merge.argv, FETCH_SWITCH);
   const noPublish = fetchSwitch === null ? null : takeSwitch(fetchSwitch.argv, NO_PUBLISH);
   const hourlySwitch = noPublish === null ? null : takeSwitch(noPublish.argv, HOURLY);
-  const replayState = hourlySwitch === null ? null : takeReplayState(hourlySwitch.argv);
+  const fromRegister = hourlySwitch === null ? null : takeSwitch(hourlySwitch.argv, FROM_REGISTER);
+  const replayState = fromRegister === null ? null : takeReplayState(fromRegister.argv);
   if (
     help === null ||
     check === null ||
@@ -3431,6 +4278,7 @@ export async function main(
     fetchSwitch === null ||
     noPublish === null ||
     hourlySwitch === null ||
+    fromRegister === null ||
     replayState === null
   ) {
     console.error(usage(commands));
@@ -3473,6 +4321,7 @@ export async function main(
       [fetchSwitch.on, FETCH_SWITCH],
       [noPublish.on, NO_PUBLISH],
       [hourlySwitch.on, HOURLY],
+      [fromRegister.on, FROM_REGISTER],
     ] as const) {
       if (on) {
         if (args.flags.has(name)) {
@@ -3490,8 +4339,8 @@ export async function main(
     throw error;
   }
   const name = args.command.join(' ');
-  if (check.on && name === FRESHNESS) {
-    // `freshness --check` reads the switch as its flag `check`.
+  if (check.on && (name === FRESHNESS || name === RECORDS_AUDIT)) {
+    // `freshness --check` and `records-audit --check` read the switch as their flag `check`.
     args = { ...args, flags: new Map([...args.flags, [CHECK, SWITCH_ON]]) };
   } else if (check.on) {
     if (name !== 'templates' || args.states !== null || args.dryRun || args.flags.size > 0) {
@@ -3562,6 +4411,15 @@ export async function main(
           gitSha: checkoutSha(),
         }),
       );
+    }
+    // An open browser never keeps the process alive, and a failure to close never replaces the
+    // command's own result.
+    if (fetcher !== null) {
+      try {
+        await fetcher.close();
+      } catch (error) {
+        log.warn('fetch.close_failed', { error: error instanceof Error ? error.name : 'Error' });
+      }
     }
   }
   log.info('cli.done', {

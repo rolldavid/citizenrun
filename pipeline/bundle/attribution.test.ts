@@ -164,6 +164,7 @@ describe('attribution', () => {
       forbidden: false,
       results_host: false,
       election_night_reads: false,
+      mode: 'http',
       ...extra,
     });
     const sources = [entry('shown'), entry('hidden', { credit: false }), entry('after')];
@@ -242,6 +243,7 @@ describe('attribution', () => {
       forbidden: false,
       results_host: false,
       election_night_reads: false,
+      mode: 'http',
     };
     const sources = [...(await loadSources()), host];
     const withWard = { ...emptyRows(), districts: [district('ward:9900100:district-2')] };

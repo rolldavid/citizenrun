@@ -1,4 +1,6 @@
 import type { Readable } from 'node:stream';
+import type { FormBrowserSession } from './browser.ts';
+import type { ChallengeMarker } from './challenge.ts';
 
 export type FetchClass =
   | 'dataset' // bulk downloads from statistical agencies and open-data hosts (stage 1, 2, 7, 11)
@@ -31,6 +33,8 @@ export type FetchResult =
       readonly sha256: string;
       readonly bytes: number;
       readonly cacheKey: string; // cache/raw/<sha256>.<ext>
+      /** Set when the body is the document a browser rendered (PIPE-browser). */
+      readonly via?: 'browser';
     }
   | { readonly kind: 'not_modified'; readonly finalUrl: string }
   | {
@@ -39,6 +43,9 @@ export type FetchResult =
        * `retry_later`: crawl only, the host asked for a wait over a minute (D-884).
        * `election_night_pace`: a results host read on election night was asked less than 30
        * minutes before (D-945).
+       * `needs_browser`: a `browser` URL asked for by a process that has no browser (D-1005).
+       * `local_only`: a `browser-local` or `manual` URL asked for outside `collect-local`.
+       * `host_cap`: the browser path's page loads per host per run are spent.
        */
       readonly reason:
         | 'blocked_host'
@@ -46,9 +53,17 @@ export type FetchResult =
         | 'election_night'
         | 'election_night_pace'
         | 'not_https'
-        | 'retry_later';
+        | 'retry_later'
+        | 'needs_browser'
+        | 'local_only'
+        | 'host_cap';
     }
-  | { readonly kind: 'challenge'; readonly status: number }
+  | {
+      readonly kind: 'challenge';
+      readonly status: number;
+      /** What kind of challenge it was, when known (7.1 rule 5). */
+      readonly marker?: ChallengeMarker;
+    }
   | {
       readonly kind: 'error';
       readonly status: number | null;
@@ -96,4 +111,53 @@ export interface Fetcher {
     req: FetchRequest,
     consume: (body: Readable, meta: StreamMeta) => Promise<'done' | 'abort'>,
   ): Promise<StreamResult>;
+}
+
+/** How a collected copy was read (PIPE-browser, PIPE-collect). */
+export type CollectedVia = 'http' | 'browser' | 'browser_local' | 'wayback' | 'corpus_law';
+
+/**
+ * One provenance row of a rendered page, a download or a mirror read, in
+ * `pipeline-state/browser/manifests/<run id>.ndjson.gz` (PIPE-browser). It never holds a body, a
+ * cookie or a header value.
+ */
+export type BrowserManifestRow = {
+  readonly source_id: string | null;
+  readonly url: string;
+  readonly final_url: string;
+  readonly fetched_at: string;
+  readonly via: CollectedVia;
+  readonly user_agent: string;
+  readonly status: number | null;
+  readonly sha256: string | null;
+  readonly bytes: number | null;
+  readonly content_type: string | null;
+  readonly key: string | null;
+  /** The archive's capture of a mirror read; null for a live read. */
+  readonly capture: { readonly url: string; readonly captured_at: string } | null;
+  readonly run_id: string;
+};
+
+/** Collects a run's manifest rows and writes them to the run's manifest key. */
+export interface ManifestWriter {
+  add(row: BrowserManifestRow): void;
+  /** Writes every row added so far; a run with no row writes nothing. */
+  flush(): Promise<void>;
+}
+
+/** The shared browser fetch path (PIPE-browser, PIPE-collect). */
+export interface BrowserPath {
+  /** The page's DOM after load and settle, stored in the raw cache as text/html; `ok.via` is 'browser'. */
+  render(req: FetchRequest): Promise<FetchResult>;
+  /** A file the page gives: by pressing a control, by navigating to it, or by a request from the page's own context. */
+  download(
+    req: FetchRequest & {
+      readonly control?: string;
+      readonly from?: 'navigation' | 'page_request';
+    },
+    key: string,
+  ): Promise<FetchResult>;
+  /** The form steps of the existing session (choices, presses, paged tables). */
+  form(): Promise<FormBrowserSession>;
+  close(): Promise<void>;
 }
