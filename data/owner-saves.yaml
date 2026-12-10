@@ -865,3 +865,579 @@
     kind: none
   consumer: null
   closed: false
+- id: oh-sos-elections-candidates-page
+  state: OH
+  title: 'Ohio Secretary of State: the candidates page'
+  url: https://www.ohiosos.gov/elections/candidates/
+  folder: oh
+  save_as: 'oh-sos-elections-candidates-page.html'
+  also_named: []
+  name_pattern: '^oh-sos-elections-candidates-page(-[a-z0-9-]+)?\.(html|pdf|csv|xlsx|xls|zip|txt)$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: oh-sos-elections-results-page
+  state: OH
+  title: 'Ohio Secretary of State: the election results and data page'
+  url: https://www.ohiosos.gov/elections/election-results-and-data/
+  folder: oh
+  save_as: 'oh-sos-elections-results-page.html'
+  also_named: []
+  name_pattern: '^oh-sos-elections-results-page(-[a-z0-9-]+)?\.(html|pdf|csv|xlsx|xls|zip|txt)$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: oh-sos-elections-forms-page
+  state: OH
+  title: 'Ohio Secretary of State: the Forms and Petitions page'
+  url: https://www.ohiosos.gov/elections/elections-officials/forms-petitions/
+  folder: oh
+  save_as: 'oh-sos-elections-forms-page.html'
+  also_named: []
+  name_pattern: '^oh-sos-elections-forms-page(-[a-z0-9-]+)?\.(html|pdf|csv|xlsx|xls|zip|txt)$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: oh-cfs-public-site
+  state: OH
+  title: 'Ohio Secretary of State: the campaign finance site'
+  url: https://campaignfinance.ohiosos.gov/
+  folder: oh
+  save_as: 'oh-cfs-public-site.html'
+  also_named: []
+  name_pattern: '^oh-cfs-public-site(-[a-z0-9-]+)?\.(html|pdf|csv|xlsx|xls|zip|txt)$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: nh-sos-election-details-page
+  state: NH
+  title: 'New Hampshire Secretary of State: the 2026 election details page'
+  url: https://www.sos.nh.gov/2026-election-details
+  folder: nh
+  save_as: 'nh-sos-election-details-page.html'
+  also_named: []
+  name_pattern: '^nh-sos-election-details-page(-[a-z0-9-]+)?\.(html|pdf|csv|xlsx|xls|zip|txt)$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: nh-sos-candidates-page
+  state: NH
+  title: 'New Hampshire Secretary of State: the candidates page'
+  url: https://www.sos.nh.gov/candidates
+  folder: nh
+  save_as: 'nh-sos-candidates-page.html'
+  also_named: []
+  name_pattern: '^nh-sos-candidates-page(-[a-z0-9-]+)?\.(html|pdf|csv|xlsx|xls|zip|txt)$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: nh-sos-voters-page
+  state: NH
+  title: 'New Hampshire Secretary of State: the voters page'
+  url: https://www.sos.nh.gov/elections/voters
+  folder: nh
+  save_as: 'nh-sos-voters-page.html'
+  also_named: []
+  name_pattern: '^nh-sos-voters-page(-[a-z0-9-]+)?\.(html|pdf|csv|xlsx|xls|zip|txt)$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: nh-sos-checklist-history-page
+  state: NH
+  title: 'New Hampshire Secretary of State: the names on the checklist history'
+  url: https://www.sos.nh.gov/elections/voters/register-vote/names-on-checklist-history
+  folder: nh
+  save_as: 'nh-sos-checklist-history-page.html'
+  also_named: []
+  name_pattern: '^nh-sos-checklist-history-page(-[a-z0-9-]+)?\.(html|pdf|csv|xlsx|xls|zip|txt)$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: or-salem-elections-page
+  state: OR
+  title: 'Salem, Oregon: the elected city offices and how to run for them'
+  url: https://www.cityofsalem.net/government/city-council-mayor/elections-run-for-elected-city-office
+  folder: or
+  save_as: 'or-salem-elections-page.html'
+  also_named: []
+  name_pattern: '^or-salem-elections-page(-[a-z0-9-]+)?\.(html|pdf|csv|xlsx|xls|zip|txt)$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: pa-dos-candidate-database
+  state: PA
+  title: 'Pennsylvania Department of State: the candidate database'
+  url: https://www.pavoterservices.pa.gov/ElectionInfo/ElectionInfo.aspx
+  folder: pa
+  save_as: 'pa-dos-candidate-database.html'
+  also_named: []
+  name_pattern: '^pa-dos-candidate-database(-[a-z0-9-]+)?\.(html|pdf|csv|xlsx|xls|zip|txt)$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: mn-sos-results-files
+  state: MN
+  title: 'Minnesota Secretary of State: the election results data files'
+  url: https://electionresults.sos.mn.gov/
+  folder: mn
+  save_as: 'mn-sos-results-files.html'
+  also_named: []
+  name_pattern: '^mn-sos-results-files(-[a-z0-9-]+)?\.(html|pdf|csv|xlsx|xls|zip|txt)$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: ne-sos-results-exports
+  state: NE
+  title: 'Nebraska Secretary of State: the election results exports'
+  url: https://electionresults.nebraska.gov/ResultsMedia.aspx
+  folder: ne
+  save_as: 'ne-sos-results-exports.html'
+  also_named: []
+  name_pattern: '^ne-sos-results-exports(-[a-z0-9-]+)?\.(html|pdf|csv|xlsx|xls|zip|txt)$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: fl-dos-results-files
+  state: FL
+  title: 'Florida Division of Elections: the election results'
+  url: https://results.elections.myflorida.com/
+  folder: fl
+  save_as: 'fl-dos-results-files.html'
+  also_named: []
+  name_pattern: '^fl-dos-results-files(-[a-z0-9-]+)?\.(html|pdf|csv|xlsx|xls|zip|txt)$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: il-cook-county-clerk-elections
+  state: IL
+  title: 'Cook County Clerk: the election calendars and candidate pages'
+  url: https://www.cookcountyclerkil.gov/
+  folder: il
+  save_as: 'il-cook-county-clerk-elections.html'
+  also_named: []
+  name_pattern: '^il-cook-county-clerk-elections(-[a-z0-9-]+)?\.(html|pdf|csv|xlsx|xls|zip|txt)$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: hi-olvr-candidate-report
+  state: HI
+  title: 'Hawaii Office of Elections: the candidate report'
+  url: https://olvr.hawaii.gov/Controls/CandidateFiling.aspx?elid=94
+  folder: hi
+  save_as: 'hi-olvr-candidate-report.html'
+  also_named: []
+  name_pattern: '^hi-olvr-candidate-report(-[a-z0-9-]+)?\.(html|pdf|csv|xlsx|xls|zip|txt)$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: in-sos-candidate-lists
+  state: IN
+  title: 'Indiana Election Division: the primary and general election candidate lists'
+  url: https://www.in.gov/sos/elections/candidate-information/
+  folder: in
+  save_as: 'in-sos-candidate-lists.html'
+  also_named: []
+  name_pattern: '^in-sos-candidate-lists(-[a-z0-9-]+)?\.(html|pdf|csv|xlsx|xls|zip|txt)$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: mn-sos-candidate-filings
+  state: MN
+  title: 'Minnesota Secretary of State: the candidate filings'
+  url: https://candidates.sos.mn.gov/
+  folder: mn
+  save_as: 'mn-sos-candidate-filings.html'
+  also_named: []
+  name_pattern: '^mn-sos-candidate-filings(-[a-z0-9-]+)?\.(html|pdf|csv|xlsx|xls|zip|txt)$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: mn-sos-candidate-forms
+  state: MN
+  title: 'Minnesota Secretary of State: the candidate affidavits and petitions'
+  url: https://www.sos.mn.gov/
+  folder: mn
+  save_as: 'affidavit-of-candidacy-for-federal.pdf'
+  also_named: []
+  name_pattern: '^(affidavit-of-candidacy|petition)-[a-z0-9-]+\.pdf$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: hi-hrs-sections
+  state: HI
+  title: 'Hawaii Revised Statutes: the sections the Hawaii offices cite'
+  url: https://data.capitol.hawaii.gov/hrscurrent/
+  folder: hi
+  save_as: 'hi-hrs-sections.html'
+  also_named: []
+  name_pattern: '^hi-hrs-sections(-[a-z0-9-]+)?\.(html|pdf|csv|xlsx|xls|zip|txt)$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: hi-lrb-constitution
+  state: HI
+  title: 'Legislative Reference Bureau: the Constitution of the State of Hawaii'
+  url: https://lrb.hawaii.gov/constitution/
+  folder: hi
+  save_as: 'hi-lrb-constitution.html'
+  also_named: []
+  name_pattern: '^hi-lrb-constitution(-[a-z0-9-]+)?\.(html|pdf|csv|xlsx|xls|zip|txt)$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: hi-dhrd-holidays
+  state: HI
+  title: 'Hawaii Department of Human Resources Development: the State holidays'
+  url: https://dhrd.hawaii.gov/
+  folder: hi
+  save_as: 'hi-dhrd-holidays.html'
+  also_named: []
+  name_pattern: '^hi-dhrd-holidays(-[a-z0-9-]+)?\.(html|pdf|csv|xlsx|xls|zip|txt)$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: hi-ers-trustees
+  state: HI
+  title: 'Hawaii Employees Retirement System: the Board of Trustees'
+  url: https://ers.ehawaii.gov/resources/board-of-trustees/ers-board-of-trustees
+  folder: hi
+  save_as: 'hi-ers-trustees.html'
+  also_named: []
+  name_pattern: '^hi-ers-trustees(-[a-z0-9-]+)?\.(html|pdf|csv|xlsx|xls|zip|txt)$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: hi-csc-forms-and-data
+  state: HI
+  title: 'Hawaii Campaign Spending Commission: the candidate committee forms and data'
+  url: https://ags.hawaii.gov/campaign/cc/cc-forms-2/
+  folder: hi
+  save_as: 'hi-csc-forms-and-data.html'
+  also_named: []
+  name_pattern: '^hi-csc-forms-and-data(-[a-z0-9-]+)?\.(html|pdf|csv|xlsx|xls|zip|txt)$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: co-registration-statistics
+  state: CO
+  title: 'Colorado Secretary of State: the voter registration statistics'
+  url: https://www.coloradosos.gov/pubs/elections/VoterRegNumbers/VoterRegNumbers.html
+  folder: co
+  save_as: 'co-registration-statistics.html'
+  also_named: []
+  name_pattern: '^co-registration-statistics(-[a-z0-9-]+)?\.(html|pdf|csv|xlsx|xls|zip|txt)$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: fl-registration-reports
+  state: FL
+  title: 'Florida Division of Elections: the voter registration reports'
+  url: https://dos.fl.gov/elections/data-statistics/voter-registration-statistics/voter-registration-reports/
+  folder: fl
+  save_as: 'fl-registration-reports.html'
+  also_named: []
+  name_pattern: '^fl-registration-reports(-[a-z0-9-]+)?\.(html|pdf|csv|xlsx|xls|zip|txt)$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: in-registration-statistics
+  state: IN
+  title: 'Indiana Secretary of State: the voter registration and turnout statistics'
+  url: https://www.in.gov/sos/elections/voter-information/register-to-vote/voter-registration-and-turnout-statistics/
+  folder: in
+  save_as: 'in-registration-statistics.html'
+  also_named: []
+  name_pattern: '^in-registration-statistics(-[a-z0-9-]+)?\.(html|pdf|csv|xlsx|xls|zip|txt)$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: mn-registration-counts
+  state: MN
+  title: 'Minnesota Secretary of State: the voter registration counts'
+  url: https://www.sos.mn.gov/election-administration-campaigns/data-maps/voter-registration-counts/
+  folder: mn
+  save_as: 'mn-registration-counts.html'
+  also_named: []
+  name_pattern: '^mn-registration-counts(-[a-z0-9-]+)?\.(html|pdf|csv|xlsx|xls|zip|txt)$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: ne-registration-statistics
+  state: NE
+  title: 'Nebraska Secretary of State: the voter registration statistics'
+  url: https://sos.nebraska.gov/elections/voter-registration-statistics
+  folder: ne
+  save_as: 'ne-registration-statistics.html'
+  also_named: []
+  name_pattern: '^ne-registration-statistics(-[a-z0-9-]+)?\.(html|pdf|csv|xlsx|xls|zip|txt)$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: in-gateway-compensation
+  state: IN
+  title: 'Indiana Gateway: employee compensation by unit'
+  url: https://gateway.ifionline.org/report_builder/Default2.aspx?rptType=employComp&rptVer=a
+  folder: in
+  save_as: 'in-gateway-compensation.html'
+  also_named: []
+  name_pattern: '^in-gateway-compensation(-[a-z0-9-]+)?\.(html|pdf|csv|xlsx|xls|zip|txt)$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: fl-holmeselectionsfl
+  state: FL
+  title: 'holmeselectionsfl.gov: the election office pages'
+  url: https://holmeselectionsfl.gov/
+  folder: fl
+  save_as: 'fl-holmeselectionsfl.html'
+  also_named: []
+  name_pattern: '^fl-holmeselectionsfl(-[a-z0-9-]+)?\.(html|pdf|csv|xlsx|xls|zip|txt)$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: la-jpclerkofcourt
+  state: LA
+  title: 'jpclerkofcourt.us: the election office pages'
+  url: https://jpclerkofcourt.us/
+  folder: la
+  save_as: 'la-jpclerkofcourt.html'
+  also_named: []
+  name_pattern: '^la-jpclerkofcourt(-[a-z0-9-]+)?\.(html|pdf|csv|xlsx|xls|zip|txt)$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: la-lafayettevotes
+  state: LA
+  title: 'lafayettevotes.net: the election office pages'
+  url: https://lafayettevotes.net/
+  folder: la
+  save_as: 'la-lafayettevotes.html'
+  also_named: []
+  name_pattern: '^la-lafayettevotes(-[a-z0-9-]+)?\.(html|pdf|csv|xlsx|xls|zip|txt)$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: fl-libertycountyflsoe
+  state: FL
+  title: 'libertycountyflsoe.gov: the election office pages'
+  url: https://libertycountyflsoe.gov/
+  folder: fl
+  save_as: 'fl-libertycountyflsoe.html'
+  also_named: []
+  name_pattern: '^fl-libertycountyflsoe(-[a-z0-9-]+)?\.(html|pdf|csv|xlsx|xls|zip|txt)$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: il-marshallcountyillinois
+  state: IL
+  title: 'marshallcountyillinois.gov: the election office pages'
+  url: https://marshallcountyillinois.gov/
+  folder: il
+  save_as: 'il-marshallcountyillinois.html'
+  also_named: []
+  name_pattern: '^il-marshallcountyillinois(-[a-z0-9-]+)?\.(html|pdf|csv|xlsx|xls|zip|txt)$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: fl-votejacksonfl
+  state: FL
+  title: 'votejacksonfl.gov: the election office pages'
+  url: https://votejacksonfl.gov/
+  folder: fl
+  save_as: 'fl-votejacksonfl.html'
+  also_named: []
+  name_pattern: '^fl-votejacksonfl(-[a-z0-9-]+)?\.(html|pdf|csv|xlsx|xls|zip|txt)$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: fl-wcsoe
+  state: FL
+  title: 'wcsoe.gov: the election office pages'
+  url: https://wcsoe.gov/
+  folder: fl
+  save_as: 'fl-wcsoe.html'
+  also_named: []
+  name_pattern: '^fl-wcsoe(-[a-z0-9-]+)?\.(html|pdf|csv|xlsx|xls|zip|txt)$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: il-calhouncountyil
+  state: IL
+  title: 'www.calhouncountyil.gov: the election office pages'
+  url: https://www.calhouncountyil.gov/
+  folder: il
+  save_as: 'il-calhouncountyil.html'
+  also_named: []
+  name_pattern: '^il-calhouncountyil(-[a-z0-9-]+)?\.(html|pdf|csv|xlsx|xls|zip|txt)$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: il-colesco
+  state: IL
+  title: 'www.colesco.illinois.gov: the election office pages'
+  url: https://www.colesco.illinois.gov/
+  folder: il
+  save_as: 'il-colesco.html'
+  also_named: []
+  name_pattern: '^il-colesco(-[a-z0-9-]+)?\.(html|pdf|csv|xlsx|xls|zip|txt)$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: co-dola-lgis
+  state: CO
+  title: "Colorado Department of Local Affairs: a special district's record in the Local Government Information System"
+  url: https://dola.colorado.gov/dlg_lgis_ui_pu/
+  folder: co
+  save_as: 'co-lgis-district.pdf'
+  also_named: []
+  name_pattern: '^co-lgis-[a-z0-9-]+\.pdf$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: in-iga-api-key
+  state: IN
+  title: 'Indiana General Assembly API: ask for a key'
+  url: https://docs.api.iga.in.gov/
+  folder: in
+  save_as: 'in-iga-api-key-request.pdf'
+  also_named: []
+  name_pattern: null
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: tn-code-lexis
+  state: TN
+  title: "Tennessee Code Annotated: the General Assembly's free public copy on LexisNexis"
+  url: https://www.lexisnexis.com/hottopics/tncode
+  folder: tn
+  save_as: 'tn-code-lexis-index.html'
+  also_named: []
+  name_pattern: '^tn-code-lexis-[0-9a-z.-]+\.html$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: co-crs-lexis
+  state: CO
+  title: 'Colorado Revised Statutes: the free public copy on LexisNexis'
+  url: https://advance.lexis.com/
+  folder: co
+  save_as: 'co-crs-lexis-index.html'
+  also_named: []
+  name_pattern: '^co-crs-lexis-[0-9a-z.-]+\.html$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: publisher-ecode360-pages
+  state: US
+  title: 'Charter and code pages on eCode360 (General Code)'
+  url: https://ecode360.com/
+  folder: us
+  save_as: 'ecode360-place-sections.pdf'
+  also_named: []
+  name_pattern: '^ecode360-[a-z0-9-]+\.(pdf|html)$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: publisher-amlegal-pages
+  state: US
+  title: "Charter and code pages on American Legal Publishing's Code Library"
+  url: https://codelibrary.amlegal.com/
+  folder: us
+  save_as: 'amlegal-place-sections.pdf'
+  also_named: []
+  name_pattern: '^amlegal-[a-z0-9-]+\.(pdf|html)$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: publisher-municode-pages
+  state: US
+  title: 'Charter and code pages on the Municode library'
+  url: https://library.municode.com/
+  folder: us
+  save_as: 'municode-place-sections.pdf'
+  also_named: []
+  name_pattern: '^municode-[a-z0-9-]+\.(pdf|html)$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: in-election-division-publications
+  state: IN
+  title: "Indiana Election Division: the candidate guides, the administrator's manual and the calendar"
+  url: https://www.in.gov/sos/elections/candidate-information/
+  folder: in
+  save_as: 'in-2026-candidate-guide.pdf'
+  also_named: []
+  name_pattern: '^in-(20[0-9]{2}-(candidate-guide|election-administrators-manual|election-calendar))\.pdf$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: in-judicial-branch-pages
+  state: IN
+  title: 'Indiana Judicial Branch: the court directory and the judicial selection and retention pages'
+  url: https://www.in.gov/courts/selection/
+  folder: in
+  save_as: 'in-courts-directory.pdf'
+  also_named: []
+  name_pattern: '^in-courts-(directory|selection|retention)\.pdf$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
+- id: ne-nadc-forms
+  state: NE
+  title: 'Nebraska Accountability and Disclosure Commission: the campaign finance forms page'
+  url: https://nadc.nebraska.gov/available-forms
+  folder: ne
+  save_as: 'ne-nadc-available-forms.pdf'
+  also_named: []
+  name_pattern: null
+  seed:
+    kind: none
+  consumer: null
+  closed: false

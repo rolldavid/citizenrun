@@ -2767,6 +2767,10 @@
     { none: 'Not fetched: the host challenged the check, and its files wait for a hand download.' }
   publication:
     { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: 2026-12-10
+  owner_item: mn-sos-results-files
 
 - id: ne-sos-results
   kind: adapter
@@ -2800,6 +2804,10 @@
     }
   publication:
     { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: 2026-12-10
+  owner_item: ne-sos-results-exports
 
 - id: co-sos-results
   kind: adapter
@@ -2874,6 +2882,10 @@
     }
   publication:
     { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: 2026-12-10
+  owner_item: fl-dos-results-files
 
 - id: wi-wec-results
   kind: adapter
@@ -2930,9 +2942,10 @@
     { none: 'Not fetched: the host challenged the check, and its files wait for a hand download.' }
   publication:
     { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
-  mode: browser
-  mode_reason: refused_plain_client
+  mode: browser-local
+  mode_reason: challenge_honest_browser
   mode_checked_on: 2026-12-10
+  owner_item: oh-sos-elections-results-page
 
 - id: pa-dos-results
   kind: adapter
@@ -3587,9 +3600,10 @@
   cadence: hourly_in_filing_window
   schedule:
     none: 'No filing adapter reads it: the host answered a challenge (adapter none, reason blocked); a copy the owner saves in a browser is the way back (OI-local-fetches).'
-  mode: browser
-  mode_reason: refused_plain_client
-  mode_checked_on: 2026-12-09
+  mode: browser-local
+  mode_reason: challenge_honest_browser
+  mode_checked_on: 2026-12-10
+  owner_item: pa-dos-candidate-database
 
 - id: ky-sos
   kind: adapter
@@ -3650,9 +3664,10 @@
   cadence: hourly_in_filing_window
   schedule:
     none: 'The host challenged automated requests; no snapshot entry or filing adapter reads this list yet.'
-  mode: browser
-  mode_reason: refused_plain_client
+  mode: browser-local
+  mode_reason: challenge_honest_browser
   mode_checked_on: 2026-12-10
+  owner_item: oh-sos-elections-candidates-page
 
 - id: wi-elections
   kind: adapter
@@ -4307,6 +4322,10 @@
   notes: "Serves the Cook County Clerk's important-dates handouts and candidate pages that the Illinois template's calendar pages and the Illinois fixtures cite. robots.txt allows every path for User-agent *. Terms page not read."
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: 2026-12-10
+  owner_item: il-cook-county-clerk-elections
 
 - id: il-dekalb-county-clerk
   kind: crawl_host
@@ -4837,9 +4856,10 @@
   notes: "The Secretary of State's form files that data/forms/oh.yaml lists, at the addresses its Forms and Petitions page links (www.ohiosos.gov/assets/, as captured by the Internet Archive on 2026-11-27); the change of party affiliation form keeps the www.sos.state.oh.us address the 2026 Candidate Requirement Guide links. Not requested: www.ohiosos.gov answered a challenge on 2026-11-29 and 2026-12-04, so each file is the owner's seed of an Internet Archive capture of its address (OI-local-fetches). Terms not read."
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
-  mode: browser
-  mode_reason: refused_plain_client
+  mode: browser-local
+  mode_reason: challenge_honest_browser
   mode_checked_on: 2026-12-10
+  owner_item: oh-sos-elections-forms-page
   mirror: wayback
 
 - id: oh-franklin-boe
@@ -5421,6 +5441,10 @@
   forbidden: true
   hosts: [www.coloradosos.gov, sos.state.co.us, tracer.sos.colorado.gov]
   notes: 'Adapter class single_file over two pages: the general list, https://www.coloradosos.gov/pubs/elections/vote/generalCandidates.html ("certified to the counties on September 4"), and the primary list, https://www.coloradosos.gov/pubs/elections/vote/primaryCandidates.html ("the state ballot content certified to the counties on May 1"), each a table with an Excel copy linked beside it. Columns: Candidate name, Office, District, Party, Write in?; a withdrawn candidate''s row is struck through ("A candidate''s name that is stricken through has withdrawn"). Personal-data columns: none. Covers U.S. Senate and House, the state executive offices, State Board of Education, CU Regents, State Senate and House, RTD directors, and the judges standing for retention. The election dates come from the Secretary of State''s 2026 election calendar ("Primary Election: June 30, 2026", "General Election: November 3, 2026"). The terms forbid automated collection, so the hosts here (and TRACER''s) are refused by the fetcher; the owner''s saved copies of 2026-12-06 are stored with pnpm run pipeline filings seed and read by filings --from-archive. The Secretary of State''s Authorization Request for Automated Data Collection is the route to reading it on schedule.'
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: 2026-12-10
+  owner_item: co-sos-candidate-lists
 
 - id: co-tracer-candidates
   kind: adapter
@@ -5439,6 +5463,10 @@
   hosts: [tracer.sos.colorado.gov]
   notes: 'Adapter class single_file over the yearly exports of TRACER''s candidate search, one per election year (2024 and 2026 saved 2026-12-08; the export''s own address was not recorded with the save, so rows cite TRACER''s search page). Columns: CandidateName, Party, ElectionYear, Jurisdiction, Office, District, CampaignStatus, CandidateStatus, CandidateID; personal-data columns: none. The export does not double a quote inside a field (a nickname such as "JERRY"), so each line is split on the quoted separator. The office text is the registration''s office, county and district joined. A registration is a candidacy fact, so every row is committee_registered, dated by the November general of its election year (a judge''s row as retention); a terminated registration is not read as a withdrawal. Special district, school board, charter commission and associate court registrations name no election day and give no row (counted as withheld). Covers state, legislative, judicial, RTD, CU Regent, State Board of Education, district attorney and county offices.'
   recipe: co-tracer-candidates-export
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: 2026-12-10
+  owner_item: co-tracer-candidate-lists
 
 - id: co-sos-primary
   kind: crawl_host
@@ -5456,6 +5484,10 @@
   cadence: hourly_in_filing_window
   schedule:
     none: 'Read as a part of the co-sos adapter from owner-saved copies; the host is never requested.'
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: 2026-12-10
+  owner_item: co-sos-candidate-lists
 
 - id: ct-sos
   kind: crawl_host
@@ -5621,6 +5653,10 @@
   cadence: hourly_in_filing_window
   schedule:
     none: 'The State terms forbid automated collection; no snapshot entry or filing adapter reads this list.'
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: 2026-12-10
+  owner_item: hi-olvr-candidate-report
 
 - id: ia-sos
   kind: crawl_host
@@ -5679,6 +5715,10 @@
   cadence: hourly_in_filing_window
   schedule:
     none: 'No snapshot entry or filing adapter reads this candidate list yet.'
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: 2026-12-10
+  owner_item: in-sos-candidate-lists
 
 - id: ks-sos
   kind: crawl_host
@@ -5832,6 +5872,10 @@
   cadence: hourly_in_filing_window
   schedule:
     none: "The office's terms forbid automated collection; no snapshot entry or filing adapter reads this list."
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: 2026-12-10
+  owner_item: mn-sos-candidate-filings
 
 - id: mn-sos-local
   kind: adapter
@@ -5852,6 +5896,10 @@
   cadence: hourly_in_filing_window
   schedule:
     none: "The office's terms forbid automated collection; no snapshot entry or filing adapter reads this list."
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: 2026-12-10
+  owner_item: mn-sos-candidate-filings
 
 - id: mo-sos
   kind: crawl_host
@@ -5948,6 +5996,10 @@
   forbidden: true
   hosts: [sos.nebraska.gov, nadc.nebraska.gov]
   notes: 'Adapter class single_file: the workbook https://sos.nebraska.gov/sites/default/files/doc/elections/2026/Statewide_Candidate_Filing_List.xlsx, linked from the Information for Candidates page. Sheets: General Election Candidates (Office, District Name (if applicable), Term, Vote For, Party (if applicable), Candidate Name, City of Residence, Incumbency Status, Mailing Address, Phone/Email), Judicial Retention (Office, District (if applicable), Term, Judge (Ballot Name), Ballot Question) and Candidate Petitions (Office, District (if applicable), Term, Vote For, Party (if applicable), Candidate Name, Status, City of Residence, Incumbency Status, Mailing Address, Phone/Email, Start of Circulation Date, Turn-In Deadline). Personal-data columns: City of Residence, Mailing Address, Phone/Email, kept in the raw body and never parsed. Covers the U.S. Senate and House, the Legislature, State Board of Education, Regents, the Learning Community, natural resources, public power, community college and educational service unit boards, and the judges standing for retention. The election date comes from the Secretary of State''s 2026 election calendar ("General Election: November 3, 2026"). The policy forbids automated copying, so the hosts here (and the Accountability and Disclosure Commission''s) are refused by the fetcher; the owner''s saved copy of 2026-12-06 is stored with pnpm run pipeline filings seed and read by filings --from-archive.'
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: 2026-12-10
+  owner_item: ne-candidate-list
 
 - id: nh-sos
   kind: adapter
@@ -5967,9 +6019,10 @@
   cadence: hourly_in_filing_window
   schedule:
     by_hand: 'The hosts refuse automated requests, so the lists arrive only as owner-saved copies stored with pnpm run pipeline filings seed (OI-local-fetches).'
-  mode: browser
-  mode_reason: refused_plain_client
+  mode: browser-local
+  mode_reason: challenge_honest_browser
   mode_checked_on: 2026-12-10
+  owner_item: nh-sos-election-details-page
 
 - id: nj-sos-primary-us-senate
   kind: crawl_host
@@ -7105,6 +7158,10 @@
   notes: 'The host of Minnesota''s candidate affidavits and petitions (data/forms/mn.yaml). Linked from the app; never fetched (D-331 terms rule): the forms are listed link only and wait for copies the owner saves in a browser and seeds (OI-local-fetches). robots.txt answered 502 ("rdwr") to the owner''s machine on 2026-11-29, and pages answer automated requests with a bot-manager redirect.'
   hosts: [sos.mn.gov, www.sos.mn.gov]
   link_only: true
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: 2026-12-10
+  owner_item: mn-sos-candidate-forms
 
 - id: mn-cfb
   kind: crawl_host
@@ -8348,6 +8405,10 @@
   hosts: [data.capitol.hawaii.gov, www.capitol.hawaii.gov]
   link_only: true
   mirror: corpus_law
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: 2026-12-10
+  owner_item: hi-hrs-sections
 
 - id: hi-lrb
   kind: crawl_host
@@ -8364,6 +8425,10 @@
   notes: 'Serves the Constitution articles the Hawaii template cites. robots.txt (200): User-agent: * disallows only /wp-admin/. The State of Hawaii Terms of Use forbid access through any automated means to pages whose addresses contain hawaii.gov, so the pipeline does not fetch the host; its pages ground from copies the owner saves (D-990).'
   hosts: [lrb.hawaii.gov]
   link_only: true
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: 2026-12-10
+  owner_item: hi-lrb-constitution
 
 - id: hi-dhrd
   kind: crawl_host
@@ -8380,6 +8445,10 @@
   notes: 'Serves the State holidays list the Hawaii rules module cites. The State of Hawaii Terms of Use forbid access through any automated means to pages whose addresses contain hawaii.gov, so the pipeline does not fetch the host.'
   hosts: [dhrd.hawaii.gov]
   link_only: true
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: 2026-12-10
+  owner_item: hi-dhrd-holidays
 
 - id: hi-ers
   kind: crawl_host
@@ -8396,6 +8465,10 @@
   notes: 'Serves the board page the Hawaii template cites for the member trustees. robots.txt not read. The State of Hawaii Terms of Use forbid access through any automated means to pages whose addresses contain eHawaii.gov, so the pipeline does not fetch the host.'
   hosts: [ers.ehawaii.gov]
   link_only: true
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: 2026-12-10
+  owner_item: hi-ers-trustees
 
 - id: hi-csc
   kind: crawl_host
@@ -8412,6 +8485,10 @@
   notes: 'The candidate committee forms data/forms/hi.yaml lists (Electronic Filing Form, Affidavit To Voluntarily Agree With Campaign Expenditure Limits, Statement Of Intent To Seek Public Funds) and the Commission data sets on hicscdata.hawaii.gov (contributions, expenditures, other receipts, loans, unpaid expenditures, durable assets, affidavits and statements of intent; no report summary or ending cash balance). robots.txt allowed the form paths on 2026-12-08. The State of Hawaii Terms of Use forbid access through any automated means to pages whose addresses contain hawaii.gov, so the forms are link only until the owner seeds them.'
   hosts: [ags.hawaii.gov, hicscdata.hawaii.gov]
   link_only: true
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: 2026-12-10
+  owner_item: hi-csc-forms-and-data
 
 - id: hi-honolulu
   kind: crawl_host
@@ -8559,6 +8636,10 @@
   publication: { name: 'Form 100R employee compensation reports', every_days: 400 }
   schedule:
     none: 'Not read: the use condition of the report page and the postback-only reports leave nothing to fetch.'
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: 2026-12-10
+  owner_item: in-gateway-compensation
 
 - id: fl-edr-county-salaries
   kind: dataset
@@ -8763,9 +8844,10 @@
       checked_on: 2026-12-06
   cadence: daily
   schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
-  mode: browser
+  mode: browser-local
   mode_reason: script_rendered
-  mode_checked_on: 2026-12-09
+  mode_checked_on: 2026-12-10
+  owner_item: in-indiana-code-pages
   mirror: corpus_law
 
 - id: in-agencies
@@ -9038,6 +9120,10 @@
         checked_on: 2026-12-06,
       }
   notes: 'The page links one workbook per month, <Month>Statistics<yyyy>.xlsx under /pubs/elections/VoterRegNumbers/<yyyy>/. The November 2026 workbook (read once on 2026-12-06 to classify it) has a Status sheet (County, Active, Inactive, Prereg, Total, titled with the as-of time, "as of 08:32 on 12/01/2026") and Congressional, State Senate and State House sheets with one row per district and county part. Not read: the terms page, as recorded for the co-sos rows, forbids reproduction without the Secretary of State''s written permission.'
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: 2026-12-10
+  owner_item: co-registration-statistics
 
 - id: ct-registration-stats
   kind: adapter
@@ -9140,6 +9226,10 @@
         checked_on: 2026-12-06,
       }
   notes: "The reports page links a yearly workbook of active registered voters by party and county (party-affiliation-by-county-2026-post.xlsx, on files.floridados.gov, one sheet per month, header on row 4: County, the parties, Totals; active voters only), and book-closing reports per election. Read once on 2026-12-06 to classify; not read again: the Department's Copyright | Terms of Use page forbids copying or republishing its material beyond personal, non-commercial use."
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: 2026-12-10
+  owner_item: fl-registration-reports
 
 - id: ga-registration-stats
   kind: adapter
@@ -9294,6 +9384,10 @@
         checked_on: 2026-12-06,
       }
   notes: 'The page links one file per election: 2026-Primary-Registration-and-Turnout-Data.xlsx (read once on 2026-12-06 to classify: one sheet, a title row, then County, Registered Voters, Total Voters, Turnout, Election Day, Absentee, Absentee %) and PDF reports for earlier elections. The file states its election, not a date. Not read again: the in.gov terms of use, as recorded for the in-sos rows, forbid automated collection or reuse.'
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: 2026-12-10
+  owner_item: in-registration-statistics
 
 - id: ks-registration-stats
   kind: adapter
@@ -9531,6 +9625,10 @@
   ci_status: unknown
   state: MN
   notes: 'On 2026-12-06 www.sos.mn.gov redirected the page to a bot-validation service (validate.perfdrive.com), and www.sos.state.mn.us answered the page and its robots.txt with 502 three times, so no page was seen. The URL is queued for a hand download (OI-local-fetches).'
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: 2026-12-10
+  owner_item: mn-registration-counts
 
 - id: mo-registration-stats
   kind: adapter
@@ -9675,6 +9773,10 @@
         checked_on: 2026-12-06,
       }
   notes: 'The page lists monthly statewide, congressional district and legislative district reports (for example 2026VR/Congressional-District-July-2026.pdf), each a PDF file; no CSV, XLSX or ZIP file is linked. Checked 2026-12-06.'
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: 2026-12-10
+  owner_item: ne-registration-statistics
 
 - id: nh-registration-stats
   kind: adapter
@@ -9692,9 +9794,10 @@
   ci_status: unknown
   state: NH
   notes: "On 2026-12-06 www.sos.nh.gov answered the fetcher's first request (robots.txt) with 403, so the host was stopped for the run and no page was seen. The URL is queued for a hand download (OI-local-fetches)."
-  mode: browser
-  mode_reason: refused_plain_client
+  mode: browser-local
+  mode_reason: challenge_honest_browser
   mode_checked_on: 2026-12-10
+  owner_item: nh-sos-checklist-history-page
 
 - id: nj-registration-stats
   kind: adapter
@@ -9803,9 +9906,10 @@
   ci_status: unknown
   state: OH
   notes: "On 2026-12-06 www.ohiosos.gov answered the fetcher's first request (robots.txt) with 403, so the host was stopped for the run and no page was seen. The URL is queued for a hand download (OI-local-fetches)."
-  mode: browser
-  mode_reason: refused_plain_client
+  mode: browser-local
+  mode_reason: challenge_honest_browser
   mode_checked_on: 2026-12-10
+  owner_item: oh-sos-elections-results-page
 
 - id: ok-registration-stats
   kind: adapter
@@ -11817,9 +11921,10 @@
   notes: 'The downloads page calls the public export endpoint https://cfsapi.sos.nh.gov/api/ExportPublicData/GetExportPublicDownloadData for receipts (TCON) and expenditures (TEXP) by filing year. Each answer is a CSV, stored as the dataset edition datasets/nh-cfs/<filing year>-<TCON|TEXP>/export.csv, for the years 2016 to the current year; a year that answers 500 is a gap (server_error), retried weekly. TCON has 22 columns: Filing Entity ID, Candidate Name, Committee Name, Committee Subtype, Transaction Type, Transaction Sub Type, Election Period, Election year, Date of Receipt, Amount of receipt, Contributor Type, Contributor Name, Contributor Address Line 1, Contributor Address Line 2, Contributor City, Contributor State, Contributor Zip Code, Contributor occupation, Contributor Employer, Contributor Principle place of Business, Description, Timed Report. TEXP has 13: Filing Entity ID, Filing Entity Name, Filing Entity Type, Transaction Type, Transaction Sub Type, Payee/ Worker /Creditor/ Loan source type, Payee /Worker/Creditor/ Loan Source Name, Payee/Worker/Creditor/Loan source Address, Transaction Amount, TransactionDate, Election Type, Transaction Description, Timed Report. On 2026-12-10 both hosts answered the plain HTTP client and the honest browser a 403 on the first request.'
   cadence: weekly
   schedule: { workflow: pipeline-crawl.yml, job: collect, cron: '37 2 * * 0' }
-  mode: browser
-  mode_reason: refused_plain_client
+  mode: browser-local
+  mode_reason: challenge_honest_browser
   mode_checked_on: 2026-12-10
+  owner_item: nh-cfs-finance-exports
   recipe: nh-cfs-export
 
 - id: oh-cfs
@@ -11839,9 +11944,10 @@
   notes: 'The state keeps the application''s public browse module switched off. The menu check https://campaignfinanceapi.ohiosos.gov/api/PublicRole/GetPublicMenus (isFeatureEnable) shows when it is on; the recipe records that change and reads no data while it is off. On 2026-12-09 the check answered the plain client 401 ("Bad Request."), and on 2026-12-10 the application answered the plain client a 403 and the honest browser a reload loop. The data portal https://data.ohiosos.gov/ links voter files: refuse_paths aborts any request for them, and no voter data is read.'
   cadence: weekly
   schedule: { workflow: pipeline-crawl.yml, job: collect, cron: '37 2 * * 0' }
-  mode: browser
-  mode_reason: refused_plain_client
+  mode: browser-local
+  mode_reason: challenge_honest_browser
   mode_checked_on: 2026-12-10
+  owner_item: oh-cfs-public-site
   refuse_paths:
     ['voter[-_ ]?(file|files|list|lists|roster|rosters|ftp|data)', 'registered[-_ ]?voters?']
   recipe: oh-cfs-flag
@@ -11863,6 +11969,10 @@
   notes: 'TRACER publishes one ZIP a year for each of contributions, expenditures and loans (<year>_ContributionData.csv.zip, <year>_ExpenditureData.csv.zip, <year>_LoanData.csv.zip), each holding one CSV. The recipe co-tracer-bulk makes no request while the terms forbid automated collection; once the Secretary of State grants it, the recipe reads the current year and the three before. Saved files are stored as yearly editions of co-tracer-contribution, co-tracer-expenditure and co-tracer-loan.'
   recipe: co-tracer-bulk
   credit: false
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: 2026-12-10
+  owner_item: co-tracer-bulk-finance
 
 - id: co-tracer-contribution
   kind: dataset
@@ -12574,6 +12684,10 @@
   notes: 'Registered for browser collection (D-1005). Page: https://dola.colorado.gov/dlg_lgis_ui_pu/. The page opens only behind a sign-in, a key or an acceptance of terms, which the pipeline never gives.'
   cadence: weekly
   schedule: { by_hand: 'Read by hand: its pages are owner saves or mirror reads.' }
+  mode: manual
+  mode_reason: login_or_captcha
+  mode_checked_on: 2026-12-10
+  owner_item: co-dola-lgis
 
 - id: co-treasury-colorado-gov
   kind: crawl_host
@@ -12875,6 +12989,10 @@
   cadence: weekly
   schedule: { by_hand: 'Read by hand: its pages are owner saves or mirror reads.' }
   mirror: corpus_law
+  mode: manual
+  mode_reason: login_or_captcha
+  mode_checked_on: 2026-12-10
+  owner_item: in-iga-api-key
 
 - id: ia-linncountyiowa-gov
   kind: crawl_host
@@ -13669,9 +13787,10 @@
   notes: 'Registered for browser collection (D-1005). Page: https://www.sos.nh.gov/candidates. The plain HTTP client was answered a 403 or a refusal. The mode is provisional until the probe settles it.'
   cadence: daily
   schedule: { workflow: pipeline-crawl-daily.yml, job: crawl, cron: '17 4 * * *' }
-  mode: browser
-  mode_reason: refused_plain_client
+  mode: browser-local
+  mode_reason: challenge_honest_browser
   mode_checked_on: 2026-12-10
+  owner_item: nh-sos-candidates-page
 
 - id: nj-middlesexcountynj-gov
   kind: crawl_host
@@ -14453,6 +14572,10 @@
   cadence: weekly
   schedule: { by_hand: 'Read by hand: its pages are owner saves or mirror reads.' }
   mirror: corpus_law
+  mode: manual
+  mode_reason: login_or_captcha
+  mode_checked_on: 2026-12-10
+  owner_item: tn-code-lexis
 
 - id: tn-tndpdc-org
   kind: crawl_host
@@ -14553,6 +14676,10 @@
   cadence: weekly
   schedule: { by_hand: 'Read by hand: its pages are owner saves or mirror reads.' }
   mirror: corpus_law
+  mode: manual
+  mode_reason: refused_plain_client
+  mode_checked_on: 2026-12-10
+  owner_item: publisher-ecode360-pages
 
 - id: us-codelibrary-amlegal-com
   kind: crawl_host
@@ -14571,6 +14698,10 @@
   cadence: weekly
   schedule: { by_hand: 'Read by hand: its pages are owner saves or mirror reads.' }
   mirror: corpus_law
+  mode: manual
+  mode_reason: refused_plain_client
+  mode_checked_on: 2026-12-10
+  owner_item: publisher-amlegal-pages
 
 - id: us-library-municode-com
   kind: crawl_host
@@ -14589,6 +14720,10 @@
   cadence: weekly
   schedule: { by_hand: 'Read by hand: its pages are owner saves or mirror reads.' }
   mirror: corpus_law
+  mode: manual
+  mode_reason: refused_plain_client
+  mode_checked_on: 2026-12-10
+  owner_item: publisher-municode-pages
 
 - id: or-cityofsalem-net
   kind: crawl_host
@@ -14606,9 +14741,10 @@
   notes: 'Registered for browser collection (D-1005). Page: https://www.cityofsalem.net/. The plain HTTP client was answered a challenge page. The mode is provisional until the probe settles it.'
   cadence: weekly
   schedule: { workflow: pipeline-crawl.yml, job: collect, cron: '37 2 * * 0' }
-  mode: browser
-  mode_reason: refused_plain_client
+  mode: browser-local
+  mode_reason: challenge_honest_browser
   mode_checked_on: 2026-12-10
+  owner_item: or-salem-elections-page
 
 - id: az-apps-arizona-vote
   kind: crawl_host
@@ -15128,6 +15264,10 @@
   cadence: weekly
   schedule: { by_hand: 'Read by hand: its pages are owner saves or mirror reads.' }
   mirror: corpus_law
+  mode: manual
+  mode_reason: login_or_captcha
+  mode_checked_on: 2026-12-10
+  owner_item: co-crs-lexis
 
 - id: al-alison-legislature-state-al-us
   kind: crawl_host
@@ -17433,9 +17573,10 @@
   notes: 'Registered for browser collection (D-1005). Page: https://www.sos.nh.gov/elections/voters. The plain HTTP client was answered a challenge page. The mode is provisional until the probe settles it.'
   cadence: daily
   schedule: { workflow: pipeline-crawl-daily.yml, job: crawl, cron: '17 4 * * *' }
-  mode: browser
-  mode_reason: refused_plain_client
+  mode: browser-local
+  mode_reason: challenge_honest_browser
   mode_checked_on: 2026-12-10
+  owner_item: nh-sos-voters-page
 
 - id: wi-myvote-wi-gov-en-us
   kind: crawl_host
@@ -17472,6 +17613,10 @@
   state: FL
   link_only: true
   notes: "Registered for browser collection (D-1005). Page: https://holmeselectionsfl.gov/. The host's terms forbid automated collection; it is never requested."
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: 2026-12-10
+  owner_item: fl-holmeselectionsfl
 
 - id: la-jpclerkofcourt-us
   kind: crawl_host
@@ -17488,6 +17633,10 @@
   state: LA
   link_only: true
   notes: "Registered for browser collection (D-1005). Page: https://jpclerkofcourt.us/. The host's terms forbid automated collection; it is never requested."
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: 2026-12-10
+  owner_item: la-jpclerkofcourt
 
 - id: la-lafayettevotes-net
   kind: crawl_host
@@ -17504,6 +17653,10 @@
   state: LA
   link_only: true
   notes: "Registered for browser collection (D-1005). Page: https://lafayettevotes.net/. The host's terms forbid automated collection; it is never requested."
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: 2026-12-10
+  owner_item: la-lafayettevotes
 
 - id: fl-libertycountyflsoe-gov
   kind: crawl_host
@@ -17520,6 +17673,10 @@
   state: FL
   link_only: true
   notes: "Registered for browser collection (D-1005). Page: https://libertycountyflsoe.gov/. The host's terms forbid automated collection; it is never requested."
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: 2026-12-10
+  owner_item: fl-libertycountyflsoe
 
 - id: il-marshallcountyillinois-gov
   kind: crawl_host
@@ -17536,6 +17693,10 @@
   state: IL
   link_only: true
   notes: "Registered for browser collection (D-1005). Page: https://marshallcountyillinois.gov/. The host's terms forbid automated collection; it is never requested."
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: 2026-12-10
+  owner_item: il-marshallcountyillinois
 
 - id: fl-votejacksonfl-gov
   kind: crawl_host
@@ -17552,6 +17713,10 @@
   state: FL
   link_only: true
   notes: "Registered for browser collection (D-1005). Page: https://votejacksonfl.gov/. The host's terms forbid automated collection; it is never requested."
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: 2026-12-10
+  owner_item: fl-votejacksonfl
 
 - id: fl-wcsoe-gov
   kind: crawl_host
@@ -17568,6 +17733,10 @@
   state: FL
   link_only: true
   notes: "Registered for browser collection (D-1005). Page: https://wcsoe.gov/. The host's terms forbid automated collection; it is never requested."
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: 2026-12-10
+  owner_item: fl-wcsoe
 
 - id: il-calhouncountyil-gov
   kind: crawl_host
@@ -17584,6 +17753,10 @@
   state: IL
   link_only: true
   notes: "Registered for browser collection (D-1005). Page: https://www.calhouncountyil.gov/. The host's terms forbid automated collection; it is never requested."
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: 2026-12-10
+  owner_item: il-calhouncountyil
 
 - id: il-colesco-illinois-gov
   kind: crawl_host
@@ -17600,3 +17773,7 @@
   state: IL
   link_only: true
   notes: "Registered for browser collection (D-1005). Page: https://www.colesco.illinois.gov/. The host's terms forbid automated collection; it is never requested."
+  mode: manual
+  mode_reason: terms_forbid
+  mode_checked_on: 2026-12-10
+  owner_item: il-colesco
