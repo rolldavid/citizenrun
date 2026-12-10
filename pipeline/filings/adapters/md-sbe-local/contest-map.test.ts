@@ -193,6 +193,75 @@ describe('the Maryland local contest map', () => {
     ).toBe('md-allegany-county-public-schools-board-of-education');
   });
 
+  it("a row that names no seat of a board with only seat offices takes the one elected on the row's date", () => {
+    // Howard's board: two members at large and five by district, elected in different years. The
+    // offices and elections below are written for this test; the county and school system are the
+    // fixture context's shapes with Howard's names.
+    const board = (slug: string, title: string): ContestOffice => ({
+      slug,
+      title,
+      jurisdictionKey: 'census:fixture-howard-schools',
+      districtKey: null,
+      officeTypeId: 'school-board',
+      seats: 1,
+      placeholder: false,
+    });
+    const atLarge = 'md-howard-county-public-schools-board-of-education-at-large';
+    const district1 = 'md-howard-county-public-schools-board-of-education-district-1';
+    const howard: ParseContext = {
+      ...ctx,
+      jurisdictions: [
+        ...ctx.jurisdictions,
+        { key: 'census:fixture-howard', kind: 'county', name: 'Howard County', parentKey: null },
+        {
+          key: 'census:fixture-howard-schools',
+          kind: 'school_district',
+          name: 'Howard County Public Schools',
+          parentKey: 'census:fixture-howard',
+        },
+      ],
+      offices: [
+        ...ctx.offices,
+        board(atLarge, 'Howard County Public Schools Board of Education, At Large'),
+        board(district1, 'Howard County Public Schools Board of Education, District 1'),
+      ],
+      elections: [
+        ...ctx.elections,
+        {
+          key: 'fixture-at-large',
+          officeSlug: atLarge,
+          date: '2026-11-03',
+          kind: 'general',
+          party: null,
+        },
+        {
+          key: 'fixture-district-1',
+          officeSlug: district1,
+          date: '2028-11-07',
+          kind: 'general',
+          party: null,
+        },
+      ],
+    };
+    const text = row('Board of Education, Howard County', null, 'Howard County');
+    expect(resolveOffice(text, howard)).toBe(atLarge);
+    // With both seats elected on the row's date, the row fits two offices.
+    const both: ParseContext = {
+      ...howard,
+      elections: [
+        ...howard.elections,
+        {
+          key: 'fixture-district-1-2026',
+          officeSlug: district1,
+          date: '2026-11-03',
+          kind: 'general',
+          party: null,
+        },
+      ],
+    };
+    expect(resolveOffice(text, both)).toBeNull();
+  });
+
   it('a district the board does not have, an unknown county and an office outside the rules give null', () => {
     // Harford's board seats are numbered in the template; the list letters them.
     expect(
