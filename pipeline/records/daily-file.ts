@@ -26,11 +26,11 @@ export const DAILY_DIR = join('records', 'daily');
 /** The folder of the own-site parsers, from the repository root; a parser `<id>` is `<id>.ts` there. */
 export const DAILY_PARSERS_DIR = join('pipeline', 'records', 'daily', 'parsers');
 
-/** The own-site parsers that exist (A4): Washington's Legislative Web Services, North Carolina's vote pages. */
+/** The own-site parsers that exist (DATA-records-daily): Washington's Legislative Web Services, North Carolina's vote pages. */
 export const DAILY_PARSER_IDS = ['wa-lws', 'nc-votes'] as const;
 export type DailyParserId = (typeof DAILY_PARSER_IDS)[number];
 
-/** The formats a legislature publishes its roll calls in at its listing (A4). */
+/** The formats a legislature publishes its roll calls in at its listing (DATA-records-daily). */
 export const DAILY_SOURCE_FORMATS = ['html', 'xml', 'json', 'pdf', 'soap_xml'] as const;
 
 /**
