@@ -133,6 +133,8 @@ export const SELECTORS = {
     keep: 'post.keep',
     // The post page, and its dialog form at expanded.
     card: 'post.card',
+    // The author row of the post page's side pane at expanded; its line under the name holds the age.
+    author: 'post.author',
     media: 'post.media',
     processing: 'post.processing',
     actions: 'post.actions',

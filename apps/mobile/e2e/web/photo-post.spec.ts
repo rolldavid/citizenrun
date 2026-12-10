@@ -45,6 +45,8 @@ const CAPTION = 'Fixture caption from the photo post journey.';
 /** How long a photo post may take from E-POST-01's answer to live (T:1266). */
 const LIVE_WITHIN_MS = 10_000;
 const LIVE_POLL_MS = 500;
+/** The post page's author row at expanded, whose second line ends with the post's age. */
+const POST_AUTHOR = `[data-testid="${post.author}"]`;
 
 const SeedFactsSchema = z.object({ officeWithDeadline: z.string().min(1) });
 const OfficeSchema = z.object({ id: z.string().min(1), title: z.string().min(1) }).loose();
@@ -165,7 +167,8 @@ test('a photo post goes live and shows on the profile', async ({
       LIVE_WITHIN_MS,
     );
     await expectNoA11yViolations(page);
-    await shot(page, 'post-live');
+    // The side pane's author row is not live, but the post's age is the end of its second line.
+    await shot(page, 'post-live', { mask: [POST_AUTHOR] });
   });
 
   await test.step("5: another user finds the post on the author's profile", async () => {
