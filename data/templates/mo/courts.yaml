@@ -2,7 +2,9 @@
 # Appeals, whose judges stand for retention; the circuit judges, one entry per division the law
 # names, on each circuit's county union; the circuits under the nonpartisan court plan, whose judges
 # stand for retention; and the associate circuit judges, by the population bands of RSMo 478.320 as
-# extension entries of the county type, with the positions the circuit sections add.
+# extension entries of the county type, with the positions the circuit sections add. Statute pass
+# (D-942): each court's powers from the constitution and statutes, and the term start of a judge
+# retained under art. V, sec. 25(c)(1).
 schema_version: 1
 state: 'MO'
 calendar_pages:
@@ -35,7 +37,15 @@ statewide:
       quote: 'Judges of the supreme court and of the court of appeals shall be selected for terms of twelve years, judges of the circuit courts for terms of six years, and associate circuit judges for terms of four years.'
       citation: 'Mo. Const. art. V, sec. 19'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2025(c)(1)&bid=31922&constit=y'
+      quote: 'otherwise, said judge shall, unless removed for cause, remain in office for the number of years after December thirty-first following such election as is provided for the full term of such office'
+      citation: 'Mo. Const. art. V, sec. 25(c)(1)'
     retention:
       threshold_pct:
         value: 50
@@ -50,7 +60,12 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2025(c)(1)&bid=31922&constit=y'
       quote: 'or within the county if his office is that of associate circuit judge on a separate judicial ballot, without party designation, reading:'
       citation: 'Mo. Const. art. V, sec. 25(c)(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=565.035'
+        quote: 'Whenever the death penalty is imposed in any case, and upon the judgment becoming final in the trial court, the sentence shall be reviewed on the record by the supreme court of Missouri.'
+        citation: 'RSMo 565.035.1'
     pay: null
     pay_range: null
     benefits: null
@@ -114,7 +129,15 @@ statewide:
       quote: 'Judges of the supreme court and of the court of appeals shall be selected for terms of twelve years, judges of the circuit courts for terms of six years, and associate circuit judges for terms of four years.'
       citation: 'Mo. Const. art. V, sec. 19'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2025(c)(1)&bid=31922&constit=y'
+      quote: 'otherwise, said judge shall, unless removed for cause, remain in office for the number of years after December thirty-first following such election as is provided for the full term of such office'
+      citation: 'Mo. Const. art. V, sec. 25(c)(1)'
     retention:
       threshold_pct:
         value: 50
@@ -199,7 +222,15 @@ statewide:
       quote: 'Judges of the supreme court and of the court of appeals shall be selected for terms of twelve years, judges of the circuit courts for terms of six years, and associate circuit judges for terms of four years.'
       citation: 'Mo. Const. art. V, sec. 19'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2025(c)(1)&bid=31922&constit=y'
+      quote: 'otherwise, said judge shall, unless removed for cause, remain in office for the number of years after December thirty-first following such election as is provided for the full term of such office'
+      citation: 'Mo. Const. art. V, sec. 25(c)(1)'
     retention:
       threshold_pct:
         value: 50
@@ -284,7 +315,15 @@ statewide:
       quote: 'Judges of the supreme court and of the court of appeals shall be selected for terms of twelve years, judges of the circuit courts for terms of six years, and associate circuit judges for terms of four years.'
       citation: 'Mo. Const. art. V, sec. 19'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2025(c)(1)&bid=31922&constit=y'
+      quote: 'otherwise, said judge shall, unless removed for cause, remain in office for the number of years after December thirty-first following such election as is provided for the full term of such office'
+      citation: 'Mo. Const. art. V, sec. 25(c)(1)'
     retention:
       threshold_pct:
         value: 50
@@ -386,7 +425,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -468,7 +517,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -550,7 +609,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -632,7 +701,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -714,7 +793,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -796,7 +885,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -878,7 +977,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -960,7 +1069,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -1042,7 +1161,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -1124,7 +1253,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -1206,7 +1345,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -1288,7 +1437,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -1370,7 +1529,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -1452,7 +1621,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -1534,7 +1713,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -1616,7 +1805,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -1698,7 +1897,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -1780,7 +1989,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -1862,7 +2081,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -1944,7 +2173,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -2026,7 +2265,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -2108,7 +2357,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -2190,7 +2449,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -2272,7 +2541,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -2354,7 +2633,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -2436,7 +2725,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -2518,7 +2817,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -2600,7 +2909,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -2682,7 +3001,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -2764,7 +3093,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -2846,7 +3185,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -2928,7 +3277,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -3010,7 +3369,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -3092,7 +3461,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -3174,7 +3553,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -3256,7 +3645,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -3338,7 +3737,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -3420,7 +3829,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -3502,7 +3921,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -3584,7 +4013,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -3666,7 +4105,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -3748,7 +4197,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -3830,7 +4289,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -3912,7 +4381,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -3994,7 +4473,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -4076,7 +4565,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -4158,7 +4657,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -4240,7 +4749,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -4322,7 +4841,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -4404,7 +4933,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -4486,7 +5025,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -4568,7 +5117,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -4650,7 +5209,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -4732,7 +5301,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -4814,7 +5393,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -4896,7 +5485,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -4978,7 +5577,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -5060,7 +5669,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -5142,7 +5761,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -5224,7 +5853,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -5306,7 +5945,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -5388,7 +6037,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -5470,7 +6129,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -5552,7 +6221,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -5634,7 +6313,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -5716,7 +6405,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -5798,7 +6497,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -5880,7 +6589,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -5962,7 +6681,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -6044,7 +6773,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -6126,7 +6865,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -6208,7 +6957,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -6290,7 +7049,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -6372,7 +7141,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -6454,7 +7233,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.357'
       quote: 'To the treasurer of the state central committee, five hundred dollars if he or she is a candidate for statewide office or for United States senator, three hundred dollars if he or she is a candidate for representative in Congress, circuit judge or state senator, and one hundred fifty dollars if he or she is a candidate for state representative;'
       citation: 'RSMo 115.357.1(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -6519,7 +7308,15 @@ statewide:
       quote: 'Judges of the supreme court and of the court of appeals shall be selected for terms of twelve years, judges of the circuit courts for terms of six years, and associate circuit judges for terms of four years.'
       citation: 'Mo. Const. art. V, sec. 19'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2025(c)(1)&bid=31922&constit=y'
+      quote: 'otherwise, said judge shall, unless removed for cause, remain in office for the number of years after December thirty-first following such election as is provided for the full term of such office'
+      citation: 'Mo. Const. art. V, sec. 25(c)(1)'
     retention:
       threshold_pct:
         value: 50
@@ -6534,7 +7331,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2025(c)(1)&bid=31922&constit=y'
       quote: 'or within the county if his office is that of associate circuit judge on a separate judicial ballot, without party designation, reading:'
       citation: 'Mo. Const. art. V, sec. 25(c)(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -6604,7 +7411,15 @@ statewide:
       quote: 'Judges of the supreme court and of the court of appeals shall be selected for terms of twelve years, judges of the circuit courts for terms of six years, and associate circuit judges for terms of four years.'
       citation: 'Mo. Const. art. V, sec. 19'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2025(c)(1)&bid=31922&constit=y'
+      quote: 'otherwise, said judge shall, unless removed for cause, remain in office for the number of years after December thirty-first following such election as is provided for the full term of such office'
+      citation: 'Mo. Const. art. V, sec. 25(c)(1)'
     retention:
       threshold_pct:
         value: 50
@@ -6619,7 +7434,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2025(c)(1)&bid=31922&constit=y'
       quote: 'or within the county if his office is that of associate circuit judge on a separate judicial ballot, without party designation, reading:'
       citation: 'Mo. Const. art. V, sec. 25(c)(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -6689,7 +7514,15 @@ statewide:
       quote: 'Judges of the supreme court and of the court of appeals shall be selected for terms of twelve years, judges of the circuit courts for terms of six years, and associate circuit judges for terms of four years.'
       citation: 'Mo. Const. art. V, sec. 19'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2025(c)(1)&bid=31922&constit=y'
+      quote: 'otherwise, said judge shall, unless removed for cause, remain in office for the number of years after December thirty-first following such election as is provided for the full term of such office'
+      citation: 'Mo. Const. art. V, sec. 25(c)(1)'
     retention:
       threshold_pct:
         value: 50
@@ -6704,7 +7537,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2025(c)(1)&bid=31922&constit=y'
       quote: 'or within the county if his office is that of associate circuit judge on a separate judicial ballot, without party designation, reading:'
       citation: 'Mo. Const. art. V, sec. 25(c)(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -6774,7 +7617,15 @@ statewide:
       quote: 'Judges of the supreme court and of the court of appeals shall be selected for terms of twelve years, judges of the circuit courts for terms of six years, and associate circuit judges for terms of four years.'
       citation: 'Mo. Const. art. V, sec. 19'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2025(c)(1)&bid=31922&constit=y'
+      quote: 'otherwise, said judge shall, unless removed for cause, remain in office for the number of years after December thirty-first following such election as is provided for the full term of such office'
+      citation: 'Mo. Const. art. V, sec. 25(c)(1)'
     retention:
       threshold_pct:
         value: 50
@@ -6789,7 +7640,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2025(c)(1)&bid=31922&constit=y'
       quote: 'or within the county if his office is that of associate circuit judge on a separate judicial ballot, without party designation, reading:'
       citation: 'Mo. Const. art. V, sec. 25(c)(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -6859,7 +7720,15 @@ statewide:
       quote: 'Judges of the supreme court and of the court of appeals shall be selected for terms of twelve years, judges of the circuit courts for terms of six years, and associate circuit judges for terms of four years.'
       citation: 'Mo. Const. art. V, sec. 19'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2025(c)(1)&bid=31922&constit=y'
+      quote: 'otherwise, said judge shall, unless removed for cause, remain in office for the number of years after December thirty-first following such election as is provided for the full term of such office'
+      citation: 'Mo. Const. art. V, sec. 25(c)(1)'
     retention:
       threshold_pct:
         value: 50
@@ -6874,7 +7743,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2025(c)(1)&bid=31922&constit=y'
       quote: 'or within the county if his office is that of associate circuit judge on a separate judicial ballot, without party designation, reading:'
       citation: 'Mo. Const. art. V, sec. 25(c)(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -6944,7 +7823,15 @@ statewide:
       quote: 'Judges of the supreme court and of the court of appeals shall be selected for terms of twelve years, judges of the circuit courts for terms of six years, and associate circuit judges for terms of four years.'
       citation: 'Mo. Const. art. V, sec. 19'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2025(c)(1)&bid=31922&constit=y'
+      quote: 'otherwise, said judge shall, unless removed for cause, remain in office for the number of years after December thirty-first following such election as is provided for the full term of such office'
+      citation: 'Mo. Const. art. V, sec. 25(c)(1)'
     retention:
       threshold_pct:
         value: 50
@@ -6959,7 +7846,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2025(c)(1)&bid=31922&constit=y'
       quote: 'or within the county if his office is that of associate circuit judge on a separate judicial ballot, without party designation, reading:'
       citation: 'Mo. Const. art. V, sec. 25(c)(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y'
+        quote: 'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.'
+        citation: 'Mo. Const. art. V, sec. 14(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -7025,7 +7922,15 @@ statewide:
       quote: 'Judges of the supreme court and of the court of appeals shall be selected for terms of twelve years, judges of the circuit courts for terms of six years, and associate circuit judges for terms of four years.'
       citation: 'Mo. Const. art. V, sec. 19'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2025(c)(1)&bid=31922&constit=y'
+      quote: 'otherwise, said judge shall, unless removed for cause, remain in office for the number of years after December thirty-first following such election as is provided for the full term of such office'
+      citation: 'Mo. Const. art. V, sec. 25(c)(1)'
     retention:
       threshold_pct:
         value: 50
@@ -7040,7 +7945,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2025(c)(1)&bid=31922&constit=y'
       quote: 'or within the county if his office is that of associate circuit judge on a separate judicial ballot, without party designation, reading:'
       citation: 'Mo. Const. art. V, sec. 25(c)(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=544.455'
+        quote: 'Any person charged with a bailable offense, at his or her appearance before an associate circuit judge or judge may be ordered released pending trial, appeal, or other stage of the proceedings against him on his personal recognizance, unless the associate circuit judge or judge determines, in the exercise of his discretion, that such a release will not reasonably assure the appearance of the person as required.'
+        citation: 'RSMo 544.455.1'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+        quote: 'Forcible entries and detainers, and unlawful detainers, may be heard and determined by any associate circuit judge of the county in which they are committed.'
+        citation: 'RSMo 534.060'
     pay: null
     pay_range: null
     benefits: null
@@ -7641,7 +8556,17 @@ government_types:
           source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.353'
           quote: 'For all county offices which for the purpose of election procedures shall include associate circuit judges not subject to the provisions of Article V, Section 25 of the Missouri Constitution, in the office of the county election authority;'
           citation: 'RSMo 115.353(2)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=544.455'
+            quote: 'Any person charged with a bailable offense, at his or her appearance before an associate circuit judge or judge may be ordered released pending trial, appeal, or other stage of the proceedings against him on his personal recognizance, unless the associate circuit judge or judge determines, in the exercise of his discretion, that such a release will not reasonably assure the appearance of the person as required.'
+            citation: 'RSMo 544.455.1'
+          - power: 'housing-court'
+            relevance: 3
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+            quote: 'Forcible entries and detainers, and unlawful detainers, may be heard and determined by any associate circuit judge of the county in which they are committed.'
+            citation: 'RSMo 534.060'
         pay: null
         pay_range: null
         benefits: null
@@ -7708,7 +8633,17 @@ government_types:
           source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.353'
           quote: 'For all county offices which for the purpose of election procedures shall include associate circuit judges not subject to the provisions of Article V, Section 25 of the Missouri Constitution, in the office of the county election authority;'
           citation: 'RSMo 115.353(2)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=544.455'
+            quote: 'Any person charged with a bailable offense, at his or her appearance before an associate circuit judge or judge may be ordered released pending trial, appeal, or other stage of the proceedings against him on his personal recognizance, unless the associate circuit judge or judge determines, in the exercise of his discretion, that such a release will not reasonably assure the appearance of the person as required.'
+            citation: 'RSMo 544.455.1'
+          - power: 'housing-court'
+            relevance: 3
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+            quote: 'Forcible entries and detainers, and unlawful detainers, may be heard and determined by any associate circuit judge of the county in which they are committed.'
+            citation: 'RSMo 534.060'
         pay: null
         pay_range: null
         benefits: null
@@ -7775,7 +8710,17 @@ government_types:
           source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.353'
           quote: 'For all county offices which for the purpose of election procedures shall include associate circuit judges not subject to the provisions of Article V, Section 25 of the Missouri Constitution, in the office of the county election authority;'
           citation: 'RSMo 115.353(2)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=544.455'
+            quote: 'Any person charged with a bailable offense, at his or her appearance before an associate circuit judge or judge may be ordered released pending trial, appeal, or other stage of the proceedings against him on his personal recognizance, unless the associate circuit judge or judge determines, in the exercise of his discretion, that such a release will not reasonably assure the appearance of the person as required.'
+            citation: 'RSMo 544.455.1'
+          - power: 'housing-court'
+            relevance: 3
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+            quote: 'Forcible entries and detainers, and unlawful detainers, may be heard and determined by any associate circuit judge of the county in which they are committed.'
+            citation: 'RSMo 534.060'
         pay: null
         pay_range: null
         benefits: null
@@ -7833,7 +8778,15 @@ government_types:
           quote: 'Judges of the supreme court and of the court of appeals shall be selected for terms of twelve years, judges of the circuit courts for terms of six years, and associate circuit judges for terms of four years.'
           citation: 'Mo. Const. art. V, sec. 19'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2025(c)(1)&bid=31922&constit=y'
+          quote: 'otherwise, said judge shall, unless removed for cause, remain in office for the number of years after December thirty-first following such election as is provided for the full term of such office'
+          citation: 'Mo. Const. art. V, sec. 25(c)(1)'
         retention:
           threshold_pct:
             value: 50
@@ -7848,7 +8801,17 @@ government_types:
           source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2025(c)(1)&bid=31922&constit=y'
           quote: 'or within the county if his office is that of associate circuit judge on a separate judicial ballot, without party designation, reading:'
           citation: 'Mo. Const. art. V, sec. 25(c)(1)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=544.455'
+            quote: 'Any person charged with a bailable offense, at his or her appearance before an associate circuit judge or judge may be ordered released pending trial, appeal, or other stage of the proceedings against him on his personal recognizance, unless the associate circuit judge or judge determines, in the exercise of his discretion, that such a release will not reasonably assure the appearance of the person as required.'
+            citation: 'RSMo 544.455.1'
+          - power: 'housing-court'
+            relevance: 3
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+            quote: 'Forcible entries and detainers, and unlawful detainers, may be heard and determined by any associate circuit judge of the county in which they are committed.'
+            citation: 'RSMo 534.060'
         pay: null
         pay_range: null
         benefits: null
@@ -7920,7 +8883,17 @@ government_types:
           source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.353'
           quote: 'For all county offices which for the purpose of election procedures shall include associate circuit judges not subject to the provisions of Article V, Section 25 of the Missouri Constitution, in the office of the county election authority;'
           citation: 'RSMo 115.353(2)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=544.455'
+            quote: 'Any person charged with a bailable offense, at his or her appearance before an associate circuit judge or judge may be ordered released pending trial, appeal, or other stage of the proceedings against him on his personal recognizance, unless the associate circuit judge or judge determines, in the exercise of his discretion, that such a release will not reasonably assure the appearance of the person as required.'
+            citation: 'RSMo 544.455.1'
+          - power: 'housing-court'
+            relevance: 3
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+            quote: 'Forcible entries and detainers, and unlawful detainers, may be heard and determined by any associate circuit judge of the county in which they are committed.'
+            citation: 'RSMo 534.060'
         pay: null
         pay_range: null
         benefits: null
@@ -7978,7 +8951,15 @@ government_types:
           quote: 'Judges of the supreme court and of the court of appeals shall be selected for terms of twelve years, judges of the circuit courts for terms of six years, and associate circuit judges for terms of four years.'
           citation: 'Mo. Const. art. V, sec. 19'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2025(c)(1)&bid=31922&constit=y'
+          quote: 'otherwise, said judge shall, unless removed for cause, remain in office for the number of years after December thirty-first following such election as is provided for the full term of such office'
+          citation: 'Mo. Const. art. V, sec. 25(c)(1)'
         retention:
           threshold_pct:
             value: 50
@@ -7993,7 +8974,17 @@ government_types:
           source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2025(c)(1)&bid=31922&constit=y'
           quote: 'or within the county if his office is that of associate circuit judge on a separate judicial ballot, without party designation, reading:'
           citation: 'Mo. Const. art. V, sec. 25(c)(1)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=544.455'
+            quote: 'Any person charged with a bailable offense, at his or her appearance before an associate circuit judge or judge may be ordered released pending trial, appeal, or other stage of the proceedings against him on his personal recognizance, unless the associate circuit judge or judge determines, in the exercise of his discretion, that such a release will not reasonably assure the appearance of the person as required.'
+            citation: 'RSMo 544.455.1'
+          - power: 'housing-court'
+            relevance: 3
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+            quote: 'Forcible entries and detainers, and unlawful detainers, may be heard and determined by any associate circuit judge of the county in which they are committed.'
+            citation: 'RSMo 534.060'
         pay: null
         pay_range: null
         benefits: null
@@ -8065,7 +9056,17 @@ government_types:
           source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.353'
           quote: 'For all county offices which for the purpose of election procedures shall include associate circuit judges not subject to the provisions of Article V, Section 25 of the Missouri Constitution, in the office of the county election authority;'
           citation: 'RSMo 115.353(2)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=544.455'
+            quote: 'Any person charged with a bailable offense, at his or her appearance before an associate circuit judge or judge may be ordered released pending trial, appeal, or other stage of the proceedings against him on his personal recognizance, unless the associate circuit judge or judge determines, in the exercise of his discretion, that such a release will not reasonably assure the appearance of the person as required.'
+            citation: 'RSMo 544.455.1'
+          - power: 'housing-court'
+            relevance: 3
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+            quote: 'Forcible entries and detainers, and unlawful detainers, may be heard and determined by any associate circuit judge of the county in which they are committed.'
+            citation: 'RSMo 534.060'
         pay: null
         pay_range: null
         benefits: null
@@ -8123,7 +9124,15 @@ government_types:
           quote: 'Judges of the supreme court and of the court of appeals shall be selected for terms of twelve years, judges of the circuit courts for terms of six years, and associate circuit judges for terms of four years.'
           citation: 'Mo. Const. art. V, sec. 19'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2025(c)(1)&bid=31922&constit=y'
+          quote: 'otherwise, said judge shall, unless removed for cause, remain in office for the number of years after December thirty-first following such election as is provided for the full term of such office'
+          citation: 'Mo. Const. art. V, sec. 25(c)(1)'
         retention:
           threshold_pct:
             value: 50
@@ -8138,7 +9147,17 @@ government_types:
           source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2025(c)(1)&bid=31922&constit=y'
           quote: 'or within the county if his office is that of associate circuit judge on a separate judicial ballot, without party designation, reading:'
           citation: 'Mo. Const. art. V, sec. 25(c)(1)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=544.455'
+            quote: 'Any person charged with a bailable offense, at his or her appearance before an associate circuit judge or judge may be ordered released pending trial, appeal, or other stage of the proceedings against him on his personal recognizance, unless the associate circuit judge or judge determines, in the exercise of his discretion, that such a release will not reasonably assure the appearance of the person as required.'
+            citation: 'RSMo 544.455.1'
+          - power: 'housing-court'
+            relevance: 3
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+            quote: 'Forcible entries and detainers, and unlawful detainers, may be heard and determined by any associate circuit judge of the county in which they are committed.'
+            citation: 'RSMo 534.060'
         pay: null
         pay_range: null
         benefits: null
@@ -8210,7 +9229,17 @@ government_types:
           source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.353'
           quote: 'For all county offices which for the purpose of election procedures shall include associate circuit judges not subject to the provisions of Article V, Section 25 of the Missouri Constitution, in the office of the county election authority;'
           citation: 'RSMo 115.353(2)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=544.455'
+            quote: 'Any person charged with a bailable offense, at his or her appearance before an associate circuit judge or judge may be ordered released pending trial, appeal, or other stage of the proceedings against him on his personal recognizance, unless the associate circuit judge or judge determines, in the exercise of his discretion, that such a release will not reasonably assure the appearance of the person as required.'
+            citation: 'RSMo 544.455.1'
+          - power: 'housing-court'
+            relevance: 3
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+            quote: 'Forcible entries and detainers, and unlawful detainers, may be heard and determined by any associate circuit judge of the county in which they are committed.'
+            citation: 'RSMo 534.060'
         pay: null
         pay_range: null
         benefits: null
@@ -8268,7 +9297,15 @@ government_types:
           quote: 'Judges of the supreme court and of the court of appeals shall be selected for terms of twelve years, judges of the circuit courts for terms of six years, and associate circuit judges for terms of four years.'
           citation: 'Mo. Const. art. V, sec. 19'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2025(c)(1)&bid=31922&constit=y'
+          quote: 'otherwise, said judge shall, unless removed for cause, remain in office for the number of years after December thirty-first following such election as is provided for the full term of such office'
+          citation: 'Mo. Const. art. V, sec. 25(c)(1)'
         retention:
           threshold_pct:
             value: 50
@@ -8283,7 +9320,17 @@ government_types:
           source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2025(c)(1)&bid=31922&constit=y'
           quote: 'or within the county if his office is that of associate circuit judge on a separate judicial ballot, without party designation, reading:'
           citation: 'Mo. Const. art. V, sec. 25(c)(1)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=544.455'
+            quote: 'Any person charged with a bailable offense, at his or her appearance before an associate circuit judge or judge may be ordered released pending trial, appeal, or other stage of the proceedings against him on his personal recognizance, unless the associate circuit judge or judge determines, in the exercise of his discretion, that such a release will not reasonably assure the appearance of the person as required.'
+            citation: 'RSMo 544.455.1'
+          - power: 'housing-court'
+            relevance: 3
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+            quote: 'Forcible entries and detainers, and unlawful detainers, may be heard and determined by any associate circuit judge of the county in which they are committed.'
+            citation: 'RSMo 534.060'
         pay: null
         pay_range: null
         benefits: null
@@ -8346,7 +9393,15 @@ government_types:
           quote: 'Judges of the supreme court and of the court of appeals shall be selected for terms of twelve years, judges of the circuit courts for terms of six years, and associate circuit judges for terms of four years.'
           citation: 'Mo. Const. art. V, sec. 19'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2025(c)(1)&bid=31922&constit=y'
+          quote: 'otherwise, said judge shall, unless removed for cause, remain in office for the number of years after December thirty-first following such election as is provided for the full term of such office'
+          citation: 'Mo. Const. art. V, sec. 25(c)(1)'
         retention:
           threshold_pct:
             value: 50
@@ -8361,7 +9416,17 @@ government_types:
           source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2025(c)(1)&bid=31922&constit=y'
           quote: 'or within the county if his office is that of associate circuit judge on a separate judicial ballot, without party designation, reading:'
           citation: 'Mo. Const. art. V, sec. 25(c)(1)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=544.455'
+            quote: 'Any person charged with a bailable offense, at his or her appearance before an associate circuit judge or judge may be ordered released pending trial, appeal, or other stage of the proceedings against him on his personal recognizance, unless the associate circuit judge or judge determines, in the exercise of his discretion, that such a release will not reasonably assure the appearance of the person as required.'
+            citation: 'RSMo 544.455.1'
+          - power: 'housing-court'
+            relevance: 3
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+            quote: 'Forcible entries and detainers, and unlawful detainers, may be heard and determined by any associate circuit judge of the county in which they are committed.'
+            citation: 'RSMo 534.060'
         pay: null
         pay_range: null
         benefits: null
@@ -8424,7 +9489,15 @@ government_types:
           quote: 'Judges of the supreme court and of the court of appeals shall be selected for terms of twelve years, judges of the circuit courts for terms of six years, and associate circuit judges for terms of four years.'
           citation: 'Mo. Const. art. V, sec. 19'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2025(c)(1)&bid=31922&constit=y'
+          quote: 'otherwise, said judge shall, unless removed for cause, remain in office for the number of years after December thirty-first following such election as is provided for the full term of such office'
+          citation: 'Mo. Const. art. V, sec. 25(c)(1)'
         retention:
           threshold_pct:
             value: 50
@@ -8439,7 +9512,17 @@ government_types:
           source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2025(c)(1)&bid=31922&constit=y'
           quote: 'or within the county if his office is that of associate circuit judge on a separate judicial ballot, without party designation, reading:'
           citation: 'Mo. Const. art. V, sec. 25(c)(1)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=544.455'
+            quote: 'Any person charged with a bailable offense, at his or her appearance before an associate circuit judge or judge may be ordered released pending trial, appeal, or other stage of the proceedings against him on his personal recognizance, unless the associate circuit judge or judge determines, in the exercise of his discretion, that such a release will not reasonably assure the appearance of the person as required.'
+            citation: 'RSMo 544.455.1'
+          - power: 'housing-court'
+            relevance: 3
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+            quote: 'Forcible entries and detainers, and unlawful detainers, may be heard and determined by any associate circuit judge of the county in which they are committed.'
+            citation: 'RSMo 534.060'
         pay: null
         pay_range: null
         benefits: null
@@ -8502,7 +9585,15 @@ government_types:
           quote: 'Judges of the supreme court and of the court of appeals shall be selected for terms of twelve years, judges of the circuit courts for terms of six years, and associate circuit judges for terms of four years.'
           citation: 'Mo. Const. art. V, sec. 19'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2025(c)(1)&bid=31922&constit=y'
+          quote: 'otherwise, said judge shall, unless removed for cause, remain in office for the number of years after December thirty-first following such election as is provided for the full term of such office'
+          citation: 'Mo. Const. art. V, sec. 25(c)(1)'
         retention:
           threshold_pct:
             value: 50
@@ -8517,7 +9608,17 @@ government_types:
           source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2025(c)(1)&bid=31922&constit=y'
           quote: 'or within the county if his office is that of associate circuit judge on a separate judicial ballot, without party designation, reading:'
           citation: 'Mo. Const. art. V, sec. 25(c)(1)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=544.455'
+            quote: 'Any person charged with a bailable offense, at his or her appearance before an associate circuit judge or judge may be ordered released pending trial, appeal, or other stage of the proceedings against him on his personal recognizance, unless the associate circuit judge or judge determines, in the exercise of his discretion, that such a release will not reasonably assure the appearance of the person as required.'
+            citation: 'RSMo 544.455.1'
+          - power: 'housing-court'
+            relevance: 3
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+            quote: 'Forcible entries and detainers, and unlawful detainers, may be heard and determined by any associate circuit judge of the county in which they are committed.'
+            citation: 'RSMo 534.060'
         pay: null
         pay_range: null
         benefits: null
@@ -8580,7 +9681,15 @@ government_types:
           quote: 'Judges of the supreme court and of the court of appeals shall be selected for terms of twelve years, judges of the circuit courts for terms of six years, and associate circuit judges for terms of four years.'
           citation: 'Mo. Const. art. V, sec. 19'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2025(c)(1)&bid=31922&constit=y'
+          quote: 'otherwise, said judge shall, unless removed for cause, remain in office for the number of years after December thirty-first following such election as is provided for the full term of such office'
+          citation: 'Mo. Const. art. V, sec. 25(c)(1)'
         retention:
           threshold_pct:
             value: 50
@@ -8595,7 +9704,17 @@ government_types:
           source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2025(c)(1)&bid=31922&constit=y'
           quote: 'or within the county if his office is that of associate circuit judge on a separate judicial ballot, without party designation, reading:'
           citation: 'Mo. Const. art. V, sec. 25(c)(1)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=544.455'
+            quote: 'Any person charged with a bailable offense, at his or her appearance before an associate circuit judge or judge may be ordered released pending trial, appeal, or other stage of the proceedings against him on his personal recognizance, unless the associate circuit judge or judge determines, in the exercise of his discretion, that such a release will not reasonably assure the appearance of the person as required.'
+            citation: 'RSMo 544.455.1'
+          - power: 'housing-court'
+            relevance: 3
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+            quote: 'Forcible entries and detainers, and unlawful detainers, may be heard and determined by any associate circuit judge of the county in which they are committed.'
+            citation: 'RSMo 534.060'
         pay: null
         pay_range: null
         benefits: null
@@ -8658,7 +9777,15 @@ government_types:
           quote: 'Judges of the supreme court and of the court of appeals shall be selected for terms of twelve years, judges of the circuit courts for terms of six years, and associate circuit judges for terms of four years.'
           citation: 'Mo. Const. art. V, sec. 19'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2025(c)(1)&bid=31922&constit=y'
+          quote: 'otherwise, said judge shall, unless removed for cause, remain in office for the number of years after December thirty-first following such election as is provided for the full term of such office'
+          citation: 'Mo. Const. art. V, sec. 25(c)(1)'
         retention:
           threshold_pct:
             value: 50
@@ -8673,7 +9800,17 @@ government_types:
           source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2025(c)(1)&bid=31922&constit=y'
           quote: 'or within the county if his office is that of associate circuit judge on a separate judicial ballot, without party designation, reading:'
           citation: 'Mo. Const. art. V, sec. 25(c)(1)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=544.455'
+            quote: 'Any person charged with a bailable offense, at his or her appearance before an associate circuit judge or judge may be ordered released pending trial, appeal, or other stage of the proceedings against him on his personal recognizance, unless the associate circuit judge or judge determines, in the exercise of his discretion, that such a release will not reasonably assure the appearance of the person as required.'
+            citation: 'RSMo 544.455.1'
+          - power: 'housing-court'
+            relevance: 3
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+            quote: 'Forcible entries and detainers, and unlawful detainers, may be heard and determined by any associate circuit judge of the county in which they are committed.'
+            citation: 'RSMo 534.060'
         pay: null
         pay_range: null
         benefits: null
@@ -8736,7 +9873,15 @@ government_types:
           quote: 'Judges of the supreme court and of the court of appeals shall be selected for terms of twelve years, judges of the circuit courts for terms of six years, and associate circuit judges for terms of four years.'
           citation: 'Mo. Const. art. V, sec. 19'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2025(c)(1)&bid=31922&constit=y'
+          quote: 'otherwise, said judge shall, unless removed for cause, remain in office for the number of years after December thirty-first following such election as is provided for the full term of such office'
+          citation: 'Mo. Const. art. V, sec. 25(c)(1)'
         retention:
           threshold_pct:
             value: 50
@@ -8751,7 +9896,17 @@ government_types:
           source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2025(c)(1)&bid=31922&constit=y'
           quote: 'or within the county if his office is that of associate circuit judge on a separate judicial ballot, without party designation, reading:'
           citation: 'Mo. Const. art. V, sec. 25(c)(1)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=544.455'
+            quote: 'Any person charged with a bailable offense, at his or her appearance before an associate circuit judge or judge may be ordered released pending trial, appeal, or other stage of the proceedings against him on his personal recognizance, unless the associate circuit judge or judge determines, in the exercise of his discretion, that such a release will not reasonably assure the appearance of the person as required.'
+            citation: 'RSMo 544.455.1'
+          - power: 'housing-court'
+            relevance: 3
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+            quote: 'Forcible entries and detainers, and unlawful detainers, may be heard and determined by any associate circuit judge of the county in which they are committed.'
+            citation: 'RSMo 534.060'
         pay: null
         pay_range: null
         benefits: null
@@ -8814,7 +9969,15 @@ government_types:
           quote: 'Judges of the supreme court and of the court of appeals shall be selected for terms of twelve years, judges of the circuit courts for terms of six years, and associate circuit judges for terms of four years.'
           citation: 'Mo. Const. art. V, sec. 19'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2025(c)(1)&bid=31922&constit=y'
+          quote: 'otherwise, said judge shall, unless removed for cause, remain in office for the number of years after December thirty-first following such election as is provided for the full term of such office'
+          citation: 'Mo. Const. art. V, sec. 25(c)(1)'
         retention:
           threshold_pct:
             value: 50
@@ -8829,7 +9992,17 @@ government_types:
           source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2025(c)(1)&bid=31922&constit=y'
           quote: 'or within the county if his office is that of associate circuit judge on a separate judicial ballot, without party designation, reading:'
           citation: 'Mo. Const. art. V, sec. 25(c)(1)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=544.455'
+            quote: 'Any person charged with a bailable offense, at his or her appearance before an associate circuit judge or judge may be ordered released pending trial, appeal, or other stage of the proceedings against him on his personal recognizance, unless the associate circuit judge or judge determines, in the exercise of his discretion, that such a release will not reasonably assure the appearance of the person as required.'
+            citation: 'RSMo 544.455.1'
+          - power: 'housing-court'
+            relevance: 3
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+            quote: 'Forcible entries and detainers, and unlawful detainers, may be heard and determined by any associate circuit judge of the county in which they are committed.'
+            citation: 'RSMo 534.060'
         pay: null
         pay_range: null
         benefits: null
@@ -8892,7 +10065,15 @@ government_types:
           quote: 'Judges of the supreme court and of the court of appeals shall be selected for terms of twelve years, judges of the circuit courts for terms of six years, and associate circuit judges for terms of four years.'
           citation: 'Mo. Const. art. V, sec. 19'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2025(c)(1)&bid=31922&constit=y'
+          quote: 'otherwise, said judge shall, unless removed for cause, remain in office for the number of years after December thirty-first following such election as is provided for the full term of such office'
+          citation: 'Mo. Const. art. V, sec. 25(c)(1)'
         retention:
           threshold_pct:
             value: 50
@@ -8907,7 +10088,17 @@ government_types:
           source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2025(c)(1)&bid=31922&constit=y'
           quote: 'or within the county if his office is that of associate circuit judge on a separate judicial ballot, without party designation, reading:'
           citation: 'Mo. Const. art. V, sec. 25(c)(1)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=544.455'
+            quote: 'Any person charged with a bailable offense, at his or her appearance before an associate circuit judge or judge may be ordered released pending trial, appeal, or other stage of the proceedings against him on his personal recognizance, unless the associate circuit judge or judge determines, in the exercise of his discretion, that such a release will not reasonably assure the appearance of the person as required.'
+            citation: 'RSMo 544.455.1'
+          - power: 'housing-court'
+            relevance: 3
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+            quote: 'Forcible entries and detainers, and unlawful detainers, may be heard and determined by any associate circuit judge of the county in which they are committed.'
+            citation: 'RSMo 534.060'
         pay: null
         pay_range: null
         benefits: null
@@ -8965,7 +10156,15 @@ government_types:
           quote: 'Judges of the supreme court and of the court of appeals shall be selected for terms of twelve years, judges of the circuit courts for terms of six years, and associate circuit judges for terms of four years.'
           citation: 'Mo. Const. art. V, sec. 19'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2025(c)(1)&bid=31922&constit=y'
+          quote: 'otherwise, said judge shall, unless removed for cause, remain in office for the number of years after December thirty-first following such election as is provided for the full term of such office'
+          citation: 'Mo. Const. art. V, sec. 25(c)(1)'
         retention:
           threshold_pct:
             value: 50
@@ -8980,7 +10179,17 @@ government_types:
           source_url: 'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2025(c)(1)&bid=31922&constit=y'
           quote: 'or within the county if his office is that of associate circuit judge on a separate judicial ballot, without party designation, reading:'
           citation: 'Mo. Const. art. V, sec. 25(c)(1)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=544.455'
+            quote: 'Any person charged with a bailable offense, at his or her appearance before an associate circuit judge or judge may be ordered released pending trial, appeal, or other stage of the proceedings against him on his personal recognizance, unless the associate circuit judge or judge determines, in the exercise of his discretion, that such a release will not reasonably assure the appearance of the person as required.'
+            citation: 'RSMo 544.455.1'
+          - power: 'housing-court'
+            relevance: 3
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+            quote: 'Forcible entries and detainers, and unlawful detainers, may be heard and determined by any associate circuit judge of the county in which they are committed.'
+            citation: 'RSMo 534.060'
         pay: null
         pay_range: null
         benefits: null
@@ -9052,7 +10261,17 @@ government_types:
           source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.353'
           quote: 'For all county offices which for the purpose of election procedures shall include associate circuit judges not subject to the provisions of Article V, Section 25 of the Missouri Constitution, in the office of the county election authority;'
           citation: 'RSMo 115.353(2)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=544.455'
+            quote: 'Any person charged with a bailable offense, at his or her appearance before an associate circuit judge or judge may be ordered released pending trial, appeal, or other stage of the proceedings against him on his personal recognizance, unless the associate circuit judge or judge determines, in the exercise of his discretion, that such a release will not reasonably assure the appearance of the person as required.'
+            citation: 'RSMo 544.455.1'
+          - power: 'housing-court'
+            relevance: 3
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+            quote: 'Forcible entries and detainers, and unlawful detainers, may be heard and determined by any associate circuit judge of the county in which they are committed.'
+            citation: 'RSMo 534.060'
         pay: null
         pay_range: null
         benefits: null
@@ -9119,7 +10338,17 @@ government_types:
           source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.353'
           quote: 'For all county offices which for the purpose of election procedures shall include associate circuit judges not subject to the provisions of Article V, Section 25 of the Missouri Constitution, in the office of the county election authority;'
           citation: 'RSMo 115.353(2)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=544.455'
+            quote: 'Any person charged with a bailable offense, at his or her appearance before an associate circuit judge or judge may be ordered released pending trial, appeal, or other stage of the proceedings against him on his personal recognizance, unless the associate circuit judge or judge determines, in the exercise of his discretion, that such a release will not reasonably assure the appearance of the person as required.'
+            citation: 'RSMo 544.455.1'
+          - power: 'housing-court'
+            relevance: 3
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+            quote: 'Forcible entries and detainers, and unlawful detainers, may be heard and determined by any associate circuit judge of the county in which they are committed.'
+            citation: 'RSMo 534.060'
         pay: null
         pay_range: null
         benefits: null
@@ -9186,7 +10415,17 @@ government_types:
           source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.353'
           quote: 'For all county offices which for the purpose of election procedures shall include associate circuit judges not subject to the provisions of Article V, Section 25 of the Missouri Constitution, in the office of the county election authority;'
           citation: 'RSMo 115.353(2)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=544.455'
+            quote: 'Any person charged with a bailable offense, at his or her appearance before an associate circuit judge or judge may be ordered released pending trial, appeal, or other stage of the proceedings against him on his personal recognizance, unless the associate circuit judge or judge determines, in the exercise of his discretion, that such a release will not reasonably assure the appearance of the person as required.'
+            citation: 'RSMo 544.455.1'
+          - power: 'housing-court'
+            relevance: 3
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+            quote: 'Forcible entries and detainers, and unlawful detainers, may be heard and determined by any associate circuit judge of the county in which they are committed.'
+            citation: 'RSMo 534.060'
         pay: null
         pay_range: null
         benefits: null
@@ -9253,7 +10492,17 @@ government_types:
           source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.353'
           quote: 'For all county offices which for the purpose of election procedures shall include associate circuit judges not subject to the provisions of Article V, Section 25 of the Missouri Constitution, in the office of the county election authority;'
           citation: 'RSMo 115.353(2)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=544.455'
+            quote: 'Any person charged with a bailable offense, at his or her appearance before an associate circuit judge or judge may be ordered released pending trial, appeal, or other stage of the proceedings against him on his personal recognizance, unless the associate circuit judge or judge determines, in the exercise of his discretion, that such a release will not reasonably assure the appearance of the person as required.'
+            citation: 'RSMo 544.455.1'
+          - power: 'housing-court'
+            relevance: 3
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+            quote: 'Forcible entries and detainers, and unlawful detainers, may be heard and determined by any associate circuit judge of the county in which they are committed.'
+            citation: 'RSMo 534.060'
         pay: null
         pay_range: null
         benefits: null
@@ -9320,7 +10569,17 @@ government_types:
           source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.353'
           quote: 'For all county offices which for the purpose of election procedures shall include associate circuit judges not subject to the provisions of Article V, Section 25 of the Missouri Constitution, in the office of the county election authority;'
           citation: 'RSMo 115.353(2)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=544.455'
+            quote: 'Any person charged with a bailable offense, at his or her appearance before an associate circuit judge or judge may be ordered released pending trial, appeal, or other stage of the proceedings against him on his personal recognizance, unless the associate circuit judge or judge determines, in the exercise of his discretion, that such a release will not reasonably assure the appearance of the person as required.'
+            citation: 'RSMo 544.455.1'
+          - power: 'housing-court'
+            relevance: 3
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+            quote: 'Forcible entries and detainers, and unlawful detainers, may be heard and determined by any associate circuit judge of the county in which they are committed.'
+            citation: 'RSMo 534.060'
         pay: null
         pay_range: null
         benefits: null
@@ -9387,7 +10646,17 @@ government_types:
           source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.353'
           quote: 'For all county offices which for the purpose of election procedures shall include associate circuit judges not subject to the provisions of Article V, Section 25 of the Missouri Constitution, in the office of the county election authority;'
           citation: 'RSMo 115.353(2)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=544.455'
+            quote: 'Any person charged with a bailable offense, at his or her appearance before an associate circuit judge or judge may be ordered released pending trial, appeal, or other stage of the proceedings against him on his personal recognizance, unless the associate circuit judge or judge determines, in the exercise of his discretion, that such a release will not reasonably assure the appearance of the person as required.'
+            citation: 'RSMo 544.455.1'
+          - power: 'housing-court'
+            relevance: 3
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+            quote: 'Forcible entries and detainers, and unlawful detainers, may be heard and determined by any associate circuit judge of the county in which they are committed.'
+            citation: 'RSMo 534.060'
         pay: null
         pay_range: null
         benefits: null
@@ -9454,7 +10723,17 @@ government_types:
           source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.353'
           quote: 'For all county offices which for the purpose of election procedures shall include associate circuit judges not subject to the provisions of Article V, Section 25 of the Missouri Constitution, in the office of the county election authority;'
           citation: 'RSMo 115.353(2)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=544.455'
+            quote: 'Any person charged with a bailable offense, at his or her appearance before an associate circuit judge or judge may be ordered released pending trial, appeal, or other stage of the proceedings against him on his personal recognizance, unless the associate circuit judge or judge determines, in the exercise of his discretion, that such a release will not reasonably assure the appearance of the person as required.'
+            citation: 'RSMo 544.455.1'
+          - power: 'housing-court'
+            relevance: 3
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=534.060'
+            quote: 'Forcible entries and detainers, and unlawful detainers, may be heard and determined by any associate circuit judge of the county in which they are committed.'
+            citation: 'RSMo 534.060'
         pay: null
         pay_range: null
         benefits: null
