@@ -1,0 +1,27 @@
+{
+  "url": "https://elections.maryland.gov/elections/2026/general_candidates/2026_GG_statewide_candidatelist.csv",
+  "fetchedAt": "2026-11-29T17:44:29.811Z",
+  "sha256": "7b9eed52ca92fbf16e95a781bb780f4ecf6508516d9dd5e7bbeda6f6baf166ee",
+  "contentType": "text/csv",
+  "originalSha256": "8b0b6f5f33ed81b0d4f66046d287968573d50a8d83fdfc512561aa1bbd695caf",
+  "transformations": [
+    "kept the header line as written (its last field empty) and data rows 1, 6, 8, 12, 19, 22, 23, 24, 43, 101, 123, 128, 147, 179, 346, 363, 372, 373 of 373, in file order",
+    "column Campaign Mailing Address overwritten with 123 Fixture St, Testville, ZZ 00000 in every kept row",
+    "column Campaign Mailing City State and Zip overwritten with 123 Fixture St, Testville, ZZ 00000 in every kept row",
+    "column Related Candidate Campaign Mailing Address overwritten with 123 Fixture St, Testville, ZZ 00000 in every kept row",
+    "column Related Candidate Campaign Mailing City State and Zip overwritten with 123 Fixture St, Testville, ZZ 00000 in every kept row",
+    "column Public Phone overwritten with 555-0100 in every kept row",
+    "column Email overwritten with fixture@example.test in every kept row",
+    "column Related Candidate Email overwritten with fixture@example.test in every kept row",
+    "column Website emptied in every kept row",
+    "column Facebook emptied in every kept row",
+    "column X emptied in every kept row",
+    "column Other emptied in every kept row",
+    "column Related Candidate Website emptied in every kept row",
+    "column Related Candidate Facebook emptied in every kept row",
+    "column Related Candidate X emptied in every kept row",
+    "column Related Candidate Other Social emptied in every kept row",
+    "fields quoted only where needed",
+    "CRLF line ends converted to LF"
+  ]
+}
