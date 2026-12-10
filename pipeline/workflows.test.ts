@@ -380,12 +380,15 @@ function holds(
   const values: Record<string, string> = {
     '!cancelled()': 'true',
     'vars.RAILWAY_STAGING_READY': "'true'",
+    'vars.RAILWAY_PRODUCTION_READY': "'true'",
     'github.event.schedule': `'${event.schedule}'`,
     'github.event_name': `'${event.name}'`,
     'inputs.command': `'${event.command}'`,
     'needs.plan.outputs.states': `'["NC"]'`,
     'needs.plan.result': `'${event.planResult ?? 'success'}'`,
     'needs.reports-pull.result': "'skipped'",
+    'needs.states-plan.outputs.new': "'true'",
+    'needs.states-plan.result': `'${event.planResult ?? 'success'}'`,
   };
   let code = expression
     .trim()
@@ -2308,6 +2311,45 @@ describe('the records workflow', () => {
     const stopped = runDispatchStep({ COMMAND: 'records-build', SCOPE: 'US,WA', STUB_EXIT: '1' });
     expect(stopped.status).toBe(1);
     expect(stopped.calls).toEqual([['run', 'pipeline', 'records-build', '--scope', 'US']]);
+  });
+
+  it('a dispatch of records-states runs the weekly states chain, without the own words or the dispatch job', () => {
+    const weekly = { schedule: '19 8 * * 3', name: 'schedule', command: '' };
+    const dispatch = { schedule: '', name: 'workflow_dispatch', command: 'records-states' };
+    const condition = (job: string): string => {
+      const found = records.jobs[job];
+      if (found?.if === undefined) throw new Error(`no condition on ${job}`);
+      return found.if;
+    };
+    // reports-pull reads as skipped here (no production yet), and states-build still runs.
+    for (const job of ['reports-pull', 'states-plan', 'states-ingest', 'states-build']) {
+      expect(holds(condition(job), weekly), job).toBe(true);
+      expect(holds(condition(job), dispatch), job).toBe(true);
+    }
+    for (const job of ['weekly-words', 'congress', 'documents', 'dispatch']) {
+      expect(holds(condition(job), dispatch), job).toBe(false);
+    }
+    expect(holds(condition('weekly-words'), weekly)).toBe(true);
+    // Only the weekly cron and this command start the states: not another dispatch or cron.
+    for (const command of [
+      'records-audit',
+      'records-notice-list',
+      'own-words',
+      'records-build',
+      'records-documents',
+      'records-bundle',
+    ]) {
+      const other = { schedule: '', name: 'workflow_dispatch', command };
+      expect(holds(condition('states-plan'), other), command).toBe(false);
+      expect(holds(condition('reports-pull'), other), command).toBe(false);
+    }
+    for (const cron of ['11 7 * * *', DOCUMENTS_DAILY]) {
+      expect(holds(condition('states-plan'), { ...weekly, schedule: cron }), cron).toBe(false);
+    }
+    // The dispatch job's script refuses the command if it were ever reached.
+    const refused = runDispatchStep({ COMMAND: 'records-states' });
+    expect(refused.status).toBe(1);
+    expect(refused.calls).toEqual([]);
   });
 
   it('every disclosure and ethics source is scheduled on the documents job', async () => {
