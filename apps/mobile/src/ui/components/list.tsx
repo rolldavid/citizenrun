@@ -425,7 +425,8 @@ export function List<T>({
   const [tab] = useState(shell.active);
   // The offset to take back, until the list has been laid out with its items.
   const restore = useRef(restoreKey === undefined ? null : recallOffset(restoreKey));
-  // A list hidden under a pushed screen on the web loses its offset; it takes it back when shown.
+  // A list hidden under a pushed screen on the web measures its items as nothing and loses its
+  // offset; shown again, it takes the offset back once its items are measured again.
   const shown = useRef({ hidden: false, offset: 0 });
   const activation = useVideoActivation(items, videoOf);
   const drawn = status !== 'loading' && !(status === 'ready' && items.length === 0);
@@ -538,8 +539,11 @@ export function List<T>({
       scrollEventThrottle={16}
       onScroll={(event: NativeSyntheticEvent<NativeScrollEvent>) => {
         const { contentOffset, layoutMeasurement } = event.nativeEvent;
-        // A list that is not displayed measures nothing, and its offset is not where it was left.
-        if (!shown.current.hidden && layoutMeasurement.height > 0) {
+        const pending = restore.current;
+        if (pending !== null && Math.abs(contentOffset.y - pending) < 1) restore.current = null;
+        // A list that is not displayed measures nothing, and until it is back where it was left its
+        // offset is not one to keep.
+        if (!shown.current.hidden && layoutMeasurement.height > 0 && restore.current === null) {
           shown.current.offset = contentOffset.y;
           if (restoreKey !== undefined) {
             rememberOffset(restoreKey, contentOffset.y);
@@ -574,7 +578,10 @@ export function List<T>({
         const back = shown.current.hidden && !hidden;
         shown.current.hidden = hidden;
         const { offset } = shown.current;
-        if (back && offset > 0) listRef.current?.scrollToOffset({ offset, animated: false });
+        if (!back || offset <= 0) return;
+        // Now, and again once its items are measured, before they are painted.
+        restore.current = offset;
+        listRef.current?.scrollToOffset({ offset, animated: false });
       }}
       {...refreshAction}
     >
