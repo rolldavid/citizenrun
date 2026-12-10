@@ -1,0 +1,69 @@
+# DATA-rubric
+issue: schools
+version: '2026.1'
+topic_name: Public schools
+topic_name_es: null
+families:
+  - id: schools.school-funding
+    topic_name: Public school funding
+    effect_phrase: increase funding for public schools
+    reverse_phrase: cut funding for public schools
+    outcome_name: funding for public schools
+    topic_name_es: null
+    effect_phrase_es: null
+    reverse_phrase_es: null
+    outcome_name_es: null
+    exclusions:
+      - 'Not: college aid or student loans; vouchers or charters; other uses of school buildings; censures; Senate confirmation procedure'
+    country: null
+    audit_full: false
+    sort: 1
+    version: '2026.1'
+    examples:
+      counted: []
+      not_counted:
+        - congress:118:hr:3941
+        - congress:118:hjres:88
+  - id: schools.vouchers-charters
+    topic_name: Vouchers and charter schools
+    effect_phrase: expand vouchers or charter schools
+    reverse_phrase: limit or end vouchers or charter schools
+    outcome_name: vouchers and charter schools
+    topic_name_es: null
+    effect_phrase_es: null
+    reverse_phrase_es: null
+    outcome_name_es: null
+    exclusions:
+      - 'Not: public school funding in general; college aid; censures; Senate confirmation procedure'
+    country: null
+    audit_full: false
+    sort: 2
+    version: '2026.1'
+    examples:
+      counted: []
+      not_counted: []
+  - id: schools.curriculum-limits
+    topic_name: Limits on school curriculum
+    effect_phrase: limit what public schools may teach on named subjects
+    reverse_phrase: remove a limit on what public schools may teach
+    outcome_name: limits on what public schools may teach
+    topic_name_es: null
+    effect_phrase_es: null
+    reverse_phrase_es: null
+    outcome_name_es: null
+    exclusions:
+      - 'Not: optional lesson materials; limits on foreign gifts to schools; college rules; censures; Senate confirmation procedure'
+    country: null
+    audit_full: false
+    sort: 3
+    version: '2026.1'
+    examples:
+      counted: []
+      not_counted:
+        - congress:118:hr:5349
+        - congress:119:hr:1069
+money:
+  subject: Public schools
+  scan_terms: []
+  exclusions: []
+  approved_on: null

@@ -1,6 +1,6 @@
 # DATA-rubric
 issue: climate
-version: '2026.1'
+version: '2026.2'
 topic_name: Climate and energy
 topic_name_es: null
 families:
@@ -19,18 +19,17 @@ families:
     country: null
     audit_full: false
     sort: 1
-    version: '2026.1'
+    version: '2026.2'
     examples:
       counted:
         - congress:119:hjres:35
         - congress:119:sjres:12
         - congress:118:hjres:136
-        - congress:118:sjres:61
       not_counted:
         - congress:119:hjres:61
         - congress:119:sjres:188
   - id: climate.fossil-fuel-approvals
-    topic_name: 'Climate: fossil-fuel plants and pipelines'
+    topic_name: 'Climate: fossil-fuel plants, pipelines'
     effect_phrase: approve or speed permits for fossil-fuel plants, pipelines or export terminals
     reverse_phrase: block or slow permits for fossil-fuel plants, pipelines or export terminals
     outcome_name: permits for fossil-fuel plants, pipelines and export terminals
@@ -44,7 +43,7 @@ families:
     country: null
     audit_full: false
     sort: 2
-    version: '2026.1'
+    version: '2026.2'
     examples:
       counted:
         - congress:119:hr:3668
@@ -53,7 +52,7 @@ families:
       not_counted:
         - congress:118:hr:7073
   - id: climate.clean-standards
-    topic_name: 'Climate: clean-energy and building standards'
+    topic_name: 'Climate: energy and building standards'
     effect_phrase: set clean-energy, energy-efficiency or building-emission standards
     reverse_phrase: remove or block clean-energy, energy-efficiency or building-emission standards
     outcome_name: clean-energy and building-emission standards
@@ -67,7 +66,7 @@ families:
     country: null
     audit_full: false
     sort: 3
-    version: '2026.1'
+    version: '2026.2'
     examples:
       counted:
         - congress:119:hjres:42

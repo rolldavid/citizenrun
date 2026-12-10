@@ -1,0 +1,73 @@
+# DATA-rubric
+issue: policing-justice
+version: '2026.1'
+topic_name: Policing, courts and jails
+topic_name_es: null
+families:
+  - id: policing-justice.police-jail-funding
+    topic_name: Police and jail funding
+    effect_phrase: increase funding for police or jails
+    reverse_phrase: cut funding for police or jails
+    outcome_name: funding for police and jails
+    topic_name_es: null
+    effect_phrase_es: null
+    reverse_phrase_es: null
+    outcome_name_es: null
+    exclusions:
+      - 'Not: resolutions honoring officers; police oversight bodies; immigration detention; censures; Senate confirmation procedure'
+    country: null
+    audit_full: false
+    sort: 1
+    version: '2026.1'
+    examples:
+      counted:
+        - congress:118:s:546
+      not_counted:
+        - congress:119:hconres:30
+  - id: policing-justice.police-oversight
+    topic_name: Police oversight
+    effect_phrase: create or strengthen oversight bodies for police
+    reverse_phrase: abolish or weaken oversight bodies for police
+    outcome_name: oversight bodies for police
+    topic_name_es: null
+    effect_phrase_es: null
+    reverse_phrase_es: null
+    outcome_name_es: null
+    exclusions:
+      - 'Not: prison oversight; police funding alone; resolutions honoring officers; censures; Senate confirmation procedure'
+    country: null
+    audit_full: false
+    sort: 2
+    version: '2026.1'
+    examples:
+      counted:
+        - congress:118:hjres:42
+      not_counted:
+        - congress:118:hr:3019
+  - id: policing-justice.bail-sentencing
+    topic_name: Bail and sentencing
+    effect_phrase: make bail rules stricter or sentences longer
+    reverse_phrase: loosen bail rules or shorten sentences
+    outcome_name: stricter bail rules and longer sentences
+    topic_name_es: null
+    effect_phrase_es: null
+    reverse_phrase_es: null
+    outcome_name_es: null
+    exclusions:
+      - 'Not: bail reporting rules that change no bail rule; police funding; immigration detention; censures; Senate confirmation procedure'
+    country: null
+    audit_full: false
+    sort: 3
+    version: '2026.1'
+    examples:
+      counted:
+        - congress:118:hjres:26
+        - congress:119:hr:5214
+        - congress:119:hr:4922
+      not_counted:
+        - congress:119:hr:5625
+money:
+  subject: Policing, courts and jails
+  scan_terms: []
+  exclusions: []
+  approved_on: null

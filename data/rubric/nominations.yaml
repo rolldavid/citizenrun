@@ -1,0 +1,29 @@
+# DATA-rubric
+issue: nominations
+version: '2026.1'
+topic_name: Party nominations
+topic_name_es: null
+families:
+  - id: nominations.open-primaries
+    topic_name: Open primaries
+    effect_phrase: open party primaries to voters outside the party
+    reverse_phrase: close party primaries to voters outside the party
+    outcome_name: primaries open to voters outside the party
+    topic_name_es: null
+    effect_phrase_es: null
+    reverse_phrase_es: null
+    outcome_name_es: null
+    exclusions:
+      - 'Not: general election rules; ballot access for independents alone; censures; Senate confirmation procedure'
+    country: null
+    audit_full: false
+    sort: 1
+    version: '2026.1'
+    examples:
+      counted: []
+      not_counted: []
+money:
+  subject: Party nominations
+  scan_terms: []
+  exclusions: []
+  approved_on: null

@@ -1,0 +1,48 @@
+# DATA-rubric
+issue: utility-bills
+version: '2026.1'
+topic_name: Utility rates
+topic_name_es: null
+families:
+  - id: utility-bills.rate-increases
+    topic_name: Utility rate increases
+    effect_phrase: approve an increase in the rates a utility charges
+    reverse_phrase: deny a requested increase in the rates a utility charges or lower those rates
+    outcome_name: increases in utility rates
+    topic_name_es: null
+    effect_phrase_es: null
+    reverse_phrase_es: null
+    outcome_name_es: null
+    exclusions:
+      - 'Not: grid connection or reliability rules that set no rate; outage or safety rules; cost splits between customers; censures; confirmation of commissioners'
+    country: null
+    audit_full: false
+    sort: 1
+    version: '2026.1'
+    examples:
+      counted: []
+      not_counted:
+        - congress:119:hr:1047
+  - id: utility-bills.large-customer-costs
+    topic_name: Grid costs of large customers
+    effect_phrase: move grid costs from households to large customers
+    reverse_phrase: move grid costs from large customers to households
+    outcome_name: grid costs paid by large customers
+    topic_name_es: null
+    effect_phrase_es: null
+    reverse_phrase_es: null
+    outcome_name_es: null
+    exclusions:
+      - 'Not: grid upgrades for one new large user; overall rate increases; efficiency programs; censures; confirmation of commissioners'
+    country: null
+    audit_full: false
+    sort: 2
+    version: '2026.1'
+    examples:
+      counted: []
+      not_counted: []
+money:
+  subject: Utility rates
+  scan_terms: []
+  exclusions: []
+  approved_on: null

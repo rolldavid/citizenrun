@@ -1,0 +1,68 @@
+# DATA-rubric
+issue: healthcare
+version: '2026.1'
+topic_name: Health care funding and costs
+topic_name_es: null
+families:
+  - id: healthcare.public-hospital-funding
+    topic_name: Public hospital and clinic funding
+    effect_phrase: increase funding for public hospitals and clinics
+    reverse_phrase: cut funding for public hospitals and clinics
+    outcome_name: funding for public hospitals and clinics
+    topic_name_es: null
+    effect_phrase_es: null
+    reverse_phrase_es: null
+    outcome_name_es: null
+    exclusions:
+      - 'Not: naming a clinic; Medicaid eligibility; premium help; research funding alone; censures; Senate confirmation procedure'
+    country: null
+    audit_full: false
+    sort: 1
+    version: '2026.1'
+    examples:
+      counted: []
+      not_counted:
+        - congress:118:hr:3672
+  - id: healthcare.medicaid-expansion
+    topic_name: Medicaid eligibility
+    effect_phrase: expand who is eligible for Medicaid
+    reverse_phrase: narrow who is eligible for Medicaid or add conditions for staying enrolled
+    outcome_name: Medicaid eligibility for more people
+    topic_name_es: null
+    effect_phrase_es: null
+    reverse_phrase_es: null
+    outcome_name_es: null
+    exclusions:
+      - 'Not: what Medicaid pays for alone; premium help for private plans; single payer; censures; Senate confirmation procedure'
+    country: null
+    audit_full: false
+    sort: 2
+    version: '2026.1'
+    examples:
+      counted: []
+      not_counted:
+        - congress:119:hr:498
+  - id: healthcare.patient-cost-caps
+    topic_name: Caps on patient costs
+    effect_phrase: cap what patients pay for care or drugs
+    reverse_phrase: remove or raise a cap on what patients pay for care or drugs
+    outcome_name: caps on what patients pay for care and drugs
+    topic_name_es: null
+    effect_phrase_es: null
+    reverse_phrase_es: null
+    outcome_name_es: null
+    exclusions:
+      - 'Not: price disclosure with no cap; premium help; censures; Senate confirmation procedure'
+    country: null
+    audit_full: false
+    sort: 3
+    version: '2026.1'
+    examples:
+      counted: []
+      not_counted:
+        - congress:118:hr:5378
+money:
+  subject: Health care funding and costs
+  scan_terms: []
+  exclusions: []
+  approved_on: null
