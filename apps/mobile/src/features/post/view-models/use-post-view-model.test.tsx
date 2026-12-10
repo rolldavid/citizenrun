@@ -88,7 +88,7 @@ function dataOf(vm: PostViewModel): PostData {
   return vm.data;
 }
 
-async function loaded(options: { me?: Me | null; openedInApp?: boolean } = {}) {
+async function loaded(options: { me?: Me | null } = {}) {
   const me = options.me === undefined ? fixtureMe(ESTABLISHED) : options.me;
   if (me !== null) {
     setSessionPresence('present');
@@ -96,13 +96,7 @@ async function loaded(options: { me?: Me | null; openedInApp?: boolean } = {}) {
   } else {
     setSessionPresence('absent');
   }
-  const hook = renderHookWithClient(() =>
-    usePostViewModel(
-      options.openedInApp === undefined
-        ? { id: FIXTURE_POST_ID }
-        : { id: FIXTURE_POST_ID, openedInApp: options.openedInApp },
-    ),
-  );
+  const hook = renderHookWithClient(() => usePostViewModel({ id: FIXTURE_POST_ID }));
   await waitFor(() => {
     expect(hook.result.current.status).toBe('ready');
   });
@@ -458,8 +452,9 @@ describe('usePostViewModel', () => {
   it('an expanded screen opened from the app is a dialog; medium is a page', async () => {
     routes();
     setViewport(1440, 900);
+    // Pushed from another screen of the app: the router can go back.
     setCanGoBack(true);
-    const expanded = await loaded({ openedInApp: true });
+    const expanded = await loaded();
     expect(dataOf(expanded.result.current).presentation).toBe('dialog');
     act(() => {
       dataOf(expanded.result.current).onClose();
@@ -467,12 +462,15 @@ describe('usePostViewModel', () => {
     expect(routerCalls).toEqual([{ op: 'back', path: null }]);
     expanded.unmount();
 
-    const direct = await loaded({ openedInApp: false });
+    // A direct load: nothing to go back to.
+    setCanGoBack(false);
+    const direct = await loaded();
     expect(dataOf(direct.result.current).presentation).toBe('page');
     direct.unmount();
 
+    setCanGoBack(true);
     setViewport(820, 1180);
-    const medium = await loaded({ openedInApp: true });
+    const medium = await loaded();
     expect(dataOf(medium.result.current).presentation).toBe('page');
   });
 

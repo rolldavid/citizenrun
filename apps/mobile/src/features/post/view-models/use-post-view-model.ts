@@ -6,7 +6,7 @@ import { useCallback, useMemo, useState } from 'react';
 
 import { useBlockFlow, useReportFlow } from '@/features/safety';
 import { useMe } from '@/features/system';
-import { goBack, navigateTo, signInHref } from '@/lib/navigation';
+import { canGoBack, goBack, navigateTo, signInHref } from '@/lib/navigation';
 import { useSessionPresence } from '@/lib/session-state';
 import { useShareMenu } from '@/lib/share-menu';
 import { isCacheUnder, POST_CACHE_PREFIXES } from '@/lib/social-cache';
@@ -80,10 +80,10 @@ function replyTargetOf(
 
 /**
  * SCR-p-id: the post, its comments and replies, the composer, deleting, removing a tag, reporting,
- * blocking and sharing. `openedInApp` is true when the route was pushed from another screen of the
- * app; at expanded the page is then a dialog over that screen (PC6B-09).
+ * blocking and sharing. When the route was pushed from another screen of the app (the router can go
+ * back), at expanded the page is a dialog over that screen; on a direct load it is a page (PC6B-09).
  */
-export function usePostViewModel(input: { id: string; openedInApp?: boolean }): PostViewModel {
+export function usePostViewModel(input: { id: string }): PostViewModel {
   const { id } = input;
   const client = useQueryClient();
   const online = useIsOnline();
@@ -251,7 +251,7 @@ export function usePostViewModel(input: { id: string; openedInApp?: boolean }): 
     hasNextPage: commentPages.hasNextPage,
   });
   const presentation: PostData['presentation'] =
-    breakpoint === 'expanded' && input.openedInApp === true ? 'dialog' : 'page';
+    breakpoint === 'expanded' && canGoBack() ? 'dialog' : 'page';
   const postingOpen = me?.flags.postingOpen.enabled ?? false;
 
   const data = useMemo<PostData | null>(() => {

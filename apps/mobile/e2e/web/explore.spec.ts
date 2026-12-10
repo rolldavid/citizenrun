@@ -193,6 +193,8 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
     // A post cell opens the post: a page on a phone, a dialog over Explore on a wide window.
     const cell = page.getByTestId(explore.gridList).locator('a[href^="/p/"]').first();
     await expect(cell).toBeVisible();
+    // The press scrolls the cell into view first; the grid is measured where it is pressed.
+    await cell.scrollIntoViewIfNeeded();
     const before = await cell.boundingBox();
     await cell.click();
     await expect(page).toHaveURL(/\/p\/[^/]+$/);

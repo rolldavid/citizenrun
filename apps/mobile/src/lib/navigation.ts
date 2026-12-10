@@ -306,6 +306,11 @@ export function dismissTo(path: string): void {
   request('dismissTo', path);
 }
 
+/** Whether the current route was pushed from another screen of the app: false on a direct load. */
+export function canGoBack(): boolean {
+  return navigationReady && router.canGoBack();
+}
+
 export function goBack(fallback: string): void {
   if (!navigationReady) {
     heldNavigation = { op: 'replace', path: fallback };
