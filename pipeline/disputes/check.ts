@@ -619,6 +619,7 @@ export async function checkReport(
     case 'person_quote':
     case 'topic_line':
     case 'entity_topic_link':
+    case 'person_document':
       // The record targets: the loop counts them and never checks them.
       return result(report, ctx, 'not_supported');
   }

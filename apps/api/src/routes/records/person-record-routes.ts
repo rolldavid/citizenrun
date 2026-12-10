@@ -3,6 +3,7 @@ import type { Handler } from 'hono';
 import type { Deps } from '../../deps.ts';
 import { createRouter, registerRoute } from '../../router.ts';
 import type { ApiEnv, ApiRoute, RouteContext } from '../../router.ts';
+import { getPersonDocumentsHandler, getPersonDocumentsRoute } from './get-person-documents.ts';
 import { getPersonRecordHandler, getPersonRecordRoute } from './get-person-record.ts';
 import { listPersonQuotesHandler, listPersonQuotesRoute } from './list-person-quotes.ts';
 import {
@@ -18,11 +19,12 @@ const ROUTES: readonly RecordRouteEntry[] = [
   { route: getPersonRecordRoute, handler: getPersonRecordHandler },
   { route: listPersonRecordVotesRoute, handler: listPersonRecordVotesHandler },
   { route: listPersonQuotesRoute, handler: listPersonQuotesHandler },
+  { route: getPersonDocumentsRoute, handler: getPersonDocumentsHandler },
 ];
 
 /**
- * The record sub-router of a person's record, its votes and its quotes (E-REC-01, E-REC-02,
- * E-REC-08), built for each app with the one router factory and mounted inside the record
+ * The record sub-router of a person's record, its votes, its quotes and its documents (E-REC-01,
+ * E-REC-02, E-REC-08, E-REC-11), built for each app with the one router factory and mounted inside the record
  * routes' no-store middleware. Registration reads nothing from `deps`.
  */
 export function personRecordRoutes(deps: Deps, ctx: RouteContext): OpenAPIHono<ApiEnv> {

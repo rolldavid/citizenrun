@@ -48,6 +48,11 @@ const TARGETS: Readonly<Record<RecordTargetType, { key: string; page: string; ho
       page: FEC_PAGE,
       hosts: [...FEC_HOSTS],
     },
+    person_document: {
+      key: 'doc:house-ethics:0123456789abcdef0123456789abcdef01234567',
+      page: 'https://ethics.house.gov/fixture-statement/',
+      hosts: ['ethics.house.gov'],
+    },
   };
 
 const ALL_TARGETS = Object.keys(TARGETS) as RecordTargetType[];
@@ -90,6 +95,7 @@ describe('reasonsFor', () => {
     expect(reasonsFor('entity_platform')).toEqual(['wrong_value']);
     expect(reasonsFor('finance_link')).toEqual(['wrong_person']);
     expect(reasonsFor('funding_none')).toEqual(['missing']);
+    expect(reasonsFor('person_document')).toEqual(['wrong_person', 'wrong_value']);
   });
 });
 
