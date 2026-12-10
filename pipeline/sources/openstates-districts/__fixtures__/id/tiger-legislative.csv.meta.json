@@ -1,8 +1,13 @@
 {
-  "sourceKey": "stage-out/s01-base/ID/districts.ndjson.gz",
-  "sourceSha256": "3a0eb8cf58197294c9b7f051d59a8984f30a1f348b4e1c104789c0eb7e7479d7",
+  "url": "https://www2.census.gov/geo/tiger/TIGER2026/SLDL/tl_2026_16_sldl.zip",
+  "fetchedAt": "2026-11-27T06:09:24.000Z",
   "sha256": "e5a51aa1e9cceec3bc44f418366600bd2842b138cbc84db260e1283d11e31449",
+  "contentType": "text/csv",
+  "originalSha256": "3a0eb8cf58197294c9b7f051d59a8984f30a1f348b4e1c104789c0eb7e7479d7",
   "transformations": [
+    "The original is stage 1's districts output for ID; its legislative rows come from tl_2026_16_sldl.zip and tl_2026_16_sldu.zip.",
+    "tl_2026_16_sldl.zip has sha256 d480fd33492c81184d008c430568f38120c55c996ee2522e85351ee8388f80bb.",
+    "tl_2026_16_sldu.zip has sha256 0e4451fa194ddfb649b95171caeb5b9bf2a09ecff1c72f6d02d78fa7d91a4910.",
     "kept the rows whose source_key is tiger:sldu: or tiger:sldl:, written as the layer (SLDU or SLDL), the GEOID after the prefix and the name (TIGER NAMELSAD)",
     "70 rows, sorted by layer then GEOID"
   ]
