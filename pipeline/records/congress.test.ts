@@ -351,6 +351,51 @@ describe('the Congress ingest', { timeout: STAGE_CASE_MS }, () => {
     expect(votes.filter((row) => row.roll_call_key === 'house:119:2:323')).toHaveLength(433);
   });
 
+  it('a same-day roll call Voteview lacks is kept, then replaced by Voteview', async () => {
+    // Roll 323 of 2026 is Voteview's House 683, roll 346 of 2025 its House 345.
+    const first = await runCongress({ now: new Date('2026-11-22T12:00:00.000Z'), runId: 'run-a' });
+    expect(first.exitCode).toBe(0);
+    const shown = await rollCall(first.bucket, 'house:119:2:323');
+    expect(shown.cross_check).toBe('clerk');
+    expect(shown.checked_at).toBe('2026-11-22T12:00:00.000Z');
+    expect((await rollCall(first.bucket, 'house:119:1:346')).cross_check).toBe('clerk');
+
+    const kept = await runCongress({
+      bucket: first.bucket,
+      now: new Date('2026-11-22T14:00:00.000Z'),
+      runId: 'run-b',
+      voteview: (name, text) =>
+        name.startsWith('HS119_') ? text.replace(/^119,House,(683|345),[^\n]*\n/gm, '') : text,
+    });
+    expect(kept.exitCode).toBe(0);
+    // The previous row stands as it was written, with its member votes.
+    const keptRow = await rollCall(kept.bucket, 'house:119:2:323');
+    expect(keptRow.cross_check).toBe('clerk');
+    expect(keptRow.checked_at).toBe(shown.checked_at);
+    expect(keptRow.yes_count).toBe(shown.yes_count);
+    const keptVotes = await rows(kept.bucket, 'member_votes', RecordsMemberVoteRowSchema);
+    expect(keptVotes.filter((row) => row.roll_call_key === 'house:119:2:323')).toHaveLength(433);
+    // Only the current session's roll calls are kept: 2025's goes with Voteview's file.
+    const keys = (await rows(kept.bucket, 'roll_calls', RecordsRollCallRowSchema)).map(
+      (row) => row.source_key,
+    );
+    expect(keys).not.toContain('house:119:1:346');
+
+    const replaced = await runCongress({
+      bucket: kept.bucket,
+      now: new Date('2026-11-22T16:00:00.000Z'),
+      runId: 'run-c',
+      voteview: (_name, text) => text,
+    });
+    expect(replaced.exitCode).toBe(0);
+    // Voteview issues the key again: the row is rebuilt from Voteview's file this run.
+    const again = await rollCall(replaced.bucket, 'house:119:2:323');
+    expect(again.checked_at).toBe('2026-11-22T16:00:00.000Z');
+    expect(again.cross_check).toBe('clerk');
+    const votes = await rows(replaced.bucket, 'member_votes', RecordsMemberVoteRowSchema);
+    expect(votes.filter((row) => row.roll_call_key === 'house:119:2:323')).toHaveLength(433);
+  });
+
   it('daily cap', async () => {
     const run = await runCongress({
       answers: (a) => {

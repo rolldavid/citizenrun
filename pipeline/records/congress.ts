@@ -308,6 +308,42 @@ async function readPreviousVotes(
   return out;
 }
 
+/**
+ * Adds to `working` each previous roll call whose row came from the Clerk or the Senate, whose
+ * key Voteview does not carry this run and whose session is the current one, with its previous
+ * member votes. Returns the keys it added.
+ */
+async function carrySameDay(
+  ctx: RunContext,
+  working: Map<string, Working>,
+  previous: Previous,
+): Promise<Set<string>> {
+  const congress = currentCongress(ctx.today);
+  const session = Number(ctx.today.slice(0, 4)) > 1787 + 2 * congress ? 2 : 1;
+  const keep = new Map<string, { row: RecordsRollCallRow; number: number }>();
+  for (const [key, row] of previous.rollCalls) {
+    if (working.has(key)) continue;
+    if (row.cross_check !== 'clerk' && row.cross_check !== 'senate_lis') continue;
+    const parsed = parseRollCallKey(key);
+    if (parsed === null || parsed.source !== 'congress') continue;
+    if (parsed.congress !== congress || parsed.session !== session) continue;
+    keep.set(key, { row, number: parsed.number });
+  }
+  const votes = await readPreviousVotes(ctx, new Set(keep.keys()));
+  for (const [key, { row, number }] of keep) {
+    working.set(key, {
+      row: ingestFields(row),
+      body: row.body_key === 'us-senate' ? 'us-senate' : 'us-house',
+      congress,
+      session,
+      number,
+      description: row.procedure[0] ?? '',
+      votes: votes.get(key) ?? new Map<string, MemberVoteOption>(),
+    });
+  }
+  return new Set(keep.keys());
+}
+
 function failedCheck(name: string, detail: string): StageResult {
   return { files: [], checks: [{ name, passed: false, detail }], datasets: {} };
 }
@@ -379,6 +415,11 @@ export function createRecordsCongressStage(method: RecordsMethod): StageModule {
       });
     }
 
+    // D-945: a roll call read the same day from the Clerk or the Senate that Voteview does not
+    // carry yet is kept while its session is current; Voteview's row replaces it once issued.
+    const carried = await carrySameDay(ctx, working, previous);
+    if (carried.size > 0) ctx.log.info('records.same_day_kept', { rollCalls: carried.size });
+
     // The roll-call shrink gate, before any per-roll-call request.
     const congressCounts = congressCountRows(working.values(), congresses);
     const shrunk = shrinkFailures(congressCounts, previous.congressCounts, newestCongress);
@@ -410,7 +451,7 @@ export function createRecordsCongressStage(method: RecordsMethod): StageModule {
     );
     if (senate.status !== 'ok') fallbacks.add('senate_voteview_only');
     for (const item of working.values()) {
-      if (item.body !== 'us-senate') continue;
+      if (item.body !== 'us-senate' || carried.has(item.row.source_key)) continue;
       const tallies = talliesFromPartyCodes(
         item.votes.entries(),
         (person) => partyCodes.get(person) ?? null,
