@@ -2155,12 +2155,12 @@ government_types:
           - power: zoning-land-use
             relevance: 2
             source_url: https://www.leg.state.nv.us/CityCharters/CtyMCC.html
-            quote: 'The Mayor may exercise the right of veto upon all matters passed by the City Council, but has no power to exercise a line-item veto. To pass any matter receiving the Mayor''s veto requires a four-fifths vote of the City Council.'
+            quote: "The Mayor may exercise the right of veto upon all matters passed by the City Council, but has no power to exercise a line-item veto. To pass any matter receiving the Mayor's veto requires a four-fifths vote of the City Council."
             citation: 'Mesquite City Charter § 3.010(3)'
           - power: property-tax-levy
             relevance: 2
             source_url: https://www.leg.state.nv.us/CityCharters/CtyMCC.html
-            quote: 'The Mayor may exercise the right of veto upon all matters passed by the City Council, but has no power to exercise a line-item veto. To pass any matter receiving the Mayor''s veto requires a four-fifths vote of the City Council.'
+            quote: "The Mayor may exercise the right of veto upon all matters passed by the City Council, but has no power to exercise a line-item veto. To pass any matter receiving the Mayor's veto requires a four-fifths vote of the City Council."
             citation: 'Mesquite City Charter § 3.010(3)'
         pay:
           local: true
