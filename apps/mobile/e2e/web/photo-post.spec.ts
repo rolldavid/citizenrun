@@ -76,7 +76,8 @@ test('a photo post goes live and shows on the profile', async ({
 }, testInfo) => {
   test.setTimeout(JOURNEY_TIMEOUT_MS);
   const desktop = testInfo.project.name.startsWith('desktop');
-  await freezeClock(page);
+  // The upload tickets expire by the server's real clock (PM-upload), so the browser keeps real time
+  // until E-POST-01 has answered and fixes it before the first time-dependent assertion and capture.
   let postId = '';
   let postedAt = 0;
 
@@ -139,6 +140,7 @@ test('a photo post goes live and shows on the profile', async ({
     expect(created.status(), 'E-POST-01 creates the post').toBe(201);
     postedAt = Date.now();
     postId = CreatedPostSchema.parse(await created.json()).id;
+    await freezeClock(page);
     await expect.poll(() => new URL(page.url()).pathname, { message: 'Home' }).toBe('/');
     // Nothing polls the post, so the state stays until the page is loaded again.
     await expect(page.getByTestId(feed.ownPost).getByTestId(post.processing)).toBeVisible();
