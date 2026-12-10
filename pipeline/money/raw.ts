@@ -51,7 +51,17 @@ export const BACKFILL_LIMIT_MS = 19_800_000;
 const ONE_ROW_SHARE_PERCENT = 95;
 
 export type RawReadInputs = {
-  readonly selection: readonly { committeeId: string; cycle: number; basis: ConduitBasis[] }[];
+  /**
+   * The committees to read. `topicListed`: on a topic list with a line 23 status other than
+   * `complete` for the cycle (PIPE-money-raw rule 1 from 15); such a committee is read exactly as
+   * a selected conduit, with `basis` empty when it is not one.
+   */
+  readonly selection: readonly {
+    committeeId: string;
+    cycle: number;
+    basis: ConduitBasis[];
+    topicListed: boolean;
+  }[];
   readonly loadedCycles: readonly number[];
   /** Committee id → the FILE_NUMs of its own pas2 and oth rows (the keyless list). */
   readonly bulkFileNumbers: ReadonlyMap<string, readonly number[]>;
@@ -604,6 +614,7 @@ export const RawRunReportSchema = z.strictObject({
     filings_stored: z.int().min(0),
     filings_read: z.int().min(0),
     rows: z.int().min(0),
+    topic_listed: z.int().min(0),
   }),
   filing_list: z.record(FecCommitteeIdSchema, z.enum(['api', 'bulk_and_log'])),
   lookups_skipped: z.boolean(),
@@ -1196,6 +1207,9 @@ async function runRaw(
     );
   };
   const work = workList(ctx, inputs, opts, progress, readBefore);
+  const topicListed = new Set(
+    inputs.selection.filter((entry) => entry.topicListed).map((entry) => entry.committeeId),
+  );
 
   const newLines = new Map<number, Map<string, CycleOutcome>>(cycles.map((c) => [c, new Map()]));
   const counts = {
@@ -1313,6 +1327,7 @@ async function runRaw(
       filings_stored: state.stored,
       filings_read: state.read,
       rows: rowCount,
+      topic_listed: work.filter((item) => topicListed.has(item.committeeId)).length,
     },
     ...state.report,
   };

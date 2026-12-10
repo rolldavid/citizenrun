@@ -310,11 +310,12 @@ export async function readFundingOutput(
   const text = new Map<string, string>();
   const sha = new Map<string, string>();
   for (const file of meta?.files ?? []) {
+    const json = file.name.endsWith('.json');
     const bytes = await bucket.getBytes(
-      bucketKeys.stageOut('s07-funding', 'US', `${file.name}.ndjson.gz`),
+      bucketKeys.stageOut('s07-funding', 'US', json ? file.name : `${file.name}.ndjson.gz`),
     );
     if (bytes !== null) {
-      text.set(file.name, gunzipSync(bytes).toString('utf8'));
+      text.set(file.name, (json ? Buffer.from(bytes) : gunzipSync(bytes)).toString('utf8'));
       sha.set(file.name, file.sha256);
     }
   }

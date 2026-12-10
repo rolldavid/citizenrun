@@ -3,7 +3,10 @@
 // the federal scope, the facts of every cited filing, the reports and the review queues. Statuses
 // come before rows: a row of an `unreconciled` or `held` filer is never written. `--spending-only`
 // (the daily run) rebuilds the spending rows and the facts that hang on them and copies every
-// other row of the last good output unchanged. Logs carry counts and ids only.
+// other row of the last good output unchanged. From 15 the build applies rule P between the rows
+// and the entities (PIPE-money-topics) and writes the topic tables, queues and re-check dates.
+// Logs carry counts and ids only.
+import { createHash } from 'node:crypto';
 import { IsoInstantSchema } from '@citizenrun/shared';
 import { filerKey } from '@citizenrun/shared/funding';
 import {
@@ -11,7 +14,9 @@ import {
   BDonorEntitySchema,
   BEntityGroupSchema,
   BEntityLinkSchema,
+  BEntityTopicLinkSchema,
   BFinanceFilerLinkSchema,
+  BIssueMoneyListSchema,
   BMoneyComparisonSchema,
   BMoneyFilerSchema,
   BMoneyPersonCycleSchema,
@@ -26,7 +31,7 @@ import { loadFundingFiles } from '../lib/data-files-funding.ts';
 import type { FundingFiles } from '../lib/data-files-funding.ts';
 import { readNdjsonGz } from '../lib/ndjson.ts';
 import { repoRoot } from '../lib/paths.ts';
-import { runStage } from '../lib/runner.ts';
+import { readStageMeta, runStage, stageFileObjectName } from '../lib/runner.ts';
 import type { RunContext, StageModule, StageOutput, StageResult } from '../lib/runner.ts';
 import { RawRunReportSchema } from './raw.ts';
 import {
@@ -58,7 +63,7 @@ import { buildComparisons } from './comparisons.ts';
 import { buildDirectRows, byteOrder, throughOf } from './direct.ts';
 import type { SourceRow } from './direct.ts';
 import { firstDueDate } from './due-dates.ts';
-import { buildEntities, gatherEntityEvidence } from './entities.ts';
+import { buildEntities, connectedOrgResolver, gatherEntityEvidence } from './entities.ts';
 import type { DisplayNameFinding, EntityBuild, ReceiptsMix } from './entities.ts';
 import {
   loadCertifiedSenateResults,
@@ -79,6 +84,16 @@ import { buildWindows } from './windows.ts';
 import type { WindowBuild } from './windows.ts';
 import { hasReportCoveringCycle, line23FromBulk, line23FromRaw, spendStatusOf } from './status.ts';
 import type { Line23Status, SpendStatus } from './status.ts';
+import { loadTopicFiles, runTopicStep, TopicChecksFileSchema } from './topics-run.ts';
+import type { TopicCheck, TopicStepInput, TopicStepReport } from './topics-run.ts';
+import { TopicQueuesSchema } from './topics.ts';
+import type {
+  BEntityTopicLink,
+  BIssueMoneyList,
+  TopicBuild,
+  TopicCommittee,
+  TopicQueueFile,
+} from './topics.ts';
 import { FilingFactSchema } from './types.ts';
 import type {
   BDonorEntity,
@@ -103,8 +118,11 @@ import type {
 
 export type BuildOptions = { readonly spendingOnly: boolean };
 
-/** What a test replaces: the funding files (the command reads the repository's). */
-export type BuildDeps = { readonly fundingFiles?: FundingFiles };
+/** What a test replaces: the funding files and the topic files (the command reads the repository's). */
+export type BuildDeps = {
+  readonly fundingFiles?: FundingFiles;
+  readonly topicFiles?: TopicStepInput['files'];
+};
 
 /** The ten B- files of the build, in the order they are written. */
 export const FUNDING_FILES = [
@@ -133,6 +151,14 @@ export const FUNDING_SCHEMAS: { readonly [F in FundingFileName]: z.ZodType } = {
   money_person_cycles: BMoneyPersonCycleSchema,
   money_comparisons: BMoneyComparisonSchema,
 };
+
+/** The topic tables of the build (PIPE-money-topics), each a B- file of the `money` bundle. */
+export const TOPIC_LINKS_FILE = 'entity_topic_links';
+export const TOPIC_LISTS_FILE = 'issue_money_lists';
+/** The topic queues, one per money block in issue sort order (step 7). */
+export const TOPIC_QUEUES_FILE = 'topic-queues.json';
+/** The monthly re-check dates (step 5), read back on the next run. */
+export const TOPIC_CHECKS_FILE = 'topic-checks.json';
 
 /** The cited filings' facts for `money_filings` (PIPE-money-bundle). */
 export const FILING_FACTS_FILE = 'filing_facts';
@@ -178,6 +204,27 @@ const TERMINATED: ReadonlySet<string> = new Set(['T', 'A']);
 
 const Count = z.int().min(0);
 
+/** The run report's topic block: the scan's counts and, per issue, queued, listed and rejected. */
+const TopicsReportSchema = z.strictObject({
+  hits: Count,
+  skipped_kind: Count,
+  dropped_by_exclusion: Count,
+  groundings: z.strictObject({
+    grounded: Count,
+    ungrounded: Count,
+    copy_missing: Count,
+    copy_hash_differs: Count,
+  }),
+  rechecks: z.strictObject({ made: Count, deferred: Count, gone: Count }),
+  withdrawn_without_basis: Count,
+  /** Issues whose money block has no scan term yet (the empty draft): no row, no scan. */
+  empty_blocks: z.array(z.string().min(1).max(60)),
+  issues: z.record(
+    z.string().min(1).max(60),
+    z.strictObject({ queued: Count, listed: Count, rejected: Count }),
+  ),
+});
+
 /** `stage-out/s07-funding/US/run_report.ndjson.gz`: counts and ids only. */
 export const BuildRunReportSchema = z.strictObject({
   version: z.literal(1),
@@ -191,6 +238,8 @@ export const BuildRunReportSchema = z.strictObject({
   headers_pending: Count,
   lookups_skipped: Count,
   lookups_skipped_ids: z.array(z.string().min(1).max(80)).max(1000),
+  /** Null on a `--spending-only` run, which copies the topic files. */
+  topics: TopicsReportSchema.nullable(),
 });
 export type BuildRunReport = z.infer<typeof BuildRunReportSchema>;
 
@@ -583,6 +632,15 @@ type Outputs = {
   reports: { name: ReportName; json: unknown }[];
   report: BuildRunReport;
   findings: DisplayNameFinding[];
+  /** The four topic files; null when a `--spending-only` run's last good output has none. */
+  topics: TopicOutputs | null;
+};
+
+type TopicOutputs = {
+  links: BEntityTopicLink[];
+  lists: BIssueMoneyList[];
+  queues: TopicQueueFile[];
+  checks: TopicCheck[];
 };
 
 function failed(name: string, detail: string): StageResult {
@@ -651,6 +709,80 @@ async function previousMajorOf(
     }
   }
   return out;
+}
+
+/** The last published `money` bundle's topic links; none on the first build or before 15. */
+async function previousTopicLinks(ctx: RunContext): Promise<BEntityTopicLink[]> {
+  const pointer = await ctx.bucket.readIndexFile(
+    `${bucketKeys.bundlesIndexPrefix()}money.json`,
+    KindPointerSchema,
+  );
+  if (pointer === null) {
+    return [];
+  }
+  const found = await ctx.bucket.getStream(
+    bucketKeys.bundleFile(pointer.version, `${TOPIC_LINKS_FILE}.ndjson.gz`),
+  );
+  if (found === null) {
+    return [];
+  }
+  const out: BEntityTopicLink[] = [];
+  try {
+    for await (const row of readNdjsonGz(found.body, BEntityTopicLinkSchema)) {
+      out.push(row);
+    }
+  } catch {
+    ctx.log.warn('money.input_missing', {
+      stage: 'bundle',
+      scope: MONEY_SCOPE,
+      file: TOPIC_LINKS_FILE,
+    });
+    return [];
+  }
+  return out;
+}
+
+/** A JSON file of the last complete `s07-funding` output, checked against `_meta.json`; else null. */
+async function previousFundingJson<T>(
+  ctx: RunContext,
+  name: string,
+  schema: z.ZodType<T>,
+): Promise<T | null> {
+  const meta = await readStageMeta(ctx.bucket, FUNDING_STAGE, MONEY_SCOPE);
+  const entry = meta?.files.find((file) => file.name === name);
+  if (entry === undefined) {
+    return null;
+  }
+  const bytes = await ctx.bucket.getBytes(
+    bucketKeys.stageOut(FUNDING_STAGE, MONEY_SCOPE, stageFileObjectName(name)),
+  );
+  if (bytes === null || createHash('sha256').update(bytes).digest('hex') !== entry.sha256) {
+    ctx.log.warn('money.input_missing', { stage: FUNDING_STAGE, scope: MONEY_SCOPE, file: name });
+    return null;
+  }
+  try {
+    const parsed = schema.safeParse(JSON.parse(Buffer.from(bytes).toString('utf8')));
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
+  }
+}
+
+function topicsReport(
+  files: TopicStepInput['files'],
+  build: TopicBuild,
+  step: TopicStepReport,
+): z.infer<typeof TopicsReportSchema> {
+  return {
+    hits: step.hits,
+    skipped_kind: step.skippedKind,
+    dropped_by_exclusion: step.droppedByExclusion,
+    groundings: { ...step.groundings },
+    rechecks: { ...step.rechecks },
+    withdrawn_without_basis: build.withdrawnWithoutBasis,
+    empty_blocks: files.blocks.filter((b) => b.scanTerms.length === 0).map((b) => b.issueId),
+    issues: Object.fromEntries(build.queues.map((q) => [q.issue_id, { ...q.counts }])),
+  };
 }
 
 /** Everything the full build and the spending-only build share, read once. */
@@ -1078,7 +1210,11 @@ async function rawRunReport(ctx: RunContext): Promise<z.infer<typeof RawRunRepor
   }
 }
 
-async function fullBuild(ctx: RunContext, shared: Shared): Promise<Outputs> {
+async function fullBuild(
+  ctx: RunContext,
+  shared: Shared,
+  topicFiles: TopicStepInput['files'],
+): Promise<Outputs> {
   const { files, cycles, currentCycle, bulk, linkOut, idx, now } = shared;
   const raw = await loadRawOutputs(ctx, cycles);
   await withRawHeaders(ctx, shared, raw);
@@ -1161,8 +1297,19 @@ async function fullBuild(ctx: RunContext, shared: Shared): Promise<Outputs> {
   const rowCommittees = [
     ...new Set(kept.rows.map((row) => row.committee_id).filter((id): id is string => id !== null)),
   ].sort();
+  // Rule P (PIPE-money step 9): every committee a topic decision names joins the evidence, so the
+  // connected organisations read from Form 1 or the API are known before the scan.
+  const decisionCommittees = new Set<string>();
+  for (const entries of topicFiles.decisions.values()) {
+    for (const d of entries) {
+      if (d.entity.startsWith('fec:')) {
+        decisionCommittees.add(d.entity.slice(4));
+      }
+    }
+  }
+  const topicDomain = [...new Set([...rowCommittees, ...decisionCommittees])].sort();
   const evidence = await gatherEntityEvidence(ctx, {
-    needForm1: rowCommittees.filter((id) => {
+    needForm1: topicDomain.filter((id) => {
       const row = masterOf(id);
       return (
         row !== undefined && row.connectedOrgName === null && !CANDIDATE_TYPES.has(row.type ?? '')
@@ -1171,6 +1318,49 @@ async function fullBuild(ctx: RunContext, shared: Shared): Promise<Outputs> {
     groups: files.groups,
     platforms: files.platforms,
   });
+  // The topic step: each committee `cm` holds, with its connected organisation as the entities
+  // will set it, scanned and matched against the owner's decisions.
+  const connectedOf = connectedOrgResolver({
+    cm: bulk.cm,
+    apiNames: evidence.apiNames,
+    form1: evidence.form1,
+  });
+  const spellingsOf = new Map<string, Set<string>>();
+  for (const row of bulk.cmRows) {
+    const set = spellingsOf.get(row.committeeId) ?? new Set<string>();
+    set.add(row.name);
+    spellingsOf.set(row.committeeId, set);
+  }
+  const topicCommittees = new Map<string, TopicCommittee>();
+  for (const id of topicDomain) {
+    const master = masterOf(id);
+    if (master === undefined) {
+      continue;
+    }
+    const connected = connectedOf(master);
+    topicCommittees.set(id, {
+      committeeId: id,
+      entityKey: `fec:${id}`,
+      nameAsFiled: master.name,
+      spellings: [...(spellingsOf.get(id) ?? [])].filter((n) => n !== master.name).sort(byteOrder),
+      connectedOrgName: connected?.name ?? null,
+      connectedOrgSource: connected?.source ?? null,
+      committeeType: master.type,
+      designation: master.designation,
+      orgType: master.orgType,
+      isPlatform: platforms.has(id),
+    });
+  }
+  const topic = await runTopicStep(ctx, {
+    committees: topicCommittees,
+    rowCommitteeIds: new Set(rowCommittees),
+    previousLinks: await previousTopicLinks(ctx),
+    previousQueues: (await previousFundingJson(ctx, TOPIC_QUEUES_FILE, TopicQueuesSchema)) ?? [],
+    previousChecks:
+      (await previousFundingJson(ctx, TOPIC_CHECKS_FILE, TopicChecksFileSchema))?.checks ?? [],
+    files: topicFiles,
+  });
+
   const facts = new Map(spending.spenders.map((f) => [`${String(f.cycle)}|${f.committeeId}`, f]));
   const candidateCommittees = new Set(
     bulk.cmRows.filter((row) => CANDIDATE_TYPES.has(row.type ?? '')).map((row) => row.committeeId),
@@ -1224,6 +1414,7 @@ async function fullBuild(ctx: RunContext, shared: Shared): Promise<Outputs> {
     groundedQuotes: evidence.groundedQuotes,
     previousMajor: await previousMajorOf(ctx),
     ruleM: files.ruleM,
+    topicCommitteeIds: topic.build.topicCommitteeIds,
     now,
   });
   const entityKeys = new Set(entityBuild.entities.map((e) => e.source_key));
@@ -1344,6 +1535,7 @@ async function fullBuild(ctx: RunContext, shared: Shared): Promise<Outputs> {
     headers_pending: shared.headersPending.length,
     lookups_skipped: evidence.lookupsSkipped.length,
     lookups_skipped_ids: evidence.lookupsSkipped.slice(0, 1000),
+    topics: topicsReport(topicFiles, topic.build, topic.report),
   };
   return {
     entities: bySourceKey([...entityBuild.entities]),
@@ -1360,6 +1552,12 @@ async function fullBuild(ctx: RunContext, shared: Shared): Promise<Outputs> {
     reports,
     report,
     findings: entityBuild.findings,
+    topics: {
+      links: bySourceKey([...topic.build.links]),
+      lists: bySourceKey([...topic.build.lists]),
+      queues: topic.build.queues,
+      checks: topic.checks,
+    },
   };
 }
 
@@ -1466,6 +1664,7 @@ async function spendingOnlyBuild(ctx: RunContext, shared: Shared): Promise<Outpu
     groundedQuotes: new Map(),
     previousMajor: new Map(),
     ruleM: files.ruleM,
+    topicCommitteeIds: new Set(),
     now,
   });
   const newEntities = fresh.entities.filter(
@@ -1612,6 +1811,7 @@ async function spendingOnlyBuild(ctx: RunContext, shared: Shared): Promise<Outpu
     headers_pending: shared.headersPending.length,
     lookups_skipped: 0,
     lookups_skipped_ids: [],
+    topics: null,
   };
   const prevNames = prev.donor_entity_names as BDonorEntityName[];
   return {
@@ -1629,7 +1829,24 @@ async function spendingOnlyBuild(ctx: RunContext, shared: Shared): Promise<Outpu
     reports,
     report,
     findings: [],
+    topics: await previousTopicOutputs(ctx),
   };
+}
+
+/**
+ * The four topic files of the last good output, for `--spending-only` to copy unchanged; null
+ * when that output has none of them (one built before 15). Rows and files parse with their
+ * schemas, which keep their keys in order, so the copies are byte for byte.
+ */
+async function previousTopicOutputs(ctx: RunContext): Promise<TopicOutputs | null> {
+  const links = await stageFile(ctx, FUNDING_STAGE, TOPIC_LINKS_FILE, BEntityTopicLinkSchema);
+  const lists = await stageFile(ctx, FUNDING_STAGE, TOPIC_LISTS_FILE, BIssueMoneyListSchema);
+  const queues = await previousFundingJson(ctx, TOPIC_QUEUES_FILE, TopicQueuesSchema);
+  const checks = await previousFundingJson(ctx, TOPIC_CHECKS_FILE, TopicChecksFileSchema);
+  if (links === null || lists === null || queues === null || checks === null) {
+    return null;
+  }
+  return { links, lists, queues, checks: checks.checks };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1657,6 +1874,37 @@ async function writeOutputs(out: StageOutput, outputs: Outputs): Promise<StageRe
         name,
         schema,
         bySourceKey([...rowsOf[name]] as { source_key: string }[]) as Record<string, unknown>[],
+      ),
+    );
+  }
+  if (outputs.topics !== null) {
+    written.push(
+      await writeStageRows(
+        out,
+        TOPIC_LINKS_FILE,
+        BEntityTopicLinkSchema,
+        bySourceKey([...outputs.topics.links]),
+      ),
+      await writeStageRows(
+        out,
+        TOPIC_LISTS_FILE,
+        BIssueMoneyListSchema,
+        bySourceKey([...outputs.topics.lists]),
+      ),
+    );
+    if (out.writeJson === undefined) {
+      throw new Error('the stage writer writes no JSON file');
+    }
+    written.push(
+      await out.writeJson(
+        TOPIC_QUEUES_FILE,
+        TopicQueuesSchema.parse(outputs.topics.queues),
+        TopicQueuesSchema,
+      ),
+      await out.writeJson(
+        TOPIC_CHECKS_FILE,
+        TopicChecksFileSchema.parse({ checks: outputs.topics.checks }),
+        TopicChecksFileSchema,
       ),
     );
   }
@@ -1696,7 +1944,7 @@ async function build(
     datasets = shared.bulk.datasets;
     outputs = opts.spendingOnly
       ? await spendingOnlyBuild(ctx, shared)
-      : await fullBuild(ctx, shared);
+      : await fullBuild(ctx, shared, deps.topicFiles ?? loadTopicFiles(repoRoot()));
   } catch (error) {
     if (error instanceof MissingInput) {
       return failed(`input:${error.stage}`, error.detail);
