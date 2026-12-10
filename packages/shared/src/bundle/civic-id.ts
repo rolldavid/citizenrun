@@ -38,6 +38,7 @@ export type CivicTable =
   | 'roll_calls'
   | 'position_claims'
   | 'person_quotes'
+  | 'person_documents'
   | 'record_body_members';
 
 /** The id of a civic row (L-civic-id). Same inputs, same id, in every environment; the key is used exactly as given. */

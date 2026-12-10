@@ -1,4 +1,4 @@
-import type { RecordsFileName } from '@citizenrun/shared/kinds';
+import type { RecordsBundleFileName } from '@citizenrun/shared/kinds';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 
@@ -17,7 +17,7 @@ export type EffectiveInput = {
 };
 
 /** The parts of `file` that are staged in this load. */
-export function partsOf(stagedParts: ReadonlySet<string>, file: RecordsFileName): string[] {
+export function partsOf(stagedParts: ReadonlySet<string>, file: RecordsBundleFileName): string[] {
   const prefix = `${file}/`;
   return [...stagedParts]
     .filter((key) => key.startsWith(prefix))
@@ -34,7 +34,7 @@ export function measurePartOf(alias: string): SQL {
 }
 
 /** The staged rows of one file of this bundle, as a subquery aliased by the caller. */
-export function stagedFile(bundleId: string, file: RecordsFileName): SQL {
+export function stagedFile(bundleId: string, file: RecordsBundleFileName): SQL {
   return sql`(select s.part, s.line, s.source_key, s.id, s.data from staging.money_records_rows s
               where s.bundle_id = ${bundleId}::uuid and s.file = ${file})`;
 }
@@ -46,7 +46,7 @@ export function personMapCte(persons: ReadonlyMap<string, string>): SQL {
                                          ${sql.param(entries.map(([, id]) => id))}::uuid[]) as pm(key, id))`;
 }
 
-const parts = (input: EffectiveInput, file: RecordsFileName): SQL =>
+const parts = (input: EffectiveInput, file: RecordsBundleFileName): SQL =>
   sql`${sql.param(partsOf(input.stagedParts, file))}::text[]`;
 
 /**

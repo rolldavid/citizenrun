@@ -98,6 +98,9 @@ export function itemUrl(target: {
       return `${record()}?topicLine=1`;
     case 'entity_topic_link':
       return `/committees/${needed(target.committeeFecId, 'committee')}?topic=${encodeURIComponent(neededIssue(target.issueId))}`;
+    case 'person_document':
+      // A person document is reported by its target alone; it has no item link (E-REC-11).
+      throw new RangeError('a person document has no item link');
   }
 }
 

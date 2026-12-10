@@ -15,7 +15,7 @@ import {
   KindManifestSchema,
   KindPointerSchema,
   MeasureLabelLabelValueSchema,
-  RECORDS_FILES_R7,
+  RECORDS_FILES_R16,
   RECORDS_ROW_SCHEMAS,
 } from '@citizenrun/shared/kinds';
 import type { BPositionClaim, KindManifest } from '@citizenrun/shared/kinds';
@@ -595,7 +595,7 @@ export function recordsBundleCases(make: MakeBucket): void {
     expect(votes.some((row) => row.source_key === `${RC.R4}|${FM1}`)).toBe(false);
   });
 
-  it("the fixture publish's manifest has the 14 names in the load order, every part and every check", async () => {
+  it("the fixture publish's manifest has the 15 names in the load order, every part and every check", async () => {
     const bucket = await make('a');
     await writeHome(bucket);
     const version = await publishedVersion(runBundle(bucket));
@@ -608,8 +608,12 @@ export function recordsBundleCases(make: MakeBucket): void {
     const names = manifest.files
       .map((f) => f.name)
       .filter((name, i, all) => i === 0 || all[i - 1] !== name);
-    expect(names).toEqual([...RECORDS_FILES_R7]);
+    expect(names).toEqual([...RECORDS_FILES_R16]);
     expect(manifest.scopes).toEqual(['US', 'NC']);
+    // No documents output in the home: the file is carried empty, with an empty block and list.
+    expect(manifest.files.find((f) => f.name === 'person_documents')?.rows).toBe(0);
+    expect(manifest.document_publishers).toEqual({});
+    expect(manifest.document_texts).toEqual([]);
     expect(manifest.bodies).toEqual([...BODY_KEYS]);
     const expected = [
       ...Array.from({ length: 10 }, (_, i) => `records_gate_${String(i + 1).padStart(2, '0')}`),
@@ -618,6 +622,7 @@ export function recordsBundleCases(make: MakeBucket): void {
         `recall:${body}`,
         `people_missing:${body}`,
       ]),
+      'records_gate_11',
       'rubric_phrases',
       'personal_data',
     ];
@@ -845,7 +850,7 @@ export function recordsBundleCases(make: MakeBucket): void {
       expect(rows.length).toBe(file.rows);
       for (const row of rows) {
         expect(
-          RECORDS_ROW_SCHEMAS[file.name as (typeof RECORDS_FILES_R7)[number]].safeParse(row)
+          RECORDS_ROW_SCHEMAS[file.name as (typeof RECORDS_FILES_R16)[number]].safeParse(row)
             .success,
           `${file.path} ${String(row.source_key)}`,
         ).toBe(true);

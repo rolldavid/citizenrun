@@ -95,6 +95,7 @@ export function buildMoneyChanges(
       case 'measure_label':
       case 'member_vote':
       case 'person_quote':
+      case 'person_document':
         break;
       default:
         return assertNever(v);

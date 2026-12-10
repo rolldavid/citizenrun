@@ -376,10 +376,11 @@ export function rubricPhrasesCheck(families: readonly PhraseFamily[]): GateResul
 
 /**
  * `personal_data`: the personal-data patterns (D-084) over every quote, body name and roll-call motion text (the
- * fields the loader scans; label quotes are bill text). A hit names the file, key and field.
+ * fields the loader scans; label quotes are bill text), with `more`, the hits a caller found in the
+ * person documents' titles and quotes. A hit names the file, key and field.
  */
-export function personalDataCheck(rows: FinalRows): GateResult {
-  const failures: string[] = [];
+export function personalDataCheck(rows: FinalRows, more: readonly string[] = []): GateResult {
+  const failures: string[] = [...more];
   for (const quote of rows.person_quotes) {
     if (looksPersonal(quote.quote)) failures.push(`person_quotes ${quote.source_key} quote`);
   }

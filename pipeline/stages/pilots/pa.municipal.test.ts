@@ -201,11 +201,11 @@ describe('Pennsylvania municipal family', () => {
     ]);
   });
 
-  it('Philadelphia takes its council by district and at large, and the mayor placeholder', () => {
+  it('Philadelphia takes its council by district and at large, and its charter mayor', () => {
     expect(entriesFor('city', 'Philadelphia city')).toEqual([
-      'municipal-mayor',
       'philadelphia-council-at-large',
       'philadelphia-council-district',
+      'philadelphia-mayor',
     ]);
     const district = typeOf('city').offices.find((e) => e.key === 'philadelphia-council-district');
     expect([district?.seats.district_count?.value, district?.seats.label_pattern]).toEqual([
@@ -280,9 +280,9 @@ describe('Pennsylvania municipal family', () => {
     ]);
   });
 
-  it('Philadelphia takes its council by district and at large, and the mayor placeholder', () => {
+  it('Philadelphia takes its council by district and at large, and its charter mayor', () => {
     // The charter's seven members at large and ten district members (District 1 to District 10 on
-    // parent_fallback districts, no ward layer), and the mayor from the placeholder entry.
+    // parent_fallback districts, no ward layer), and the mayor from its own entry (charter § 3-200).
     const offices = familyOffices(PHILADELPHIA);
     expect(offices.filter((o) => o[0] === 'Philadelphia city Council Member at Large')).toEqual([
       [
@@ -302,7 +302,7 @@ describe('Pennsylvania municipal family', () => {
     );
     expect(districts.every((o) => o[2] === 1 && o[4] === false)).toBe(true);
     expect(offices.filter((o) => o[1] === 'mayor')).toEqual([
-      ['Philadelphia city Mayor', 'mayor', 1, 'tiger:place:4260000', true],
+      ['Philadelphia city Mayor', 'mayor', 1, 'tiger:place:4260000', false],
     ]);
   });
 
@@ -424,6 +424,7 @@ describe('Pennsylvania municipal family', () => {
 // The statute pass (D-942): each borough, city and township entry of a core type carries the
 // powers its statute grants, with the granting sentence; each entry whose statute fixes the day a
 // term begins carries it; the township tax collector and auditors are township officers (O-K).
+// Philadelphia's council and mayor entries take the same from the Home Rule Charter.
 // Run on the merged template with the registered module, over this family's saved units.
 type PowerRow = [power: string, relevance: number];
 
@@ -479,16 +480,39 @@ const SUPERVISORS: readonly PowerRow[] = [
   ['public-employee-bargaining', 2],
   ['public-fund-investment', 3],
 ];
+// Philadelphia's council, from its Home Rule Charter: the Planning Commission's recommendation
+// before any zoning bill (§ 2-307), the revenue ordinance that balances the budget (§ 2-302), the
+// operating budget's appropriations (§ 2-300(2)), minimum wage ordinances (§ 2-309(5)), contract
+// disclosures of campaign contributions (§ 2-309(3)), landlord and tenant ordinances the Fair
+// Housing Commission enforces (§ 4-2600(a)) and the water rate board (§ 5-801).
+const PHILADELPHIA_COUNCIL: readonly PowerRow[] = [
+  ['zoning-land-use', 3],
+  ['property-tax-levy', 2],
+  ['police-jail-budget', 2],
+  ['local-wage-labor-standards', 2],
+  ['local-campaign-finance', 2],
+  ['rent-tenant-rules', 2],
+  ['water-supply-rates', 2],
+];
 const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
   'borough-mayor': BOROUGH_MAYOR,
   'borough-council': BOROUGH_COUNCIL,
   'city-mayor': CITY_MAYOR,
   'city-council': CITY_COUNCIL,
+  'philadelphia-council-at-large': PHILADELPHIA_COUNCIL,
+  'philadelphia-council-district': PHILADELPHIA_COUNCIL,
   'township-supervisors': SUPERVISORS,
 };
 const SOURCE_HOSTS = ['https://www.palegis.us/', 'https://www.legis.state.pa.us/'];
+// Philadelphia's entries cite the Home Rule Charter as American Legal Publishing prints it.
+const CHARTER_HOSTS = ['https://codelibrary.amlegal.com/codes/philadelphia/'];
+/** The hosts an entry's quoted rows may cite: the charter for Philadelphia, the statutes else. */
+function hostsFor(key: string): readonly string[] {
+  return key.startsWith('philadelphia-') ? CHARTER_HOSTS : SOURCE_HOSTS;
+}
 // The first Monday of January after the November municipal election (8 Pa.C.S. § 806(b); 11
-// Pa.C.S. § 10701(a)(2); 53 P.S. §§ 65403(a), 65404(a), 65406(a)).
+// Pa.C.S. § 10701(a)(2); 53 P.S. §§ 65403(a), 65404(a), 65406(a); Philadelphia Home Rule Charter
+// §§ 2-100, 3-400).
 const FIRST_MONDAY_OF_JANUARY_AFTER = {
   month: 1,
   day: null,
@@ -559,7 +583,7 @@ describe('Pennsylvania statute pass, municipal', () => {
           expect(p.quote.trim(), `${o.key} ${p.power}`).not.toBe('');
           expect(p.citation.trim(), `${o.key} ${p.power}`).not.toBe('');
           expect(
-            SOURCE_HOSTS.some((host) => p.source_url.startsWith(host)),
+            hostsFor(o.key).some((host) => p.source_url.startsWith(host)),
             p.source_url,
           ).toBe(true);
         }
@@ -574,6 +598,12 @@ describe('Pennsylvania statute pass, municipal', () => {
       [MCKEESPORT, 'McKeesport city Mayor', 'city-mayor'],
       [MCKEESPORT, 'McKeesport city Council', 'city-council'],
       [KILBUCK, 'Kilbuck township Board of Supervisors', 'township-supervisors'],
+      [PHILADELPHIA, 'Philadelphia city Council Member at Large', 'philadelphia-council-at-large'],
+      [
+        PHILADELPHIA,
+        'Philadelphia city Council Member, District 1',
+        'philadelphia-council-district',
+      ],
     ];
     for (const [jurisdiction, title, key] of cases) {
       const expected = STATUTE_POWERS[key] ?? [];
@@ -590,31 +620,25 @@ describe('Pennsylvania statute pass, municipal', () => {
       (r) => r[0] === 'property-tax-levy',
     );
     expect(levy?.[2]?.startsWith('The council of the borough shall have power')).toBe(true);
+    // And one from the charter: Philadelphia's minimum wage ordinances (§ 2-309(5)).
+    const wage = powerRows(PHILADELPHIA, 'Philadelphia city Council Member at Large').find(
+      (r) => r[0] === 'local-wage-labor-standards',
+    );
+    expect(wage?.[2]).toBe(
+      "Council's power to enact Minimum Wage and Benefits Ordinances is hereby confirmed",
+    );
   });
 
   it('defaults stay where the pass wrote no powers', () => {
-    // Philadelphia's council entries (no charter section read) keep the city-council defaults with
-    // no quote; a city controller keeps the city-officer default; a placeholder office has no rows.
-    expect(entry('philadelphia-council-at-large').powers).toEqual([]);
+    // Philadelphia's mayor entry (no charter power section read) keeps the mayor defaults with no
+    // quote; a city controller keeps the city-officer default; a placeholder office has no rows.
+    expect(entry('philadelphia-mayor').powers).toEqual([]);
     expect(
-      powerRows(PHILADELPHIA, 'Philadelphia city Council Member at Large').map((r) => [
-        r[0],
-        r[1],
-        r[2],
-      ]),
+      powerRows(PHILADELPHIA, 'Philadelphia city Mayor').map((r) => [r[0], r[1], r[2]]),
     ).toEqual(
       byPower([
-        ['building-energy-codes', 2, null],
-        ['local-campaign-finance', 3, null],
-        ['local-transport-funding', 2, null],
-        ['local-wage-labor-standards', 3, null],
-        ['police-jail-budget', 2, null],
-        ['property-tax-levy', 2, null],
         ['public-employee-bargaining', 2, null],
-        ['public-health-programs', 2, null],
         ['rent-tenant-rules', 3, null],
-        ['tax-abatements', 3, null],
-        ['utility-rates', 2, null],
         ['zoning-land-use', 3, null],
       ] as const),
     );
@@ -638,6 +662,9 @@ describe('Pennsylvania statute pass, municipal', () => {
       'township-supervisors': '53 P.S. § 65403(a)',
       'township-auditors': '53 P.S. § 65404(a)',
       'township-tax-collector': '53 P.S. § 65406(a)',
+      'philadelphia-council-at-large': 'Philadelphia Home Rule Charter § 2-100',
+      'philadelphia-council-district': 'Philadelphia Home Rule Charter § 2-100',
+      'philadelphia-mayor': 'Philadelphia Home Rule Charter § 3-400',
     };
     for (const [key, citation] of Object.entries(citations)) {
       const start = entry(key).term_start;
@@ -646,7 +673,7 @@ describe('Pennsylvania statute pass, municipal', () => {
         citation,
       ]);
       expect(
-        SOURCE_HOSTS.some((host) => start?.source_url.startsWith(host) === true),
+        hostsFor(key).some((host) => start?.source_url.startsWith(host) === true),
         key,
       ).toBe(true);
     }
@@ -656,13 +683,14 @@ describe('Pennsylvania statute pass, municipal', () => {
     expect(borough === undefined ? null : termStartDate(borough, 2025)).toBe('2026-01-05');
     const township = entry('township-supervisors').term_start?.value;
     expect(township === undefined ? null : termStartDate(township, 2027)).toBe('2028-01-03');
-    // Philadelphia's charter and the bodies each unit sets are not read for a term start.
-    for (const key of [
-      'philadelphia-council-at-large',
-      'philadelphia-council-district',
-      'municipal-mayor',
-      'municipal-council',
-    ]) {
+    // A Philadelphia mayor elected in November 2027 (charter § 3-200: 1951 and every fourth year)
+    // and the council elected with the mayor take office on Monday 3 January 2028.
+    for (const key of ['philadelphia-mayor', 'philadelphia-council-district']) {
+      const start = entry(key).term_start?.value;
+      expect(start === undefined ? null : termStartDate(start, 2027), key).toBe('2028-01-03');
+    }
+    // The bodies each unit sets are not read for a term start.
+    for (const key of ['municipal-mayor', 'municipal-council']) {
       expect(entry(key).term_start, key).toBeNull();
     }
   });

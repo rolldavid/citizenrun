@@ -3,8 +3,8 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { BUNDLE_SCHEMA_REVISION, BUNDLE_SCHEMA_VERSION, LOADER_SCHEMA_REVISION } from '@citizenrun/shared';
-import { RECORDS_FILES_R7, RECORDS_FILE_PART } from '@citizenrun/shared/kinds';
-import type { KindManifest, RecordsFileName } from '@citizenrun/shared/kinds';
+import { RECORDS_FILES_R16, RECORDS_FILE_PART } from '@citizenrun/shared/kinds';
+import type { KindManifest, RecordsBundleFileName } from '@citizenrun/shared/kinds';
 import { labelChangeKey } from '@citizenrun/shared/funding';
 import {
   CLAIM_RULE_VERSION,
@@ -31,7 +31,7 @@ import { putTestObject } from '../../../testing/storage.ts';
 // person, body or measure.
 
 export type RecordsFixtureRows = {
-  [F in RecordsFileName]?: Array<{ part: string; row: Record<string, unknown> }>;
+  [F in RecordsBundleFileName]?: Array<{ part: string; row: Record<string, unknown> }>;
 };
 /** Live keys the test inserted; `receiptKey` is a live money receipt, for the gate that mixes money with votes. */
 export type RecordsFixtureWorld = {
@@ -52,9 +52,15 @@ export type RecordsFixtureOptions = {
   bodies?: string[];
   createdAt?: string;
   kind?: string;
+  /** With person_documents rows: the manifest's document_publishers (default: the fixture publisher on the fixture host). */
+  documentPublishers?: Record<string, string[]>;
+  /** With person_documents rows: the texts written beside the files and listed in document_texts (default: the fixture text). */
+  documentTexts?: readonly string[];
 };
 
-type Rows = Required<RecordsFixtureRows>;
+/** Every file of revision 7 is present; person_documents only when a test adds it. */
+type Rows = Required<Omit<RecordsFixtureRows, 'person_documents'>> &
+  Pick<RecordsFixtureRows, 'person_documents'>;
 type Entry = { part: string; row: Record<string, unknown> };
 
 export const FIXTURE_RECORDS_VERSION = '20260601T110000Z-records';
@@ -323,6 +329,76 @@ export function quoteRow(
   };
 }
 
+export const FIXTURE_DOCUMENT_PUBLISHER = 'fixture-ethics';
+/** The fixture text an ethics document's quote grounds in. */
+export const FIXTURE_DOCUMENT_TEXT =
+  'Fixture Committee statement.\nThe committee closed its fixture review of Fixture Member One with no further action. Nothing else follows.\n';
+export const FIXTURE_DOCUMENT_QUOTE =
+  'The committee closed its fixture review of Fixture Member One with no further action.';
+
+/** The SHA-256 of a document text's UTF-8 bytes. */
+export function documentTextSha(text: string): string {
+  return createHash('sha256').update(Buffer.from(text, 'utf8')).digest('hex');
+}
+
+/** An ethics document of the fixture publisher about `personKey`, quoting the fixture text. */
+export function ethicsDocumentRow(
+  personKey: string,
+  id: string,
+  overrides: Record<string, unknown> = {},
+): Record<string, unknown> {
+  return {
+    source_key: `doc:${FIXTURE_DOCUMENT_PUBLISHER}:${id}`,
+    person_key: personKey,
+    scope: 'US',
+    family: 'ethics',
+    kind: 'committee_statement',
+    publisher: FIXTURE_DOCUMENT_PUBLISHER,
+    title: 'Fixture Committee statement',
+    quote: FIXTURE_DOCUMENT_QUOTE,
+    report_year: null,
+    filed_on: null,
+    published_on: '2026-05-01',
+    disposition: null,
+    filing_type_code: null,
+    document_url: `https://${HOST}/documents/${id}.pdf`,
+    source_url: `https://${HOST}/documents/`,
+    match_basis: 'title_name',
+    checked_at: FIXTURE_RECORDS_CHECKED_AT,
+    quote_text_sha256: documentTextSha(FIXTURE_DOCUMENT_TEXT),
+    ...overrides,
+  };
+}
+
+/** A financial disclosure filing of the fixture publisher by `personKey`: a link, no quote. */
+export function disclosureDocumentRow(
+  personKey: string,
+  id: string,
+  overrides: Record<string, unknown> = {},
+): Record<string, unknown> {
+  return {
+    source_key: `doc:${FIXTURE_DOCUMENT_PUBLISHER}:${id}`,
+    person_key: personKey,
+    scope: 'US',
+    family: 'financial_disclosure',
+    kind: 'annual_report',
+    publisher: FIXTURE_DOCUMENT_PUBLISHER,
+    title: 'Fixture annual report',
+    quote: null,
+    report_year: 2025,
+    filed_on: '2026-05-15',
+    published_on: null,
+    disposition: null,
+    filing_type_code: 'O',
+    document_url: `https://${HOST}/filings/${id}.pdf`,
+    source_url: `https://${HOST}/filings/`,
+    match_basis: 'state_district_name',
+    checked_at: FIXTURE_RECORDS_CHECKED_AT,
+    quote_text_sha256: null,
+    ...overrides,
+  };
+}
+
 /** A roll-call evidence entry: counted for a yes or no, an absence otherwise. */
 export function voteEvidence(
   n: number,
@@ -557,14 +633,14 @@ export function buildRecordsFixture(
     opts.bodies ?? (rows.record_bodies ?? []).map((entry) => String(entry.row.source_key));
   const measureParts = [
     ...new Set(
-      RECORDS_FILES_R7.filter((file) => RECORDS_FILE_PART[file] === 'measure').flatMap((file) =>
+      RECORDS_FILES_R16.filter((file) => RECORDS_FILE_PART[file] === 'measure').flatMap((file) =>
         (rows[file] ?? []).map((entry) => entry.part),
       ),
     ),
   ].sort();
   const files = new Map<string, Uint8Array>();
   const entries: KindManifest['files'] = [];
-  for (const name of RECORDS_FILES_R7) {
+  for (const name of RECORDS_FILES_R16) {
     const fileRows = rows[name];
     if (fileRows === undefined) {
       continue;
@@ -586,6 +662,19 @@ export function buildRecordsFixture(
       });
     }
   }
+  const documents =
+    rows.person_documents === undefined
+      ? {}
+      : {
+          document_publishers: opts.documentPublishers ?? { [FIXTURE_DOCUMENT_PUBLISHER]: [HOST] },
+          document_texts: (opts.documentTexts ?? [FIXTURE_DOCUMENT_TEXT]).map((text) => {
+            const bytes = new Uint8Array(Buffer.from(text, 'utf8'));
+            const sha = sha256(bytes);
+            const path = `document-texts/${sha}.txt`;
+            files.set(path, bytes);
+            return { sha256: sha, path, bytes: bytes.length };
+          }),
+        };
   const manifest = {
     format: 'citizenrun-bundle',
     kind: opts.kind ?? 'records',
@@ -609,12 +698,13 @@ export function buildRecordsFixture(
     checks: opts.checks ?? fixtureChecks(bodies),
     reports_path: null,
     attribution_path: null,
+    ...documents,
   } as KindManifest;
   return { version, manifest, files };
 }
 
 /** The bundle with one byte of a file part flipped; the manifest keeps the old SHA-256. */
-export function corruptFile(fx: RecordsFixture, file: RecordsFileName, part: string): RecordsFixture {
+export function corruptFile(fx: RecordsFixture, file: RecordsBundleFileName, part: string): RecordsFixture {
   const path = recordsFilePath(file, part);
   const bytes = fx.files.get(path);
   if (bytes === undefined) {
@@ -629,7 +719,7 @@ export function corruptFile(fx: RecordsFixture, file: RecordsFileName, part: str
 }
 
 /** The bundle with one file part left out of its manifest. */
-export function dropFile(fx: RecordsFixture, file: RecordsFileName, part: string): RecordsFixture {
+export function dropFile(fx: RecordsFixture, file: RecordsBundleFileName, part: string): RecordsFixture {
   return {
     ...fx,
     manifest: {
@@ -680,7 +770,7 @@ export function withRecordsChange(w: RecordsFixtureWorld, change: (rows: Rows) =
 /** Replaces the row of `file` whose source_key is `key` with `next(row)`, keeping its part. */
 export function replaceRecordsRow(
   rows: RecordsFixtureRows,
-  file: RecordsFileName,
+  file: RecordsBundleFileName,
   key: string,
   next: (row: Record<string, unknown>) => Record<string, unknown>,
 ): void {
@@ -696,7 +786,7 @@ export function replaceRecordsRow(
 /** Removes the rows of `file` whose source_key `drop` accepts. */
 export function removeRecordsRows(
   rows: RecordsFixtureRows,
-  file: RecordsFileName,
+  file: RecordsBundleFileName,
   drop: (key: string, row: Record<string, unknown>) => boolean,
 ): void {
   rows[file] = (rows[file] ?? []).filter((entry) => !drop(String(entry.row.source_key), entry.row));
@@ -779,7 +869,7 @@ export type RecordsGateCase = {
   readonly build: (w: RecordsFixtureWorld) => {
     rows: RecordsFixtureRows;
     options?: RecordsFixtureOptions;
-    corrupt?: [RecordsFileName, string];
+    corrupt?: [RecordsBundleFileName, string];
   };
 };
 

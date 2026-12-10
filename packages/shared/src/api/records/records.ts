@@ -29,6 +29,7 @@ import type {
   ListPersonQuotesParams,
   ListPersonRecordVotesParams,
   MeasureDetail,
+  PersonDocuments,
   PersonQuotePage,
   PersonRecord,
   PersonReply,
@@ -495,6 +496,127 @@ export function useGetMeasure<
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
   const queryOptions = getGetMeasureQueryOptions(idOrSlug, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getGetPersonDocumentsUrl = (id: string) => {
+  return `/v1/people/${id}/documents`;
+};
+
+export const getPersonDocuments = async (
+  id: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<PersonDocuments> => {
+  return apiFetch<PersonDocuments>(getGetPersonDocumentsUrl(id), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getGetPersonDocumentsQueryKey = (id: string) => {
+  return [`/v1/people/${id}/documents`] as const;
+};
+
+export const getGetPersonDocumentsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getPersonDocuments>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPersonDocuments>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetPersonDocumentsQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getPersonDocuments>>> = ({ signal }) =>
+    getPersonDocuments(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getPersonDocuments>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type GetPersonDocumentsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getPersonDocuments>>
+>;
+export type GetPersonDocumentsQueryError = ErrorType<ErrorEnvelope>;
+
+export function useGetPersonDocuments<
+  TData = Awaited<ReturnType<typeof getPersonDocuments>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPersonDocuments>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPersonDocuments>>,
+          TError,
+          Awaited<ReturnType<typeof getPersonDocuments>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetPersonDocuments<
+  TData = Awaited<ReturnType<typeof getPersonDocuments>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getPersonDocuments>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPersonDocuments>>,
+          TError,
+          Awaited<ReturnType<typeof getPersonDocuments>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetPersonDocuments<
+  TData = Awaited<ReturnType<typeof getPersonDocuments>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPersonDocuments>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetPersonDocuments<
+  TData = Awaited<ReturnType<typeof getPersonDocuments>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPersonDocuments>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetPersonDocumentsQueryOptions(id, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>;

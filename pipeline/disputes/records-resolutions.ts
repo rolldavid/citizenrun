@@ -71,6 +71,7 @@ export function recordOverrideResolution(
       break;
     case 'member_vote':
     case 'person_quote':
+    case 'person_document':
       repository = files.corrections.some(
         (entry) =>
           entry.target === override.target_type &&

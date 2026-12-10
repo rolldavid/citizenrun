@@ -9478,6 +9478,150 @@
           "help"
         ]
       },
+      "PersonDocument": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "family": {
+            "$ref": "#/components/schemas/PersonDocumentFamily"
+          },
+          "kind": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "publisher": {
+            "type": "object",
+            "properties": {
+              "sourceId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400
+              }
+            },
+            "required": [
+              "sourceId",
+              "name"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "quote": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 600
+          },
+          "year": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "disposition": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "documentUrl": {
+            "type": "string"
+          },
+          "sourceUrl": {
+            "type": "string"
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "underReview": {
+            "type": "boolean"
+          },
+          "reportTarget": {
+            "$ref": "#/components/schemas/ReportTarget"
+          }
+        },
+        "required": [
+          "key",
+          "family",
+          "kind",
+          "publisher",
+          "title",
+          "quote",
+          "year",
+          "date",
+          "disposition",
+          "documentUrl",
+          "sourceUrl",
+          "checkedAt",
+          "underReview",
+          "reportTarget"
+        ]
+      },
+      "PersonDocumentFamily": {
+        "type": "string",
+        "enum": [
+          "financial_disclosure",
+          "ethics"
+        ]
+      },
+      "PersonDocuments": {
+        "type": "object",
+        "properties": {
+          "personId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "financialDisclosures": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PersonDocument"
+            }
+          },
+          "ethics": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PersonDocument"
+            }
+          },
+          "asOf": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "personId",
+          "financialDisclosures",
+          "ethics",
+          "asOf"
+        ]
+      },
       "PersonMoney": {
         "type": "object",
         "properties": {
@@ -10897,7 +11041,8 @@
           "entity_topic_link",
           "entity_link",
           "entity_platform",
-          "finance_link"
+          "finance_link",
+          "person_document"
         ]
       },
       "RecordTier": {
@@ -20760,6 +20905,98 @@
           },
           "404": {
             "description": "No person has that id or slug, or the person has no profile.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/people/{id}/documents": {
+      "get": {
+        "operationId": "getPersonDocuments",
+        "tags": [
+          "records"
+        ],
+        "x-route": {
+          "auth": "optional",
+          "rateLimit": "record.read",
+          "public": true
+        },
+        "x-errors": [
+          "invalid_request",
+          "client_header_required",
+          "not_found",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {}
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The person's financial disclosure filings and ethics documents, newest first in each family.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonDocuments"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such person, or disclosures and ethics documents are not shown.",
             "content": {
               "application/json": {
                 "schema": {

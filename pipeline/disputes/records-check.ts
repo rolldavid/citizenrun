@@ -260,5 +260,8 @@ export async function checkRecordReport(
     case 'finance_link':
       // The money bundle's targets: never checked here.
       return result('not_supported');
+    case 'person_document':
+      // A person document's report waits for the owner's review: no check reads its page yet.
+      return result('not_supported');
   }
 }

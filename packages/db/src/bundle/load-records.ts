@@ -201,7 +201,7 @@ export async function loadRecordsBundle(
   gates.push(passed('references'));
 
   // 5. Gates: every one runs, so the admin sees every problem.
-  const context = { db, manifest, now: opts.now, ...effective };
+  const context = { db, manifest, now: opts.now, reader, ...effective };
   for (const result of await runRecordsGates(context)) {
     gates.push({ name: result.name, passed: result.passed, detail: result.detail });
   }

@@ -123,6 +123,7 @@ const META_STAGES = [
   's11-lean',
   's12-forms',
   's10-bundle',
+  's13-records-documents',
 ] as const satisfies readonly StageId[];
 
 /**

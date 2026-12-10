@@ -80,10 +80,10 @@ function dispatchInputs(file: string): YamlMap {
 const BOTH = [RECORDS, MONEY] as const;
 
 describe('pipeline-records workflow', () => {
-  it('the records workflow has exactly the two crons and workflow_dispatch, and no push trigger', () => {
+  it('the records workflow has exactly the three crons and workflow_dispatch, and no push trigger', () => {
     const on = asMap(workflow(RECORDS).on, 'on');
     expect(Object.keys(on).sort()).toEqual(['schedule', 'workflow_dispatch']);
-    expect(crons(RECORDS)).toEqual(['11 7 * * *', '19 8 * * 3']);
+    expect(crons(RECORDS)).toEqual(['11 7 * * *', '19 8 * * 3', '23 15 * * *']);
     expect(on.push).toBeUndefined();
     expect(workflow(RECORDS).concurrency).toEqual({
       group: 'pipeline-records',
@@ -119,6 +119,7 @@ describe('pipeline-records workflow', () => {
       'states-ingest',
       'states-build',
       'weekly-words',
+      'documents',
       'dispatch',
     ]) {
       expect(job(RECORDS, id).environment, id).toBe('staging');
@@ -126,7 +127,7 @@ describe('pipeline-records workflow', () => {
   });
 
   it('jobs that need a job that may be skipped start their condition with !cancelled()', () => {
-    for (const id of ['congress', 'states-build', 'weekly-words', 'promote']) {
+    for (const id of ['congress', 'states-build', 'weekly-words', 'documents', 'promote']) {
       expect(condition(job(RECORDS, id)), id).toMatch(/^\$\{\{\s*!cancelled\(\)\s*&&/);
     }
     // In both workflows, a job that waits on reports-pull (skipped until production exists).
@@ -146,7 +147,7 @@ describe('pipeline-records workflow', () => {
       'states-ingest',
       'reports-pull',
     ]);
-    expect(job(RECORDS, 'promote').needs).toEqual(['congress', 'states-build']);
+    expect(job(RECORDS, 'promote').needs).toEqual(['congress', 'states-build', 'documents']);
   });
 
   it('the states matrix runs at most five at a time and does not fail fast', () => {
@@ -225,7 +226,7 @@ describe('pipeline-records workflow', () => {
         }
       }
     }
-    expect(uploads).toBe(6);
+    expect(uploads).toBe(7);
   });
 
   it('no run script interpolates an input', () => {
@@ -330,7 +331,7 @@ describe('pipeline-records workflow', () => {
   });
 
   it('the bundle jobs pass --artifact-dir and the promote job runs promote --from the folder it downloaded into', () => {
-    for (const id of ['congress', 'states-build']) {
+    for (const id of ['congress', 'states-build', 'documents']) {
       const value = job(RECORDS, id);
       const list = steps(value);
       const bundle = list.findIndex((step) => runOf(step).includes('records-bundle'));
@@ -360,10 +361,11 @@ describe('pipeline-records workflow', () => {
     }
     const promote = job(RECORDS, 'promote');
     expect(condition(promote)).toBe(
-      `\${{ !cancelled() && ${PRODUCTION_READY} && (needs.congress.outputs.version != '' || needs.states-build.outputs.version != '') }}`,
+      `\${{ !cancelled() && ${PRODUCTION_READY} && (needs.congress.outputs.version != '' || needs.states-build.outputs.version != '' || needs.documents.outputs.version != '') }}`,
     );
     const list = steps(promote);
-    const version = '${{ needs.congress.outputs.version || needs.states-build.outputs.version }}';
+    const version =
+      '${{ needs.congress.outputs.version || needs.states-build.outputs.version || needs.documents.outputs.version }}';
     const check = list.findIndex((step) => runOf(step).includes('not a records version'));
     const download = list.findIndex((step) => usesAction(step, 'actions/download-artifact'));
     const run = list.findIndex((step) =>
@@ -395,6 +397,8 @@ describe('pipeline-records workflow', () => {
       'records-notice-list',
       'own-words',
       'records-build',
+      'records-documents',
+      'records-bundle',
     ]);
     expect(asMap(inputs.draw, 'draw').options).toEqual([
       '',
@@ -406,7 +410,7 @@ describe('pipeline-records workflow', () => {
     expect(asMap(inputs.check, 'check')).toMatchObject({ type: 'boolean', default: false });
     const dispatch = job(RECORDS, 'dispatch');
     expect(condition(dispatch)).toBe(
-      `\${{ github.event_name == 'workflow_dispatch' && inputs.command != 'records-notice-list' && ${STAGING_READY} }}`,
+      `\${{ github.event_name == 'workflow_dispatch' && inputs.command != 'records-notice-list' && inputs.command != 'records-documents' && ${STAGING_READY} }}`,
     );
     const step = steps(dispatch).find((entry) => runOf(entry).includes('"${args[@]}"')) ?? {};
     expect(asMap(step.env, 'env')).toEqual({
@@ -418,14 +422,58 @@ describe('pipeline-records workflow', () => {
     });
     const script = runOf(step);
     expect(script).toContain("body_pattern='^(us-house|us-senate|[a-z]{2}-[a-z]+(-[a-z]+)*)$'");
-    expect(script).toContain("scope_pattern='^(US|[A-Z]{2})?$'");
+    expect(script).toContain("scope_pattern='^((US|[A-Z]{2})(,(US|[A-Z]{2}))*)?$'");
     expect(script.indexOf('scope_pattern')).toBeLessThan(script.indexOf('args=('));
     expect(script).toContain('*) echo "unknown command"; exit 1 ;;');
-    expect(script.trimEnd().split('\n').at(-1)).toBe('pnpm run pipeline "${args[@]}"');
+    // Every run goes through the checked argument list, once per listed scope or once.
+    expect(script.match(/pnpm run pipeline "\$\{args\[@\]\}"/g)).toHaveLength(2);
+    expect(script.match(/pnpm /g)).toHaveLength(2);
+    expect(script.trimEnd().split('\n').at(-1)).toBe('fi');
     // The monthly draw runs only in the first seven days of the month.
     const words = steps(job(RECORDS, 'weekly-words')).map(runOf).join('\n');
     expect(words).toContain('day=$((10#$(date -u +%d)))');
     expect(words).toContain('if [ "$day" -le 7 ]; then');
     expect(words).toContain('pnpm run pipeline records-audit --draw monthly');
+  });
+  it('the documents job runs daily and builds only on changed=true', () => {
+    const documents = job(RECORDS, 'documents');
+    expect(condition(documents)).toBe(
+      `\${{ !cancelled() && ${STAGING_READY} && (github.event.schedule == '23 15 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'records-documents')) && needs.reports-pull.result != 'failure' }}`,
+    );
+    expect(documents.needs).toBe('reports-pull');
+    const list = steps(documents);
+    const check = list.findIndex((step) => step.id === 'documents');
+    const changeTest = runOf(list[check] ?? {});
+    // The schedule's run reads every scope only when it changed; a dispatch reads its checked scopes.
+    expect(changeTest.split('\n')[0]).toBe('set -o pipefail');
+    expect(changeTest).toContain('args=(records-documents --scope all --if-changed)');
+    expect(changeTest).toContain("scope_pattern='^(US|[A-Z]{2})(,(US|[A-Z]{2}))*$'");
+    expect(changeTest.indexOf('scope_pattern')).toBeLessThan(
+      changeTest.indexOf('args=(records-documents --scope "$scope")'),
+    );
+    expect(changeTest.trimEnd().split('\n').at(-1)).toBe(
+      'pnpm -s run pipeline "${args[@]}" | grep -E \'^changed=(true|false)$\' >> "$GITHUB_OUTPUT"',
+    );
+    expect(asMap(list[check]?.env, 'env')).toEqual({
+      EVENT: '${{ github.event_name }}',
+      SCOPE: '${{ inputs.scope }}',
+    });
+    // The exports and the bundle wait for changed=true; nothing else runs records-build or fetches.
+    const gated = "${{ !cancelled() && steps.documents.outputs.changed == 'true' }}";
+    const download = list.findIndex((step) => usesAction(step, 'actions/download-artifact'));
+    const bundle = list.findIndex((step) => runOf(step).includes('records-bundle'));
+    expect(download).toBeGreaterThan(check);
+    expect(bundle).toBeGreaterThan(download);
+    expect(condition(list[download] ?? {})).toBe(gated);
+    expect(condition(list[bundle] ?? {})).toBe(gated);
+    const scripts = list.map(runOf).join('\n');
+    expect(scripts).not.toContain('records-build');
+    expect(scripts).not.toContain('records-congress');
+    // No other job runs the documents command.
+    for (const [id, value] of Object.entries(jobs(RECORDS))) {
+      if (id !== 'documents') {
+        expect(JSON.stringify(steps(value)), id).not.toContain('records-documents');
+      }
+    }
   });
 });

@@ -4,7 +4,8 @@ import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promis
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { loadSnapshotSources, loadSources } from './data-files.ts';
+import { isReadSource, loadSnapshotSources, loadSources, sourceHosts } from './data-files.ts';
+import { RECORD_HOST_CLASSES } from './fetch/hosts.ts';
 import { repoRoot } from './paths.ts';
 
 const DECLARATION = /export\s+const\s+SOURCE_IDS\s*=\s*\[([^\]]*)\]\s*as\s+const/g;
@@ -89,5 +90,117 @@ describe('the source register', () => {
       "export const SOURCE_IDS = ['test-only'] as const;\n",
     );
     expect(await unregistered([temp])).toEqual(['nowhere']);
+  });
+});
+
+/** The disclosure and ethics sources (D-942 O-M, D-945): id, fetch class, cadence and state. */
+const DOCUMENT_SOURCES = [
+  { id: 'house-fd', fetchClass: 'dataset', cadence: 'on_publication', state: 'US' },
+  { id: 'house-ethics', fetchClass: 'crawl', cadence: 'daily', state: 'US' },
+  { id: 'senate-ethics', fetchClass: 'crawl', cadence: 'daily', state: 'US' },
+  { id: 'wa-pdc-f1', fetchClass: 'api', cadence: 'daily', state: 'WA' },
+  { id: 'wa-pdc-enforcement', fetchClass: 'api', cadence: 'daily', state: 'WA' },
+  { id: 'wa-pdc-enforcement-attachments', fetchClass: 'api', cadence: 'daily', state: 'WA' },
+] as const;
+
+describe('the disclosure and ethics sources', () => {
+  it('each is registered with its class, cadence, terms and a schedule', async () => {
+    const sources = await loadSources();
+    for (const want of DOCUMENT_SOURCES) {
+      const entry = sources.find((candidate) => candidate.id === want.id);
+      expect(entry, want.id).toBeDefined();
+      if (entry === undefined) {
+        continue;
+      }
+      expect(entry.kind, want.id).toBe('dataset');
+      expect(isReadSource(entry), want.id).toBe(true);
+      expect(entry.fetch_class, want.id).toBe(want.fetchClass);
+      expect(entry.cadence, want.id).toBe(want.cadence);
+      expect(entry.state, want.id).toBe(want.state);
+      expect(entry.schedule, want.id).toBeDefined();
+      expect(entry.terms_url, want.id).not.toBeNull();
+      expect(entry.terms_read_on, want.id).not.toBeNull();
+      expect(entry.robots_checked_on, want.id).not.toBeNull();
+      expect(entry.attribution, want.id).not.toBeNull();
+      expect(entry.credit, want.id).toBeUndefined();
+      expect(new URL(entry.url).protocol, want.id).toBe('https:');
+      // A host the records host table lists carries the entry's class.
+      for (const host of sourceHosts(entry)) {
+        const listed = RECORD_HOST_CLASSES[host];
+        if (listed !== undefined) {
+          expect(listed, `${want.id} ${host}`).toBe(want.fetchClass);
+        }
+      }
+    }
+  });
+
+  it('the House index is read on publication, and its fields are the XML element paths', async () => {
+    const sources = await loadSources();
+    const house = sources.find((entry) => entry.id === 'house-fd');
+    expect(house?.publication?.every_days).toBe(1);
+    expect(house?.url_template).toBe(
+      'https://disclosures-clerk.house.gov/public_disc/financial-pdfs/{yyyy}FD.zip',
+    );
+    expect(house?.fields?.map((path) => path.split('/').pop())).toEqual([
+      'Prefix',
+      'Last',
+      'First',
+      'Suffix',
+      'FilingType',
+      'StateDst',
+      'Year',
+      'FilingDate',
+      'DocID',
+    ]);
+    expect(house === undefined ? [] : sourceHosts(house)).toEqual(['disclosures-clerk.house.gov']);
+  });
+
+  it('the documents a reader links are on the hosts of their publisher', async () => {
+    const sources = await loadSources();
+    const hostsOf = (id: string): readonly string[] => {
+      const entry = sources.find((candidate) => candidate.id === id);
+      return entry === undefined ? [] : sourceHosts(entry);
+    };
+    expect(hostsOf('house-ethics')).toEqual(['ethics.house.gov', 'conduct.house.gov']);
+    expect(hostsOf('senate-ethics')).toEqual(['www.ethics.senate.gov']);
+    expect(hostsOf('wa-pdc-f1')).toContain('my.pdc.wa.gov');
+    expect(hostsOf('wa-pdc-enforcement')).toContain('www.pdc.wa.gov');
+    expect(hostsOf('wa-pdc-enforcement-attachments')).toContain(
+      'wapdc-document-images-prod.s3.us-west-2.amazonaws.com',
+    );
+  });
+
+  it('no Washington reader requests a column that holds contact details, contents or amounts', async () => {
+    const sources = await loadSources();
+    const never = [
+      'json',
+      'certification_name',
+      'certification_email',
+      'certification_phone',
+      'complainant',
+      'description',
+      'penalties',
+      'total_penalties',
+      'total_paid',
+      'balance_due',
+      'document_data',
+    ];
+    for (const id of ['wa-pdc-f1', 'wa-pdc-enforcement', 'wa-pdc-enforcement-attachments']) {
+      const fields = sources.find((entry) => entry.id === id)?.fields ?? [];
+      expect(fields.length, id).toBeGreaterThan(0);
+      expect(
+        fields.filter((field) => never.includes(field)),
+        id,
+      ).toEqual([]);
+    }
+  });
+
+  it('the Senate eFD search is forbidden and never read', async () => {
+    const sources = await loadSources();
+    const efd = sources.find((entry) => entry.id === 'senate-efd');
+    expect(efd?.forbidden).toBe(true);
+    expect(efd === undefined ? true : isReadSource(efd)).toBe(false);
+    expect(efd?.fields).toBeUndefined();
+    expect(efd === undefined ? [] : sourceHosts(efd)).toContain('efdsearch.senate.gov');
   });
 });

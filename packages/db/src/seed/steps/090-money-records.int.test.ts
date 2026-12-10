@@ -369,7 +369,7 @@ describe('seed step 090-money-records', () => {
       recordsManifestPath: RECORDS_SAMPLE_MANIFEST,
     });
     expect(result).toEqual({ loaded: true, recordsLoaded: false });
-    expect(RECORD_TABLES).toHaveLength(13);
+    expect(RECORD_TABLES).toHaveLength(14);
     expect(await recordRows()).toEqual({});
     expect(await count('record_scope_rules')).toBe(57);
     expect(await count('data_bundles', sql`where kind = 'records'`)).toBe(0);

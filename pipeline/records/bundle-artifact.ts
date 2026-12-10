@@ -18,6 +18,7 @@ import {
   PromoteArtifactSchema,
   isPromotableKey,
   requiredKindKeys,
+  resolveBundlePath,
 } from '../bundle/promote-artifact.ts';
 import type { PromoteArtifact } from '../bundle/promote-artifact.ts';
 import { BucketMissingError, bucketKeys, isPrivateKey } from '../lib/bucket.ts';
@@ -85,7 +86,15 @@ export async function writeRecordsArtifact(
   ctx: RunContext,
   opts: { dir: string; version: string; manifest: KindManifest },
 ): Promise<{ files: number; bytes: number }> {
-  const bundleKeys = requiredKindKeys(opts.version, opts.manifest);
+  // The document texts records_gate_11 reads are bundle files the manifest lists in document_texts.
+  const bundleKeys = [
+    ...new Set([
+      ...requiredKindKeys(opts.version, opts.manifest),
+      ...(opts.manifest.document_texts ?? []).map((text) =>
+        resolveBundlePath(opts.version, text.path),
+      ),
+    ]),
+  ];
   for (const key of bundleKeys) {
     checkKey(key);
   }

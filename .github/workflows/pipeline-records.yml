@@ -4,12 +4,19 @@ on:
   schedule:
     - cron: '11 7 * * *' # nightly: reports-pull, then congress, then promote
     - cron: '19 8 * * 3' # weekly (Wednesday): the states, own words and the monthly audit draw
+    - cron: '23 15 * * *' # daily: the disclosures and ethics documents, bundled only when one changed
   workflow_dispatch:
     inputs:
       command:
         description: Command to run
         type: choice
-        options: [records-audit, records-notice-list, own-words, records-build]
+        options:
+          - records-audit
+          - records-notice-list
+          - own-words
+          - records-build
+          - records-documents
+          - records-bundle
         default: records-audit
       body:
         description: Body key (records-audit, records-notice-list)
@@ -25,7 +32,7 @@ on:
         type: boolean
         default: false
       scope:
-        description: Scope, US or a state code (own-words, records-build)
+        description: Scope, US or state codes separated by commas (own-words, records-build, records-documents; empty runs every documents scope)
         type: string
         default: ''
       environment:
@@ -265,10 +272,76 @@ jobs:
             echo "not the first Wednesday of the month: no monthly draw"
           fi
 
+  documents:
+    needs: reports-pull
+    # A skipped reports-pull (no production yet, or a dispatch) must not skip this job. It answers
+    # the daily cron and a dispatch of records-documents.
+    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '23 15 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'records-documents')) && needs.reports-pull.result != 'failure' }}
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 120
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      PIPELINE_HOST_DAILY_CAP: '0'
+    outputs:
+      version: ${{ steps.published.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      # The change test (D-945): each scope runs only when its Clerk edition, listing pages or
+      # datasets changed. Standard output also carries the logger's lines; only changed= reaches the
+      # output. A scope that fails keeps its last output and fails the job, and the scopes that
+      # changed are still bundled (the steps below run after a failure, never after a cancel). A
+      # dispatch reads its scopes (every scope when empty) whether or not they changed.
+      - id: documents
+        env:
+          EVENT: ${{ github.event_name }}
+          SCOPE: ${{ inputs.scope }}
+        run: |
+          set -o pipefail
+          scope_pattern='^(US|[A-Z]{2})(,(US|[A-Z]{2}))*$'
+          args=(records-documents --scope all --if-changed)
+          if [ "$EVENT" = 'workflow_dispatch' ]; then
+            scope="${SCOPE:-all}"
+            if [ "$scope" != 'all' ] && ! [[ "$scope" =~ $scope_pattern ]]; then echo "not a scope"; exit 1; fi
+            args=(records-documents --scope "$scope")
+          fi
+          pnpm -s run pipeline "${args[@]}" | grep -E '^changed=(true|false)$' >> "$GITHUB_OUTPUT"
+      - if: ${{ !cancelled() && steps.documents.outputs.changed == 'true' }}
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          name: records-exports
+          path: ${{ runner.temp }}/records-exports
+      # Every scope's documents output is read by the bundle itself, so no records-build runs here.
+      - if: ${{ !cancelled() && steps.documents.outputs.changed == 'true' }}
+        run: pnpm run pipeline records-bundle --exports-dir "$RUNNER_TEMP/records-exports" --artifact-dir "$RUNNER_TEMP/records-artifact"
+      # As in congress: version= (empty) when nothing was published.
+      - id: published
+        if: ${{ !cancelled() }}
+        run: |
+          f="$RUNNER_TEMP/records-artifact/promote.json"
+          pattern='^[0-9]{8}T[0-9]{6}Z-records$'
+          v=''
+          if [ -f "$f" ]; then v="$(jq -r .version "$f")"; fi
+          if [[ "$v" =~ $pattern ]]; then echo "version=$v" >> "$GITHUB_OUTPUT"; else echo "version=" >> "$GITHUB_OUTPUT"; fi
+      - if: ${{ !cancelled() && steps.published.outputs.version != '' && vars.RAILWAY_PRODUCTION_READY == 'true' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: records-${{ steps.published.outputs.version }}
+          path: ${{ runner.temp }}/records-artifact
+          retention-days: 1
+          if-no-files-found: error
+
   promote:
-    needs: [congress, states-build]
-    # Only one of the two runs in a scheduled run: they answer different crons.
-    if: ${{ !cancelled() && vars.RAILWAY_PRODUCTION_READY == 'true' && (needs.congress.outputs.version != '' || needs.states-build.outputs.version != '') }}
+    needs: [congress, states-build, documents]
+    # Only one of the three runs in a scheduled run: they answer different crons.
+    if: ${{ !cancelled() && vars.RAILWAY_PRODUCTION_READY == 'true' && (needs.congress.outputs.version != '' || needs.states-build.outputs.version != '' || needs.documents.outputs.version != '') }}
     runs-on: ubuntu-24.04
     environment: production
     timeout-minutes: 30
@@ -284,20 +357,20 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
       - env:
-          VERSION: ${{ needs.congress.outputs.version || needs.states-build.outputs.version }}
+          VERSION: ${{ needs.congress.outputs.version || needs.states-build.outputs.version || needs.documents.outputs.version }}
         run: |
           pattern='^[0-9]{8}T[0-9]{6}Z-records$'
           if ! [[ "$VERSION" =~ $pattern ]]; then echo "not a records version"; exit 1; fi
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: records-${{ needs.congress.outputs.version || needs.states-build.outputs.version }}
+          name: records-${{ needs.congress.outputs.version || needs.states-build.outputs.version || needs.documents.outputs.version }}
           path: ${{ runner.temp }}/records-artifact
       - env:
-          VERSION: ${{ needs.congress.outputs.version || needs.states-build.outputs.version }}
+          VERSION: ${{ needs.congress.outputs.version || needs.states-build.outputs.version || needs.documents.outputs.version }}
         run: pnpm run pipeline promote --version "$VERSION" --from "$RUNNER_TEMP/records-artifact"
 
   dispatch:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.command != 'records-notice-list' && vars.RAILWAY_STAGING_READY == 'true' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.command != 'records-notice-list' && inputs.command != 'records-documents' && vars.RAILWAY_STAGING_READY == 'true' }}
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 360
@@ -321,9 +394,11 @@ jobs:
           SCOPE: ${{ inputs.scope }}
         run: |
           body_pattern='^(us-house|us-senate|[a-z]{2}-[a-z]+(-[a-z]+)*)$'
-          scope_pattern='^(US|[A-Z]{2})?$'
+          scope_pattern='^((US|[A-Z]{2})(,(US|[A-Z]{2}))*)?$'
           if [ -n "$BODY" ] && ! [[ "$BODY" =~ $body_pattern ]]; then echo "not a body key"; exit 1; fi
           if ! [[ "$SCOPE" =~ $scope_pattern ]]; then echo "not a scope"; exit 1; fi
+          scopes=()
+          if [ -n "$SCOPE" ]; then IFS=',' read -r -a scopes <<< "$SCOPE"; fi
           args=()
           case "$COMMAND" in
             'records-audit')
@@ -348,17 +423,29 @@ jobs:
                 esac
               fi ;;
             'own-words')
-              if [ -z "$SCOPE" ] || [ "$SCOPE" = 'US' ]; then
-                args=(own-words)
-              else
-                args=(own-words --state "$SCOPE")
-              fi ;;
+              # One run per scope; no scope is US.
+              if [ "${#scopes[@]}" -eq 0 ]; then scopes=(US); fi ;;
             'records-build')
-              if [ -z "$SCOPE" ]; then echo "records-build needs a scope"; exit 1; fi
-              args=(records-build --scope "$SCOPE") ;;
+              if [ "${#scopes[@]}" -eq 0 ]; then echo "records-build needs a scope"; exit 1; fi ;;
+            'records-bundle')
+              if [ -n "$SCOPE" ]; then echo "records-bundle takes no scope"; exit 1; fi
+              args=(records-bundle) ;;
             *) echo "unknown command"; exit 1 ;;
           esac
-          pnpm run pipeline "${args[@]}"
+          if [ "${#args[@]}" -eq 0 ]; then
+            for code in "${scopes[@]}"; do
+              if [ "$COMMAND" = 'records-build' ]; then
+                args=(records-build --scope "$code")
+              elif [ "$code" = 'US' ]; then
+                args=(own-words)
+              else
+                args=(own-words --state "$code")
+              fi
+              pnpm run pipeline "${args[@]}"
+            done
+          else
+            pnpm run pipeline "${args[@]}"
+          fi
 
   notice-list:
     # The Environment is the dispatch's; its own ready variable guards it, so a production list is

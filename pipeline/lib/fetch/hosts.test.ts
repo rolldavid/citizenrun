@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import { bucketKeys } from '../bucket.ts';
+import { loadSources, sourceHostRules } from '../data-files.ts';
 import { FetchRequestError, ForbiddenHostError } from './fetcher.ts';
 import {
   API_KEY_VARIABLES,
@@ -20,7 +21,7 @@ import {
   readQueue,
   removeFromQueue,
 } from './hosts.ts';
-import { makeFetcher, removeStateDirs, robotsAnswer } from './test-fakes.ts';
+import { EMPTY_RULES, makeFetcher, removeStateDirs, robotsAnswer } from './test-fakes.ts';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const T0 = Date.parse('2026-11-26T12:00:00.000Z');
@@ -92,8 +93,9 @@ describe('blocked hosts are marked, not evaded', () => {
     expect(isForbiddenHost('www.ballotpedia.org', rules)).toBe(true);
     expect(isForbiddenHost('WWW.Ballotpedia.org', rules)).toBe(true);
     expect(isForbiddenHost('notballotpedia.org', rules)).toBe(false);
-    // robots.txt alone no longer keeps a host out (D-982): no host is forbidden by name.
-    expect(NEVER_FETCHED_HOSTS).toEqual([]);
+    // robots.txt alone no longer keeps a host out (D-982); the one host forbidden by name is the
+    // Senate's eFD search, behind a terms gate (D-331 rule 2).
+    expect(NEVER_FETCHED_HOSTS).toEqual(['efdsearch.senate.gov']);
     expect(
       isForbiddenHost('www.elections.il.gov', {
         forbiddenHosts: [],
@@ -175,9 +177,23 @@ describe('record hosts and the docquery path rule', () => {
   });
 
   it('the records hosts carry their classes', () => {
-    for (const host of ['voteview.com', 'www.govinfo.gov', 'data.openstates.org']) {
+    for (const host of [
+      'voteview.com',
+      'www.govinfo.gov',
+      'data.openstates.org',
+      'disclosures-clerk.house.gov',
+    ]) {
       expect(RECORD_HOST_CLASSES[host], host).toBe('dataset');
     }
+    for (const host of ['ethics.house.gov', 'conduct.house.gov', 'www.ethics.senate.gov']) {
+      expect(RECORD_HOST_CLASSES[host], host).toBe('crawl');
+      expect(() => {
+        assertHostClass(host, 'dataset');
+      }).toThrow('host_class');
+    }
+    expect(() => {
+      assertHostClass('Disclosures-Clerk.House.gov', 'crawl');
+    }).toThrow('host_class');
     for (const host of ['clerk.house.gov', 'www.senate.gov']) {
       expect(RECORD_HOST_CLASSES[host], host).toBe('adapter');
       expect(() => {
@@ -240,6 +256,67 @@ describe('record hosts and the docquery path rule', () => {
       expect(
         (await fetcher.fetch({ url: `https://unlisted.example.test/${cls}`, class: cls })).kind,
       ).toBe('ok');
+    }
+  });
+});
+
+describe('the Senate eFD search (D-331 rule 2, D-942)', () => {
+  afterEach(async () => {
+    await removeStateDirs();
+  });
+
+  const EFD_URLS = [
+    'https://efdsearch.senate.gov/',
+    'https://efdsearch.senate.gov/search/',
+    'https://EFDSearch.Senate.gov/search/view/annual/0000/',
+    'http://efdsearch.senate.gov/search/home/',
+  ];
+
+  it('an efdsearch.senate.gov URL is refused before any request', async () => {
+    const register = sourceHostRules(await loadSources());
+    // The register marks it forbidden, and the host table refuses it with no register at all.
+    expect(register.forbiddenHosts).toContain('efdsearch.senate.gov');
+    for (const rules of [register, EMPTY_RULES]) {
+      expect(isForbiddenHost('efdsearch.senate.gov', rules)).toBe(true);
+      const { fetcher, transport } = await makeFetcher({
+        hostRules: rules,
+        handler: (_req, url) =>
+          url.pathname === '/robots.txt' ? robotsAnswer(url) : { status: 200, body: 'x' },
+      });
+      expect(fetcher.isForbidden('efdsearch.senate.gov')).toBe(true);
+      for (const url of EFD_URLS) {
+        for (const cls of ['dataset', 'adapter', 'crawl', 'api'] as const) {
+          await expect(fetcher.fetch({ url, class: cls })).rejects.toThrow(ForbiddenHostError);
+        }
+        await expect(fetcher.download({ url, class: 'crawl' }, 'raw/x')).rejects.toThrow(
+          ForbiddenHostError,
+        );
+        await expect(
+          fetcher.stream({ url, class: 'crawl' }, () => Promise.resolve('done')),
+        ).rejects.toThrow(ForbiddenHostError);
+        await expect(fetcher.robotsFor(url)).rejects.toThrow(ForbiddenHostError);
+      }
+      // Not even robots.txt was asked for.
+      expect(transport.requests).toEqual([]);
+    }
+  });
+
+  it('a redirect to the eFD search is never followed', async () => {
+    const { fetcher, transport } = await makeFetcher({
+      handler: (_req, url) =>
+        url.pathname === '/robots.txt'
+          ? robotsAnswer(url)
+          : { status: 302, headers: { location: 'https://efdsearch.senate.gov/search/' } },
+    });
+    await expect(
+      fetcher.fetch({ url: 'https://www.ethics.senate.gov/public/index.cfm', class: 'crawl' }),
+    ).rejects.toThrow(ForbiddenHostError);
+    expect(transport.requests.map((req) => req.host)).not.toContain('efdsearch.senate.gov');
+  });
+
+  it('the other Senate hosts are not caught by it', () => {
+    for (const host of ['www.senate.gov', 'www.ethics.senate.gov', 'senate.gov']) {
+      expect(isForbiddenHost(host, EMPTY_RULES), host).toBe(false);
     }
   });
 });

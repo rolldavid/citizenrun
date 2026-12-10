@@ -496,6 +496,37 @@ describe('field families', () => {
     ]);
   });
 
+  it("the records documents stage's datasets count as the last fetch of their source", async () => {
+    const bucket = createMemoryBucket();
+    const ctx = filingsRunContext({ bucket, now: NOW });
+    const statusOf = async () => {
+      const result = await runFreshness(ctx, {
+        check: false,
+        sources: ['house-fd'],
+        states: 'all',
+        out: null,
+      });
+      return result.report.sources.map((row) => [row.id, row.last_fetch]);
+    };
+    expect(await statusOf()).toEqual([['house-fd', null]]);
+    await writeOutput(
+      bucket,
+      's13-records-documents',
+      'US',
+      {},
+      {
+        datasets: {
+          'house-fd': {
+            edition: 'f'.repeat(64),
+            downloaded_on: '2027-03-09',
+            source_url: 'https://example.test/fixture-fd.zip',
+          },
+        },
+      },
+    );
+    expect(await statusOf()).toEqual([['house-fd', '2027-03-09T00:00:00.000Z']]);
+  });
+
   it("the daily crawl's page index is the last fetch of crawl-daily", async () => {
     const bucket = createMemoryBucket();
     const ctx = filingsRunContext({ bucket, now: NOW });

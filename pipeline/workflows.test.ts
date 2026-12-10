@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import {
   chmodSync,
   existsSync,
@@ -384,6 +384,7 @@ function holds(
     'inputs.command': `'${event.command}'`,
     'needs.plan.outputs.states': `'["NC"]'`,
     'needs.plan.result': `'${event.planResult ?? 'success'}'`,
+    'needs.reports-pull.result': "'skipped'",
   };
   let code = expression
     .trim()
@@ -2101,6 +2102,224 @@ describe('pipeline-ops.yml', () => {
     });
     for (const job of Object.values(ops.jobs)) {
       for (const step of job.steps) expect(step.run ?? '').not.toContain('${{');
+    }
+  });
+});
+
+/** The records workflow, read loosely: its dispatch inputs include a boolean, which WorkflowSchema does not read. */
+const records = z
+  .looseObject({
+    on: z.looseObject({ schedule: z.array(z.strictObject({ cron: z.string() })) }),
+    jobs: z.record(z.string(), JobSchema.extend({ outputs: z.unknown().optional() })),
+  })
+  .parse(parse(text('pipeline-records.yml')));
+const DOCUMENTS_DAILY = '23 15 * * *';
+const DOCUMENT_SOURCES = [
+  'house-fd',
+  'house-ethics',
+  'senate-ethics',
+  'wa-pdc-f1',
+  'wa-pdc-enforcement',
+  'wa-pdc-enforcement-attachments',
+] as const;
+
+/**
+ * Runs a records step in bash, with `pnpm` replaced by a stub printing `lines`: the exit status, each
+ * call's arguments (one per line, a call ending in a blank line) and what reached $GITHUB_OUTPUT.
+ */
+function runRecordsStep(
+  job: string,
+  find: (step: { id?: string | undefined; run?: string | undefined }) => boolean,
+  lines: readonly string[],
+  env: Readonly<Record<string, string>> = {},
+): { status: number; calls: string[][]; output: string } {
+  const dir = mkdtempSync(join(tmpdir(), 'records-documents-'));
+  const bin = join(dir, 'bin');
+  mkdirSync(bin);
+  const calls = join(dir, 'calls.txt');
+  const output = join(dir, 'github-output.txt');
+  writeFileSync(
+    join(bin, 'pnpm'),
+    [
+      '#!/usr/bin/env bash',
+      'printf "%s\\n" "$@" "" >> "$STUB_CALLS"',
+      ...lines.map((line) => `printf '%s\\n' '${line}'`),
+      'exit "${STUB_EXIT:-0}"',
+      '',
+    ].join('\n'),
+  );
+  chmodSync(join(bin, 'pnpm'), 0o755);
+  const step = records.jobs[job]?.steps.find(find);
+  if (step?.run === undefined) {
+    throw new Error(`no step in ${job}`);
+  }
+  // GitHub's default shell: bash -e, without pipefail unless the script sets it.
+  const result = spawnSync('bash', ['--noprofile', '--norc', '-e', '-c', step.run], {
+    env: { PATH: `${bin}:/usr/bin:/bin`, GITHUB_OUTPUT: output, STUB_CALLS: calls, ...env },
+  });
+  const recorded = existsSync(calls) ? readFileSync(calls, 'utf8') : '';
+  return {
+    status: result.status ?? -1,
+    calls: recorded
+      .split('\n\n')
+      .filter((call) => call !== '')
+      .map((call) => call.split('\n').filter((arg) => arg !== '')),
+    output: existsSync(output) ? readFileSync(output, 'utf8') : '',
+  };
+}
+
+function runDocumentsStep(
+  lines: readonly string[],
+  env: Readonly<Record<string, string>> = {},
+): { status: number; args: string[]; output: string } {
+  const run = runRecordsStep('documents', (step) => step.id === 'documents', lines, {
+    EVENT: 'schedule',
+    SCOPE: '',
+    ...env,
+  });
+  return { status: run.status, args: run.calls.flat(), output: run.output };
+}
+
+function runDispatchStep(env: Readonly<Record<string, string>>): {
+  status: number;
+  calls: string[][];
+} {
+  const run = runRecordsStep(
+    'dispatch',
+    (step) => step.run?.includes('"${args[@]}"') === true,
+    [],
+    { COMMAND: '', BODY: '', DRAW: '', CHECK: 'false', SCOPE: '', ...env },
+  );
+  return { status: run.status, calls: run.calls };
+}
+
+describe('the records workflow', () => {
+  it('the documents job runs daily and builds only on changed=true', () => {
+    expect(records.on.schedule.map((entry) => entry.cron)).toContain(DOCUMENTS_DAILY);
+    const documents = records.jobs.documents;
+    if (documents === undefined) throw new Error('no documents job');
+    const daily = { schedule: DOCUMENTS_DAILY, name: 'schedule', command: '' };
+    expect(holds(documents.if, daily)).toBe(true);
+    expect(holds(documents.if, { ...daily, schedule: '11 7 * * *' })).toBe(false);
+    expect(holds(documents.if, { schedule: '', name: 'workflow_dispatch', command: '' })).toBe(
+      false,
+    );
+    expect(
+      holds(documents.if, { schedule: '', name: 'workflow_dispatch', command: 'records-build' }),
+    ).toBe(false);
+    // The command's own changed= line reaches the step output, and the logger's lines do not.
+    const changed = runDocumentsStep(['{"event":"cli.start"}', 'changed=true']);
+    expect(changed.args).toEqual([
+      '-s',
+      'run',
+      'pipeline',
+      'records-documents',
+      '--scope',
+      'all',
+      '--if-changed',
+    ]);
+    expect(changed.output).toBe('changed=true\n');
+    expect(runDocumentsStep(['changed=false']).output).toBe('changed=false\n');
+    // A scope that fails fails the step, and its changed= line still reaches the output.
+    const failed = runDocumentsStep(['changed=true'], { STUB_EXIT: '1' });
+    expect(failed.status).toBe(1);
+    expect(failed.output).toBe('changed=true\n');
+    // Every step that builds or publishes waits for changed=true.
+    const steps = documents.steps;
+    const at = steps.findIndex((step) => step.id === 'documents');
+    for (const step of steps.slice(at + 1)) {
+      if (step.run?.includes('records-bundle') === true || (step.uses ?? '').includes('download')) {
+        expect(step.if).toBe("${{ !cancelled() && steps.documents.outputs.changed == 'true' }}");
+      }
+    }
+    expect(steps.some((step) => step.run?.includes('records-bundle') === true)).toBe(true);
+  });
+
+  it('a dispatch of records-documents runs the documents job for its scopes, every edition read', () => {
+    const documents = records.jobs.documents;
+    if (documents === undefined) throw new Error('no documents job');
+    const dispatch = { schedule: '', name: 'workflow_dispatch', command: 'records-documents' };
+    expect(holds(documents.if, dispatch)).toBe(true);
+    // The dispatch job leaves the command to the documents job.
+    expect(holds(records.jobs.dispatch?.if ?? '', dispatch)).toBe(false);
+    const listed = runDocumentsStep(['changed=true'], {
+      EVENT: 'workflow_dispatch',
+      SCOPE: 'US,WA',
+    });
+    expect(listed.status).toBe(0);
+    expect(listed.args).toEqual(['-s', 'run', 'pipeline', 'records-documents', '--scope', 'US,WA']);
+    expect(listed.output).toBe('changed=true\n');
+    // An empty scope reads every scope; a value that is not a list of codes runs nothing.
+    expect(runDocumentsStep([], { EVENT: 'workflow_dispatch' }).args).toEqual([
+      '-s',
+      'run',
+      'pipeline',
+      'records-documents',
+      '--scope',
+      'all',
+    ]);
+    for (const scope of ['US;WA', 'us', 'US,', ',WA', 'US WA', '$(id)']) {
+      const refused = runDocumentsStep([], { EVENT: 'workflow_dispatch', SCOPE: scope });
+      expect(refused.status, scope).toBe(1);
+      expect(refused.args, scope).toEqual([]);
+    }
+  });
+
+  it('the dispatch job runs records-build and own-words once per listed scope, and records-bundle alone', () => {
+    const dispatch = records.jobs.dispatch;
+    if (dispatch === undefined) throw new Error('no dispatch job');
+    for (const command of ['records-build', 'records-bundle', 'own-words', 'records-audit']) {
+      expect(
+        holds(dispatch.if, { schedule: '', name: 'workflow_dispatch', command }),
+        command,
+      ).toBe(true);
+    }
+    expect(runDispatchStep({ COMMAND: 'records-build', SCOPE: 'US,WA,NY' }).calls).toEqual([
+      ['run', 'pipeline', 'records-build', '--scope', 'US'],
+      ['run', 'pipeline', 'records-build', '--scope', 'WA'],
+      ['run', 'pipeline', 'records-build', '--scope', 'NY'],
+    ]);
+    expect(runDispatchStep({ COMMAND: 'own-words', SCOPE: 'US,WA' }).calls).toEqual([
+      ['run', 'pipeline', 'own-words'],
+      ['run', 'pipeline', 'own-words', '--state', 'WA'],
+    ]);
+    expect(runDispatchStep({ COMMAND: 'own-words' }).calls).toEqual([
+      ['run', 'pipeline', 'own-words'],
+    ]);
+    expect(runDispatchStep({ COMMAND: 'records-bundle' }).calls).toEqual([
+      ['run', 'pipeline', 'records-bundle'],
+    ]);
+    expect(runDispatchStep({ COMMAND: 'records-audit', DRAW: 'fairness' }).calls).toEqual([
+      ['run', 'pipeline', 'records-audit', '--draw', 'fairness'],
+    ]);
+    // Refused before any run: a bad list, a bundle with a scope, a build with none, a stop after a failure.
+    for (const env of [
+      { COMMAND: 'records-build', SCOPE: 'US;WA' },
+      { COMMAND: 'records-build', SCOPE: 'US,,WA' },
+      { COMMAND: 'records-build', SCOPE: '' },
+      { COMMAND: 'records-bundle', SCOPE: 'US' },
+      { COMMAND: 'records-documents', SCOPE: 'US' },
+    ]) {
+      const refused = runDispatchStep(env);
+      expect(refused.status, JSON.stringify(env)).toBe(1);
+      expect(refused.calls, JSON.stringify(env)).toEqual([]);
+    }
+    const stopped = runDispatchStep({ COMMAND: 'records-build', SCOPE: 'US,WA', STUB_EXIT: '1' });
+    expect(stopped.status).toBe(1);
+    expect(stopped.calls).toEqual([['run', 'pipeline', 'records-build', '--scope', 'US']]);
+  });
+
+  it('every disclosure and ethics source is scheduled on the documents job', async () => {
+    const rows = (await loadSources()).filter((entry) =>
+      (DOCUMENT_SOURCES as readonly string[]).includes(entry.id),
+    );
+    expect(rows.map((entry) => entry.id).sort()).toEqual([...DOCUMENT_SOURCES].sort());
+    for (const entry of rows) {
+      expect(entry.schedule, entry.id).toEqual({
+        workflow: 'pipeline-records.yml',
+        job: 'documents',
+        cron: DOCUMENTS_DAILY,
+      });
     }
   });
 });

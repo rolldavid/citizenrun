@@ -8,14 +8,21 @@ import {
 } from './attestations.ts';
 
 describe('attestations', () => {
-  it('the codes are the four', () => {
+  it('the codes are the five', () => {
     expect([...ATTESTATION_CODES].sort()).toEqual([
       'fairness',
+      'legal_recheck',
       'owner_reviews',
       'queues_reviewed',
       'spike22',
     ]);
-    for (const code of ['spike22', 'fairness', 'queues_reviewed', 'owner_reviews']) {
+    for (const code of [
+      'spike22',
+      'fairness',
+      'queues_reviewed',
+      'owner_reviews',
+      'legal_recheck',
+    ]) {
       expect(isAttestationCode(code)).toBe(true);
     }
     expect(isAttestationCode('rq3')).toBe(false);
@@ -34,6 +41,11 @@ describe('attestations', () => {
     expect(requiredAttestFor('topic_lines_on')).toEqual(['queues_reviewed']);
   });
 
+  it('disclosures_on requires legal_recheck', () => {
+    expect(requiredAttestFor('disclosures_on')).toEqual(['legal_recheck']);
+    expect(requiredAttestFor('records_on')).not.toContain('legal_recheck');
+  });
+
   it('directions needs spike22 and fairness', () => {
     expect(requiredAttestForScopeRule('directions')).toEqual(['spike22', 'fairness']);
   });
@@ -42,9 +54,10 @@ describe('attestations', () => {
     expect(requiredAttestForScopeRule('lists')).toEqual([]);
   });
 
-  it('the table names the three switches and the two scope rules', () => {
+  it('the table names the four switches and the two scope rules', () => {
     expect(Object.keys(REQUIRED_ATTESTATIONS).sort()).toEqual([
       'directions',
+      'disclosures_on',
       'funding_on',
       'lists',
       'records_on',
