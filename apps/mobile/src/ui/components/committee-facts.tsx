@@ -2,6 +2,7 @@ import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import type { ReportControl } from '@/ui/present/present-funding';
 import { space } from '@/ui/tokens';
 
 import { Button } from './button';
@@ -9,16 +10,16 @@ import { Rule } from './rule';
 import { SectionHeader } from './section-header';
 import { Text } from './text';
 
-/** Opens the report sheet, or with `href` the correction form for a reader with no session. */
-type Report = { label: string; onPress: () => void } | { label: string; href: string };
-
 export type CommitteeFactsProps = {
   title: string;
   facts: readonly {
     /** The fact's sentence, as it was sent. */
     text: string;
-    /** Null where the fact cannot be reported. */
-    report: Report | null;
+    /**
+     * Opens the report sheet, or with `href` the correction form for a reader with no session;
+     * offline it is the disabled form. Null where the fact cannot be reported.
+     */
+    report: ReportControl;
   }[];
   /** Each fact is `<itemTestID>-<n>` by position and its report control `<itemTestID>-report-<n>`. */
   itemTestID: string;
@@ -60,7 +61,15 @@ export function CommitteeFacts({
                 </Text>
                 {report === null ? null : (
                   <View style={CONTROL}>
-                    {'href' in report ? (
+                    {'disabled' in report ? (
+                      <Button
+                        variant="quiet"
+                        size="sm"
+                        label={report.label}
+                        disabled={true}
+                        testID={`${itemTestID}-report-${place}`}
+                      />
+                    ) : 'href' in report ? (
                       <Button
                         variant="quiet"
                         size="sm"

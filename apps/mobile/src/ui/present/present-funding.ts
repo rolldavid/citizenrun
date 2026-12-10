@@ -51,9 +51,15 @@ export type MoneyPeriodShape<Row extends MoneyRowShape, Name extends string> = {
   ieNone: RenderedLine | null;
 };
 
-/** A control that reports a problem: it opens the report sheet, or with `href` the correction form. */
+/**
+ * A control that reports a problem: it opens the report sheet, or with `href` the correction form.
+ * With `disabled` it is the offline form, which no press reaches.
+ */
 export type ReportControl =
-  { label: string; onPress: () => void } | { label: string; href: string } | null;
+  | { label: string; onPress: () => void }
+  | { label: string; href: string }
+  | { label: string; disabled: true }
+  | null;
 
 /** The rows behind a group's "Show all", as far as they are loaded. */
 export type ShowAllState<Row extends MoneyRowShape = MoneyRowShape> = {

@@ -42,9 +42,23 @@ function reasonLabel(reason: RecordReportReason, t: ReportSheetT): string | null
   return typeof text === 'string' && text !== MISSING ? text : null;
 }
 
-/** The targets a report on money is made on, and those made on what is said of a committee. */
-const MONEY_TARGETS: readonly RecordTargetType[] = ['money_row', 'funding_none', 'finance_link'];
-const COMMITTEE_TARGETS: readonly RecordTargetType[] = ['entity_link', 'entity_platform'];
+/**
+ * The families of target, by what a report on each is checked against: money, what is said of a
+ * committee, a vote with its label and its counts, and a person's own words.
+ */
+const MONEY_TARGETS: readonly RecordTargetType[] = [
+  'money_row',
+  'funding_none',
+  'finance_link',
+  'topic_line',
+];
+const COMMITTEE_TARGETS: readonly RecordTargetType[] = [
+  'entity_link',
+  'entity_platform',
+  'entity_topic_link',
+];
+const VOTE_TARGETS: readonly RecordTargetType[] = ['member_vote', 'measure_label', 'claim'];
+const QUOTE_TARGETS: readonly RecordTargetType[] = ['person_quote'];
 
 /** The kind of source a report on the target is checked against: one line per family of target. */
 function acceptedLine(targetType: RecordTargetType, t: ReportSheetT): string {
@@ -54,22 +68,34 @@ function acceptedLine(targetType: RecordTargetType, t: ReportSheetT): string {
   if (COMMITTEE_TARGETS.includes(targetType)) {
     return t('record:ui.report.acceptedCommittee');
   }
+  if (VOTE_TARGETS.includes(targetType)) {
+    return t('record:ui.report.acceptedVote');
+  }
+  if (QUOTE_TARGETS.includes(targetType)) {
+    return t('record:ui.report.acceptedQuote');
+  }
   // A target this build offers no report on.
   return '';
 }
 
 /**
  * The control on an item: it opens the sheet for a signed-in reader and is the correction form's
- * link for anyone else. Null when the item has no target; then no control is drawn.
+ * link for anyone else. Null when the item has no target; then no control is drawn. While
+ * `offline` is true, which a host passes while its data is stale, an item with a target gets the
+ * disabled form, which no press reaches.
  */
 export function reportControl(
   flow: ReportFlowLike,
   target: { targetType: RecordTargetType; targetKey: string } | null,
   subject: string,
   t: ReportSheetT,
+  offline = false,
 ): ReportControl {
   if (target === null) {
     return null;
+  }
+  if (offline) {
+    return { label: t('common:states.offlineAction'), disabled: true };
   }
   if (!flow.signedIn) {
     return { label: t('record:ui.report.form'), href: flow.supportHref };
@@ -86,7 +112,8 @@ export function reportControl(
 /**
  * The report sheet's props from the flow and what the person has entered. The reasons are the
  * flow's own, in its order; with exactly one, no choice is offered and that one is the reason. A
- * refused link is said under the link field, and every other failure as the sheet's notice.
+ * refused link is said under the link field, and every other failure as the sheet's notice. A
+ * report on a family's lines carries the line that says where one vote or one measure is reported.
  */
 export function presentRecordReportSheet(
   flow: ReportFlowLike,
@@ -153,6 +180,7 @@ export function presentRecordReportSheet(
       onChange: bind.onSourceChange,
     },
     note: { label: t('record:ui.report.note'), value: draft.note, onChange: bind.onNoteChange },
+    helper: target?.targetType === 'claim' ? t('record:ui.report.claimHelper') : null,
     submitLabel: t('record:ui.report.send'),
     onSubmit: bind.onSubmit,
     busy: flow.status === 'sending',

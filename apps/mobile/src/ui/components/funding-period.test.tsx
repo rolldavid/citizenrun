@@ -586,6 +586,37 @@ describe('FundingPeriod', () => {
     ]);
   });
 
+  it('offline form is disabled', () => {
+    const others = STATES.groupShort.groups[1] as Group;
+    const offline = { label: 'Needs a connection', disabled: true } as const;
+    const root = draw({
+      ...STATES.groupUnchecked,
+      totals: STATES.groupUnchecked.totals.map((total) =>
+        total.report === null ? total : { ...total, report: offline },
+      ),
+      groups: [
+        {
+          ...others,
+          noneLine: others.noneLine === null ? null : { ...others.noneLine, report: offline },
+        },
+      ],
+    });
+    // A total's control and a group's "none" control keep their ids, say why they cannot be used,
+    // and take no press.
+    const controls = within(root).getAllByRole('button', { name: offline.label });
+    expect(controls.map((control) => control.getAttribute('data-testid'))).toEqual([
+      STATES.groupUnchecked.totals[1]?.reportTestID,
+      others.partTestIDs.noneReport,
+    ]);
+    for (const control of controls) {
+      expect(control.getAttribute('aria-disabled')).toBe('true');
+      expect(control.getAttribute('href')).toBeNull();
+      expect(control.textContent).toBe(offline.label);
+      fireEvent.click(control);
+    }
+    expect(within(root).queryByRole('link', { name: offline.label })).toBeNull();
+  });
+
   it('show all opens the group and says so; show fewer closes it', () => {
     const onShowAll = vi.fn<() => void>();
     cleanup();

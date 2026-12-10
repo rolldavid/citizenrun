@@ -36,6 +36,8 @@ export type RecordReportSheetProps = {
     onChange: (value: string) => void;
   };
   note: { label: string; value: string; onChange: (value: string) => void };
+  /** A line for a report on a family's lines: where one vote or one measure is reported instead. */
+  helper: string | null;
   submitLabel: string;
   onSubmit: () => void;
   busy: boolean;
@@ -107,6 +109,7 @@ export function RecordReportSheet({
   onReasonChange,
   source,
   note,
+  helper,
   submitLabel,
   onSubmit,
   busy,
@@ -173,6 +176,11 @@ export function RecordReportSheet({
                 disabled={busy}
                 testID={`${testID}-note`}
               />
+              {helper === null ? null : (
+                <Text role="caption" tone="secondary">
+                  {helper}
+                </Text>
+              )}
               {error === null ? null : (
                 <Notice kind="error" text={error} testID={`${testID}-error`} />
               )}

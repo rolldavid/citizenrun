@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import type { ReportControl } from '@/ui/present/present-funding';
 import { rule, space } from '@/ui/tokens';
 
 import { Button } from './button';
@@ -15,9 +16,6 @@ import { Rule } from './rule';
 import { Skeleton } from './skeleton';
 import { Text } from './text';
 import { UnderReview } from './under-review';
-
-/** A control that reports a problem: it opens the report sheet, or with `href` the correction form. */
-type Report = { label: string; onPress: () => void } | { label: string; href: string };
 
 export type FundingPeriodProps = {
   totals: readonly {
@@ -31,7 +29,7 @@ export type FundingPeriodProps = {
     text: string;
     /** In the secondary caption: a line that stands under another. */
     quiet: boolean;
-    report: Report | null;
+    report: ReportControl;
     /** A held line: the under-review notice with `text`, in the line's place. */
     underReview: boolean;
     testID: string | null;
@@ -45,7 +43,7 @@ export type FundingPeriodProps = {
     heading: { text: string; sentence: boolean };
     rows: readonly MoneyRowProps[];
     /** The one "none" a group may carry, as it was sent. */
-    noneLine: { text: string; report: Report | null; underReview: boolean } | null;
+    noneLine: { text: string; report: ReportControl; underReview: boolean } | null;
     /** A check that could not be made: not a "none", and not reportable. */
     uncheckedLine: string | null;
     showAll: { label: string; onPress: () => void } | null;
@@ -99,8 +97,22 @@ const SAID: ViewStyle = {
   overflow: 'hidden',
 };
 
-/** A report control as a quiet small button: a press, or a link to the correction form. */
-function ReportButton({ report, testID }: { report: Report; testID: string }): JSX.Element {
+/**
+ * A report control as a quiet small button: a press, a link to the correction form, or, offline,
+ * the disabled button no press reaches.
+ */
+function ReportButton({
+  report,
+  testID,
+}: {
+  report: NonNullable<ReportControl>;
+  testID: string;
+}): JSX.Element {
+  if ('disabled' in report) {
+    return (
+      <Button variant="quiet" size="sm" label={report.label} disabled={true} testID={testID} />
+    );
+  }
   return 'href' in report ? (
     <Button variant="quiet" size="sm" label={report.label} href={report.href} testID={testID} />
   ) : (
