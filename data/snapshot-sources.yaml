@@ -54,9 +54,8 @@
   state: KY
   always: true
   recipe:
-    kind: playwright_export
-    url: https://web.sos.ky.gov/CandidateFilings/countyfilings.aspx
-    export_button_text: Excel spreadsheet of All Candidates
+    kind: collect
+    recipe: ky-sos
 
 - source: ak-elections
   state: AK
@@ -145,9 +144,8 @@
   state: KY
   always: true
   recipe:
-    kind: playwright_export
-    url: https://web.sos.ky.gov/CandidateFilings/Default.aspx
-    export_button_text: Excel spreadsheet of All Candidates
+    kind: collect
+    recipe: ky-sos-statewide
 
 - source: md-sbe-statewide
   state: MD
@@ -207,9 +205,8 @@
   state: NM
   always: true
   recipe:
-    kind: playwright_export
-    url: https://candidateportal.servis.sos.state.nm.us/CandidateList.aspx
-    export_button_text: Export List
+    kind: collect
+    recipe: nm-sos-candidate-list
 
 - source: ok-sbe
   state: OK
@@ -258,3 +255,38 @@
     kind: discover_get
     page: https://sos.wyo.gov/Elections/Default.aspx
     link_pattern: '/Elections/Docs/\d{4}/\d{4}_WY_Primary_Election_Candidates\.csv$'
+
+- source: ar-sos
+  state: AR
+  always: true
+  recipe:
+    kind: collect
+    recipe: ar-sos-candidates
+
+- source: ma-sos
+  state: MA
+  always: true
+  recipe:
+    kind: collect
+    recipe: ma-sos
+
+- source: mt-sos
+  state: MT
+  always: true
+  recipe:
+    kind: collect
+    recipe: mt-sos-export
+
+- source: sc-ec
+  state: SC
+  always: true
+  recipe:
+    kind: collect
+    recipe: sc-ec-candidate-tracking
+
+- source: sd-sos
+  state: SD
+  always: true
+  recipe:
+    kind: collect
+    recipe: sd-sos-who-filed
