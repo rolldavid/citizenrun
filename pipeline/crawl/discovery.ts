@@ -21,10 +21,26 @@ import { decodeHtml } from '../crawlers/text-decode.ts';
 import { decodedPathAndQuery, pageScore } from '../crawlers/select.ts';
 import { BucketKeyError } from '../lib/bucket.ts';
 import { PAGE_MAX_BYTES } from '../lib/fetch/fetcher.ts';
+import { RECORD_HOST_CLASSES } from '../lib/fetch/hosts.ts';
 import type { FetchRequest, FetchResult } from '../lib/fetch/types.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { inBounds, isSignInUrl, siteBounds, withHost } from './bounds.ts';
 import type { SiteBounds } from './bounds.ts';
+
+/**
+ * Whether discovery may ask for `url`: a host the pipeline reads only in another fetch class
+ * (RECORD_HOST_CLASSES) is never walked as a crawl page, nor reached through a redirect.
+ */
+function crawlable(url: string): boolean {
+  let host: string;
+  try {
+    host = new URL(url).hostname.toLowerCase();
+  } catch {
+    return false;
+  }
+  const cls = RECORD_HOST_CLASSES[host];
+  return cls === undefined || cls === 'crawl';
+}
 
 /** Links kept in the discovery index for one page, in the page's order. */
 export const DISCOVERY_LINKS_MAX = 300;
@@ -244,6 +260,7 @@ export async function discoverWithin(
 
   type Visit = { readonly stop: StopReason | null; readonly links: readonly Link[] };
   const visit = async (link: Link, depth: 0 | 1 | 2, needLinks: boolean): Promise<Visit> => {
+    if (!crawlable(link.url)) return { stop: null, links: [] };
     requests += 1;
     const prev = previous.get(link.url);
     const conditional =
@@ -255,8 +272,8 @@ export async function discoverWithin(
         : undefined;
     const follow =
       depth === 0
-        ? (url: string): boolean => !isSignInUrl(url)
-        : (url: string): boolean => inBounds(url, bounds);
+        ? (url: string): boolean => !isSignInUrl(url) && crawlable(url)
+        : (url: string): boolean => inBounds(url, bounds) && crawlable(url);
     const { result, body } = await fetchInMemory(ctx, {
       url: link.url,
       class: 'crawl',
