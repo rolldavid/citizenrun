@@ -12,10 +12,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { HolidayCalendar, StateRules, StateRulesPart } from '@citizenrun/rules';
+import { nmRules } from '@citizenrun/rules/states/nm';
 import { nmCourtsPart } from '@citizenrun/rules/states/nm/courts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { parse as parseYaml } from 'yaml';
 import { FAMILY_OFFICE_TYPES } from '../../templates/families.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import { StateTemplateSchema } from '../../templates/schema.ts';
+import type { StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries, validateTemplateText } from '../../templates/validate.ts';
@@ -572,5 +577,284 @@ describe('New Mexico courts family', () => {
       ['nonpartisan', '2027-08-24', '2027-08-24'],
       ['write_in', '2027-08-31', '2027-08-31'],
     ]);
+  });
+});
+
+describe('New Mexico statute pass, court', () => {
+  // The merged template (data/templates/nm/) with the registered module, over the family's capture.
+  let merged: PilotRun;
+  let template: StateTemplate;
+
+  beforeAll(async () => {
+    const folder = join(repoRoot(), 'data', 'templates', 'nm');
+    template = StateTemplateSchema.parse(parseYaml(await readTemplateFile(folder)));
+    merged = await runPilotExpansion({
+      templatePath: folder,
+      rules: nmRules,
+      units: await loadPilotUnits(UNITS),
+      today: '2026-12-07',
+      now: new Date('2026-12-07T12:00:00.000Z'),
+    });
+  }, 120_000);
+
+  const CONSTITUTION =
+    'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf';
+  const CH1 = 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do';
+  const CH34 = 'https://nmonesource.com/nmos/nmsa-unanno/en/18534/1/document.do';
+  const CH35 = 'https://nmonesource.com/nmos/nmsa-unanno/en/18535/1/document.do';
+  const CH47 = 'https://nmonesource.com/nmos/nmsa-unanno/en/18550/1/document.do';
+  const DISTRICT_CRIMINAL = {
+    power_id: 'bail-and-sentencing',
+    relevance: 3,
+    quote:
+      'The district court shall have original jurisdiction in all matters and causes not excepted in this constitution, and such jurisdiction of special cases and proceedings as provided by law, and appellate jurisdiction of cases originating in inferior courts and tribunals in their respective districts as provided by law, and supervisory control over the same.',
+    source_url: CONSTITUTION,
+  };
+  const EVICTIONS = {
+    power_id: 'housing-court',
+    relevance: 2,
+    quote:
+      'The district or magistrate court of this state may exercise jurisdiction over any person with respect to any conduct in this state governed by the Uniform Owner-Resident Relations Act or with respect to any claim arising from a transaction subject to this act for a dwelling unit located within its jurisdictional boundaries.',
+    source_url: CH47,
+  };
+  const MAGISTRATE_CRIMINAL = {
+    power_id: 'bail-and-sentencing',
+    relevance: 2,
+    quote:
+      'Magistrates have jurisdiction in all cases of misdemeanors and petty misdemeanors, including offenses and complaints under ordinances of a county.',
+    source_url: CH35,
+  };
+  const METRO_CRIMINAL = {
+    power_id: 'bail-and-sentencing',
+    relevance: 2,
+    quote:
+      'In addition to the jurisdiction provided by law for magistrate courts, a metropolitan court shall have jurisdiction within the county boundaries over all: (1) offenses and complaints pursuant to ordinances of the county and of a municipality located within the county in which the court is located',
+    source_url: CH34,
+  };
+  const METRO_EVICTIONS = {
+    power_id: 'housing-court',
+    relevance: 2,
+    quote:
+      'Any party aggrieved by a judgment rendered by the metropolitan court in a civil action brought pursuant to the Uniform Owner-Resident Relations Act may appeal to the district court of the county in which the metropolitan court is located within fifteen days after the judgment was rendered.',
+    source_url: CH34,
+  };
+  const MUNICIPAL_ORDINANCES = {
+    power_id: 'bail-and-sentencing',
+    relevance: 2,
+    quote:
+      'Each municipal court has jurisdiction over all offenses and complaints under ordinances of the municipality and may issue subpoenas and warrants and punish for contempt.',
+    source_url: CH35,
+  };
+  const JANUARY_FIRST_AFTER = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+
+  /** Every court entry of the merged template: statewide, county and municipality entries. */
+  function courts() {
+    return templateOfficeEntries(template)
+      .map(({ entry }) => entry)
+      .filter((e) => COURT_TYPES.has(e.office_type));
+  }
+
+  function office(key: string, title: string) {
+    const found = officesOf(merged, key).filter((o) => o.title === title);
+    const [only] = found;
+    if (only === undefined || found.length !== 1) {
+      throw new Error(`expected one office ${title} in ${key}, got ${String(found.length)}`);
+    }
+    return only;
+  }
+
+  function powersOf(key: string, title: string) {
+    const slug = office(key, title).slug;
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => ({
+        power_id: p.power_id,
+        relevance: p.relevance,
+        quote: p.quote,
+        source_url: p.source_url,
+      }));
+  }
+
+  it('statute powers carry their quotes', () => {
+    // Art. VI, § 13 gives the district court every matter not excepted (felonies among them, which
+    // no other trial court tries); § 47-8-10(A) gives residential evictions to the district and
+    // magistrate courts alike.
+    for (const [key, title] of [
+      ['state:NM', 'Judge of the Fifth Judicial District Court'],
+      ['state:NM', 'Judge of the First Judicial District Court'],
+      [BERNALILLO, 'Judge of the Second Judicial District Court'],
+    ] as const) {
+      expect(powersOf(key, title), title).toEqual([DISTRICT_CRIMINAL, EVICTIONS]);
+    }
+    // § 34-8A-3(A): the Metropolitan Court holds the magistrate courts' jurisdiction and the
+    // county's and its municipalities' ordinances; § 34-8A-6(C): it decides eviction cases.
+    expect(powersOf(BERNALILLO, 'Judge of the Bernalillo County Metropolitan Court')).toEqual([
+      METRO_CRIMINAL,
+      METRO_EVICTIONS,
+    ]);
+    // § 35-3-4(A): misdemeanors and county ordinances; § 47-8-10(A): evictions.
+    for (const title of [
+      'Lea County Magistrate Judge, Division 1',
+      'Lea County Magistrate Judge, Division 4',
+    ]) {
+      expect(powersOf(LEA, title), title).toEqual([MAGISTRATE_CRIMINAL, EVICTIONS]);
+    }
+    expect(powersOf(LOS_ALAMOS, 'Los Alamos County Magistrate Judge')).toEqual([
+      MAGISTRATE_CRIMINAL,
+      EVICTIONS,
+    ]);
+    // § 35-14-2(A): a municipal court tries its municipality's ordinance cases, Los Alamos
+    // County's included (§ 35-14-1(A)); no section read gives it evictions.
+    for (const [key, title] of [
+      [LOS_ALAMOS, 'Los Alamos County Municipal Judge'],
+      [CORRALES, 'Corrales village Municipal Judge'],
+      [LOS_RANCHOS, 'Los Ranchos de Albuquerque village Municipal Judge'],
+      [CUBA, 'Cuba village Municipal Judge'],
+    ] as const) {
+      expect(powersOf(key, title), title).toEqual([MUNICIPAL_ORDINANCES]);
+    }
+    // Rio Rancho's judge is its entry's placeholder, which has no powers (PIPE-expand step 2), so
+    // the placeholder entries are given none.
+    expect(powersOf(RIO_RANCHO, 'Rio Rancho city Municipal Judge')).toEqual([]);
+    const lists = (pattern: RegExp) =>
+      courts()
+        .filter((e) => pattern.test(e.key))
+        .map((e) => e.powers.map((p) => [p.power, p.relevance, p.citation]));
+    const district = lists(/^district-court-\d+$/);
+    expect(district).toHaveLength(13);
+    for (const list of district) {
+      expect(list).toEqual([
+        ['bail-and-sentencing', 3, 'N.M. Const. art. VI, § 13'],
+        ['housing-court', 2, 'NMSA 1978, § 47-8-10(A)'],
+      ]);
+    }
+    const magistrates = lists(/^magistrate-court-/);
+    expect(magistrates).toHaveLength(32);
+    for (const list of magistrates) {
+      expect(list).toEqual([
+        ['bail-and-sentencing', 2, 'NMSA 1978, § 35-3-4(A)'],
+        ['housing-court', 2, 'NMSA 1978, § 47-8-10(A)'],
+      ]);
+    }
+    const municipal = lists(/^municipal-judge-/);
+    expect(municipal).toHaveLength(12);
+    for (const list of municipal) {
+      expect(list).toEqual([['bail-and-sentencing', 2, 'NMSA 1978, § 35-14-2(A)']]);
+    }
+    expect(lists(/^municipal-judges-/).flat()).toEqual([]);
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The appellate type has no national default and no id covers appellate review or the
+    // Supreme Court's superintending control (art. VI, § 3): no rows.
+    expect(powersOf('state:NM', 'Justice of the New Mexico Supreme Court')).toEqual([]);
+    expect(powersOf('state:NM', 'Judge of the New Mexico Court of Appeals')).toEqual([]);
+    // The probate judge's estates jurisdiction (art. VI, § 23) has no id, so the entry gives no
+    // powers and the trial judge's national defaults stand, unquoted.
+    for (const [key, title] of [
+      [BERNALILLO, 'Bernalillo County Probate Judge'],
+      [LEA, 'Lea County Probate Judge'],
+    ] as const) {
+      expect(powersOf(key, title), title).toEqual([
+        { power_id: 'bail-and-sentencing', relevance: 3, quote: null, source_url: null },
+        { power_id: 'housing-court', relevance: 2, quote: null, source_url: null },
+      ]);
+    }
+  });
+
+  it('trial courts sit on their county unions', () => {
+    // § 34-6-1(E): the fifth judicial district is Eddy, Chaves and Lea; § 34-6-8: twelve judges.
+    // The judicial branch's list of courts by district names the same three counties.
+    const fifth = office('state:NM', 'Judge of the Fifth Judicial District Court');
+    expect([fifth.office_type_id, fifth.seats, fifth.term_years, fifth.district_key]).toEqual([
+      'trial-judge',
+      12,
+      6,
+      'county_union:NM:court-district-5',
+    ]);
+    expect(template.county_sets.find((s) => s.id === 'court-district-5')?.counties).toEqual([
+      '35015',
+      '35005',
+      '35025',
+    ]);
+    expect(
+      merged.expand.districts.some((d) => d.source_key === 'county_union:NM:court-district-5'),
+    ).toBe(true);
+    // § 34-6-1(A): Los Alamos lies in the First Judicial District, with eleven judges (§ 34-6-4).
+    const first = office('state:NM', 'Judge of the First Judicial District Court');
+    expect([first.seats, first.term_years, first.district_key]).toEqual([
+      11,
+      6,
+      'county_union:NM:court-district-1',
+    ]);
+  });
+
+  it('courts of one county are county offices', () => {
+    // The Second Judicial District is Bernalillo County alone (§ 34-6-1(B)), with 31 judges
+    // (§ 34-6-5); the Metropolitan Court is Bernalillo County's (§ 34-8A-1), with 19 (§ 34-8A-8(C));
+    // each county is a probate court district with one judge (§ 34-7-1(A)).
+    const view = (key: string, title: string) => {
+      const o = office(key, title);
+      return [o.seats, o.term_years, o.district_key];
+    };
+    expect(view(BERNALILLO, 'Judge of the Second Judicial District Court')).toEqual([
+      31,
+      6,
+      'tiger:county:35001',
+    ]);
+    expect(view(BERNALILLO, 'Judge of the Bernalillo County Metropolitan Court')).toEqual([
+      19,
+      4,
+      'tiger:county:35001',
+    ]);
+    expect(view(LEA, 'Lea County Probate Judge')).toEqual([1, 4, 'tiger:county:35025']);
+  });
+
+  it('terms start as the law says', () => {
+    // Art. XX, § 3(A): the term of every state, county or district officer begins on the first day
+    // of January after the election (the appellate, district, metropolitan, magistrate and probate
+    // courts); § 1-22-18: a municipal judge elected at a regular local election begins on January 1
+    // after it. No section read fixes the start of a term won at a municipal officer election or of
+    // Los Alamos County's municipal judge.
+    const all = courts();
+    expect(all).toHaveLength(73);
+    const cited = (e: (typeof all)[number]) =>
+      e.term_start === null ? null : `${e.term_start.citation} ${e.term_start.source_url}`;
+    const constitutional = all.filter(
+      (e) => cited(e) === `N.M. Const. art. XX, § 3(A) ${CONSTITUTION}`,
+    );
+    expect(constitutional.map((e) => e.key).sort()).toEqual(
+      [
+        'supreme-court',
+        'court-of-appeals',
+        ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map((n) => `district-court-${String(n)}`),
+        'metropolitan-court',
+        ...all.filter((e) => e.key.startsWith('magistrate-court-')).map((e) => e.key),
+        'probate-judge',
+      ].sort(),
+    );
+    expect(constitutional).toHaveLength(49);
+    const local = all.filter((e) => cited(e) === `NMSA 1978, § 1-22-18 ${CH1}`);
+    expect(local.map((e) => e.key).sort()).toEqual(
+      ['2025', '2027', 'unanchored']
+        .flatMap((group) => [1, 2, 3].map((n) => `municipal-judge-local-${group}-${String(n)}`))
+        .sort(),
+    );
+    for (const e of [...constitutional, ...local]) {
+      expect(e.term_start?.value, e.key).toEqual(JANUARY_FIRST_AFTER);
+    }
+    // The rest: Los Alamos County's municipal judge, the municipal officer election entries and
+    // every placeholder twin (no term of its own, PIPE-expand step 2).
+    expect(
+      all
+        .filter((e) => e.term_start === null)
+        .map((e) => e.key)
+        .filter((k) => !k.startsWith('municipal-judges-')),
+    ).toEqual([
+      'municipal-judge-los-alamos',
+      'municipal-judge-officer-2026',
+      'municipal-judge-officer-unanchored',
+    ]);
+    expect(all.filter((e) => e.term_start === null)).toHaveLength(15);
   });
 });
