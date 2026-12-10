@@ -135,9 +135,7 @@ describe('AR school and education rules', () => {
     // The first Monday in March 2028 is March 6, so the preferential primary is Tuesday March 7;
     // the general is November 7. The first Monday in November 2027 is November 1; the eighth day
     // after is Tuesday November 9, a business day; 90 days before it is Wednesday August 11.
-    expect(
-      rules.contests({ office: office(), year: 2028 }).map((c) => [c.date, c.kind]),
-    ).toEqual([
+    expect(rules.contests({ office: office(), year: 2028 }).map((c) => [c.date, c.kind])).toEqual([
       ['2028-03-07', 'general'],
       ['2028-11-07', 'general_runoff'],
     ]);

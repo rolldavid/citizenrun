@@ -219,11 +219,7 @@ function calendarFor(d: IsoDate, holidays: StateHolidays): HolidayCalendar {
 }
 
 /** The closing day, moved off a weekend or legal holiday with § 7-1-108's citation when it moves. */
-function closing(
-  unrolled: IsoDate,
-  window: Citation,
-  holidays: StateHolidays,
-): Computed<IsoDate> {
+function closing(unrolled: IsoDate, window: Citation, holidays: StateHolidays): Computed<IsoDate> {
   const rolled = roll(unrolled, 'next_business_day', calendarFor(unrolled, holidays));
   return rolled === unrolled ? computed(unrolled, window) : computed(rolled, ROLL);
 }

@@ -4,8 +4,7 @@ state: 'AR'
 government_types:
   - key: 'school-district'
     kind: 'school_district'
-    unit_type_codes:
-      - 5
+    unit_type_codes: null
     school_levels:
       - '03 - ELEMENTARY AND SECONDARY'
     elected:
@@ -16,7 +15,10 @@ government_types:
     offices:
       - key: 'board-of-directors'
         office_type: 'school-board'
-        applies_to: null
+        applies_to:
+          name_pattern: '^(?!(Lee County|Helena-West Helena|Blytheville|Marvell) School District$)'
+          population_min: null
+          population_max: null
         title: '{jurisdiction} Board of Directors'
         seats:
           arrangement: 'at_large'
