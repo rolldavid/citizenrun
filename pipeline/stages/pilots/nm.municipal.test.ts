@@ -9,9 +9,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRulesPart } from '@citizenrun/rules';
+import { nmRules } from '@citizenrun/rules/states/nm';
 import { nmMunicipalPart } from '@citizenrun/rules/states/nm/municipal';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment, serializeTemplate } from '../../templates/fragments.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
@@ -355,5 +358,248 @@ describe('New Mexico municipal family', () => {
       expect(officesOf(run, key).length, key).toBeGreaterThan(0);
     }
     expect(run.deadlines.checks.find((c) => c.name === 'rules_plausible')?.passed).toBe(true);
+  });
+});
+
+// The statute pass (D-942): the merged template, the folder data/templates/nm/, expanded with the
+// registered module over this family's saved units. Every governing-body entry carries the powers
+// the Municipal Code (NMSA 1978, chapter 3), the Property Tax Code (chapter 7), the Public Employee
+// Bargaining Act (chapter 10) and the Local Election Act (chapter 1) grant a municipality or its
+// governing body. The mayor entries group mayor-council, commission-manager and charter
+// municipalities, whose mayors' powers differ by form (§§ 3-11-1, 3-14-10), so they keep their
+// type's defaults. New Mexico has no township government (§ 3-1-2(G)), so no township officer case
+// is written. Expected values are written by hand from the fragment and its cited sections.
+type PowerRow = [power: string, relevance: number];
+
+const MERGED = join(repoRoot(), 'data', 'templates', 'nm');
+const NMSA_CH1 = 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do';
+const NMSA_CH3 = 'https://nmonesource.com/nmos/nmsa-unanno/en/18504/1/document.do';
+const NMSA_CH7 = 'https://nmonesource.com/nmos/nmsa-unanno/en/18507/1/document.do';
+const NMSA_CH10 = 'https://nmonesource.com/nmos/nmsa-unanno/en/18510/1/document.do';
+
+const GOVERNING_BODY: readonly PowerRow[] = [
+  ['zoning-land-use', 3],
+  ['building-energy-codes', 2],
+  ['property-tax-levy', 1],
+  ['tax-abatements', 3],
+  ['public-employee-bargaining', 2],
+  ['police-jail-budget', 2],
+  ['public-health-programs', 2],
+  ['public-hospital-governance', 2],
+  ['local-transport-funding', 2],
+  ['water-supply-rates', 3],
+  ['public-power-governance', 3],
+  ['public-fund-investment', 2],
+  ['local-campaign-finance', 2],
+];
+const GOVERNING_BODY_KEYS = [
+  'albuquerque-council-district',
+  'rio-rancho-council-district',
+  'las-cruces-council-district',
+  'governing-body-local',
+  'governing-body-officer',
+  'governing-body-unscheduled',
+];
+const MAYOR_KEYS = [
+  'mayor-local-2025-1',
+  'mayor-local-2025-2',
+  'mayor-local-2025-3',
+  'mayor-local-2025-4',
+  'mayor-local-2027-1',
+  'mayor-local-2027-2',
+  'mayor-local-2027-3',
+  'mayor-local-2027-4',
+  'mayor-officer-2026-1',
+];
+const ZONING_QUOTE =
+  'For the purpose of promoting health, safety, morals or the general welfare, a zoning authority may regulate and restrict within its jurisdiction the: (1) height, number of stories and size of buildings and other structures; (2) percentage of a lot that may be occupied; (3) size of yards, courts and other open space; (4) density of population; and (5) location and use of buildings, structures and land for trade, industry, residence or other purposes.';
+const LEVY_QUOTE =
+  'No later than September 1 of each year, the secretary of finance and administration shall by written order set the property tax rates for the governmental units sharing in the tax in accordance with the Property Tax Code and the budget of each as approved by the department of finance and administration.';
+const BARGAINING_QUOTE =
+  'public employers and exclusive representatives: (1) shall bargain in good faith on wages, hours and all other terms and conditions of employment and other issues agreed to by the parties.';
+const PUBLIC_FINANCING_QUOTE =
+  'In any municipality implementing public financing for its municipal elections consistent with this section and notwithstanding any provision to the contrary in the ordinances or charter of the municipality:';
+
+/** Rows sorted by their first item, the power id. */
+function byPower<T extends readonly [string, ...unknown[]]>(list: readonly T[]): T[] {
+  return [...list].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+}
+
+describe('New Mexico statute pass, municipal', () => {
+  let merged: PilotRun;
+  let mergedLasCruces: PilotRun;
+  let template: StateTemplate;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: nmRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+    mergedLasCruces = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: nmRules,
+      units: await loadPilotUnits(LAS_CRUCES_FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+    template = merged.template.template;
+  }, 120_000);
+
+  function entry(key: string): OfficeEntry {
+    const found = template.government_types.flatMap((t) => t.offices).filter((o) => o.key === key);
+    expect(found, key).toHaveLength(1);
+    const [one] = found;
+    if (one === undefined) throw new Error(key);
+    return one;
+  }
+
+  /** An office's power rows, as the expansion writes them. */
+  function powerRows(from: PilotRun, unit: string, title: string) {
+    const found = officesOf(from, unit).filter((o) => o.title === title);
+    expect(found, title).toHaveLength(1);
+    const slug = found[0]?.slug ?? '';
+    return byPower(
+      from.expand.officePowers
+        .filter((p) => p.office_key === slug)
+        .map((p) => [p.power_id, p.relevance, p.quote, p.source_url] as const),
+    );
+  }
+
+  /** The rows an entry's list gives, in the expansion's shape. */
+  function entryRows(key: string) {
+    return byPower(
+      entry(key).powers.map((p) => [p.power, p.relevance, p.quote, p.source_url] as const),
+    );
+  }
+
+  it('statute powers carry their quotes', () => {
+    const own = new Set(
+      fragment.template.government_types.flatMap((t) => t.offices.map((o) => o.key)),
+    );
+    const found: Record<string, PowerRow[]> = {};
+    for (const o of template.government_types.flatMap((t) => t.offices)) {
+      if (!own.has(o.key) || o.powers.length === 0) continue;
+      found[o.key] = o.powers.map((p): PowerRow => [p.power, p.relevance]);
+      for (const p of o.powers) {
+        expect(p.quote.trim(), `${o.key} ${p.power}`).not.toBe('');
+        expect(p.citation.startsWith('NMSA 1978, § '), `${o.key} ${p.power}`).toBe(true);
+        expect([NMSA_CH1, NMSA_CH3, NMSA_CH7, NMSA_CH10], `${o.key} ${p.power}`).toContain(
+          p.source_url,
+        );
+      }
+    }
+    expect(found).toEqual(Object.fromEntries(GOVERNING_BODY_KEYS.map((k) => [k, GOVERNING_BODY])));
+
+    // Albuquerque's, Rio Rancho's and Las Cruces's district councilors carry their entries' quoted
+    // rows in place of the city-council defaults.
+    const albuquerque = powerRows(merged, ALBUQUERQUE, 'Albuquerque city Council, District 1');
+    expect(albuquerque).toEqual(entryRows('albuquerque-council-district'));
+    expect(albuquerque.map(([power, relevance]) => [power, relevance])).toEqual(
+      byPower([...GOVERNING_BODY]),
+    );
+    expect(albuquerque.find(([power]) => power === 'zoning-land-use')).toEqual([
+      'zoning-land-use',
+      3,
+      ZONING_QUOTE,
+      NMSA_CH3,
+    ]);
+    // The Department of Finance and Administration sets the rate on the municipality's approved
+    // budget (§ 7-38-33(A)): the governing body acts by its budget only.
+    expect(albuquerque.find(([power]) => power === 'property-tax-levy')).toEqual([
+      'property-tax-levy',
+      1,
+      LEVY_QUOTE,
+      NMSA_CH7,
+    ]);
+    expect(albuquerque.find(([power]) => power === 'public-employee-bargaining')).toEqual([
+      'public-employee-bargaining',
+      2,
+      BARGAINING_QUOTE,
+      NMSA_CH10,
+    ]);
+    expect(albuquerque.find(([power]) => power === 'local-campaign-finance')).toEqual([
+      'local-campaign-finance',
+      2,
+      PUBLIC_FINANCING_QUOTE,
+      NMSA_CH1,
+    ]);
+    expect(powerRows(merged, RIO_RANCHO, 'Rio Rancho city Council, District 6')).toEqual(
+      entryRows('rio-rancho-council-district'),
+    );
+    expect(powerRows(mergedLasCruces, LAS_CRUCES, 'Las Cruces city Council, District 3')).toEqual(
+      entryRows('las-cruces-council-district'),
+    );
+    // No section read lets a municipality control rent or set a local wage, and a regulated
+    // utility's rates are not the governing body's: none of those defaults is carried.
+    for (const absent of ['rent-tenant-rules', 'local-wage-labor-standards', 'utility-rates']) {
+      expect(
+        albuquerque.some(([power]) => power === absent),
+        absent,
+      ).toBe(false);
+    }
+    // A placeholder governing body's office gets no power rows (PIPE-expand step 2), whatever its
+    // entry carries.
+    expect(
+      entry('governing-body-local').powers.map((p): PowerRow => [p.power, p.relevance]),
+    ).toEqual(GOVERNING_BODY);
+    expect(powerRows(merged, CORRALES, 'Corrales village Governing Body')).toEqual([]);
+    expect(powerRows(merged, BERNALILLO, 'Bernalillo town Governing Body')).toEqual([]);
+    expect(powerRows(merged, CUBA, 'Cuba village Governing Body')).toEqual([]);
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The mayor entries write no powers, so each mayor keeps the type's national defaults
+    // (data/relevance-defaults.yaml), each with no quote.
+    for (const key of MAYOR_KEYS) {
+      expect(entry(key).powers, key).toEqual([]);
+    }
+    const defaults = [
+      ['public-employee-bargaining', 2, null, null],
+      ['rent-tenant-rules', 3, null, null],
+      ['zoning-land-use', 3, null, null],
+    ];
+    expect(powerRows(merged, ALBUQUERQUE, 'Albuquerque city Mayor')).toEqual(defaults);
+    expect(powerRows(merged, RIO_RANCHO, 'Rio Rancho city Mayor')).toEqual(defaults);
+    expect(powerRows(mergedLasCruces, LAS_CRUCES, 'Las Cruces city Mayor')).toEqual(defaults);
+  });
+
+  it('terms start as the law says', () => {
+    // NMSA 1978, § 1-22-18: "The term of office of a candidate elected in a regular local election
+    // or ensuing top-two runoff election shall begin on January 1 following the candidate's
+    // election". The governing body elected at the regular local election now carries it, as the
+    // mayors of that election and the Albuquerque and Las Cruces districts already did.
+    const local = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+    for (const key of [
+      'governing-body-local',
+      'mayor-local-2025-1',
+      'mayor-local-2027-4',
+      'albuquerque-council-district',
+      'las-cruces-council-district',
+    ]) {
+      const start = entry(key).term_start;
+      expect([start?.value, start?.citation, start?.source_url], key).toEqual([
+        local,
+        'NMSA 1978, § 1-22-18',
+        NMSA_CH1,
+      ]);
+    }
+    // The regular local election of 2 November 2027: terms begin on 1 January 2028.
+    const rule = entry('governing-body-local').term_start?.value;
+    expect(rule === undefined ? null : termStartDate(rule, 2027)).toBe('2028-01-01');
+    // § 1-22-3.1(F) starts a municipal officer election's terms on the first day of the month after
+    // the election, or after the runoff where a municipality provides a top-two runoff; Rio Rancho
+    // provides one and no source read says which of the others do, so these entries have no rule.
+    // Cuba village is on neither published list, so its election, and the rule, are not known.
+    for (const key of [
+      'mayor-officer-2026-1',
+      'rio-rancho-council-district',
+      'governing-body-officer',
+      'governing-body-unscheduled',
+    ]) {
+      expect(entry(key).term_start, key).toBeNull();
+    }
   });
 });
