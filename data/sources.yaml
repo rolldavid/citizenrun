@@ -12075,7 +12075,7 @@
 
 - id: az-elections-maricopa-gov
   kind: crawl_host
-  name: "Maricopa County's elections calendar and candidate pages (the counties family's calendar_pages; per-precinct justice entries)"
+  name: 'Maricopa County Elections Department: candidates'
   publisher: 'The site at elections.maricopa.gov'
   url: https://elections.maricopa.gov/candidates.html
   terms_url: null
@@ -12095,7 +12095,7 @@
 
 - id: az-recorder-pima-gov
   kind: crawl_host
-  name: "Pima County Recorder's party page and election calendar (county calendar_pages)"
+  name: 'Pima County Recorder: political parties'
   publisher: 'The site at recorder.pima.gov'
   url: https://recorder.pima.gov/PoliticalParties
   terms_url: null
@@ -12115,7 +12115,7 @@
 
 - id: az-coconino-az-gov
   kind: crawl_host
-  name: "Coconino County's board size (three or five members, A.R.S. 11-211)"
+  name: 'Coconino County Board of Supervisors'
   publisher: 'The site at www.coconino.az.gov'
   url: https://www.coconino.az.gov/131/Board-of-Supervisors
   terms_url: null
@@ -12135,7 +12135,7 @@
 
 - id: az-navajocountyaz-gov
   kind: crawl_host
-  name: "Navajo County's board size (three or five members, A.R.S. 11-211)"
+  name: 'Navajo County Board of Supervisors'
   publisher: 'The site at www.navajocountyaz.gov'
   url: https://www.navajocountyaz.gov/Departments/Board-of-Supervisors
   terms_url: null
@@ -12155,7 +12155,7 @@
 
 - id: az-census-gov
   kind: dataset
-  name: "Pinal County's 2020 decennial population, which countyPay needs for A.R.S. 11-419's 500,000 line"
+  name: 'QuickFacts: Pinal County, Arizona'
   publisher: 'U.S. Census Bureau'
   url: https://www.census.gov/quickfacts/fact/table/pinalcountyarizona/POP010220
   terms_url: https://www.census.gov/about/policies/citation.html
@@ -12177,7 +12177,7 @@
 
 - id: az-yumacountyaz-gov
   kind: crawl_host
-  name: "Yuma County's 2026 special district nomination window and write-in deadline"
+  name: 'Yuma County Election Services: running for office'
   publisher: 'The site at www.yumacountyaz.gov'
   url: https://www.yumacountyaz.gov/government/election-services/running-for-office
   terms_url: null
@@ -12217,7 +12217,7 @@
 
 - id: az-peoriaaz-gov
   kind: crawl_host
-  name: "Peoria's council size (left on the statute default as a local exception)"
+  name: 'City of Peoria, Arizona'
   publisher: 'The site at www.peoriaaz.gov'
   url: https://www.peoriaaz.gov/
   terms_url: null
@@ -12237,7 +12237,7 @@
 
 - id: az-tempe-gov
   kind: crawl_host
-  name: "Tempe's council size (left on the statute default as a local exception)"
+  name: 'City of Tempe'
   publisher: 'The site at www.tempe.gov'
   url: https://www.tempe.gov/
   terms_url: null
@@ -12257,7 +12257,7 @@
 
 - id: az-gilbertaz-gov
   kind: crawl_host
-  name: "Gilbert town's council size (left on the statute default as a local exception)"
+  name: 'Town of Gilbert'
   publisher: 'The site at www.gilbertaz.gov'
   url: https://www.gilbertaz.gov/
   terms_url: null
@@ -12317,7 +12317,7 @@
 
 - id: az-azed-gov
   kind: crawl_host
-  name: "Arizona's Superintendent of Public Instruction's page (the officeholder's roster)"
+  name: 'Arizona Department of Education: Superintendent of Public Instruction'
   publisher: 'The site at www.azed.gov'
   url: https://www.azed.gov/superintendent
   terms_url: null
@@ -12377,7 +12377,7 @@
 
 - id: ca-lacity-gov
   kind: crawl_host
-  name: "The City of Los Angeles's charter page and elected officials page (the charter's own text is on a challenged publisher host)"
+  name: 'City of Los Angeles: City Charter, Rules and Codes'
   publisher: 'The site at lacity.gov'
   url: https://lacity.gov/government/city-charter-rules-and-codes
   terms_url: null
@@ -12417,7 +12417,7 @@
 
 - id: ca-bakersfieldcity-us
   kind: crawl_host
-  name: "Bakersfield's council description (drawn by the page's script)"
+  name: 'City of Bakersfield: City Council'
   publisher: 'The site at www.bakersfieldcity.us'
   url: https://www.bakersfieldcity.us/city-council
   terms_url: null
@@ -12457,7 +12457,7 @@
 
 - id: co-logancounty-colorado-gov
   kind: crawl_host
-  name: "Logan County's recorder notes (a county candidate lead)"
+  name: 'Logan County, Colorado'
   publisher: 'The site at logancounty.colorado.gov'
   url: https://logancounty.colorado.gov/
   terms_url: null
@@ -12477,7 +12477,7 @@
 
 - id: co-kitcarsoncounty-colorado-gov
   kind: crawl_host
-  name: "Kit Carson County's how-to-run guide (a county candidate lead)"
+  name: 'Kit Carson County, Colorado'
   publisher: 'The site at kitcarsoncounty.colorado.gov'
   url: https://kitcarsoncounty.colorado.gov/
   terms_url: null
@@ -12497,7 +12497,7 @@
 
 - id: co-chaffeeclerk-colorado-gov
   kind: crawl_host
-  name: "Chaffee County's 2024 candidate guide (the 2024 roll of the judicial retention dates)"
+  name: 'Chaffee County Clerk and Recorder: Candidate Guide 2024'
   publisher: 'The site at chaffeeclerk.colorado.gov'
   url: https://chaffeeclerk.colorado.gov/sites/chaffeeclerk/files/Candidate%20Guide%202024.pdf
   terms_url: null
@@ -12517,7 +12517,7 @@
 
 - id: co-townofpaonia-colorado-gov
   kind: crawl_host
-  name: "Paonia's municipal election page (the town's nomination petition rules)"
+  name: 'Town of Paonia: 2026 municipal election important dates'
   publisher: 'The site at townofpaonia.colorado.gov'
   url: https://townofpaonia.colorado.gov/2026-municipal-election-important-dates
   terms_url: null
@@ -12537,7 +12537,7 @@
 
 - id: co-townofignacio-colorado-gov
   kind: crawl_host
-  name: "Ignacio's 2026 municipal election page (nomination petition rules)"
+  name: 'Town of Ignacio: Election Calendar 2026'
   publisher: 'The site at townofignacio.colorado.gov'
   url: https://townofignacio.colorado.gov/sites/townofignacio/files/documents/Election%20Calendar%202026.pdf
   terms_url: null
@@ -12557,7 +12557,7 @@
 
 - id: co-townofbreckenridge-com
   kind: crawl_host
-  name: "Breckenridge's 2024 candidate guide (nomination petition rules)"
+  name: 'Town of Breckenridge: 2024 candidate guide'
   publisher: 'The site at www.townofbreckenridge.com'
   url: https://www.townofbreckenridge.com/home/showpublisheddocument/23861/638357379389100000
   terms_url: null
@@ -12577,7 +12577,7 @@
 
 - id: co-townofgrandlake-com
   kind: crawl_host
-  name: "Grand Lake's municipal election page (nomination petition rules)"
+  name: 'Town of Grand Lake: municipal election'
   publisher: 'The site at www.townofgrandlake.com'
   url: https://www.townofgrandlake.com/node/5202
   terms_url: null
@@ -12597,7 +12597,7 @@
 
 - id: co-fairplayco-us
   kind: crawl_host
-  name: "Fairplay's municipal election page (nomination petition rules)"
+  name: 'Town of Fairplay: elections'
   publisher: 'The site at www.fairplayco.us'
   url: https://www.fairplayco.us/clerk/page/elections
   terms_url: null
@@ -12616,7 +12616,7 @@
 
 - id: co-bennett-co-us
   kind: crawl_host
-  name: "Bennett's municipal election pages (the connection timed out; a gap retried by the crawl)"
+  name: 'Town of Bennett'
   publisher: 'The site at www.bennett.co.us'
   url: https://www.bennett.co.us/
   terms_url: null
@@ -12675,7 +12675,7 @@
 
 - id: co-dlg-colorado-gov
   kind: crawl_host
-  name: "The Division of Local Government's special district pages (self-nomination and write-in rules, RTD pay)"
+  name: 'Division of Local Government: special district elections'
   publisher: 'The site at dlg.colorado.gov'
   url: https://dlg.colorado.gov/special-district-elections
   terms_url: null
@@ -12695,7 +12695,7 @@
 
 - id: co-dola-colorado-gov
   kind: crawl_host
-  name: "Special districts' contacts and election filings in the Department of Local Affairs' Local Government Information System (behind a terms checkbox and a reCAPTCHA)"
+  name: 'Local Government Information System'
   publisher: 'The site at dola.colorado.gov'
   url: https://dola.colorado.gov/dlg_lgis_ui_pu/
   terms_url: https://dola.colorado.gov/dlg_lgis_ui_pu/publicTerms.jsf
@@ -12716,7 +12716,7 @@
 
 - id: co-treasury-colorado-gov
   kind: crawl_host
-  name: "The Colorado State Treasurer's page (the officeholder's roster)"
+  name: 'Colorado State Treasurer'
   publisher: 'The site at treasury.colorado.gov'
   url: https://treasury.colorado.gov/
   terms_url: null
@@ -12736,7 +12736,7 @@
 
 - id: us-constitution-congress-gov
   kind: crawl_host
-  name: "U.S. Const. art. I, sec. 3 for the District's federal block (no field cites it yet)"
+  name: 'Constitution Annotated: Article I'
   publisher: 'The site at constitution.congress.gov'
   url: https://constitution.congress.gov/constitution/article-1/
   terms_url: null
@@ -12757,7 +12757,7 @@
 
 - id: dc-dcboe-org
   kind: dataset
-  name: "The Board of Elections' certified results of 2014 to 2026 (the archive page lists them only through its script)"
+  name: 'DC Board of Elections: election results archives'
   publisher: 'District of Columbia Board of Elections'
   url: https://dcboe.org/elections/election-results-archives
   terms_url: https://dcboe.org/elections/2026-elections
@@ -12799,7 +12799,7 @@
 
 - id: ga-legis-ga-gov
   kind: crawl_host
-  name: "The General Assembly's bill search, which its own script runs with a token it derives itself (the party family's H.B. 479 of 2001)"
+  name: 'Georgia General Assembly: legislation'
   publisher: 'The site at www.legis.ga.gov'
   url: https://www.legis.ga.gov/legislation/all
   terms_url: null
@@ -12819,7 +12819,7 @@
 
 - id: hi-hawaiicounty-gov
   kind: crawl_host
-  name: "The County of Hawaii Charter: term limits of the mayor, prosecuting attorney and council, and the values now cited to the Office of Elections' manuals"
+  name: 'County of Hawaii: County Charter'
   publisher: 'The site at www.hawaiicounty.gov'
   url: https://www.hawaiicounty.gov/our-county/legislative/office-of-the-county-clerk/county-charter/county-charter-pdf
   terms_url: null
@@ -12879,7 +12879,7 @@
 
 - id: id-ketchumidaho-org
   kind: crawl_host
-  name: "The Secretary of State's 2023 election calendar as Ketchum republishes it (the special-districts family's 2023 year)"
+  name: 'City of Ketchum: 2023 election calendar'
   publisher: 'The site at www.ketchumidaho.org'
   url: https://www.ketchumidaho.org/sites/default/files/fileattachments/administration/page/34461/2023electioncalendar.pdf
   terms_url: null
@@ -12899,7 +12899,7 @@
 
 - id: il-chicagoelections-gov
   kind: crawl_host
-  name: "The Chicago Board of Election Commissioners' own municipal filing calendars (10 ILCS 5/10-6(4) windows), cited today through the Cook County Clerk"
+  name: 'Chicago Board of Election Commissioners'
   publisher: 'The site at chicagoelections.gov'
   url: https://chicagoelections.gov/
   terms_url: null
@@ -12919,7 +12919,7 @@
 
 - id: il-chicagoelections-gov-elected-school-board-candidates
   kind: crawl_host
-  name: 'The Chicago Board of Education petition-filing schedule (20 subdistricts and the president from 2026)'
+  name: 'Chicago Board of Election Commissioners: petition filing schedule for Chicago elected school board candidates'
   publisher: 'The site at chicagoelections.gov'
   url: https://chicagoelections.gov/news/petition-filing-schedule-chicago-elected-school-board-candidates
   terms_url: null
@@ -12939,7 +12939,7 @@
 
 - id: il-lakecountyil-gov
   kind: crawl_host
-  name: "Lake County Clerk's campaign disclosure page: where local candidates file"
+  name: 'Lake County Clerk: campaign disclosure filings'
   publisher: 'The site at www.lakecountyil.gov'
   url: https://www.lakecountyil.gov/305/Campaign-Disclosure-Filings
   terms_url: null
@@ -12959,7 +12959,7 @@
 
 - id: il-knoxcountyil-gov
   kind: crawl_host
-  name: "Knox County Clerk's campaign disclosure page: where local candidates file"
+  name: 'Knox County Clerk: campaign disclosure'
   publisher: 'The site at www.knoxcountyil.gov'
   url: https://www.knoxcountyil.gov/departments/county_clerk/elections_information/general_information_about_elections/campaign_disclosure.php
   terms_url: null
@@ -12979,7 +12979,7 @@
 
 - id: il-stclaircountyil-gov
   kind: crawl_host
-  name: "St. Clair County Clerk's 2026 election resources list, whose form links are drawn by a script"
+  name: 'St. Clair County Clerk: 2026 election resources'
   publisher: 'The site at www.stclaircountyil.gov'
   url: https://www.stclaircountyil.gov/departments/county-clerk/elections/2026-election-resources
   terms_url: null
@@ -12999,7 +12999,7 @@
 
 - id: in-api-iga-in-gov
   kind: crawl_host
-  name: 'The Indiana Code and session laws through the General Assembly API, which needs a key'
+  name: 'Indiana General Assembly API'
   publisher: 'The site at api.iga.in.gov'
   url: https://api.iga.in.gov/
   terms_url: null
@@ -13021,7 +13021,7 @@
 
 - id: ia-linncountyiowa-gov
   kind: crawl_host
-  name: "Linn County Auditor's election page (calendar_pages) and the board's supervisor plan"
+  name: 'Linn County, Iowa'
   publisher: 'The site at www.linncountyiowa.gov'
   url: https://www.linncountyiowa.gov/
   terms_url: null
@@ -13041,7 +13041,7 @@
 
 - id: ia-scottcountyiowa-gov
   kind: crawl_host
-  name: "Scott County's elected officials and about pages (the supervisor plan)"
+  name: 'Scott County, Iowa'
   publisher: 'The site at www.scottcountyiowa.gov'
   url: https://www.scottcountyiowa.gov/
   terms_url: null
@@ -13061,7 +13061,7 @@
 
 - id: ia-elections-scottcountyiowa-gov
   kind: crawl_host
-  name: "Scott County Auditor's election pages (calendar_pages; Davenport's council form)"
+  name: 'Scott County Auditor: elections'
   publisher: 'The site at elections.scottcountyiowa.gov'
   url: https://elections.scottcountyiowa.gov/
   terms_url: null
@@ -13081,7 +13081,7 @@
 
 - id: ia-elections-pottcounty-ia-gov
   kind: crawl_host
-  name: "Pottawattamie County Auditor's election pages (primary filing dates)"
+  name: 'Pottawattamie County Auditor: elections'
   publisher: 'The site at elections.pottcounty-ia.gov'
   url: https://elections.pottcounty-ia.gov/
   terms_url: null
@@ -13101,7 +13101,7 @@
 
 - id: ia-dmschools-org
   kind: crawl_host
-  name: "Des Moines Public Schools' board election page and board policy series 200"
+  name: 'Des Moines Public Schools'
   publisher: 'The site at dmschools.org'
   url: https://dmschools.org/
   terms_url: null
@@ -13121,7 +13121,7 @@
 
 - id: me-mainecampaignfinance-com
   kind: crawl_host
-  name: "Maine candidates' cash on hand and transactions from the Ethics Commission's disclosure site; state and county cash read not known yet today"
+  name: 'Maine Ethics Commission: campaign finance public site'
   publisher: 'The site at www.mainecampaignfinance.com'
   url: https://www.mainecampaignfinance.com/PublicSite/homepage.aspx
   terms_url: null
@@ -13141,7 +13141,7 @@
 
 - id: me-maine-gov
   kind: crawl_host
-  name: "The Ethics Commission's guidebooks, filing schedules and data download page"
+  name: 'Maine Commission on Governmental Ethics and Election Practices'
   publisher: 'The site at www.maine.gov'
   url: https://www.maine.gov/ethics/
   terms_url: null
@@ -13201,7 +13201,7 @@
 
 - id: md-mdcourts-gov
   kind: crawl_host
-  name: "The Judiciary's orders (the 2022 primary move) and appellate court pages, cited today through the State Board's calendar"
+  name: 'Maryland Judiciary'
   publisher: 'The site at mdcourts.gov'
   url: https://mdcourts.gov/
   terms_url: null
@@ -13221,7 +13221,7 @@
 
 - id: md-courts-state-md-us
   kind: crawl_host
-  name: "The Court of Appeals' order of March 2022 moving the primary to 19 July"
+  name: 'Maryland Judiciary: news release of March 15, 2022'
   publisher: 'The site at www.courts.state.md.us'
   url: https://www.courts.state.md.us/media/news/2022/pr20220315
   terms_url: null
@@ -13241,7 +13241,7 @@
 
 - id: ma-worcesterma-gov
   kind: crawl_host
-  name: "Worcester's election calendar (redirected to an unauthorized page)"
+  name: 'City of Worcester: election calendar'
   publisher: 'The site at worcesterma.gov'
   url: https://worcesterma.gov/elections/election-calendar
   terms_url: null
@@ -13261,7 +13261,7 @@
 
 - id: ma-worcesterma-gov-applications-election-calendar
   kind: crawl_host
-  name: "Worcester's election calendar application, whose dates are drawn by a script"
+  name: 'City of Worcester: election calendar application'
   publisher: 'The site at www1.worcesterma.gov'
   url: https://www1.worcesterma.gov/applications/election_calendar
   terms_url: null
@@ -13281,7 +13281,7 @@
 
 - id: ma-springfield-ma-gov
   kind: crawl_host
-  name: "Springfield's ward representation (calendar_pages and ward count)"
+  name: 'City of Springfield: ward representation'
   publisher: 'The site at www.springfield-ma.gov'
   url: https://www.springfield-ma.gov/elections/ward-representation
   terms_url: null
@@ -13300,7 +13300,7 @@
 
 - id: ma-mass-gov
   kind: crawl_host
-  name: "Mass.gov's site policies: the reuse terms for state photos and pages"
+  name: 'Mass.gov site policies'
   publisher: 'The site at www.mass.gov'
   url: https://www.mass.gov/info-details/mass-gov-site-policies
   terms_url: null
@@ -13320,7 +13320,7 @@
 
 - id: mn-hennepincounty-gov
   kind: crawl_host
-  name: "Hennepin County's election calendar page (calendar_pages)"
+  name: 'Hennepin County: elections'
   publisher: 'The site at www.hennepincounty.gov'
   url: https://www.hennepincounty.gov/services/elections
   terms_url: null
@@ -13420,7 +13420,7 @@
 
 - id: mn-mncourts-gov
   kind: crawl_host
-  name: 'The Court of Appeals roster (roster_url and per-seat entries)'
+  name: 'Minnesota Court of Appeals'
   publisher: 'The site at mncourts.gov'
   url: https://mncourts.gov/court-of-appeals
   terms_url: null
@@ -13460,7 +13460,7 @@
 
 - id: ms-cfportal-sos-ms-gov
   kind: crawl_host
-  name: "Mississippi's campaign finance search: filed reports and cash, not known yet today"
+  name: 'Mississippi Secretary of State: campaign finance search'
   publisher: 'The site at cfportal.sos.ms.gov'
   url: https://cfportal.sos.ms.gov/online/portal/cf/page/cf-search/Portal.aspx
   terms_url: null
@@ -13480,7 +13480,7 @@
 
 - id: mo-mec-mo-gov
   kind: crawl_host
-  name: "The Ethics Commission's contributions and expenditures search: local and state cash, not known yet today"
+  name: 'Missouri Ethics Commission: contributions and expenditures search'
   publisher: 'The site at mec.mo.gov'
   url: https://mec.mo.gov/MEC/Campaign_Finance/CF12_ContrExpend.aspx
   terms_url: null
@@ -13520,7 +13520,7 @@
 
 - id: mo-auditor-mo-gov
   kind: crawl_host
-  name: "The State Auditor's local government lists per county, drawn by a script"
+  name: 'Missouri State Auditor: Show-Me Local Government'
   publisher: 'The site at auditor.mo.gov'
   url: https://auditor.mo.gov/ShowMeLocalGovernment/CountySelect
   terms_url: null
@@ -13599,7 +13599,7 @@
 
 - id: mt-gfps-k12-mt-us
   kind: crawl_host
-  name: 'Great Falls Public Schools'' trustee election page (403 with an "Enable JavaScript and cookies" check)'
+  name: 'Great Falls Public Schools: school elections 2024'
   publisher: 'The site at gfps.k12.mt.us'
   url: https://gfps.k12.mt.us/community/school-elections/school-elections-2024
   terms_url: null
@@ -13619,7 +13619,7 @@
 
 - id: mt-hellgate-k12-mt-us
   kind: crawl_host
-  name: 'Hellgate Elementary''s school board election page (403 with an "Enable JavaScript and cookies" check)'
+  name: 'Hellgate Elementary School District: election information'
   publisher: 'The site at www.hellgate.k12.mt.us'
   url: https://www.hellgate.k12.mt.us/our-district/school-board/election-information
   terms_url: null
@@ -13639,7 +13639,7 @@
 
 - id: mt-mcpsmt-org
   kind: crawl_host
-  name: 'Missoula County Public Schools'' 2026 trustee election page (403 with an "Enable JavaScript and cookies" check)'
+  name: 'Missoula County Public Schools: May 5, 2026 trustee election information'
   publisher: 'The site at www.mcpsmt.org'
   url: https://www.mcpsmt.org/our-district/board-of-trustees/may-5-2026-trustee-election-information
   terms_url: null
@@ -13697,7 +13697,7 @@
 
 - id: ne-lancaster-ne-gov
   kind: crawl_host
-  name: "Lancaster County's election commissioner pages (a Cloudflare challenge to robots.txt)"
+  name: 'Lancaster County, Nebraska'
   publisher: 'The site at www.lancaster.ne.gov'
   url: https://www.lancaster.ne.gov/
   terms_url: null
@@ -13717,7 +13717,7 @@
 
 - id: nv-nvcourts-gov
   kind: crawl_host
-  name: "The Nevada judicial directory (district court departments, Carson City Township's justices of the peace)"
+  name: 'Nevada Judicial Directory, March 23, 2026'
   publisher: 'The site at nvcourts.gov'
   url: https://nvcourts.gov/__data/assets/pdf_file/0014/11282/Judicial_Directory_03.23.26.pdf
   terms_url: null
@@ -13738,7 +13738,7 @@
 
 - id: nv-carsoncity-gov
   kind: crawl_host
-  name: "Carson City's courts and candidate information pages (403 access denied, bot detection)"
+  name: 'Carson City'
   publisher: 'The site at www.carsoncity.gov'
   url: https://www.carsoncity.gov/
   terms_url: null
@@ -13798,7 +13798,7 @@
 
 - id: nh-sos-nh-gov
   kind: crawl_host
-  name: "The Secretary of State's candidates page (filing periods)"
+  name: 'New Hampshire Secretary of State: candidates'
   publisher: 'The site at www.sos.nh.gov'
   url: https://www.sos.nh.gov/candidates
   terms_url: null
@@ -13820,7 +13820,7 @@
 
 - id: nj-middlesexcountynj-gov
   kind: crawl_host
-  name: "Middlesex County's board of county commissioners page (403 bot block)"
+  name: 'Middlesex County: Board of County Commissioners'
   publisher: 'The site at middlesexcountynj.gov'
   url: https://middlesexcountynj.gov/government/board-of-county-commissioners
   terms_url: null
@@ -13840,7 +13840,7 @@
 
 - id: nj-warrencountynj-gov
   kind: crawl_host
-  name: "Warren County's board of county commissioners page (403 bot block)"
+  name: 'Warren County: governmental structure'
   publisher: 'The site at www.warrencountynj.gov'
   url: https://www.warrencountynj.gov/our-county/about-warren-county/governmental-structure
   terms_url: null
@@ -13860,7 +13860,7 @@
 
 - id: nj-camdencounty-com
   kind: crawl_host
-  name: "Camden County's board of county commissioners page (403 bot block)"
+  name: 'Camden County: about the commissioners'
   publisher: 'The site at camdencounty.com'
   url: https://camdencounty.com/about-the-commissioners
   terms_url: null
@@ -13880,7 +13880,7 @@
 
 - id: nj-passaiccountynj-org
   kind: crawl_host
-  name: "Passaic County's board of county commissioners page (403 bot block)"
+  name: 'Passaic County Board of County Commissioners'
   publisher: 'The site at www.passaiccountynj.org'
   url: https://www.passaiccountynj.org/government/passaic-county-board-of-county-commissioners
   terms_url: null
@@ -13900,7 +13900,7 @@
 
 - id: nj-somersetcountynj-gov
   kind: crawl_host
-  name: "Somerset County's board of county commissioners page (403 bot block)"
+  name: 'Somerset County: county commissioners'
   publisher: 'The site at www.somersetcountynj.gov'
   url: https://www.somersetcountynj.gov/government/elected-officials/county-commissioners
   terms_url: null
@@ -13920,7 +13920,7 @@
 
 - id: nj-mercercounty-org
   kind: crawl_host
-  name: "Mercer County's board of county commissioners page (403 bot block)"
+  name: 'Mercer County: government'
   publisher: 'The site at mercercounty.org'
   url: https://mercercounty.org/government
   terms_url: null
@@ -13940,7 +13940,7 @@
 
 - id: nj-atlanticcountynj-gov
   kind: crawl_host
-  name: "Atlantic County's board of county commissioners page (403 bot block)"
+  name: 'Atlantic County'
   publisher: 'The site at www.atlanticcountynj.gov'
   url: https://www.atlanticcountynj.gov/
   terms_url: null
@@ -13960,7 +13960,7 @@
 
 - id: nj-newarknj-gov
   kind: crawl_host
-  name: "Newark's municipal council members (a Cloudflare challenge)"
+  name: 'City of Newark: council members'
   publisher: 'The site at www.newarknj.gov'
   url: https://www.newarknj.gov/council-members
   terms_url: null
@@ -13980,7 +13980,7 @@
 
 - id: nj-mercercounty-org-home-showpublisheddocument-33315-639098671151330000
   kind: crawl_host
-  name: "Mercer County clerk's 2026 November school board election notice (county vocational and special services boards)"
+  name: 'Mercer County Clerk: November 2026 school board election notice'
   publisher: 'The site at www.mercercounty.org'
   url: https://www.mercercounty.org/home/showpublisheddocument/33315/639098671151330000
   terms_url: null
@@ -14019,7 +14019,7 @@
 
 - id: nm-berncoclerk-gov
   kind: crawl_host
-  name: "The Bernalillo County Clerk's election pages (403 Request blocked, CloudFront)"
+  name: 'Bernalillo County Clerk'
   publisher: 'The site at www.berncoclerk.gov'
   url: https://www.berncoclerk.gov/
   terms_url: null
@@ -14039,7 +14039,7 @@
 
 - id: nm-lascruces-gov
   kind: crawl_host
-  name: "Las Cruces's city council (www.las-cruces.org redirects here; 403 on the first request)"
+  name: 'City of Las Cruces'
   publisher: 'The site at lascruces.gov'
   url: https://lascruces.gov/
   terms_url: null
@@ -14059,7 +14059,7 @@
 
 - id: nm-sjcounty-net
   kind: crawl_host
-  name: "San Juan County's commission (403 Access Denied, a bot block)"
+  name: 'San Juan County: County Commission'
   publisher: 'The site at www.sjcounty.net'
   url: https://www.sjcounty.net/government/county-commission
   terms_url: null
@@ -14100,7 +14100,7 @@
 
 - id: ny-public-leginfo-state-ny-us
   kind: crawl_host
-  name: "The Legislature's older laws search (no connection, 75 s timeouts)"
+  name: 'New York State Legislature: public legislative information'
   publisher: 'The site at public.leginfo.state.ny.us'
   url: https://public.leginfo.state.ny.us/
   terms_url: null
@@ -14120,7 +14120,7 @@
 
 - id: ny-publicreporting-elections-ny-gov
   kind: crawl_host
-  name: "The State Board's bulk campaign finance download (a download form behind a Cloudflare challenge)"
+  name: 'New York State Board of Elections: download campaign finance data'
   publisher: 'The site at publicreporting.elections.ny.gov'
   url: https://publicreporting.elections.ny.gov/DownloadCampaignFinanceData/DownloadCampaignFinanceData
   terms_url: null
@@ -14140,7 +14140,7 @@
 
 - id: ny-rocklandcountyny-gov
   kind: crawl_host
-  name: "Rockland County's published documents (403 on the first request)"
+  name: 'Rockland County'
   publisher: 'The site at rocklandcountyny.gov'
   url: https://rocklandcountyny.gov/
   terms_url: null
@@ -14181,7 +14181,7 @@
 
 - id: ny-wwe1-osc-state-ny-us
   kind: crawl_host
-  name: "The State Comptroller's local government financial data, fire districts included (downloads built from the form's selections)"
+  name: 'Office of the State Comptroller: financial data for local governments'
   publisher: 'The site at wwe1.osc.state.ny.us'
   url: https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm
   terms_url: null
@@ -14201,7 +14201,7 @@
 
 - id: oh-boe-ohio-gov
   kind: crawl_host
-  name: "The county boards of elections on the Secretary of State's boe.ohio.gov host (Summit's pages)"
+  name: 'Ohio county boards of elections'
   publisher: 'The site at boe.ohio.gov'
   url: https://boe.ohio.gov/
   terms_url: null
@@ -14241,7 +14241,7 @@
 
 - id: oh-votehamiltoncountyohio-gov
   kind: crawl_host
-  name: "The Hamilton County Board of Elections' calendar (a Cloudflare challenge)"
+  name: 'Hamilton County Board of Elections: calendar'
   publisher: 'The site at votehamiltoncountyohio.gov'
   url: https://votehamiltoncountyohio.gov/calendar
   terms_url: null
@@ -14261,7 +14261,7 @@
 
 - id: oh-akronschools-com
   kind: crawl_host
-  name: "Akron Public Schools' board of education (city school district board sizes)"
+  name: 'Akron Public Schools: Board of Education'
   publisher: 'The site at www.akronschools.com'
   url: https://www.akronschools.com/board-of-education
   terms_url: null
@@ -14281,7 +14281,7 @@
 
 - id: oh-cps-k12-org
   kind: crawl_host
-  name: "Cincinnati Public Schools' board of education (city school district board sizes)"
+  name: 'Cincinnati Public Schools: Board of Education'
   publisher: 'The site at www.cps-k12.org'
   url: https://www.cps-k12.org/our-district/board-of-education
   terms_url: null
@@ -14301,7 +14301,7 @@
 
 - id: oh-unioncountyohio-gov
   kind: crawl_host
-  name: "The Union County Board of Elections' petitions and filing page (a scripted page with no links in its HTML)"
+  name: 'Union County Board of Elections: petitions and filing process'
   publisher: 'The site at www.unioncountyohio.gov'
   url: https://www.unioncountyohio.gov/departments/board-of-elections/petitions-filing-process
   terms_url: null
@@ -14341,7 +14341,7 @@
 
 - id: or-washingtoncountyor-gov
   kind: crawl_host
-  name: "Washington County's precinct committeeperson positions (403 Access denied)"
+  name: 'Washington County: precinct committeeperson positions'
   publisher: 'The site at www.washingtoncountyor.gov'
   url: https://www.washingtoncountyor.gov/elections/precinct-committeeperson-positions-pcp
   terms_url: null
@@ -14361,7 +14361,7 @@
 
 - id: pa-apps-dced-pa-gov
   kind: crawl_host
-  name: "The first class townships from DCED's County / Municipal Demographic report (its report viewer answered a configuration error)"
+  name: 'DCED Municipal Statistics: County / Municipal Demographic report'
   publisher: 'The site at apps.dced.pa.gov'
   url: https://apps.dced.pa.gov/munstats-public/ReportInformation2.aspx?report=CountyMuniDemo_Excel
   terms_url: null
@@ -14380,7 +14380,7 @@
 
 - id: pa-pghschools-org
   kind: crawl_host
-  name: "Pittsburgh's Board of Public Education districts and seats (a Cloudflare challenge)"
+  name: 'Pittsburgh Public Schools: Board of Directors'
   publisher: 'The site at www.pghschools.org'
   url: https://www.pghschools.org/about/board-of-directors/home
   terms_url: null
@@ -14400,7 +14400,7 @@
 
 - id: pa-legis-state-pa-us
   kind: dataset
-  name: "The Pennsylvania Constitution's sections, which redirect to www.palegis.us and load their text by script"
+  name: 'Constitution of Pennsylvania'
   publisher: 'Pennsylvania General Assembly'
   url: https://www.legis.state.pa.us/cfdocs/legis/LI/consCheck.cfm?txtType=HTM&ttl=01&div=0&chpt=19&sctn=8&subsctn=0
   terms_url: https://www.palegis.us/privacy-policy
@@ -14423,7 +14423,7 @@
 
 - id: sc-columbiasc-gov
   kind: crawl_host
-  name: "Columbia's council seats' term_years and partisan (the city's election notices)"
+  name: 'City of Columbia'
   publisher: 'The site at columbiasc.gov'
   url: https://columbiasc.gov/
   terms_url: null
@@ -14463,7 +14463,7 @@
 
 - id: sc-ccsdschools-com
   kind: crawl_host
-  name: "Charleston County School District's board zoning (board seats)"
+  name: 'Charleston County School District'
   publisher: 'The site at www.ccsdschools.com'
   url: https://www.ccsdschools.com/
   terms_url: null
@@ -14503,7 +14503,7 @@
 
 - id: sc-spartanburgcounty-org
   kind: crawl_host
-  name: "Spartanburg County's council chairman and election offices (the page redirects to spartanburgcounty.gov)"
+  name: 'Spartanburg County: Council Chairman'
   publisher: 'The site at www.spartanburgcounty.org'
   url: https://www.spartanburgcounty.org/194/Council-Chairman
   terms_url: null
@@ -14543,7 +14543,7 @@
 
 - id: tn-sos-prod-tnsosgovfiles-com
   kind: crawl_host
-  name: "The Division's files (the write-in certificate SS-3072, the key-dates PDFs, the candidate list workbooks)"
+  name: 'Tennessee Secretary of State: published files'
   publisher: 'The site at sos-prod.tnsosgovfiles.com'
   url: https://sos-prod.tnsosgovfiles.com/
   terms_url: https://sos.tn.gov/newsroom/pages/web-and-social-media-policies
@@ -14563,7 +14563,7 @@
 
 - id: tn-germantown-tn-gov
   kind: crawl_host
-  name: "Germantown's mayor and board powers (its published charter documents)"
+  name: 'City of Germantown'
   publisher: 'The site at germantown-tn.gov'
   url: https://germantown-tn.gov/
   terms_url: null
@@ -14583,7 +14583,7 @@
 
 - id: tn-lexisnexis-com
   kind: crawl_host
-  name: "The Tennessee Code Annotated (the official free copy is the vendor's site behind a terms gate)"
+  name: 'Tennessee Code Annotated'
   publisher: 'The site at www.lexisnexis.com'
   url: https://www.lexisnexis.com/hottopics/tncode
   terms_url: null
@@ -14605,7 +14605,7 @@
 
 - id: tn-tndpdc-org
   kind: crawl_host
-  name: "The district public defenders (the Conference's team and profile pages)"
+  name: 'Tennessee District Public Defenders Conference'
   publisher: 'The site at tndpdc.org'
   url: https://tndpdc.org/
   terms_url: null
@@ -14625,7 +14625,7 @@
 
 - id: us-congress-gov
   kind: crawl_host
-  name: "A U.S. Representative's salary (CRS report RL30064)"
+  name: 'Congressional Research Service report RL30064'
   publisher: 'The site at www.congress.gov'
   url: https://www.congress.gov/crs-product/RL30064
   terms_url: null
@@ -14645,7 +14645,7 @@
 
 - id: wv-cfrs-wvsos-gov
   kind: crawl_host
-  name: "West Virginia's Campaign Finance Reporting System's Data Download (state-level cash reads not known yet)"
+  name: 'West Virginia Campaign Finance Reporting System'
   publisher: 'The site at cfrs.wvsos.gov'
   url: https://cfrs.wvsos.gov/
   terms_url: https://www.wv.gov/policies/Pages/default.aspx
@@ -14665,7 +14665,7 @@
 
 - id: wa-results-votewa-gov
   kind: dataset
-  name: "Washington's 2026 and later elections, which moved to the Secretary of State's new results application"
+  name: 'Washington Secretary of State: election results'
   publisher: 'Washington Secretary of State'
   url: https://results.votewa.gov/results/public/washington
   terms_url: https://www.sos.wa.gov/web-sites-privacy-policy
@@ -14834,7 +14834,7 @@
 
 - id: ca-gcc-sco-ca-gov
   kind: crawl_host
-  name: "California local government position pay (the Controller's raw export)"
+  name: 'California State Controller: Government Compensation in California raw export'
   publisher: 'The site at gcc.sco.ca.gov'
   url: https://gcc.sco.ca.gov/Reports/RawExport.aspx
   terms_url: null
@@ -14874,7 +14874,7 @@
 
 - id: nc-greensboro-nc-gov
   kind: crawl_host
-  name: "Greensboro's council terms (the FAQ page)"
+  name: 'City of Greensboro'
   publisher: 'The site at www.greensboro-nc.gov'
   url: https://www.greensboro-nc.gov/
   terms_url: null
@@ -15175,7 +15175,7 @@
 
 - id: vt-vtgop-org
   kind: crawl_host
-  name: "A recognised party's site (Vermont)"
+  name: 'Vermont Republican Party'
   publisher: 'The site at vtgop.org'
   url: https://vtgop.org/
   terms_url: null
@@ -15195,7 +15195,7 @@
 
 - id: sc-scgop-com
   kind: crawl_host
-  name: "A recognised party's site (South Carolina)"
+  name: 'South Carolina Republican Party'
   publisher: 'The site at www.scgop.com'
   url: https://www.scgop.com/
   terms_url: null
@@ -15215,7 +15215,7 @@
 
 - id: sc-sclp-org
   kind: crawl_host
-  name: "A recognised party's site (South Carolina)"
+  name: 'South Carolina Libertarian Party'
   publisher: 'The site at sclp.org'
   url: https://sclp.org/
   terms_url: null
@@ -15235,7 +15235,7 @@
 
 - id: wv-wvgop-org
   kind: crawl_host
-  name: "A recognised party's site (West Virginia)"
+  name: 'West Virginia Republican Party'
   publisher: 'The site at www.wvgop.org'
   url: https://www.wvgop.org/
   terms_url: null
@@ -15275,7 +15275,7 @@
 
 - id: co-advance-lexis-com
   kind: crawl_host
-  name: 'The Colorado Revised Statutes (hosted by LexisNexis)'
+  name: 'Colorado Revised Statutes'
   publisher: 'The site at advance.lexis.com'
   url: https://advance.lexis.com/
   terms_url: null
@@ -15499,7 +15499,7 @@
 
 - id: sd-vip-sdsos-gov
   kind: crawl_host
-  name: "South Dakota's county auditors list (the portal returned an empty page)"
+  name: 'South Dakota Secretary of State: county auditors'
   publisher: 'The site at vip.sdsos.gov'
   url: https://vip.sdsos.gov/CountyAuditors.aspx
   terms_url: null
@@ -15519,7 +15519,7 @@
 
 - id: wi-myvote-wi-gov
   kind: crawl_host
-  name: "The state election office's site (WI)"
+  name: 'MyVote Wisconsin'
   publisher: 'The site at myvote.wi.gov'
   url: https://myvote.wi.gov/
   terms_url: null
@@ -15539,7 +15539,7 @@
 
 - id: in-indianavoters-in-gov
   kind: crawl_host
-  name: "The state election office's site (IN)"
+  name: 'Indiana Voters'
   publisher: 'The site at indianavoters.in.gov'
   url: https://indianavoters.in.gov/
   terms_url: null
@@ -15559,7 +15559,7 @@
 
 - id: ny-elections-ny-gov
   kind: crawl_host
-  name: "The state election office's site (NY)"
+  name: 'New York State Board of Elections'
   publisher: 'The site at www.elections.ny.gov'
   url: https://www.elections.ny.gov/
   terms_url: null
@@ -15579,7 +15579,7 @@
 
 - id: ca-tularecounty-ca-gov
   kind: crawl_host
-  name: 'A county election office site (CA) the daily crawl left out after a challenge'
+  name: 'A county election office site in California'
   publisher: 'The site at tularecounty.ca.gov'
   url: https://tularecounty.ca.gov/
   terms_url: null
@@ -15599,7 +15599,7 @@
 
 - id: ca-vote-santaclaracounty-gov
   kind: crawl_host
-  name: 'A county election office site (CA) the daily crawl left out after a challenge'
+  name: 'A county election office site in California'
   publisher: 'The site at vote.santaclaracounty.gov'
   url: https://vote.santaclaracounty.gov/
   terms_url: null
@@ -15619,7 +15619,7 @@
 
 - id: ca-amadorcounty-gov
   kind: crawl_host
-  name: 'A county election office site (CA) the daily crawl left out after a challenge'
+  name: 'A county election office site in California'
   publisher: 'The site at www.amadorcounty.gov'
   url: https://www.amadorcounty.gov/
   terms_url: null
@@ -15639,7 +15639,7 @@
 
 - id: ca-countyofglenn-net
   kind: crawl_host
-  name: 'A county election office site (CA) the daily crawl left out after a challenge'
+  name: 'A county election office site in California'
   publisher: 'The site at www.countyofglenn.net'
   url: https://www.countyofglenn.net/
   terms_url: null
@@ -15659,7 +15659,7 @@
 
 - id: ca-countyofkingsca-gov
   kind: crawl_host
-  name: 'A county election office site (CA) the daily crawl left out after a challenge'
+  name: 'A county election office site in California'
   publisher: 'The site at www.countyofkingsca.gov'
   url: https://www.countyofkingsca.gov/
   terms_url: null
@@ -15679,7 +15679,7 @@
 
 - id: ca-countyofmerced-com
   kind: crawl_host
-  name: 'A county election office site (CA) the daily crawl left out after a challenge'
+  name: 'A county election office site in California'
   publisher: 'The site at www.countyofmerced.com'
   url: https://www.countyofmerced.com/
   terms_url: null
@@ -15699,7 +15699,7 @@
 
 - id: ca-countyofmonterey-gov
   kind: crawl_host
-  name: 'A county election office site (CA) the daily crawl left out after a challenge'
+  name: 'A county election office site in California'
   publisher: 'The site at www.countyofmonterey.gov'
   url: https://www.countyofmonterey.gov/
   terms_url: null
@@ -15719,7 +15719,7 @@
 
 - id: ca-kernvote-com
   kind: crawl_host
-  name: 'A county election office site (CA) the daily crawl left out after a challenge'
+  name: 'A county election office site in California'
   publisher: 'The site at www.kernvote.com'
   url: https://www.kernvote.com/
   terms_url: null
@@ -15739,7 +15739,7 @@
 
 - id: ca-marincounty-gov
   kind: crawl_host
-  name: 'A county election office site (CA) the daily crawl left out after a challenge'
+  name: 'A county election office site in California'
   publisher: 'The site at www.marincounty.gov'
   url: https://www.marincounty.gov/
   terms_url: null
@@ -15759,7 +15759,7 @@
 
 - id: ca-napacounty-gov
   kind: crawl_host
-  name: 'A county election office site (CA) the daily crawl left out after a challenge'
+  name: 'A county election office site in California'
   publisher: 'The site at www.napacounty.gov'
   url: https://www.napacounty.gov/
   terms_url: null
@@ -15779,7 +15779,7 @@
 
 - id: ca-placercountyelections-gov
   kind: crawl_host
-  name: 'A county election office site (CA) the daily crawl left out after a challenge'
+  name: 'A county election office site in California'
   publisher: 'The site at www.placercountyelections.gov'
   url: https://www.placercountyelections.gov/
   terms_url: null
@@ -15799,7 +15799,7 @@
 
 - id: ca-sanbenitocounty-ca-cre-gov
   kind: crawl_host
-  name: 'A county election office site (CA) the daily crawl left out after a challenge'
+  name: 'A county election office site in California'
   publisher: 'The site at www.sanbenitocounty-ca-cre.gov'
   url: https://www.sanbenitocounty-ca-cre.gov/
   terms_url: null
@@ -15819,7 +15819,7 @@
 
 - id: ca-sutter-gov
   kind: crawl_host
-  name: 'A county election office site (CA) the daily crawl left out after a challenge'
+  name: 'A county election office site in California'
   publisher: 'The site at www.sutter.gov'
   url: https://www.sutter.gov/
   terms_url: null
@@ -15839,7 +15839,7 @@
 
 - id: ca-tuolumnecounty-ca-gov
   kind: crawl_host
-  name: 'A county election office site (CA) the daily crawl left out after a challenge'
+  name: 'A county election office site in California'
   publisher: 'The site at www.tuolumnecounty.ca.gov'
   url: https://www.tuolumnecounty.ca.gov/
   terms_url: null
@@ -15859,7 +15859,7 @@
 
 - id: ca-voteinfo-net
   kind: crawl_host
-  name: 'A county election office site (CA) the daily crawl left out after a challenge'
+  name: 'A county election office site in California'
   publisher: 'The site at www.voteinfo.net'
   url: https://www.voteinfo.net/
   terms_url: null
@@ -15879,7 +15879,7 @@
 
 - id: fl-elections-sumtercountyfl-gov
   kind: crawl_host
-  name: 'A county election office site (FL) the daily crawl left out after a challenge'
+  name: 'A county election office site in Florida'
   publisher: 'The site at elections.sumtercountyfl.gov'
   url: https://elections.sumtercountyfl.gov/
   terms_url: null
@@ -15899,7 +15899,7 @@
 
 - id: fl-votemarion-gov
   kind: crawl_host
-  name: 'A county election office site (FL) the daily crawl left out after a challenge'
+  name: 'A county election office site in Florida'
   publisher: 'The site at votemarion.gov'
   url: https://votemarion.gov/
   terms_url: null
@@ -15919,7 +15919,7 @@
 
 - id: fl-votemonroeflkeys-gov
   kind: crawl_host
-  name: 'A county election office site (FL) the daily crawl left out after a challenge'
+  name: 'A county election office site in Florida'
   publisher: 'The site at votemonroeflkeys.gov'
   url: https://votemonroeflkeys.gov/
   terms_url: null
@@ -15939,7 +15939,7 @@
 
 - id: fl-colliervotes-gov
   kind: crawl_host
-  name: 'A county election office site (FL) the daily crawl left out after a challenge'
+  name: 'A county election office site in Florida'
   publisher: 'The site at www.colliervotes.gov'
   url: https://www.colliervotes.gov/
   terms_url: null
@@ -15959,7 +15959,7 @@
 
 - id: fl-duvalelections-com
   kind: crawl_host
-  name: 'A county election office site (FL) the daily crawl left out after a challenge'
+  name: 'A county election office site in Florida'
   publisher: 'The site at www.duvalelections.com'
   url: https://www.duvalelections.com/
   terms_url: null
@@ -15979,7 +15979,7 @@
 
 - id: fl-hernandovotes-gov
   kind: crawl_host
-  name: 'A county election office site (FL) the daily crawl left out after a challenge'
+  name: 'A county election office site in Florida'
   publisher: 'The site at www.hernandovotes.gov'
   url: https://www.hernandovotes.gov/
   terms_url: null
@@ -15999,7 +15999,7 @@
 
 - id: fl-lakevotes-gov
   kind: crawl_host
-  name: 'A county election office site (FL) the daily crawl left out after a challenge'
+  name: 'A county election office site in Florida'
   publisher: 'The site at www.lakevotes.gov'
   url: https://www.lakevotes.gov/
   terms_url: null
@@ -16019,7 +16019,7 @@
 
 - id: fl-lee-vote
   kind: crawl_host
-  name: 'A county election office site (FL) the daily crawl left out after a challenge'
+  name: 'A county election office site in Florida'
   publisher: 'The site at www.lee.vote'
   url: https://www.lee.vote/
   terms_url: null
@@ -16039,7 +16039,7 @@
 
 - id: fl-polkelections-gov
   kind: crawl_host
-  name: 'A county election office site (FL) the daily crawl left out after a challenge'
+  name: 'A county election office site in Florida'
   publisher: 'The site at www.polkelections.gov'
   url: https://www.polkelections.gov/
   terms_url: null
@@ -16059,7 +16059,7 @@
 
 - id: fl-sarasotavotes-gov
   kind: crawl_host
-  name: 'A county election office site (FL) the daily crawl left out after a challenge'
+  name: 'A county election office site in Florida'
   publisher: 'The site at www.sarasotavotes.gov'
   url: https://www.sarasotavotes.gov/
   terms_url: null
@@ -16079,7 +16079,7 @@
 
 - id: fl-soecharlottecountyfl-gov
   kind: crawl_host
-  name: 'A county election office site (FL) the daily crawl left out after a challenge'
+  name: 'A county election office site in Florida'
   publisher: 'The site at www.soecharlottecountyfl.gov'
   url: https://www.soecharlottecountyfl.gov/
   terms_url: null
@@ -16099,7 +16099,7 @@
 
 - id: fl-votealachua-gov
   kind: crawl_host
-  name: 'A county election office site (FL) the daily crawl left out after a challenge'
+  name: 'A county election office site in Florida'
   publisher: 'The site at www.votealachua.gov'
   url: https://www.votealachua.gov/
   terms_url: null
@@ -16119,7 +16119,7 @@
 
 - id: fl-votehillsborough-gov
   kind: crawl_host
-  name: 'A county election office site (FL) the daily crawl left out after a challenge'
+  name: 'A county election office site in Florida'
   publisher: 'The site at www.votehillsborough.gov'
   url: https://www.votehillsborough.gov/
   terms_url: null
@@ -16139,7 +16139,7 @@
 
 - id: fl-voteosceola-gov
   kind: crawl_host
-  name: 'A county election office site (FL) the daily crawl left out after a challenge'
+  name: 'A county election office site in Florida'
   publisher: 'The site at www.voteosceola.gov'
   url: https://www.voteosceola.gov/
   terms_url: null
@@ -16159,7 +16159,7 @@
 
 - id: fl-votepalmbeach-gov
   kind: crawl_host
-  name: 'A county election office site (FL) the daily crawl left out after a challenge'
+  name: 'A county election office site in Florida'
   publisher: 'The site at www.votepalmbeach.gov'
   url: https://www.votepalmbeach.gov/
   terms_url: null
@@ -16179,7 +16179,7 @@
 
 - id: fl-votepinellas-gov
   kind: crawl_host
-  name: 'A county election office site (FL) the daily crawl left out after a challenge'
+  name: 'A county election office site in Florida'
   publisher: 'The site at www.votepinellas.gov'
   url: https://www.votepinellas.gov/
   terms_url: null
@@ -16199,7 +16199,7 @@
 
 - id: hi-elections-hawaiicounty-gov
   kind: crawl_host
-  name: 'A county election office site (HI) the daily crawl left out after a challenge'
+  name: 'A county election office site in Hawaii'
   publisher: 'The site at www.elections.hawaiicounty.gov'
   url: https://www.elections.hawaiicounty.gov/
   terms_url: null
@@ -16219,7 +16219,7 @@
 
 - id: id-lincolncountyid-gov
   kind: crawl_host
-  name: 'A county election office site (ID) the daily crawl left out after a challenge'
+  name: 'A county election office site in Idaho'
   publisher: 'The site at lincolncountyid.gov'
   url: https://lincolncountyid.gov/
   terms_url: null
@@ -16239,7 +16239,7 @@
 
 - id: id-co-blaine-id-us
   kind: crawl_host
-  name: 'A county election office site (ID) the daily crawl left out after a challenge'
+  name: 'A county election office site in Idaho'
   publisher: 'The site at www.co.blaine.id.us'
   url: https://www.co.blaine.id.us/
   terms_url: null
@@ -16259,7 +16259,7 @@
 
 - id: id-co-fremont-id-us
   kind: crawl_host
-  name: 'A county election office site (ID) the daily crawl left out after a challenge'
+  name: 'A county election office site in Idaho'
   publisher: 'The site at www.co.fremont.id.us'
   url: https://www.co.fremont.id.us/
   terms_url: null
@@ -16279,7 +16279,7 @@
 
 - id: md-baltimorecountymd-gov
   kind: crawl_host
-  name: 'A county election office site (MD) the daily crawl left out after a challenge'
+  name: 'A county election office site in Maryland'
   publisher: 'The site at www.baltimorecountymd.gov'
   url: https://www.baltimorecountymd.gov/
   terms_url: null
@@ -16299,7 +16299,7 @@
 
 - id: md-charlescountymd-gov
   kind: crawl_host
-  name: 'A county election office site (MD) the daily crawl left out after a challenge'
+  name: 'A county election office site in Maryland'
   publisher: 'The site at www.charlescountymd.gov'
   url: https://www.charlescountymd.gov/
   terms_url: null
@@ -16319,7 +16319,7 @@
 
 - id: md-princegeorgescountymd-gov
   kind: crawl_host
-  name: 'A county election office site (MD) the daily crawl left out after a challenge'
+  name: 'A county election office site in Maryland'
   publisher: 'The site at www.princegeorgescountymd.gov'
   url: https://www.princegeorgescountymd.gov/
   terms_url: null
@@ -16339,7 +16339,7 @@
 
 - id: nj-atlantic-county-org
   kind: crawl_host
-  name: 'A county election office site (NJ) the daily crawl left out after a challenge'
+  name: 'A county election office site in New Jersey'
   publisher: 'The site at www.atlantic-county.org'
   url: https://www.atlantic-county.org/
   terms_url: null
@@ -16359,7 +16359,7 @@
 
 - id: nj-camdencounty-com-root
   kind: crawl_host
-  name: 'A county election office site (NJ) the daily crawl left out after a challenge'
+  name: 'A county election office site in New Jersey'
   publisher: 'The site at www.camdencounty.com'
   url: https://www.camdencounty.com/
   terms_url: null
@@ -16379,7 +16379,7 @@
 
 - id: nj-co-somerset-nj-us
   kind: crawl_host
-  name: 'A county election office site (NJ) the daily crawl left out after a challenge'
+  name: 'A county election office site in New Jersey'
   publisher: 'The site at www.co.somerset.nj.us'
   url: https://www.co.somerset.nj.us/
   terms_url: null
@@ -16399,7 +16399,7 @@
 
 - id: nj-mercercounty-org-root
   kind: crawl_host
-  name: 'A county election office site (NJ) the daily crawl left out after a challenge'
+  name: 'A county election office site in New Jersey'
   publisher: 'The site at www.mercercounty.org'
   url: https://www.mercercounty.org/
   terms_url: null
@@ -16419,7 +16419,7 @@
 
 - id: nj-middlesexcountynj-gov-root
   kind: crawl_host
-  name: 'A county election office site (NJ) the daily crawl left out after a challenge'
+  name: 'A county election office site in New Jersey'
   publisher: 'The site at www.middlesexcountynj.gov'
   url: https://www.middlesexcountynj.gov/
   terms_url: null
@@ -16439,7 +16439,7 @@
 
 - id: nj-passaiccountynj-org-root
   kind: crawl_host
-  name: 'A county election office site (NJ) the daily crawl left out after a challenge'
+  name: 'A county election office site in New Jersey'
   publisher: 'The site at www.passaiccountynj.org'
   url: https://www.passaiccountynj.org/
   terms_url: null
@@ -16459,7 +16459,7 @@
 
 - id: nj-warrencountyvotes-com
   kind: crawl_host
-  name: 'A county election office site (NJ) the daily crawl left out after a challenge'
+  name: 'A county election office site in New Jersey'
   publisher: 'The site at www.warrencountyvotes.com'
   url: https://www.warrencountyvotes.com/
   terms_url: null
@@ -16479,7 +16479,7 @@
 
 - id: sc-laurenscounty-us
   kind: crawl_host
-  name: 'A county election office site (SC) the daily crawl left out after a challenge'
+  name: 'A county election office site in South Carolina'
   publisher: 'The site at laurenscounty.us'
   url: https://laurenscounty.us/
   terms_url: null
@@ -16499,7 +16499,7 @@
 
 - id: sc-aikencountysc-gov
   kind: crawl_host
-  name: 'A county election office site (SC) the daily crawl left out after a challenge'
+  name: 'A county election office site in South Carolina'
   publisher: 'The site at www.aikencountysc.gov'
   url: https://www.aikencountysc.gov/
   terms_url: null
@@ -16519,7 +16519,7 @@
 
 - id: sc-berkeleycountysc-gov
   kind: crawl_host
-  name: 'A county election office site (SC) the daily crawl left out after a challenge'
+  name: 'A county election office site in South Carolina'
   publisher: 'The site at www.berkeleycountysc.gov'
   url: https://www.berkeleycountysc.gov/
   terms_url: null
@@ -16539,7 +16539,7 @@
 
 - id: sc-orangeburgcounty-org
   kind: crawl_host
-  name: 'A county election office site (SC) the daily crawl left out after a challenge'
+  name: 'A county election office site in South Carolina'
   publisher: 'The site at www.orangeburgcounty.org'
   url: https://www.orangeburgcounty.org/
   terms_url: null
@@ -16559,7 +16559,7 @@
 
 - id: sc-spartanburgcounty-org-root
   kind: crawl_host
-  name: 'A county election office site (SC) the daily crawl left out after a challenge'
+  name: 'A county election office site in South Carolina'
   publisher: 'The site at www.spartanburgcounty.org'
   url: https://www.spartanburgcounty.org/
   terms_url: null
@@ -16579,7 +16579,7 @@
 
 - id: sc-yorkcountygov-com
   kind: crawl_host
-  name: 'A county election office site (SC) the daily crawl left out after a challenge'
+  name: 'A county election office site in South Carolina'
   publisher: 'The site at www.yorkcountygov.com'
   url: https://www.yorkcountygov.com/
   terms_url: null
@@ -16599,7 +16599,7 @@
 
 - id: tx-brazoriacountyclerktx-gov
   kind: crawl_host
-  name: 'A county election office site (TX) the daily crawl left out after a challenge'
+  name: 'A county election office site in Texas'
   publisher: 'The site at www.brazoriacountyclerktx.gov'
   url: https://www.brazoriacountyclerktx.gov/
   terms_url: null
@@ -16619,7 +16619,7 @@
 
 - id: tx-brazosvotes-org
   kind: crawl_host
-  name: 'A county election office site (TX) the daily crawl left out after a challenge'
+  name: 'A county election office site in Texas'
   publisher: 'The site at www.brazosvotes.org'
   url: https://www.brazosvotes.org/
   terms_url: null
@@ -16639,7 +16639,7 @@
 
 - id: tx-co-erath-tx-us
   kind: crawl_host
-  name: 'A county election office site (TX) the daily crawl left out after a challenge'
+  name: 'A county election office site in Texas'
   publisher: 'The site at www.co.erath.tx.us'
   url: https://www.co.erath.tx.us/
   terms_url: null
@@ -16659,7 +16659,7 @@
 
 - id: tx-co-mclennan-tx-us
   kind: crawl_host
-  name: 'A county election office site (TX) the daily crawl left out after a challenge'
+  name: 'A county election office site in Texas'
   publisher: 'The site at www.co.mclennan.tx.us'
   url: https://www.co.mclennan.tx.us/
   terms_url: null
@@ -16679,7 +16679,7 @@
 
 - id: tx-co-nueces-tx-us
   kind: crawl_host
-  name: 'A county election office site (TX) the daily crawl left out after a challenge'
+  name: 'A county election office site in Texas'
   publisher: 'The site at www.co.nueces.tx.us'
   url: https://www.co.nueces.tx.us/
   terms_url: null
@@ -16699,7 +16699,7 @@
 
 - id: tx-co-runnels-tx-us
   kind: crawl_host
-  name: 'A county election office site (TX) the daily crawl left out after a challenge'
+  name: 'A county election office site in Texas'
   publisher: 'The site at www.co.runnels.tx.us'
   url: https://www.co.runnels.tx.us/
   terms_url: null
@@ -16719,7 +16719,7 @@
 
 - id: tx-hayscountytx-gov
   kind: crawl_host
-  name: 'A county election office site (TX) the daily crawl left out after a challenge'
+  name: 'A county election office site in Texas'
   publisher: 'The site at www.hayscountytx.gov'
   url: https://www.hayscountytx.gov/
   terms_url: null
@@ -16739,7 +16739,7 @@
 
 - id: tx-johnsoncountytx-org
   kind: crawl_host
-  name: 'A county election office site (TX) the daily crawl left out after a challenge'
+  name: 'A county election office site in Texas'
   publisher: 'The site at www.johnsoncountytx.org'
   url: https://www.johnsoncountytx.org/
   terms_url: null
@@ -16759,7 +16759,7 @@
 
 - id: tx-reevescounty-org
   kind: crawl_host
-  name: 'A county election office site (TX) the daily crawl left out after a challenge'
+  name: 'A county election office site in Texas'
   publisher: 'The site at www.reevescounty.org'
   url: https://www.reevescounty.org/
   terms_url: null
@@ -16779,7 +16779,7 @@
 
 - id: tx-wilco-org
   kind: crawl_host
-  name: 'A county election office site (TX) the daily crawl left out after a challenge'
+  name: 'A county election office site in Texas'
   publisher: 'The site at www.wilco.org'
   url: https://www.wilco.org/
   terms_url: null
@@ -16799,7 +16799,7 @@
 
 - id: wa-vote-stevenscountywa-gov
   kind: crawl_host
-  name: 'A county election office site (WA) the daily crawl left out after a challenge'
+  name: 'A county election office site in Washington'
   publisher: 'The site at vote.stevenscountywa.gov'
   url: https://vote.stevenscountywa.gov/
   terms_url: null
@@ -16819,7 +16819,7 @@
 
 - id: wa-garfieldcountywa-gov
   kind: crawl_host
-  name: 'A county election office site (WA) the daily crawl left out after a challenge'
+  name: 'A county election office site in Washington'
   publisher: 'The site at www.garfieldcountywa.gov'
   url: https://www.garfieldcountywa.gov/
   terms_url: null
@@ -16839,7 +16839,7 @@
 
 - id: wa-piercecountywa-gov
   kind: crawl_host
-  name: 'A county election office site (WA) the daily crawl left out after a challenge'
+  name: 'A county election office site in Washington'
   publisher: 'The site at www.piercecountywa.gov'
   url: https://www.piercecountywa.gov/
   terms_url: null
@@ -16859,7 +16859,7 @@
 
 - id: wa-skamaniacounty-org
   kind: crawl_host
-  name: 'A county election office site (WA) the daily crawl left out after a challenge'
+  name: 'A county election office site in Washington'
   publisher: 'The site at www.skamaniacounty.org'
   url: https://www.skamaniacounty.org/
   terms_url: null
@@ -16879,7 +16879,7 @@
 
 - id: wa-spokanecounty-gov
   kind: crawl_host
-  name: 'A county election office site (WA) the daily crawl left out after a challenge'
+  name: 'A county election office site in Washington'
   publisher: 'The site at www.spokanecounty.gov'
   url: https://www.spokanecounty.gov/
   terms_url: null
@@ -16899,7 +16899,7 @@
 
 - id: wa-whatcomcounty-us
   kind: crawl_host
-  name: 'A county election office site (WA) the daily crawl left out after a challenge'
+  name: 'A county election office site in Washington'
   publisher: 'The site at www.whatcomcounty.us'
   url: https://www.whatcomcounty.us/
   terms_url: null
@@ -16919,7 +16919,7 @@
 
 - id: al-alaleg-gov
   kind: crawl_host
-  name: 'Alabama Unified Judicial System: a page the daily crawl could not read'
+  name: 'Alabama Legislature: Constitution of Alabama'
   publisher: 'The site at alaleg.gov'
   url: https://alaleg.gov/constitution
   terms_url: null
@@ -16940,7 +16940,7 @@
 
 - id: ga-sos-ga-gov
   kind: crawl_host
-  name: 'Judicial Council of Georgia: a page the daily crawl could not read'
+  name: 'Constitution of the State of Georgia'
   publisher: 'The site at sos.ga.gov'
   url: https://sos.ga.gov/sites/default/files/2022-02/state_constitution.pdf
   terms_url: null
@@ -16960,7 +16960,7 @@
 
 - id: ks-kscourts-gov
   kind: crawl_host
-  name: 'Kansas Judicial Branch: a page the daily crawl could not read'
+  name: 'Kansas Judicial Branch'
   publisher: 'Kansas Judicial Branch'
   url: https://kscourts.gov/
   terms_url: null
@@ -16980,7 +16980,7 @@
 
 - id: md-mdcourts-gov-root
   kind: crawl_host
-  name: 'Maryland Judiciary: a page the daily crawl could not read'
+  name: 'Maryland Judiciary'
   publisher: 'Maryland Judiciary'
   url: https://www.mdcourts.gov/
   terms_url: null
@@ -17000,7 +17000,7 @@
 
 - id: mn-mncourts-gov-root
   kind: crawl_host
-  name: 'Minnesota Judicial Branch: a page the daily crawl could not read'
+  name: 'Minnesota Judicial Branch'
   publisher: 'Minnesota Judicial Branch'
   url: https://mncourts.gov/
   terms_url: null
@@ -17020,7 +17020,7 @@
 
 - id: ms-courts-ms-gov-root
   kind: crawl_host
-  name: 'Mississippi Judiciary: a page the daily crawl could not read'
+  name: 'Mississippi Judiciary'
   publisher: 'Mississippi Judiciary'
   url: https://courts.ms.gov/
   terms_url: null
@@ -17040,7 +17040,7 @@
 
 - id: nv-nvcourts-gov-root
   kind: crawl_host
-  name: 'Nevada Judiciary: a page the daily crawl could not read'
+  name: 'Nevada Judiciary'
   publisher: 'Nevada Judiciary'
   url: https://nvcourts.gov/
   terms_url: null
@@ -17060,7 +17060,7 @@
 
 - id: nh-nh-gov
   kind: crawl_host
-  name: 'New Hampshire Judicial Branch: a page the daily crawl could not read'
+  name: 'New Hampshire State Constitution'
   publisher: 'The site at www.nh.gov'
   url: https://www.nh.gov/glance/state-constitution
   terms_url: null
@@ -17080,7 +17080,7 @@
 
 - id: nh-courts-nh-gov
   kind: crawl_host
-  name: 'New Hampshire Judicial Branch: a page the daily crawl could not read'
+  name: 'New Hampshire Judicial Branch'
   publisher: 'New Hampshire Judicial Branch'
   url: https://www.courts.nh.gov/
   terms_url: null
@@ -17100,7 +17100,7 @@
 
 - id: nj-njcourts-gov
   kind: crawl_host
-  name: 'New Jersey Courts: a page the daily crawl could not read'
+  name: 'New Jersey Courts'
   publisher: 'New Jersey Courts'
   url: https://www.njcourts.gov/
   terms_url: null
@@ -17120,7 +17120,7 @@
 
 - id: ny-nysenate-gov-legislation-laws-cns
   kind: crawl_host
-  name: 'New York State Unified Court System: a page the daily crawl could not read'
+  name: 'New York State Constitution'
   publisher: 'The site at www.nysenate.gov'
   url: https://www.nysenate.gov/legislation/laws/CNS
   terms_url: null
@@ -17140,7 +17140,7 @@
 
 - id: ny-nycourts-gov
   kind: crawl_host
-  name: 'New York State Unified Court System: a page the daily crawl could not read'
+  name: 'New York State Unified Court System'
   publisher: 'New York State Unified Court System'
   url: https://www.nycourts.gov/
   terms_url: null
@@ -17160,7 +17160,7 @@
 
 - id: al-alaleg-gov-root
   kind: crawl_host
-  name: 'Alabama Legislature: a page the daily crawl could not read'
+  name: 'Alabama Legislature'
   publisher: 'Alabama Legislature'
   url: https://alaleg.gov/
   terms_url: https://alaleg.gov/privacy-statement
@@ -17181,7 +17181,7 @@
 
 - id: az-az-gov
   kind: crawl_host
-  name: 'Arizona State Legislature: a page the daily crawl could not read'
+  name: 'AZ.gov'
   publisher: 'Arizona State Legislature'
   url: https://az.gov/
   terms_url: null
@@ -17201,7 +17201,7 @@
 
 - id: co-colorado-gov
   kind: crawl_host
-  name: 'Colorado General Assembly: a page the daily crawl could not read'
+  name: 'Colorado.gov'
   publisher: 'Colorado General Assembly'
   url: https://colorado.gov/
   terms_url: https://content.leg.colorado.gov/privacy-policy
@@ -17221,7 +17221,7 @@
 
 - id: de-legis-delaware-gov
   kind: crawl_host
-  name: 'Delaware General Assembly: a page the daily crawl could not read'
+  name: 'Delaware General Assembly'
   publisher: 'Delaware General Assembly'
   url: https://legis.delaware.gov/
   terms_url: https://legis.delaware.gov/Footer/Disclaimer
@@ -17242,7 +17242,7 @@
 
 - id: fl-myflorida-gov
   kind: crawl_host
-  name: 'Florida Legislature: a page the daily crawl could not read'
+  name: 'MyFlorida.gov'
   publisher: 'Florida Legislature'
   url: https://myflorida.gov/
   terms_url: https://www.leg.state.fl.us/cgi-bin/View_Page.pl?File=privacy.html&Directory=welcome/&Location=app&Tab=info_center&Submenu=4
@@ -17262,7 +17262,7 @@
 
 - id: ga-legis-ga-gov-root
   kind: crawl_host
-  name: 'Georgia General Assembly: a page the daily crawl could not read'
+  name: 'Georgia General Assembly'
   publisher: 'Georgia General Assembly'
   url: https://www.legis.ga.gov/
   terms_url: null
@@ -17283,7 +17283,7 @@
 
 - id: ks-kslegislature-gov
   kind: crawl_host
-  name: 'Kansas Legislature: a page the daily crawl could not read'
+  name: 'Kansas Legislature'
   publisher: 'Kansas Legislature'
   url: https://www.kslegislature.gov/li/
   terms_url: null
@@ -17303,7 +17303,7 @@
 
 - id: me-maine-gov-root
   kind: crawl_host
-  name: 'Maine State Legislature: a page the daily crawl could not read'
+  name: 'Maine.gov'
   publisher: 'Maine State Legislature'
   url: https://maine.gov/
   terms_url: https://legislature.maine.gov/disclaimer.htm
@@ -17323,7 +17323,7 @@
 
 - id: mi-michigan-gov
   kind: crawl_host
-  name: 'Michigan Legislature: a page the daily crawl could not read'
+  name: 'Michigan.gov'
   publisher: 'Michigan Legislature'
   url: https://michigan.gov/
   terms_url: https://legislature.mi.gov/Home/Privacy
@@ -17343,7 +17343,7 @@
 
 - id: mn-mn-gov
   kind: crawl_host
-  name: 'Minnesota Legislature: a page the daily crawl could not read'
+  name: 'MN.gov'
   publisher: 'Minnesota Legislature'
   url: https://mn.gov/
   terms_url: https://www.leg.mn.gov/leg/about
@@ -17363,7 +17363,7 @@
 
 - id: ms-ms-gov
   kind: crawl_host
-  name: 'Mississippi Legislature: a page the daily crawl could not read'
+  name: 'MS.gov'
   publisher: 'Mississippi Legislature'
   url: https://ms.gov/
   terms_url: https://www.legislature.ms.gov/terms-and-conditions/
@@ -17383,7 +17383,7 @@
 
 - id: mt-votes-legmt-gov
   kind: crawl_host
-  name: 'Montana Legislature: a page the daily crawl could not read'
+  name: 'Montana Legislature: votes'
   publisher: 'Montana Legislature'
   url: https://votes.legmt.gov/
   terms_url: https://www.legmt.gov/privacy/
@@ -17403,7 +17403,7 @@
 
 - id: nh-nh-gov-root
   kind: crawl_host
-  name: 'New Hampshire General Court: a page the daily crawl could not read'
+  name: 'NH.gov'
   publisher: 'New Hampshire General Court'
   url: https://nh.gov/
   terms_url: null
@@ -17423,7 +17423,7 @@
 
 - id: nj-njleg-state-nj-us
   kind: crawl_host
-  name: 'New Jersey Legislature: a page the daily crawl could not read'
+  name: 'New Jersey Legislature'
   publisher: 'New Jersey Legislature'
   url: https://www.njleg.state.nj.us/
   terms_url: https://www.njleg.state.nj.us/disclaimer
@@ -17444,7 +17444,7 @@
 
 - id: sd-sd-gov
   kind: crawl_host
-  name: 'South Dakota Legislature: a page the daily crawl could not read'
+  name: 'SD.gov'
   publisher: 'South Dakota Legislature'
   url: https://sd.gov/
   terms_url: null
@@ -17464,7 +17464,7 @@
 
 - id: tn-tn-gov
   kind: crawl_host
-  name: 'Tennessee General Assembly: a page the daily crawl could not read'
+  name: 'TN.gov'
   publisher: 'Tennessee General Assembly'
   url: https://tn.gov/
   terms_url: null
@@ -17484,7 +17484,7 @@
 
 - id: wy-wyoleg-gov
   kind: crawl_host
-  name: 'Wyoming Legislature: a page the daily crawl could not read'
+  name: 'Wyoming Legislature'
   publisher: 'Wyoming Legislature'
   url: https://www.wyoleg.gov/
   terms_url: null
@@ -17505,7 +17505,7 @@
 
 - id: de-cfrs-elections-delaware-gov
   kind: crawl_host
-  name: 'Delaware Department of Elections, Office of the State Election Commissioner: a page the daily crawl could not read'
+  name: 'Delaware Campaign Finance Reporting System'
   publisher: 'Delaware Department of Elections, Office of the State Election Commissioner'
   url: https://cfrs.elections.delaware.gov/
   terms_url: null
@@ -17525,7 +17525,7 @@
 
 - id: in-campaignfinance-in-gov
   kind: crawl_host
-  name: 'Indiana Election Division: a page the daily crawl could not read'
+  name: 'Indiana Campaign Finance'
   publisher: 'Indiana Election Division'
   url: https://campaignfinance.in.gov/
   terms_url: https://www.in.gov/core/policies.html
@@ -17545,7 +17545,7 @@
 
 - id: ga-sos-ga-gov-georgia-secretary-states-office
   kind: crawl_host
-  name: 'Georgia state election office: a page the daily crawl could not read'
+  name: 'Georgia Secretary of State: Elections Division'
   publisher: 'Georgia state election office'
   url: https://sos.ga.gov/elections-division-georgia-secretary-states-office
   terms_url: null
@@ -17565,7 +17565,7 @@
 
 - id: me-maine-gov-sos-cec-elec-index
   kind: crawl_host
-  name: 'Maine state election office: a page the daily crawl could not read'
+  name: 'Maine Secretary of State: elections'
   publisher: 'Maine state election office'
   url: https://www.maine.gov/sos/cec/elec/index.html
   terms_url: null
@@ -17585,7 +17585,7 @@
 
 - id: nh-sos-nh-gov-elections-voters
   kind: crawl_host
-  name: 'New Hampshire state election office: a page the daily crawl could not read'
+  name: 'New Hampshire Secretary of State: voters'
   publisher: 'New Hampshire state election office'
   url: https://www.sos.nh.gov/elections/voters
   terms_url: null
@@ -17606,7 +17606,7 @@
 
 - id: wi-myvote-wi-gov-en-us
   kind: crawl_host
-  name: 'Wisconsin state election office: a page the daily crawl could not read'
+  name: 'MyVote Wisconsin'
   publisher: 'Wisconsin state election office'
   url: https://myvote.wi.gov/en-us/
   terms_url: null
