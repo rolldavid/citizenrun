@@ -1,0 +1,42 @@
+form_id: ma-cpf-101
+sha256: bc2736d862c4d95bb413453c52f7a41bd6a8dff093d1c7e3bc81379648c8e7e2
+flatten: true
+rows_per_sheet: null
+never_fill:
+  - 'form1[0].#subform[0].txtCpfId[0]'
+  - 'form1[0].#subform[0].dtCandidate[0]'
+  - 'form1[0].#subform[0].dtTreasurer[0]'
+  - 'form1[0].#subform[0].dtChairman[0]'
+fields:
+  - {
+      pdf_name: 'form1[0].#subform[0].txtCandAddress[0]',
+      type: text,
+      source: address,
+      option_value: null,
+      max_length: null,
+      note: "The candidate's residential address; city, state and ZIP have their own boxes, left for the candidate.",
+    }
+  - {
+      pdf_name: 'form1[0].#subform[0].txtParty[0]',
+      type: text,
+      source: party,
+      option_value: null,
+      max_length: null,
+      note: 'Party affiliation, if applicable.',
+    }
+  - {
+      pdf_name: 'form1[0].#subform[0].txtOffice[0]',
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: 'Office sought: title.',
+    }
+  - {
+      pdf_name: 'form1[0].#subform[0].txtDistrict[0]',
+      type: text,
+      source: district,
+      option_value: null,
+      max_length: null,
+      note: 'Office sought: district. The first name, middle initial and last name boxes are left for the candidate.',
+    }
