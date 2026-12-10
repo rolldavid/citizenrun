@@ -1,7 +1,9 @@
 import type { PersonDetail } from '@citizenrun/shared';
 import { describe, expect, it, vi } from 'vitest';
 
-import { buildPerson } from './person.build';
+import type { RecordSectionModel } from '@/features/record';
+
+import { buildPerson, recordSectionInput } from './person.build';
 import { personOfficeholder } from './person.fixtures';
 
 function fixturePerson(): PersonDetail {
@@ -104,5 +106,82 @@ describe('buildPerson', () => {
     });
     built.onRefresh();
     expect(onRefresh).toHaveBeenCalledTimes(1);
+  });
+
+  describe('the Record block', () => {
+    const SHOWN: PersonDetail['record'] = {
+      coverage: 'covered',
+      countedVotes: 40,
+      topicsWithCounts: 1,
+    };
+    const SECTION: RecordSectionModel = { status: 'loading' };
+
+    function withRecord(over: Partial<PersonDetail>, help: object | null = null) {
+      return buildPerson({
+        person: { ...CAROL, record: SHOWN, ...over },
+        seatPartisan: true,
+        openExternal: noop,
+        onRefresh: noop,
+        help,
+        recordSection: SECTION,
+      });
+    }
+
+    it('record is null when the person has none', () => {
+      expect(withRecord({ record: null }).record).toBeNull();
+      expect(recordSectionInput({ ...CAROL, record: null }, null).shown).toBe(false);
+    });
+
+    it('a retired person has no record block', () => {
+      expect(withRecord({ retiredAt: '2026-01-02T00:00:00.000Z' }).record).toBeNull();
+      expect(
+        recordSectionInput({ ...CAROL, record: SHOWN, retiredAt: '2026-01-02T00:00:00.000Z' }, null)
+          .shown,
+      ).toBe(false);
+    });
+
+    it('a roster-only person has none', () => {
+      expect(withRecord({ rosterOnly: true }).record).toBeNull();
+      expect(recordSectionInput({ ...CAROL, record: SHOWN, rosterOnly: true }, null).shown).toBe(
+        false,
+      );
+    });
+
+    it('soliciting gives the entry row', () => {
+      const help = { available: true, offered: false };
+      const built = withRecord({}, help);
+      expect(built.soliciting).toBe(true);
+      expect(built.record).toEqual({ href: '/c/carol-wynn/record', section: null });
+      // The section is not asked for while the entry row stands.
+      expect(recordSectionInput({ ...CAROL, record: SHOWN }, help).shown).toBe(false);
+    });
+
+    it('not soliciting gives the section', () => {
+      const built = withRecord({});
+      expect(built.soliciting).toBe(false);
+      expect(built.record).toEqual({ href: '/c/carol-wynn/record', section: SECTION });
+      expect(built.record?.section).toBe(SECTION);
+      const owner = { ...CAROL, record: SHOWN, viewer: { ...CAROL.viewer, isOwner: true } };
+      expect(recordSectionInput(owner, null)).toEqual({
+        personId: CAROL.id,
+        slug: 'carol-wynn',
+        personName: 'Carol Wynn',
+        shown: true,
+        focus: null,
+        isOwner: true,
+      });
+      expect(recordSectionInput({ ...CAROL, record: SHOWN }, null).isOwner).toBe(false);
+    });
+
+    it('nothing is asked for before the person is known', () => {
+      expect(recordSectionInput(undefined, null)).toEqual({
+        personId: null,
+        slug: '',
+        personName: '',
+        shown: false,
+        focus: null,
+        isOwner: false,
+      });
+    });
   });
 });

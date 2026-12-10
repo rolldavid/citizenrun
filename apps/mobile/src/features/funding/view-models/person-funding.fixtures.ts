@@ -3,7 +3,7 @@ import type { SectionState } from '@/features/record';
 import { noop } from '@/lib/view-models/__fixtures__/common';
 
 import type { FundingSectionData } from './funding-section.types';
-import { fundingReady } from './funding-section.fixtures';
+import { fundingReady, fundingTopicRows } from './funding-section.fixtures';
 import { FIXTURE_PERSON, SHARE_MENU_CLOSED } from './money-fixture-builders';
 import type { PersonFundingReadyData, PersonFundingViewModel } from './person-funding.types';
 
@@ -17,6 +17,13 @@ function readySection(): Extract<SectionState<FundingSectionData>, { status: 're
 }
 
 const SECTION = readySection();
+
+function topicRowsSection(): Extract<SectionState<FundingSectionData>, { status: 'ready' }> {
+  if (fundingTopicRows === null || fundingTopicRows.status !== 'ready') {
+    throw new RangeError('fundingTopicRows is a ready section');
+  }
+  return fundingTopicRows;
+}
 
 const READY_DATA: PersonFundingReadyData = {
   person: {
@@ -58,6 +65,12 @@ export const personFundingLoggedOut: PersonFundingViewModel = ready({
   ...READY_DATA,
   section: { ...SECTION, data: { ...SECTION.data, report: reportFlowStates.reportLoggedOut } },
   publicPage: publicPageVisitor,
+});
+
+// Opened from a topic line: the named committees' rows, focus on the first of them.
+export const personFundingFromTopic: PersonFundingViewModel = ready({
+  ...READY_DATA,
+  section: topicRowsSection(),
 });
 
 export const personFundingNotFound: PersonFundingViewModel = { status: 'notFound' };

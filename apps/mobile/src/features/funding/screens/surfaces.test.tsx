@@ -32,8 +32,10 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
   },
 }));
 
-// Funding, committees and the method pages stay on their own screens: nothing of them reaches a
-// card, a row, the map's sheet or a notification, and no other screen draws a part of them.
+// Funding, the Record, committees, measures and the method pages stay on their own screens: nothing
+// of them reaches a card, a row, the map's sheet or a notification, and no other screen draws a part
+// of them, but for the person's page (its Record and Funding sections or their entry rows) and the
+// office page (its pointer lines).
 
 /** True when two sets of names are the same set. */
 type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
@@ -143,6 +145,10 @@ const OWN_SCREENS: ReadonlySet<string> = new Set([
   'funding-section',
   'how-we-count',
   'corrections',
+  'c-slug-record',
+  'record-section',
+  'c-slug-record-issue',
+  'measures-slug',
 ]);
 
 /** The ids of the records screens: what no other screen draws. */
@@ -225,17 +231,23 @@ describe('nothing leaks to other surfaces', () => {
         const records = ids.filter((id) => RECORD_ID.test(id));
         const name = `${screen} ${fixture}`;
         if (screen === 'c-slug') {
-          // A person's page may hold the Funding section itself, and nothing else of these screens.
+          // A person's page may hold the Funding and Record sections themselves, and nothing else
+          // of these screens.
           for (const id of records) {
-            expect(id, name).toMatch(/^funding\./u);
+            expect(id, name).toMatch(/^(?:funding|record)\./u);
           }
-          // The section and the entry row never stand on one page.
-          if (ids.includes('person.funding-entry')) {
+          // A section and the entry rows never stand on one page.
+          if (ids.includes('person.funding-entry') || ids.includes('person.record-entry')) {
             expect(records, name).toEqual([]);
           }
         } else {
           expect(records, name).toEqual([]);
           expect(ids, name).not.toContain('person.funding-entry');
+          expect(ids, name).not.toContain('person.record-entry');
+        }
+        // The record pointer stands on the office page only.
+        if (screen !== 'office-slug') {
+          expect(ids, name).not.toContain('office.record-pointer');
         }
         if (ids.includes('funding.section')) withSection.push(fixture);
         if (ids.includes('person.funding-entry')) withEntry.push(fixture);
@@ -245,11 +257,22 @@ describe('nothing leaks to other surfaces', () => {
       // no other screen draws one.
       expect(withSection).toEqual(
         screen === 'c-slug'
-          ? ['personFundingInline', 'personFundingDonate', 'personFundingNotCovered']
+          ? [
+              'personFundingInline',
+              'personFundingDonate',
+              'personFundingNotCovered',
+              'personSectionsInline',
+            ]
           : [],
       );
-      expect(withEntry).toEqual(screen === 'c-slug' ? ['personFundingEntry'] : []);
-      expect(withPointer).toEqual(screen === 'office-slug' ? ['officeFundingPointers'] : []);
+      expect(withEntry).toEqual(
+        screen === 'c-slug' ? ['personFundingEntry', 'personSectionsEntry'] : [],
+      );
+      expect(withPointer).toEqual(
+        screen === 'office-slug'
+          ? ['officeFundingPointers', 'officeRecordPointer', 'officeRecordPointerNoIssues']
+          : [],
+      );
     });
   }
 });

@@ -21,6 +21,22 @@ import {
 } from './money-fixture-builders';
 import { useFundingSection } from './use-funding-section';
 
+// The record feature's index, which this reads through, also exports its screens.
+// react-native-safe-area-context 5.11.1 names its CommonJS build as `main`, which loads the phone's
+// React Native; the module build is the one that runs on the web.
+vi.mock('react-native-safe-area-context', () =>
+  vi.importActual('react-native-safe-area-context/lib/module/index.js'),
+);
+// react-native-svg 15.16.0 does the same; its module build is the one that runs on the web.
+vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
+// The module build looks an asset up through a module only the app's bundler provides; nothing here
+// draws an asset.
+vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
+  resolveAssetUri: (): never => {
+    throw new Error('a drawing of the app loads no asset');
+  },
+}));
+
 vi.mock('expo-constants', () => ({
   default: { expoConfig: { extra: { variant: 'development' } } },
 }));
@@ -88,13 +104,21 @@ function requests(path: string): RecordedRequest[] {
   return stub.requests.filter((request) => request.method === 'GET' && request.path === path);
 }
 
-function render(input: { shown?: boolean; focus?: ItemFocus; cycle?: number | null } = {}) {
+function render(
+  input: {
+    shown?: boolean;
+    focus?: ItemFocus;
+    cycle?: number | null;
+    committees?: readonly string[] | null;
+  } = {},
+) {
   return renderHookWithClient(() =>
     useFundingSection({
       personId: ID,
       shown: input.shown ?? true,
       focus: input.focus ?? null,
       cycle: input.cycle ?? null,
+      committees: input.committees ?? null,
     }),
   );
 }
@@ -297,6 +321,176 @@ describe('useFundingSection', () => {
     });
     await waitFor(() => {
       expect(requests(MONEY_PATH)).toHaveLength(2);
+    });
+  });
+
+  describe('the rows a topic line names', () => {
+    const KEYS = ['fec:C00000001', 'fec:C00000002'] as const;
+    const NAMED_ONE: MoneyRowPage = {
+      items: [directRow(COMMITTEE_B, 2_000_000), directRow(COMMITTEE_A, 900_000)],
+      nextCursor: 'named-2',
+    };
+    const NAMED_TWO: MoneyRowPage = {
+      items: [directRow(COMMITTEE_A, 400_000, { election: 'primary' })],
+      nextCursor: null,
+    };
+
+    /** The named rows' pages; a request for any other rows is a "Show all" one. */
+    function named(failFirst = false): (request: RecordedRequest) => StubReply {
+      let failed = false;
+      return (request) => {
+        if (request.query.committee === undefined) return pages(request);
+        if (failFirst && !failed && request.query.channel === 'direct') {
+          failed = true;
+          return apiError(500, 'internal');
+        }
+        if (request.query.channel === 'earmarked_through') {
+          return json(200, { items: [], nextCursor: null });
+        }
+        return json(200, request.query.cursor === 'named-2' ? NAMED_TWO : NAMED_ONE);
+      };
+    }
+
+    function answerNamed(reply: (request: RecordedRequest) => StubReply): void {
+      stub.use([
+        { method: 'GET', path: MONEY_PATH, reply: json(200, MONEY) },
+        { method: 'GET', path: ROWS_PATH, reply },
+      ]);
+    }
+
+    function namedRequests(): RecordedRequest[] {
+      return requests(ROWS_PATH).filter((request) => request.query.committee !== undefined);
+    }
+
+    it('topic rows for both groups', async () => {
+      answerNamed(named());
+      const hook = render({ committees: KEYS });
+      await waitFor(() => {
+        expect(readyOf(hook.result.current).committees?.rows['2026:campaign']?.status).toBe(
+          'ready',
+        );
+      });
+      const firstPages = namedRequests().filter((request) => request.query.cursor === undefined);
+      expect(firstPages.map((request) => request.query)).toEqual([
+        {
+          cycle: '2026',
+          channel: 'direct',
+          recipientKind: 'campaign',
+          committee: 'fec:C00000001,fec:C00000002',
+          limit: '50',
+        },
+        {
+          cycle: '2026',
+          channel: 'earmarked_through',
+          recipientKind: 'campaign',
+          committee: 'fec:C00000001,fec:C00000002',
+          limit: '50',
+        },
+      ]);
+      const { committees } = readyOf(hook.result.current);
+      expect(committees?.keys).toEqual(KEYS);
+      expect(committees?.rows['2026:earmarked']).toMatchObject({ rows: [], status: 'ready' });
+    });
+
+    it('every page of the named rows', async () => {
+      answerNamed(named());
+      const hook = render({ committees: KEYS });
+      await waitFor(() => {
+        expect(readyOf(hook.result.current).committees?.rows['2026:campaign']?.rows).toHaveLength(
+          3,
+        );
+      });
+      await settle();
+      // The second page came with no onMore, and the rows keep the order they were sent in.
+      expect(
+        namedRequests()
+          .filter((request) => request.query.channel === 'direct')
+          .map((request) => request.query.cursor),
+      ).toEqual([undefined, 'named-2']);
+      expect(
+        readyOf(hook.result.current).committees?.rows['2026:campaign']?.rows.map((row) => row.key),
+      ).toEqual([...NAMED_ONE.items, ...NAMED_TWO.items].map((row) => row.key));
+      expect(readyOf(hook.result.current).committees?.rows['2026:campaign']?.status).toBe('ready');
+    });
+
+    it('no keys, no call', async () => {
+      answerNamed(named());
+      const none = render({ committees: null });
+      await waitFor(() => {
+        expect(none.result.current?.status).toBe('ready');
+      });
+      const empty = render({ committees: [] });
+      await waitFor(() => {
+        expect(empty.result.current?.status).toBe('ready');
+      });
+      await settle();
+      expect(readyOf(none.result.current).committees).toBeNull();
+      expect(requests(ROWS_PATH)).toEqual([]);
+    });
+
+    it('clear drops the filter', async () => {
+      answerNamed(named());
+      const hook = render({ committees: KEYS });
+      await waitFor(() => {
+        expect(readyOf(hook.result.current).committees?.rows['2026:campaign']?.status).toBe(
+          'ready',
+        );
+      });
+      await settle();
+      const before = requests(ROWS_PATH).length;
+      act(() => {
+        readyOf(hook.result.current).committees?.onClear();
+      });
+      expect(readyOf(hook.result.current).committees).toBeNull();
+      // Another period: the filter stays dropped and nothing more is asked for.
+      act(() => {
+        readyOf(hook.result.current).onSelectCycle(2024);
+      });
+      await settle();
+      expect(readyOf(hook.result.current).committees).toBeNull();
+      expect(requests(ROWS_PATH)).toHaveLength(before);
+    });
+
+    it('the filter holds across a period change', async () => {
+      answerNamed(named());
+      const hook = render({ committees: KEYS });
+      await waitFor(() => {
+        expect(readyOf(hook.result.current).committees?.rows['2026:campaign']?.status).toBe(
+          'ready',
+        );
+      });
+      act(() => {
+        readyOf(hook.result.current).onSelectCycle(2024);
+      });
+      await waitFor(() => {
+        expect(readyOf(hook.result.current).committees?.rows['2024:campaign']?.status).toBe(
+          'ready',
+        );
+      });
+      expect(Object.keys(readyOf(hook.result.current).committees?.rows ?? {})).toEqual([
+        '2024:campaign',
+        '2024:earmarked',
+      ]);
+    });
+
+    it('a failed group can retry', async () => {
+      answerNamed(named(true));
+      const hook = render({ committees: KEYS });
+      await waitFor(() => {
+        expect(readyOf(hook.result.current).committees?.rows['2026:campaign']?.status).toBe(
+          'failed',
+        );
+      });
+      expect(readyOf(hook.result.current).committees?.rows['2026:earmarked']?.status).toBe('ready');
+      act(() => {
+        readyOf(hook.result.current).committees?.rows['2026:campaign']?.onRetry();
+      });
+      await waitFor(() => {
+        expect(readyOf(hook.result.current).committees?.rows['2026:campaign']?.rows).toHaveLength(
+          3,
+        );
+      });
+      expect(readyOf(hook.result.current).committees?.rows['2026:campaign']?.status).toBe('ready');
     });
   });
 });

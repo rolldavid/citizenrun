@@ -1342,3 +1342,29 @@ export const officeFundingPointers: OfficeViewModel = ready({
 
 // Funding off: every pointer null, the page as before.
 export const officePointersOff: OfficeViewModel = officeCandidates;
+
+/** The incumbent's record line: her votes counted on the topics the viewer follows. */
+const RECORD_POINTER = { countedVotes: 48, issuesCounted: 3 };
+
+/** The federal office of the Funding pointers, its incumbent carrying the record pointer given. */
+function withRecordPointer(pointer: Officeholder['recordPointer']): OfficeViewModel {
+  const base = dataOf(officeFundingPointers);
+  const holder: Officeholder = { ...POINTED_HOLDER, recordPointer: pointer };
+  return ready({
+    ...base,
+    office: { ...base.office, officeholders: [holder] },
+    officeholders: [
+      { holder, entry: { person: CAROL_WYNN, href: '/c/carol-wynn', onToggleFollow: null } },
+    ],
+  });
+}
+
+// Records on: the incumbent's record line above her funding line; the two filed candidates have no
+// record line and the same funding line.
+export const officeRecordPointer: OfficeViewModel = withRecordPointer(RECORD_POINTER);
+
+// A viewer with no issue picks: the record line without the count of issues.
+export const officeRecordPointerNoIssues: OfficeViewModel = withRecordPointer({
+  ...RECORD_POINTER,
+  issuesCounted: null,
+});

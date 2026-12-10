@@ -3119,6 +3119,16 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/office-slug/officePointersOff',
     auth: 'none',
   },
+  {
+    id: 'office-slug-office-record-pointer',
+    path: '/dev/screens/office-slug/officeRecordPointer',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-record-pointer-no-issues',
+    path: '/dev/screens/office-slug/officeRecordPointerNoIssues',
+    auth: 'none',
+  },
   // The run plan, in the app's shell with no item lit; a form sheet's fixture draws it open.
   {
     id: 'office-slug-run-run-plan-loading',
@@ -3321,6 +3331,21 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'c-slug-person-funding-not-covered',
     path: '/dev/screens/c-slug/personFundingNotCovered',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-person-sections-inline',
+    path: '/dev/screens/c-slug/personSectionsInline',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-person-sections-entry',
+    path: '/dev/screens/c-slug/personSectionsEntry',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-person-record-only',
+    path: '/dev/screens/c-slug/personRecordOnly',
     auth: 'none',
   },
   // Activity, a tab root in the app's shell with Activity active.
@@ -4258,6 +4283,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'c-slug-funding-person-funding-from-topic',
+    path: '/dev/screens/c-slug-funding/personFundingFromTopic',
+    auth: 'none',
+  },
+  {
     id: 'committees-id-committee-loading',
     path: '/dev/screens/committees-id/committeeLoading',
     auth: 'none',
@@ -4470,6 +4500,16 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'funding-section-funding-stale',
     path: '/dev/screens/funding-section/fundingStale',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-topic-rows',
+    path: '/dev/screens/funding-section/fundingTopicRows',
+    auth: 'none',
+  },
+  {
+    id: 'funding-section-funding-topic-rows-failed',
+    path: '/dev/screens/funding-section/fundingTopicRowsFailed',
     auth: 'none',
   },
   // The person's Record and the Record section alone.
@@ -4712,6 +4752,199 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'record-section-record-stale',
     path: '/dev/screens/record-section/recordStale',
+    auth: 'none',
+  },
+  // One topic's votes and a measure's page.
+  {
+    id: 'c-slug-record-issue-record-issue-loading',
+    path: '/dev/screens/c-slug-record-issue/recordIssueLoading',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-issue-record-issue-directed',
+    path: '/dev/screens/c-slug-record-issue/recordIssueDirected',
+    auth: 'none',
+  },
+  // The directed rows with the first row's detail sheet open.
+  {
+    id: 'c-slug-record-issue-record-issue-directed-detail',
+    path: '/dev/screens/c-slug-record-issue/recordIssueDirected',
+    auth: 'none',
+    prepare: (page) => page.getByTestId('record.vote-0-receipt').click(),
+  },
+  {
+    id: 'c-slug-record-issue-record-issue-listed',
+    path: '/dev/screens/c-slug-record-issue/recordIssueListed',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-issue-record-issue-procedural',
+    path: '/dev/screens/c-slug-record-issue/recordIssueProcedural',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-issue-record-issue-lopsided',
+    path: '/dev/screens/c-slug-record-issue/recordIssueLopsided',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-issue-record-issue-larger',
+    path: '/dev/screens/c-slug-record-issue/recordIssueLarger',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-issue-record-issue-not-voting',
+    path: '/dev/screens/c-slug-record-issue/recordIssueNotVoting',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-issue-record-issue-text-changed',
+    path: '/dev/screens/c-slug-record-issue/recordIssueTextChanged',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-issue-record-issue-vote-under-review',
+    path: '/dev/screens/c-slug-record-issue/recordIssueVoteUnderReview',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-issue-record-issue-measure-under-review',
+    path: '/dev/screens/c-slug-record-issue/recordIssueMeasureUnderReview',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-issue-record-issue-no-party-tallies',
+    path: '/dev/screens/c-slug-record-issue/recordIssueNoPartyTallies',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-issue-record-issue-all-unknown',
+    path: '/dev/screens/c-slug-record-issue/recordIssueAllUnknown',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-issue-record-issue-empty-group',
+    path: '/dev/screens/c-slug-record-issue/recordIssueEmptyGroup',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-issue-record-issue-more-failed',
+    path: '/dev/screens/c-slug-record-issue/recordIssueMoreFailed',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-issue-record-issue-not-found',
+    path: '/dev/screens/c-slug-record-issue/recordIssueNotFound',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-issue-record-issue-logged-out',
+    path: '/dev/screens/c-slug-record-issue/recordIssueLoggedOut',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-issue-record-issue-error',
+    path: '/dev/screens/c-slug-record-issue/recordIssueError',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-issue-record-issue-offline',
+    path: '/dev/screens/c-slug-record-issue/recordIssueOffline',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-issue-record-issue-stale',
+    path: '/dev/screens/c-slug-record-issue/recordIssueStale',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-issue-record-issue-vote-focused',
+    path: '/dev/screens/c-slug-record-issue/recordIssueVoteFocused',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-issue-record-issue-report-label',
+    path: '/dev/screens/c-slug-record-issue/recordIssueReportLabel',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-issue-record-issue-recently-reviewed',
+    path: '/dev/screens/c-slug-record-issue/recordIssueRecentlyReviewed',
+    auth: 'none',
+  },
+  {
+    id: 'measures-slug-measure-loading',
+    path: '/dev/screens/measures-slug/measureLoading',
+    auth: 'none',
+  },
+  {
+    id: 'measures-slug-measure-ready',
+    path: '/dev/screens/measures-slug/measureReady',
+    auth: 'none',
+  },
+  {
+    id: 'measures-slug-measure-two-versions',
+    path: '/dev/screens/measures-slug/measureTwoVersions',
+    auth: 'none',
+  },
+  {
+    id: 'measures-slug-measure-mixed',
+    path: '/dev/screens/measures-slug/measureMixed',
+    auth: 'none',
+  },
+  {
+    id: 'measures-slug-measure-listed',
+    path: '/dev/screens/measures-slug/measureListed',
+    auth: 'none',
+  },
+  {
+    id: 'measures-slug-measure-under-review',
+    path: '/dev/screens/measures-slug/measureUnderReview',
+    auth: 'none',
+  },
+  {
+    id: 'measures-slug-measure-changed',
+    path: '/dev/screens/measures-slug/measureChanged',
+    auth: 'none',
+  },
+  {
+    id: 'measures-slug-measure-no-roll-calls',
+    path: '/dev/screens/measures-slug/measureNoRollCalls',
+    auth: 'none',
+  },
+  {
+    id: 'measures-slug-measure-all-unknown',
+    path: '/dev/screens/measures-slug/measureAllUnknown',
+    auth: 'none',
+  },
+  {
+    id: 'measures-slug-measure-not-found',
+    path: '/dev/screens/measures-slug/measureNotFound',
+    auth: 'none',
+  },
+  {
+    id: 'measures-slug-measure-logged-out',
+    path: '/dev/screens/measures-slug/measureLoggedOut',
+    auth: 'none',
+  },
+  {
+    id: 'measures-slug-measure-error',
+    path: '/dev/screens/measures-slug/measureError',
+    auth: 'none',
+  },
+  {
+    id: 'measures-slug-measure-offline',
+    path: '/dev/screens/measures-slug/measureOffline',
+    auth: 'none',
+  },
+  {
+    id: 'measures-slug-measure-stale',
+    path: '/dev/screens/measures-slug/measureStale',
+    auth: 'none',
+  },
+  {
+    id: 'measures-slug-measure-label-focused',
+    path: '/dev/screens/measures-slug/measureLabelFocused',
     auth: 'none',
   },
   {
@@ -4992,6 +5225,16 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'c-slug-record-person-record-ready-x130',
     path: '/dev/screens/c-slug-record/personRecordReady?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'c-slug-record-issue-record-issue-directed-x130',
+    path: '/dev/screens/c-slug-record-issue/recordIssueDirected?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'measures-slug-measure-ready-x130',
+    path: '/dev/screens/measures-slug/measureReady?textScale=1.3',
     auth: 'none',
   },
   {

@@ -2,13 +2,15 @@ import type { PersonDetail } from '@citizenrun/shared';
 
 import { personFixtures } from '@/features/profile';
 import type { PersonReadyData, PersonViewModel } from '@/features/profile';
+import { recordSectionFixtures } from '@/features/record';
+import type { RecordSectionModel } from '@/features/record';
 
 import * as fundingSectionFixtures from './funding-section.fixtures';
 import type { FundingSectionModel } from './funding-section.types';
 
-// SCR-c-slug's Funding states (block 5b). They live with the funding feature, whose section
-// fixtures they hold, so the person's page, which loads that feature on demand, carries none of
-// them on its first load; the screen registry lists them with the page's own states.
+// SCR-c-slug's Funding and Record states (blocks 5a and 5b). They live with the funding feature,
+// whose section fixtures they hold, so the person's page, which loads that feature on demand,
+// carries none of them on its first load; the screen registry lists them with the page's own states.
 
 const { personOfficeholder } = personFixtures;
 
@@ -98,4 +100,79 @@ export const personFundingNotCovered: PersonViewModel = withFunding({
   section: fundingSectionFixtures.fundingNotCovered,
   soliciting: false,
   cycle: null,
+});
+
+/** The record line E-PPL-01 sends for a person whose Record shows. */
+const RECORD_SHOWN: PersonDetail['record'] = {
+  coverage: 'covered',
+  countedVotes: 40,
+  topicsWithCounts: 1,
+};
+
+/** The page of a person whose Record shows, and whose Funding shows when `funding` is not undefined. */
+function withSections(input: {
+  person: Partial<PersonDetail>;
+  record: RecordSectionModel;
+  funding?: FundingSectionModel;
+  soliciting: boolean;
+}): PersonViewModel {
+  const base: PersonDetail = { ...BASE.person, ...input.person, record: RECORD_SHOWN };
+  const person: PersonDetail = {
+    ...base,
+    funding: input.funding === undefined ? null : { cycle: 2026 },
+  };
+  return {
+    status: 'ready',
+    data: {
+      ...BASE,
+      person,
+      links: {
+        ...BASE.links,
+        donate: person.donateUrl === null ? null : noop,
+        volunteer: person.volunteerUrl === null ? null : noop,
+      },
+      soliciting: input.soliciting,
+      record: {
+        href: `/c/${person.slug}/record`,
+        section: input.soliciting ? null : input.record,
+      },
+      funding:
+        input.funding === undefined
+          ? null
+          : {
+              href: `/c/${person.slug}/funding`,
+              section: input.soliciting ? null : { model: input.funding },
+            },
+    },
+    refreshing: false,
+    stale: false,
+  };
+}
+
+// Unclaimed: the Record section, then the Funding section, inline.
+export const personSectionsInline: PersonViewModel = withSections({
+  person: {},
+  record: recordSectionFixtures.recordDirected,
+  funding: fundingSectionFixtures.fundingReady,
+  soliciting: false,
+});
+
+// Claimed with "I'll help": the two fixed entry rows, and neither section.
+export const personSectionsEntry: PersonViewModel = withSections({
+  person: {
+    ...CAMPAIGN_LINKS,
+    claimed: true,
+    tools: { claims: true, links: true, help: true },
+    help: { available: true, offered: false },
+  },
+  record: null,
+  funding: null,
+  soliciting: true,
+});
+
+// Funding switched off: the Record section alone.
+export const personRecordOnly: PersonViewModel = withSections({
+  person: {},
+  record: recordSectionFixtures.recordDirected,
+  soliciting: false,
 });
