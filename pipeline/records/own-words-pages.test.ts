@@ -1,6 +1,9 @@
 import { personQuoteKey } from '@citizenrun/shared/record';
 import { describe, expect, it } from 'vitest';
+import { registrableDomain } from '../crawlers/discover.ts';
 import { textSha256 } from '../crawlers/text-store.ts';
+import { assertHostClass } from '../lib/fetch/hosts.ts';
+import type { FetchRequest, FetchResult } from '../lib/fetch/types.ts';
 import { captureLogger } from '../testing/capture-log.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import {
@@ -220,5 +223,63 @@ describe('own-words pages (PC12B-49)', () => {
       record.quotes.sort((a, b) => (a.quoteKey < b.quoteKey ? -1 : 1));
     }
     expect(await readPageRecords(ctx)).toEqual(map);
+  });
+
+  describe('hosts read in another fetch class', () => {
+    /** Checks the fetch class as the pipeline's fetcher does before answering. */
+    class ClassCheckingFetcher extends FakePageFetcher {
+      override async fetch(req: FetchRequest): Promise<FetchResult> {
+        assertHostClass(new URL(req.url).hostname, req.class);
+        return super.fetch(req);
+      }
+    }
+
+    it('the walk never asks clerk.house.gov, the adapter host on the registrable domain of a member site', async () => {
+      const home = 'https://fm9.house.gov/';
+      const domain = registrableDomain('fm9.house.gov');
+      expect(registrableDomain('clerk.house.gov')).toBe(domain);
+      const person: OwnWordsPerson = {
+        personKey: FM1_KEY,
+        sources: [{ url: home, sourceKind: 'official_site', reviewed: false }],
+        officialDomains: [domain],
+      };
+      const answers = new Map<string, Answer>([
+        [
+          home,
+          {
+            kind: 'html',
+            html:
+              '<html><body><main><ul>' +
+              '<li><a href="/press-releases/one.html">Press release one</a></li>' +
+              '<li><a href="https://clerk.house.gov/press-releases/votes.html">Press releases</a></li>' +
+              '</ul></main></body></html>',
+          },
+        ],
+      ]);
+      const bucket = createMemoryBucket();
+      const { log } = captureLogger();
+      const fetcher = new ClassCheckingFetcher(bucket, answers);
+      const ctx = testContext({ bucket, fetcher, now: '2026-12-01T15:00:00.000Z', log });
+      await checkPersonPages(ctx, person, new Map(), null);
+      const asked = fetcher.requests.map((req) => req.url);
+      expect(asked).toContain('https://fm9.house.gov/press-releases/one.html');
+      expect(asked.some((url) => new URL(url).hostname === 'clerk.house.gov')).toBe(false);
+    });
+
+    it('a page on such a host is a refusal, not a failed run', async () => {
+      const url = 'https://www.senate.gov/press/statement.html';
+      const person: OwnWordsPerson = {
+        personKey: FM1_KEY,
+        sources: [{ url, sourceKind: 'official_statement', reviewed: true }],
+        officialDomains: [],
+      };
+      const bucket = createMemoryBucket();
+      const { log } = captureLogger();
+      const fetcher = new ClassCheckingFetcher(bucket, new Map());
+      const ctx = testContext({ bucket, fetcher, now: '2026-12-01T15:00:00.000Z', log });
+      const result = await checkPersonPages(ctx, person, new Map(), null);
+      expect(result.counts.refused).toBe(1);
+      expect(result.counts.fetched).toBe(0);
+    });
   });
 });
