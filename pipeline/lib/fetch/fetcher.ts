@@ -116,6 +116,11 @@ export type FetcherDeps = {
   browserHostCap?: number | undefined;
   /** The register's URL-to-mode rules (D-1005); absent means every URL is `http`. */
   modeRules?: ModeRules | undefined;
+  /**
+   * The ids of the register's `browser` rows that record no terms reading (ruling R2): a URL such
+   * a row governs is refused as `terms_unread` before any request. Absent means none.
+   */
+  termsUnreadSources?: ReadonlySet<string> | undefined;
   /** The hosts' recorded collection modes (D-1005); absent: read from the bucket on first use. */
   hostModes?: HostModes | undefined;
   /** The run the browser path's manifest rows belong to; absent: a local run id. */
@@ -1275,12 +1280,25 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
     await resetStrikes(name);
   };
 
+  /** True when the URL's governing register row is `browser` and records no terms reading. */
+  const termsUnread = (url: string): boolean => {
+    const unread = deps.termsUnreadSources;
+    if (unread === undefined || unread.size === 0) {
+      return false;
+    }
+    const governing = effectiveMode(url, deps.modeRules ?? NO_MODE_RULES, {});
+    return (
+      governing.mode === 'browser' && governing.sourceId !== null && unread.has(governing.sourceId)
+    );
+  };
+
   /**
    * Routes a request by its URL's collection mode (D-1005); null leaves it to the HTTP path. A
    * `browser-local` or `manual` URL is `local_only`, queued for collect-local in CI. A `browser`
-   * URL goes to the browser path in a job that has one, a blocked host's included (PIPE-host-registry);
-   * without a browser it is `needs_browser`, unless its host is blocked from CI, whose URLs the HTTP
-   * path queues as before.
+   * URL whose register row records no terms reading is `terms_unread`, with no request. Any other
+   * `browser` URL goes to the browser path in a job that has one, a blocked host's included
+   * (PIPE-host-registry); without a browser it is `needs_browser`, unless its host is blocked from
+   * CI, whose URLs the HTTP path queues as before.
    */
   const routeByMode = async (
     req: FetchRequest,
@@ -1319,6 +1337,12 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
       }
       log.info('fetch.local_only', { host, mode: effective.mode, ci: deps.isCi });
       return { kind: 'disallowed', reason: 'local_only' };
+    }
+    if (termsUnread(target.url.href)) {
+      // Ruling R2: the browser's first request to a host waits for its terms reading. A mode that
+      // only a host's strikes set (no `browser` register row) is not held here.
+      log.info('fetch.terms_unread', { host, class: req.class });
+      return { kind: 'disallowed', reason: 'terms_unread' };
     }
     if (deps.browser !== true) {
       if (deps.isCi && (await registry()).isBlocked(host, clock.now())) {
@@ -1506,4 +1530,17 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
     },
   };
   return fetcher;
+}
+
+/** The ids of the register's `browser` rows that record no terms reading (ruling R2). */
+export function termsUnreadSourceIds(
+  rows: readonly {
+    readonly id: string;
+    readonly mode: string;
+    readonly terms_read_on: string | null;
+  }[],
+): ReadonlySet<string> {
+  return new Set(
+    rows.filter((row) => row.mode === 'browser' && row.terms_read_on === null).map((row) => row.id),
+  );
 }

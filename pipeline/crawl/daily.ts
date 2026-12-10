@@ -475,6 +475,7 @@ function disallowedRefusal(
     // A browser URL this crawl cannot read stops its host like a block (D-1005).
     case 'needs_browser':
     case 'local_only':
+    case 'terms_unread':
       return 'blocked_host';
     // The browser path's per-host cap is a cap like the daily one.
     case 'host_cap':
