@@ -2,6 +2,7 @@
 # and the towns the listing holds as township-kind units (UNIT_TYPE 3). A city's offices are its
 # charter's or special acts'; the five most populous cities' charters are written here, and every
 # other city takes the council's placeholder office (PIPE-expand step 2).
+# The statute pass (D-942) adds the powers and term starts the General Laws and the charters grant.
 schema_version: 1
 state: MA
 government_types:
@@ -41,6 +42,11 @@ government_types:
           quote: 'a mayor shall be elected at-large to hold office for the four municipal years following the municipal year in which he is elected'
           citation: 'Boston City Charter § 12'
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: https://www.boston.gov/sites/default/files/file/2025/07/City%20Charter%20PDF%20Update.pdf
+          quote: 'the municipal year thereof shall begin on the first Monday in January'
+          citation: 'Boston City Charter §§ 9, 12'
         schedule: ma_muni_city_charter
         track_set: ma_muni_city_nomination
         partisan:
@@ -48,7 +54,27 @@ government_types:
           source_url: https://www.boston.gov/sites/default/files/file/2025/07/City%20Charter%20PDF%20Update.pdf
           quote: 'No ballot used at any preliminary or regular election shall have printed thereon any party or political designation or mark'
           citation: 'Boston City Charter § 32'
-        powers: []
+        powers:
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section56
+            quote: "The selectmen or town council of each town and the city council together with the mayor's approval in each city, which city or town has been certified by the commissioner of revenue to be assessing property at full and fair cash valuation, shall annually first determine the percentages of the local tax levy to be borne by each class of real property"
+            citation: 'M.G.L. c. 40, § 56'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.boston.gov/sites/default/files/file/2025/07/City%20Charter%20PDF%20Update.pdf
+            quote: 'The mayor and city council of the City of Boston shall hold budgetary powers together'
+            citation: 'Boston City Charter § 48'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1
+            quote: 'any county, city, town, district, or other political subdivision acting through its chief executive officer'
+            citation: 'M.G.L. c. 150E, § 1 (the mayor is the chief executive officer: Boston City Charter § 11)'
+          - power: school-governance
+            relevance: 1
+            source_url: https://www.boston.gov/sites/default/files/file/2025/07/City%20Charter%20PDF%20Update.pdf
+            quote: 'The mayor of Boston shall have the power to appoint the seven members of the school committee subject to the provisions governing the nominating panel'
+            citation: 'Boston City Charter § 70 (St. 1991, c. 108)'
         pay:
           local: true
         pay_range: null
@@ -86,6 +112,11 @@ government_types:
           quote: 'hold office for the two municipal years following the municipal year in which he is elected.'
           citation: 'Boston City Charter § 14'
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: https://www.boston.gov/sites/default/files/file/2025/07/City%20Charter%20PDF%20Update.pdf
+          quote: 'the municipal year thereof shall begin on the first Monday in January'
+          citation: 'Boston City Charter §§ 9, 14'
         schedule: ma_muni_city_charter
         track_set: ma_muni_city_nomination
         partisan:
@@ -93,7 +124,27 @@ government_types:
           source_url: https://www.boston.gov/sites/default/files/file/2025/07/City%20Charter%20PDF%20Update.pdf
           quote: 'No ballot used at any preliminary or regular election shall have printed thereon any party or political designation or mark'
           citation: 'Boston City Charter § 32'
-        powers: []
+        powers:
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section56
+            quote: "The selectmen or town council of each town and the city council together with the mayor's approval in each city, which city or town has been certified by the commissioner of revenue to be assessing property at full and fair cash valuation, shall annually first determine the percentages of the local tax levy to be borne by each class of real property"
+            citation: 'M.G.L. c. 40, § 56'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section59
+            quote: 'any city or town by vote of its town meeting, town council, or city council with the approval of the mayor where required by law, on its own behalf or in conjunction with one or more cities or towns, may adopt and execute a tax increment financing agreement'
+            citation: 'M.G.L. c. 40, § 59'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.boston.gov/sites/default/files/file/2025/07/City%20Charter%20PDF%20Update.pdf
+            quote: 'The mayor and city council of the City of Boston shall hold budgetary powers together'
+            citation: 'Boston City Charter § 48'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1
+            quote: "''Legislative body'', the general court in the case of the commonwealth or a county, the city council or town meeting in the case of a city, town or district, or any body which has the power of appropriation with respect to an employer as defined in this chapter."
+            citation: 'M.G.L. c. 150E, § 1'
         pay:
           local: true
         pay_range: null
@@ -131,6 +182,11 @@ government_types:
           quote: 'hold office for the two municipal years following the municipal year in which he is elected.'
           citation: 'Boston City Charter § 14'
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: https://www.boston.gov/sites/default/files/file/2025/07/City%20Charter%20PDF%20Update.pdf
+          quote: 'the municipal year thereof shall begin on the first Monday in January'
+          citation: 'Boston City Charter §§ 9, 14'
         schedule: ma_muni_city_charter
         track_set: ma_muni_city_nomination
         partisan:
@@ -138,7 +194,27 @@ government_types:
           source_url: https://www.boston.gov/sites/default/files/file/2025/07/City%20Charter%20PDF%20Update.pdf
           quote: 'No ballot used at any preliminary or regular election shall have printed thereon any party or political designation or mark'
           citation: 'Boston City Charter § 32'
-        powers: []
+        powers:
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section56
+            quote: "The selectmen or town council of each town and the city council together with the mayor's approval in each city, which city or town has been certified by the commissioner of revenue to be assessing property at full and fair cash valuation, shall annually first determine the percentages of the local tax levy to be borne by each class of real property"
+            citation: 'M.G.L. c. 40, § 56'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section59
+            quote: 'any city or town by vote of its town meeting, town council, or city council with the approval of the mayor where required by law, on its own behalf or in conjunction with one or more cities or towns, may adopt and execute a tax increment financing agreement'
+            citation: 'M.G.L. c. 40, § 59'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.boston.gov/sites/default/files/file/2025/07/City%20Charter%20PDF%20Update.pdf
+            quote: 'The mayor and city council of the City of Boston shall hold budgetary powers together'
+            citation: 'Boston City Charter § 48'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1
+            quote: "''Legislative body'', the general court in the case of the commonwealth or a county, the city council or town meeting in the case of a city, town or district, or any body which has the power of appropriation with respect to an employer as defined in this chapter."
+            citation: 'M.G.L. c. 150E, § 1'
         pay:
           local: true
         pay_range: null
@@ -172,7 +248,12 @@ government_types:
         schedule: ma_muni_city_charter
         track_set: ma_muni_city_nomination
         partisan: null
-        powers: []
+        powers:
+          - power: school-governance
+            relevance: 2
+            source_url: https://www.worcesterma.gov/city-clerk/document-center/city-charter.pdf
+            quote: 'The mayor shall serve as chair of the school committee and shall have the same power to vote on every matter coming before the school committee, as any other member.'
+            citation: 'Worcester City Charter § 4-2(b)'
         pay:
           local: true
         pay_range: null
@@ -213,7 +294,32 @@ government_types:
         schedule: ma_muni_city_charter
         track_set: ma_muni_city_nomination
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40A/Section5
+            quote: 'After such notice, hearing and report, or after twenty-one days shall have elapsed after such hearing without submission of such report, a city council or town meeting may adopt, reject, or amend and adopt any such proposed ordinance or by-law.'
+            citation: 'M.G.L. c. 40A, § 5'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section56
+            quote: "The selectmen or town council of each town and the city council together with the mayor's approval in each city, which city or town has been certified by the commissioner of revenue to be assessing property at full and fair cash valuation, shall annually first determine the percentages of the local tax levy to be borne by each class of real property"
+            citation: 'M.G.L. c. 40, § 56'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section59
+            quote: 'any city or town by vote of its town meeting, town council, or city council with the approval of the mayor where required by law, on its own behalf or in conjunction with one or more cities or towns, may adopt and execute a tax increment financing agreement'
+            citation: 'M.G.L. c. 40, § 59'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.worcesterma.gov/city-clerk/document-center/city-charter.pdf
+            quote: 'The city council may, by majority vote, make appropriations for the purposes recommended and may reduce or reject any amount recommended in the annual budget'
+            citation: 'Worcester City Charter § 5-2(b)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1
+            quote: "''Legislative body'', the general court in the case of the commonwealth or a county, the city council or town meeting in the case of a city, town or district, or any body which has the power of appropriation with respect to an employer as defined in this chapter."
+            citation: 'M.G.L. c. 150E, § 1'
         pay:
           local: true
         pay_range: null
@@ -254,7 +360,32 @@ government_types:
         schedule: ma_muni_city_charter
         track_set: ma_muni_city_nomination
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40A/Section5
+            quote: 'After such notice, hearing and report, or after twenty-one days shall have elapsed after such hearing without submission of such report, a city council or town meeting may adopt, reject, or amend and adopt any such proposed ordinance or by-law.'
+            citation: 'M.G.L. c. 40A, § 5'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section56
+            quote: "The selectmen or town council of each town and the city council together with the mayor's approval in each city, which city or town has been certified by the commissioner of revenue to be assessing property at full and fair cash valuation, shall annually first determine the percentages of the local tax levy to be borne by each class of real property"
+            citation: 'M.G.L. c. 40, § 56'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section59
+            quote: 'any city or town by vote of its town meeting, town council, or city council with the approval of the mayor where required by law, on its own behalf or in conjunction with one or more cities or towns, may adopt and execute a tax increment financing agreement'
+            citation: 'M.G.L. c. 40, § 59'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.worcesterma.gov/city-clerk/document-center/city-charter.pdf
+            quote: 'The city council may, by majority vote, make appropriations for the purposes recommended and may reduce or reject any amount recommended in the annual budget'
+            citation: 'Worcester City Charter § 5-2(b)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1
+            quote: "''Legislative body'', the general court in the case of the commonwealth or a county, the city council or town meeting in the case of a city, town or district, or any body which has the power of appropriation with respect to an employer as defined in this chapter."
+            citation: 'M.G.L. c. 150E, § 1'
         pay:
           local: true
         pay_range: null
@@ -296,7 +427,32 @@ government_types:
         schedule: ma_muni_city_charter
         track_set: ma_muni_city_nomination
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40A/Section5
+            quote: 'After such notice, hearing and report, or after twenty-one days shall have elapsed after such hearing without submission of such report, a city council or town meeting may adopt, reject, or amend and adopt any such proposed ordinance or by-law.'
+            citation: 'M.G.L. c. 40A, § 5'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section56
+            quote: "The selectmen or town council of each town and the city council together with the mayor's approval in each city, which city or town has been certified by the commissioner of revenue to be assessing property at full and fair cash valuation, shall annually first determine the percentages of the local tax levy to be borne by each class of real property"
+            citation: 'M.G.L. c. 40, § 56'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section59
+            quote: 'any city or town by vote of its town meeting, town council, or city council with the approval of the mayor where required by law, on its own behalf or in conjunction with one or more cities or towns, may adopt and execute a tax increment financing agreement'
+            citation: 'M.G.L. c. 40, § 59'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter44/Section32
+            quote: 'The city council may by majority vote make appropriations for the purposes recommended and may reduce or reject any amount recommended in the annual budget.'
+            citation: 'M.G.L. c. 44, § 32'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1
+            quote: "''Legislative body'', the general court in the case of the commonwealth or a county, the city council or town meeting in the case of a city, town or district, or any body which has the power of appropriation with respect to an employer as defined in this chapter."
+            citation: 'M.G.L. c. 150E, § 1'
         pay:
           local: true
         pay_range: null
@@ -337,7 +493,32 @@ government_types:
         schedule: ma_muni_city_charter
         track_set: ma_muni_city_nomination
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40A/Section5
+            quote: 'After such notice, hearing and report, or after twenty-one days shall have elapsed after such hearing without submission of such report, a city council or town meeting may adopt, reject, or amend and adopt any such proposed ordinance or by-law.'
+            citation: 'M.G.L. c. 40A, § 5'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section56
+            quote: "The selectmen or town council of each town and the city council together with the mayor's approval in each city, which city or town has been certified by the commissioner of revenue to be assessing property at full and fair cash valuation, shall annually first determine the percentages of the local tax levy to be borne by each class of real property"
+            citation: 'M.G.L. c. 40, § 56'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section59
+            quote: 'any city or town by vote of its town meeting, town council, or city council with the approval of the mayor where required by law, on its own behalf or in conjunction with one or more cities or towns, may adopt and execute a tax increment financing agreement'
+            citation: 'M.G.L. c. 40, § 59'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter44/Section32
+            quote: 'The city council may by majority vote make appropriations for the purposes recommended and may reduce or reject any amount recommended in the annual budget.'
+            citation: 'M.G.L. c. 44, § 32'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1
+            quote: "''Legislative body'', the general court in the case of the commonwealth or a county, the city council or town meeting in the case of a city, town or district, or any body which has the power of appropriation with respect to an employer as defined in this chapter."
+            citation: 'M.G.L. c. 150E, § 1'
         pay:
           local: true
         pay_range: null
@@ -379,7 +560,32 @@ government_types:
         schedule: ma_muni_city_charter
         track_set: ma_muni_city_nomination
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40A/Section5
+            quote: 'After such notice, hearing and report, or after twenty-one days shall have elapsed after such hearing without submission of such report, a city council or town meeting may adopt, reject, or amend and adopt any such proposed ordinance or by-law.'
+            citation: 'M.G.L. c. 40A, § 5'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section56
+            quote: "The selectmen or town council of each town and the city council together with the mayor's approval in each city, which city or town has been certified by the commissioner of revenue to be assessing property at full and fair cash valuation, shall annually first determine the percentages of the local tax levy to be borne by each class of real property"
+            citation: 'M.G.L. c. 40, § 56'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section59
+            quote: 'any city or town by vote of its town meeting, town council, or city council with the approval of the mayor where required by law, on its own behalf or in conjunction with one or more cities or towns, may adopt and execute a tax increment financing agreement'
+            citation: 'M.G.L. c. 40, § 59'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter44/Section32
+            quote: 'The city council may by majority vote make appropriations for the purposes recommended and may reduce or reject any amount recommended in the annual budget.'
+            citation: 'M.G.L. c. 44, § 32; c. 43, § 104 (Plan E)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1
+            quote: "''Legislative body'', the general court in the case of the commonwealth or a county, the city council or town meeting in the case of a city, town or district, or any body which has the power of appropriation with respect to an employer as defined in this chapter."
+            citation: 'M.G.L. c. 150E, § 1'
         pay:
           local: true
         pay_range: null
@@ -421,7 +627,32 @@ government_types:
         schedule: ma_muni_city_charter
         track_set: ma_muni_city_nomination
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40A/Section5
+            quote: 'After such notice, hearing and report, or after twenty-one days shall have elapsed after such hearing without submission of such report, a city council or town meeting may adopt, reject, or amend and adopt any such proposed ordinance or by-law.'
+            citation: 'M.G.L. c. 40A, § 5'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section56
+            quote: "The selectmen or town council of each town and the city council together with the mayor's approval in each city, which city or town has been certified by the commissioner of revenue to be assessing property at full and fair cash valuation, shall annually first determine the percentages of the local tax levy to be borne by each class of real property"
+            citation: 'M.G.L. c. 40, § 56'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section59
+            quote: 'any city or town by vote of its town meeting, town council, or city council with the approval of the mayor where required by law, on its own behalf or in conjunction with one or more cities or towns, may adopt and execute a tax increment financing agreement'
+            citation: 'M.G.L. c. 40, § 59'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter44/Section32
+            quote: 'The city council may by majority vote make appropriations for the purposes recommended and may reduce or reject any amount recommended in the annual budget.'
+            citation: 'M.G.L. c. 44, § 32; c. 43, § 104 (Plan E)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1
+            quote: "''Legislative body'', the general court in the case of the commonwealth or a county, the city council or town meeting in the case of a city, town or district, or any body which has the power of appropriation with respect to an employer as defined in this chapter."
+            citation: 'M.G.L. c. 150E, § 1'
         pay:
           local: true
         pay_range: null
@@ -462,7 +693,32 @@ government_types:
         schedule: ma_muni_city_charter
         track_set: ma_muni_city_nomination
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40A/Section5
+            quote: 'After such notice, hearing and report, or after twenty-one days shall have elapsed after such hearing without submission of such report, a city council or town meeting may adopt, reject, or amend and adopt any such proposed ordinance or by-law.'
+            citation: 'M.G.L. c. 40A, § 5'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section56
+            quote: "The selectmen or town council of each town and the city council together with the mayor's approval in each city, which city or town has been certified by the commissioner of revenue to be assessing property at full and fair cash valuation, shall annually first determine the percentages of the local tax levy to be borne by each class of real property"
+            citation: 'M.G.L. c. 40, § 56'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section59
+            quote: 'any city or town by vote of its town meeting, town council, or city council with the approval of the mayor where required by law, on its own behalf or in conjunction with one or more cities or towns, may adopt and execute a tax increment financing agreement'
+            citation: 'M.G.L. c. 40, § 59'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter44/Section32
+            quote: 'The city council may by majority vote make appropriations for the purposes recommended and may reduce or reject any amount recommended in the annual budget.'
+            citation: 'M.G.L. c. 44, § 32; c. 43, § 104 (Plan E)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1
+            quote: "''Legislative body'', the general court in the case of the commonwealth or a county, the city council or town meeting in the case of a city, town or district, or any body which has the power of appropriation with respect to an employer as defined in this chapter."
+            citation: 'M.G.L. c. 150E, § 1'
         pay:
           local: true
         pay_range: null
@@ -559,7 +815,12 @@ government_types:
         schedule: ma_muni_town_annual
         track_set: ma_muni_town_nomination
         partisan: null
-        powers: []
+        powers:
+          - power: election-administration
+            relevance: 2
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter51/Section15
+            quote: 'there shall be in every city, other than one having a board of election commissioners or an election commission, and in every town a board of registrars of voters consisting of the city or town clerk and three other persons'
+            citation: 'M.G.L. c. 51, § 15'
         pay:
           local: true
         pay_range: null
@@ -594,7 +855,12 @@ government_types:
         schedule: ma_muni_town_annual
         track_set: ma_muni_town_nomination
         partisan: null
-        powers: []
+        powers:
+          - power: public-fund-investment
+            relevance: 3
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter44/Section55
+            quote: 'A treasurer of a city, town, district or regional school district may invest or deposit the portion of revenue cash as the treasurer shall deem not required to pay expenses until the cash is available'
+            citation: 'M.G.L. c. 44, § 55'
         pay:
           local: true
         pay_range: null
