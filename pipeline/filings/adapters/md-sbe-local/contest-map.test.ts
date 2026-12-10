@@ -201,7 +201,7 @@ describe('the Maryland local contest map', () => {
       slug,
       title,
       jurisdictionKey: 'census:fixture-howard-schools',
-      districtKey: null,
+      districtKey: 'tiger:unsd:fixture-howard',
       officeTypeId: 'school-board',
       seats: 1,
       placeholder: false,
