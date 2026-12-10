@@ -1441,3 +1441,15 @@
     kind: none
   consumer: null
   closed: false
+- id: nh-cfs-downloads-page
+  state: NH
+  title: 'New Hampshire Campaign Finance System: the downloads page'
+  url: https://cfs.sos.nh.gov/public/cf/downloads
+  folder: nh
+  save_as: 'nh-cfs-downloads-page.html'
+  also_named: []
+  name_pattern: '^nh-cfs-downloads-page(-[a-z0-9-]+)?\.(html|pdf|csv|xlsx|xls|zip|txt)$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false
