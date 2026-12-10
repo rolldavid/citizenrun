@@ -26,6 +26,7 @@ import type { FecRow, FilingRead } from '../sources/fec-raw/reader.ts';
 import { loadFilingHeaders, writeFilingHeader } from './coverage.ts';
 import { readStageRows } from './inputs.ts';
 import { cycleOfDate, cycleStart } from './period.ts';
+import { PrivateTxnLineSchema } from './platforms.ts';
 import { deletePostedFiling, fetchPostedFiling } from './posted.ts';
 import type { PostedFilingRequest } from './posted.ts';
 import { line23FromRaw } from './status.ts';
@@ -91,7 +92,17 @@ export type RawRead = {
   read: Extract<FilingRead, { kind: 'ok' }>;
 };
 
-export type RawTxnLine = { rowKey: string; fileNumber: number; transactionIds: string[] };
+/**
+ * A private line (rule 12): the transaction ids behind an earmarked row in one filing, and the date
+ * and amount of each positive earmark row of that filing to that recipient, in the filing's row
+ * order, which PIPE-money-platforms matches against.
+ */
+export type RawTxnLine = {
+  rowKey: string;
+  fileNumber: number;
+  transactionIds: string[];
+  earmarks: { date: string; amount_cents: number }[];
+};
 
 // ---------------------------------------------------------------------------------------------
 // Pure rules
@@ -198,6 +209,8 @@ type PairTotals = {
   files: Set<number>;
   /** File number → transaction ids behind the pair (earmarked pairs only). */
   txn: Map<number, Set<string>>;
+  /** File number → the date and amount of each positive earmark row, in row order. */
+  earmarks: Map<number, { date: string; amount_cents: number }[]>;
 };
 
 function pairKey(cycle: number, recipient: string, channel: Channel): string {
@@ -282,7 +295,7 @@ function committeeRows(
 ): { rows: BMoneyReceipt[]; txn: RawTxnLine[] } {
   const cycles = [...new Set(reads.map((read) => read.cycle))].sort((a, b) => a - b);
   const through = new Map<number, string>();
-  const contributions: (Contribution & Indexed & { channel: Channel; cents: number })[] = [];
+  const contributions: ContributionRow[] = [];
   const cancels: (Cancellation & Indexed & { channel: Channel })[] = [];
   const earmarkAmounts = new Map<number, number[]>();
 
@@ -357,6 +370,7 @@ function committeeRows(
         cancelled: 0,
         files: new Set(),
         txn: new Map(),
+        earmarks: new Map(),
       };
       pairs.set(key, pair);
     }
@@ -379,6 +393,12 @@ function committeeRows(
     pair.contributions += 1;
     pair.files.add(c.fileNumber);
     noteTxn(pair, c);
+    if (pair.channel === 'earmarked_through' && c.rowDate !== null) {
+      // The row's own date only: a row filed with none has no date to match on.
+      const list = pair.earmarks.get(c.fileNumber) ?? [];
+      list.push({ date: c.rowDate, amount_cents: c.cents });
+      pair.earmarks.set(c.fileNumber, list);
+    }
   }
   for (const match of matches) {
     const cancel = cancelById.get(match.cancelId);
@@ -498,19 +518,28 @@ function committeeRows(
     rows.push(BMoneyReceiptSchema.parse(row));
     if (earmarked) {
       for (const [fileNumber, ids] of [...pair.txn].sort((a, b) => a[0] - b[0])) {
-        txn.push({ rowKey, fileNumber, transactionIds: [...ids].sort() });
+        txn.push({
+          rowKey,
+          fileNumber,
+          transactionIds: [...ids].sort(),
+          earmarks: pair.earmarks.get(fileNumber) ?? [],
+        });
       }
     }
   }
   return { rows, txn };
 }
 
+/** A positive contribution row, with the date the row itself carries (null when it has none). */
+type ContributionRow = Contribution &
+  Indexed & { channel: Channel; cents: number; rowDate: string | null };
+
 function sb23Row(
   row: Sb23,
   id: string,
   read: RawRead,
   fallbackDate: string,
-  contributions: (Contribution & Indexed & { channel: Channel; cents: number })[],
+  contributions: ContributionRow[],
   cancels: (Cancellation & Indexed & { channel: Channel })[],
   earmarkAmounts: Map<number, number[]>,
 ): void {
@@ -536,7 +565,7 @@ function sb23Row(
     channel,
   };
   if (row.cents > 0) {
-    contributions.push({ ...base, amountCents: row.cents, cents: row.cents });
+    contributions.push({ ...base, amountCents: row.cents, cents: row.cents, rowDate: row.date });
   } else {
     cancels.push({ ...base, amountCents: -row.cents, kind: 'void' });
   }
@@ -1242,11 +1271,14 @@ async function runRaw(
       `${String(b.cycle)}${b.recipient}${b.committee}`,
     ),
   )) {
-    const lines = entry.lines.map((line) => ({
-      row_key: line.rowKey,
-      file_number: line.fileNumber,
-      transaction_ids: line.transactionIds,
-    }));
+    const lines = entry.lines.map((line) =>
+      PrivateTxnLineSchema.parse({
+        row_key: line.rowKey,
+        file_number: line.fileNumber,
+        transaction_ids: line.transactionIds,
+        earmarks: line.earmarks,
+      }),
+    );
     await ctx.bucket.putBytes(
       bucketKeys.txnKey(entry.cycle, entry.recipient, entry.committee),
       encodeNdjsonGz(lines),

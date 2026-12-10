@@ -3,7 +3,9 @@
 // conduit, 24T and 24I rows a conduit files); rules 2 and 3 from the weekly bulk rows (earmark
 // wording, and coded rows short of the summary's line 23). Platforms, party committees and
 // candidate committees are never conduits. Every threshold here is a constant applied to every
-// committee alike (INV-76).
+// committee alike (INV-76). From milestone 16 the stream also totals the rows covered campaigns
+// coded to a listed platform, less the conduits' own earmark rows (PIPE-money-platforms), and the
+// stage writes those totals and the campaigns it read beside the other files of each cycle.
 import { IsoInstantSchema } from '@citizenrun/shared';
 import {
   BDonorEntitySchema,
@@ -21,6 +23,15 @@ import { streamIndiv } from '../sources/fec/indiv-stream.ts';
 import type { IndivStreamResult } from '../sources/fec/indiv-stream.ts';
 import { writeStageRows } from './inputs.ts';
 import { MONEY_LINKS_STAGE, completeStageRows, federalCycles, readBulkRows } from './links.ts';
+import {
+  PlatformCampaignsSchema,
+  PlatformTotalSchema,
+  countOrUnder5,
+  finishPlatformTotals,
+  loadConduitEarmarks,
+  platformFiles,
+} from './platforms.ts';
+import type { PlatformTotal } from './platforms.ts';
 import {
   CmRowSchema,
   ConduitBasisSchema,
@@ -244,6 +255,8 @@ export function platformCandidates(
 
 const Cents = z.int().min(-Number.MAX_SAFE_INTEGER).max(Number.MAX_SAFE_INTEGER);
 const Rows = z.int().min(0);
+/** A count of individuals' contributions in the report: the number from five, else `under_5`. */
+const RowsOrUnder5 = z.union([z.int().min(5), z.literal('under_5')]);
 
 export const Pair15eRowSchema = z.strictObject({
   recipient: FecCommitteeIdSchema,
@@ -284,6 +297,11 @@ export const ConduitRunReportSchema = z.strictObject({
         conduits: Rows,
         read: Rows,
         platform_candidates: Rows,
+        platforms_listed: Rows,
+        platform_rows_seen: RowsOrUnder5,
+        matched_rows: RowsOrUnder5,
+        remainder_rows: RowsOrUnder5,
+        campaigns_pending: Rows,
       }),
     )
     .max(10),
@@ -330,15 +348,21 @@ export function platformCommittees(files: FundingFiles): Set<string> {
   return out;
 }
 
-/** The committees P-, A-, D- or J-linked to a covered person in the newest `s07-money-links` output; null with none. */
-async function coveredCommitteesOf(ctx: RunContext): Promise<Map<number, Set<string>> | null> {
-  const rows = await completeStageRows(ctx, MONEY_LINKS_STAGE, 'links', BFinanceFilerLinkSchema);
-  if (rows === null) {
-    return null;
-  }
+type LinkRow = z.infer<typeof BFinanceFilerLinkSchema>;
+
+/** The newest `s07-money-links` output's rows; null with none. */
+function linkRowsOf(ctx: RunContext): Promise<LinkRow[] | null> {
+  return completeStageRows(ctx, MONEY_LINKS_STAGE, 'links', BFinanceFilerLinkSchema);
+}
+
+/** Per cycle, the committees of the link rows `keep` accepts. */
+function committeesByCycle(
+  rows: readonly LinkRow[],
+  keep: (row: LinkRow) => boolean,
+): Map<number, Set<string>> {
   const out = new Map<number, Set<string>>();
   for (const row of rows) {
-    if (row.filer_kind === 'fec_committee' && row.fec_committee_id !== null) {
+    if (row.filer_kind === 'fec_committee' && row.fec_committee_id !== null && keep(row)) {
       let set = out.get(row.cycle);
       if (set === undefined) {
         set = new Set();
@@ -348,6 +372,20 @@ async function coveredCommitteesOf(ctx: RunContext): Promise<Map<number, Set<str
     }
   }
   return out;
+}
+
+/** The committees P-, A-, D- or J-linked to a covered person; null with no links output. */
+function coveredCommitteesOf(rows: readonly LinkRow[] | null): Map<number, Set<string>> | null {
+  return rows === null ? null : committeesByCycle(rows, () => true);
+}
+
+/** The campaign committees (designation P or A) of covered persons, per cycle (PIPE-money-platforms). */
+export function coveredCampaignsOf(rows: readonly LinkRow[] | null): Map<number, Set<string>> {
+  return committeesByCycle(
+    rows ?? [],
+    (row) =>
+      row.scope === 'federal' && (row.fec_designation === 'P' || row.fec_designation === 'A'),
+  );
 }
 
 /** The committees rule M selected in the newest `s07-funding` output; null with none. */
@@ -366,6 +404,18 @@ async function ruleMCommittees(ctx: RunContext): Promise<Set<string> | null> {
 // ---------------------------------------------------------------------------------------------
 // The stage
 
+function writeJsonFile<T>(
+  opts: StageOptions,
+  name: string,
+  schema: z.ZodType<T>,
+  value: T,
+): Promise<{ name: string; rows: number; sha256: string }> {
+  if (opts.out.writeJson === undefined) {
+    throw new Error('the stage writer writes no JSON file');
+  }
+  return opts.out.writeJson(name, schema.parse(value), schema);
+}
+
 function sortConduits(records: ConduitRecord[]): ConduitRecord[] {
   return records.sort((a, b) => byText(a.committeeId, b.committeeId) || a.cycle - b.cycle);
 }
@@ -377,8 +427,12 @@ function sortConduits(records: ConduitRecord[]): ConduitRecord[] {
  * `pipeline-state/funding/conduits.json`. Without a `s07-money-links` output no rule-1 conduit is
  * read and the report says `links_missing`.
  */
-export async function runMoneyConduits(ctx: RunContext, opts: StageOptions): Promise<StageResult> {
-  const files = loadFundingFiles(repoRoot());
+export async function runMoneyConduits(
+  ctx: RunContext,
+  opts: StageOptions,
+  deps: { files?: FundingFiles } = {},
+): Promise<StageResult> {
+  const files = deps.files ?? loadFundingFiles(repoRoot());
   const cycles = federalCycles(files);
   if (cycles.length === 0) {
     return {
@@ -388,7 +442,9 @@ export async function runMoneyConduits(ctx: RunContext, opts: StageOptions): Pro
     };
   }
   const listed = platformCommittees(files);
-  const covered = await coveredCommitteesOf(ctx);
+  const linkRows = await linkRowsOf(ctx);
+  const covered = coveredCommitteesOf(linkRows);
+  const campaigns = coveredCampaignsOf(linkRows);
   const ruleM = await ruleMCommittees(ctx);
   const cmByCycle = new Map<number, CmRow[]>();
   for (const cycle of cycles) {
@@ -425,11 +481,33 @@ export async function runMoneyConduits(ctx: RunContext, opts: StageOptions): Pro
         .filter((row) => row.type !== null && SUPER_PAC_TYPES.has(row.type))
         .map((row) => row.committeeId),
     );
+    // PIPE-money-platforms: with no listed platform nothing of a platform row is kept.
+    const coveredCampaigns =
+      listed.size === 0 ? new Set<string>() : (campaigns.get(cycle) ?? new Set<string>());
+    const earmarks =
+      listed.size === 0 ? null : await loadConduitEarmarks(ctx, { cycle, coveredCampaigns });
     const stream = await streamIndiv(ctx, cycle, {
       superPacIds,
       listedOrRuleMIds: ruleM ?? new Set(),
+      ...(earmarks === null
+        ? {}
+        : { platforms: { platformIds: listed, coveredCampaigns, earmarks } }),
     });
     streamedAt[String(cycle)] = ctx.now.toISOString();
+    const platformTotals: PlatformTotal[] =
+      earmarks === null
+        ? []
+        : finishPlatformTotals(stream.platformRows ?? { totals: [] }, cycle, earmarks);
+    const platformSums = (stream.platformRows?.totals ?? []).reduce(
+      (sum, pair) => ({
+        matched: sum.matched + pair.matchedRows,
+        remainder: sum.remainder + pair.remainderRows,
+      }),
+      { matched: 0, remainder: 0 },
+    );
+    const campaignsPending = earmarks?.pending.size ?? 0;
+    // The index lives only for the stream.
+    earmarks?.remaining.clear();
     const candidates = platformCandidates(stream, cycle, listed);
     const excluded = excludedFromConduits(
       cm,
@@ -456,6 +534,17 @@ export async function runMoneyConduits(ctx: RunContext, opts: StageOptions): Pro
         stream.recipientCounts,
       ),
       await writeStageRows(opts.out, names.platformCandidates, LinkQueueItemSchema, candidates),
+      await writeStageRows(
+        opts.out,
+        platformFiles(cycle).totals,
+        PlatformTotalSchema,
+        platformTotals,
+      ),
+      await writeJsonFile(opts, platformFiles(cycle).campaigns, PlatformCampaignsSchema, {
+        version: 1,
+        cycle,
+        covered_campaigns: [...coveredCampaigns].sort(byText),
+      }),
     );
     report.cycles.push({
       cycle,
@@ -465,6 +554,11 @@ export async function runMoneyConduits(ctx: RunContext, opts: StageOptions): Pro
       conduits: found.length,
       read: found.filter((record) => record.read).length,
       platform_candidates: candidates.length,
+      platforms_listed: listed.size,
+      platform_rows_seen: countOrUnder5(platformSums.matched + platformSums.remainder),
+      matched_rows: countOrUnder5(platformSums.matched),
+      remainder_rows: countOrUnder5(platformSums.remainder),
+      campaigns_pending: campaignsPending,
     });
   }
   written.push(await writeStageRows(opts.out, 'run_report', ConduitRunReportSchema, [report]));

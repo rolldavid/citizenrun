@@ -11,11 +11,19 @@ import {
   indivSource,
   newIndivState,
 } from './indiv-stream.ts';
-import type { IndivStreamResult } from './indiv-stream.ts';
+import type { IndivStreamResult, PlatformStreamOptions } from './indiv-stream.ts';
+import type { ConduitEarmarkIndex } from '../../money/platforms.ts';
 
 const FIXTURES = join(repoRoot(), 'pipeline', 'money', '__fixtures__', 'conduits');
 const SYNTHETIC = readFileSync(join(FIXTURES, 'zz-indiv-synthetic.txt'), 'utf8');
 const REDACTED = readFileSync(join(FIXTURES, 'indiv-redacted.txt'), 'utf8');
+const PLATFORM_ROWS = readFileSync(
+  join(repoRoot(), 'pipeline', 'money', '__fixtures__', 'platforms', 'zz-indiv-platform.txt'),
+  'utf8',
+);
+const PLATFORM_CAMPAIGN = 'C99999101';
+const PLATFORM = 'C99999801';
+const PLATFORM_CONDUIT = 'C99999901';
 
 // Committee ids of the links excerpt: two campaigns, a PAC named as conduit and a super PAC.
 const CORNYN_CAMPAIGN = 'C00369033';
@@ -34,6 +42,44 @@ async function fold(
   const state = newIndivState({ superPacIds, listedOrRuleMIds });
   await foldIndivLines(state, Readable.from([Buffer.from(text, 'utf8')]), index);
   return finishIndivState(state);
+}
+
+async function foldWithPlatforms(
+  text: string,
+  platforms: PlatformStreamOptions,
+): Promise<IndivStreamResult> {
+  const { index } = await indivSource();
+  const state = newIndivState({
+    superPacIds: new Set([SUPER_PAC]),
+    listedOrRuleMIds: new Set(),
+    platforms,
+  });
+  await foldIndivLines(state, Readable.from([Buffer.from(text, 'utf8')]), index);
+  return finishIndivState(state);
+}
+
+/** The earmark index of the platform fixture: its first six rows, by amount and date. */
+function fixtureIndex(): ConduitEarmarkIndex {
+  const remaining = new Map<string, number>();
+  for (const [cents, day] of [
+    [25_000, '01'],
+    [50_000, '02'],
+    [100_000, '03'],
+    [10_000, '04'],
+    [200_000, '05'],
+    [75_000, '06'],
+  ] as const) {
+    remaining.set(`${PLATFORM_CAMPAIGN}|${String(cents)}|2026-09-${day}`, 1);
+  }
+  return { remaining, pending: new Set() };
+}
+
+function platformOptions(earmarks: ConduitEarmarkIndex = fixtureIndex()): PlatformStreamOptions {
+  return {
+    platformIds: new Set([PLATFORM]),
+    coveredCampaigns: new Set([PLATFORM_CAMPAIGN]),
+    earmarks,
+  };
 }
 
 function linesOf(text: string): string[] {
@@ -174,6 +220,75 @@ describe('the indiv stream fold', () => {
     expect(result.pairs24).toEqual([]);
     expect(result.recipientCounts).toEqual([]);
     expect(result.counts).toEqual({ lines: 8, memoSkipped: 0, no15eConduitId: 4 });
+  });
+
+  it('with no platforms option the stream result is unchanged', async () => {
+    for (const text of [SYNTHETIC, PLATFORM_ROWS]) {
+      const without = await fold(text);
+      expect(Object.keys(without)).toEqual([
+        'pairs15e',
+        'pairs24',
+        'orgPairs',
+        'fiveOrMore',
+        'recipientCounts',
+        'counts',
+      ]);
+      const { platformRows, ...rest } = await foldWithPlatforms(text, platformOptions());
+      expect(rest).toEqual(without);
+      expect(platformRows).toBeDefined();
+    }
+    // The milestone 14 sums of the synthetic excerpt, as before.
+    expect((await fold(SYNTHETIC)).pairs15e).toEqual([
+      { recipient: SESSIONS_CAMPAIGN, conduit: CONDUIT, cents: 100_000, rows: 1 },
+      { recipient: CORNYN_CAMPAIGN, conduit: CONDUIT, cents: 75_000, rows: 2 },
+    ]);
+  });
+
+  it('platform rows are folded and no output field holds a name', async () => {
+    const result = await foldWithPlatforms(PLATFORM_ROWS, platformOptions());
+    // Twelve rows, six matched; the other six and the negative row are the remainder.
+    expect(result.platformRows).toEqual({
+      totals: [
+        {
+          campaign: PLATFORM_CAMPAIGN,
+          platform: PLATFORM,
+          remainderCents: 365_000 - 50_000,
+          remainderRows: 7,
+          matchedRows: 6,
+          matchedCents: 460_000,
+        },
+      ],
+    });
+    // The row naming the conduit itself is a 15E pair, never a platform row.
+    expect(result.pairs15e).toContainEqual({
+      recipient: PLATFORM_CAMPAIGN,
+      conduit: PLATFORM_CONDUIT,
+      cents: 100_000,
+      rows: 1,
+    });
+    // An uncovered campaign or an unlisted platform keeps nothing.
+    const uncovered = await foldWithPlatforms(PLATFORM_ROWS, {
+      ...platformOptions(),
+      coveredCampaigns: new Set([CORNYN_CAMPAIGN]),
+    });
+    expect(uncovered.platformRows).toEqual({ totals: [] });
+    const text = JSON.stringify(result);
+    expect(text).not.toContain('Fixture Person');
+    expect(text).not.toContain('Testville');
+    expect(text).not.toContain('FIXTURE-');
+    expect(text).not.toContain('2026-09');
+    for (const line of linesOf(PLATFORM_ROWS)) {
+      expect(text).not.toContain(line.split('|')[7]);
+    }
+  });
+
+  it('a memo 15E row to a platform is skipped', async () => {
+    const memo = linesOf(PLATFORM_ROWS).filter((line) => line.split('|')[18] === 'X');
+    expect(memo).toHaveLength(1);
+    expect(memo[0]?.split('|')[15]).toBe(PLATFORM);
+    const result = await foldWithPlatforms(memo.join('\n'), platformOptions());
+    expect(result.platformRows).toEqual({ totals: [] });
+    expect(result.counts).toEqual({ lines: 1, memoSkipped: 1, no15eConduitId: 0 });
   });
 
   it('finishing drops every pair map and set of the state', async () => {

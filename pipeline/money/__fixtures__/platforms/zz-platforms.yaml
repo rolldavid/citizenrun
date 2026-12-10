@@ -1,0 +1,10 @@
+# DATA-funding-platforms
+- entity: fec:C99999801
+  basis: recipient_count
+  cycle: 2026
+  recipient_count: 1000
+  quote: null
+  quote_url: null
+  read_on: null
+  saved_copy_sha256: null
+  decided_on: 2026-11-15

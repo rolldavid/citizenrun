@@ -17,6 +17,7 @@ import {
   writesOneRowPerContribution,
 } from './raw.ts';
 import type { RawRead } from './raw.ts';
+import type { BuiltRow } from './raw-testing.ts';
 import {
   AIPAC_2026,
   AIPAC_PAC,
@@ -364,10 +365,106 @@ describe('readRawForCommittees on whole filings', () => {
         transaction_ids: expect.arrayContaining([
           expect.stringMatching(/^FIXTURE-\d+$/),
         ]) as unknown,
+        earmarks: expect.any(Array) as unknown,
       },
     ]);
     expect(lines[0]?.transaction_ids).toHaveLength(10);
     expect(JSON.stringify(events())).not.toContain('FIXTURE-');
+  });
+});
+
+describe('the earmarks on the private lines', () => {
+  const OTHER_RECIPIENT = 'C99999903';
+  const rows: BuiltRow[] = [
+    { amount: '1234.56', date: '20250302', earmark: true },
+    { amount: '789.01', date: '20250407', earmark: true },
+    { amount: '-789.01', date: '20250410', earmark: true },
+    { amount: '2000.00', date: '20250501' },
+    { amount: '321.09', date: '20250603', earmark: true, recipient: OTHER_RECIPIENT },
+  ];
+  const filing = (extra: typeof rows = []) =>
+    builtFiling({
+      from: '20250101',
+      through: '20251231',
+      line23: '3555.65',
+      rows: [...rows, ...extra],
+    });
+
+  it('the private line carries earmarks with the date and amount of each positive earmark row and no void', () => {
+    const read = okRead(
+      rawRead(
+        FIXTURE_FILER,
+        2026,
+        31,
+        filing([{ amount: '55.55', date: '20250502', earmark: true, memo: true }]),
+      ),
+    );
+    const { txn } = rowsFromReads([read], MAPPING, rawInputs(), RAW_NOW);
+    expect(txn.map((line) => [line.rowKey, line.fileNumber, line.earmarks])).toEqual([
+      [
+        `fec:2026:${FIXTURE_RECIPIENT}:${FIXTURE_FILER}:earmarked_through`,
+        31,
+        [
+          { date: '2025-03-02', amount_cents: 123_456 },
+          { date: '2025-04-07', amount_cents: 78_901 },
+        ],
+      ],
+      [
+        `fec:2026:${OTHER_RECIPIENT}:${FIXTURE_FILER}:earmarked_through`,
+        31,
+        [{ date: '2025-06-03', amount_cents: 32_109 }],
+      ],
+    ]);
+  });
+
+  it('no output outside funding-private/ holds an earmark amount and date pair', async () => {
+    const bucket = createMemoryBucket();
+    const { ctx, events } = await rawContext(bucket, new Map([[31, filing()]]));
+    await readRawForCommittees(
+      ctx,
+      rawInputs({
+        selection: [
+          {
+            committeeId: FIXTURE_FILER,
+            cycle: 2026,
+            basis: ['bulk_earmark_text'],
+            topicListed: false,
+          },
+        ],
+        bulkFileNumbers: new Map([[FIXTURE_FILER, [31]]]),
+      }),
+      { committee: null, backfill: false, elapsedMs: () => 0 },
+    );
+    const pairs = [
+      ['2025-03-02', '123456'],
+      ['2025-04-07', '78901'],
+      ['2025-06-03', '32109'],
+    ] as const;
+    const privateKey = bucketKeys.txnKey(2026, FIXTURE_RECIPIENT, FIXTURE_FILER);
+    const privateLines = gunzipSync((await bucket.getBytes(privateKey)) ?? new Uint8Array())
+      .toString('utf8')
+      .trim()
+      .split('\n')
+      .map((line) => JSON.parse(line) as { earmarks: unknown });
+    expect(privateLines.map((line) => line.earmarks)).toEqual([
+      [
+        { date: '2025-03-02', amount_cents: 123_456 },
+        { date: '2025-04-07', amount_cents: 78_901 },
+      ],
+    ]);
+    let others = 0;
+    for (const key of bucket.keys()) {
+      if (key.startsWith('funding-private/')) continue;
+      others += 1;
+      const bytes = (await bucket.getBytes(key)) ?? new Uint8Array();
+      const text = (key.endsWith('.gz') ? gunzipSync(bytes) : Buffer.from(bytes)).toString('utf8');
+      for (const [date, cents] of pairs) {
+        expect(text.includes(date) && text.includes(cents), key).toBe(false);
+      }
+    }
+    expect(others).toBeGreaterThan(0);
+    const logged = JSON.stringify(events());
+    for (const [date] of pairs) expect(logged).not.toContain(date);
   });
 });
 
