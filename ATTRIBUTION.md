@@ -46,6 +46,17 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Federal Election Commission: https://www.fec.gov/
 - Federal Election Commission: https://www.fec.gov/
 - Federal Election Commission: https://www.fec.gov/
+- Lobbying disclosure filings, Office of the Clerk, U.S. House of Representatives. Senate Office of Public Records cannot vouch for the data or analyses derived from these data after the data have been retrieved from LDA.gov: https://disclosurespreview.house.gov/
+- Meeting and vote records of the City of St. Joseph, Missouri, and Pender County, North Carolina, through CivicClerk: https://stjosephmo.api.civicclerk.com/
+- City of Austin Open Data Portal: https://datahub.austintexas.gov/
+- City of Dallas: https://www.dallasopendata.com/
+- Washington State Public Disclosure Commission: https://data.wa.gov/
+- Washington State Public Disclosure Commission: https://data.wa.gov/
+- Texas Ethics Commission: https://prd.tecprd.ethicsefile.com/
+- Virginia Department of Elections: https://apps.elections.virginia.gov/
+- North Carolina State Board of Elections: https://cf.ncsbe.gov/
+- Louisiana Board of Ethics: https://www.ethics.la.gov/
+- Federal Election Commission: https://www.fec.gov/
 - Lewis, Poole, Rosenthal, Boche, Rudkin and Sonnet (2026), Voteview: Congressional Roll-Call Votes Database: https://voteview.com/
 - Lewis, Poole, Rosenthal, Boche, Rudkin and Sonnet (2026), Voteview: Congressional Roll-Call Votes Database: https://voteview.com/
 - Lewis, Poole, Rosenthal, Boche, Rudkin and Sonnet (2026), Voteview: Congressional Roll-Call Votes Database: https://voteview.com/
@@ -63,7 +74,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Washington Secretary of State: https://results.vote.wa.gov/
 - Louisiana Secretary of State: https://voterportal.sos.la.gov/
 - Virginia Department of Elections: https://historical.elections.virginia.gov/
-- Granicus, for each government client: https://webapi.legistar.com/
+- Local governments' meeting and vote records, through the Granicus Legistar Web API: https://webapi.legistar.com/
 - The unitedstates project, images: https://unitedstates.github.io/
 - Library of Congress: https://api.congress.gov/
 - Wikimedia Foundation: https://en.wikipedia.org/

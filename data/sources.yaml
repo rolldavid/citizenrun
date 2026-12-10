@@ -1893,13 +1893,13 @@
   publisher: Federal Election Commission
   url: https://www.fec.gov/files/bulk-downloads/data.fec.gov/leadership<yyyy>.csv
   terms_url: https://www.fec.gov/updates/sale-or-use-contributor-information/
-  terms_read_on: 2026-12-04
+  terms_read_on: 2026-12-10
   basis: "U.S. federal government work, not subject to copyright (17 U.S.C. 105). The FEC's restriction on the sale or use of contributor information applies only to information about individual contributors; the reader keeps committee transaction fields only and drops every name, address, employer, occupation and memo text."
   licence_spdx: LicenseRef-PD-USGov
   attribution: Federal Election Commission
-  robots_checked_on: 2026-12-04
+  robots_checked_on: 2026-12-10
   ci_status: unknown
-  notes: 'Path found on 2026-12-04 on the bulk-data page https://www.fec.gov/data/browse-data/?tab=bulk-data (https://www.fec.gov/files/bulk-downloads/data.fec.gov/leadership2026.csv) and verified against that file: comma-separated with quoted values, one header line of the 8 columns below. Coverage_End_Date is DD-MON-YY. Only Committee_Id is kept; the sponsor name is not read. robots.txt of www.fec.gov, read on 2026-12-04, allows the files.'
+  notes: "Path found on 2026-12-04 on the bulk-data page https://www.fec.gov/data/browse-data/?tab=bulk-data (https://www.fec.gov/files/bulk-downloads/data.fec.gov/leadership2026.csv) and verified against that file: comma-separated with quoted values, one header line of the 8 columns below. Coverage_End_Date is DD-MON-YY. Only Committee_Id is kept; the sponsor name is not read. robots.txt of www.fec.gov, read on 2026-12-04, allows the files. Re-verified on 2026-12-10 against leadership2026.csv: the same 8 columns in the same order. The sponsor's name is in Sponsor_Name; no column holds a sponsor candidate id."
   fetch_class: dataset
   fields:
     - Committee_Id
@@ -1935,6 +1935,798 @@
     - Is_Lobbyist
   cadence: weekly
   schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
+
+- id: fec-lobbyist-bundle
+  kind: dataset
+  name: FEC lobbyist-bundled contributions
+  publisher: Federal Election Commission
+  url: https://www.fec.gov/files/bulk-downloads/data.fec.gov/lobbyist_bundle.csv
+  terms_url: https://www.fec.gov/updates/sale-or-use-contributor-information/
+  terms_read_on: 2026-12-10
+  basis: "U.S. federal government work, not subject to copyright (17 U.S.C. 105). The FEC's restriction on the sale or use of contributor information applies only to information about individual contributors; the reader keeps committee transaction fields only and drops every name, address, employer, occupation and memo text."
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: Federal Election Commission
+  robots_checked_on: 2026-12-10
+  ci_status: unknown
+  notes: 'Path found on 2026-12-10 on the bulk-data page https://www.fec.gov/data/browse-data/?tab=bulk-data ("Lobbyist bundled contributions", a .CSV download) and verified against the file: comma-separated with quoted values, one header line of the 11 columns below, one file for every cycle. The link redirects to the FEC bucket cg-519a459a-0ea3-42c2-b7bc-fa1143481f74.s3-us-gov-west-1.amazonaws.com. Filing link: Link_Image, an image-number link of the form http://docquery.fec.gov/cgi-bin/fecimg/?_<image number>+0, which carries no file number. Committee id: Committee_Id. Report type: Report_Type, written as a name (for example POST-GENERAL). Coverage dates: Coverage_Start_Date and Coverage_End_Date, DD-MON-YY (Receipt_Date the same). Amounts: Quarterly_Contribution and Semi_Annual_Contribution, dollars with cents. robots.txt of www.fec.gov, read on 2026-12-10, allows the file.'
+  fetch_class: dataset
+  fields:
+    - Committee_Id
+    - Committee_Name
+    - Link_Image
+    - Committee_Election_State
+    - Committee_Election_District
+    - Report_Type
+    - Receipt_Date
+    - Coverage_Start_Date
+    - Coverage_End_Date
+    - Quarterly_Contribution
+    - Semi_Annual_Contribution
+  cadence: weekly
+  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
+
+- id: house-lda
+  kind: dataset
+  name: House Clerk lobbying disclosure files (LD-2 and LD-203)
+  publisher: Office of the Clerk, U.S. House of Representatives
+  url: https://disclosurespreview.house.gov/data/LD/LdSearchPastFilings.json
+  terms_url: https://disclosurespreview.house.gov/
+  terms_read_on: 2026-12-10
+  basis: No use restriction (2 U.S.C. 1605)
+  licence_spdx: null
+  attribution: 'Lobbying disclosure filings, Office of the Clerk, U.S. House of Representatives. Senate Office of Public Records cannot vouch for the data or analyses derived from these data after the data have been retrieved from LDA.gov'
+  robots_checked_on: 2026-12-10
+  ci_status: unknown
+  notes: "Read through the fetcher on 2026-12-10. The LD-2 list (this url; 113 files, 2002 to 2026) and the LD-203 list https://disclosurespreview.house.gov/data/LC/LcSearchPastFilings.json (38 files, 2008 to 2026) are JSON arrays of { name, file }; file is a zip name in the list's own folder (data/LD/ or data/LC/), for example 2026_4thQuarter_XML.zip, 2026_Registrations_XML.zip. The two LD-203 periods are the files <yyyy>_MidYear_XML.zip and <yyyy>_YearEnd_XML.zip; the probe prints no value of a key called name, so the lists' display names were not read. Each zip holds one XML file per filing named <filing id>.xml: the filing id is the entry name, and no element holds it. LD-203, root CONTRIBUTIONDISCLOSURE: filerType (L or O), organizationName, senateRegID (for example 401104268), houseRegID (for example 43493), reportYear, reportType (MM mid-year, YE year-end), amendment, noContributions, pacs/pac/name (the PAC names), contributions/contribution. LD-2, root LOBBYINGDISCLOSURE2: organizationName, senateID (registrant id, hyphen, client id, for example 400718160-66508), houseID (for example 416000006), reportYear, reportType (Q1 to Q4), signedDate (the filing date, M/D/YYYY h:mm:ss AM), alis/ali_info/issueAreaCode (for example VET). Lobbyist and contact elements are listed in files and never read. robots.txt of disclosurespreview.house.gov gave no answer on 2026-12-10 (recorded only, D-982). The site publishes no terms; its home page says that after July 31, 2026 only the ZIP downloads remain."
+  hosts: [disclosurespreview.house.gov]
+  fetch_class: dataset
+  files:
+    - name: LdSearchPastFilings.json
+      columns: [name, file]
+    - name: LcSearchPastFilings.json
+      columns: [name, file]
+    - name: <LD-2 filing id>.xml
+      columns:
+        - LOBBYINGDISCLOSURE2
+        - LOBBYINGDISCLOSURE2/imported
+        - LOBBYINGDISCLOSURE2/pages
+        - LOBBYINGDISCLOSURE2/submitURL
+        - LOBBYINGDISCLOSURE2/organizationName
+        - LOBBYINGDISCLOSURE2/prefix
+        - LOBBYINGDISCLOSURE2/firstName
+        - LOBBYINGDISCLOSURE2/lastName
+        - LOBBYINGDISCLOSURE2/registrantDifferentAddress
+        - LOBBYINGDISCLOSURE2/address1
+        - LOBBYINGDISCLOSURE2/address2
+        - LOBBYINGDISCLOSURE2/city
+        - LOBBYINGDISCLOSURE2/state
+        - LOBBYINGDISCLOSURE2/zip
+        - LOBBYINGDISCLOSURE2/zipext
+        - LOBBYINGDISCLOSURE2/country
+        - LOBBYINGDISCLOSURE2/principal_city
+        - LOBBYINGDISCLOSURE2/principal_state
+        - LOBBYINGDISCLOSURE2/principal_zip
+        - LOBBYINGDISCLOSURE2/principal_zipext
+        - LOBBYINGDISCLOSURE2/principal_country
+        - LOBBYINGDISCLOSURE2/contactIntlPhone
+        - LOBBYINGDISCLOSURE2/selfSelect
+        - LOBBYINGDISCLOSURE2/clientName
+        - LOBBYINGDISCLOSURE2/clientGovtEntity
+        - LOBBYINGDISCLOSURE2/senateID
+        - LOBBYINGDISCLOSURE2/houseID
+        - LOBBYINGDISCLOSURE2/reportYear
+        - LOBBYINGDISCLOSURE2/reportType
+        - LOBBYINGDISCLOSURE2/terminationDate
+        - LOBBYINGDISCLOSURE2/noLobbying
+        - LOBBYINGDISCLOSURE2/income
+        - LOBBYINGDISCLOSURE2/expenses
+        - LOBBYINGDISCLOSURE2/expensesMethod
+        - LOBBYINGDISCLOSURE2/printedName
+        - LOBBYINGDISCLOSURE2/signedDate
+        - LOBBYINGDISCLOSURE2/alis
+        - LOBBYINGDISCLOSURE2/alis/ali_info
+        - LOBBYINGDISCLOSURE2/alis/ali_info/issueAreaCode
+        - LOBBYINGDISCLOSURE2/alis/ali_info/specific_issues
+        - LOBBYINGDISCLOSURE2/alis/ali_info/specific_issues/description
+        - LOBBYINGDISCLOSURE2/alis/ali_info/federal_agencies
+        - LOBBYINGDISCLOSURE2/alis/ali_info/lobbyists
+        - LOBBYINGDISCLOSURE2/alis/ali_info/lobbyists/lobbyist
+        - LOBBYINGDISCLOSURE2/alis/ali_info/lobbyists/lobbyist/lobbyistFirstName
+        - LOBBYINGDISCLOSURE2/alis/ali_info/lobbyists/lobbyist/lobbyistLastName
+        - LOBBYINGDISCLOSURE2/alis/ali_info/lobbyists/lobbyist/lobbyistSuffix
+        - LOBBYINGDISCLOSURE2/alis/ali_info/lobbyists/lobbyist/coveredPosition
+        - LOBBYINGDISCLOSURE2/alis/ali_info/lobbyists/lobbyist/lobbyistNew
+        - LOBBYINGDISCLOSURE2/alis/ali_info/foreign_entity_issues
+        - LOBBYINGDISCLOSURE2/convictionDisclosure
+        - LOBBYINGDISCLOSURE2/convictionDisclosure/convictionDisclosureIndicator
+        - LOBBYINGDISCLOSURE2/convictionDisclosure/convictions
+        - LOBBYINGDISCLOSURE2/updates
+        - LOBBYINGDISCLOSURE2/updates/clientAddress
+        - LOBBYINGDISCLOSURE2/updates/clientCity
+        - LOBBYINGDISCLOSURE2/updates/clientState
+        - LOBBYINGDISCLOSURE2/updates/clientZip
+        - LOBBYINGDISCLOSURE2/updates/clientZipext
+        - LOBBYINGDISCLOSURE2/updates/clientCountry
+        - LOBBYINGDISCLOSURE2/updates/prinClientCity
+        - LOBBYINGDISCLOSURE2/updates/prinClientState
+        - LOBBYINGDISCLOSURE2/updates/prinClientZip
+        - LOBBYINGDISCLOSURE2/updates/prinClientZipext
+        - LOBBYINGDISCLOSURE2/updates/prinClientCountry
+        - LOBBYINGDISCLOSURE2/updates/generalDescription
+        - LOBBYINGDISCLOSURE2/updates/inactive_lobbyists
+        - LOBBYINGDISCLOSURE2/updates/inactive_lobbyists/inactive_lobbyist
+        - LOBBYINGDISCLOSURE2/updates/inactive_lobbyists/inactive_lobbyist/firstName
+        - LOBBYINGDISCLOSURE2/updates/inactive_lobbyists/inactive_lobbyist/lastName
+        - LOBBYINGDISCLOSURE2/updates/inactive_lobbyists/inactive_lobbyist/suffix
+        - LOBBYINGDISCLOSURE2/updates/inactive_ALIs
+        - LOBBYINGDISCLOSURE2/updates/inactive_ALIs/ali_Code
+        - LOBBYINGDISCLOSURE2/updates/affiliatedUrl
+        - LOBBYINGDISCLOSURE2/updates/affiliatedOrgs
+        - LOBBYINGDISCLOSURE2/updates/affiliatedOrgs/affiliatedOrg
+        - LOBBYINGDISCLOSURE2/updates/affiliatedOrgs/affiliatedOrg/affiliatedOrgName
+        - LOBBYINGDISCLOSURE2/updates/affiliatedOrgs/affiliatedOrg/affiliatedOrgAddress
+        - LOBBYINGDISCLOSURE2/updates/affiliatedOrgs/affiliatedOrg/affiliatedOrgCity
+        - LOBBYINGDISCLOSURE2/updates/affiliatedOrgs/affiliatedOrg/affiliatedOrgState
+        - LOBBYINGDISCLOSURE2/updates/affiliatedOrgs/affiliatedOrg/affiliatedOrgZip
+        - LOBBYINGDISCLOSURE2/updates/affiliatedOrgs/affiliatedOrg/affiliatedOrgCountry
+        - LOBBYINGDISCLOSURE2/updates/affiliatedOrgs/affiliatedOrg/affiliatedPrinOrgCity
+        - LOBBYINGDISCLOSURE2/updates/affiliatedOrgs/affiliatedOrg/affiliatedPrinOrgState
+        - LOBBYINGDISCLOSURE2/updates/affiliatedOrgs/affiliatedOrg/affiliatedPrinOrgCountry
+        - LOBBYINGDISCLOSURE2/updates/inactiveOrgs
+        - LOBBYINGDISCLOSURE2/updates/inactiveOrgs/inactiveOrgName
+        - LOBBYINGDISCLOSURE2/updates/foreignEntities
+        - LOBBYINGDISCLOSURE2/updates/foreignEntities/foreignEntity
+        - LOBBYINGDISCLOSURE2/updates/foreignEntities/foreignEntity/name
+        - LOBBYINGDISCLOSURE2/updates/foreignEntities/foreignEntity/address
+        - LOBBYINGDISCLOSURE2/updates/foreignEntities/foreignEntity/city
+        - LOBBYINGDISCLOSURE2/updates/foreignEntities/foreignEntity/state
+        - LOBBYINGDISCLOSURE2/updates/foreignEntities/foreignEntity/country
+        - LOBBYINGDISCLOSURE2/updates/foreignEntities/foreignEntity/prinCity
+        - LOBBYINGDISCLOSURE2/updates/foreignEntities/foreignEntity/prinState
+        - LOBBYINGDISCLOSURE2/updates/foreignEntities/foreignEntity/prinCountry
+        - LOBBYINGDISCLOSURE2/updates/foreignEntities/foreignEntity/contribution
+        - LOBBYINGDISCLOSURE2/updates/foreignEntities/foreignEntity/ownership_Percentage
+        - LOBBYINGDISCLOSURE2/updates/inactive_ForeignEntities
+        - LOBBYINGDISCLOSURE2/updates/inactive_ForeignEntities/inactive_ForeignEntity
+    - name: <LD-203 filing id>.xml
+      columns:
+        - CONTRIBUTIONDISCLOSURE
+        - CONTRIBUTIONDISCLOSURE/filerType
+        - CONTRIBUTIONDISCLOSURE/organizationName
+        - CONTRIBUTIONDISCLOSURE/lobbyistPrefix
+        - CONTRIBUTIONDISCLOSURE/lobbyistFirstName
+        - CONTRIBUTIONDISCLOSURE/lobbyistMiddleName
+        - CONTRIBUTIONDISCLOSURE/lobbyistLastName
+        - CONTRIBUTIONDISCLOSURE/lobbyistSuffix
+        - CONTRIBUTIONDISCLOSURE/address2
+        - CONTRIBUTIONDISCLOSURE/zipext
+        - CONTRIBUTIONDISCLOSURE/contactPrefix
+        - CONTRIBUTIONDISCLOSURE/contactName
+        - CONTRIBUTIONDISCLOSURE/senateRegID
+        - CONTRIBUTIONDISCLOSURE/houseRegID
+        - CONTRIBUTIONDISCLOSURE/reportYear
+        - CONTRIBUTIONDISCLOSURE/reportType
+        - CONTRIBUTIONDISCLOSURE/amendment
+        - CONTRIBUTIONDISCLOSURE/comments
+        - CONTRIBUTIONDISCLOSURE/signedDate
+        - CONTRIBUTIONDISCLOSURE/certifiedcontent
+        - CONTRIBUTIONDISCLOSURE/noContributions
+        - CONTRIBUTIONDISCLOSURE/pacs
+        - CONTRIBUTIONDISCLOSURE/contributions
+        - CONTRIBUTIONDISCLOSURE/contributions/contribution
+        - CONTRIBUTIONDISCLOSURE/contributions/contribution/type
+        - CONTRIBUTIONDISCLOSURE/contributions/contribution/contributorName
+        - CONTRIBUTIONDISCLOSURE/contributions/contribution/payeeName
+        - CONTRIBUTIONDISCLOSURE/contributions/contribution/recipientName
+        - CONTRIBUTIONDISCLOSURE/contributions/contribution/amount
+        - CONTRIBUTIONDISCLOSURE/contributions/contribution/date
+        - CONTRIBUTIONDISCLOSURE/pacs/pac
+        - CONTRIBUTIONDISCLOSURE/pacs/pac/name
+        - CONTRIBUTIONDISCLOSURE/lobbyistID
+  cadence: weekly
+  schedule: { workflow: pipeline-money.yml, job: weekly, cron: '37 10 * * 1' }
+
+- id: civicclerk-votes
+  kind: dataset
+  name: CivicClerk meeting records (two tenants)
+  publisher: City of St. Joseph, Missouri; Pender County, North Carolina
+  url: https://stjosephmo.api.civicclerk.com/v1/Meetings/<agendaId>
+  terms_url: https://stjosephmo.portal.civicclerk.com/
+  terms_read_on: 2026-12-10
+  basis: No API terms found; recorded as such
+  licence_spdx: null
+  attribution: Meeting and vote records of the City of St. Joseph, Missouri, and Pender County, North Carolina, through CivicClerk
+  robots_checked_on: 2026-12-10
+  ci_status: unknown
+  notes: "Tenants: stjosephmo.api.civicclerk.com, the City of St. Joseph, Missouri (public portal https://stjosephmo.portal.civicclerk.com/). Pender County's tenant was not found on 2026-12-10: the API hosts of the tenant names pendercountync, pendercounty and pendernc answered 404 to /v1/Events, and the county's portal and website pages are drawn by script, so the tenant name could not be read from them. Read on 2026-12-10: /v1/Events?$top=1 is an OData object whose value[] holds id, agendaId, startDateTime and the event's files; /v1/Meetings/<agendaId> (agenda 1202) holds the key paths below, among them items[].minutesItemVotes[], which was empty on the first item, so a vote's own keys were not seen. robots.txt of stjosephmo.api.civicclerk.com allows the paths for the product token. No API terms are published; the portal states none."
+  hosts: [stjosephmo.api.civicclerk.com]
+  fetch_class: api
+  fields:
+    - '@odata.context'
+    - id
+    - agendaPacketIsPublish
+    - agendaIsPublish
+    - enablePublicSpeakerSignup
+    - enableWrittenComment
+    - publishUnlockedAgendaItems
+    - publicCommentRequireUserLogin
+    - speakerSignupRequireUserLogin
+    - signUpAllowOnlineParticipation
+    - signUpAllowPhoneParticipation
+    - commentCutOffTime
+    - currentDate
+    - signUpCutoffTime
+    - allowAttachmentsOnWrittenComments
+    - 'items[]'
+    - 'items[].id'
+    - 'items[].agendaObjectItemNumber'
+    - 'items[].agendaObjectItemOutlineNumber'
+    - 'items[].agendaObjectItemName'
+    - 'items[].agendaObjectId'
+    - 'items[].sortOrder'
+    - 'items[].showOnPublishAgenda'
+    - 'items[].agendaObjItemStatusTypeId'
+    - 'items[].agendaObjItemStatusName'
+    - 'items[].parentId'
+    - 'items[].createdByUserId'
+    - 'items[].createdOn'
+    - 'items[].agendaObjSectionTypeId'
+    - 'items[].isSection'
+    - 'items[].departmentId'
+    - 'items[].agendaObjItemCategoryTypeId'
+    - 'items[].agendaBoardCommitteeTypeId'
+    - 'items[].fiscalImpactSummary'
+    - 'items[].agendaObjectItemDescription'
+    - 'items[].agendaObjectItemHtmlContent'
+    - 'items[].isLocked'
+    - 'items[].isLockedUserId'
+    - 'items[].presenterUserId'
+    - 'items[].relatedAgendaObjectItemId'
+    - 'items[].finalRoutingStatus'
+    - 'items[].isFinalized'
+    - 'items[].alternativeActions'
+    - 'items[].dueDate'
+    - 'items[].dueDateDaysBeforeCutoff'
+    - 'items[].customTextField1'
+    - 'items[].customTextField2'
+    - 'items[].customTextField3'
+    - 'items[].customTextField4'
+    - 'items[].customTextField5'
+    - 'items[].customBoolField1'
+    - 'items[].customBoolField2'
+    - 'items[].customBoolField3'
+    - 'items[].customBoolField4'
+    - 'items[].customBoolField5'
+    - 'items[].customDateField1'
+    - 'items[].customDateField2'
+    - 'items[].customDateField3'
+    - 'items[].customDateField4'
+    - 'items[].customDateField5'
+    - 'items[].agendaObjTypeId'
+    - 'items[].agendaObjectItemNameShortVersion'
+    - 'items[].currentApprovalProgress'
+    - 'items[].presenterName'
+    - 'items[].isInitiated'
+    - 'items[].defaultAgendaObjectItemLayoutTemplateId'
+    - 'items[].agendaObjectItemOutlineNumberFull'
+    - 'items[].initiatedDate'
+    - 'items[].agendaObjectItemNumberOrig'
+    - 'items[].isDefaultAgendaObjItem'
+    - 'items[].agendaObjectItemMinutesComment'
+    - 'items[].isaiMinutesSummaryConsolidated'
+    - 'items[].minutesCompleted'
+    - 'items[].agendaObjectItemMinutesHtmlContent'
+    - 'items[].defaultAgendaObjectItemMinutesLayoutTemplateId'
+    - 'items[].customTextField6'
+    - 'items[].customBoolField6'
+    - 'items[].customDateField6'
+    - 'items[].customTextField7'
+    - 'items[].customBoolField7'
+    - 'items[].customDateField7'
+    - 'items[].customTextField8'
+    - 'items[].customBoolField8'
+    - 'items[].customDateField8'
+    - 'items[].minutesIsCurrentItem'
+    - 'items[].passFail'
+    - 'items[].videoUrl'
+    - 'items[].note'
+    - 'items[].linkedGoalObjectId'
+    - 'items[].agendaObjectItemScript'
+    - 'items[].minutesAgendaObjectItemOutlineNumber'
+    - 'items[].minutesSortOrder'
+    - 'items[].minutesParentId'
+    - 'items[].resolutionNumber'
+    - 'items[].ordinanceNumber'
+    - 'items[].resolutionFormattedNumber'
+    - 'items[].ordinanceFormattedNumber'
+    - 'items[].resolutionNumberDateAdded'
+    - 'items[].ordinanceNumberDateAdded'
+    - 'items[].isDeleted'
+    - 'items[].deletedBy'
+    - 'items[].deletedDate'
+    - 'items[].modifiedDate'
+    - 'items[].agendaObjItemTags'
+    - 'items[].agendaObjectDateName'
+    - 'items[].level'
+    - 'items[].previousItemId'
+    - 'items[].nextItemId'
+    - 'items[].nextApprovalItemId'
+    - 'items[].deletedType'
+    - 'items[].daysLeft'
+    - 'items[].agendaObjectName'
+    - 'items[].deletedByName'
+    - 'items[].approvalId'
+    - 'items[].approverName'
+    - 'items[].approvalStatusId'
+    - 'items[].meetingTypeName'
+    - 'items[].meetingStartDateTime'
+    - 'items[].createdByName'
+    - 'items[].agendaObjItemCategoryTypeDesc'
+    - 'items[].doNotAutoGenerateItemReport'
+    - 'items[].hasToHideDateInName'
+    - 'items[].displayMotionId'
+    - 'items[].hasMotion'
+    - 'items[].hasVote'
+    - 'items[].hasSpeaker'
+    - 'items[].hasComment'
+    - 'items[].hasTimestamp'
+    - 'items[].customData'
+    - 'items[].showCustomDataOnPublicPortal'
+    - 'items[].hasChildItems'
+    - 'items[].allowEditRestrictedItem'
+    - 'items[].itemAttachmentsCount'
+    - 'items[].itemAttachmentsErrorCount'
+    - 'items[].recommendedActions[]'
+    - 'items[].eventId'
+    - 'items[].enablePublicSpeakerSignup'
+    - 'items[].enableWrittenComment'
+    - 'items[].enableInterpreterServicesOption'
+    - 'items[].itemCommentsCount'
+    - 'items[].hasPreviousSignupRequest'
+    - 'items[].hasConfidentialAttachment'
+    - 'items[].isArchived'
+    - 'items[].childItems[]'
+    - 'items[].attachmentsList[]'
+    - 'items[].reportsList[]'
+    - 'items[].minutesItemVotes[]'
+    - 'publishedFiles[]'
+    - 'publishedFiles[].id'
+    - 'publishedFiles[].fileId'
+    - 'publishedFiles[].publishTo'
+    - 'publishedFiles[].type'
+    - 'publishedFiles[].publishOn'
+    - 'publishedFiles[].publishBy'
+    - 'publishedFiles[].name'
+    - 'publishedFiles[].url'
+    - 'publishedFiles[].sort'
+    - 'publishedFiles[].fileType'
+    - 'publishedFiles[].streamUrl'
+  cadence: weekly
+  schedule: { none: 'Read by the local records stage, whose workflow is not yet in place.' }
+
+- id: austin-council-votes
+  kind: dataset
+  name: Austin City Council voting record (3c89-i35a)
+  publisher: City of Austin
+  url: https://datahub.austintexas.gov/resource/3c89-i35a.json
+  terms_url: https://data.austintexas.gov/stories/s/ranj-cccq
+  terms_read_on: 2026-12-10
+  basis: Public domain (dataset metadata)
+  licence_spdx: null
+  attribution: City of Austin Open Data Portal
+  robots_checked_on: 2026-12-10
+  ci_status: unknown
+  notes: 'Read through the fetcher on 2026-12-10: ?$limit=1 answered one record with the 11 keys below. The metadata https://datahub.austintexas.gov/api/views/3c89-i35a.json gives the licence Public Domain and the attribution "City of Austin, Texas - data.austintexas.gov". The portal''s footer links "Open Data Terms of Use" (the terms_url); that page answered 200, but its text is drawn by script and no sentence of it was read. The home page of datahub.austintexas.gov redirects to its sign-in page; the resource path answers without one. robots.txt allows the resource path.'
+  fetch_class: api
+  fields:
+    - meeting_date
+    - meeting_type
+    - meeting_item_number
+    - item_description
+    - voter_title
+    - voter_name
+    - voter_district
+    - vote_cast
+    - action_taken
+    - item_id
+    - vote_id
+  cadence: weekly
+  schedule: { none: 'Read by the local records stage, whose workflow is not yet in place.' }
+
+- id: dallas-council-votes
+  kind: dataset
+  name: Dallas City Council voting record (ts5d-gdq6)
+  publisher: City of Dallas
+  url: https://www.dallasopendata.com/resource/ts5d-gdq6.json
+  terms_url: https://www.dallasopendata.com/stories/s/ODP-Data-Policy/eswx-6mh7/
+  terms_read_on: 2026-12-10
+  basis: Open Data Commons Attribution License
+  licence_spdx: ODC-By-1.0
+  attribution: City of Dallas
+  robots_checked_on: 2026-12-10
+  ci_status: unknown
+  notes: 'Read through the fetcher on 2026-12-10: www.dallasopendata.com answers the dataset with no redirect; ?$limit=1 answered one record with the 11 keys below. The metadata https://www.dallasopendata.com/api/views/ts5d-gdq6.json gives the licence "Open Data Commons Attribution License" (terms link http://opendatacommons.org/licenses/by/1.0/) and the attribution "City of Dallas", which is the attribution here. The portal''s footer links "Open Data Policy" (the terms_url); that page answered 200, but its text is drawn by script, so no attribution wording of it was read. robots.txt allows the resource path.'
+  fetch_class: api
+  fields:
+    - date
+    - agenda_item_number
+    - item_type
+    - district
+    - title
+    - voter_name
+    - vote
+    - final_action_taken
+    - agenda_item_description
+    - agenda_id
+    - vote_id
+  cadence: weekly
+  schedule: { none: 'Read by the local records stage, whose workflow is not yet in place.' }
+
+- id: wa-pdc-contributions
+  kind: dataset
+  name: Washington PDC contributions (kv7h-kjye)
+  publisher: Washington State Public Disclosure Commission
+  url: https://data.wa.gov/resource/kv7h-kjye.json
+  terms_url: https://data.wa.gov/d/kv7h-kjye
+  terms_read_on: 2026-12-10
+  basis: "Public Domain (dataset metadata). The dataset's description carries a condition of release: the publication is a list of individuals and may not be used for commercial purposes (RCW 42.56.070(9), AGO 1975 No. 15)."
+  licence_spdx: null
+  attribution: Washington State Public Disclosure Commission
+  robots_checked_on: 2026-12-10
+  ci_status: unknown
+  state: WA
+  notes: 'terms conflict: "CONDITION OF RELEASE: This publication constitutes a list of individuals prepared by the Washington State Public Disclosure Commission and may not be used for commercial purposes"; not used until a decision. Read through the fetcher on 2026-12-10: ?$limit=1 answered one record with the keys below; the metadata https://data.wa.gov/api/views/kv7h-kjye.json gives the licence Public Domain and the attribution "Public Disclosure Commission", and its description ends with the condition of release quoted above. data.wa.gov''s footer links Contact Us, User Resources, Privacy, Accessibility and Records and no Terms of Use page, so the dataset page is the terms_url. robots.txt allows the resource path. search_page: https://www.pdc.wa.gov/political-disclosure-reporting-data; hosts: data.wa.gov, www.pdc.wa.gov, my.pdc.wa.gov'
+  hosts: [data.wa.gov]
+  fetch_class: api
+  fields:
+    - id
+    - report_number
+    - origin
+    - committee_id
+    - fund_id
+    - filer_id
+    - type
+    - filer_name
+    - office
+    - jurisdiction
+    - jurisdiction_county
+    - jurisdiction_type
+    - election_year
+    - amount
+    - cash_or_in_kind
+    - receipt_date
+    - primary_general
+    - code
+    - contributor_category
+    - contributor_name
+    - contributor_address
+    - contributor_city
+    - contributor_state
+    - contributor_zip
+    - url
+    - url.url
+    - contributor_location
+    - contributor_location.type
+    - 'contributor_location.coordinates[]'
+  cadence: weekly
+  schedule: { none: 'Read by the state money stage, whose workflow is not yet in place.' }
+
+- id: wa-pdc-ie
+  kind: dataset
+  name: Washington PDC independent expenditures (67cp-h962)
+  publisher: Washington State Public Disclosure Commission
+  url: https://data.wa.gov/resource/67cp-h962.json
+  terms_url: https://data.wa.gov/d/67cp-h962
+  terms_read_on: 2026-12-10
+  basis: "Public Domain (dataset metadata). The dataset's description carries a condition of release: the publication is a list of individuals and may not be used for commercial purposes (RCW 42.56.070(9), AGO 1975 No. 15)."
+  licence_spdx: null
+  attribution: Washington State Public Disclosure Commission
+  robots_checked_on: 2026-12-10
+  ci_status: unknown
+  state: WA
+  notes: 'terms conflict: "CONDITION OF RELEASE: This publication constitutes a list of individuals prepared by the Washington State Public Disclosure Commission and may not be used for commercial purposes"; not used until a decision. Read through the fetcher on 2026-12-10: ?$limit=1 answered one record with the keys below; the metadata https://data.wa.gov/api/views/67cp-h962.json gives the licence Public Domain and the attribution "Washington State Public Disclosure Commission", and its description ends with the condition of release quoted above. data.wa.gov''s footer links Contact Us, User Resources, Privacy, Accessibility and Records and no Terms of Use page, so the dataset page is the terms_url. robots.txt allows the resource path. search_page: https://www.pdc.wa.gov/political-disclosure-reporting-data; hosts: data.wa.gov, www.pdc.wa.gov, my.pdc.wa.gov'
+  hosts: [data.wa.gov]
+  fetch_class: api
+  fields:
+    - id
+    - report_number
+    - origin
+    - sponsor_entity_id
+    - sponsor_id
+    - sponsor_name
+    - sponsor_description
+    - report_type
+    - report_date
+    - election_year
+    - sponsor_address
+    - sponsor_city
+    - sponsor_state
+    - sponsor_zip
+    - sponsor_email
+    - total_cycle
+    - total_this_report
+    - expenditure_amount
+    - expenditure_description
+    - date_expense_obligated
+    - date_advertising_presented
+    - vendor_name
+    - vendor_address
+    - vendor_city
+    - vendor_state
+    - vendor_zipcode
+    - url
+    - url.url
+  cadence: weekly
+  schedule: { none: 'Read by the state money stage, whose workflow is not yet in place.' }
+
+- id: tx-tec-cf
+  kind: dataset
+  name: Texas Ethics Commission campaign finance export
+  publisher: Texas Ethics Commission
+  url: https://prd.tecprd.ethicsefile.com/public/cf/public/TEC_CF_CSV.zip
+  terms_url: https://www.ethics.texas.gov/sitepolicies/
+  terms_read_on: 2026-12-04
+  basis: None found; recorded
+  licence_spdx: null
+  attribution: Texas Ethics Commission
+  robots_checked_on: 2026-12-10
+  ci_status: unknown
+  state: TX
+  notes: 'Read through the fetcher on 2026-12-10: the zip redirects to https://dv2dphbeckkgm.cloudfront.net/TEC_CF_CSV.zip and answered 200, 1,094,446,135 bytes, with an ETag and Last-Modified; streamed once, it holds 141 entries (113 contribs_NN.csv, expend_NN.csv, filers.csv last, CFS-ReadMe.txt and CFS-Codes.txt among them). files holds the headers of filers.csv and contribs_01.csv. robots.txt of prd.tecprd.ethicsefile.com disallows /public/cf/ for every agent, recorded only (D-982); the cloudfront host has no robots.txt. The site policies page answered 200 on 2026-12-10 with only its heading in its main text; as read on 2026-12-04 it states no reuse restriction. The old search page https://www.ethics.state.tx.us/search/cf/ redirects to the home page. search_page: https://www.ethics.texas.gov/data-reports/campaign-finance/search/; hosts: prd.tecprd.ethicsefile.com, dv2dphbeckkgm.cloudfront.net, www.ethics.texas.gov'
+  hosts: [prd.tecprd.ethicsefile.com, dv2dphbeckkgm.cloudfront.net]
+  fetch_class: dataset
+  files:
+    - name: filers.csv
+      columns:
+        - recordType
+        - filerIdent
+        - filerTypeCd
+        - filerName
+        - unexpendContribFilerFlag
+        - modifiedElectCycleFlag
+        - filerJdiCd
+        - committeeStatusCd
+        - ctaSeekOfficeCd
+        - ctaSeekOfficeDistrict
+        - ctaSeekOfficePlace
+        - ctaSeekOfficeDescr
+        - ctaSeekOfficeCountyCd
+        - ctaSeekOfficeCountyDescr
+        - filerPersentTypeCd
+        - filerNameOrganization
+        - filerNameLast
+        - filerNameSuffixCd
+        - filerNameFirst
+        - filerNamePrefixCd
+        - filerNameShort
+        - filerStreetAddr1
+        - filerStreetAddr2
+        - filerStreetCity
+        - filerStreetStateCd
+        - filerStreetCountyCd
+        - filerStreetCountryCd
+        - filerStreetPostalCode
+        - filerStreetRegion
+        - filerMailingAddr1
+        - filerMailingAddr2
+        - filerMailingCity
+        - filerMailingStateCd
+        - filerMailingCountyCd
+        - filerMailingCountryCd
+        - filerMailingPostalCode
+        - filerMailingRegion
+        - filerPrimaryUsaPhoneFlag
+        - filerPrimaryPhoneNumber
+        - filerPrimaryPhoneExt
+        - filerHoldOfficeCd
+        - filerHoldOfficeDistrict
+        - filerHoldOfficePlace
+        - filerHoldOfficeDescr
+        - filerHoldOfficeCountyCd
+        - filerHoldOfficeCountyDescr
+        - filerFilerpersStatusCd
+        - filerEffStartDt
+        - filerEffStopDt
+        - contestSeekOfficeCd
+        - contestSeekOfficeDistrict
+        - contestSeekOfficePlace
+        - contestSeekOfficeDescr
+        - contestSeekOfficeCountyCd
+        - contestSeekOfficeCountyDescr
+        - treasPersentTypeCd
+        - treasNameOrganization
+        - treasNameLast
+        - treasNameSuffixCd
+        - treasNameFirst
+        - treasNamePrefixCd
+        - treasNameShort
+        - treasStreetAddr1
+        - treasStreetAddr2
+        - treasStreetCity
+        - treasStreetStateCd
+        - treasStreetCountyCd
+        - treasStreetCountryCd
+        - treasStreetPostalCode
+        - treasStreetRegion
+        - treasMailingAddr1
+        - treasMailingAddr2
+        - treasMailingCity
+        - treasMailingStateCd
+        - treasMailingCountyCd
+        - treasMailingCountryCd
+        - treasMailingPostalCode
+        - treasMailingRegion
+        - treasPrimaryUsaPhoneFlag
+        - treasPrimaryPhoneNumber
+        - treasPrimaryPhoneExt
+        - treasAppointorNameLast
+        - treasAppointorNameFirst
+        - treasFilerpersStatusCd
+        - treasEffStartDt
+        - treasEffStopDt
+        - assttreasPersentTypeCd
+        - assttreasNameOrganization
+        - assttreasNameLast
+        - assttreasNameSuffixCd
+        - assttreasNameFirst
+        - assttreasNamePrefixCd
+        - assttreasNameShort
+        - assttreasStreetAddr1
+        - assttreasStreetAddr2
+        - assttreasStreetCity
+        - assttreasStreetStateCd
+        - assttreasStreetCountyCd
+        - assttreasStreetCountryCd
+        - assttreasStreetPostalCode
+        - assttreasStreetRegion
+        - assttreasPrimaryUsaPhoneFlag
+        - assttreasPrimaryPhoneNumber
+        - assttreasPrimaryPhoneExt
+        - assttreasAppointorNameLast
+        - assttreasAppointorNameFirst
+        - chairPersentTypeCd
+        - chairNameOrganization
+        - chairNameLast
+        - chairNameSuffixCd
+        - chairNameFirst
+        - chairNamePrefixCd
+        - chairNameShort
+        - chairStreetAddr1
+        - chairStreetAddr2
+        - chairStreetCity
+        - chairStreetStateCd
+        - chairStreetCountyCd
+        - chairStreetCountryCd
+        - chairStreetPostalCode
+        - chairStreetRegion
+        - chairMailingAddr1
+        - chairMailingAddr2
+        - chairMailingCity
+        - chairMailingStateCd
+        - chairMailingCountyCd
+        - chairMailingCountryCd
+        - chairMailingPostalCode
+        - chairMailingRegion
+        - chairPrimaryUsaPhoneFlag
+        - chairPrimaryPhoneNumber
+        - chairPrimaryPhoneExt
+    - name: contribs_01.csv
+      columns:
+        - recordType
+        - formTypeCd
+        - schedFormTypeCd
+        - reportInfoIdent
+        - receivedDt
+        - infoOnlyFlag
+        - filerIdent
+        - filerTypeCd
+        - filerName
+        - contributionInfoId
+        - contributionDt
+        - contributionAmount
+        - contributionDescr
+        - itemizeFlag
+        - travelFlag
+        - contributorPersentTypeCd
+        - contributorNameOrganization
+        - contributorNameLast
+        - contributorNameSuffixCd
+        - contributorNameFirst
+        - contributorNamePrefixCd
+        - contributorNameShort
+        - contributorStreetCity
+        - contributorStreetStateCd
+        - contributorStreetCountyCd
+        - contributorStreetCountryCd
+        - contributorStreetPostalCode
+        - contributorStreetRegion
+        - contributorEmployer
+        - contributorOccupation
+        - contributorJobTitle
+        - contributorPacFein
+        - contributorOosPacFlag
+        - contributorLawFirmName
+        - contributorSpouseLawFirmName
+        - contributorParent1LawFirmName
+        - contributorParent2LawFirmName
+  cadence: weekly
+  schedule: { none: 'Read by the state money stage, whose workflow is not yet in place.' }
+
+- id: va-elect-cf
+  kind: dataset
+  name: Virginia campaign finance reports
+  publisher: Virginia Department of Elections
+  url: https://apps.elections.virginia.gov/SBE_CSV/CF/<YYYY_MM>/
+  terms_url: https://www.elections.virginia.gov/about-us/policies-and-guidelines/
+  terms_read_on: 2026-12-10
+  basis: None found; recorded
+  licence_spdx: null
+  attribution: Virginia Department of Elections
+  robots_checked_on: 2026-12-10
+  ci_status: unknown
+  state: VA
+  notes: "refused on 2026-12-10: 403; waits for OI-local-fetches. The folder index https://apps.elections.virginia.gov/SBE_CSV/CF/ answered 403 to the first request (robots.txt there answered no file), so the host stopped for the run and the newest folder, Report.csv and ScheduleA.csv were not read. The department's policies page lists accessibility, e-mail, FOIA and privacy policies and states no reuse terms. search_page: https://cfreports.elections.virginia.gov/; hosts: apps.elections.virginia.gov, cfreports.elections.virginia.gov"
+  hosts: [apps.elections.virginia.gov]
+  fetch_class: dataset
+  cadence: weekly
+  schedule: { none: 'Read by the state money stage, whose workflow is not yet in place.' }
+
+- id: nc-sbe-cf
+  kind: dataset
+  name: North Carolina transaction search export
+  publisher: North Carolina State Board of Elections
+  url: https://cf.ncsbe.gov/CFTxnLkup/Export
+  terms_url: https://www.nc.gov/disclaimer-terms-use
+  terms_read_on: 2026-12-10
+  basis: "Fetched by script inside the crawl policy's standing rules (robots.txt, any stated terms, one request every two seconds); no agency is contacted (D-415 row 5). The State's website terms grant copying for non-commercial use, without alteration and citing the source."
+  licence_spdx: null
+  attribution: North Carolina State Board of Elections
+  robots_checked_on: 2026-12-10
+  ci_status: unknown
+  state: NC
+  notes: 'terms conflict: "the State of North Carolina grants permission to copy and distribute non-image files, documents, and information for non-commercial use, provided they are copied and distributed without alteration and appropriately cite to the source"; not used until a decision. export header not read by one request; verified by the nc-sbe-cf adapter. Read through the fetcher on 2026-12-10: cf.ncsbe.gov has no robots.txt; a GET of the export path with no search answered 200 text/html, not a CSV. The search page links no terms; the terms are the State''s page linked from the ncsbe.gov footer. search_page: https://cf.ncsbe.gov/CFTxnLkup/AdvancedSearch; hosts: cf.ncsbe.gov'
+  hosts: [cf.ncsbe.gov]
+  fetch_class: dataset
+  cadence: weekly
+  schedule: { none: 'Read by the state money stage, whose workflow is not yet in place.' }
+
+- id: la-ethics-cf
+  kind: dataset
+  name: Louisiana campaign finance contributions
+  publisher: Louisiana Board of Ethics
+  url: https://www.ethics.la.gov/Pub/CampFinan/DataDownload/ContributionReports/Contributions_<range>.csv
+  terms_url: https://www.ethics.la.gov/
+  terms_read_on: 2026-12-10
+  basis: None found; recorded
+  licence_spdx: null
+  attribution: Louisiana Board of Ethics
+  robots_checked_on: 2026-12-10
+  ci_status: unknown
+  state: LA
+  notes: 'Read through the fetcher on 2026-12-10: Contributions_2024_to_2027.csv (the newest four-year range, <range> being <a>_to_<b>) answered 200, 80,480,450 bytes, Last-Modified that morning; its header is fields, in order, spelling included (ContributorrState). The data-download page https://www.ethics.la.gov/CampaignFinanceSearch/ShowPremadereports.aspx and the search folder answered a network error, so the file name was taken from the four-year pattern and not from that page. The home page links only an ADA policy and no terms. robots.txt allows the file. search_page: https://www.ethics.la.gov/CampaignFinanceSearch/ (not verified: network error on 2026-12-10); hosts: www.ethics.la.gov'
+  hosts: [www.ethics.la.gov]
+  fetch_class: dataset
+  fields:
+    - FilerNumber
+    - FilerLastName
+    - FilerFirstName
+    - ReportCode
+    - ReportType
+    - ReportNumber
+    - ContributorTypeCode
+    - ContributorName
+    - ContributorAddr1
+    - ContributorAddr2
+    - ContributorCity
+    - ContributorrState
+    - ContributorZip
+    - ContributionType
+    - ContributionDescription
+    - ContributionDate
+    - ContributionAmt
+    - ContributionDesignatedElectionAdditionInfo
+  cadence: weekly
+  schedule: { none: 'Read by the state money stage, whose workflow is not yet in place.' }
 
 - id: fec-indiv
   kind: dataset
@@ -3082,11 +3874,11 @@
   terms_read_on: 2026-12-05
   basis: Each client is a government publishing its own public records (its bodies, members' office records and meetings) through its own Legistar instance; the API returns only items the client marks public and viewable on its InSite site. No terms of use or licence is published on the API's home, Help or Examples pages.
   licence_spdx: null
-  attribution: null
+  attribution: Local governments' meeting and vote records, through the Granicus Legistar Web API
   robots_checked_on: 2026-12-05
   ci_status: unknown
   hosts: [webapi.legistar.com]
-  notes: "Read through the fetcher on 2026-12-05: robots.txt answered 404 (no rules); the home page says only that the API exposes Legistar data over HTTPS; the Help page lists the endpoints and states no terms; the Examples page says replies are limited to 1000 rows, to be paged with OData $top and $skip and filtered, that GET items are limited to those marked public and available for view on InSite, and that some clients require an API token, for which the client's own token policy applies. A token client is recorded and never read further (D-331 rule 2); no token is used. Key paths read: Bodies (BodyId, BodyName, BodyActiveFlag); Bodies/<id>/OfficeRecords (OfficeRecordId, OfficeRecordPersonId, OfficeRecordFullName, OfficeRecordTitle, OfficeRecordMemberType, OfficeRecordStartDate, OfficeRecordEndDate, OfficeRecordLastModifiedUtc); Persons (PersonId, PersonFirstName, PersonLastName, PersonFullName; no contact field); Events (EventId, EventBodyId, EventBodyName, EventDate, EventTime, EventComment, EventLastModifiedUtc). Office records and events are read daily by last-modified filters, bodies weekly on Mondays. Budget: the daily local bodies run, started at 03:17 UTC, spends at most 700 requests on the host; one other process a UTC day (the Saturday records-local run once it is scheduled, a discovery run or an intake) spends at most 1,200, so together they stay under the host's 2,000 (D-770)."
+  notes: "Read through the fetcher on 2026-12-05: robots.txt answered 404 (no rules); the home page says only that the API exposes Legistar data over HTTPS; the Help page lists the endpoints and states no terms; the Examples page says replies are limited to 1000 rows, to be paged with OData $top and $skip and filtered, that GET items are limited to those marked public and available for view on InSite, and that some clients require an API token, for which the client's own token policy applies. A token client is recorded and never read further (D-331 rule 2); no token is used. Key paths read: Bodies (BodyId, BodyName, BodyActiveFlag); Bodies/<id>/OfficeRecords (OfficeRecordId, OfficeRecordPersonId, OfficeRecordFullName, OfficeRecordTitle, OfficeRecordMemberType, OfficeRecordStartDate, OfficeRecordEndDate, OfficeRecordLastModifiedUtc); Persons (PersonId, PersonFirstName, PersonLastName, PersonFullName; no contact field); Events (EventId, EventBodyId, EventBodyName, EventDate, EventTime, EventComment, EventLastModifiedUtc). Office records and events are read daily by last-modified filters, bodies weekly on Mondays. Budget: the daily local bodies run, started at 03:17 UTC, spends at most 700 requests on the host; one other process a UTC day (the Saturday records-local run once it is scheduled, a discovery run or an intake) spends at most 1,200, so together they stay under the host's 2,000 (D-770). refused on 2026-12-10: 403 on the first request of each probe (Seattle's Bodies, Persons and Events, then the Examples page), so the Votes, EventItems, Matters and Texts keys were not read and fields is left out; the host waits for OI-local-fetches."
   fetch_class: api
   cadence: daily
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

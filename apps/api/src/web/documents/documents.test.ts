@@ -6,6 +6,7 @@ import {
   BRAND,
   DOCUMENT_PAGE_CSS,
   LEGAL_VERSIONS,
+  SOURCE_CREDITS,
   brandVariant,
   createI18n,
   createLogger,
@@ -614,5 +615,73 @@ describe('the page', () => {
     expect(html).not.toContain('<script');
     expect(html).toContain('<title>&lt;t&gt;</title>');
     expect(html).toContain('<header><a href="/">&lt;b&gt;App&lt;/b&gt;</a></header>');
+  });
+});
+
+// The credits of the lobbying and state finance sources (CTL-115). The /credits page that shows
+// them with ATTRIBUTION.md is E-WEB-29's; until it is served, the two lists it is built from are
+// checked here.
+const ATTRIBUTION_FILE = fileURLToPath(new URL('../../../../../ATTRIBUTION.md', import.meta.url));
+const LDA_STATEMENT =
+  'Senate Office of Public Records cannot vouch for the data or analyses derived from these data ' +
+  'after the data have been retrieved from LDA.gov';
+/** Each state finance dataset's publisher and the origin of its URL. */
+const STATE_FINANCE_CREDITS = [
+  { publisher: 'Washington State Public Disclosure Commission', url: 'https://data.wa.gov/' },
+  { publisher: 'Texas Ethics Commission', url: 'https://prd.tecprd.ethicsefile.com/' },
+  { publisher: 'Virginia Department of Elections', url: 'https://apps.elections.virginia.gov/' },
+  { publisher: 'North Carolina State Board of Elections', url: 'https://cf.ncsbe.gov/' },
+  { publisher: 'Louisiana Board of Ethics', url: 'https://www.ethics.la.gov/' },
+] as const;
+
+function isGov(url: string | null): boolean {
+  return url !== null && new URL(url).hostname.endsWith('.gov');
+}
+
+describe('source credits', () => {
+  it('credits carry the lobbying and state finance sources', () => {
+    const attribution = readFileSync(ATTRIBUTION_FILE, 'utf8');
+    expect(count(attribution, LDA_STATEMENT)).toBe(1);
+    const ldaLine = attribution.split('\n').find((line) => line.includes(LDA_STATEMENT));
+    expect(ldaLine).toBe(
+      `- Lobbying disclosure filings, Office of the Clerk, U.S. House of Representatives. ${LDA_STATEMENT}: https://disclosurespreview.house.gov/`,
+    );
+    const names = SOURCE_CREDITS.map((credit) => credit.name);
+    for (const publisher of [
+      'Office of the Clerk, U.S. House of Representatives',
+      ...STATE_FINANCE_CREDITS.map((credit) => credit.publisher),
+    ]) {
+      expect(names, publisher).toContain(publisher);
+    }
+    expect(names.filter((name) => name.includes(LDA_STATEMENT))).toHaveLength(1);
+    // Every credit is a line of ATTRIBUTION.md, so a page built from either names every source.
+    for (const credit of SOURCE_CREDITS) {
+      const line = credit.url === null ? `- ${credit.name}` : `- ${credit.name}: ${credit.url}`;
+      expect(attribution, credit.name).toContain(`${line}\n`);
+    }
+    // The .gov sources list is the credits whose URL host ends .gov, the new ones among them.
+    const government = SOURCE_CREDITS.filter((credit) => isGov(credit.url)).map(
+      (credit) => credit.url,
+    );
+    for (const url of [
+      'https://disclosurespreview.house.gov/',
+      'https://data.wa.gov/',
+      'https://apps.elections.virginia.gov/',
+      'https://cf.ncsbe.gov/',
+      'https://www.ethics.la.gov/',
+    ]) {
+      expect(government, url).toContain(url);
+    }
+    expect(government).not.toContain('https://prd.tecprd.ethicsefile.com/');
+  });
+
+  it("each state dataset's credit name equals its publisher", () => {
+    for (const { publisher, url } of STATE_FINANCE_CREDITS) {
+      const credits = SOURCE_CREDITS.filter((credit) => credit.url === url);
+      expect(credits.length, url).toBeGreaterThan(0);
+      for (const credit of credits) {
+        expect(credit.name, url).toBe(publisher);
+      }
+    }
   });
 });
