@@ -8097,7 +8097,7 @@ county_sets:
       - '29139'
       - '29219'
     source_url: 'https://www.courts.mo.gov/file.jsp?id=281'
-    quote: '12 Audrain Eastern No Not Applicable No Not Applicable 12 Montgomery Eastern No Not Applicable No Not Applicable 12 Warren Eastern Yes Warrenton No Not Applicable'
+    quote: '12 Audrain Eastern No Not Applicable No Not Applicable Page 2 of 4 Circuit Number County Appellate District Circuit PJ Present Circuit PJ Location Court of Appeals Present Court of Appeals Location 12 Montgomery Eastern No Not Applicable No Not Applicable 12 Warren Eastern Yes Warrenton No Not Applicable'
     citation: "Supreme Court of Missouri, Office of State Courts Administrator: Missouri's 46 Judicial Circuits and 3 Appellate Districts (county list)"
   - id: 'court-circuit-13'
     name: 'Circuit 13: Boone and Callaway counties'
@@ -8298,7 +8298,7 @@ county_sets:
       - '29035'
       - '29181'
     source_url: 'https://www.courts.mo.gov/file.jsp?id=281'
-    quote: '36 Butler Southern Yes Poplar Bluff No Not Applicable 36 Carter Southern No Not Applicable No Not Applicable 36 Ripley Southern No Not Applicable No Not Applicable'
+    quote: '36 Butler Southern Yes Poplar Bluff No Not Applicable 36 Carter Southern No Not Applicable No Not Applicable Page 4 of 4 Circuit Number County Appellate District Circuit PJ Present Circuit PJ Location Court of Appeals Present Court of Appeals Location 36 Ripley Southern No Not Applicable No Not Applicable'
     citation: "Supreme Court of Missouri, Office of State Courts Administrator: Missouri's 46 Judicial Circuits and 3 Appellate Districts (county list)"
   - id: 'court-circuit-37'
     name: 'Circuit 37: Howell, Oregon and Shannon counties'
