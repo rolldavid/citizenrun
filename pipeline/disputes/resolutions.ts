@@ -164,6 +164,7 @@ export function overrideResolution(
     case 'person_quote':
     case 'topic_line':
     case 'entity_topic_link':
+    case 'person_document':
       repository = false; // the record targets get no row from this loop
       break;
   }
