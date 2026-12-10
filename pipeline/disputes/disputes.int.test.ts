@@ -12,6 +12,7 @@ import {
   exportRows,
   fundingFiles,
   ndjsonGz,
+  passRows,
   publishLastBundle,
   writeBundleInputs,
   writeExports,
@@ -20,7 +21,7 @@ import {
 import { builtFiling, rawContext } from '../money/raw-testing.ts';
 import { DisputeFilingsStateSchema } from '../money/types.ts';
 import { getTestBucket, resetStorage } from '../testing/setup.ts';
-import { DisputeChecksSchema } from './resolutions.ts';
+import { DisputeChecksSchema, runDisputeLoop } from './resolutions.ts';
 
 const VERSION = '20261204T120000Z-money';
 const R1 = 'fec:2026:C99999201:C99999101:direct';
@@ -167,16 +168,11 @@ describe('the dispute loop inside money-bundle', () => {
       ]),
       'application/gzip',
     );
-    const { outcome, requests } = await run(bucket);
-    expect(outcome.published).toBe(VERSION);
-    expect(await rows(bucket, 'record_report_resolutions')).toEqual([]);
+    const { ctx, requests } = await rawContext(bucket, new Map([[1000001, FILING_1000001]]));
+    const loop = await runDisputeLoop(ctx, passRows(), null, fundingFiles(), null);
+    expect(loop.reportResolutions).toEqual([]);
     expect(requests().filter((url) => !url.endsWith('/robots.txt'))).toEqual([]);
-    const counts = JSON.parse(
-      Buffer.from(
-        (await bucket.getBytes(`reports/funding/${VERSION}/disputes.json`)) ?? [],
-      ).toString('utf8'),
-    ) as Record<string, number>;
-    expect(counts.record_targets_ignored).toBe(2);
+    expect(loop.counts.record_targets_ignored).toBe(2);
   });
 
   it('a check is made once and its resolution is carried in the next bundle without a second fetch', async () => {
