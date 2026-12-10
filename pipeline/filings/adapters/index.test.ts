@@ -23,17 +23,21 @@ function built(id: string): boolean {
 
 const ids = FILING_ADAPTERS.map((adapter) => adapter.id);
 
-/** The state units with a registered list: the pilot states (D-080), California, Tennessee, Utah, the District of Columbia and West Virginia, and Colorado, Montana, Nebraska and New Hampshire (owner-saved copies). */
+/** The state units with a registered list: the pilot states (D-080), California, Tennessee, Utah, the District of Columbia and West Virginia, Colorado, Montana, Nebraska and New Hampshire (owner-saved copies), and Idaho, Maryland, Missouri and New Mexico. */
 const UNIT_STATES: ReadonlySet<string> = new Set([
   'CA',
   'CO',
   'DC',
+  'ID',
   'IL',
   'LA',
+  'MD',
+  'MO',
   'MT',
   'NC',
   'NE',
   'NH',
+  'NM',
   'OH',
   'TN',
   'TX',
@@ -64,11 +68,16 @@ describe('the filing adapter registry', () => {
       'dc-boe-general',
       'fec',
       'fec-f2',
+      'id-sos',
       ...(built('la-sos') ? ['la-sos'] : []),
+      'md-sbe-local',
+      'md-sbe-statewide',
+      'mo-sos',
       'mt-sos',
       ...(built('nc-sbe') ? ['nc-sbe'] : []),
       'ne-sos',
       'nh-sos',
+      'nm-sos',
       ...(built('tn-sos') ? ['tn-sos'] : []),
       ...usableCounties,
       // The Ethics Commission's filer index is read once, by tx-finance (two sources of one file
@@ -99,7 +108,16 @@ describe('the filing adapter registry', () => {
   it('every registered adapter has a terms entry', async () => {
     const byId = new Map((await loadSources()).map((entry) => [entry.id, entry]));
     expect(ids).toContain('ca-sos');
-    for (const id of ['dc-boe-anc', 'dc-boe-general', 'wv-sos']) {
+    for (const id of [
+      'dc-boe-anc',
+      'dc-boe-general',
+      'wv-sos',
+      'id-sos',
+      'md-sbe-local',
+      'md-sbe-statewide',
+      'mo-sos',
+      'nm-sos',
+    ]) {
       expect(ids).toContain(id);
     }
     for (const id of ids) {
@@ -120,10 +138,14 @@ describe('the filing adapter registry', () => {
     // Pennsylvania's database answered a challenge; Hawaii's terms forbid automated collection.
     expect(none.find((entry) => entry.id === 'pa-dos')?.reason).toBe('blocked');
     expect(none.find((entry) => entry.id === 'hi-elections')?.reason).toBe('terms');
+    // Massachusetts's and New York's lists answered a challenge.
+    expect(none.find((entry) => entry.id === 'ma-sos')?.reason).toBe('blocked');
+    expect(none.find((entry) => entry.id === 'ny-sbe')?.reason).toBe('blocked');
     for (const entry of none) {
       expect(ids, entry.id).not.toContain(entry.id);
     }
     expect(ids.some((id) => id.startsWith('il-') || id.startsWith('oh-'))).toBe(false);
+    expect(ids.some((id) => id.startsWith('ma-') || id.startsWith('ny-'))).toBe(false);
   });
 
   it('classes follow the source table', () => {
@@ -148,6 +170,11 @@ describe('the filing adapter registry', () => {
       'dc-boe-anc': 'single_file',
       'dc-boe-general': 'single_file',
       'wv-sos': 'form_driven',
+      'id-sos': 'fragmented',
+      'md-sbe-local': 'single_file',
+      'md-sbe-statewide': 'single_file',
+      'mo-sos': 'fragmented',
+      'nm-sos': 'fragmented',
     };
     for (const [id, adapterClass] of Object.entries(expected)) {
       const adapter = adapterById(id);
@@ -157,6 +184,14 @@ describe('the filing adapter registry', () => {
     }
     expect(adapterById('ca-sos')?.class).toBe('fragmented');
     expect(adapterById('ca-sos')?.coversLocalOffices).toBe(false);
+    for (const id of ['id-sos', 'md-sbe-local', 'md-sbe-statewide', 'mo-sos', 'nm-sos']) {
+      expect(adapterById(id)?.class, id).toBe(expected[id]);
+    }
+    // Maryland's local part is the one list of these that names county and municipal candidates.
+    expect(adapterById('md-sbe-local')?.coversLocalOffices).toBe(true);
+    for (const id of ['id-sos', 'md-sbe-statewide', 'mo-sos', 'nm-sos']) {
+      expect(adapterById(id)?.coversLocalOffices, id).toBe(false);
+    }
   });
 
   it('only the FEC sources span states', () => {
