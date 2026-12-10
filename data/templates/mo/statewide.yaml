@@ -45,6 +45,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=IV%20%20%20%2017&bid=31831&constit=y'
       quote: 'No person shall be elected governor or treasurer more than twice,'
       citation: 'Mo. Const. art. IV, sec. 17'
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=26.015'
+      quote: 'The governor and lieutenant governor shall hold their offices for a term of four years beginning at 12:00 noon on the second Monday in January next after their election and until their successors are elected and qualified.'
+      citation: 'RSMo 26.015'
     schedule: 'mo_primary'
     track_set: 'mo_partisan'
     partisan:
@@ -52,7 +63,27 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
       quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
       citation: 'RSMo 115.349.3'
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 1
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=169.020'
+        quote: 'and three members appointed by the governor with the advice and consent of the senate.'
+        citation: 'RSMo 169.020.2'
+      - power: 'state-education-policy'
+        relevance: 1
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=IX%20%20%20%202(a)&bid=31883&constit=y'
+        quote: 'The supervision of instruction in the public schools shall be vested in a state board of education, consisting of eight lay members appointed by the governor, by and with the advice and consent of the senate;'
+        citation: 'Mo. Const. art. IX, sec. 2(a)'
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=III%20%20%20%2031&bid=31771&constit=y'
+        quote: 'Every bill which shall have passed the house of representatives and the senate shall be presented to and considered by the governor, and, within fifteen days after presentment, he shall return such bill to the house in which it originated endorsed with his approval or accompanied by his objections.'
+        citation: 'Mo. Const. art. III, sec. 31'
+      - power: 'utility-rates'
+        relevance: 1
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=386.050'
+        quote: 'The commission shall consist of five members who shall be appointed by the governor, with the advice and consent of the senate,'
+        citation: 'RSMo 386.050'
     pay: null
     pay_range: null
     benefits: null
@@ -105,6 +136,17 @@ statewide:
       quote: 'The governor, lieutenant governor, secretary of state, state treasurer and attorney general shall be elected at the presidential elections for terms of four years each.'
       citation: 'Mo. Const. art. IV, sec. 17'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=26.015'
+      quote: 'The governor and lieutenant governor shall hold their offices for a term of four years beginning at 12:00 noon on the second Monday in January next after their election and until their successors are elected and qualified.'
+      citation: 'RSMo 26.015'
     schedule: 'mo_primary'
     track_set: 'mo_partisan'
     partisan:
@@ -112,7 +154,12 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
       quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
       citation: 'RSMo 115.349.3'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 1
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=IV%20%20%20%2010&bid=31822&constit=y'
+        quote: 'shall be ex officio president of the senate. In committee of the whole he may debate all questions, and shall cast the deciding vote on equal division in the senate and on joint vote of both houses.'
+        citation: 'Mo. Const. art. IV, sec. 10'
     pay: null
     pay_range: null
     benefits: null
@@ -170,6 +217,17 @@ statewide:
       quote: 'The governor, lieutenant governor, secretary of state, state treasurer and attorney general shall be elected at the presidential elections for terms of four years each.'
       citation: 'Mo. Const. art. IV, sec. 17'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=28.005'
+      quote: 'The secretary of state shall hold office for a term of four years beginning at 12:00 noon on the second Monday in January next after his or her election and until a successor is elected and qualified.'
+      citation: 'RSMo 28.005'
     schedule: 'mo_primary'
     track_set: 'mo_partisan'
     partisan:
@@ -177,7 +235,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
       quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
       citation: 'RSMo 115.349.3'
-    powers: []
+    powers:
+      - power: 'election-administration'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.225'
+        quote: 'Before use by election authorities in this state, the secretary of state shall approve the marking devices and the automatic tabulating equipment used in electronic voting systems'
+        citation: 'RSMo 115.225.1'
+      - power: 'election-rules-enforcement'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.225'
+        quote: 'The secretary of state shall promulgate rules and regulations to allow the use of a computerized voting system.'
+        citation: 'RSMo 115.225.3'
     pay: null
     pay_range: null
     benefits: null
@@ -215,6 +283,17 @@ statewide:
       quote: 'The state auditor shall be elected for a term of two years at the general election in the year 1948, and his successors shall be elected for terms of four years.'
       citation: 'Mo. Const. art. IV, sec. 17'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=29.015'
+      quote: 'The state auditor shall hold office for a term of four years beginning at 12:00 noon on the second Monday in January next after his or her election and until a successor is elected and qualified.'
+      citation: 'RSMo 29.015'
     schedule: 'mo_primary'
     track_set: 'mo_partisan'
     partisan:
@@ -222,7 +301,12 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
       quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
       citation: 'RSMo 115.349.3'
-    powers: []
+    powers:
+      - power: 'public-fund-investment'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=IV%20%20%20%2015&bid=31829&constit=y'
+        quote: 'Immediately upon receipt of state or United States funds the state treasurer shall deposit all moneys in the state treasury in banking institutions selected by him and approved by the governor and state auditor,'
+        citation: 'Mo. Const. art. IV, sec. 15'
     pay: null
     pay_range: null
     benefits: null
@@ -284,6 +368,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=IV%20%20%20%2017&bid=31831&constit=y'
       quote: 'No person shall be elected governor or treasurer more than twice,'
       citation: 'Mo. Const. art. IV, sec. 17'
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=30.005'
+      quote: 'The state treasurer shall hold office for a term of four years beginning at 12:00 noon on the second Monday in January next after his or her election and until a successor is elected and qualified.'
+      citation: 'RSMo 30.005'
     schedule: 'mo_primary'
     track_set: 'mo_partisan'
     partisan:
@@ -291,7 +386,17 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
       quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
       citation: 'RSMo 115.349.3'
-    powers: []
+    powers:
+      - power: 'public-fund-investment'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=IV%20%20%20%2015&bid=31829&constit=y'
+        quote: 'The state treasurer shall determine by the exercise of his best judgment the amount of moneys in his custody that are not needed for current expenses and shall place all such moneys on time deposit, bearing interest, in banking institutions in this state selected by the state treasurer and approved by the governor and state auditor or in obligations of the United States government or any agency or instrumentality thereof maturing and becoming payable not more than five years from the date of purchase.'
+        citation: 'Mo. Const. art. IV, sec. 15'
+      - power: 'pension-investment'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=104.450'
+        quote: 'The board of trustees shall consist of the state treasurer, the commissioner of administration,'
+        citation: 'RSMo 104.450'
     pay: null
     pay_range: null
     benefits: null
@@ -329,6 +434,17 @@ statewide:
       quote: 'The governor, lieutenant governor, secretary of state, state treasurer and attorney general shall be elected at the presidential elections for terms of four years each.'
       citation: 'Mo. Const. art. IV, sec. 17'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=27.010'
+      quote: 'his or her term shall begin at 12:00 noon on the second Monday in January next succeeding his or her election,'
+      citation: 'RSMo 27.010'
     schedule: 'mo_primary'
     track_set: 'mo_partisan'
     partisan:
@@ -336,7 +452,12 @@ statewide:
       source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
       quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
       citation: 'RSMo 115.349.3'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 2
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=27.105'
+        quote: 'The attorney general shall have a concurrent duty to enforce the provisions of chapter 572.'
+        citation: 'RSMo 27.105'
     pay: null
     pay_range: null
     benefits: null
@@ -374,7 +495,12 @@ statewide:
     schedule: 'mo_pension_board'
     track_set: 'mo_pension_trustee'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=104.440'
+        quote: 'The board shall have power, in the name and on behalf of the system, to purchase, acquire, hold, invest, lend, lease, sell, assign, transfer, and dispose of all property, rights, and securities,'
+        citation: 'RSMo 104.440.1'
     pay: null
     pay_range: null
     benefits: null
@@ -412,7 +538,12 @@ statewide:
     schedule: 'mo_pension_board'
     track_set: 'mo_pension_trustee'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=104.440'
+        quote: 'The board shall have power, in the name and on behalf of the system, to purchase, acquire, hold, invest, lend, lease, sell, assign, transfer, and dispose of all property, rights, and securities,'
+        citation: 'RSMo 104.440.1'
     pay: null
     pay_range: null
     benefits: null
@@ -450,7 +581,12 @@ statewide:
     schedule: 'mo_pension_board'
     track_set: 'mo_pension_trustee'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=104.150'
+        quote: 'The board, in the name and on behalf of the system, may purchase, acquire, hold, invest, lend, lease, sell, assign, transfer, and dispose of all property, rights, and securities,'
+        citation: 'RSMo 104.150.1'
     pay: null
     pay_range: null
     benefits: null
@@ -488,7 +624,12 @@ statewide:
     schedule: 'mo_pension_board'
     track_set: 'mo_pension_trustee'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=104.150'
+        quote: 'The board, in the name and on behalf of the system, may purchase, acquire, hold, invest, lend, lease, sell, assign, transfer, and dispose of all property, rights, and securities,'
+        citation: 'RSMo 104.150.1'
     pay: null
     pay_range: null
     benefits: null
@@ -526,7 +667,12 @@ statewide:
     schedule: 'mo_pension_board'
     track_set: 'mo_pension_trustee'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=104.150'
+        quote: 'The board, in the name and on behalf of the system, may purchase, acquire, hold, invest, lend, lease, sell, assign, transfer, and dispose of all property, rights, and securities,'
+        citation: 'RSMo 104.150.1'
     pay: null
     pay_range: null
     benefits: null
@@ -564,7 +710,12 @@ statewide:
     schedule: 'mo_pension_board'
     track_set: 'mo_pension_trustee'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=104.150'
+        quote: 'The board, in the name and on behalf of the system, may purchase, acquire, hold, invest, lend, lease, sell, assign, transfer, and dispose of all property, rights, and securities,'
+        citation: 'RSMo 104.150.1'
     pay: null
     pay_range: null
     benefits: null
@@ -606,7 +757,12 @@ statewide:
     schedule: 'mo_pension_board'
     track_set: 'mo_pension_trustee'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=169.020'
+        quote: 'there is hereby created and established a retirement system which shall be a body corporate, shall be under the management of a board of trustees herein described, and shall be known as "The Public School Retirement System of Missouri". Such system shall, by and in such name, sue and be sued, transact all of its business, invest all of its funds, and hold all of its cash, securities, and other property.'
+        citation: 'RSMo 169.020.1'
     pay:
       kind: 'none'
       amount_cents: 0
@@ -651,10 +807,24 @@ statewide:
       quote: 'Directors shall be chosen for terms of four years from the first day of January next following their election.'
       citation: 'RSMo 50.1030.1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=50.1030'
+      quote: 'Directors shall be chosen for terms of four years from the first day of January next following their election.'
+      citation: 'RSMo 50.1030.1'
     schedule: 'mo_pension_board'
     track_set: 'mo_pension_trustee'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=50.1030'
+        quote: 'The general administration and the responsibility for the proper operation of the fund and the system and the investment of the funds of the system are vested in a board of directors of eleven persons.'
+        citation: 'RSMo 50.1030.1'
     pay:
       kind: 'none'
       amount_cents: 0
@@ -699,10 +869,24 @@ statewide:
       quote: 'Trustees shall be chosen for terms of four years from the first day of January next following their election'
       citation: 'RSMo 56.809.1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=56.809'
+      quote: 'Trustees shall be chosen for terms of four years from the first day of January next following their election'
+      citation: 'RSMo 56.809.1'
     schedule: 'mo_pension_board'
     track_set: 'mo_pension_trustee'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=56.809'
+        quote: 'Subject to the provisions of any applicable federal or state laws, the board of trustees shall have full power to invest and reinvest the moneys of the system,'
+        citation: 'RSMo 56.809.13'
     pay:
       kind: 'none'
       amount_cents: 0
@@ -747,10 +931,24 @@ statewide:
       quote: 'Directors shall be chosen for terms of four years from the first day of January next following their election,'
       citation: 'RSMo 57.958.1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=57.958'
+      quote: 'Directors shall be chosen for terms of four years from the first day of January next following their election,'
+      citation: 'RSMo 57.958.1'
     schedule: 'mo_pension_board'
     track_set: 'mo_pension_trustee'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=57.958'
+        quote: 'The general administration and the responsibility for the proper operation of the fund and the investment of the fund are vested in a board of directors of five persons.'
+        citation: 'RSMo 57.958.1'
     pay:
       kind: 'none'
       amount_cents: 0
@@ -818,7 +1016,22 @@ legislature:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=III%20%20%20%206&bid=31744&constit=y'
         quote: 'Each senator shall be thirty years of age, and next before the day of his election shall have been a qualified voter of the state for three years and a resident of the district which he is chosen to represent for one year, if such district shall have been so long established, and if not, then of the district or districts from which the same shall have been taken.'
         citation: 'Mo. Const. art. III, sec. 6'
-    job_restrictions: []
+      - kind: 'residency'
+        value: 'resident of Missouri for one year before the election'
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=VII%20%20%20%208&bid=32001&constit=y'
+        quote: 'No person shall be elected or appointed to any civil or military office in this state who is not a citizen of the United States, and who shall not have resided in this state one year next preceding his election or appointment,'
+        citation: 'Mo. Const. art. VII, sec. 8'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=VII%20%20%20%208&bid=32001&constit=y'
+        quote: 'No person shall be elected or appointed to any civil or military office in this state who is not a citizen of the United States, and who shall not have resided in this state one year next preceding his election or appointment,'
+        citation: 'Mo. Const. art. VII, sec. 8'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not hold a lucrative office or employment under the United States, Missouri or a municipality of it'
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=III%20%20%20%2012&bid=31750&constit=y'
+        quote: 'No person holding any lucrative office or employment under the United States, this state or any municipality thereof shall hold the office of senator or representative.'
+        citation: 'Mo. Const. art. III, sec. 12'
   - office_type: 'state-house'
     title: 'Missouri State Representative, District {label}'
     seats_per_district: null
@@ -862,7 +1075,22 @@ legislature:
         source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=III%20%20%20%204&bid=31742&constit=y'
         quote: 'Each representative shall be twenty-four years of age, and next before the day of his election shall have been a qualified voter for two years and a resident of the county or district which he is chosen to represent for one year, if such county or district shall have been so long established, and if not, then of the county or district from which the same shall have been taken.'
         citation: 'Mo. Const. art. III, sec. 4'
-    job_restrictions: []
+      - kind: 'residency'
+        value: 'resident of Missouri for one year before the election'
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=VII%20%20%20%208&bid=32001&constit=y'
+        quote: 'No person shall be elected or appointed to any civil or military office in this state who is not a citizen of the United States, and who shall not have resided in this state one year next preceding his election or appointment,'
+        citation: 'Mo. Const. art. VII, sec. 8'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=VII%20%20%20%208&bid=32001&constit=y'
+        quote: 'No person shall be elected or appointed to any civil or military office in this state who is not a citizen of the United States, and who shall not have resided in this state one year next preceding his election or appointment,'
+        citation: 'Mo. Const. art. VII, sec. 8'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not hold a lucrative office or employment under the United States, Missouri or a municipality of it'
+        source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=III%20%20%20%2012&bid=31750&constit=y'
+        quote: 'No person holding any lucrative office or employment under the United States, this state or any municipality thereof shall hold the office of senator or representative.'
+        citation: 'Mo. Const. art. III, sec. 12'
 federal:
   us_house:
     partisan:
