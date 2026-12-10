@@ -1,9 +1,12 @@
 // PIPE-money-bundle: the newest `s07-funding` output becomes a published `money` bundle. In order:
 // the deployed loader's revision, the nothing-new rule, the inputs, the dispute loop and every
 // active override, the label changes, the cited filings, the reports, the pipeline-side gates, the
-// byte-stable files, ATTRIBUTION.md, the manifest, the pointer, and with an artifact folder the
-// promotion artifact; `last-bundle.json` is written last. The pipeline never writes a database
-// and never places or releases a hold (INV-82).
+// byte-stable files, the owner's private equal-treatment copy, ATTRIBUTION.md, the manifest, the
+// pointer, and with an artifact folder the promotion artifact; `last-bundle.json` is written last.
+// The topic tables of rule P travel in the bundle with their published aggregates; the
+// per-committee figures go only to `funding-private/` (INV-86). The pipeline never writes
+// a database and never places or releases a hold (INV-82).
+import { join } from 'node:path';
 import {
   BUNDLE_SCHEMA_REVISION,
   BUNDLE_SCHEMA_VERSION,
@@ -11,23 +14,28 @@ import {
   IsoInstantSchema,
 } from '@citizenrun/shared';
 import { KindManifestSchema, KindPointerSchema, MONEY_ROW_SCHEMAS } from '@citizenrun/shared/kinds';
-import type { KindManifest, MoneyFileName } from '@citizenrun/shared/kinds';
+import type { KindManifest, MoneyFileNameR7 } from '@citizenrun/shared/kinds';
 import { z } from 'zod';
 import { AttributionSourceMissing } from '../bundle/attribution.ts';
 import { BundleRowInvalid, encodeFile } from '../bundle/files.ts';
 import { requiredKindKeys, writeArtifact } from '../bundle/promote-artifact.ts';
 import { checkoutGitSha, readLoader, versionStamp } from '../bundle/publish.ts';
 import { runDisputeLoop } from '../disputes/resolutions.ts';
-import { bucketKeys } from '../lib/bucket.ts';
+import type { TopicDisputeInput } from '../disputes/topics-check.ts';
+import { bucketKeys, equalTreatmentKey } from '../lib/bucket.ts';
 import { loadFundingFiles } from '../lib/data-files-funding.ts';
 import type { FundingFiles } from '../lib/data-files-funding.ts';
 import { repoRoot } from '../lib/paths.ts';
+import { loadRubricFilesSync } from '../lib/data-files-records.ts';
 import { readStageMeta } from '../lib/runner.ts';
 import type { RunContext, StageMeta, StageResult } from '../lib/runner.ts';
+import { greatestRubricVersion } from '../records/bundle-write.ts';
+import { issueFamilyRows } from '../records/rubric.ts';
 import { newestFailure } from '../stages/shared/stage-io.ts';
 import { FEC_OUTAGE_CHECK } from './bulk.ts';
 import { changeCauses, labelChanges } from './bundle-labels.ts';
-import { applyMoneyOverrides } from './bundle-overrides.ts';
+import { applyMoneyOverrides, applyTopicOverrides, recountListed } from './bundle-overrides.ts';
+import { loadPartyOf } from './bundle-party.ts';
 import {
   BULK_STAGE_ID,
   BUNDLE_FILES,
@@ -35,12 +43,14 @@ import {
   FundingOutputMissing,
   MONEY_SCOPE,
   PreviousBundleInvalid,
+  TopicOutputMissing,
   moneyPointerKey,
   readFundingOutput,
   readPreviousBundle,
   readRawChecks,
+  readTopicOutput,
 } from './bundle-rows.ts';
-import type { BuildReport, MoneyRows, PreviousBundle } from './bundle-rows.ts';
+import type { BuildReport, MoneyRows, PreviousBundle, TopicOutput } from './bundle-rows.ts';
 import {
   citedFileNumbers,
   moneyFilingsFrom,
@@ -52,9 +62,21 @@ import {
   personalDataCheck,
   readerSelftestCheck,
   recomputeComparisons,
+  topicReferencesCheck,
 } from './gates.ts';
 import type { GateContext, GateResult } from './gates.ts';
 import { loadCurrentOfficeholders, loadFederalOffices } from './inputs.ts';
+import {
+  equalTreatmentAggregates,
+  equalTreatmentOwnerCopy,
+  topicLinePersons,
+  topicQueueReports,
+} from './reports.ts';
+import type { EqualTreatmentInput } from './reports.ts';
+import { loadTopicFiles } from './topics-run.ts';
+import type { TopicStepInput } from './topics-run.ts';
+import { topicLabelChanges, topicLinesQueueOpen } from './topics.ts';
+import type { TopicQueueFile } from './topics.ts';
 import { StatusCacheSchema } from './types.ts';
 import type { FilingFact, RawCheckLine } from './types.ts';
 
@@ -66,7 +88,8 @@ export type { MoneyRows, PreviousBundle } from './bundle-rows.ts';
 /** `pipeline-state/funding/last-bundle.json`: the inputs of the last bundle this pipeline published. */
 export const LastBundleSchema = z.strictObject({
   version: z.string().regex(/^\d{8}T\d{6}Z-money$/),
-  inputs: z.record(z.string().regex(/^[a-z0-9_]+$/), Hex64Schema),
+  // A stage file's name: an NDJSON file's `[a-z0-9_]` name, or a JSON file's (`topic-queues.json`).
+  inputs: z.record(z.string().regex(/^(?:[a-z0-9_]+|[a-z0-9][a-z0-9_-]*\.json)$/), Hex64Schema),
   published_at: IsoInstantSchema,
 });
 export type LastBundle = z.infer<typeof LastBundleSchema>;
@@ -78,6 +101,10 @@ export type MoneyBundleOptions = {
   readonly artifactDir: string | null;
   /** The funding files; the repository's `data/funding/` when absent. */
   readonly files?: FundingFiles;
+  /** The identity terms and issue ids (`loadTopicFiles`); the repository's data files when absent. */
+  readonly topicFiles?: TopicStepInput['files'];
+  /** The manifest's `rubric_version`; the greatest family version of `data/rubric/` when absent. */
+  readonly rubricVersion?: string | null;
 };
 
 export type MoneyBundleOutcome = { result: StageResult; published: string | null };
@@ -212,11 +239,15 @@ export function reportPath(file: string): string | null {
   return match[1] === 'queue' ? `queues/${name}` : name;
 }
 
-/** Item 8: the build's reports and queues, and the dispute loop's counts, under `reports/funding/<version>/`. */
+/**
+ * Item 8: the build's reports and queues, the topic queues under `queues/topics/`, and the dispute
+ * loop's counts, under `reports/funding/<version>/`.
+ */
 async function copyReports(
   ctx: RunContext,
   version: string,
   reports: readonly BuildReport[],
+  topicQueues: readonly TopicQueueFile[],
   disputeCounts: Readonly<Record<string, number>>,
 ): Promise<number> {
   let written = 0;
@@ -231,11 +262,14 @@ async function copyReports(
       await put(path, report.rows.length === 1 ? report.rows[0] : report.rows);
     }
   }
+  for (const queue of topicQueueReports(topicQueues)) {
+    await put(`queues/${queue.name}.json`, queue.json);
+  }
   await put('disputes.json', disputeCounts);
   return written;
 }
 
-type Encoded = { name: MoneyFileName; bytes: Uint8Array; sha256: string; rows: number };
+type Encoded = { name: MoneyFileNameR7; bytes: Uint8Array; sha256: string; rows: number };
 
 function encodeAll(rows: MoneyRows): Encoded[] {
   return BUNDLE_FILES.map((name) => {
@@ -256,24 +290,84 @@ type Prepared = {
   readonly rows: MoneyRows;
   readonly checks: GateResult[];
   readonly disputeCounts: Readonly<Record<string, number>>;
+  /** The inputs of the owner's private copy, kept for after the files are written. */
+  readonly equalTreatment: EqualTreatmentInput;
 };
+
+/** The topic targets of the dispute loop (PIPE-dispute-loop steps 3 to 5; D-586 item 2). */
+function topicDisputeInput(build: MoneyRows, files: FundingFiles): TopicDisputeInput {
+  const names = new Map(build.donor_entities.map((e) => [e.source_key, e.name_as_filed]));
+  const fecIds = new Map(build.donor_entities.map((e) => [e.source_key, e.fec_committee_id ?? '']));
+  const personsOf = topicLinePersons({
+    financeLinks: build.finance_filer_links,
+    personCycles: build.money_person_cycles,
+  });
+  const byEntity = new Map<string, MoneyRows['money_receipts']>();
+  for (const row of build.money_receipts) {
+    const list = byEntity.get(row.entity_key) ?? [];
+    list.push(row);
+    byEntity.set(row.entity_key, list);
+  }
+  return {
+    topicLinks: build.entity_topic_links,
+    nameAsFiled: (entityKey) => names.get(entityKey) ?? null,
+    lineCommittees: (personKey, issueId) =>
+      build.entity_topic_links
+        .filter(
+          (link) =>
+            link.issue_id === issueId &&
+            link.status === 'listed' &&
+            (byEntity.get(link.entity_key) ?? []).some((row) => personsOf(row).includes(personKey)),
+        )
+        .map((link) => link.entity_key)
+        .sort((a, b) => {
+          const fa = fecIds.get(a) ?? a;
+          const fb = fecIds.get(b) ?? b;
+          return fa < fb ? -1 : fa > fb ? 1 : 0;
+        }),
+    topicsFiles: files.topics,
+  };
+}
+
+/** The lists in the order of `issueIds`, any other issue after them by id. */
+function byIssueOrder<T extends { issue_id: string }>(
+  rows: readonly T[],
+  issueIds: readonly string[],
+): T[] {
+  const place = new Map(issueIds.map((id, i) => [id, i]));
+  const at = (row: T) => place.get(row.issue_id) ?? issueIds.length;
+  return [...rows].sort(
+    (a, b) => at(a) - at(b) || (a.issue_id < b.issue_id ? -1 : a.issue_id > b.issue_id ? 1 : 0),
+  );
+}
 
 /** Items 3 to 7: the final rows and every check of the manifest, the gates last. */
 async function prepare(
   ctx: RunContext,
   funding: { rows: MoneyRows; facts: readonly FilingFact[] },
+  topics: TopicOutput,
   previous: PreviousBundle | null,
   rawChecks: readonly RawCheckLine[],
   files: FundingFiles,
+  topicFiles: TopicStepInput['files'],
   exportsDir: string | null,
   holders: GateContext['currentOfficeholders'],
 ): Promise<Prepared> {
   const now = ctx.now.toISOString();
   const build: MoneyRows = {
     ...funding.rows,
+    entity_topic_links: topics.links,
+    issue_money_lists: topics.lists,
     money_filings: filingsCited(funding.rows, funding.facts, now),
   };
-  const loop = await runDisputeLoop(ctx, build, previous, files, exportsDir);
+  const loop = await runDisputeLoop(
+    ctx,
+    build,
+    previous,
+    files,
+    exportsDir,
+    topicDisputeInput(build, files),
+  );
   const applied = applyMoneyOverrides(build, loop.overrides, files);
   const rows: MoneyRows = { ...applied.rows };
   if (applied.changed) {
@@ -281,23 +375,122 @@ async function prepare(
     rows.money_comparisons = recomputeComparisons(rows, holders, now);
   }
   rows.money_filings = filingsCited(rows, funding.facts, now);
-  rows.label_changes = labelChanges(
-    previous,
-    rows,
-    changeCauses({ previous, overrides: loop.overrides.map((o) => o.override), files }),
-    ctx.today,
+
+  // Rule P: the topic overrides, the recounted lists and their published aggregates.
+  const topicApplied = applyTopicOverrides(build.entity_topic_links, loop.overrides);
+  rows.entity_topic_links = topicApplied.links;
+  const lists = byIssueOrder(
+    recountListed(build.issue_money_lists, rows.entity_topic_links),
+    topicFiles.issueIds,
   );
+  const partyOf = await loadPartyOf(
+    ctx,
+    new Set(rows.finance_filer_links.map((link) => link.person_key)),
+  );
+  const equalTreatment: EqualTreatmentInput = {
+    lists,
+    links: rows.entity_topic_links,
+    entities: rows.donor_entities,
+    receipts: rows.money_receipts,
+    financeLinks: rows.finance_filer_links,
+    personCycles: rows.money_person_cycles,
+    partyOf,
+    asOf: ctx.today,
+  };
+  const aggregates = equalTreatmentAggregates(equalTreatment);
+  rows.issue_money_lists = lists.map((list) => ({
+    ...list,
+    equal_treatment: aggregates.get(list.issue_id) ?? null,
+  }));
+
+  const topicOverrides = loop.overrides
+    .filter(({ override }) => override.target_type === 'entity_topic_link')
+    .map(({ override }) => ({ targetKey: override.target_key, reportId: override.report_id }));
+  rows.label_changes = [
+    ...labelChanges(
+      previous,
+      rows,
+      changeCauses({ previous, overrides: loop.overrides.map((o) => o.override), files }),
+      ctx.today,
+    ),
+    ...topicLabelChanges(
+      previous?.rows.entity_topic_links ?? [],
+      rows.entity_topic_links,
+      topicOverrides,
+      ctx.today,
+    ),
+  ];
   rows.override_resolutions = loop.overrideResolutions;
   rows.record_report_resolutions = loop.reportResolutions;
-  const checks = [
-    ...checkMoneyGates(rows, { currentOfficeholders: holders, previous, files }),
+
+  const federal = rows.money_scopes.find((scope) => scope.scope === 'federal');
+  const queue = topicLinesQueueOpen(
+    rows.issue_money_lists,
+    topicFiles.issueIds,
+    federal?.topic_lines_live ?? false,
+  );
+  const checks: GateResult[] = [
+    { name: 'topic_lines_queue_open', passed: !queue.open, detail: clipDetail(queue.detail) },
+    topicReferencesCheck(
+      rows.entity_topic_links,
+      new Set(rows.donor_entities.map((entity) => entity.source_key)),
+      rows.issue_money_lists,
+      topicFiles.issueIds,
+    ),
+    ...checkMoneyGates(rows, {
+      currentOfficeholders: holders,
+      previous,
+      files,
+      identityTerms: topicFiles.identityTerms,
+      issueIds: topicFiles.issueIds,
+    }),
     readerSelftestCheck(rawChecks),
     personalDataCheck(rows),
   ];
-  return { rows, checks, disputeCounts: { ...loop.counts, ...applied.counts } };
+  return {
+    rows,
+    checks,
+    disputeCounts: {
+      ...loop.counts,
+      ...applied.counts,
+      ...(topicApplied.withdrawn > 0
+        ? { entity_topic_link_withdrawn: topicApplied.withdrawn }
+        : {}),
+    },
+    equalTreatment,
+  };
 }
 
-/** The checks whose failure stops the publish: gates 1 to 13 and the personal-data scan. */
+const CHECK_DETAIL_MAX = 2000;
+
+function clipDetail(text: string): string {
+  return text.length <= CHECK_DETAIL_MAX ? text : `${text.slice(0, CHECK_DETAIL_MAX - 3)}...`;
+}
+
+/** JSON with every object's keys sorted, two-space indent and a final newline. */
+function sortedJson(value: unknown): string {
+  const sortKeys = (node: unknown): unknown => {
+    if (Array.isArray(node)) {
+      return node.map(sortKeys);
+    }
+    if (typeof node === 'object' && node !== null) {
+      return Object.fromEntries(
+        Object.entries(node as Record<string, unknown>)
+          .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+          .map(([key, child]) => [key, sortKeys(child)]),
+      );
+    }
+    return node;
+  };
+  return `${JSON.stringify(sortKeys(value), null, 2)}\n`;
+}
+
+/** The greatest family version of the repository's rubric files (DATA-rubric); null with none. */
+function repositoryRubricVersion(): string | null {
+  return greatestRubricVersion(issueFamilyRows(loadRubricFilesSync(join(repoRoot(), 'data'))));
+}
+
+/** The checks whose failure stops the publish: the topic checks, gates 1 to 13 and the personal-data scan. */
 function blocking(check: GateResult): boolean {
   return !check.passed;
 }
@@ -311,6 +504,7 @@ export async function runMoneyBundle(
   opts: MoneyBundleOptions,
 ): Promise<MoneyBundleOutcome> {
   const files = opts.files ?? loadFundingFiles(repoRoot());
+  const topicFiles = opts.topicFiles ?? loadTopicFiles(repoRoot());
 
   // 1. The deployed loader's revision (PIPE-bundle-writer).
   const loader = await readLoader(ctx, BUNDLE_SCHEMA_REVISION);
@@ -338,13 +532,19 @@ export async function runMoneyBundle(
 
   // 3. Inputs.
   let funding: Awaited<ReturnType<typeof readFundingOutput>>;
+  let topics: TopicOutput;
   let previous: PreviousBundle | null;
   try {
     funding = await readFundingOutput(ctx, fundingMeta);
+    topics = await readTopicOutput(ctx, fundingMeta);
     previous = await readPreviousBundle(ctx);
   } catch (error) {
     if (error instanceof FundingOutputMissing) {
       return refused(ctx, `input:${FUNDING_STAGE}`, error.message);
+    }
+    if (error instanceof TopicOutputMissing) {
+      // Built before rule P: run money-build again.
+      return refused(ctx, 'input_missing:topics', error.message);
     }
     if (error instanceof PreviousBundleInvalid) {
       return refused(ctx, 'previous_bundle_invalid', error.message);
@@ -359,15 +559,24 @@ export async function runMoneyBundle(
   const prepared = await prepare(
     ctx,
     funding,
+    topics,
     previous,
     raw.lines,
     files,
+    topicFiles,
     opts.exportsDir,
     holders,
   );
 
-  // 8. The reports, before the gates decide, so a refused bundle still leaves them.
-  const reports = await copyReports(ctx, version, funding.reports, prepared.disputeCounts);
+  // 8. The reports and the topic queues, before the gates decide, so a refused bundle still
+  // leaves them (PIPE-money-topics step 7).
+  const reports = await copyReports(
+    ctx,
+    version,
+    funding.reports,
+    topics.queues,
+    prepared.disputeCounts,
+  );
   ctx.log.info('money.reports_copied', { version, files: reports });
 
   const failed = prepared.checks.filter(blocking);
@@ -397,7 +606,8 @@ export async function runMoneyBundle(
       scopes: ['federal'],
       bodies: [],
       rule_version: null,
-      rubric_version: null,
+      rubric_version:
+        opts.rubricVersion === undefined ? repositoryRubricVersion() : opts.rubricVersion,
       files: encoded.map((file) => ({
         name: file.name,
         part: '',
@@ -429,6 +639,18 @@ export async function runMoneyBundle(
       'application/gzip',
     );
   }
+  // The owner's per-committee copy, private (INV-86): never in the bundle, a report, the
+  // artifact or a log; the log line carries the version and the number of committees only.
+  const ownerCopy = equalTreatmentOwnerCopy({ ...prepared.equalTreatment, version });
+  await ctx.bucket.putBytes(
+    equalTreatmentKey(version),
+    Buffer.from(sortedJson(ownerCopy), 'utf8'),
+    'application/json',
+  );
+  ctx.log.info('money.equal_treatment_written', {
+    version,
+    committees: ownerCopy.issues.reduce((sum, issue) => sum + issue.committees.length, 0),
+  });
   await ctx.bucket.putBytes(
     bucketKeys.bundleFile(version, ATTRIBUTION_FILE),
     Buffer.from(attribution, 'utf8'),
