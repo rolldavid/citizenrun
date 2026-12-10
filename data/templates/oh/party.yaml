@@ -54,6 +54,16 @@ party_committee:
           source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3517.03'
           quote: 'All the members of such committees shall be members of the party'
           citation: 'R.C. 3517.03'
+        - kind: 'residency'
+          value: 'resident of the district, ward or precinct the member is elected to represent'
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3517.02'
+          quote: 'Each member of a controlling committee shall be a resident and qualified elector of the district, ward, or precinct that the member is elected to represent.'
+          citation: 'R.C. 3517.02'
+        - kind: 'registered_voter'
+          value: 'qualified elector of the district, ward or precinct the member is elected to represent'
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3517.02'
+          quote: 'Each member of a controlling committee shall be a resident and qualified elector of the district, ward, or precinct that the member is elected to represent.'
+          citation: 'R.C. 3517.02'
       job_restrictions: []
       district: null
       wikidata_position: null
@@ -99,6 +109,16 @@ party_committee:
           source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3517.03'
           quote: 'All the members of such committees shall be members of the party'
           citation: 'R.C. 3517.03'
+        - kind: 'residency'
+          value: 'resident of the district, ward or precinct the member is elected to represent'
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3517.02'
+          quote: 'Each member of a controlling committee shall be a resident and qualified elector of the district, ward, or precinct that the member is elected to represent.'
+          citation: 'R.C. 3517.02'
+        - kind: 'registered_voter'
+          value: 'qualified elector of the district, ward or precinct the member is elected to represent'
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3517.02'
+          quote: 'Each member of a controlling committee shall be a resident and qualified elector of the district, ward, or precinct that the member is elected to represent.'
+          citation: 'R.C. 3517.02'
       job_restrictions: []
       district: null
       wikidata_position: null

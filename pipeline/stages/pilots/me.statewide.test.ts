@@ -7,11 +7,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { meRules } from '@citizenrun/rules/states/me';
 import { meHolidays } from '@citizenrun/rules/states/me/holidays';
 import { meStatewidePart } from '@citizenrun/rules/states/me/statewide';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
 import { StateTemplateSchema } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
@@ -178,11 +180,28 @@ describe('ME statewide family', () => {
         'outside_employment_ban',
         'a justice or judge, the Attorney General, a district attorney, the Treasurer, the Adjutant General, a judge or register of probate, a register of deeds, a sheriff or deputy or a clerk of the judicial courts may not be a member of the Legislature',
       ],
+      // Me. Const. art. IV, pt. 3, §§ 10 and 11 (the statute pass).
+      [
+        'outside_employment_ban',
+        "may not, during the term, be appointed to a civil office of profit under Maine that needs the Legislature's approval for appointment or that was created, or whose pay was increased, during the term, except an office filled by election by the people",
+      ],
+      [
+        'outside_employment_ban',
+        'a member of Congress, or a person holding an office under the United States (post officers excepted) or an office of profit under Maine (justices of the peace, notaries public, coroners and militia officers excepted), may not have a seat in either House',
+      ],
       ['other', 'a citizen of the United States for 5 years'],
     ]);
     expect(
       chamberEligibility(run.template, 'state-house', 'state:ME|state-house')?.map((e) => e.kind),
-    ).toEqual(['min_age', 'residency', 'outside_employment_ban', 'other']);
+    ).toEqual([
+      'min_age',
+      'residency',
+      'residency',
+      'outside_employment_ban',
+      'outside_employment_ban',
+      'outside_employment_ban',
+      'other',
+    ]);
   });
 
   it('elections follow the schedules', () => {
@@ -229,5 +248,165 @@ describe('ME statewide family', () => {
       ['party_primary', '2026-03-16', '2026-03-16'],
       ['write_in', null, '2026-03-31'],
     ]);
+  });
+});
+
+describe('Maine statute pass, statewide', () => {
+  const MERGED = join(repoRoot(), 'data', 'templates', 'me');
+  const CONSTITUTION = 'https://legislature.maine.gov/doc/10674';
+  const STATUTES = 'https://legislature.maine.gov/statutes/';
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    // The merged folder, read as the pipeline reads it.
+    expect((await readTemplateFile(MERGED)).length).toBeGreaterThan(0);
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: meRules,
+      units,
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function mergedGovernor() {
+    const found = officesOf(merged, STATE).filter((o) => o.title === 'Governor of Maine');
+    expect(found).toHaveLength(1);
+    const [only] = found;
+    if (only === undefined) {
+      throw new Error('no Governor');
+    }
+    return only;
+  }
+
+  function chamber(type: 'state-senate' | 'state-house') {
+    const found = merged.template.template.legislature.find((c) => c.office_type === type);
+    if (found === undefined) {
+      throw new Error(`no chamber ${type}`);
+    }
+    return found;
+  }
+
+  // Written by hand from the fragment: the veto (Me. Const. art. IV, pt. 3, § 2), the judicial
+  // nominations (art. V, pt. 1, § 8; 4 M.R.S. § 157), the commissioners and boards the Governor
+  // appoints (35-A § 105, 24-A § 201, 26 § 1401-A, 20-A § 401, 5 § 17102) and the Governor as the
+  // executive branch's public employer (26 § 979-A(5)), ordered by power id.
+  const GOVERNOR: readonly (readonly [string, number, string])[] = [
+    ['bail-and-sentencing', 1, CONSTITUTION],
+    ['housing-court', 1, `${STATUTES}4/title4sec157.html`],
+    ['insurance-rate-review', 1, `${STATUTES}24-A/title24-Asec201.html`],
+    ['labor-law-enforcement', 1, `${STATUTES}26/title26sec1401-A.html`],
+    ['pension-investment', 1, `${STATUTES}5/title5sec17102.html`],
+    ['public-employee-bargaining', 2, `${STATUTES}26/title26sec979-A.html`],
+    ['state-education-policy', 1, `${STATUTES}20-A/title20-Asec401.html`],
+    ['state-legislation', 2, CONSTITUTION],
+    ['utility-rates', 1, `${STATUTES}35-A/title35-Asec105.html`],
+  ];
+
+  it('statute powers carry their quotes', () => {
+    const slug = mergedGovernor().slug;
+    // The expansion's rows come ordered by power id.
+    const rows = merged.expand.officePowers.filter((p) => p.office_key === slug);
+    expect(rows.map((p) => [p.power_id, p.relevance, p.source_url])).toEqual(GOVERNOR);
+    const written = new Map(
+      merged.template.template.statewide
+        .find((e) => e.key === 'governor')
+        ?.powers.map((p) => [p.power, p]) ?? [],
+    );
+    expect(written.size).toBe(GOVERNOR.length);
+    for (const row of rows) {
+      expect(row.quote, row.power_id).toBe(written.get(row.power_id)?.quote);
+      expect(row.quote?.length ?? 0, row.power_id).toBeGreaterThan(0);
+    }
+    expect(rows.find((p) => p.power_id === 'state-legislation')?.quote).toBe(
+      'Every bill or resolution, having the force of law, to which the concurrence of both Houses may be necessary, except on a question of adjournment, which shall have passed both Houses, shall be presented to the Governor, and if the Governor approves, the Governor shall sign it; if not, the Governor shall return it with objections to the House in which it shall have originated',
+    );
+    expect(rows.find((p) => p.power_id === 'utility-rates')?.quote).toBe(
+      'The Governor shall appoint 3 members to the Public Utilities Commission.',
+    );
+  });
+
+  it('the chambers carry the powers the constitution gives them beyond lawmaking', () => {
+    // Art. IV, pt. 3, § 1 (lawmaking), and the officers the Senators and Representatives choose
+    // in convention: the Secretary of State (art. V, pt. 2, § 1), the Treasurer (art. V, pt. 3,
+    // § 1) and the Attorney General (art. IX, § 11). The Senate also confirms the Governor's
+    // judicial nominations (art. V, pt. 1, § 8).
+    const common = [
+      ['state-legislation', 2],
+      ['state-health-law', 2],
+      ['election-administration', 1],
+      ['public-fund-investment', 1],
+      ['charging-decisions', 1],
+    ];
+    const senate = chamber('state-senate');
+    const house = chamber('state-house');
+    expect(senate.powers.map((p) => [p.power, p.relevance])).toEqual([
+      ...common,
+      ['bail-and-sentencing', 1],
+    ]);
+    expect(house.powers.map((p) => [p.power, p.relevance])).toEqual(common);
+    for (const power of [...senate.powers, ...house.powers]) {
+      expect(power.source_url, power.power).toBe(CONSTITUTION);
+    }
+    expect(house.powers.find((p) => p.power === 'public-fund-investment')?.quote).toBe(
+      'The Treasurer shall be chosen biennially, at the first session of the Legislature, by joint ballot of the Senators, and Representatives in convention.',
+    );
+    expect(senate.powers.find((p) => p.power === 'bail-and-sentencing')?.citation).toBe(
+      'Me. Const. art. V, pt. 1, § 8',
+    );
+  });
+
+  it("legislators carry the constitution's qualifications", () => {
+    const shared = [
+      // Me. Const. art. IX, § 2 and art. IV, pt. 3, §§ 10 and 11.
+      [
+        'outside_employment_ban',
+        'a justice or judge, the Attorney General, a district attorney, the Treasurer, the Adjutant General, a judge or register of probate, a register of deeds, a sheriff or deputy or a clerk of the judicial courts may not be a member of the Legislature',
+      ],
+      [
+        'outside_employment_ban',
+        "may not, during the term, be appointed to a civil office of profit under Maine that needs the Legislature's approval for appointment or that was created, or whose pay was increased, during the term, except an office filled by election by the people",
+      ],
+      [
+        'outside_employment_ban',
+        'a member of Congress, or a person holding an office under the United States (post officers excepted) or an office of profit under Maine (justices of the peace, notaries public, coroners and militia officers excepted), may not have a seat in either House',
+      ],
+      ['other', 'a citizen of the United States for 5 years'],
+    ];
+    const residence =
+      'a resident of Maine for one year, and of the district for the 3 months before the election and during the term';
+    expect(
+      chamberEligibility(merged.template, 'state-senate', `${STATE}|state-senate`)?.map((e) => [
+        e.kind,
+        e.value,
+      ]),
+    ).toEqual([['min_age', '25'], ['residency', residence], ...shared]);
+    // Art. IV, pt. 1, § 4: the House also requires residence in the district at nomination.
+    expect(
+      chamberEligibility(merged.template, 'state-house', `${STATE}|state-house`)?.map((e) => [
+        e.kind,
+        e.value,
+      ]),
+    ).toEqual([
+      ['min_age', '21'],
+      ['residency', residence],
+      [
+        'residency',
+        'a resident of the district at the time of nomination for a primary, general or special election ballot',
+      ],
+      ...shared,
+    ]);
+  });
+
+  it('term starts the schema cannot state stay unset', () => {
+    // The Governor's term runs "from the first Wednesday after the first Tuesday of January"
+    // (art. V, pt. 1, § 2), and the House's "from the day next preceding the first Wednesday in
+    // December" (art. IV, pt. 1, § 2), the Senate's being the same (art. IV, pt. 2, § 1): neither
+    // is a fixed day nor an nth weekday of its month in every year (1 January 2031 and 1 December
+    // 2032 are Wednesdays), so no term start is written.
+    const governor = merged.template.template.statewide.find((e) => e.key === 'governor');
+    expect(governor?.term_start).toBeNull();
+    expect(chamber('state-senate').term_start).toBeNull();
+    expect(chamber('state-house').term_start).toBeNull();
   });
 });

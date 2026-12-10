@@ -7,7 +7,9 @@ import { rulesFor } from '@citizenrun/rules';
 import { utRules } from '@citizenrun/rules/states/ut';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { readTemplateFile } from '../../templates/load.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
+import { chamberEligibility } from '../expand/eligibility.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
@@ -508,5 +510,182 @@ describe('Utah, the merged template', () => {
         [],
       );
     }
+  });
+});
+
+describe('Utah statute pass, merged', () => {
+  // The seven families' fragments merged (D-950) and expanded with the composed module over each
+  // family's saved units: one value each family's pass wrote, worked by hand from its fragment and
+  // the cited sections of the Utah Code and Constitution on the Legislature's code site.
+  const XCODE = 'https://le.utah.gov/xcode/';
+
+  type PowerRow = [string, number, string | null, boolean];
+
+  /** The office's power rows: id, relevance, source and whether a quote is carried, by power id. */
+  function powers(run: PilotRun, jurisdictionKey: string, title: string): PowerRow[] {
+    const slug = officeByTitle(run, jurisdictionKey, title).slug;
+    return run.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p): PowerRow => [p.power_id, p.relevance, p.source_url, p.quote !== null])
+      .sort(byTitle);
+  }
+
+  function entry(run: PilotRun, key: string) {
+    const { template } = run.template;
+    const found = [
+      ...template.government_types.flatMap((t) => t.offices),
+      ...template.statewide,
+      ...template.special_districts.flatMap((b) => b.offices),
+    ].find((o) => o.key === key);
+    if (found === undefined) {
+      throw new Error(`no entry ${key}`);
+    }
+    return found;
+  }
+
+  function startIn(run: PilotRun, key: string, electionYear: number): string | null {
+    const start = entry(run, key).term_start;
+    return start === null ? null : termStartDate(start.value, electionYear);
+  }
+
+  it("statewide: the Treasurer invests the state's funds; the January starts; article VI, sec. 7", () => {
+    const r = capture('statewide');
+    // 49-11-202(1)(d) (one member of the Retirement Board) and 67-4-1(1)(b).
+    expect(powers(r, STATE, 'Utah State Treasurer')).toEqual([
+      [
+        'pension-investment',
+        2,
+        `${XCODE}Title49/Chapter11/C49-11-S202_2020051220200512.html`,
+        true,
+      ],
+      [
+        'public-fund-investment',
+        3,
+        `${XCODE}Title67/Chapter4/C67-4-S1_2019051420190514.html`,
+        true,
+      ],
+    ]);
+    // Art. VII, sec. 1(2)(a): the first Monday of January after the election; 1 January 2029 is a
+    // Monday.
+    expect(startIn(r, 'governor', 2028)).toBe('2029-01-01');
+    // Art. VI, sec. 4(2): the first day of January after the election.
+    const senate = r.template.template.legislature.find((c) => c.office_type === 'state-senate');
+    expect(senate?.term_start ? termStartDate(senate.term_start.value, 2026) : null).toBe(
+      '2027-01-01',
+    );
+    // Art. VI, sec. 7, added beside the wave's sec. 6 row on each chamber.
+    for (const chamber of ['state-senate', 'state-house'] as const) {
+      expect(
+        chamberEligibility(r.template, chamber, `state:UT|${chamber}`)
+          ?.filter((e) => e.kind === 'outside_employment_ban')
+          .map((e) => e.source_url),
+        chamber,
+      ).toEqual([
+        `${XCODE}ArticleVI/UC_AVI_S6_1800010118000101.html`,
+        `${XCODE}ArticleVI/UC_AVI_S7_2020051220210101.html`,
+      ]);
+    }
+  });
+
+  it("counties: the sheriff keeps the jail; the officers' January start; the executive's plan", () => {
+    const r = capture('counties');
+    // 17-72-301(1)(g): the type's one default, now quoted.
+    expect(powers(r, PIUTE_COUNTY, 'Piute County Sheriff')).toEqual([
+      ['jail-and-patrol', 3, `${XCODE}Title17/Chapter72/C17-72-S301_2026050620260506.html`, true],
+    ]);
+    // 17-66-202(1)(c): noon on the first Monday in January after the election; a sheriff elected
+    // on 3 November 2026 takes office on Monday 4 January 2027.
+    expect(startIn(r, 'sheriff', 2026)).toBe('2027-01-04');
+    // The executive's term is the optional plan's (17-62-203): none written.
+    expect(entry(r, 'county-executive').term_start).toBeNull();
+  });
+
+  it("municipal: a town council sets the town's levy; a city mayor keeps the unquoted defaults", () => {
+    const r = capture('municipal');
+    // 10-5-112(1)(a), among the town council's nine powers.
+    expect(
+      powers(r, BRIGHTON, 'Brighton town Council').find(([id]) => id === 'property-tax-levy'),
+    ).toEqual([
+      'property-tax-levy',
+      3,
+      `${XCODE}Title10/Chapter5/C10-5-S112_2026050620260506.html`,
+      true,
+    ]);
+    // No source gives each city's form of government: the mayor type's three defaults, no quote.
+    expect(powers(r, HOLLADAY, 'Holladay city Mayor')).toEqual([
+      ['public-employee-bargaining', 2, null, false],
+      ['rent-tenant-rules', 3, null, false],
+      ['zoning-land-use', 3, null, false],
+    ]);
+    // 10-3-201(2): a council elected on 4 November 2025 began on Monday 5 January 2026.
+    expect(startIn(r, 'town-council', 2025)).toBe('2026-01-05');
+  });
+
+  it("schools: the State Board's general control; the local boards' January start and own pay", () => {
+    const r = capture('schools');
+    // 53E-3-401(2), on each of the fifteen districts.
+    expect(powers(r, STATE, 'State Board of Education, District 7')).toEqual([
+      [
+        'state-education-policy',
+        2,
+        `${XCODE}Title53E/Chapter3/C53E-3-S401_2026050620260506.html`,
+        true,
+      ],
+    ]);
+    // 20A-14-203(2)(a): elected on 3 November 2026, in office on Monday 4 January 2027.
+    expect(startIn(r, 'local-board-of-education', 2026)).toBe('2027-01-04');
+    // 53G-4-204(1): each board adopts its own schedules; no statute amount and no maximum. The
+    // entry is a placeholder, so its office carries no power and no pay.
+    expect(entry(r, 'local-board-of-education').pay).toEqual({ local: true });
+    const board = officeByTitle(
+      r,
+      SALT_LAKE_CITY_SCHOOLS,
+      'Salt Lake City School District Board of Education',
+    );
+    expect([board.pay_kind, board.pay_max_cents]).toEqual([null, null]);
+    expect(powers(r, SALT_LAKE_CITY_SCHOOLS, board.title)).toEqual([]);
+  });
+
+  it('courts: a district court hears felonies and evictions; the juvenile court keeps the defaults', () => {
+    const r = capture('courts');
+    // 78A-5-102(1) and 78B-6-811(1)(a)(ii).
+    expect(powers(r, STATE, 'Judge of the District Court, Second Judicial District')).toEqual([
+      [
+        'bail-and-sentencing',
+        3,
+        `${XCODE}Title78A/Chapter5/C78A-5-S102_2026050620260506.html`,
+        true,
+      ],
+      ['housing-court', 2, `${XCODE}Title78B/Chapter6/C78B-6-S811_2026050620260506.html`, true],
+    ]);
+    // 78A-6-103 grants neither default; the template cannot state "no power", so the type's
+    // defaults stand at low with no quote.
+    expect(powers(r, STATE, 'Judge of the Juvenile Court, Second Judicial District')).toEqual([
+      ['bail-and-sentencing', 3, null, false],
+      ['housing-court', 2, null, false],
+    ]);
+    // 78A-5-105(1)(b): a judge retained on 3 November 2026 begins the new term on 4 January 2027;
+    // 20A-12-201(5)(a): more yes than no votes.
+    expect(startIn(r, 'district-court-judge-2', 2026)).toBe('2027-01-04');
+    const retention = entry(r, 'district-court-judge-2').retention;
+    expect([retention?.threshold_pct.value, retention?.comparison]).toEqual([50, 'more_than']);
+  });
+
+  it("party: the officers' terms are the bylaws'; the bylaws' qualifications stay", () => {
+    const r = capture('party');
+    // 20A-8-401(2)(a): the party's constitution or bylaws set terms and qualifications.
+    const offices = r.template.template.party_committee.offices;
+    expect(offices.map((o) => [o.key, o.term_start])).toEqual([
+      ['convention-delegate', null],
+      ['county-party-officer', null],
+    ]);
+    const officer = officeByTitle(
+      r,
+      'party:UT:49035:republican',
+      'Salt Lake County Republican Party Officer',
+    );
+    expect(
+      (officer.eligibility ?? []).filter((e) => e.kind === 'other').map((e) => e.source_url),
+    ).toEqual([`${XCODE}Title20A/Chapter8/C20A-8-S401_2025050720250507.html`]);
   });
 });

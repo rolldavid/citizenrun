@@ -59,7 +59,47 @@ government_types:
           source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-528'
           quote: 'The county commissioners shall be elected on the partisan ballot.'
           citation: 'Neb. Rev. Stat. 32-528(2)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-114'
+            quote: 'The county board shall have power: (a) To create a planning commission with the powers and duties set forth in sections 23-114 to 23-114.05, 23-168.01 to 23-168.04, 23-172 to 23-174, 23-174.02, 23-373, and 23-376; (b) to make, adopt, amend, extend, and implement a county comprehensive development plan; (c) to adopt a zoning resolution, which shall have the force and effect of law;'
+            citation: 'Neb. Rev. Stat. 23-114(1)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-172'
+            quote: 'The county board may adopt by resolution, which shall have the force and effect of law, the conditions, provisions, limitations, and terms of a building or construction code, a plumbing code, an electrical code, a fire prevention code, or any other code relating to building or relating to the erection, construction, reconstruction, alteration, repair, conversion, maintenance, placing, or using of any building, structure, automobile trailer, house trailer, or cabin trailer.'
+            citation: 'Neb. Rev. Stat. 23-172(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=77-1601'
+            quote: 'The county board of equalization shall each year, on or before October 20, levy the necessary taxes for the current year if within the limit of the law.'
+            citation: 'Neb. Rev. Stat. 77-1601(1)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=77-1501'
+            quote: 'The county board shall constitute the county board of equalization. The county board of equalization shall fairly and impartially equalize the values of all items of real property in the county so that all real property is assessed uniformly and proportionately.'
+            citation: 'Neb. Rev. Stat. 77-1501'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-120'
+            quote: 'The county board shall acquire, purchase, construct, renovate, remodel, furnish, equip, add to, improve, or provide a suitable courthouse, jail, and other county buildings and a site or sites therefor and for such purposes borrow money and issue the bonds of the county to pay for the same.'
+            citation: 'Neb. Rev. Stat. 23-120(1)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=71-1628'
+            quote: 'The county board of any county may (1) make an agreement with the Department of Health and Human Services relative to the expenditure of local, state, federal, and other funds or any combination thereof, available for public health in such county; (2) after notice and public hearing, establish and maintain a single full-time local health department for such county and any other counties which combine for that purpose'
+            citation: 'Neb. Rev. Stat. 71-1628'
+          - power: 'local-transport-funding'
+            relevance: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=39-1402'
+            quote: 'General supervision and control of the public roads of each county is vested in the county board.'
+            citation: 'Neb. Rev. Stat. 39-1402'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-1111'
+            quote: 'The county officers in all counties shall have the necessary clerks and assistants for such periods and at such salaries as the county officers may determine, subject to budgetary approval by the county board.'
+            citation: 'Neb. Rev. Stat. 23-1111(1)'
         pay:
           local: true
         pay_range: null
@@ -114,7 +154,47 @@ government_types:
           source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-528'
           quote: 'The county commissioners shall be elected on the partisan ballot.'
           citation: 'Neb. Rev. Stat. 32-528(2)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-114'
+            quote: 'The county board shall have power: (a) To create a planning commission with the powers and duties set forth in sections 23-114 to 23-114.05, 23-168.01 to 23-168.04, 23-172 to 23-174, 23-174.02, 23-373, and 23-376; (b) to make, adopt, amend, extend, and implement a county comprehensive development plan; (c) to adopt a zoning resolution, which shall have the force and effect of law;'
+            citation: 'Neb. Rev. Stat. 23-114(1)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-172'
+            quote: 'The county board may adopt by resolution, which shall have the force and effect of law, the conditions, provisions, limitations, and terms of a building or construction code, a plumbing code, an electrical code, a fire prevention code, or any other code relating to building or relating to the erection, construction, reconstruction, alteration, repair, conversion, maintenance, placing, or using of any building, structure, automobile trailer, house trailer, or cabin trailer.'
+            citation: 'Neb. Rev. Stat. 23-172(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=77-1601'
+            quote: 'The county board of equalization shall each year, on or before October 20, levy the necessary taxes for the current year if within the limit of the law.'
+            citation: 'Neb. Rev. Stat. 77-1601(1)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=77-1501'
+            quote: 'The county board shall constitute the county board of equalization. The county board of equalization shall fairly and impartially equalize the values of all items of real property in the county so that all real property is assessed uniformly and proportionately.'
+            citation: 'Neb. Rev. Stat. 77-1501'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-120'
+            quote: 'The county board shall acquire, purchase, construct, renovate, remodel, furnish, equip, add to, improve, or provide a suitable courthouse, jail, and other county buildings and a site or sites therefor and for such purposes borrow money and issue the bonds of the county to pay for the same.'
+            citation: 'Neb. Rev. Stat. 23-120(1)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=71-1628'
+            quote: 'The county board of any county may (1) make an agreement with the Department of Health and Human Services relative to the expenditure of local, state, federal, and other funds or any combination thereof, available for public health in such county; (2) after notice and public hearing, establish and maintain a single full-time local health department for such county and any other counties which combine for that purpose'
+            citation: 'Neb. Rev. Stat. 71-1628'
+          - power: 'local-transport-funding'
+            relevance: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=39-1402'
+            quote: 'General supervision and control of the public roads of each county is vested in the county board.'
+            citation: 'Neb. Rev. Stat. 39-1402'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-1111'
+            quote: 'The county officers in all counties shall have the necessary clerks and assistants for such periods and at such salaries as the county officers may determine, subject to budgetary approval by the county board.'
+            citation: 'Neb. Rev. Stat. 23-1111(1)'
         pay:
           local: true
         pay_range: null
@@ -174,7 +254,47 @@ government_types:
           source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-528'
           quote: 'The county commissioners shall be elected on the partisan ballot.'
           citation: 'Neb. Rev. Stat. 32-528(2)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-114'
+            quote: 'The county board shall have power: (a) To create a planning commission with the powers and duties set forth in sections 23-114 to 23-114.05, 23-168.01 to 23-168.04, 23-172 to 23-174, 23-174.02, 23-373, and 23-376; (b) to make, adopt, amend, extend, and implement a county comprehensive development plan; (c) to adopt a zoning resolution, which shall have the force and effect of law;'
+            citation: 'Neb. Rev. Stat. 23-114(1)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-172'
+            quote: 'The county board may adopt by resolution, which shall have the force and effect of law, the conditions, provisions, limitations, and terms of a building or construction code, a plumbing code, an electrical code, a fire prevention code, or any other code relating to building or relating to the erection, construction, reconstruction, alteration, repair, conversion, maintenance, placing, or using of any building, structure, automobile trailer, house trailer, or cabin trailer.'
+            citation: 'Neb. Rev. Stat. 23-172(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=77-1601'
+            quote: 'The county board of equalization shall each year, on or before October 20, levy the necessary taxes for the current year if within the limit of the law.'
+            citation: 'Neb. Rev. Stat. 77-1601(1)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=77-1501'
+            quote: 'The county board shall constitute the county board of equalization. The county board of equalization shall fairly and impartially equalize the values of all items of real property in the county so that all real property is assessed uniformly and proportionately.'
+            citation: 'Neb. Rev. Stat. 77-1501'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-120'
+            quote: 'The county board shall acquire, purchase, construct, renovate, remodel, furnish, equip, add to, improve, or provide a suitable courthouse, jail, and other county buildings and a site or sites therefor and for such purposes borrow money and issue the bonds of the county to pay for the same.'
+            citation: 'Neb. Rev. Stat. 23-120(1)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=71-1628'
+            quote: 'The county board of any county may (1) make an agreement with the Department of Health and Human Services relative to the expenditure of local, state, federal, and other funds or any combination thereof, available for public health in such county; (2) after notice and public hearing, establish and maintain a single full-time local health department for such county and any other counties which combine for that purpose'
+            citation: 'Neb. Rev. Stat. 71-1628'
+          - power: 'local-transport-funding'
+            relevance: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=39-1402'
+            quote: 'General supervision and control of the public roads of each county is vested in the county board.'
+            citation: 'Neb. Rev. Stat. 39-1402'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-1111'
+            quote: 'The county officers in all counties shall have the necessary clerks and assistants for such periods and at such salaries as the county officers may determine, subject to budgetary approval by the county board.'
+            citation: 'Neb. Rev. Stat. 23-1111(1)'
         pay:
           local: true
         pay_range: null
@@ -234,7 +354,47 @@ government_types:
           source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-528'
           quote: 'The county commissioners shall be elected on the partisan ballot.'
           citation: 'Neb. Rev. Stat. 32-528(2)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-114'
+            quote: 'The county board shall have power: (a) To create a planning commission with the powers and duties set forth in sections 23-114 to 23-114.05, 23-168.01 to 23-168.04, 23-172 to 23-174, 23-174.02, 23-373, and 23-376; (b) to make, adopt, amend, extend, and implement a county comprehensive development plan; (c) to adopt a zoning resolution, which shall have the force and effect of law;'
+            citation: 'Neb. Rev. Stat. 23-114(1)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-172'
+            quote: 'The county board may adopt by resolution, which shall have the force and effect of law, the conditions, provisions, limitations, and terms of a building or construction code, a plumbing code, an electrical code, a fire prevention code, or any other code relating to building or relating to the erection, construction, reconstruction, alteration, repair, conversion, maintenance, placing, or using of any building, structure, automobile trailer, house trailer, or cabin trailer.'
+            citation: 'Neb. Rev. Stat. 23-172(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=77-1601'
+            quote: 'The county board of equalization shall each year, on or before October 20, levy the necessary taxes for the current year if within the limit of the law.'
+            citation: 'Neb. Rev. Stat. 77-1601(1)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=77-1501'
+            quote: 'The county board shall constitute the county board of equalization. The county board of equalization shall fairly and impartially equalize the values of all items of real property in the county so that all real property is assessed uniformly and proportionately.'
+            citation: 'Neb. Rev. Stat. 77-1501'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-120'
+            quote: 'The county board shall acquire, purchase, construct, renovate, remodel, furnish, equip, add to, improve, or provide a suitable courthouse, jail, and other county buildings and a site or sites therefor and for such purposes borrow money and issue the bonds of the county to pay for the same.'
+            citation: 'Neb. Rev. Stat. 23-120(1)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=71-1628'
+            quote: 'The county board of any county may (1) make an agreement with the Department of Health and Human Services relative to the expenditure of local, state, federal, and other funds or any combination thereof, available for public health in such county; (2) after notice and public hearing, establish and maintain a single full-time local health department for such county and any other counties which combine for that purpose'
+            citation: 'Neb. Rev. Stat. 71-1628'
+          - power: 'local-transport-funding'
+            relevance: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=39-1402'
+            quote: 'General supervision and control of the public roads of each county is vested in the county board.'
+            citation: 'Neb. Rev. Stat. 39-1402'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-1111'
+            quote: 'The county officers in all counties shall have the necessary clerks and assistants for such periods and at such salaries as the county officers may determine, subject to budgetary approval by the county board.'
+            citation: 'Neb. Rev. Stat. 23-1111(1)'
         pay:
           local: true
         pay_range: null
@@ -294,7 +454,47 @@ government_types:
           source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-528'
           quote: 'The county commissioners shall be elected on the partisan ballot.'
           citation: 'Neb. Rev. Stat. 32-528(2)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-114'
+            quote: 'The county board shall have power: (a) To create a planning commission with the powers and duties set forth in sections 23-114 to 23-114.05, 23-168.01 to 23-168.04, 23-172 to 23-174, 23-174.02, 23-373, and 23-376; (b) to make, adopt, amend, extend, and implement a county comprehensive development plan; (c) to adopt a zoning resolution, which shall have the force and effect of law;'
+            citation: 'Neb. Rev. Stat. 23-114(1)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-172'
+            quote: 'The county board may adopt by resolution, which shall have the force and effect of law, the conditions, provisions, limitations, and terms of a building or construction code, a plumbing code, an electrical code, a fire prevention code, or any other code relating to building or relating to the erection, construction, reconstruction, alteration, repair, conversion, maintenance, placing, or using of any building, structure, automobile trailer, house trailer, or cabin trailer.'
+            citation: 'Neb. Rev. Stat. 23-172(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=77-1601'
+            quote: 'The county board of equalization shall each year, on or before October 20, levy the necessary taxes for the current year if within the limit of the law.'
+            citation: 'Neb. Rev. Stat. 77-1601(1)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=77-1501'
+            quote: 'The county board shall constitute the county board of equalization. The county board of equalization shall fairly and impartially equalize the values of all items of real property in the county so that all real property is assessed uniformly and proportionately.'
+            citation: 'Neb. Rev. Stat. 77-1501'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-120'
+            quote: 'The county board shall acquire, purchase, construct, renovate, remodel, furnish, equip, add to, improve, or provide a suitable courthouse, jail, and other county buildings and a site or sites therefor and for such purposes borrow money and issue the bonds of the county to pay for the same.'
+            citation: 'Neb. Rev. Stat. 23-120(1)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=71-1628'
+            quote: 'The county board of any county may (1) make an agreement with the Department of Health and Human Services relative to the expenditure of local, state, federal, and other funds or any combination thereof, available for public health in such county; (2) after notice and public hearing, establish and maintain a single full-time local health department for such county and any other counties which combine for that purpose'
+            citation: 'Neb. Rev. Stat. 71-1628'
+          - power: 'local-transport-funding'
+            relevance: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=39-1402'
+            quote: 'General supervision and control of the public roads of each county is vested in the county board.'
+            citation: 'Neb. Rev. Stat. 39-1402'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-1111'
+            quote: 'The county officers in all counties shall have the necessary clerks and assistants for such periods and at such salaries as the county officers may determine, subject to budgetary approval by the county board.'
+            citation: 'Neb. Rev. Stat. 23-1111(1)'
         pay:
           local: true
         pay_range: null
@@ -354,7 +554,47 @@ government_types:
           source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-528'
           quote: 'The county commissioners shall be elected on the partisan ballot.'
           citation: 'Neb. Rev. Stat. 32-528(2)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-114'
+            quote: 'The county board shall have power: (a) To create a planning commission with the powers and duties set forth in sections 23-114 to 23-114.05, 23-168.01 to 23-168.04, 23-172 to 23-174, 23-174.02, 23-373, and 23-376; (b) to make, adopt, amend, extend, and implement a county comprehensive development plan; (c) to adopt a zoning resolution, which shall have the force and effect of law;'
+            citation: 'Neb. Rev. Stat. 23-114(1)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-172'
+            quote: 'The county board may adopt by resolution, which shall have the force and effect of law, the conditions, provisions, limitations, and terms of a building or construction code, a plumbing code, an electrical code, a fire prevention code, or any other code relating to building or relating to the erection, construction, reconstruction, alteration, repair, conversion, maintenance, placing, or using of any building, structure, automobile trailer, house trailer, or cabin trailer.'
+            citation: 'Neb. Rev. Stat. 23-172(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=77-1601'
+            quote: 'The county board of equalization shall each year, on or before October 20, levy the necessary taxes for the current year if within the limit of the law.'
+            citation: 'Neb. Rev. Stat. 77-1601(1)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=77-1501'
+            quote: 'The county board shall constitute the county board of equalization. The county board of equalization shall fairly and impartially equalize the values of all items of real property in the county so that all real property is assessed uniformly and proportionately.'
+            citation: 'Neb. Rev. Stat. 77-1501'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-120'
+            quote: 'The county board shall acquire, purchase, construct, renovate, remodel, furnish, equip, add to, improve, or provide a suitable courthouse, jail, and other county buildings and a site or sites therefor and for such purposes borrow money and issue the bonds of the county to pay for the same.'
+            citation: 'Neb. Rev. Stat. 23-120(1)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=71-1628'
+            quote: 'The county board of any county may (1) make an agreement with the Department of Health and Human Services relative to the expenditure of local, state, federal, and other funds or any combination thereof, available for public health in such county; (2) after notice and public hearing, establish and maintain a single full-time local health department for such county and any other counties which combine for that purpose'
+            citation: 'Neb. Rev. Stat. 71-1628'
+          - power: 'local-transport-funding'
+            relevance: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=39-1402'
+            quote: 'General supervision and control of the public roads of each county is vested in the county board.'
+            citation: 'Neb. Rev. Stat. 39-1402'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-1111'
+            quote: 'The county officers in all counties shall have the necessary clerks and assistants for such periods and at such salaries as the county officers may determine, subject to budgetary approval by the county board.'
+            citation: 'Neb. Rev. Stat. 23-1111(1)'
         pay:
           local: true
         pay_range: null
@@ -414,7 +654,47 @@ government_types:
           source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-528'
           quote: 'The county commissioners shall be elected on the partisan ballot.'
           citation: 'Neb. Rev. Stat. 32-528(2)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-114'
+            quote: 'The county board shall have power: (a) To create a planning commission with the powers and duties set forth in sections 23-114 to 23-114.05, 23-168.01 to 23-168.04, 23-172 to 23-174, 23-174.02, 23-373, and 23-376; (b) to make, adopt, amend, extend, and implement a county comprehensive development plan; (c) to adopt a zoning resolution, which shall have the force and effect of law;'
+            citation: 'Neb. Rev. Stat. 23-114(1)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-172'
+            quote: 'The county board may adopt by resolution, which shall have the force and effect of law, the conditions, provisions, limitations, and terms of a building or construction code, a plumbing code, an electrical code, a fire prevention code, or any other code relating to building or relating to the erection, construction, reconstruction, alteration, repair, conversion, maintenance, placing, or using of any building, structure, automobile trailer, house trailer, or cabin trailer.'
+            citation: 'Neb. Rev. Stat. 23-172(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=77-1601'
+            quote: 'The county board of equalization shall each year, on or before October 20, levy the necessary taxes for the current year if within the limit of the law.'
+            citation: 'Neb. Rev. Stat. 77-1601(1)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=77-1501'
+            quote: 'The county board shall constitute the county board of equalization. The county board of equalization shall fairly and impartially equalize the values of all items of real property in the county so that all real property is assessed uniformly and proportionately.'
+            citation: 'Neb. Rev. Stat. 77-1501'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-120'
+            quote: 'The county board shall acquire, purchase, construct, renovate, remodel, furnish, equip, add to, improve, or provide a suitable courthouse, jail, and other county buildings and a site or sites therefor and for such purposes borrow money and issue the bonds of the county to pay for the same.'
+            citation: 'Neb. Rev. Stat. 23-120(1)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=71-1628'
+            quote: 'The county board of any county may (1) make an agreement with the Department of Health and Human Services relative to the expenditure of local, state, federal, and other funds or any combination thereof, available for public health in such county; (2) after notice and public hearing, establish and maintain a single full-time local health department for such county and any other counties which combine for that purpose'
+            citation: 'Neb. Rev. Stat. 71-1628'
+          - power: 'local-transport-funding'
+            relevance: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=39-1402'
+            quote: 'General supervision and control of the public roads of each county is vested in the county board.'
+            citation: 'Neb. Rev. Stat. 39-1402'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-1111'
+            quote: 'The county officers in all counties shall have the necessary clerks and assistants for such periods and at such salaries as the county officers may determine, subject to budgetary approval by the county board.'
+            citation: 'Neb. Rev. Stat. 23-1111(1)'
         pay:
           local: true
         pay_range: null
@@ -474,7 +754,47 @@ government_types:
           source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-528'
           quote: 'The county commissioners shall be elected on the partisan ballot.'
           citation: 'Neb. Rev. Stat. 32-528(2)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-114'
+            quote: 'The county board shall have power: (a) To create a planning commission with the powers and duties set forth in sections 23-114 to 23-114.05, 23-168.01 to 23-168.04, 23-172 to 23-174, 23-174.02, 23-373, and 23-376; (b) to make, adopt, amend, extend, and implement a county comprehensive development plan; (c) to adopt a zoning resolution, which shall have the force and effect of law;'
+            citation: 'Neb. Rev. Stat. 23-114(1)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-172'
+            quote: 'The county board may adopt by resolution, which shall have the force and effect of law, the conditions, provisions, limitations, and terms of a building or construction code, a plumbing code, an electrical code, a fire prevention code, or any other code relating to building or relating to the erection, construction, reconstruction, alteration, repair, conversion, maintenance, placing, or using of any building, structure, automobile trailer, house trailer, or cabin trailer.'
+            citation: 'Neb. Rev. Stat. 23-172(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=77-1601'
+            quote: 'The county board of equalization shall each year, on or before October 20, levy the necessary taxes for the current year if within the limit of the law.'
+            citation: 'Neb. Rev. Stat. 77-1601(1)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=77-1501'
+            quote: 'The county board shall constitute the county board of equalization. The county board of equalization shall fairly and impartially equalize the values of all items of real property in the county so that all real property is assessed uniformly and proportionately.'
+            citation: 'Neb. Rev. Stat. 77-1501'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-120'
+            quote: 'The county board shall acquire, purchase, construct, renovate, remodel, furnish, equip, add to, improve, or provide a suitable courthouse, jail, and other county buildings and a site or sites therefor and for such purposes borrow money and issue the bonds of the county to pay for the same.'
+            citation: 'Neb. Rev. Stat. 23-120(1)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=71-1628'
+            quote: 'The county board of any county may (1) make an agreement with the Department of Health and Human Services relative to the expenditure of local, state, federal, and other funds or any combination thereof, available for public health in such county; (2) after notice and public hearing, establish and maintain a single full-time local health department for such county and any other counties which combine for that purpose'
+            citation: 'Neb. Rev. Stat. 71-1628'
+          - power: 'local-transport-funding'
+            relevance: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=39-1402'
+            quote: 'General supervision and control of the public roads of each county is vested in the county board.'
+            citation: 'Neb. Rev. Stat. 39-1402'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-1111'
+            quote: 'The county officers in all counties shall have the necessary clerks and assistants for such periods and at such salaries as the county officers may determine, subject to budgetary approval by the county board.'
+            citation: 'Neb. Rev. Stat. 23-1111(1)'
         pay:
           local: true
         pay_range: null
@@ -534,7 +854,47 @@ government_types:
           source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-529'
           quote: 'The county supervisors shall be elected on the partisan ballot.'
           citation: 'Neb. Rev. Stat. 32-529'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-114'
+            quote: 'The county board shall have power: (a) To create a planning commission with the powers and duties set forth in sections 23-114 to 23-114.05, 23-168.01 to 23-168.04, 23-172 to 23-174, 23-174.02, 23-373, and 23-376; (b) to make, adopt, amend, extend, and implement a county comprehensive development plan; (c) to adopt a zoning resolution, which shall have the force and effect of law;'
+            citation: 'Neb. Rev. Stat. 23-114(1)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-172'
+            quote: 'The county board may adopt by resolution, which shall have the force and effect of law, the conditions, provisions, limitations, and terms of a building or construction code, a plumbing code, an electrical code, a fire prevention code, or any other code relating to building or relating to the erection, construction, reconstruction, alteration, repair, conversion, maintenance, placing, or using of any building, structure, automobile trailer, house trailer, or cabin trailer.'
+            citation: 'Neb. Rev. Stat. 23-172(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=77-1601'
+            quote: 'The county board of equalization shall each year, on or before October 20, levy the necessary taxes for the current year if within the limit of the law.'
+            citation: 'Neb. Rev. Stat. 77-1601(1)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=77-1501'
+            quote: 'The county board shall constitute the county board of equalization. The county board of equalization shall fairly and impartially equalize the values of all items of real property in the county so that all real property is assessed uniformly and proportionately.'
+            citation: 'Neb. Rev. Stat. 77-1501'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-120'
+            quote: 'The county board shall acquire, purchase, construct, renovate, remodel, furnish, equip, add to, improve, or provide a suitable courthouse, jail, and other county buildings and a site or sites therefor and for such purposes borrow money and issue the bonds of the county to pay for the same.'
+            citation: 'Neb. Rev. Stat. 23-120(1)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=71-1628'
+            quote: 'The county board of any county may (1) make an agreement with the Department of Health and Human Services relative to the expenditure of local, state, federal, and other funds or any combination thereof, available for public health in such county; (2) after notice and public hearing, establish and maintain a single full-time local health department for such county and any other counties which combine for that purpose'
+            citation: 'Neb. Rev. Stat. 71-1628'
+          - power: 'local-transport-funding'
+            relevance: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=39-1402'
+            quote: 'General supervision and control of the public roads of each county is vested in the county board.'
+            citation: 'Neb. Rev. Stat. 39-1402'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-1111'
+            quote: 'The county officers in all counties shall have the necessary clerks and assistants for such periods and at such salaries as the county officers may determine, subject to budgetary approval by the county board.'
+            citation: 'Neb. Rev. Stat. 23-1111(1)'
         pay:
           local: true
         pay_range: null
@@ -584,7 +944,12 @@ government_types:
           source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-517'
           quote: 'The county clerk shall be elected on the partisan ballot.'
           citation: 'Neb. Rev. Stat. 32-517'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-218'
+            quote: 'The county clerk shall have the powers and perform the duties assigned to the election commissioner except in those counties which have an election commissioner as provided by section 32-207 or 32-211.'
+            citation: 'Neb. Rev. Stat. 32-218(1)'
         pay:
           local: true
         pay_range: null
@@ -685,7 +1050,12 @@ government_types:
           source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-521'
           quote: 'The county treasurer shall be elected on the partisan ballot.'
           citation: 'Neb. Rev. Stat. 32-521'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=77-2315'
+            quote: 'A county treasurer may by and with the consent of the county board invest in United States Government bonds, bonds and debentures issued either singly or collectively by any of the twelve federal land banks, the twelve intermediate credit banks, or the thirteen banks for cooperatives under the supervision of the Farm Credit Administration, United States Treasury notes, bills, or certificates of indebtedness maturing within two years from the date of purchase, or in certificates of deposit.'
+            citation: 'Neb. Rev. Stat. 77-2315'
         pay:
           local: true
         pay_range: null
@@ -736,7 +1106,12 @@ government_types:
           source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-520'
           quote: 'The county sheriff shall be elected on the partisan ballot.'
           citation: 'Neb. Rev. Stat. 32-520'
-        powers: []
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-1710'
+            quote: 'It shall be the duty of the sheriff by himself or deputy to preserve the peace in his county, to ferret out crime, to apprehend and arrest all criminals'
+            citation: 'Neb. Rev. Stat. 23-1710'
         pay:
           local: true
         pay_range: null
@@ -792,7 +1167,12 @@ government_types:
           source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-522'
           quote: 'The county attorney shall be elected on the partisan ballot.'
           citation: 'Neb. Rev. Stat. 32-522'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-1201'
+            quote: 'it shall be the duty of the county attorney, when in possession of sufficient evidence to warrant the belief that a person is guilty and can be convicted of a felony or misdemeanor, to prepare, sign, verify, and file the proper complaint against such person and to appear in the several courts of the county and prosecute the appropriate criminal proceeding on behalf of the state and county.'
+            citation: 'Neb. Rev. Stat. 23-1201(2)'
         pay:
           local: true
         pay_range: null
@@ -846,7 +1226,12 @@ government_types:
           source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-519'
           quote: 'The county assessor shall be elected on the partisan ballot.'
           citation: 'Neb. Rev. Stat. 32-519(3)'
-        powers: []
+        powers:
+          - power: 'property-assessment'
+            relevance: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=77-1311'
+            quote: 'The county assessor shall have general supervision over and direction of the assessment of all property in his or her county.'
+            citation: 'Neb. Rev. Stat. 77-1311'
         pay:
           local: true
         pay_range: null

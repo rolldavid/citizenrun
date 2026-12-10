@@ -7,15 +7,18 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { utRules } from '@citizenrun/rules/states/ut';
 import { utHolidays } from '@citizenrun/rules/states/ut/holidays';
 import { utStatewidePart } from '@citizenrun/rules/states/ut/statewide';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { chamberEligibility } from '../expand/eligibility.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -227,5 +230,220 @@ describe('UT statewide family', () => {
       ['independent', '2028-01-03', '2028-06-15', '17:00', null, 1_000],
       ['write_in', null, '2028-09-01', '17:00', null, null],
     ]);
+  });
+});
+
+const XCODE = 'https://le.utah.gov/xcode/';
+
+/**
+ * The powers the statute pass read for each office of the family, in power id order (the order
+ * the expansion writes them): [power, relevance, cited page under le.utah.gov/xcode/].
+ */
+const STATUTE_POWERS: Readonly<Record<string, readonly (readonly [string, number, string])[]>> = {
+  'Governor of Utah': [
+    ['oil-gas-permits', 1, 'Title40/Chapter6/C40-6-S4_2025050720250507.html'],
+    ['pension-investment', 1, 'Title49/Chapter11/C49-11-S202_2020051220200512.html'],
+    ['state-legislation', 2, 'ArticleVII/UC_AVII_S8_1800010118000101.html'],
+    ['utility-rates', 1, 'Title54/Chapter1/C54-1-S1.5_2023120120240208.html'],
+  ],
+  'Lieutenant Governor of Utah': [
+    ['election-administration', 2, 'Title67/Chapter1A/C67-1a-S2_2026050620260506.html'],
+    ['election-rules-enforcement', 2, 'Title20A/Chapter11/C20A-11-S206_2025050720250507.html'],
+  ],
+  'Utah Attorney General': [
+    ['charging-decisions', 2, 'Title67/Chapter5/C67-5-S1_2025110620251206.html'],
+  ],
+  'Utah State Treasurer': [
+    ['pension-investment', 2, 'Title49/Chapter11/C49-11-S202_2020051220200512.html'],
+    ['public-fund-investment', 3, 'Title67/Chapter4/C67-4-S1_2019051420190514.html'],
+  ],
+};
+
+/** Utah Const. art. VII, sec. 1(2)(a): the first Monday of January after the election. */
+const FIRST_MONDAY_OF_JANUARY = {
+  month: 1,
+  day: null,
+  nth_weekday: { n: 1, weekday: 'mon' },
+  year_offset: 1,
+};
+
+/** Utah Const. art. VI, secs. 3(2) and 4(2): the first day of January after the election. */
+const FIRST_OF_JANUARY = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+
+const ART_6_S5 = `${XCODE}ArticleVI/UC_AVI_S5_2020051220210101.html`;
+const ART_6_S6 = `${XCODE}ArticleVI/UC_AVI_S6_1800010118000101.html`;
+const ART_6_S7 = `${XCODE}ArticleVI/UC_AVI_S7_2020051220210101.html`;
+
+describe('Utah statute pass, statewide', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: join(repoRoot(), 'data', 'templates', 'ut'),
+      rules: utRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function mergedOffice(title: string) {
+    const found = officesOf(merged, STATE).filter((o) => o.title === title);
+    expect(found, title).toHaveLength(1);
+    const [only] = found;
+    if (only === undefined) {
+      throw new Error(`no office ${title}`);
+    }
+    return only;
+  }
+
+  function entry(key: string) {
+    const found = merged.template.template.statewide.find((e) => e.key === key);
+    if (found === undefined) {
+      throw new Error(`no statewide entry ${key}`);
+    }
+    return found;
+  }
+
+  function powerRows(title: string) {
+    const office = mergedOffice(title);
+    return merged.expand.officePowers.filter((p) => p.office_key === office.slug);
+  }
+
+  it('statute powers carry their quotes', () => {
+    for (const [title, powers] of Object.entries(STATUTE_POWERS)) {
+      const rows = powerRows(title);
+      expect(
+        rows.map((p) => [p.power_id, p.relevance, p.source_url]),
+        title,
+      ).toEqual(powers.map(([power, relevance, page]) => [power, relevance, `${XCODE}${page}`]));
+      // Each row carries the template's own quote for that power.
+      const quotes = new Map(
+        merged.template.template.statewide
+          .filter((e) => e.title === title)
+          .flatMap((e) => e.powers.map((p) => [p.power, p.quote] as const)),
+      );
+      for (const row of rows) {
+        expect(row.quote, `${title} ${row.power_id}`).toBe(quotes.get(row.power_id));
+        expect(row.quote?.length ?? 0, `${title} ${row.power_id}`).toBeGreaterThan(40);
+      }
+    }
+    // Spot checks of the quoted words, copied from the cited sections.
+    const quoteOf = (key: string, power: string) =>
+      entry(key).powers.find((p) => p.power === power)?.quote;
+    expect(quoteOf('governor', 'state-legislation')).toContain(
+      "it shall be returned with the governor's objections to the house in which it originated",
+    );
+    expect(quoteOf('lieutenant-governor', 'election-administration')).toContain(
+      'exercise direct authority over the conduct of elections for federal, state, and multicounty officers',
+    );
+    expect(quoteOf('attorney-general', 'charging-decisions')).toContain(
+      'may review investigation results de novo and file criminal charges',
+    );
+    expect(quoteOf('state-treasurer', 'public-fund-investment')).toContain(
+      "invest all funds delivered into the state treasurer's custody",
+    );
+  });
+
+  it('defaults are replaced only where the statute speaks', async () => {
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    // The State Auditor's type has no national default and no section read grants the office a
+    // power an id names (67-3-1: audits), so it has no rows at all.
+    expect(defaults.get('statewide-executive-other') ?? []).toEqual([]);
+    expect(entry('state-auditor').powers).toEqual([]);
+    expect(powerRows('Utah State Auditor')).toEqual([]);
+    // The chambers keep their national defaults (article VI grants no power beyond lawmaking that
+    // an id names); stage 2 writes them, at low with no quote.
+    for (const chamber of merged.template.template.legislature) {
+      expect(chamber.powers, chamber.office_type).toEqual([]);
+      expect([...(defaults.get(chamber.office_type) ?? [])], chamber.office_type).toEqual([
+        ['state-legislation', 2],
+        ['state-health-law', 2],
+      ]);
+    }
+    // A pass entry replaces its type's defaults: the Attorney General's default
+    // labor-law-enforcement is not carried.
+    expect([...(defaults.get('attorney-general') ?? [])]).toEqual([['labor-law-enforcement', 2]]);
+    expect(powerRows('Utah Attorney General').map((p) => p.power_id)).toEqual([
+      'charging-decisions',
+    ]);
+  });
+
+  it("legislators carry the constitution's qualifications", () => {
+    const incompatible =
+      'may not hold another public office of profit or trust under the United States or Utah, other than the offices the section excepts';
+    const duringTerm =
+      'during the term, may not be appointed or elected to a civil office of profit under Utah created, or whose pay was raised, during that term';
+    const expected = [
+      ['min_age', '25', ART_6_S5],
+      [
+        'residency',
+        'resident of Utah for the three consecutive years before the last day for filing',
+        ART_6_S5,
+      ],
+      [
+        'residency',
+        'resident of the district for the six consecutive months before the last day for filing',
+        ART_6_S5,
+      ],
+      ['registered_voter', 'qualified voter in the district at the time of election', ART_6_S5],
+      ['outside_employment_ban', incompatible, ART_6_S6],
+      ['outside_employment_ban', duringTerm, ART_6_S7],
+      ['other', 'United States citizen at the time of election', ART_6_S5],
+    ];
+    for (const chamber of ['state-senate', 'state-house'] as const) {
+      expect(
+        chamberEligibility(merged.template, chamber, `state:UT|${chamber}`)?.map((e) => [
+          e.kind,
+          e.value,
+          e.source_url,
+        ]),
+        chamber,
+      ).toEqual(expected);
+    }
+    const section7 = chamberEligibility(
+      merged.template,
+      'state-house',
+      'state:UT|state-house',
+    )?.find((e) => e.source_url === ART_6_S7)?.quote;
+    expect(section7).toMatch(/^No member of the Legislature, during the term for which the member/);
+  });
+
+  it('terms start as the law says', () => {
+    for (const key of [
+      'governor',
+      'lieutenant-governor',
+      'attorney-general',
+      'state-auditor',
+      'state-treasurer',
+    ]) {
+      const start = entry(key).term_start;
+      expect([start?.value, start?.source_url, start?.citation], key).toEqual([
+        FIRST_MONDAY_OF_JANUARY,
+        `${XCODE}ArticleVII/UC_AVII_S1_1800010118000101.html`,
+        'Utah Const. art. VII, sec. 1(2)(a)',
+      ]);
+    }
+    // The Governor elected in 2024 took office on Monday, January 6, 2025; the one elected in 2028
+    // takes office on Monday, January 1, 2029.
+    const executive = entry('governor').term_start?.value;
+    expect(
+      executive === undefined
+        ? null
+        : [termStartDate(executive, 2024), termStartDate(executive, 2028)],
+    ).toEqual(['2025-01-06', '2029-01-01']);
+    expect(
+      merged.template.template.legislature.map((c) => [
+        c.office_type,
+        c.term_start?.value,
+        c.term_start?.citation,
+      ]),
+    ).toEqual([
+      ['state-senate', FIRST_OF_JANUARY, 'Utah Const. art. VI, sec. 4(2)'],
+      ['state-house', FIRST_OF_JANUARY, 'Utah Const. art. VI, sec. 3(2)'],
+    ]);
+    // A legislator elected in November 2026 serves from January 1, 2027.
+    const house = merged.template.template.legislature[1]?.term_start?.value;
+    expect(house === undefined ? null : termStartDate(house, 2026)).toBe('2027-01-01');
   });
 });

@@ -16,12 +16,14 @@ import {
   HI_COUNTY_NONPARTISAN,
   hiCountiesPart,
 } from '@citizenrun/rules/states/hi/counties';
+import { hiRules } from '@citizenrun/rules/states/hi';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
 import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import {
   electionsOf,
@@ -418,5 +420,248 @@ describe('Hawaii counties fragment', () => {
     expect(tracks(HAWAII, 'Hawaii County Prosecuting Attorney', '2028-08-12')).toEqual([
       ['nonpartisan', '2028-02-01', '2028-06-06', '16:30', 25_000, 15],
     ]);
+  });
+});
+
+const HRS = 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/';
+const HRS_46_4 = `${HRS}HRS0046/HRS_0046-0004.htm`;
+const HRS_46_1_5 = `${HRS}HRS0046/HRS_0046-0001_0005.htm`;
+const HRS_46_16_8 = `${HRS}HRS0046/HRS_0046-0016_0008.htm`;
+const HRS_89_6 = `${HRS}HRS0089/HRS_0089-0006.htm`;
+const HRS_89_10 = `${HRS}HRS0089/HRS_0089-0010.htm`;
+const HRS_107_28 = `${HRS}HRS0107/HRS_0107-0028.htm`;
+const MAUI_CHARTER =
+  'https://www.mauicounty.us/wp-content/uploads/2025/08/2025-Charter_202506191830273398.pdf';
+const KAUAI_CHARTER =
+  'https://www.kauai.gov/files/assets/public/v/1/county-council/documents/council-meetings/the-charter-of-the-county-of-kauai-2022.pdf';
+const HONOLULU_CHARTER =
+  'https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf';
+
+type PowerRow = [string, number, string];
+
+/** The state statutes every county council shares: building codes, transit, bargaining, rent. */
+const COUNCIL_STATUTE_POWERS: readonly PowerRow[] = [
+  ['building-energy-codes', 2, HRS_107_28],
+  ['local-transport-funding', 2, HRS_46_16_8],
+  ['public-employee-bargaining', 2, HRS_89_10],
+  ['rent-tenant-rules', 2, HRS_46_1_5],
+];
+
+/** Each mayor is one of the public employers (HRS § 89-6(d)) and may exempt by executive order. */
+const MAYOR_STATUTE_POWERS: readonly PowerRow[] = [
+  ['public-employee-bargaining', 2, HRS_89_6],
+  ['tax-abatements', 2, HRS_46_1_5],
+];
+
+const SECOND_OF_JANUARY_NEXT_YEAR = {
+  month: 1,
+  day: 2,
+  nth_weekday: null,
+  year_offset: 1,
+};
+
+/** Council defaults no Hawaii statute or charter read grants (health, wages, abatements). */
+const COUNCIL_DEFAULTS_NOT_CARRIED = [
+  'public-health-programs',
+  'local-wage-labor-standards',
+  'tax-abatements',
+];
+
+describe('Hawaii statute pass, county', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: join(repoRoot(), 'data', 'templates', 'hi'),
+      rules: hiRules,
+      units: await loadPilotUnits(SAVED),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  function officeOf(jurisdictionKey: string, title: string) {
+    const found = unitOffices(merged, jurisdictionKey).filter((o) => o.title === title);
+    if (found.length !== 1 || found[0] === undefined) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    return found[0];
+  }
+
+  /** The merged template's entry behind one office of the run. */
+  function entryOf(jurisdictionKey: string, title: string): OfficeEntry {
+    const slug = officeOf(jurisdictionKey, title).slug;
+    const ref = merged.expand.officeRefs.find((r) => r.slug === slug);
+    const typeKey = jurisdictionKey === HONOLULU ? 'municipality' : 'county';
+    const found = merged.template.template.government_types
+      .filter((t) => t.key === typeKey)
+      .flatMap((t) => t.offices)
+      .find((o) => o.key === ref?.template_key);
+    if (found === undefined) {
+      throw new Error(`no entry behind ${title}`);
+    }
+    return found;
+  }
+
+  function powerRows(jurisdictionKey: string, title: string) {
+    const slug = officeOf(jurisdictionKey, title).slug;
+    return merged.expand.officePowers.filter((p) => p.office_key === slug);
+  }
+
+  // The expansion's rows come in power id order.
+  const byPower = <T extends readonly unknown[]>(a: T, b: T) =>
+    String(a[0]) < String(b[0]) ? -1 : String(a[0]) > String(b[0]) ? 1 : 0;
+
+  it('statute powers carry their quotes', () => {
+    const hawaiiCouncil: readonly PowerRow[] = [
+      ['zoning-land-use', 3, HRS_46_4],
+      ...COUNCIL_STATUTE_POWERS,
+    ];
+    const mauiCouncil: readonly PowerRow[] = [
+      ['zoning-land-use', 3, MAUI_CHARTER],
+      ['property-tax-levy', 2, MAUI_CHARTER],
+      ['police-jail-budget', 2, MAUI_CHARTER],
+      ...COUNCIL_STATUTE_POWERS,
+    ];
+    const expected: [string, string, readonly PowerRow[]][] = [
+      [HAWAII, 'Hawaii County Council Member, District 1', hawaiiCouncil],
+      [HAWAII, 'Hawaii County Council Member, District 9', hawaiiCouncil],
+      [HAWAII, 'Hawaii County Mayor', MAYOR_STATUTE_POWERS],
+      ...MAUI_SEATS.map((seat): [string, string, readonly PowerRow[]] => [
+        MAUI,
+        `Maui County Council Member, ${seat} Residency Seat`,
+        mauiCouncil,
+      ]),
+      [
+        MAUI,
+        'Maui County Mayor',
+        [['police-jail-budget', 2, MAUI_CHARTER], ...MAYOR_STATUTE_POWERS],
+      ],
+      [
+        KAUAI,
+        'Kauai County Council Member',
+        [
+          ['zoning-land-use', 3, KAUAI_CHARTER],
+          ['police-jail-budget', 2, KAUAI_CHARTER],
+          ...COUNCIL_STATUTE_POWERS,
+        ],
+      ],
+      [
+        KAUAI,
+        'Kauai County Mayor',
+        [['police-jail-budget', 2, KAUAI_CHARTER], ...MAYOR_STATUTE_POWERS],
+      ],
+      [KAUAI, 'Kauai County Prosecuting Attorney', [['charging-decisions', 3, KAUAI_CHARTER]]],
+      [
+        HONOLULU,
+        'Prosecuting Attorney of the City and County of Honolulu',
+        [['charging-decisions', 3, HONOLULU_CHARTER]],
+      ],
+    ];
+    for (const [key, title, powers] of expected) {
+      const rows = powerRows(key, title);
+      expect(
+        rows.map((r): PowerRow => [r.power_id, r.relevance, r.source_url ?? '']),
+        title,
+      ).toEqual([...powers].sort(byPower));
+      // Each row carries its entry's own quote and page.
+      expect(
+        rows.map((r) => [r.power_id, r.quote, r.source_url]),
+        title,
+      ).toEqual(
+        entryOf(key, title)
+          .powers.map((p) => [p.power, p.quote, p.source_url])
+          .sort(byPower),
+      );
+    }
+    // The Kauai council's zoning power is the charter's own sentence (§ 14.10).
+    expect(
+      powerRows(KAUAI, 'Kauai County Council Member').find((r) => r.power_id === 'zoning-land-use')
+        ?.quote,
+    ).toBe(
+      'The council shall enact zoning ordinances which shall contain the necessary provisions to carry out the purpose of the general plan.',
+    );
+    // A mayor proposes the budget the council adopts: the budget power is shared, never 3.
+    for (const title of ['Maui County Mayor', 'Kauai County Mayor']) {
+      const key = title.startsWith('Maui') ? MAUI : KAUAI;
+      expect(
+        powerRows(key, title).find((r) => r.power_id === 'police-jail-budget')?.relevance,
+        title,
+      ).toBe(2);
+    }
+  });
+
+  it('defaults are replaced only where the statute speaks', async () => {
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    // The County of Hawaii's prosecuting attorney has no statute powers (its charter's host
+    // refused every request), so the type's national defaults apply, at low with no quote.
+    const prosecutor = 'Hawaii County Prosecuting Attorney';
+    expect(entryOf(HAWAII, prosecutor).powers).toEqual([]);
+    const rows = powerRows(HAWAII, prosecutor);
+    expect(rows.map((r) => [r.power_id, r.relevance, r.quote, r.source_url, r.confidence])).toEqual(
+      [...(defaults.get('district-attorney') ?? [])].map(([power, relevance]) => [
+        power,
+        relevance,
+        null,
+        null,
+        'low',
+      ]),
+    );
+    expect(rows.map((r) => r.power_id)).toEqual(['charging-decisions']);
+    // A council default no statute or charter read grants is not kept beside the statute rows.
+    expect([...(defaults.get('county-commission')?.keys() ?? [])]).toEqual(
+      expect.arrayContaining(COUNCIL_DEFAULTS_NOT_CARRIED),
+    );
+    for (const [key, title] of [
+      [HAWAII, 'Hawaii County Council Member, District 4'],
+      [MAUI, 'Maui County Council Member, Kahului Residency Seat'],
+      [KAUAI, 'Kauai County Council Member'],
+    ]) {
+      const council = powerRows(key ?? '', title ?? '');
+      for (const dropped of COUNCIL_DEFAULTS_NOT_CARRIED) {
+        expect(
+          council.map((r) => r.power_id),
+          `${String(title)} ${dropped}`,
+        ).not.toContain(dropped);
+      }
+      expect(
+        council.every((r) => r.quote !== null),
+        title,
+      ).toBe(true);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    const cases: [string, string, string][] = [
+      [MAUI, 'Maui County Mayor', 'Maui County Charter § 7-2(5)'],
+      [MAUI, 'Maui County Council Member, Lanai Residency Seat', 'Maui County Charter § 3-2(5)'],
+      [
+        HONOLULU,
+        'Prosecuting Attorney of the City and County of Honolulu',
+        'Revised Charter of the City and County of Honolulu § 8-102',
+      ],
+    ];
+    for (const [key, title, citation] of cases) {
+      const start = entryOf(key, title).term_start;
+      expect(start?.value, title).toEqual(SECOND_OF_JANUARY_NEXT_YEAR);
+      expect(start?.citation, title).toBe(citation);
+      // Elected at the 2026 general election, the holder's term begins on 2 January 2027.
+      expect(termStartDate(start?.value ?? SECOND_OF_JANUARY_NEXT_YEAR, 2026), title).toBe(
+        '2027-01-02',
+      );
+    }
+    // Kauai's terms begin on "the first working day of December" (Charter §§ 3.03, 7.01, 9A.01),
+    // neither a fixed day nor an nth weekday, and the County of Hawaii's charter could not be read:
+    // neither writes a rule.
+    for (const [key, title] of [
+      [KAUAI, 'Kauai County Council Member'],
+      [KAUAI, 'Kauai County Mayor'],
+      [KAUAI, 'Kauai County Prosecuting Attorney'],
+      [HAWAII, 'Hawaii County Mayor'],
+      [HAWAII, 'Hawaii County Prosecuting Attorney'],
+      [HAWAII, 'Hawaii County Council Member, District 1'],
+    ]) {
+      expect(entryOf(key ?? '', title ?? '').term_start, title).toBeNull();
+    }
   });
 });

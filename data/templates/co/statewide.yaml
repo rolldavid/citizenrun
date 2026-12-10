@@ -61,7 +61,42 @@ statewide:
       source_url: 'https://olls.info/crs/crs2026-title-01.pdf'
       quote: 'nominations for United States senator, representative in congress, governor, lieutenant governor, secretary of state, state treasurer, attorney general, member of the state board of education, regent of the university of Colorado, member of the general assembly, district attorney, and all county officers to be elected at the general election may be made by primary election'
       citation: 'C.R.S. 1-4-502(1)'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+        quote: 'Every bill passed by the general assembly shall, before it becomes a law, be presented to the governor. If he approve, he shall sign it, and thereupon it shall become a law; but if he do not approve, he shall return it, with his objections, to the house in which it originated,'
+        citation: 'Colo. Const. art. IV, sec. 11'
+      - power: 'pension-investment'
+        relevance: 1
+        source_url: 'https://olls.info/crs/crs2026-title-24.pdf'
+        quote: 'Three trustees appointed by the governor and confirmed by the senate who shall not be members, inactive members, or retirees of the association'
+        citation: 'C.R.S. 24-51-203(1)(g)'
+      - power: 'utility-rates'
+        relevance: 1
+        source_url: 'https://olls.info/crs/crs2026-title-40.pdf'
+        quote: 'The public utilities commission consists of three members appointed by the governor with the consent of the senate.'
+        citation: 'C.R.S. 40-2-101(1)(b)'
+      - power: 'insurance-rate-review'
+        relevance: 1
+        source_url: 'https://olls.info/crs/crs2026-title-10.pdf'
+        quote: 'The commissioner of insurance is the head of the division of insurance. The commissioner shall be appointed by, and serve at the pleasure of, the governor,'
+        citation: 'C.R.S. 10-1-104(1)'
+      - power: 'oil-gas-permits'
+        relevance: 1
+        source_url: 'https://olls.info/crs/crs2026-title-34.pdf'
+        quote: 'There is created, in the department of natural resources, the energy and carbon management commission. The commission is a type 1 entity, as defined in section 24-1-105. (2) (a) The commission consists of seven members, five of whom shall be appointed by the governor with the consent of the senate.'
+        citation: 'C.R.S. 34-60-104.3(1), (2)(a)'
+      - power: 'state-land-leasing'
+        relevance: 1
+        source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+        quote: 'The state board of land commissioners shall be composed of five persons to be appointed by the governor, with the consent of the senate,'
+        citation: 'Colo. Const. art. IX, sec. 9(1)'
+      - power: 'labor-law-enforcement'
+        relevance: 1
+        source_url: 'https://olls.info/crs/crs2026-title-24.pdf'
+        quote: 'There is hereby created the department of labor and employment, the head of which shall be the executive director of the department of labor and employment, which office is hereby created. The governor shall appoint said executive director, with the consent of the senate,'
+        citation: 'C.R.S. 24-1-121(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -216,7 +251,17 @@ statewide:
       source_url: 'https://olls.info/crs/crs2026-title-01.pdf'
       quote: 'nominations for United States senator, representative in congress, governor, lieutenant governor, secretary of state, state treasurer, attorney general, member of the state board of education, regent of the university of Colorado, member of the general assembly, district attorney, and all county officers to be elected at the general election may be made by primary election'
       citation: 'C.R.S. 1-4-502(1)'
-    powers: []
+    powers:
+      - power: 'election-administration'
+        relevance: 2
+        source_url: 'https://olls.info/crs/crs2026-title-01.pdf'
+        quote: 'To supervise the conduct of primary, general, congressional vacancy, and statewide ballot issue elections in this state;'
+        citation: 'C.R.S. 1-1-107(1)(a)'
+      - power: 'election-rules-enforcement'
+        relevance: 3
+        source_url: 'https://olls.info/crs/crs2026-title-01.pdf'
+        quote: 'To promulgate, publish, and distribute, either in conjunction with copies of the election laws pursuant to section 1-1-108 or separately, such rules as the secretary of state finds necessary for the proper administration and enforcement of the election laws,'
+        citation: 'C.R.S. 1-1-107(2)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -291,7 +336,12 @@ statewide:
       source_url: 'https://olls.info/crs/crs2026-title-01.pdf'
       quote: 'nominations for United States senator, representative in congress, governor, lieutenant governor, secretary of state, state treasurer, attorney general, member of the state board of education, regent of the university of Colorado, member of the general assembly, district attorney, and all county officers to be elected at the general election may be made by primary election'
       citation: 'C.R.S. 1-4-502(1)'
-    powers: []
+    powers:
+      - power: 'labor-law-enforcement'
+        relevance: 2
+        source_url: 'https://olls.info/crs/crs2026-title-24.pdf'
+        quote: 'May independently initiate and bring civil and criminal actions to enforce state laws, including actions brought pursuant to: (I) The "Colorado Antitrust Act of 1992" or the "Colorado State Antitrust Act of 2023", article 4 of title 6; (II) The "Colorado Consumer Protection Act", article 1 of title 6; (III) The "Unfair Practices Act", article 2 of title 6; (IV) Article 12 of title 6; (V) Section 6-1-110; (VI) Section 11-51-603.5; (VII) Section 11-61-102; (VIII) Section 24-34-505.5; (IX) Section 25.5-4-306; (X) Article 4 of title 8, subject to section 24-31-1303 (2);'
+        citation: 'C.R.S. 24-31-101(1)(i)(X)'
     pay: null
     pay_range: null
     benefits: null
@@ -371,7 +421,17 @@ statewide:
       source_url: 'https://olls.info/crs/crs2026-title-01.pdf'
       quote: 'nominations for United States senator, representative in congress, governor, lieutenant governor, secretary of state, state treasurer, attorney general, member of the state board of education, regent of the university of Colorado, member of the general assembly, district attorney, and all county officers to be elected at the general election may be made by primary election'
       citation: 'C.R.S. 1-4-502(1)'
-    powers: []
+    powers:
+      - power: 'public-fund-investment'
+        relevance: 3
+        source_url: 'https://olls.info/crs/crs2026-title-24.pdf'
+        quote: 'Whenever there are moneys in the state treasury that are not immediately required to be disbursed, the state treasurer is authorized to invest the same in fixed income securities denominated in United States dollars.'
+        citation: 'C.R.S. 24-36-113(1)(a)'
+      - power: 'pension-investment'
+        relevance: 2
+        source_url: 'https://olls.info/crs/crs2026-title-24.pdf'
+        quote: 'The board consists of the following sixteen trustees: (a) The state treasurer;'
+        citation: 'C.R.S. 24-51-203(1)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -423,7 +483,12 @@ statewide:
     schedule: 'co_pension_board'
     track_set: 'co_pension_trustee'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://olls.info/crs/crs2026-title-24.pdf'
+        quote: 'The board shall have complete control and authority to invest the funds of the association.'
+        citation: 'C.R.S. 24-51-206(1)'
     pay:
       kind: 'none'
       amount_cents: 0
@@ -471,7 +536,12 @@ statewide:
     schedule: 'co_pension_board'
     track_set: 'co_pension_trustee'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://olls.info/crs/crs2026-title-24.pdf'
+        quote: 'The board shall have complete control and authority to invest the funds of the association.'
+        citation: 'C.R.S. 24-51-206(1)'
     pay:
       kind: 'none'
       amount_cents: 0
@@ -519,7 +589,12 @@ statewide:
     schedule: 'co_pension_board'
     track_set: 'co_pension_trustee'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://olls.info/crs/crs2026-title-24.pdf'
+        quote: 'The board shall have complete control and authority to invest the funds of the association.'
+        citation: 'C.R.S. 24-51-206(1)'
     pay:
       kind: 'none'
       amount_cents: 0
@@ -567,7 +642,12 @@ statewide:
     schedule: 'co_pension_board'
     track_set: 'co_pension_trustee'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://olls.info/crs/crs2026-title-24.pdf'
+        quote: 'The board shall have complete control and authority to invest the funds of the association.'
+        citation: 'C.R.S. 24-51-206(1)'
     pay:
       kind: 'none'
       amount_cents: 0
@@ -615,7 +695,12 @@ statewide:
     schedule: 'co_pension_board'
     track_set: 'co_pension_trustee'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://olls.info/crs/crs2026-title-24.pdf'
+        quote: 'The board shall have complete control and authority to invest the funds of the association.'
+        citation: 'C.R.S. 24-51-206(1)'
     pay:
       kind: 'none'
       amount_cents: 0
@@ -663,7 +748,12 @@ statewide:
     schedule: 'co_pension_board'
     track_set: 'co_pension_trustee'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://olls.info/crs/crs2026-title-24.pdf'
+        quote: 'The board shall have complete control and authority to invest the funds of the association.'
+        citation: 'C.R.S. 24-51-206(1)'
     pay:
       kind: 'none'
       amount_cents: 0
@@ -770,6 +860,16 @@ legislature:
         source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
         quote: 'who shall not for at least twelve months next preceding his election, have resided within the territory included in the limits of the district in which he shall be chosen.'
         citation: 'Colo. Const. art. V, sec. 4'
+      - kind: 'registered_voter'
+        value: 'qualified elector'
+        source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+        quote: 'No person except a qualified elector shall be elected or appointed to any civil or military office in the state.'
+        citation: 'Colo. Const. art. VII, sec. 6'
+      - kind: 'other'
+        value: 'not convicted of embezzlement of public moneys, bribery, perjury, solicitation of bribery or subornation of perjury'
+        source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+        quote: 'No person hereafter convicted of embezzlement of public moneys, bribery, perjury, solicitation of bribery, or subornation of perjury, shall be eligible to the general assembly, or capable of holding any office of trust or profit in this state.'
+        citation: 'Colo. Const. art. XII, sec. 4'
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not hold another office under the United States or Colorado, except attorney-at-law, notary public or in the militia'
@@ -819,6 +919,16 @@ legislature:
         source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
         quote: 'who shall not for at least twelve months next preceding his election, have resided within the territory included in the limits of the district in which he shall be chosen.'
         citation: 'Colo. Const. art. V, sec. 4'
+      - kind: 'registered_voter'
+        value: 'qualified elector'
+        source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+        quote: 'No person except a qualified elector shall be elected or appointed to any civil or military office in the state.'
+        citation: 'Colo. Const. art. VII, sec. 6'
+      - kind: 'other'
+        value: 'not convicted of embezzlement of public moneys, bribery, perjury, solicitation of bribery or subornation of perjury'
+        source_url: 'https://olls.info/crs/crs2026-title-00.pdf'
+        quote: 'No person hereafter convicted of embezzlement of public moneys, bribery, perjury, solicitation of bribery, or subornation of perjury, shall be eligible to the general assembly, or capable of holding any office of trust or profit in this state.'
+        citation: 'Colo. Const. art. XII, sec. 4'
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not hold another office under the United States or Colorado, except attorney-at-law, notary public or in the militia'

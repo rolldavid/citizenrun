@@ -1,0 +1,12 @@
+{
+  "url": "https://vrems.scvotes.sc.gov/Candidate/CandidateSearch/",
+  "fetchedAt": "2026-12-09T20:20:39.000Z",
+  "sha256": "b116fc552700c43b0b88ff535ab0e974b62f9de294ff72a8c31fcf1269046b0c",
+  "contentType": "text/html",
+  "originalSha256": "7449aaf6727bc040267228cef1f53b5b173c9be351e0a2343f5845cdce58eacb",
+  "transformations": [
+    "the search answer for election 22760 with every option at its default",
+    "kept the first 3 of the table's 12 body rows, unchanged",
+    "line endings CRLF to LF, as the repository stores text; everything else unchanged"
+  ]
+}

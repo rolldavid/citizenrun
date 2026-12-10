@@ -11,7 +11,7 @@ government_types:
       - '05 - SPECIAL OR VOCATIONAL EDUCATION'
     elected:
       value: true
-      source_url: 'https://capitol.tn.gov/Bills/112/Amend/HA9014.pdf'
+      source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
       quote: 'Elections for school board members may be conducted on a partisan or nonpartisan basis.'
       citation: 'Tenn. Code Ann. 49-2-201(a)(1)'
     offices:
@@ -39,14 +39,59 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 9
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: 'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf'
+          quote: 'The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+          citation: 'Tenn. Const. art. VII, sec. 5'
         schedule: 'tn_school_board'
         track_set: 'tn_school_nonpartisan'
         partisan: null
-        powers: []
-        pay: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2025/TNCodeBill_Volume2_2025.pdf'
+            quote: 'Manage and control all public schools established or that may be established under its jurisdiction'
+            citation: 'Tenn. Code Ann. 49-2-203(a)(2)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2025/TNCodeBill_Volume2_2025.pdf'
+            quote: 'Elect, upon the recommendation of the director of schools, teachers who have attained or are eligible for tenure and fix the salaries of and make written contracts with the teachers'
+            citation: 'Tenn. Code Ann. 49-2-203(a)(1)'
+        pay:
+          local: true
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified voter of the county'
+            source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
+            quote: 'To qualify to run as a member of the board of education, a person must be a qualified voter of the county and a resident of the county for one (1) year prior to the date of the qualifying deadline for running as a candidate for the board of education.'
+            citation: 'Tenn. Code Ann. 49-2-202(a)(1)'
+          - kind: 'residency'
+            value: 'resident of the county for 1 year before the qualifying deadline'
+            source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
+            quote: 'To qualify to run as a member of the board of education, a person must be a qualified voter of the county and a resident of the county for one (1) year prior to the date of the qualifying deadline for running as a candidate for the board of education.'
+            citation: 'Tenn. Code Ann. 49-2-202(a)(1)'
+          - kind: 'residency'
+            value: 'resident of the district'
+            source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
+            quote: 'Members of county boards of education shall be residents of and elected from districts of substantially equal population established by resolution of the local legislative body.'
+            citation: 'Tenn. Code Ann. 49-2-201(a)(1)'
+          - kind: 'other'
+            value: 'high school diploma or equivalency credential, with proof filed with the county election commission'
+            source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
+            quote: 'education until the person has filed with the county election commission proof that the candidate graduated from high school or received a high school equivalency credential approved by the state board of education'
+            citation: 'Tenn. Code Ann. 49-2-202(a)(4)'
+          - kind: 'other'
+            value: 'not a member of the county legislative body or another county official'
+            source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
+            quote: 'No member of the county legislative body nor any other county official shall be eligible for election as a member of the county board of education.'
+            citation: 'Tenn. Code Ann. 49-2-202(a)(2)'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -70,7 +115,17 @@ government_types:
         schedule: 'tn_school_board'
         track_set: 'tn_school_nonpartisan'
         partisan: null
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2025/TNCodeBill_Volume2_2025.pdf'
+            quote: 'Manage and control all public schools established or that may be established under its jurisdiction'
+            citation: 'Tenn. Code Ann. 49-2-203(a)(2)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2025/TNCodeBill_Volume2_2025.pdf'
+            quote: 'Elect, upon the recommendation of the director of schools, teachers who have attained or are eligible for tenure and fix the salaries of and make written contracts with the teachers'
+            citation: 'Tenn. Code Ann. 49-2-203(a)(1)'
         pay: null
         pay_range: null
         benefits: null

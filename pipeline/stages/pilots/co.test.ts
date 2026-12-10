@@ -6,7 +6,9 @@ import { join } from 'node:path';
 import { coRules } from '@citizenrun/rules/states/co';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { readTemplateFile } from '../../templates/load.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
+import { chamberEligibility } from '../expand/eligibility.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
@@ -302,6 +304,234 @@ describe('Colorado merged template', () => {
       for (const office of offices) {
         expect(electionsOf(party, office.slug)).toEqual([]);
       }
+    }
+  });
+});
+
+// The statute pass on the merged template (D-942, D-950): one value each family wrote into its
+// fragment, read on the merged expansion of the runs above. Every family changed its fragment.
+describe('Colorado statute pass, merged', () => {
+  const CRS = (title: string) => `https://olls.info/crs/crs2026-title-${title}`;
+  const DENVER_CHARTER =
+    'https://www.denvergov.org/files/assets/public/v/1/city-council/documents/denvercitycharter.pdf';
+
+  function only(run: PilotRun, jurisdictionKey: string, title: string) {
+    const found = officesOf(run, jurisdictionKey).filter((o) => o.title === title);
+    const [office] = found;
+    if (office === undefined || found.length !== 1) {
+      throw new Error(`expected one office ${title}, got ${String(found.length)}`);
+    }
+    return office;
+  }
+
+  /** The office's power rows as [power, relevance, source_url, quote], by power id. */
+  function powerRows(name: Folder, jurisdictionKey: string, title: string) {
+    const run = folder(name);
+    const office = only(run, jurisdictionKey, title);
+    return run.expand.officePowers
+      .filter((p) => p.office_key === office.slug)
+      .map((p) => [p.power_id, p.relevance, p.source_url, p.quote])
+      .sort((a, b) => (String(a[0]) < String(b[0]) ? -1 : 1));
+  }
+
+  /** A template entry of the merged run, by key. */
+  function entry(name: Folder, key: string) {
+    const template = folder(name).template.template;
+    const found = [
+      ...template.statewide,
+      ...template.government_types.flatMap((type) => type.offices),
+      ...template.special_districts.flatMap((block) => block.offices),
+    ].find((o) => o.key === key);
+    if (found === undefined) {
+      throw new Error(`no entry ${key}`);
+    }
+    return found;
+  }
+
+  it('statewide: the Secretary of State supervises elections and makes their rules; senators are qualified electors', () => {
+    // C.R.S. 1-1-107(1)(a) and (2)(a): the county clerks conduct the elections the Secretary
+    // supervises (2), and the Secretary alone makes the rules (3).
+    expect(
+      powerRows('statewide', STATE, 'Colorado Secretary of State').map((r) => r.slice(0, 3)),
+    ).toEqual([
+      ['election-administration', 2, CRS('01.pdf')],
+      ['election-rules-enforcement', 3, CRS('01.pdf')],
+    ]);
+    // Colo. Const. art. VII, sec. 6 and art. XII, sec. 4, added beside art. V's rows.
+    const senate = chamberEligibility(
+      folder('statewide').template,
+      'state-senate',
+      `${STATE}|state-senate`,
+    );
+    expect(
+      senate
+        ?.filter((e) => e.kind !== 'min_age' && e.kind !== 'residency')
+        .map((e) => [e.kind, e.value]),
+    ).toEqual([
+      ['registered_voter', 'qualified elector'],
+      [
+        'outside_employment_ban',
+        'may not hold another office under the United States or Colorado, except attorney-at-law, notary public or in the militia',
+      ],
+      ['other', 'United States citizen'],
+      [
+        'other',
+        'not convicted of embezzlement of public moneys, bribery, perjury, solicitation of bribery or subornation of perjury',
+      ],
+    ]);
+  });
+
+  it("counties: Gilpin County's sheriff keeps the jail, and county terms begin on the second Tuesday of January", () => {
+    expect(powerRows('counties/four-counties', GILPIN_COUNTY, 'Gilpin County Sheriff')).toEqual([
+      [
+        'jail-and-patrol',
+        3,
+        'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-30.pdf',
+        'the sheriff shall have charge and custody of the jails of the county, and of the prisoners in the jails, and shall supervise them himself or herself or through a deputy or jailer.',
+      ],
+    ]);
+    // C.R.S. 1-1-201: the sheriff elected on 3 November 2026 takes office on Tuesday 12 January 2027.
+    const sheriff = entry('counties/four-counties', 'sheriff');
+    expect(sheriff.term_start?.citation).toBe('C.R.S. 1-1-201');
+    expect(sheriff.term_start && termStartDate(sheriff.term_start.value, 2026)).toBe('2027-01-12');
+  });
+
+  it("municipal: Lyons's trustees hold the governing body's powers; Denver's mayor starts in July", () => {
+    // Title 31's grants to the governing body (31-1-101(4): a town's board of trustees).
+    expect(
+      powerRows(
+        'municipal/statutory-and-consolidated',
+        LYONS_TOWN,
+        'Lyons town Board of Trustees',
+      ).map((r) => [r[0], r[1]]),
+    ).toEqual([
+      ['building-energy-codes', 2],
+      ['local-transport-funding', 2],
+      ['local-wage-labor-standards', 2],
+      ['police-jail-budget', 2],
+      ['poll-worker-appointments', 2],
+      ['property-tax-levy', 2],
+      ['public-employee-bargaining', 3],
+      ['public-health-programs', 2],
+      ['public-hospital-governance', 2],
+      ['public-power-governance', 2],
+      ['tax-abatements', 3],
+      ['water-supply-rates', 3],
+      ['zoning-land-use', 3],
+    ]);
+    expect(
+      powerRows('counties/denver', DENVER_CITY, 'Denver city Mayor').find(
+        ([power]) => power === 'police-jail-budget',
+      ),
+    ).toEqual([
+      'police-jail-budget',
+      2,
+      DENVER_CHARTER,
+      'There shall be and hereby is created a Department of Safety which shall have, subject to the supervision and control of the Mayor, full charge and control of the departments of sheriff, fire and police.',
+    ]);
+    // Denver Charter 8.2.5: the third Monday of July following the election; a mayor elected on
+    // 6 April 2027 takes office on Monday 19 July 2027.
+    const mayor = entry('counties/denver', 'denver-mayor');
+    expect(mayor.term_start && termStartDate(mayor.term_start.value, 2027)).toBe('2027-07-19');
+  });
+
+  it("schools: Denver's board adopts the budget and certifies the levy; a regent fixes salaries", () => {
+    expect(
+      powerRows(
+        'schools',
+        'census:203024',
+        'Denver County School District 1 Board of Education, At Large',
+      ).map((r) => r.slice(0, 3)),
+    ).toEqual([
+      ['property-tax-levy', 2, CRS('22.pdf')],
+      ['public-employee-bargaining', 2, CRS('22.pdf')],
+      ['school-governance', 3, CRS('22.pdf')],
+      ['school-tax-abatements', 2, CRS('22.pdf')],
+    ]);
+    // C.R.S. 23-20-112(1).
+    expect(
+      powerRows(
+        'statewide',
+        STATE,
+        'Regent of the University of Colorado, Congressional District 2',
+      ),
+    ).toEqual([
+      [
+        'public-employee-bargaining',
+        2,
+        CRS('23.pdf'),
+        'The board of regents shall enact laws for the government of the university; appoint the requisite number of professors, tutors, and all other officers; and determine the salaries of such officers',
+      ],
+    ]);
+  });
+
+  it('special districts: a fire board levies and invests; transit directors receive the statute stipend', () => {
+    expect(
+      powerRows(
+        'special-districts',
+        CENTER_FIRE,
+        'Center Fire Protection District Board of Directors',
+      ).map((r) => r.slice(0, 3)),
+    ).toEqual([
+      ['building-energy-codes', 2, CRS('32.htm')],
+      ['property-tax-levy', 3, CRS('32.htm')],
+      ['public-fund-investment', 3, CRS('32.htm')],
+    ]);
+    // C.R.S. 32-9-117(2): twelve thousand dollars a year.
+    const director = only(
+      folder('special-districts'),
+      RTD,
+      'Regional Transportation District Director, District A',
+    );
+    expect([director.pay_kind, director.pay_amount_cents, director.pay_period]).toEqual([
+      'stipend',
+      1200000,
+      'year',
+    ]);
+  });
+
+  it('courts: a district judge tries felonies and evictions, and stands only for retention', () => {
+    expect(
+      powerRows('courts', STATE, 'Judge of the District Court, Fourth Judicial District').map((r) =>
+        r.slice(0, 3),
+      ),
+    ).toEqual([
+      ['bail-and-sentencing', 3, 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'],
+      ['housing-court', 2, 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'],
+    ]);
+    // Colo. Const. art. VI, sec. 20(1): the second Tuesday in January following the election.
+    const judge = entry('courts', 'district-court-judge-4');
+    expect(judge.term_start && termStartDate(judge.term_start.value, 2026)).toBe('2027-01-12');
+    // Art. VI, sec. 25: no seat's year is anchored, so the run writes no election at all, and no
+    // court election is a contested general.
+    const run = folder('courts');
+    const judges = new Set(
+      officesOf(run, STATE)
+        .filter((o) => o.office_type_id === 'trial-judge')
+        .map((o) => o.slug),
+    );
+    expect(run.expand.elections.filter((e) => judges.has(e.office_key))).toEqual([]);
+  });
+
+  it('party: a county assembly delegate is a registered elector of the precinct and the party', () => {
+    // C.R.S. 1-4-602(5).
+    const run = folder('party');
+    const [delegate, ...more] = officesOf(run, 'party:CO:08053:democratic').filter((o) =>
+      o.title.endsWith('Delegate to the County Assembly'),
+    );
+    expect(more).toEqual([]);
+    expect(
+      (delegate?.eligibility ?? [])
+        .filter((e) => e.source_url === CRS('01.htm'))
+        .map((e) => [e.kind, e.value]),
+    ).toEqual([
+      ['residency', 'resident of the precinct for twenty-two days before the caucus'],
+      ['registered_voter', 'registered elector'],
+      ['party_member', 'affiliated with the party holding the caucus for at least twenty-two days'],
+    ]);
+    // 1-3-102(2)(d): the caucus day each county central committee fixes, so no term start.
+    for (const office of run.template.template.party_committee.offices) {
+      expect(office.term_start, office.key).toBeNull();
     }
   });
 });

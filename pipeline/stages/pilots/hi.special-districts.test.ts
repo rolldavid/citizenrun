@@ -10,11 +10,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { hiRules } from '@citizenrun/rules/states/hi';
 import { hiSpecialDistrictsPart } from '@citizenrun/rules/states/hi/special-districts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
 import type { StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
+import { validateTemplateText } from '../../templates/validate.ts';
 import { titleCaseUnitName } from '../base/listing.ts';
 import { matchUnit } from '../expand/match.ts';
 import type { ExpandUnit } from '../expand/units.ts';
@@ -262,5 +265,91 @@ describe('Hawaii special districts on saved units', () => {
         key,
       ).toEqual([]);
     }
+  });
+});
+
+// The statute pass on the merged folder (D-941, D-942): Hawaii elects no special-district board at
+// a public election, so no entry of this family can carry powers, a term start, pay or a pay
+// maximum. Soil and water conservation district directors are elected by land occupiers and serve
+// without pay (HRS 180-12); the Office of Hawaiian Affairs trustees are statewide entries whose
+// powers the statewide family writes.
+const MERGED = join(repoRoot(), 'data', 'templates', 'hi');
+const FAMILY_TYPES = new Set([
+  'water-district-board',
+  'soil-water-conservation-board',
+  'hospital-district-board',
+  'transit-board',
+  'public-power-board',
+  'fire-district-board',
+  'special-district-other',
+  'coop-board',
+]);
+
+describe('Hawaii statute pass, special-district', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: hiRules,
+      units: await loadPilotUnits(SAVED),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  it('the merged template writes no special-district office: no board is elected by the public', async () => {
+    const text = await readTemplateFile(MERGED);
+    const { officeTypeIds, powerIds } = await loadReferenceIds(repoRoot());
+    const result = validateTemplateText(text, {
+      state: 'HI',
+      officeTypeIds,
+      powerIds,
+      rules: hiRules,
+      isFixture: false,
+    });
+    expect(result.ok ? [] : result.errors.map((e) => `${e.path} ${e.message}`)).toEqual([]);
+    if (!result.ok) {
+      return;
+    }
+    const template = result.template;
+    expect(
+      template.special_districts.map((b) => [
+        b.key,
+        b.elected.value,
+        b.offices.length,
+        b.statewide_seats?.length ?? 0,
+      ]),
+    ).toEqual([
+      ['soil-and-water-conservation-district', false, 0, 0],
+      ['office-of-hawaiian-affairs', true, 0, 7],
+    ]);
+    expect(template.special_districts[0]?.elected.quote).toBe(
+      'Land occupiers representing individual farms, ranches, or plantations are eligible to have one vote for each one hundred acres or less lying within a district.',
+    );
+    // Every seat the Office of Hawaiian Affairs block names is a statewide entry of the merged
+    // folder, so the trustees' powers, term start and pay are carried there.
+    const statewideKeys = new Set(template.statewide.map((e) => e.key));
+    for (const key of template.special_districts[1]?.statewide_seats ?? []) {
+      expect(statewideKeys.has(key), key).toBe(true);
+    }
+  });
+
+  it('no office of a special-district type exists on the saved units, so none carries statute powers, a term start or pay', () => {
+    expect(
+      merged.expand.offices
+        .filter((o) => FAMILY_TYPES.has(o.office_type_id))
+        .map((o) => [o.jurisdiction_key, o.office_type_id]),
+    ).toEqual([]);
+  });
+
+  it('the saved special districts expand to no office on the merged template, while the state keeps its trustees', () => {
+    expect(officesOf(merged, KONA_SWCD)).toEqual([]);
+    expect(officesOf(merged, OHA)).toEqual([]);
+    // The trustees sit on the state (statewide family), not on the listing unit.
+    expect(
+      officesOf(merged, 'state:HI').filter((o) => o.title.includes('Office of Hawaiian Affairs'))
+        .length,
+    ).toBeGreaterThan(0);
   });
 });

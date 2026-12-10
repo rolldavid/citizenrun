@@ -48,10 +48,20 @@ statewide:
     track_set: 'ms_partisan'
     partisan:
       value: true
-      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/pdf/SB/2300-2399/SB2358SG.pdf'
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/html/SB/2300-2399/SB2358SG.htm'
       quote: 'Candidates for Governor, the amount determined by the state executive committee of the party pursuant to subsection (2) of this section but no less than One Thousand Dollars ($1,000.00) and no more than Five Thousand Dollars ($5,000.00.)'
       citation: 'Miss. Code Ann. 23-15-297(1)(a)'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+        quote: 'Every Bill which shall pass both Houses shall be presented to the Governor of the state. If he approve, he shall sign it; but if he does not approve, he shall return it, with his objections, to the House in which it originated,'
+        citation: 'Miss. Const. art. 4, sec. 72'
+      - power: 'election-administration'
+        relevance: 2
+        source_url: 'https://billstatus.ls.state.ms.us/documents/2026/html/HB/0001-0099/HB0021IN.htm'
+        quote: "There shall be a State Board of Election Commissioners to consist of the following members: (a) The Governor, who shall serve as chair; (b) The Secretary of State, who shall serve as secretary, maintain minutes of all meetings and accept service of process on behalf of the board; and (c) The Attorney General. Any two (2) of the members of the State Board of Election Commissioners may perform the duties required of the board. (2) The duties of the board shall include, but not be limited to, the following: (a) Ruling on a candidate's qualifications to run for statewide, Supreme Court, Court of Appeals, congressional district, circuit and chancery court district, and other state district offices; (b) Approving the state ballot for the offices stated in paragraph (a) of this subsection (2);"
+        citation: 'Miss. Code Ann. 23-15-211(1), (2)(a), (b)'
     pay: null
     pay_range: null
     benefits: null
@@ -100,7 +110,7 @@ statewide:
         first: 2023
     term_years:
       value: 4
-      source_url: 'https://billstatus.ls.state.ms.us/documents/2025/pdf/HB/0200-0299/HB0291SG.pdf'
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/0200-0299/HB0291SG.htm'
       quote: 'All such officers shall hold their offices for a term of four (4) years, and until their successors are elected and qualified.'
       citation: 'Miss. Code Ann. 23-15-193(1)'
     term_limit_terms:
@@ -112,10 +122,15 @@ statewide:
     track_set: 'ms_partisan'
     partisan:
       value: true
-      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/pdf/SB/2300-2399/SB2358SG.pdf'
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/html/SB/2300-2399/SB2358SG.htm'
       quote: 'Candidates for Lieutenant Governor, Attorney General, Secretary of State, State Treasurer, Auditor of Public Accounts, Commissioner of Insurance, Commissioner of Agriculture and Commerce, State Highway Commissioner and State Public Service Commissioner, the amount determined by the state executive committee of the party pursuant to subsection (2) of this section but no less than Five Hundred Dollars ($500.00) and no more than Two Thousand Five Hundred Dollars ($2,500.00).'
       citation: 'Miss. Code Ann. 23-15-297(1)(b)'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+        quote: 'The Lieutenant Governor shall, by virtue of his office, be president of the Senate. In committee of the whole he may debate all questions, and where there is an equal division in the senate, or on a joint vote of both houses, he shall give the casting vote.'
+        citation: 'Miss. Const. art. 5, sec. 129'
     pay: null
     pay_range: null
     benefits: null
@@ -172,10 +187,20 @@ statewide:
     track_set: 'ms_partisan'
     partisan:
       value: true
-      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/pdf/SB/2300-2399/SB2358SG.pdf'
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/html/SB/2300-2399/SB2358SG.htm'
       quote: 'Candidates for Lieutenant Governor, Attorney General, Secretary of State, State Treasurer, Auditor of Public Accounts, Commissioner of Insurance, Commissioner of Agriculture and Commerce, State Highway Commissioner and State Public Service Commissioner, the amount determined by the state executive committee of the party pursuant to subsection (2) of this section but no less than Five Hundred Dollars ($500.00) and no more than Two Thousand Five Hundred Dollars ($2,500.00).'
       citation: 'Miss. Code Ann. 23-15-297(1)(b)'
-    powers: []
+    powers:
+      - power: 'election-administration'
+        relevance: 2
+        source_url: 'https://billstatus.ls.state.ms.us/documents/2026/html/HB/0001-0099/HB0021IN.htm'
+        quote: "There shall be a State Board of Election Commissioners to consist of the following members: (a) The Governor, who shall serve as chair; (b) The Secretary of State, who shall serve as secretary, maintain minutes of all meetings and accept service of process on behalf of the board; and (c) The Attorney General. Any two (2) of the members of the State Board of Election Commissioners may perform the duties required of the board. (2) The duties of the board shall include, but not be limited to, the following: (a) Ruling on a candidate's qualifications to run for statewide, Supreme Court, Court of Appeals, congressional district, circuit and chancery court district, and other state district offices; (b) Approving the state ballot for the offices stated in paragraph (a) of this subsection (2);"
+        citation: 'Miss. Code Ann. 23-15-211(1), (2)(a), (b)'
+      - power: 'election-rules-enforcement'
+        relevance: 2
+        source_url: 'https://www.sos.ms.gov/content/documents/elections/Campaign%20Finance/2026%20Campaign%20Finance%20Guide-%20Final.pdf'
+        quote: '(a) The Secretary of State shall prescribe and make available forms and promulgate rules and regulations necessary to implement this article.'
+        citation: 'Miss. Code Ann. 23-15-815(a) (Secretary of State, 2026 Campaign Finance Guide)'
     pay: null
     pay_range: null
     benefits: null
@@ -227,10 +252,15 @@ statewide:
     track_set: 'ms_partisan'
     partisan:
       value: true
-      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/pdf/SB/2300-2399/SB2358SG.pdf'
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/html/SB/2300-2399/SB2358SG.htm'
       quote: 'Candidates for Lieutenant Governor, Attorney General, Secretary of State, State Treasurer, Auditor of Public Accounts, Commissioner of Insurance, Commissioner of Agriculture and Commerce, State Highway Commissioner and State Public Service Commissioner, the amount determined by the state executive committee of the party pursuant to subsection (2) of this section but no less than Five Hundred Dollars ($500.00) and no more than Two Thousand Five Hundred Dollars ($2,500.00).'
       citation: 'Miss. Code Ann. 23-15-297(1)(b)'
-    powers: []
+    powers:
+      - power: 'election-administration'
+        relevance: 2
+        source_url: 'https://billstatus.ls.state.ms.us/documents/2026/html/HB/0001-0099/HB0021IN.htm'
+        quote: "There shall be a State Board of Election Commissioners to consist of the following members: (a) The Governor, who shall serve as chair; (b) The Secretary of State, who shall serve as secretary, maintain minutes of all meetings and accept service of process on behalf of the board; and (c) The Attorney General. Any two (2) of the members of the State Board of Election Commissioners may perform the duties required of the board. (2) The duties of the board shall include, but not be limited to, the following: (a) Ruling on a candidate's qualifications to run for statewide, Supreme Court, Court of Appeals, congressional district, circuit and chancery court district, and other state district offices; (b) Approving the state ballot for the offices stated in paragraph (a) of this subsection (2);"
+        citation: 'Miss. Code Ann. 23-15-211(1), (2)(a), (b)'
     pay: null
     pay_range: null
     benefits: null
@@ -292,10 +322,20 @@ statewide:
     track_set: 'ms_partisan'
     partisan:
       value: true
-      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/pdf/SB/2300-2399/SB2358SG.pdf'
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/html/SB/2300-2399/SB2358SG.htm'
       quote: 'Candidates for Lieutenant Governor, Attorney General, Secretary of State, State Treasurer, Auditor of Public Accounts, Commissioner of Insurance, Commissioner of Agriculture and Commerce, State Highway Commissioner and State Public Service Commissioner, the amount determined by the state executive committee of the party pursuant to subsection (2) of this section but no less than Five Hundred Dollars ($500.00) and no more than Two Thousand Five Hundred Dollars ($2,500.00).'
       citation: 'Miss. Code Ann. 23-15-297(1)(b)'
-    powers: []
+    powers:
+      - power: 'public-fund-investment'
+        relevance: 3
+        source_url: 'https://billstatus.ls.state.ms.us/documents/2024/html/SB/2200-2299/SB2226SG.htm'
+        quote: 'The State Treasurer is hereby authorized, empowered and directed to invest all such excess general and special funds of the state in the following manner:'
+        citation: 'Miss. Code Ann. 27-105-33'
+      - power: 'pension-investment'
+        relevance: 2
+        source_url: 'https://billstatus.ls.state.ms.us/documents/2024/html/HB/1500-1599/HB1590CS.htm'
+        quote: '(2) The board shall consist of ten (10) trustees, as follows: (a) The State Treasurer;'
+        citation: 'Miss. Code Ann. 25-11-15(2)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -347,7 +387,7 @@ statewide:
     track_set: 'ms_partisan'
     partisan:
       value: true
-      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/pdf/SB/2300-2399/SB2358SG.pdf'
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/html/SB/2300-2399/SB2358SG.htm'
       quote: 'Candidates for Lieutenant Governor, Attorney General, Secretary of State, State Treasurer, Auditor of Public Accounts, Commissioner of Insurance, Commissioner of Agriculture and Commerce, State Highway Commissioner and State Public Service Commissioner, the amount determined by the state executive committee of the party pursuant to subsection (2) of this section but no less than Five Hundred Dollars ($500.00) and no more than Two Thousand Five Hundred Dollars ($2,500.00).'
       citation: 'Miss. Code Ann. 23-15-297(1)(b)'
     powers: []
@@ -377,14 +417,14 @@ statewide:
       arrangement: 'at_large'
       count:
         value: 1
-        source_url: 'https://billstatus.ls.state.ms.us/documents/2025/pdf/HB/0200-0299/HB0291SG.pdf'
+        source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/0200-0299/HB0291SG.htm'
         quote: 'At the election in 2023, and every four (4) years thereafter, there shall be elected a Governor, Lieutenant Governor, Secretary of State, Auditor of Public Accounts, State Treasurer, Attorney General, three (3) public service commissioners, three (3) Mississippi Transportation Commissioners, Commissioner of Insurance, Commissioner of Agriculture and Commerce, Senators and members of the House of Representatives in the Legislature,'
         citation: 'Miss. Code Ann. 23-15-193(1)'
       district_count: null
       label_pattern: null
     body_size:
       value: 1
-      source_url: 'https://billstatus.ls.state.ms.us/documents/2025/pdf/HB/0200-0299/HB0291SG.pdf'
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/0200-0299/HB0291SG.htm'
       quote: 'At the election in 2023, and every four (4) years thereafter, there shall be elected a Governor, Lieutenant Governor, Secretary of State, Auditor of Public Accounts, State Treasurer, Attorney General, three (3) public service commissioners, three (3) Mississippi Transportation Commissioners, Commissioner of Insurance, Commissioner of Agriculture and Commerce, Senators and members of the House of Representatives in the Legislature,'
       citation: 'Miss. Code Ann. 23-15-193(1)'
     stagger:
@@ -394,7 +434,7 @@ statewide:
         first: 2023
     term_years:
       value: 4
-      source_url: 'https://billstatus.ls.state.ms.us/documents/2025/pdf/HB/0200-0299/HB0291SG.pdf'
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/0200-0299/HB0291SG.htm'
       quote: 'All such officers shall hold their offices for a term of four (4) years, and until their successors are elected and qualified.'
       citation: 'Miss. Code Ann. 23-15-193(1)'
     term_limit_terms: null
@@ -402,7 +442,7 @@ statewide:
     track_set: 'ms_partisan'
     partisan:
       value: true
-      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/pdf/SB/2300-2399/SB2358SG.pdf'
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/html/SB/2300-2399/SB2358SG.htm'
       quote: 'Candidates for Lieutenant Governor, Attorney General, Secretary of State, State Treasurer, Auditor of Public Accounts, Commissioner of Insurance, Commissioner of Agriculture and Commerce, State Highway Commissioner and State Public Service Commissioner, the amount determined by the state executive committee of the party pursuant to subsection (2) of this section but no less than Five Hundred Dollars ($500.00) and no more than Two Thousand Five Hundred Dollars ($2,500.00).'
       citation: 'Miss. Code Ann. 23-15-297(1)(b)'
     powers: []
@@ -432,14 +472,14 @@ statewide:
       arrangement: 'at_large'
       count:
         value: 1
-        source_url: 'https://billstatus.ls.state.ms.us/documents/2025/pdf/HB/0200-0299/HB0291SG.pdf'
+        source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/0200-0299/HB0291SG.htm'
         quote: 'At the election in 2023, and every four (4) years thereafter, there shall be elected a Governor, Lieutenant Governor, Secretary of State, Auditor of Public Accounts, State Treasurer, Attorney General, three (3) public service commissioners, three (3) Mississippi Transportation Commissioners, Commissioner of Insurance, Commissioner of Agriculture and Commerce, Senators and members of the House of Representatives in the Legislature,'
         citation: 'Miss. Code Ann. 23-15-193(1)'
       district_count: null
       label_pattern: null
     body_size:
       value: 1
-      source_url: 'https://billstatus.ls.state.ms.us/documents/2025/pdf/HB/0200-0299/HB0291SG.pdf'
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/0200-0299/HB0291SG.htm'
       quote: 'At the election in 2023, and every four (4) years thereafter, there shall be elected a Governor, Lieutenant Governor, Secretary of State, Auditor of Public Accounts, State Treasurer, Attorney General, three (3) public service commissioners, three (3) Mississippi Transportation Commissioners, Commissioner of Insurance, Commissioner of Agriculture and Commerce, Senators and members of the House of Representatives in the Legislature,'
       citation: 'Miss. Code Ann. 23-15-193(1)'
     stagger:
@@ -449,7 +489,7 @@ statewide:
         first: 2023
     term_years:
       value: 4
-      source_url: 'https://billstatus.ls.state.ms.us/documents/2025/pdf/HB/0200-0299/HB0291SG.pdf'
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/0200-0299/HB0291SG.htm'
       quote: 'All such officers shall hold their offices for a term of four (4) years, and until their successors are elected and qualified.'
       citation: 'Miss. Code Ann. 23-15-193(1)'
     term_limit_terms: null
@@ -457,7 +497,7 @@ statewide:
     track_set: 'ms_partisan'
     partisan:
       value: true
-      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/pdf/SB/2300-2399/SB2358SG.pdf'
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/html/SB/2300-2399/SB2358SG.htm'
       quote: 'Candidates for Lieutenant Governor, Attorney General, Secretary of State, State Treasurer, Auditor of Public Accounts, Commissioner of Insurance, Commissioner of Agriculture and Commerce, State Highway Commissioner and State Public Service Commissioner, the amount determined by the state executive committee of the party pursuant to subsection (2) of this section but no less than Five Hundred Dollars ($500.00) and no more than Two Thousand Five Hundred Dollars ($2,500.00).'
       citation: 'Miss. Code Ann. 23-15-297(1)(b)'
     powers: []
@@ -494,13 +534,13 @@ statewide:
       label_pattern: 'Northern District'
     body_size:
       value: 3
-      source_url: 'https://billstatus.ls.state.ms.us/documents/2025/pdf/HB/0200-0299/HB0291SG.pdf'
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/0200-0299/HB0291SG.htm'
       quote: 'At the election in 2023, and every four (4) years thereafter, there shall be elected a Governor, Lieutenant Governor, Secretary of State, Auditor of Public Accounts, State Treasurer, Attorney General, three (3) public service commissioners, three (3) Mississippi Transportation Commissioners, Commissioner of Insurance, Commissioner of Agriculture and Commerce, Senators and members of the House of Representatives in the Legislature,'
       citation: 'Miss. Code Ann. 23-15-193(1)'
     stagger: []
     term_years:
       value: 4
-      source_url: 'https://billstatus.ls.state.ms.us/documents/2025/pdf/HB/0200-0299/HB0291SG.pdf'
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/0200-0299/HB0291SG.htm'
       quote: 'All such officers shall hold their offices for a term of four (4) years, and until their successors are elected and qualified.'
       citation: 'Miss. Code Ann. 23-15-193(1)'
     term_limit_terms: null
@@ -508,10 +548,20 @@ statewide:
     track_set: 'ms_partisan'
     partisan:
       value: true
-      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/pdf/SB/2300-2399/SB2358SG.pdf'
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/html/SB/2300-2399/SB2358SG.htm'
       quote: 'Candidates for Lieutenant Governor, Attorney General, Secretary of State, State Treasurer, Auditor of Public Accounts, Commissioner of Insurance, Commissioner of Agriculture and Commerce, State Highway Commissioner and State Public Service Commissioner, the amount determined by the state executive committee of the party pursuant to subsection (2) of this section but no less than Five Hundred Dollars ($500.00) and no more than Two Thousand Five Hundred Dollars ($2,500.00).'
       citation: 'Miss. Code Ann. 23-15-297(1)(b)'
-    powers: []
+    powers:
+      - power: 'utility-rates'
+        relevance: 3
+        source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/0900-0999/HB0943CS.htm'
+        quote: 'the Public Service Commission shall have exclusive original jurisdiction over the intrastate business and property of public utilities and, for purposes of clarification of the existing scope of said exclusive original jurisdiction, such exclusive original jurisdiction extends, but is not limited to: the establishment of retail rates;'
+        citation: 'Miss. Code Ann. 77-3-5'
+      - power: 'utility-resource-plans'
+        relevance: 3
+        source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/0900-0999/HB0943CS.htm'
+        quote: '(2) No person shall construct, acquire, extend or operate equipment for manufacture, generating, transmitting or distributing electricity for any intrastate or interstate sale to or for the public for compensation without first having obtained from the commission a certificate that the present and future public convenience and necessity require or will require the operation of such equipment or facility.'
+        citation: 'Miss. Code Ann. 77-3-11(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -545,13 +595,13 @@ statewide:
       label_pattern: 'Central District'
     body_size:
       value: 3
-      source_url: 'https://billstatus.ls.state.ms.us/documents/2025/pdf/HB/0200-0299/HB0291SG.pdf'
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/0200-0299/HB0291SG.htm'
       quote: 'At the election in 2023, and every four (4) years thereafter, there shall be elected a Governor, Lieutenant Governor, Secretary of State, Auditor of Public Accounts, State Treasurer, Attorney General, three (3) public service commissioners, three (3) Mississippi Transportation Commissioners, Commissioner of Insurance, Commissioner of Agriculture and Commerce, Senators and members of the House of Representatives in the Legislature,'
       citation: 'Miss. Code Ann. 23-15-193(1)'
     stagger: []
     term_years:
       value: 4
-      source_url: 'https://billstatus.ls.state.ms.us/documents/2025/pdf/HB/0200-0299/HB0291SG.pdf'
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/0200-0299/HB0291SG.htm'
       quote: 'All such officers shall hold their offices for a term of four (4) years, and until their successors are elected and qualified.'
       citation: 'Miss. Code Ann. 23-15-193(1)'
     term_limit_terms: null
@@ -559,10 +609,20 @@ statewide:
     track_set: 'ms_partisan'
     partisan:
       value: true
-      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/pdf/SB/2300-2399/SB2358SG.pdf'
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/html/SB/2300-2399/SB2358SG.htm'
       quote: 'Candidates for Lieutenant Governor, Attorney General, Secretary of State, State Treasurer, Auditor of Public Accounts, Commissioner of Insurance, Commissioner of Agriculture and Commerce, State Highway Commissioner and State Public Service Commissioner, the amount determined by the state executive committee of the party pursuant to subsection (2) of this section but no less than Five Hundred Dollars ($500.00) and no more than Two Thousand Five Hundred Dollars ($2,500.00).'
       citation: 'Miss. Code Ann. 23-15-297(1)(b)'
-    powers: []
+    powers:
+      - power: 'utility-rates'
+        relevance: 3
+        source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/0900-0999/HB0943CS.htm'
+        quote: 'the Public Service Commission shall have exclusive original jurisdiction over the intrastate business and property of public utilities and, for purposes of clarification of the existing scope of said exclusive original jurisdiction, such exclusive original jurisdiction extends, but is not limited to: the establishment of retail rates;'
+        citation: 'Miss. Code Ann. 77-3-5'
+      - power: 'utility-resource-plans'
+        relevance: 3
+        source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/0900-0999/HB0943CS.htm'
+        quote: '(2) No person shall construct, acquire, extend or operate equipment for manufacture, generating, transmitting or distributing electricity for any intrastate or interstate sale to or for the public for compensation without first having obtained from the commission a certificate that the present and future public convenience and necessity require or will require the operation of such equipment or facility.'
+        citation: 'Miss. Code Ann. 77-3-11(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -596,13 +656,13 @@ statewide:
       label_pattern: 'Southern District'
     body_size:
       value: 3
-      source_url: 'https://billstatus.ls.state.ms.us/documents/2025/pdf/HB/0200-0299/HB0291SG.pdf'
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/0200-0299/HB0291SG.htm'
       quote: 'At the election in 2023, and every four (4) years thereafter, there shall be elected a Governor, Lieutenant Governor, Secretary of State, Auditor of Public Accounts, State Treasurer, Attorney General, three (3) public service commissioners, three (3) Mississippi Transportation Commissioners, Commissioner of Insurance, Commissioner of Agriculture and Commerce, Senators and members of the House of Representatives in the Legislature,'
       citation: 'Miss. Code Ann. 23-15-193(1)'
     stagger: []
     term_years:
       value: 4
-      source_url: 'https://billstatus.ls.state.ms.us/documents/2025/pdf/HB/0200-0299/HB0291SG.pdf'
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/0200-0299/HB0291SG.htm'
       quote: 'All such officers shall hold their offices for a term of four (4) years, and until their successors are elected and qualified.'
       citation: 'Miss. Code Ann. 23-15-193(1)'
     term_limit_terms: null
@@ -610,10 +670,20 @@ statewide:
     track_set: 'ms_partisan'
     partisan:
       value: true
-      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/pdf/SB/2300-2399/SB2358SG.pdf'
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/html/SB/2300-2399/SB2358SG.htm'
       quote: 'Candidates for Lieutenant Governor, Attorney General, Secretary of State, State Treasurer, Auditor of Public Accounts, Commissioner of Insurance, Commissioner of Agriculture and Commerce, State Highway Commissioner and State Public Service Commissioner, the amount determined by the state executive committee of the party pursuant to subsection (2) of this section but no less than Five Hundred Dollars ($500.00) and no more than Two Thousand Five Hundred Dollars ($2,500.00).'
       citation: 'Miss. Code Ann. 23-15-297(1)(b)'
-    powers: []
+    powers:
+      - power: 'utility-rates'
+        relevance: 3
+        source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/0900-0999/HB0943CS.htm'
+        quote: 'the Public Service Commission shall have exclusive original jurisdiction over the intrastate business and property of public utilities and, for purposes of clarification of the existing scope of said exclusive original jurisdiction, such exclusive original jurisdiction extends, but is not limited to: the establishment of retail rates;'
+        citation: 'Miss. Code Ann. 77-3-5'
+      - power: 'utility-resource-plans'
+        relevance: 3
+        source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/0900-0999/HB0943CS.htm'
+        quote: '(2) No person shall construct, acquire, extend or operate equipment for manufacture, generating, transmitting or distributing electricity for any intrastate or interstate sale to or for the public for compensation without first having obtained from the commission a certificate that the present and future public convenience and necessity require or will require the operation of such equipment or facility.'
+        citation: 'Miss. Code Ann. 77-3-11(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -647,13 +717,13 @@ statewide:
       label_pattern: 'Northern District'
     body_size:
       value: 3
-      source_url: 'https://billstatus.ls.state.ms.us/documents/2025/pdf/HB/0200-0299/HB0291SG.pdf'
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/0200-0299/HB0291SG.htm'
       quote: 'At the election in 2023, and every four (4) years thereafter, there shall be elected a Governor, Lieutenant Governor, Secretary of State, Auditor of Public Accounts, State Treasurer, Attorney General, three (3) public service commissioners, three (3) Mississippi Transportation Commissioners, Commissioner of Insurance, Commissioner of Agriculture and Commerce, Senators and members of the House of Representatives in the Legislature,'
       citation: 'Miss. Code Ann. 23-15-193(1)'
     stagger: []
     term_years:
       value: 4
-      source_url: 'https://billstatus.ls.state.ms.us/documents/2025/pdf/HB/0200-0299/HB0291SG.pdf'
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/0200-0299/HB0291SG.htm'
       quote: 'All such officers shall hold their offices for a term of four (4) years, and until their successors are elected and qualified.'
       citation: 'Miss. Code Ann. 23-15-193(1)'
     term_limit_terms: null
@@ -693,13 +763,13 @@ statewide:
       label_pattern: 'Central District'
     body_size:
       value: 3
-      source_url: 'https://billstatus.ls.state.ms.us/documents/2025/pdf/HB/0200-0299/HB0291SG.pdf'
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/0200-0299/HB0291SG.htm'
       quote: 'At the election in 2023, and every four (4) years thereafter, there shall be elected a Governor, Lieutenant Governor, Secretary of State, Auditor of Public Accounts, State Treasurer, Attorney General, three (3) public service commissioners, three (3) Mississippi Transportation Commissioners, Commissioner of Insurance, Commissioner of Agriculture and Commerce, Senators and members of the House of Representatives in the Legislature,'
       citation: 'Miss. Code Ann. 23-15-193(1)'
     stagger: []
     term_years:
       value: 4
-      source_url: 'https://billstatus.ls.state.ms.us/documents/2025/pdf/HB/0200-0299/HB0291SG.pdf'
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/0200-0299/HB0291SG.htm'
       quote: 'All such officers shall hold their offices for a term of four (4) years, and until their successors are elected and qualified.'
       citation: 'Miss. Code Ann. 23-15-193(1)'
     term_limit_terms: null
@@ -739,13 +809,13 @@ statewide:
       label_pattern: 'Southern District'
     body_size:
       value: 3
-      source_url: 'https://billstatus.ls.state.ms.us/documents/2025/pdf/HB/0200-0299/HB0291SG.pdf'
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/0200-0299/HB0291SG.htm'
       quote: 'At the election in 2023, and every four (4) years thereafter, there shall be elected a Governor, Lieutenant Governor, Secretary of State, Auditor of Public Accounts, State Treasurer, Attorney General, three (3) public service commissioners, three (3) Mississippi Transportation Commissioners, Commissioner of Insurance, Commissioner of Agriculture and Commerce, Senators and members of the House of Representatives in the Legislature,'
       citation: 'Miss. Code Ann. 23-15-193(1)'
     stagger: []
     term_years:
       value: 4
-      source_url: 'https://billstatus.ls.state.ms.us/documents/2025/pdf/HB/0200-0299/HB0291SG.pdf'
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/0200-0299/HB0291SG.htm'
       quote: 'All such officers shall hold their offices for a term of four (4) years, and until their successors are elected and qualified.'
       citation: 'Miss. Code Ann. 23-15-193(1)'
     term_limit_terms: null
@@ -798,7 +868,12 @@ statewide:
     schedule: 'ms_pension_board'
     track_set: 'ms_pension_board'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://billstatus.ls.state.ms.us/documents/2024/html/HB/1500-1599/HB1590CS.htm'
+        quote: '(4) Subject to the above terms, conditions, limitations and restrictions, the board shall have power to sell, assign, transfer and dispose of any of the securities and investments of the system, provided that said sale, assignment or transfer has the majority approval of the entire board.'
+        citation: 'Miss. Code Ann. 25-11-121(4)'
     pay: null
     pay_range: null
     benefits: null
@@ -824,7 +899,7 @@ legislature:
     term_limit_terms: null
     partisan:
       value: true
-      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/pdf/SB/2300-2399/SB2358SG.pdf'
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/html/SB/2300-2399/SB2358SG.htm'
       quote: 'All candidates, upon entering the race for party nominations for office, shall first pay to the proper officer as provided for in Section 23-15-299 for each primary election the following amounts:'
       citation: 'Miss. Code Ann. 23-15-297(1)(c)'
     pay:
@@ -853,7 +928,12 @@ legislature:
         source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
         quote: 'No person shall be a Senator who shall not have attained the age of twenty-five years, who shall not have been a qualified elector of the State four years, and who shall not be an actual resident of the district or territory he may be chosen to represent for two years before his election.'
         citation: 'Miss. Const. art. 4, sec. 42'
-    job_restrictions: []
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not hold an office in the executive or judicial department: accepting one vacates the seat'
+        source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+        quote: 'The acceptance of an office in either of said departments shall, of itself, and at once, vacate any and all offices held by the person so accepting in either of the other departments.'
+        citation: 'Miss. Const. art. 1, sec. 2'
   - office_type: 'state-house'
     title: 'State Representative, District {label}'
     seats_per_district: null
@@ -870,7 +950,7 @@ legislature:
     term_limit_terms: null
     partisan:
       value: true
-      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/pdf/SB/2300-2399/SB2358SG.pdf'
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/html/SB/2300-2399/SB2358SG.htm'
       quote: 'All candidates, upon entering the race for party nominations for office, shall first pay to the proper officer as provided for in Section 23-15-299 for each primary election the following amounts:'
       citation: 'Miss. Code Ann. 23-15-297(1)(c)'
     pay:
@@ -899,12 +979,17 @@ legislature:
         source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
         quote: 'No person shall be a member of the House of Representatives who shall not have attained the age of twenty-one (21) years, and who shall not be a qualified elector of the State, and who shall not have been a resident citizen of the State for four (4) years, and within the district such person seeks to serve for two (2) years, immediately preceding his election.'
         citation: 'Miss. Const. art. 4, sec. 41'
-    job_restrictions: []
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not hold an office in the executive or judicial department: accepting one vacates the seat'
+        source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+        quote: 'The acceptance of an office in either of said departments shall, of itself, and at once, vacate any and all offices held by the person so accepting in either of the other departments.'
+        citation: 'Miss. Const. art. 1, sec. 2'
 federal:
   us_house:
     partisan:
       value: true
-      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/pdf/SB/2300-2399/SB2358SG.pdf'
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/html/SB/2300-2399/SB2358SG.htm'
       quote: 'Candidates for United States Representative, the amount determined by the state executive committee of the party pursuant to subsection (2) of this section but no less than Five Hundred Dollars ($500.00) and no more than Two Thousand Five Hundred Dollars ($2,500.00).'
       citation: 'Miss. Code Ann. 23-15-297(1)(h)'
     schedule: 'ms_federal'
@@ -912,7 +997,7 @@ federal:
   us_senate:
     partisan:
       value: true
-      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/pdf/SB/2300-2399/SB2358SG.pdf'
+      source_url: 'https://billstatus.ls.state.ms.us/documents/2022/html/SB/2300-2399/SB2358SG.htm'
       quote: 'Candidates for United States Senator, the amount determined by the state executive committee of the party pursuant to subsection (2) of this section but no less than One Thousand Dollars ($1,000.00) and no more than Five Thousand Dollars ($5,000.00).'
       citation: 'Miss. Code Ann. 23-15-297(1)(g)'
     schedule: 'ms_federal'

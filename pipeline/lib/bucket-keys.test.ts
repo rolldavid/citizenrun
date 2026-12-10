@@ -287,3 +287,80 @@ describe('the data operations key builders', () => {
     expect(isPrivateKey(bucketKeys.runRecord('2026-12-06', RECORD_ID))).toBe(false);
   });
 });
+
+describe('the browser collection keys (D-1005)', () => {
+  const SHA = 'b'.repeat(64);
+
+  it('give the exact keys', () => {
+    expect(bucketKeys.browserHostModes()).toBe('pipeline-state/browser/host-modes.json');
+    expect(bucketKeys.browserProbe('2026-12-09')).toBe(
+      'pipeline-state/browser/probe/2026-12-09.json',
+    );
+    expect(bucketKeys.browserManifest('12345-1')).toBe(
+      'pipeline-state/browser/manifests/12345-1.ndjson.gz',
+    );
+    expect(bucketKeys.collected('nh-sos', '20261209T101500Z', 'html')).toBe(
+      'collected/nh-sos/20261209T101500Z.html',
+    );
+    expect(bucketKeys.collectedMeta('nh-sos', '20261209T101500Z')).toBe(
+      'collected/nh-sos/20261209T101500Z.meta.json',
+    );
+    expect(bucketKeys.fixtureCapture('local-abc', SHA, 'pdf')).toBe(
+      `fixtures-capture/local-abc/${SHA}.pdf`,
+    );
+    expect(bucketKeys.corpusLawLedger('2026-12')).toBe('pipeline-state/corpus-law/2026-12.json');
+    expect(bucketKeys.coverageDiff('20261201T000000Z-full', '20261209T000000Z-full')).toBe(
+      'reports/coverage-diff/20261201T000000Z-full..20261209T000000Z-full.json',
+    );
+    expect(bucketKeys.collectedPrefix()).toBe('collected/');
+    expect(bucketKeys.collectedPrefix('nh-sos')).toBe('collected/nh-sos/');
+    expect(bucketKeys.fixtureCapturePrefix()).toBe('fixtures-capture/');
+  });
+
+  it('a collected json copy never takes its sidecar key', () => {
+    expect(bucketKeys.collected('nh-sos', '20261209T101500Z', 'json')).not.toBe(
+      bucketKeys.collectedMeta('nh-sos', '20261209T101500Z'),
+    );
+  });
+
+  it('refuse a bad date, run id, source id, stamp, hash, extension, month or version', () => {
+    expect(() => bucketKeys.browserProbe('2026-02-30')).toThrow(BucketKeyError);
+    expect(() => bucketKeys.browserManifest('run/1')).toThrow(BucketKeyError);
+    expect(() => bucketKeys.collected('NH-SOS', '20261209T101500Z', 'html')).toThrow(
+      BucketKeyError,
+    );
+    expect(() => bucketKeys.collected('../x', '20261209T101500Z', 'html')).toThrow(BucketKeyError);
+    expect(() => bucketKeys.collected('nh-sos', '2026-12-09T10:15:00Z', 'html')).toThrow(
+      BucketKeyError,
+    );
+    expect(() => bucketKeys.collected('nh-sos', '20261309T101500Z', 'html')).toThrow(
+      BucketKeyError,
+    );
+    expect(() => bucketKeys.collected('nh-sos', '20261209T101500Z', 'meta.json')).toThrow(
+      BucketKeyError,
+    );
+    expect(() => bucketKeys.collectedMeta('nh-sos', 'now')).toThrow(BucketKeyError);
+    expect(() => bucketKeys.fixtureCapture('local-abc', 'B'.repeat(64), 'pdf')).toThrow(
+      BucketKeyError,
+    );
+    expect(() => bucketKeys.fixtureCapture('local/abc', SHA, 'pdf')).toThrow(BucketKeyError);
+    expect(() => bucketKeys.fixtureCapture('local-abc', SHA, 'PDF')).toThrow(BucketKeyError);
+    expect(() => bucketKeys.corpusLawLedger('2026-13')).toThrow(BucketKeyError);
+    expect(() => bucketKeys.coverageDiff('latest', '20261209T000000Z-full')).toThrow(
+      BucketKeyError,
+    );
+    expect(() => bucketKeys.coverageDiff('20261201T000000Z-full', '../x')).toThrow(BucketKeyError);
+  });
+
+  it('none of the new keys is private', () => {
+    for (const key of [
+      bucketKeys.browserHostModes(),
+      bucketKeys.browserManifest('12345-1'),
+      bucketKeys.collected('nh-sos', '20261209T101500Z', 'html'),
+      bucketKeys.fixtureCapture('local-abc', SHA, 'pdf'),
+      bucketKeys.corpusLawLedger('2026-12'),
+    ]) {
+      expect(isPrivateKey(key)).toBe(false);
+    }
+  });
+});

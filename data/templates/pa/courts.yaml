@@ -41,7 +41,12 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=7&iFrame=true'
+        quote: 'The Supreme Court shall have exclusive jurisdiction of appeals from final orders of the courts of common pleas in the following classes of cases: (1) Matters prescribed by general rule. (2) The right to public office. (3) Matters where the qualifications, tenure or right to serve, or the manner of service, of any member of the judiciary is drawn in question. (4) Automatic review of sentences as provided by 42 Pa.C.S. §§ 9546(d) (relating to relief and order) and 9711(h) (relating to review of death sentence).'
+        citation: '42 Pa.C.S. § 722(4)'
     pay: null
     pay_range: null
     benefits: null
@@ -260,7 +265,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -333,7 +348,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -406,7 +431,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -479,7 +514,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -552,7 +597,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -625,7 +680,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -698,7 +763,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -771,7 +846,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -844,7 +929,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -917,7 +1012,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -990,7 +1095,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -1063,7 +1178,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -1136,7 +1261,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -1209,7 +1344,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -1282,7 +1427,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -1355,7 +1510,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -1428,7 +1593,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -1501,7 +1676,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -1574,7 +1759,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -1647,7 +1842,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -1720,7 +1925,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -1793,7 +2008,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -1866,7 +2091,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -1939,7 +2174,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -2012,7 +2257,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -2085,7 +2340,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -2158,7 +2423,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -2231,7 +2506,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -2304,7 +2589,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -2377,7 +2672,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -2450,7 +2755,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -2523,7 +2838,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -2596,7 +2921,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -2669,7 +3004,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -2742,7 +3087,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -2815,7 +3170,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -2888,7 +3253,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -2961,7 +3336,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -3034,7 +3419,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -3107,7 +3502,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -3180,7 +3585,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -3253,7 +3668,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -3326,7 +3751,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -3399,7 +3834,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -3472,7 +3917,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -3545,7 +4000,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -3618,7 +4083,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -3691,7 +4166,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -3764,7 +4249,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -3837,7 +4332,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -3910,7 +4415,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -3983,7 +4498,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -4056,7 +4581,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -4129,7 +4664,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -4202,7 +4747,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -4275,7 +4830,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -4348,7 +4913,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -4421,7 +4996,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -4494,7 +5079,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -4567,7 +5162,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=97&iFrame=true'
+        quote: 'In determining the sentence to be imposed the court shall, except as provided in subsection (a.1), consider and select one or more of the following alternatives, and may impose them consecutively or concurrently:'
+        citation: '42 Pa.C.S. § 9721(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM'
+        quote: 'Within ten days after the rendition of judgment by a lower court arising out of residential lease or within thirty days after a judgment by a lower court arising out of a nonresidential lease or a residential lease involving a victim of domestic violence, either party may appeal to the court of common pleas'
+        citation: 'Landlord and Tenant Act of 1951, § 513(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -4640,7 +5245,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'All candidates of political parties, as defined in section 801 of this act, for the offices of United States Senator, Representative in Congress and for all other elective public offices within this State, except that of presidential electors, shall be nominated'
       citation: '25 P.S. § 2862'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=11&iFrame=true'
+        quote: '(5) As commissioners to preside at arraignments, fix and accept bail, issue warrants and perform duties of a similar nature, including the jurisdiction of a committing magistrate in all criminal proceedings.'
+        citation: '42 Pa.C.S. § 1123(a)(5)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=11&iFrame=true'
+        quote: '(3) Matters arising under the act of April 6, 1951 (P.L.69, No.20), known as The Landlord and Tenant Act of 1951. The judges of the Philadelphia Municipal Court shall have the power to enter judgments exceeding $5,000 in matters arising under this subsection.'
+        citation: '42 Pa.C.S. § 1123(a)(3)'
     pay: null
     pay_range: null
     benefits: null

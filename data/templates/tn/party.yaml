@@ -1,7 +1,9 @@
 # Tennessee: party offices and precinct seats, one fragment of the state template
 # (PIPE-template-schema, D-950). The state executive committee members are elected by senatorial
 # district, which spans or splits counties, so each county party carries a placeholder office for
-# each seat it votes on (PIPE-expand steps 2 and 6).
+# each seat it votes on (PIPE-expand steps 2 and 6). A committee member holds the general
+# qualifications of Tenn. Code Ann. 8-18-101, which the election commissions list for the committee;
+# the entries state the citizenship row because their own `other` row replaces the common one.
 schema_version: 1
 state: 'TN'
 party_committee:
@@ -64,6 +66,11 @@ party_committee:
           source_url: 'https://elect.hamiltontn.gov/Portals/12/Candidate/12%20Qualifications%20for%20Office%20Updated%202017.pdf'
           quote: "In each party's primary, its voters in each senatorial district shall elect one (1) man and one (1) woman as members of the state executive committee."
           citation: 'Tenn. Code Ann. 2-13-103'
+        - kind: 'other'
+          value: 'United States and Tennessee citizen'
+          source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
+          quote: 'All persons 18 years of age who are US and TN citizens and have met the residency period required are qualified to hold office'
+          citation: 'Tenn. Code Ann. 8-18-101'
       job_restrictions: []
       district: null
       wikidata_position: null
@@ -109,6 +116,11 @@ party_committee:
           source_url: 'https://elect.hamiltontn.gov/Portals/12/Candidate/12%20Qualifications%20for%20Office%20Updated%202017.pdf'
           quote: "In each party's primary, its voters in each senatorial district shall elect one (1) man and one (1) woman as members of the state executive committee."
           citation: 'Tenn. Code Ann. 2-13-103'
+        - kind: 'other'
+          value: 'United States and Tennessee citizen'
+          source_url: 'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx'
+          quote: 'All persons 18 years of age who are US and TN citizens and have met the residency period required are qualified to hold office'
+          citation: 'Tenn. Code Ann. 8-18-101'
       job_restrictions: []
       district: null
       wikidata_position: null

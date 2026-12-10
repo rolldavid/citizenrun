@@ -56,7 +56,22 @@ government_types:
           source_url: https://www.siouxfalls.gov/files/assets/public/v/3/city-council/city-clerk/elections/2026-city-election-handbook.pdf
           quote: Candidates shall run for office without party designation and shall declare whether seeking an at-large or district seat;
           citation: Sioux Falls City Charter 6.01
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://www.siouxfalls.gov/government/council/about-the-council
+            quote: 'If an ordinance or resolution is vetoed by the Mayor, the veto may be overridden by an affirmative vote by 6 or more Council members.'
+            citation: City of Sioux Falls, About the Council
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://www.siouxfalls.gov/government/council/about-the-council
+            quote: 'If an ordinance or resolution is vetoed by the Mayor, the veto may be overridden by an affirmative vote by 6 or more Council members.'
+            citation: City of Sioux Falls, About the Council
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.siouxfalls.gov/government/council/about-the-council
+            quote: 'If an ordinance or resolution is vetoed by the Mayor, the veto may be overridden by an affirmative vote by 6 or more Council members.'
+            citation: City of Sioux Falls, About the Council
         pay:
           local: true
         pay_range: null
@@ -128,7 +143,77 @@ government_types:
           source_url: https://www.siouxfalls.gov/files/assets/public/v/3/city-council/city-clerk/elections/2026-city-election-handbook.pdf
           quote: Candidates shall run for office without party designation and shall declare whether seeking an at-large or district seat;
           citation: Sioux Falls City Charter 6.01
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://sdlegislature.gov/api/Statutes/11-4-1.html
+            quote: 'the governing body of any municipality may regulate and restrict the height, number of stories, and size of buildings and other structures; the percentage of lot that may be occupied; the size of the yards, courts, and other open spaces; the density of population; and the location and use of buildings, structures, and land for trade, industry, residence, flood plain, or other purposes.'
+            citation: SDCL 11-4-1
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://sdlegislature.gov/api/Statutes/11-10-12.html
+            quote: 'The governing body of a municipality may enact requirements for construction, alteration, movement, enlargement, replacement, repair, equipment, use and occupancy, location, removal, and demolition of a residential structure by adopting the 2024 edition of the International Residential Code, as published by the International Code Council, Incorporated.'
+            citation: SDCL 11-10-12
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://sdlegislature.gov/api/Statutes/10-6-138.html
+            quote: 'If the board of county commissioners has not adopted a formula pursuant to § 10-6-137 or 10-6-137.1, the governing board of a municipality in which the structures or property are located, or within three miles of the corporate limits of the municipality, may adopt a formula for assessed value pursuant to § 10-6-137 or 10-6-137.1.'
+            citation: SDCL 10-6-138
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://sdlegislature.gov/api/Statutes/9-29-18.html
+            quote: 'The chief of police shall perform such duties as shall be prescribed by the governing body for the preservation of the peace.'
+            citation: SDCL 9-29-18
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://sdlegislature.gov/api/Statutes/9-32-1.html
+            quote: 'Every municipality shall have power to do what may be necessary or expedient for the promotion of health or the suppression of disease.'
+            citation: SDCL 9-32-1
+          - power: local-transport-funding
+            relevance: 3
+            source_url: https://sdlegislature.gov/api/Statutes/9-45-1.html
+            quote: 'Every municipality may lay out, establish, open, vacate, construct, alter, widen, extend, improve, repair, grade, gravel, surface, pave, repave, bridge, construct a viaduct upon or over, erect equipment for street lighting in and otherwise improve, and establish and change the grade of roads, streets, alleys, sidewalks, and public grounds'
+            citation: SDCL 9-45-1
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://sdlegislature.gov/api/Statutes/9-21-19.html
+            quote: 'The annual appropriation ordinance of each municipality shall also contain the annual tax levy, which for all purposes except park purposes shall not exceed the limitations prescribed by law.'
+            citation: SDCL 9-21-19
+          - power: public-employee-bargaining
+            relevance: 3
+            source_url: https://sdlegislature.gov/api/Statutes/3-18-8.html
+            quote: 'If a settlement is reached with a labor or employee organization or organizations and the governing body, such governing body shall implement the settlement in the form of an agreement which shall be effective only upon approval by resolution of the governing body.'
+            citation: SDCL 3-18-8
+          - power: poll-worker-appointments
+            relevance: 3
+            source_url: https://sdlegislature.gov/api/Statutes/9-13-16.1.html
+            quote: 'Each voting precinct shall be presided over by an election board consisting of a minimum of two precinct deputies and one precinct superintendent appointed by the governing body.'
+            citation: SDCL 9-13-16.1
+          - power: local-campaign-finance
+            relevance: 2
+            source_url: https://sdlegislature.gov/api/Statutes/9-12-16.html
+            quote: 'The municipal governing body may adopt an ordinance to make the provisions of chapter 12-27 applicable to municipal elections.'
+            citation: SDCL 9-12-16
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://sdlegislature.gov/api/Statutes/9-22-6.html
+            quote: 'The governing body shall designate the depository or depositories in which the funds belonging to the municipality shall be deposited.'
+            citation: SDCL 9-22-6
+          - power: assessment-appeals
+            relevance: 2
+            source_url: https://sdlegislature.gov/api/Statutes/10-11-13.html
+            quote: 'The board of supervisors of each township and the governing body of each incorporated municipality, together with a member of the school board or school boards whose district comprises all or a part of the township or municipality, shall meet on the third Monday of March for the purpose of equalizing the assessment of property in each township or municipality.'
+            citation: SDCL 10-11-13
+          - power: water-supply-rates
+            relevance: 2
+            source_url: https://sdlegislature.gov/api/Statutes/9-47-1.html
+            quote: 'Every municipality may construct, establish, operate, and maintain a system of waterworks and facilities in connection therewith; may regulate the distribution and use of water supplied thereby;'
+            citation: SDCL 9-47-1
+          - power: public-power-governance
+            relevance: 2
+            source_url: https://sdlegislature.gov/api/Statutes/9-39-1.html
+            quote: 'Every municipality shall have power to construct, operate, and maintain any system or part thereof to provide light, heat, and power;'
+            citation: SDCL 9-39-1
         pay:
           local: true
         pay_range: null
@@ -188,7 +273,77 @@ government_types:
           source_url: https://www.siouxfalls.gov/files/assets/public/v/3/city-council/city-clerk/elections/2026-city-election-handbook.pdf
           quote: Candidates shall run for office without party designation and shall declare whether seeking an at-large or district seat;
           citation: Sioux Falls City Charter 6.01
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://sdlegislature.gov/api/Statutes/11-4-1.html
+            quote: 'the governing body of any municipality may regulate and restrict the height, number of stories, and size of buildings and other structures; the percentage of lot that may be occupied; the size of the yards, courts, and other open spaces; the density of population; and the location and use of buildings, structures, and land for trade, industry, residence, flood plain, or other purposes.'
+            citation: SDCL 11-4-1
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://sdlegislature.gov/api/Statutes/11-10-12.html
+            quote: 'The governing body of a municipality may enact requirements for construction, alteration, movement, enlargement, replacement, repair, equipment, use and occupancy, location, removal, and demolition of a residential structure by adopting the 2024 edition of the International Residential Code, as published by the International Code Council, Incorporated.'
+            citation: SDCL 11-10-12
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://sdlegislature.gov/api/Statutes/10-6-138.html
+            quote: 'If the board of county commissioners has not adopted a formula pursuant to § 10-6-137 or 10-6-137.1, the governing board of a municipality in which the structures or property are located, or within three miles of the corporate limits of the municipality, may adopt a formula for assessed value pursuant to § 10-6-137 or 10-6-137.1.'
+            citation: SDCL 10-6-138
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://sdlegislature.gov/api/Statutes/9-29-18.html
+            quote: 'The chief of police shall perform such duties as shall be prescribed by the governing body for the preservation of the peace.'
+            citation: SDCL 9-29-18
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://sdlegislature.gov/api/Statutes/9-32-1.html
+            quote: 'Every municipality shall have power to do what may be necessary or expedient for the promotion of health or the suppression of disease.'
+            citation: SDCL 9-32-1
+          - power: local-transport-funding
+            relevance: 3
+            source_url: https://sdlegislature.gov/api/Statutes/9-45-1.html
+            quote: 'Every municipality may lay out, establish, open, vacate, construct, alter, widen, extend, improve, repair, grade, gravel, surface, pave, repave, bridge, construct a viaduct upon or over, erect equipment for street lighting in and otherwise improve, and establish and change the grade of roads, streets, alleys, sidewalks, and public grounds'
+            citation: SDCL 9-45-1
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://sdlegislature.gov/api/Statutes/9-21-19.html
+            quote: 'The annual appropriation ordinance of each municipality shall also contain the annual tax levy, which for all purposes except park purposes shall not exceed the limitations prescribed by law.'
+            citation: SDCL 9-21-19
+          - power: public-employee-bargaining
+            relevance: 3
+            source_url: https://sdlegislature.gov/api/Statutes/3-18-8.html
+            quote: 'If a settlement is reached with a labor or employee organization or organizations and the governing body, such governing body shall implement the settlement in the form of an agreement which shall be effective only upon approval by resolution of the governing body.'
+            citation: SDCL 3-18-8
+          - power: poll-worker-appointments
+            relevance: 3
+            source_url: https://sdlegislature.gov/api/Statutes/9-13-16.1.html
+            quote: 'Each voting precinct shall be presided over by an election board consisting of a minimum of two precinct deputies and one precinct superintendent appointed by the governing body.'
+            citation: SDCL 9-13-16.1
+          - power: local-campaign-finance
+            relevance: 2
+            source_url: https://sdlegislature.gov/api/Statutes/9-12-16.html
+            quote: 'The municipal governing body may adopt an ordinance to make the provisions of chapter 12-27 applicable to municipal elections.'
+            citation: SDCL 9-12-16
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://sdlegislature.gov/api/Statutes/9-22-6.html
+            quote: 'The governing body shall designate the depository or depositories in which the funds belonging to the municipality shall be deposited.'
+            citation: SDCL 9-22-6
+          - power: assessment-appeals
+            relevance: 2
+            source_url: https://sdlegislature.gov/api/Statutes/10-11-13.html
+            quote: 'The board of supervisors of each township and the governing body of each incorporated municipality, together with a member of the school board or school boards whose district comprises all or a part of the township or municipality, shall meet on the third Monday of March for the purpose of equalizing the assessment of property in each township or municipality.'
+            citation: SDCL 10-11-13
+          - power: water-supply-rates
+            relevance: 2
+            source_url: https://sdlegislature.gov/api/Statutes/9-47-1.html
+            quote: 'Every municipality may construct, establish, operate, and maintain a system of waterworks and facilities in connection therewith; may regulate the distribution and use of water supplied thereby;'
+            citation: SDCL 9-47-1
+          - power: public-power-governance
+            relevance: 2
+            source_url: https://sdlegislature.gov/api/Statutes/9-39-1.html
+            quote: 'Every municipality shall have power to construct, operate, and maintain any system or part thereof to provide light, heat, and power;'
+            citation: SDCL 9-39-1
         pay:
           local: true
         pay_range: null
@@ -236,7 +391,77 @@ government_types:
           source_url: https://sdlegislature.gov/api/Statutes/9-13-21.html
           quote: The names of the candidates for each office to be voted for in the precinct shall be arranged without any other designation than that of the office for which they are candidates.
           citation: SDCL 9-13-21
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://sdlegislature.gov/api/Statutes/11-4-1.html
+            quote: 'the governing body of any municipality may regulate and restrict the height, number of stories, and size of buildings and other structures; the percentage of lot that may be occupied; the size of the yards, courts, and other open spaces; the density of population; and the location and use of buildings, structures, and land for trade, industry, residence, flood plain, or other purposes.'
+            citation: SDCL 11-4-1
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://sdlegislature.gov/api/Statutes/11-10-12.html
+            quote: 'The governing body of a municipality may enact requirements for construction, alteration, movement, enlargement, replacement, repair, equipment, use and occupancy, location, removal, and demolition of a residential structure by adopting the 2024 edition of the International Residential Code, as published by the International Code Council, Incorporated.'
+            citation: SDCL 11-10-12
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://sdlegislature.gov/api/Statutes/10-6-138.html
+            quote: 'If the board of county commissioners has not adopted a formula pursuant to § 10-6-137 or 10-6-137.1, the governing board of a municipality in which the structures or property are located, or within three miles of the corporate limits of the municipality, may adopt a formula for assessed value pursuant to § 10-6-137 or 10-6-137.1.'
+            citation: SDCL 10-6-138
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://sdlegislature.gov/api/Statutes/9-29-18.html
+            quote: 'The chief of police shall perform such duties as shall be prescribed by the governing body for the preservation of the peace.'
+            citation: SDCL 9-29-18
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://sdlegislature.gov/api/Statutes/9-32-1.html
+            quote: 'Every municipality shall have power to do what may be necessary or expedient for the promotion of health or the suppression of disease.'
+            citation: SDCL 9-32-1
+          - power: local-transport-funding
+            relevance: 3
+            source_url: https://sdlegislature.gov/api/Statutes/9-45-1.html
+            quote: 'Every municipality may lay out, establish, open, vacate, construct, alter, widen, extend, improve, repair, grade, gravel, surface, pave, repave, bridge, construct a viaduct upon or over, erect equipment for street lighting in and otherwise improve, and establish and change the grade of roads, streets, alleys, sidewalks, and public grounds'
+            citation: SDCL 9-45-1
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://sdlegislature.gov/api/Statutes/9-21-19.html
+            quote: 'The annual appropriation ordinance of each municipality shall also contain the annual tax levy, which for all purposes except park purposes shall not exceed the limitations prescribed by law.'
+            citation: SDCL 9-21-19
+          - power: public-employee-bargaining
+            relevance: 3
+            source_url: https://sdlegislature.gov/api/Statutes/3-18-8.html
+            quote: 'If a settlement is reached with a labor or employee organization or organizations and the governing body, such governing body shall implement the settlement in the form of an agreement which shall be effective only upon approval by resolution of the governing body.'
+            citation: SDCL 3-18-8
+          - power: poll-worker-appointments
+            relevance: 3
+            source_url: https://sdlegislature.gov/api/Statutes/9-13-16.1.html
+            quote: 'Each voting precinct shall be presided over by an election board consisting of a minimum of two precinct deputies and one precinct superintendent appointed by the governing body.'
+            citation: SDCL 9-13-16.1
+          - power: local-campaign-finance
+            relevance: 2
+            source_url: https://sdlegislature.gov/api/Statutes/9-12-16.html
+            quote: 'The municipal governing body may adopt an ordinance to make the provisions of chapter 12-27 applicable to municipal elections.'
+            citation: SDCL 9-12-16
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://sdlegislature.gov/api/Statutes/9-22-6.html
+            quote: 'The governing body shall designate the depository or depositories in which the funds belonging to the municipality shall be deposited.'
+            citation: SDCL 9-22-6
+          - power: assessment-appeals
+            relevance: 2
+            source_url: https://sdlegislature.gov/api/Statutes/10-11-13.html
+            quote: 'The board of supervisors of each township and the governing body of each incorporated municipality, together with a member of the school board or school boards whose district comprises all or a part of the township or municipality, shall meet on the third Monday of March for the purpose of equalizing the assessment of property in each township or municipality.'
+            citation: SDCL 10-11-13
+          - power: water-supply-rates
+            relevance: 2
+            source_url: https://sdlegislature.gov/api/Statutes/9-47-1.html
+            quote: 'Every municipality may construct, establish, operate, and maintain a system of waterworks and facilities in connection therewith; may regulate the distribution and use of water supplied thereby;'
+            citation: SDCL 9-47-1
+          - power: public-power-governance
+            relevance: 2
+            source_url: https://sdlegislature.gov/api/Statutes/9-39-1.html
+            quote: 'Every municipality shall have power to construct, operate, and maintain any system or part thereof to provide light, heat, and power;'
+            citation: SDCL 9-39-1
         pay: null
         pay_range: null
         benefits: null
@@ -275,7 +500,32 @@ government_types:
         schedule: sd_muni_township_meeting
         track_set: sd_muni_meeting
         partisan: null
-        powers: []
+        powers:
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://sdlegislature.gov/api/Statutes/31-13-1.html
+            quote: 'The board of township supervisors shall construct, repair, and maintain all of the township roads within the township'
+            citation: SDCL 31-13-1
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://sdlegislature.gov/api/Statutes/8-10-2.html
+            quote: 'The township clerk shall notify the county auditor by the last day of March of the amount of the taxes levied by the board of supervisors.'
+            citation: SDCL 8-10-2
+          - power: assessment-appeals
+            relevance: 2
+            source_url: https://sdlegislature.gov/api/Statutes/8-5-6.html
+            quote: 'The township board of supervisors shall perform the duties of a board of equalization of township assessments, as provided in the section of this code relating to assessment and taxation.'
+            citation: SDCL 8-5-6
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://sdlegislature.gov/api/Statutes/8-10-5.html
+            quote: 'The board of supervisors of any township shall select depositories for township funds upon the failure or refusal of the voters to select depositories at such annual township meeting'
+            citation: SDCL 8-10-5
+          - power: local-campaign-finance
+            relevance: 2
+            source_url: https://sdlegislature.gov/api/Statutes/8-3-21.html
+            quote: 'The township governing body may, by ordinance or resolution, adopt the provisions of chapter 12-27.'
+            citation: SDCL 8-3-21
         pay: null
         pay_range: null
         benefits: null
@@ -309,7 +559,12 @@ government_types:
         schedule: sd_muni_township_meeting
         track_set: sd_muni_meeting
         partisan: null
-        powers: []
+        powers:
+          - power: election-administration
+            relevance: 2
+            source_url: https://sdlegislature.gov/api/Statutes/8-3-17.html
+            quote: 'The canvass having been completed, a statement of the result shall be entered at length by the clerk in the minutes and publicly read by him to the meeting.'
+            citation: SDCL 8-3-17
         pay:
           local: true
         pay_range: null
@@ -353,7 +608,12 @@ government_types:
         schedule: sd_muni_township_meeting
         track_set: sd_muni_meeting
         partisan: null
-        powers: []
+        powers:
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://sdlegislature.gov/api/Statutes/8-7-2.html
+            quote: 'The township treasurer shall receive and take charge of all money belonging to the township or which is by law required to be paid into the township treasury'
+            citation: SDCL 8-7-2
         pay:
           local: true
         pay_range: null

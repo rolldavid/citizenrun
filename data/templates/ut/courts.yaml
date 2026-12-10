@@ -22,6 +22,18 @@ statewide:
       quote: 'After the first term of appointment under Subsection (2)(a), the term of office of a justice of the Supreme Court is 10 years and commences on the first Monday in January following the date of election.'
       citation: 'Utah Code 78A-3-101(2)(b)'
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://le.utah.gov/xcode/Title78A/Chapter3/C78A-3-S101_2026013120260131.html'
+      quote: 'After the first term of appointment under Subsection (2)(a), the term of office of a justice of the Supreme Court is 10 years and commences on the first Monday in January following the date of election.'
+      citation: 'Utah Code 78A-3-101(2)(b)'
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter12/C20A-12-S201_2026031320260313.html'
+        quote: 'If the justice or judge receives more yes votes than no votes, the justice or judge is retained for the term of office provided by law.'
+        citation: 'Utah Code 20A-12-201(5)(a)'
+      comparison: 'more_than'
     schedule: 'ut_court_retention'
     track_set: 'ut_court_retention'
     partisan:
@@ -89,6 +101,18 @@ statewide:
       quote: 'After the first term of appointment under Subsection (1)(b), the term of office of a judge of the Court of Appeals is six years and commences on the first Monday in January, next following the date of election.'
       citation: 'Utah Code 78A-4-102(1)(c)'
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://le.utah.gov/xcode/Title78A/Chapter4/C78A-4-S102_2026031320260313.html'
+      quote: 'After the first term of appointment under Subsection (1)(b), the term of office of a judge of the Court of Appeals is six years and commences on the first Monday in January, next following the date of election.'
+      citation: 'Utah Code 78A-4-102(1)(c)'
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter12/C20A-12-S201_2026031320260313.html'
+        quote: 'If the justice or judge receives more yes votes than no votes, the justice or judge is retained for the term of office provided by law.'
+        citation: 'Utah Code 20A-12-201(5)(a)'
+      comparison: 'more_than'
     schedule: 'ut_court_retention'
     track_set: 'ut_court_retention'
     partisan:
@@ -156,6 +180,18 @@ statewide:
       quote: 'After the initial term described in Subsection (1), the term of office of a judge of the Business and Chancery Court is six years and commences on the first Monday in January following the date of election.'
       citation: 'Utah Code 78A-5a-201(2)'
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://le.utah.gov/xcode/Title78A/Chapter5a/C78A-5a-S201_2023050320240701.html'
+      quote: 'After the initial term described in Subsection (1), the term of office of a judge of the Business and Chancery Court is six years and commences on the first Monday in January following the date of election.'
+      citation: 'Utah Code 78A-5a-201(2)'
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter12/C20A-12-S201_2026031320260313.html'
+        quote: 'If the justice or judge receives more yes votes than no votes, the justice or judge is retained for the term of office provided by law.'
+        citation: 'Utah Code 20A-12-201(5)(a)'
+      comparison: 'more_than'
     schedule: 'ut_court_retention'
     track_set: 'ut_court_retention'
     partisan:
@@ -223,6 +259,18 @@ statewide:
       quote: 'After the first term of appointment under Subsection (1)(a), the term of office for a judge of the district court is six years, and commences on the first Monday in January, next following the date of election.'
       citation: 'Utah Code 78A-5-105(1)(b)'
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://le.utah.gov/xcode/Title78A/Chapter5/C78A-5-S105_2026031320260313.html'
+      quote: 'After the first term of appointment under Subsection (1)(a), the term of office for a judge of the district court is six years, and commences on the first Monday in January, next following the date of election.'
+      citation: 'Utah Code 78A-5-105(1)(b)'
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter12/C20A-12-S201_2026031320260313.html'
+        quote: 'If the justice or judge receives more yes votes than no votes, the justice or judge is retained for the term of office provided by law.'
+        citation: 'Utah Code 20A-12-201(5)(a)'
+      comparison: 'more_than'
     schedule: 'ut_court_retention'
     track_set: 'ut_court_retention'
     partisan:
@@ -230,7 +278,17 @@ statewide:
       source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S9_1800010118000101.html'
       quote: 'Judicial retention elections shall be held on a nonpartisan ballot in a manner provided by statute.'
       citation: 'Utah Const. art. VIII, sec. 9'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://le.utah.gov/xcode/Title78A/Chapter5/C78A-5-S102_2026050620260506.html'
+        quote: 'Except as otherwise provided by the Utah Constitution or by statute, the district court has original jurisdiction in all matters civil and criminal.'
+        citation: 'Utah Code 78A-5-102(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://le.utah.gov/xcode/Title78B/Chapter6/C78B-6-S811_2026050620260506.html'
+        quote: 'issue an order of restitution regardless of whether a judgment is entered.'
+        citation: 'Utah Code 78B-6-811(1)(a)(ii)'
     pay: null
     pay_range: null
     benefits: null
@@ -296,6 +354,18 @@ statewide:
       quote: 'After the first term of appointment under Subsection (1)(a), the term of office for a judge of the district court is six years, and commences on the first Monday in January, next following the date of election.'
       citation: 'Utah Code 78A-5-105(1)(b)'
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://le.utah.gov/xcode/Title78A/Chapter5/C78A-5-S105_2026031320260313.html'
+      quote: 'After the first term of appointment under Subsection (1)(a), the term of office for a judge of the district court is six years, and commences on the first Monday in January, next following the date of election.'
+      citation: 'Utah Code 78A-5-105(1)(b)'
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter12/C20A-12-S201_2026031320260313.html'
+        quote: 'If the justice or judge receives more yes votes than no votes, the justice or judge is retained for the term of office provided by law.'
+        citation: 'Utah Code 20A-12-201(5)(a)'
+      comparison: 'more_than'
     schedule: 'ut_court_retention'
     track_set: 'ut_court_retention'
     partisan:
@@ -303,7 +373,17 @@ statewide:
       source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S9_1800010118000101.html'
       quote: 'Judicial retention elections shall be held on a nonpartisan ballot in a manner provided by statute.'
       citation: 'Utah Const. art. VIII, sec. 9'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://le.utah.gov/xcode/Title78A/Chapter5/C78A-5-S102_2026050620260506.html'
+        quote: 'Except as otherwise provided by the Utah Constitution or by statute, the district court has original jurisdiction in all matters civil and criminal.'
+        citation: 'Utah Code 78A-5-102(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://le.utah.gov/xcode/Title78B/Chapter6/C78B-6-S811_2026050620260506.html'
+        quote: 'issue an order of restitution regardless of whether a judgment is entered.'
+        citation: 'Utah Code 78B-6-811(1)(a)(ii)'
     pay: null
     pay_range: null
     benefits: null
@@ -369,6 +449,18 @@ statewide:
       quote: 'After the first term of appointment under Subsection (1)(a), the term of office for a judge of the district court is six years, and commences on the first Monday in January, next following the date of election.'
       citation: 'Utah Code 78A-5-105(1)(b)'
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://le.utah.gov/xcode/Title78A/Chapter5/C78A-5-S105_2026031320260313.html'
+      quote: 'After the first term of appointment under Subsection (1)(a), the term of office for a judge of the district court is six years, and commences on the first Monday in January, next following the date of election.'
+      citation: 'Utah Code 78A-5-105(1)(b)'
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter12/C20A-12-S201_2026031320260313.html'
+        quote: 'If the justice or judge receives more yes votes than no votes, the justice or judge is retained for the term of office provided by law.'
+        citation: 'Utah Code 20A-12-201(5)(a)'
+      comparison: 'more_than'
     schedule: 'ut_court_retention'
     track_set: 'ut_court_retention'
     partisan:
@@ -376,7 +468,17 @@ statewide:
       source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S9_1800010118000101.html'
       quote: 'Judicial retention elections shall be held on a nonpartisan ballot in a manner provided by statute.'
       citation: 'Utah Const. art. VIII, sec. 9'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://le.utah.gov/xcode/Title78A/Chapter5/C78A-5-S102_2026050620260506.html'
+        quote: 'Except as otherwise provided by the Utah Constitution or by statute, the district court has original jurisdiction in all matters civil and criminal.'
+        citation: 'Utah Code 78A-5-102(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://le.utah.gov/xcode/Title78B/Chapter6/C78B-6-S811_2026050620260506.html'
+        quote: 'issue an order of restitution regardless of whether a judgment is entered.'
+        citation: 'Utah Code 78B-6-811(1)(a)(ii)'
     pay: null
     pay_range: null
     benefits: null
@@ -442,6 +544,18 @@ statewide:
       quote: 'After the first term of appointment under Subsection (1)(a), the term of office for a judge of the district court is six years, and commences on the first Monday in January, next following the date of election.'
       citation: 'Utah Code 78A-5-105(1)(b)'
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://le.utah.gov/xcode/Title78A/Chapter5/C78A-5-S105_2026031320260313.html'
+      quote: 'After the first term of appointment under Subsection (1)(a), the term of office for a judge of the district court is six years, and commences on the first Monday in January, next following the date of election.'
+      citation: 'Utah Code 78A-5-105(1)(b)'
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter12/C20A-12-S201_2026031320260313.html'
+        quote: 'If the justice or judge receives more yes votes than no votes, the justice or judge is retained for the term of office provided by law.'
+        citation: 'Utah Code 20A-12-201(5)(a)'
+      comparison: 'more_than'
     schedule: 'ut_court_retention'
     track_set: 'ut_court_retention'
     partisan:
@@ -449,7 +563,17 @@ statewide:
       source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S9_1800010118000101.html'
       quote: 'Judicial retention elections shall be held on a nonpartisan ballot in a manner provided by statute.'
       citation: 'Utah Const. art. VIII, sec. 9'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://le.utah.gov/xcode/Title78A/Chapter5/C78A-5-S102_2026050620260506.html'
+        quote: 'Except as otherwise provided by the Utah Constitution or by statute, the district court has original jurisdiction in all matters civil and criminal.'
+        citation: 'Utah Code 78A-5-102(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://le.utah.gov/xcode/Title78B/Chapter6/C78B-6-S811_2026050620260506.html'
+        quote: 'issue an order of restitution regardless of whether a judgment is entered.'
+        citation: 'Utah Code 78B-6-811(1)(a)(ii)'
     pay: null
     pay_range: null
     benefits: null
@@ -515,6 +639,18 @@ statewide:
       quote: 'After the first term of appointment under Subsection (1)(a), the term of office for a judge of the district court is six years, and commences on the first Monday in January, next following the date of election.'
       citation: 'Utah Code 78A-5-105(1)(b)'
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://le.utah.gov/xcode/Title78A/Chapter5/C78A-5-S105_2026031320260313.html'
+      quote: 'After the first term of appointment under Subsection (1)(a), the term of office for a judge of the district court is six years, and commences on the first Monday in January, next following the date of election.'
+      citation: 'Utah Code 78A-5-105(1)(b)'
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter12/C20A-12-S201_2026031320260313.html'
+        quote: 'If the justice or judge receives more yes votes than no votes, the justice or judge is retained for the term of office provided by law.'
+        citation: 'Utah Code 20A-12-201(5)(a)'
+      comparison: 'more_than'
     schedule: 'ut_court_retention'
     track_set: 'ut_court_retention'
     partisan:
@@ -522,7 +658,17 @@ statewide:
       source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S9_1800010118000101.html'
       quote: 'Judicial retention elections shall be held on a nonpartisan ballot in a manner provided by statute.'
       citation: 'Utah Const. art. VIII, sec. 9'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://le.utah.gov/xcode/Title78A/Chapter5/C78A-5-S102_2026050620260506.html'
+        quote: 'Except as otherwise provided by the Utah Constitution or by statute, the district court has original jurisdiction in all matters civil and criminal.'
+        citation: 'Utah Code 78A-5-102(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://le.utah.gov/xcode/Title78B/Chapter6/C78B-6-S811_2026050620260506.html'
+        quote: 'issue an order of restitution regardless of whether a judgment is entered.'
+        citation: 'Utah Code 78B-6-811(1)(a)(ii)'
     pay: null
     pay_range: null
     benefits: null
@@ -588,6 +734,18 @@ statewide:
       quote: 'After the first term of appointment under Subsection (1)(a), the term of office for a judge of the district court is six years, and commences on the first Monday in January, next following the date of election.'
       citation: 'Utah Code 78A-5-105(1)(b)'
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://le.utah.gov/xcode/Title78A/Chapter5/C78A-5-S105_2026031320260313.html'
+      quote: 'After the first term of appointment under Subsection (1)(a), the term of office for a judge of the district court is six years, and commences on the first Monday in January, next following the date of election.'
+      citation: 'Utah Code 78A-5-105(1)(b)'
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter12/C20A-12-S201_2026031320260313.html'
+        quote: 'If the justice or judge receives more yes votes than no votes, the justice or judge is retained for the term of office provided by law.'
+        citation: 'Utah Code 20A-12-201(5)(a)'
+      comparison: 'more_than'
     schedule: 'ut_court_retention'
     track_set: 'ut_court_retention'
     partisan:
@@ -595,7 +753,17 @@ statewide:
       source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S9_1800010118000101.html'
       quote: 'Judicial retention elections shall be held on a nonpartisan ballot in a manner provided by statute.'
       citation: 'Utah Const. art. VIII, sec. 9'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://le.utah.gov/xcode/Title78A/Chapter5/C78A-5-S102_2026050620260506.html'
+        quote: 'Except as otherwise provided by the Utah Constitution or by statute, the district court has original jurisdiction in all matters civil and criminal.'
+        citation: 'Utah Code 78A-5-102(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://le.utah.gov/xcode/Title78B/Chapter6/C78B-6-S811_2026050620260506.html'
+        quote: 'issue an order of restitution regardless of whether a judgment is entered.'
+        citation: 'Utah Code 78B-6-811(1)(a)(ii)'
     pay: null
     pay_range: null
     benefits: null
@@ -661,6 +829,18 @@ statewide:
       quote: 'After the first term of appointment under Subsection (1)(a), the term of office for a judge of the district court is six years, and commences on the first Monday in January, next following the date of election.'
       citation: 'Utah Code 78A-5-105(1)(b)'
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://le.utah.gov/xcode/Title78A/Chapter5/C78A-5-S105_2026031320260313.html'
+      quote: 'After the first term of appointment under Subsection (1)(a), the term of office for a judge of the district court is six years, and commences on the first Monday in January, next following the date of election.'
+      citation: 'Utah Code 78A-5-105(1)(b)'
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter12/C20A-12-S201_2026031320260313.html'
+        quote: 'If the justice or judge receives more yes votes than no votes, the justice or judge is retained for the term of office provided by law.'
+        citation: 'Utah Code 20A-12-201(5)(a)'
+      comparison: 'more_than'
     schedule: 'ut_court_retention'
     track_set: 'ut_court_retention'
     partisan:
@@ -668,7 +848,17 @@ statewide:
       source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S9_1800010118000101.html'
       quote: 'Judicial retention elections shall be held on a nonpartisan ballot in a manner provided by statute.'
       citation: 'Utah Const. art. VIII, sec. 9'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://le.utah.gov/xcode/Title78A/Chapter5/C78A-5-S102_2026050620260506.html'
+        quote: 'Except as otherwise provided by the Utah Constitution or by statute, the district court has original jurisdiction in all matters civil and criminal.'
+        citation: 'Utah Code 78A-5-102(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://le.utah.gov/xcode/Title78B/Chapter6/C78B-6-S811_2026050620260506.html'
+        quote: 'issue an order of restitution regardless of whether a judgment is entered.'
+        citation: 'Utah Code 78B-6-811(1)(a)(ii)'
     pay: null
     pay_range: null
     benefits: null
@@ -734,6 +924,18 @@ statewide:
       quote: 'After the first term of appointment under Subsection (1)(a), the term of office for a judge of the district court is six years, and commences on the first Monday in January, next following the date of election.'
       citation: 'Utah Code 78A-5-105(1)(b)'
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://le.utah.gov/xcode/Title78A/Chapter5/C78A-5-S105_2026031320260313.html'
+      quote: 'After the first term of appointment under Subsection (1)(a), the term of office for a judge of the district court is six years, and commences on the first Monday in January, next following the date of election.'
+      citation: 'Utah Code 78A-5-105(1)(b)'
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter12/C20A-12-S201_2026031320260313.html'
+        quote: 'If the justice or judge receives more yes votes than no votes, the justice or judge is retained for the term of office provided by law.'
+        citation: 'Utah Code 20A-12-201(5)(a)'
+      comparison: 'more_than'
     schedule: 'ut_court_retention'
     track_set: 'ut_court_retention'
     partisan:
@@ -741,7 +943,17 @@ statewide:
       source_url: 'https://le.utah.gov/xcode/Articleviii/UC_AVIII_S9_1800010118000101.html'
       quote: 'Judicial retention elections shall be held on a nonpartisan ballot in a manner provided by statute.'
       citation: 'Utah Const. art. VIII, sec. 9'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://le.utah.gov/xcode/Title78A/Chapter5/C78A-5-S102_2026050620260506.html'
+        quote: 'Except as otherwise provided by the Utah Constitution or by statute, the district court has original jurisdiction in all matters civil and criminal.'
+        citation: 'Utah Code 78A-5-102(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://le.utah.gov/xcode/Title78B/Chapter6/C78B-6-S811_2026050620260506.html'
+        quote: 'issue an order of restitution regardless of whether a judgment is entered.'
+        citation: 'Utah Code 78B-6-811(1)(a)(ii)'
     pay: null
     pay_range: null
     benefits: null
@@ -807,6 +1019,18 @@ statewide:
       quote: 'After the initial term described in Subsection (1)(a), the term of office of a juvenile court judge is six years and commences on the first Monday in January next following the date of election.'
       citation: 'Utah Code 78A-6-201(1)(b)'
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://le.utah.gov/xcode/Title78A/Chapter6/C78A-6-S201_2021050520210901.html'
+      quote: 'After the initial term described in Subsection (1)(a), the term of office of a juvenile court judge is six years and commences on the first Monday in January next following the date of election.'
+      citation: 'Utah Code 78A-6-201(1)(b)'
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter12/C20A-12-S201_2026031320260313.html'
+        quote: 'If the justice or judge receives more yes votes than no votes, the justice or judge is retained for the term of office provided by law.'
+        citation: 'Utah Code 20A-12-201(5)(a)'
+      comparison: 'more_than'
     schedule: 'ut_court_retention'
     track_set: 'ut_court_retention'
     partisan:
@@ -880,6 +1104,18 @@ statewide:
       quote: 'After the initial term described in Subsection (1)(a), the term of office of a juvenile court judge is six years and commences on the first Monday in January next following the date of election.'
       citation: 'Utah Code 78A-6-201(1)(b)'
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://le.utah.gov/xcode/Title78A/Chapter6/C78A-6-S201_2021050520210901.html'
+      quote: 'After the initial term described in Subsection (1)(a), the term of office of a juvenile court judge is six years and commences on the first Monday in January next following the date of election.'
+      citation: 'Utah Code 78A-6-201(1)(b)'
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter12/C20A-12-S201_2026031320260313.html'
+        quote: 'If the justice or judge receives more yes votes than no votes, the justice or judge is retained for the term of office provided by law.'
+        citation: 'Utah Code 20A-12-201(5)(a)'
+      comparison: 'more_than'
     schedule: 'ut_court_retention'
     track_set: 'ut_court_retention'
     partisan:
@@ -953,6 +1189,18 @@ statewide:
       quote: 'After the initial term described in Subsection (1)(a), the term of office of a juvenile court judge is six years and commences on the first Monday in January next following the date of election.'
       citation: 'Utah Code 78A-6-201(1)(b)'
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://le.utah.gov/xcode/Title78A/Chapter6/C78A-6-S201_2021050520210901.html'
+      quote: 'After the initial term described in Subsection (1)(a), the term of office of a juvenile court judge is six years and commences on the first Monday in January next following the date of election.'
+      citation: 'Utah Code 78A-6-201(1)(b)'
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter12/C20A-12-S201_2026031320260313.html'
+        quote: 'If the justice or judge receives more yes votes than no votes, the justice or judge is retained for the term of office provided by law.'
+        citation: 'Utah Code 20A-12-201(5)(a)'
+      comparison: 'more_than'
     schedule: 'ut_court_retention'
     track_set: 'ut_court_retention'
     partisan:
@@ -1026,6 +1274,18 @@ statewide:
       quote: 'After the initial term described in Subsection (1)(a), the term of office of a juvenile court judge is six years and commences on the first Monday in January next following the date of election.'
       citation: 'Utah Code 78A-6-201(1)(b)'
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://le.utah.gov/xcode/Title78A/Chapter6/C78A-6-S201_2021050520210901.html'
+      quote: 'After the initial term described in Subsection (1)(a), the term of office of a juvenile court judge is six years and commences on the first Monday in January next following the date of election.'
+      citation: 'Utah Code 78A-6-201(1)(b)'
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter12/C20A-12-S201_2026031320260313.html'
+        quote: 'If the justice or judge receives more yes votes than no votes, the justice or judge is retained for the term of office provided by law.'
+        citation: 'Utah Code 20A-12-201(5)(a)'
+      comparison: 'more_than'
     schedule: 'ut_court_retention'
     track_set: 'ut_court_retention'
     partisan:
@@ -1099,6 +1359,18 @@ statewide:
       quote: 'After the initial term described in Subsection (1)(a), the term of office of a juvenile court judge is six years and commences on the first Monday in January next following the date of election.'
       citation: 'Utah Code 78A-6-201(1)(b)'
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://le.utah.gov/xcode/Title78A/Chapter6/C78A-6-S201_2021050520210901.html'
+      quote: 'After the initial term described in Subsection (1)(a), the term of office of a juvenile court judge is six years and commences on the first Monday in January next following the date of election.'
+      citation: 'Utah Code 78A-6-201(1)(b)'
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter12/C20A-12-S201_2026031320260313.html'
+        quote: 'If the justice or judge receives more yes votes than no votes, the justice or judge is retained for the term of office provided by law.'
+        citation: 'Utah Code 20A-12-201(5)(a)'
+      comparison: 'more_than'
     schedule: 'ut_court_retention'
     track_set: 'ut_court_retention'
     partisan:
@@ -1172,6 +1444,18 @@ statewide:
       quote: 'After the initial term described in Subsection (1)(a), the term of office of a juvenile court judge is six years and commences on the first Monday in January next following the date of election.'
       citation: 'Utah Code 78A-6-201(1)(b)'
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://le.utah.gov/xcode/Title78A/Chapter6/C78A-6-S201_2021050520210901.html'
+      quote: 'After the initial term described in Subsection (1)(a), the term of office of a juvenile court judge is six years and commences on the first Monday in January next following the date of election.'
+      citation: 'Utah Code 78A-6-201(1)(b)'
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter12/C20A-12-S201_2026031320260313.html'
+        quote: 'If the justice or judge receives more yes votes than no votes, the justice or judge is retained for the term of office provided by law.'
+        citation: 'Utah Code 20A-12-201(5)(a)'
+      comparison: 'more_than'
     schedule: 'ut_court_retention'
     track_set: 'ut_court_retention'
     partisan:
@@ -1245,6 +1529,18 @@ statewide:
       quote: 'After the initial term described in Subsection (1)(a), the term of office of a juvenile court judge is six years and commences on the first Monday in January next following the date of election.'
       citation: 'Utah Code 78A-6-201(1)(b)'
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://le.utah.gov/xcode/Title78A/Chapter6/C78A-6-S201_2021050520210901.html'
+      quote: 'After the initial term described in Subsection (1)(a), the term of office of a juvenile court judge is six years and commences on the first Monday in January next following the date of election.'
+      citation: 'Utah Code 78A-6-201(1)(b)'
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter12/C20A-12-S201_2026031320260313.html'
+        quote: 'If the justice or judge receives more yes votes than no votes, the justice or judge is retained for the term of office provided by law.'
+        citation: 'Utah Code 20A-12-201(5)(a)'
+      comparison: 'more_than'
     schedule: 'ut_court_retention'
     track_set: 'ut_court_retention'
     partisan:
@@ -1318,6 +1614,18 @@ statewide:
       quote: 'After the initial term described in Subsection (1)(a), the term of office of a juvenile court judge is six years and commences on the first Monday in January next following the date of election.'
       citation: 'Utah Code 78A-6-201(1)(b)'
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://le.utah.gov/xcode/Title78A/Chapter6/C78A-6-S201_2021050520210901.html'
+      quote: 'After the initial term described in Subsection (1)(a), the term of office of a juvenile court judge is six years and commences on the first Monday in January next following the date of election.'
+      citation: 'Utah Code 78A-6-201(1)(b)'
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter12/C20A-12-S201_2026031320260313.html'
+        quote: 'If the justice or judge receives more yes votes than no votes, the justice or judge is retained for the term of office provided by law.'
+        citation: 'Utah Code 20A-12-201(5)(a)'
+      comparison: 'more_than'
     schedule: 'ut_court_retention'
     track_set: 'ut_court_retention'
     partisan:

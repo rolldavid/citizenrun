@@ -11,12 +11,16 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { tnRules } from '@citizenrun/rules/states/tn';
 import { tnCountiesPart } from '@citizenrun/rules/states/tn/counties';
 import { tnCourtsPart } from '@citizenrun/rules/states/tn/courts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { parse as parseYaml } from 'yaml';
 import { FAMILY_OFFICE_TYPES } from '../../templates/families.ts';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { OfficeEntry } from '../../templates/schema.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import { StateTemplateSchema } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries, validateTemplateText } from '../../templates/validate.ts';
@@ -258,14 +262,15 @@ describe('Tennessee courts family', () => {
     ]);
     // Pickett County: no court of this fragment names it.
     expect(courtOffices(PICKETT)).toEqual([]);
-    // The appellate courts, on the state's district.
+    // The appellate courts, on the state's district, on a ballot without party designation
+    // (Tenn. Code Ann. 17-4-106(b)(1)).
     expect(courtOffices('state:TN')).toEqual([
       [
         'Judge of the Tennessee Court of Appeals',
         'state-appellate-judge',
         12,
         8,
-        null,
+        false,
         'tiger:state:47',
       ],
       [
@@ -273,7 +278,7 @@ describe('Tennessee courts family', () => {
         'state-appellate-judge',
         12,
         8,
-        null,
+        false,
         'tiger:state:47',
       ],
       [
@@ -281,7 +286,7 @@ describe('Tennessee courts family', () => {
         'state-appellate-judge',
         5,
         8,
-        null,
+        false,
         'tiger:state:47',
       ],
     ]);
@@ -415,8 +420,8 @@ describe('Tennessee courts family', () => {
   });
 
   it('appellate judges stand for retention', () => {
-    // The retention questions of the three courts on the August 4, 2022 ballot, the only year a
-    // read list names them.
+    // The retention questions of the three courts on the August 4, 2022 ballot, a yes-or-no vote
+    // (O-E); the next, in 2030, falls after the window.
     for (const title of [
       'Justice of the Tennessee Supreme Court',
       'Judge of the Tennessee Court of Appeals',
@@ -427,7 +432,7 @@ describe('Tennessee courts family', () => {
       expect(
         elections.map((e) => [e.election_date, e.kind, e.party]),
         title,
-      ).toEqual([['2022-08-04', 'general', null]]);
+      ).toEqual([['2022-08-04', 'retention', null]]);
       // No filing track.
       expect(tracksOf(run, only(elections).source_key), title).toEqual([]);
     }
@@ -486,5 +491,268 @@ describe('Tennessee courts family', () => {
         t.where_to_file,
       ]),
     ).toEqual([['independent', '2022-02-07', '2022-04-07', '12:00', null]]);
+  });
+});
+
+describe('Tennessee statute pass, court', () => {
+  // The merged template (data/templates/tn/) with the registered module, over the family's capture.
+  let merged: PilotRun;
+  let template: StateTemplate;
+
+  beforeAll(async () => {
+    const text = await readTemplateFile(join(repoRoot(), 'data', 'templates', 'tn'));
+    template = StateTemplateSchema.parse(parseYaml(text));
+    merged = await runPilotExpansion({
+      templatePath: join(repoRoot(), 'data', 'templates', 'tn'),
+      rules: tnRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  const CODE = 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76';
+  const CONSTITUTION =
+    'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf';
+  const RELEASE = 'Tennessee Code Annotated release 76 (2021)';
+  const SENTENCES = {
+    power_id: 'bail-and-sentencing',
+    relevance: 3,
+    quote: 'sentences in felony and misdemeanor cases shall be imposed by the court.',
+    source_url: `${CODE}/gov.tn.tca.title.40.html`,
+  };
+  const CIRCUIT_EVICTIONS = {
+    power_id: 'housing-court',
+    relevance: 2,
+    quote:
+      'The action for the recovery of the possession of land, given in this chapter, may also be originally instituted in the circuit court',
+    source_url: `${CODE}/gov.tn.tca.title.29.html`,
+  };
+  const SESSIONS_EVICTIONS = {
+    power_id: 'housing-court',
+    relevance: 2,
+    quote:
+      'All cases of forcible entry and detainer, forcible detainer, and unlawful detainer, may be tried before any one (1) judge of the court of general sessions of the county in which the acts are committed, who shall decide the particular case, and all questions of law and fact arising.',
+    source_url: `${CODE}/gov.tn.tca.title.29.html`,
+  };
+  const PROSECUTES = {
+    power_id: 'charging-decisions',
+    relevance: 3,
+    quote:
+      'Each district attorney general: Shall prosecute in the courts of the district all violations of the state criminal statutes and perform all prosecutorial functions attendant thereto',
+    source_url: `${CODE}/gov.tn.tca.title.08.html`,
+  };
+
+  function mergedCourtEntries(): readonly OfficeEntry[] {
+    return templateOfficeEntries(template)
+      .map(({ entry }) => entry)
+      .filter((e) => FAMILY_OFFICE_TYPES.courts.includes(e.office_type));
+  }
+
+  function mergedOffice(unit: string, title: string) {
+    return only(officesOf(merged, unit).filter((o) => o.title === title));
+  }
+
+  function powersOf(unit: string, title: string) {
+    const slug = mergedOffice(unit, title).slug;
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => ({
+        power_id: p.power_id,
+        relevance: p.relevance,
+        quote: p.quote,
+        source_url: p.source_url,
+      }));
+  }
+
+  it('statute powers carry their quotes', () => {
+    // Tenn. Code Ann. 40-35-203(a): the court imposes sentences in felony and misdemeanor cases;
+    // 29-18-108: an eviction may also be brought in the circuit court; 29-18-107: before a judge of
+    // the court of general sessions, which shares it with the circuit court (relevance 2).
+    expect(powersOf(SHELBY, 'Shelby County Circuit Court Judge')).toEqual([
+      SENTENCES,
+      CIRCUIT_EVICTIONS,
+    ]);
+    expect(powersOf(SHELBY, 'Shelby County Criminal Court Judge')).toEqual([SENTENCES]);
+    expect(powersOf(SHELBY, 'Shelby County General Sessions Civil Court Judge')).toEqual([
+      SESSIONS_EVICTIONS,
+    ]);
+    // 40-1-109: misdemeanors only, and only on the defendant's waiver: one of several courts.
+    const sessions = powersOf(SHELBY, 'Shelby County General Sessions Criminal Court Judge');
+    expect(sessions.map((p) => [p.power_id, p.relevance, p.source_url])).toEqual([
+      ['bail-and-sentencing', 2, `${CODE}/gov.tn.tca.title.40.html`],
+    ]);
+    expect(sessions[0]?.quote).toContain(
+      'may inflict punishment within the limits provided by law',
+    );
+    // 8-7-103(1): the district attorney general prosecutes every violation in the district.
+    expect(powersOf('state:TN', 'District Attorney General, Judicial District 13')).toEqual([
+      PROSECUTES,
+    ]);
+    expect(powersOf('state:TN', 'District Attorney General, Judicial District 30')).toEqual([
+      PROSECUTES,
+    ]);
+    const attorneys = template.statewide.filter((e) => e.office_type === 'district-attorney');
+    expect(attorneys).toHaveLength(32);
+    for (const entry of attorneys) {
+      expect(
+        entry.powers.map((p) => [p.power, p.relevance, p.citation]),
+        entry.key,
+      ).toEqual([['charging-decisions', 3, `Tenn. Code Ann. 8-7-103(1), ${RELEASE}`]]);
+    }
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // No id covers a chancery court's equity jurisdiction (16-11-101), a probate court's estates, a
+    // juvenile court's minors or the environmental court's code cases: the trial judge's national
+    // defaults stand there, unquoted.
+    for (const title of [
+      'Shelby County Chancery Court Chancellor',
+      'Shelby County Probate Court Judge',
+      'Shelby County Juvenile Court Judge',
+      'Shelby County Environmental Court Judge',
+    ]) {
+      expect(powersOf(SHELBY, title), title).toEqual([
+        { power_id: 'bail-and-sentencing', relevance: 3, quote: null, source_url: null },
+        { power_id: 'housing-court', relevance: 2, quote: null, source_url: null },
+      ]);
+    }
+    // The appellate type has no default, and no id covers appellate review: no rows.
+    for (const title of [
+      'Justice of the Tennessee Supreme Court',
+      'Judge of the Tennessee Court of Appeals',
+      'Judge of the Tennessee Court of Criminal Appeals',
+    ]) {
+      expect(powersOf('state:TN', title), title).toEqual([]);
+    }
+  });
+
+  it('trial courts sit on their county unions', () => {
+    // Pickett County lies in the 13th judicial district ("District 13 (Clay, Cumberland, DeKalb,
+    // Overton, Pickett, Putnam, and White)"). Of the courts family, its district attorney general
+    // stands on the district's union; the district's circuit, chancery and criminal judges are not
+    // written, because Tenn. Code Ann. 16-2-506 gives a district's trial judges without saying which
+    // court each sits on (16-2-512 leaves that to a designation outside the code).
+    const set = template.county_sets.find((s) => s.id === 'court-judicial-district-13');
+    expect(set?.counties).toContain('47137');
+    const attorney = mergedOffice('state:TN', 'District Attorney General, Judicial District 13');
+    expect([
+      attorney.office_type_id,
+      attorney.seats,
+      attorney.term_years,
+      attorney.partisan,
+      attorney.district_key,
+    ]).toEqual(['district-attorney', 1, 8, true, 'county_union:TN:court-judicial-district-13']);
+    expect(
+      merged.expand.districts.some(
+        (d) => d.source_key === 'county_union:TN:court-judicial-district-13',
+      ),
+    ).toBe(true);
+    // No trial judge stands on a judicial district's union, and none on Pickett County itself.
+    expect(
+      officesOf(merged, 'state:TN').filter(
+        (o) => o.office_type_id === 'trial-judge' && o.district_key.startsWith('county_union:'),
+      ),
+    ).toEqual([]);
+    expect(
+      officesOf(merged, PICKETT).filter((o) =>
+        FAMILY_OFFICE_TYPES.courts.includes(o.office_type_id),
+      ),
+    ).toEqual([]);
+  });
+
+  it('courts of one county are county offices', () => {
+    // Shelby County is the 30th judicial district alone; its courts are offices of the county, on
+    // the county's own district, with the judgeships its election commission's list and 2024 Pub.
+    // Ch. 977 give.
+    const shelby = officesOf(merged, SHELBY)
+      .filter((o) => o.office_type_id === 'trial-judge')
+      .map((o) => [o.title, o.seats, o.term_years, o.district_key])
+      .sort((a, b) => String(a[0]).localeCompare(String(b[0])));
+    expect(shelby).toEqual([
+      ['Shelby County Chancery Court Chancellor', 3, 8, 'tiger:county:47157'],
+      ['Shelby County Circuit Court Judge', 8, 8, 'tiger:county:47157'],
+      ['Shelby County Criminal Court Judge', 9, 8, 'tiger:county:47157'],
+      ['Shelby County Environmental Court Judge', 1, 8, 'tiger:county:47157'],
+      ['Shelby County General Sessions Civil Court Judge', 6, 8, 'tiger:county:47157'],
+      ['Shelby County General Sessions Criminal Court Judge', 8, 8, 'tiger:county:47157'],
+      ['Shelby County Juvenile Court Judge', 1, 8, 'tiger:county:47157'],
+      ['Shelby County Probate Court Judge', 2, 8, 'tiger:county:47157'],
+    ]);
+    // The probate and environmental courts now carry art. VI, sec. 4's qualifications.
+    for (const key of ['shelby-probate-court-judge', 'shelby-environmental-court-judge']) {
+      const entry = only(mergedCourtEntries().filter((e) => e.key === key));
+      expect(
+        entry.eligibility.map((e) => [e.kind, e.value, e.citation, e.source_url]),
+        key,
+      ).toEqual([
+        ['min_age', '30', 'Tenn. Const. art. VI, sec. 4', CONSTITUTION],
+        [
+          'residency',
+          'resident of Tennessee for 5 years and of the circuit or district for 1 year',
+          'Tenn. Const. art. VI, sec. 4',
+          CONSTITUTION,
+        ],
+      ]);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // Art. VII, sec. 5: judicial and other civil officers are elected on the first Thursday in
+    // August, and each term "shall be computed from the first day of September next succeeding his
+    // election": every court entry and every district attorney general.
+    const entries = [
+      ...mergedCourtEntries(),
+      ...template.statewide.filter((e) => e.office_type === 'district-attorney'),
+    ];
+    expect(entries).toHaveLength(11 + 32);
+    for (const entry of entries) {
+      expect(entry.term_start?.value, entry.key).toEqual({
+        month: 9,
+        day: 1,
+        nth_weekday: null,
+        year_offset: 0,
+      });
+      expect([entry.term_start?.citation, entry.term_start?.source_url], entry.key).toEqual([
+        'Tenn. Const. art. VII, sec. 5',
+        CONSTITUTION,
+      ]);
+      expect(entry.term_start?.quote, entry.key).toContain(
+        'shall be computed from the first day of September next succeeding his election',
+      );
+    }
+    // The 4th district's public defender has no term read, so no start either.
+    const defender = only(template.statewide.filter((e) => e.key === 'district-public-defender-4'));
+    expect(defender.term_start).toBeNull();
+  });
+
+  it('appellate judges are retained by a majority, on a ballot without a party', () => {
+    // Tenn. Code Ann. 17-4-106(c)(1): retained when a majority of those voting vote to retain;
+    // (b)(1): the name is submitted without party designation. The 2022 question in the window is a
+    // retention contest.
+    for (const entry of mergedCourtEntries().filter(
+      (e) => e.office_type === 'state-appellate-judge',
+    )) {
+      expect(
+        [
+          entry.retention?.threshold_pct.value,
+          entry.retention?.comparison,
+          entry.retention?.threshold_pct.citation,
+          entry.partisan?.value,
+          entry.partisan?.citation,
+        ],
+        entry.key,
+      ).toEqual([
+        50,
+        'more_than',
+        `Tenn. Code Ann. 17-4-106(c)(1), ${RELEASE}`,
+        false,
+        `Tenn. Code Ann. 17-4-106(b)(1), ${RELEASE}`,
+      ]);
+    }
+    const justice = mergedOffice('state:TN', 'Justice of the Tennessee Supreme Court');
+    expect(
+      electionsOf(merged, justice.slug).map((e) => [e.election_date, e.kind, e.party]),
+    ).toEqual([['2022-08-04', 'retention', null]]);
   });
 });

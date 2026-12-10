@@ -1,0 +1,11 @@
+{
+  "url": "https://candidates.arkansas.gov/",
+  "fetchedAt": "2026-12-09T22:46:20.932Z",
+  "sha256": "5a25f68198405fd65c3bcef5fc471d2a2ee7d0908f1be0c975c2ecab28412313",
+  "contentType": "text/html",
+  "originalSha256": "a81f763561fe57736cb665ddb47ee191a7d09f92e660338b5156811468b85f8d",
+  "transformations": [
+    "the page's DOM as the pipeline's browser path rendered it (one development read, headless Chromium, the pipeline's user agent), after load and before Submit",
+    "kept the results table element (its header and the empty-table row) and dropped everything else"
+  ]
+}

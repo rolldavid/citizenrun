@@ -75,6 +75,18 @@ party_committee:
           source_url: 'https://code.wvlegislature.gov/3-1-9/'
           quote: 'At the same time the voters of the county in each magisterial district or executive committee district, as the case may be, shall elect one male and one female member of the party’s county executive committee except that in counties having three executive committee districts, there shall be elected two male and two female members of the party’s executive committee from each magisterial or executive committee district.'
           citation: 'W. Va. Code § 3-1-9(c)'
+        # D-942: the certificate of announcement every candidate for a party position swears
+        # (W. Va. Code § 3-5-7(a), (d)).
+        - kind: 'registered_voter'
+          value: 'a legally qualified voter of the county of residence'
+          source_url: 'https://code.wvlegislature.gov/3-5-7/'
+          quote: 'The county of residence and a statement that the candidate is a legally qualified voter of that county'
+          citation: 'W. Va. Code § 3-5-7(d)(4)'
+        - kind: 'party_member'
+          value: 'registered as affiliated with the party, and with no other party for the 60 days before filing'
+          source_url: 'https://code.wvlegislature.gov/3-5-7/'
+          quote: 'For partisan elections, the name of the candidate’s political party on the date the certificate of announcement is submitted and a statement that the candidate: (A) Is a member of and is affiliated with that political party as evidenced by the candidate’s current registration as a voter affiliated with that party; and (B) has not been registered as a voter affiliated with any other political party for a period of 60 days before the date of filing the announcement'
+          citation: 'W. Va. Code § 3-5-7(d)(6)'
       job_restrictions: []
       district: null
       wikidata_position: null
@@ -130,6 +142,18 @@ party_committee:
           source_url: 'https://code.wvlegislature.gov/3-1-9/'
           quote: 'Every fourth year at the primary election, the voters of each political party in each state senatorial district shall elect four members consisting of two male members and two female members of the state executive committee of the party. In state senatorial districts containing two or more counties, not more than two elected committee members shall be residents of the same county'
           citation: 'W. Va. Code § 3-1-9(a)'
+        # D-942: the certificate of announcement every candidate for a party position swears
+        # (W. Va. Code § 3-5-7(a), (d)).
+        - kind: 'registered_voter'
+          value: 'a legally qualified voter of the county of residence'
+          source_url: 'https://code.wvlegislature.gov/3-5-7/'
+          quote: 'The county of residence and a statement that the candidate is a legally qualified voter of that county'
+          citation: 'W. Va. Code § 3-5-7(d)(4)'
+        - kind: 'party_member'
+          value: 'registered as affiliated with the party, and with no other party for the 60 days before filing'
+          source_url: 'https://code.wvlegislature.gov/3-5-7/'
+          quote: 'For partisan elections, the name of the candidate’s political party on the date the certificate of announcement is submitted and a statement that the candidate: (A) Is a member of and is affiliated with that political party as evidenced by the candidate’s current registration as a voter affiliated with that party; and (B) has not been registered as a voter affiliated with any other political party for a period of 60 days before the date of filing the announcement'
+          citation: 'W. Va. Code § 3-5-7(d)(6)'
       job_restrictions: []
       district: null
       wikidata_position: null

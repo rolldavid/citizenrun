@@ -1,0 +1,12 @@
+{
+  "url": "https://web.archive.org/web/20261103131337id_/https://www.sos.nh.gov/elections",
+  "fetchedAt": "2026-12-09T19:50:06.000Z",
+  "sha256": "3a3a89d1f5976eac3acb6996c86303bfcb2fcdaf433178571294aa9d4ae31153",
+  "contentType": "text/html; charset=UTF-8",
+  "originalSha256": "cc6055b444223b8848f490c1333fa6c41d2598cf81abd2e2066400c37d06326f",
+  "transformations": [
+    "kept the doctype, the charset meta, the description meta, the canonical link and the title, in page order, inside an html, head and empty body",
+    "dropped everything else (scripts, styles, navigation and page text)",
+    "the capture was answered as plain text; the test gzip-compresses this file to stand for a capture whose stored body is gzip-encoded"
+  ]
+}

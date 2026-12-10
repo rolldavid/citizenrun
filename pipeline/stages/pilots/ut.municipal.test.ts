@@ -8,9 +8,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRulesPart } from '@citizenrun/rules';
+import { utRules } from '@citizenrun/rules/states/ut';
 import { utMunicipalPart } from '@citizenrun/rules/states/ut/municipal';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment, serializeTemplate } from '../../templates/fragments.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
@@ -228,5 +230,202 @@ describe('Utah municipal family', () => {
       expect(officesOf(run, key).length, key).toBeGreaterThan(0);
     }
     expect(run.deadlines.checks.find((c) => c.name === 'rules_plausible')?.passed).toBe(true);
+  });
+});
+
+// The statute pass (D-942): the merged template, the folder data/templates/ut/, expanded with the
+// registered module over the same saved units. Each power below is written by hand from the
+// section the fragment cites; the quote of each row is the fragment entry's own.
+const MERGED = join(repoRoot(), 'data', 'templates', 'ut');
+const XCODE = 'https://le.utah.gov/xcode/Title10/';
+const VETO = `${XCODE}Chapter3b/C10-3b-S204_1800010118000101.html`;
+const LAND_USE = `${XCODE}Chapter20/C10-20-S501_2026050620260506.html`;
+const CITY_LEVY = `${XCODE}Chapter6/C10-6-S133_2021050520210701.html`;
+const TOWN_LEVY = `${XCODE}Chapter5/C10-5-S112_2026050620260506.html`;
+const WATER_RATES = `${XCODE}Chapter8/C10-8-S22_2025050720250507.html`;
+const UTILITY_WORKS = `${XCODE}Chapter8/C10-8-S14_2025050720250507.html`;
+const STREETS = `${XCODE}Chapter8/C10-8-S8_2017092220170922.html`;
+const JAILS = `${XCODE}Chapter8/C10-8-S58_1800010118000101.html`;
+const HOSPITALS = `${XCODE}Chapter8/C10-8-S90_2023050320230503.html`;
+const CAMPAIGN_FINANCE = `${XCODE}Chapter3/C10-3-S208_2026050620260506.html`;
+const SALARIES = `${XCODE}Chapter3/C10-3-S818_2024050120240501.html`;
+const TERMS = `${XCODE}Chapter3/C10-3-S201_1800010118000101.html`;
+
+type PowerRow = readonly [power: string, relevance: number, sourceUrl: string];
+
+const byPower = (a: PowerRow, b: PowerRow): number => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
+
+/** A city council's powers in every form of government (Title 10 chapters 3, 6, 8 and 20). */
+const CITY_COUNCIL_POWERS: readonly PowerRow[] = [
+  ['zoning-land-use', 3, LAND_USE],
+  ['property-tax-levy', 3, CITY_LEVY],
+  ['water-supply-rates', 3, WATER_RATES],
+  ['public-power-governance', 2, UTILITY_WORKS],
+  ['local-transport-funding', 2, STREETS],
+  ['police-jail-budget', 2, JAILS],
+  ['local-campaign-finance', 2, CAMPAIGN_FINANCE],
+  ['public-employee-bargaining', 2, SALARIES],
+];
+
+/**
+ * A town council's powers, the mayor a voting member of it (10-3b-402(1)(a)): the town levy
+ * (10-5-112) in place of the city levy, and the hospitals a town may own (10-8-90(1)).
+ */
+const TOWN_COUNCIL_POWERS: readonly PowerRow[] = [
+  ['zoning-land-use', 3, LAND_USE],
+  ['property-tax-levy', 3, TOWN_LEVY],
+  ['water-supply-rates', 3, WATER_RATES],
+  ['public-power-governance', 2, UTILITY_WORKS],
+  ['local-transport-funding', 2, STREETS],
+  ['police-jail-budget', 2, JAILS],
+  ['public-hospital-governance', 2, HOSPITALS],
+  ['local-campaign-finance', 2, CAMPAIGN_FINANCE],
+  ['public-employee-bargaining', 2, SALARIES],
+];
+
+describe('Utah statute pass, municipal', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: utRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function entry(key: string) {
+    const found = merged.template.template.government_types
+      .filter((t) => t.key === 'municipality')
+      .flatMap((t) => t.offices)
+      .find((o) => o.key === key);
+    if (found === undefined) {
+      throw new Error(`no entry ${key}`);
+    }
+    return found;
+  }
+
+  function mergedOffice(jurisdictionKey: string, title: string) {
+    const found = officesOf(merged, jurisdictionKey).filter((o) => o.title === title);
+    const [only] = found;
+    if (only === undefined || found.length !== 1) {
+      throw new Error(`expected one office ${title}, got ${String(found.length)}`);
+    }
+    return only;
+  }
+
+  function powersOf(slug: string) {
+    return merged.expand.officePowers.filter((p) => p.office_key === slug);
+  }
+
+  function powerRows(slug: string): PowerRow[] {
+    return powersOf(slug)
+      .map((p): PowerRow => [p.power_id, p.relevance, p.source_url ?? ''])
+      .sort(byPower);
+  }
+
+  /**
+   * The office's rows as [power, relevance, source] in power order, and each row's quote equal to
+   * its entry's.
+   */
+  function expectPowers(
+    jurisdictionKey: string,
+    title: string,
+    entryKey: string,
+    expected: readonly PowerRow[],
+  ): void {
+    const slug = mergedOffice(jurisdictionKey, title).slug;
+    expect(powerRows(slug), title).toEqual([...expected].sort(byPower));
+    const quotes = new Map(entry(entryKey).powers.map((p) => [p.power, p.quote]));
+    for (const row of powersOf(slug)) {
+      expect(row.quote, `${title} ${row.power_id}`).not.toBeNull();
+      expect(row.quote, `${title} ${row.power_id}`).toBe(quotes.get(row.power_id));
+    }
+  }
+
+  it('statute powers carry their quotes', () => {
+    // Salt Lake City's mayor shares by the veto of an ordinance, a tax levy or an appropriation
+    // (10-3b-204(2)(a)); the city's council-mayor form is its own page's (slc.gov).
+    expectPowers(SALT_LAKE_CITY, 'Salt Lake City city Mayor', 'salt-lake-city-mayor', [
+      ['zoning-land-use', 2, VETO],
+      ['property-tax-levy', 2, VETO],
+      ['police-jail-budget', 2, VETO],
+    ]);
+    expect(powersOf(mergedOffice(SALT_LAKE_CITY, 'Salt Lake City city Mayor').slug)[0]?.quote).toBe(
+      'The mayor in a municipality operating under a council-mayor form of municipal government may veto an ordinance or tax levy or all or any part of an appropriation passed by the council.',
+    );
+    // Each of Salt Lake City's seven council offices carries the council's powers.
+    for (let n = 1; n <= 7; n += 1) {
+      expectPowers(
+        SALT_LAKE_CITY,
+        `Salt Lake City city Council, District ${String(n)}`,
+        'salt-lake-city-council',
+        CITY_COUNCIL_POWERS,
+      );
+    }
+    // A town's mayor sits and votes on the five-member council, so both carry the council's powers.
+    expectPowers(BRIGHTON, 'Brighton town Council', 'town-council', TOWN_COUNCIL_POWERS);
+    expectPowers(BRIGHTON, 'Brighton town Mayor', 'town-mayor', TOWN_COUNCIL_POWERS);
+    expect(
+      powersOf(mergedOffice(BRIGHTON, 'Brighton town Council').slug).find(
+        (p) => p.power_id === 'property-tax-levy',
+      )?.quote,
+    ).toBe(
+      'the council, at a regular meeting or special meeting called for that purpose, shall by ordinance or resolution set the real and personal property tax levy for town purposes.',
+    );
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // A city mayor's powers turn on the city's form (10-3b-104, 10-3b-202, 10-3b-302, 10-3b-402),
+    // which no source read gives, so the entry has no powers and its office keeps the type's
+    // defaults (data/relevance-defaults.yaml, mayor) with no quote.
+    expect(entry('city-mayor').powers).toEqual([]);
+    const slug = mergedOffice(HOLLADAY, 'Holladay city Mayor').slug;
+    expect(powerRows(slug)).toEqual([
+      ['public-employee-bargaining', 2, ''],
+      ['rent-tenant-rules', 3, ''],
+      ['zoning-land-use', 3, ''],
+    ]);
+    for (const row of powersOf(slug)) {
+      expect(row.quote, row.power_id).toBeNull();
+    }
+  });
+
+  it("a placeholder council keeps its entry's powers out of the expansion", () => {
+    // The council of a city whose form and size no source gives is a placeholder (PIPE-expand
+    // step 2): its entry cites the statute's powers, and its office carries none.
+    expect(
+      entry('city-council').powers.map((p): PowerRow => [p.power, p.relevance, p.source_url]),
+    ).toEqual(CITY_COUNCIL_POWERS);
+    expect(powersOf(mergedOffice(HOLLADAY, 'Holladay city Council').slug)).toEqual([]);
+  });
+
+  it('terms start as the law says', () => {
+    // 10-3-201(2): "at 12 o'clock noon on the first Monday in January following their election".
+    const rule = { month: 1, day: null, nth_weekday: { n: 1, weekday: 'mon' }, year_offset: 1 };
+    for (const key of [
+      'salt-lake-city-mayor',
+      'salt-lake-city-council',
+      'town-mayor',
+      'town-council',
+      'city-mayor',
+      'city-council',
+    ]) {
+      const start = entry(key).term_start;
+      expect([start?.value, start?.source_url, start?.citation], key).toEqual([
+        rule,
+        TERMS,
+        'Utah Code 10-3-201(2)',
+      ]);
+    }
+    // Brighton's council seats elected in 2025 and 2027, and its mayor elected in 2029, begin
+    // their terms on these Mondays.
+    const council = entry('town-council').term_start?.value;
+    expect(council === undefined ? null : termStartDate(council, 2025)).toBe('2026-01-05');
+    expect(council === undefined ? null : termStartDate(council, 2027)).toBe('2028-01-03');
+    const mayor = entry('town-mayor').term_start?.value;
+    expect(mayor === undefined ? null : termStartDate(mayor, 2029)).toBe('2030-01-07');
   });
 });

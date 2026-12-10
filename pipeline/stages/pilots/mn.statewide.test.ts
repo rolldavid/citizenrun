@@ -8,12 +8,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { mnRules } from '@citizenrun/rules/states/mn';
 import { mnHolidays } from '@citizenrun/rules/states/mn/holidays';
 import { mnStatewidePart } from '@citizenrun/rules/states/mn/statewide';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
 import { StateTemplateSchema } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
@@ -329,5 +332,230 @@ describe('MN statewide family', () => {
     expect(tracks.map((t) => [t.track, t.opens_on, t.closes_on])).toEqual([
       ['party_primary', '2026-05-19', '2026-06-02'],
     ]);
+  });
+});
+
+describe('Minnesota statute pass, statewide', () => {
+  const MERGED = join(repoRoot(), 'data', 'templates', 'mn');
+  const REVISOR = 'https://www.revisor.mn.gov/';
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    // The merged folder, read as the pipeline reads it.
+    expect((await readTemplateFile(MERGED)).length).toBeGreaterThan(0);
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: mnRules,
+      units,
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function mergedOffice(title: string) {
+    const found = officesOf(merged, STATE).filter((o) => o.title === title);
+    expect(found, title).toHaveLength(1);
+    const [only] = found;
+    if (only === undefined) {
+      throw new Error(`no office ${title}`);
+    }
+    return only;
+  }
+
+  function entry(key: string) {
+    const found = merged.template.template.statewide.find((e) => e.key === key);
+    if (found === undefined) {
+      throw new Error(`no statewide entry ${key}`);
+    }
+    return found;
+  }
+
+  // The State Board of Investment (Minn. Const. art. XI, sec. 8; Minn. Stat. 11A.23, subd. 2) and
+  // the Executive Council's mineral leases (Minn. Stat. 9.011, subd. 1; 93.25, subd. 2).
+  const BOARDS: readonly (readonly [string, number])[] = [
+    ['public-fund-investment', 2],
+    ['pension-investment', 2],
+    ['state-land-leasing', 2],
+  ];
+  const POWERS: readonly (readonly [string, string, readonly (readonly [string, number])[]])[] = [
+    [
+      'governor',
+      'Governor of Minnesota',
+      [
+        ['state-legislation', 2],
+        ['utility-rates', 1],
+        ...BOARDS,
+        // The commissioners the governor appoints (Minn. Stat. 45.012, 175.001, 127A.05).
+        ['insurance-rate-review', 1],
+        ['labor-law-enforcement', 1],
+        ['state-education-policy', 1],
+      ],
+    ],
+    ['lieutenant-governor', 'Lieutenant Governor of Minnesota', [['state-land-leasing', 2]]],
+    [
+      'secretary-of-state',
+      'Minnesota Secretary of State',
+      [['election-administration', 3], ['election-rules-enforcement', 2], ...BOARDS],
+    ],
+    [
+      'attorney-general',
+      'Minnesota Attorney General',
+      [['labor-law-enforcement', 2], ['charging-decisions', 2], ...BOARDS],
+    ],
+    ['state-auditor', 'Minnesota State Auditor', BOARDS],
+  ];
+
+  it('statute powers carry their quotes', () => {
+    for (const [key, title, expected] of POWERS) {
+      const slug = mergedOffice(title).slug;
+      // The expansion's rows come ordered by power id.
+      const rows = merged.expand.officePowers.filter((p) => p.office_key === slug);
+      expect(
+        rows.map((p) => [p.power_id, p.relevance]),
+        key,
+      ).toEqual([...expected].sort(([a], [b]) => a.localeCompare(b)));
+      const written = new Map(entry(key).powers.map((p) => [p.power, p]));
+      expect(written.size, key).toBe(expected.length);
+      for (const row of rows) {
+        expect([row.quote, row.source_url], `${key} ${row.power_id}`).toEqual([
+          written.get(row.power_id)?.quote,
+          written.get(row.power_id)?.source_url,
+        ]);
+      }
+      for (const row of rows) {
+        expect(row.quote?.length ?? 0, `${key} ${row.power_id}`).toBeGreaterThan(0);
+        expect(row.source_url ?? '', `${key} ${row.power_id}`).toMatch(REVISOR);
+      }
+    }
+    const governor = merged.expand.officePowers.find(
+      (p) =>
+        p.office_key === mergedOffice('Governor of Minnesota').slug &&
+        p.power_id === 'state-legislation',
+    );
+    expect(governor?.quote).toBe(
+      'If he approves a bill, he shall sign it, deposit it in the office of the secretary of state and notify the house in which it originated of that fact. If he vetoes a bill, he shall return it with his objections to the house in which it originated.',
+    );
+    expect(governor?.source_url).toBe('https://www.revisor.mn.gov/constitution/');
+    expect(entry('secretary-of-state').powers[0]?.citation).toBe('Minn. Stat. 201.022, subd. 1');
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The pension boards are not among the pass's core types and keep the national default,
+    // unquoted (pension-board: pension-investment 3).
+    const trustees = mergedOffice(PENSION_SEATS[0]?.[1] ?? '');
+    expect(entry('pera-member-trustees').powers).toEqual([]);
+    expect(
+      merged.expand.officePowers
+        .filter((p) => p.office_key === trustees.slug)
+        .map((p) => [p.power_id, p.relevance, p.quote, p.source_url]),
+    ).toEqual([['pension-investment', 3, null, null]]);
+    // The chambers keep theirs too: the constitution grants no power beyond lawmaking that a
+    // power id names.
+    for (const chamber of merged.template.template.legislature) {
+      expect(chamber.powers, chamber.office_type).toEqual([]);
+    }
+  });
+
+  it("legislators carry the constitution's qualifications", () => {
+    for (const chamber of ['state-senate', 'state-house']) {
+      expect(
+        chamberEligibility(merged.template, chamber, `state:MN|${chamber}`)?.map((e) => [
+          e.kind,
+          e.value,
+        ]),
+        chamber,
+      ).toEqual([
+        // Minn. Const. art. VII, sec. 6, the age every elective office has.
+        ['min_age', '21'],
+        // Art. IV, sec. 6.
+        [
+          'residency',
+          'resided one year in Minnesota and six months in the district immediately before the election',
+        ],
+        ['registered_voter', 'a qualified voter of Minnesota'],
+        // Art. IV, sec. 5.
+        [
+          'outside_employment_ban',
+          'may hold no other office under the United States or Minnesota, except postmaster or notary public',
+        ],
+      ]);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    const firstMonday = {
+      month: 1,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'mon' },
+      year_offset: 1,
+    };
+    // Minn. Const. art. VII, sec. 7: the official year begins, and every term ends, on the first
+    // Monday in January.
+    for (const chamber of merged.template.template.legislature) {
+      expect(chamber.term_start?.value, chamber.office_type).toEqual(firstMonday);
+      expect(chamber.term_start?.citation, chamber.office_type).toBe(
+        'Minn. Const. art. VII, sec. 7',
+      );
+    }
+    // Minn. Stat. 204D.02, subd. 2: the first Monday in January of the odd-numbered year after the
+    // election, for the five executive officers.
+    for (const [key] of POWERS) {
+      expect(entry(key).term_start?.value, key).toEqual(firstMonday);
+      expect(entry(key).term_start?.citation, key).toBe('Minn. Stat. 204D.02, subd. 2');
+    }
+    const governor = entry('governor').term_start;
+    if (governor === null) {
+      throw new Error('no term start');
+    }
+    // Elected 3 November 2026; 1 January 2027 is a Friday.
+    expect(termStartDate(governor.value, 2026)).toBe('2027-01-04');
+    // Minn. Stat. 354.06, subd. 1: the first of July after an election completed by June 1 of the
+    // odd-numbered year.
+    for (const key of ['tra-member-trustees', 'tra-retiree-trustee']) {
+      expect(entry(key).term_start?.value, key).toEqual({
+        month: 7,
+        day: 1,
+        nth_weekday: null,
+        year_offset: 0,
+      });
+    }
+    // No statute read fixes the day the other trustees' terms begin.
+    for (const key of [
+      'pera-member-trustees',
+      'msrs-state-employee-directors',
+      'msrs-state-patrol-director',
+      'msrs-correctional-director',
+      'msrs-retired-director',
+    ]) {
+      expect(entry(key).term_start, key).toBeNull();
+    }
+  });
+
+  it('the PERA and TRA trustees serve without pay', () => {
+    // Minn. Stat. 353.03, subd. 2 and 354.06, subd. 4: "without compensation".
+    const unpaid: readonly (readonly [string, string])[] = [
+      ['pera-member-trustees', 'Minn. Stat. 353.03, subd. 2'],
+      ['tra-member-trustees', 'Minn. Stat. 354.06, subd. 4'],
+      ['tra-retiree-trustee', 'Minn. Stat. 354.06, subd. 4'],
+    ];
+    for (const [key, citation] of unpaid) {
+      expect(entry(key).pay, key).toMatchObject({
+        kind: 'none',
+        amount_cents: 0,
+        period: 'year',
+        citation,
+      });
+      const title = PENSION_SEATS.find(([seat]) => seat === key)?.[1] ?? '';
+      const office = mergedOffice(title);
+      expect([office.pay_kind, office.pay_amount_cents, office.pay_period], key).toEqual([
+        'none',
+        0,
+        'year',
+      ]);
+    }
+    // No statute read states the MSRS directors' pay: not known yet.
+    const msrs = mergedOffice(PENSION_SEATS[1]?.[1] ?? '');
+    expect(entry('msrs-state-employee-directors').pay).toBeNull();
+    expect(msrs.pay_kind).toBeNull();
   });
 });

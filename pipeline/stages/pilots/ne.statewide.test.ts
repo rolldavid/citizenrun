@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
 import { neHolidays } from '@citizenrun/rules/states/ne/holidays';
+import { neRules } from '@citizenrun/rules/states/ne';
 import { neStatewidePart } from '@citizenrun/rules/states/ne/statewide';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
@@ -15,6 +16,7 @@ import { checkFragment } from '../../templates/fragments.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
+import { chamberEligibility } from '../expand/eligibility.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
@@ -214,5 +216,170 @@ describe('NE statewide family', () => {
     const lieutenant = office('Lieutenant Governor of Nebraska');
     const keys = new Set(electionsOf(run, lieutenant.slug).map((e) => e.source_key));
     expect(run.deadlines.tracks.filter((t) => keys.has(t.election_key))).toEqual([]);
+  });
+});
+
+// The statute pass (D-941, D-942) on the merged template, the folder data/templates/ne/, with the
+// registered module, over the same saved state unit. Every expected value is written by hand from
+// the cited sections. The expansion writes an office's power rows in power id order.
+const MERGED = join(repoRoot(), 'data', 'templates', 'ne');
+const NELEG = 'https://nebraskalegislature.gov/laws/';
+
+describe('Nebraska statute pass, statewide', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: neRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function mergedOffice(title: string) {
+    const found = officesOf(merged, STATE).filter((o) => o.title === title);
+    expect(found, title).toHaveLength(1);
+    const [only] = found;
+    if (only === undefined) {
+      throw new Error(`no office ${title}`);
+    }
+    return only;
+  }
+
+  function powersOf(title: string) {
+    const slug = mergedOffice(title).slug;
+    return merged.expand.officePowers.filter((p) => p.office_key === slug);
+  }
+
+  function summary(title: string) {
+    return powersOf(title).map((p) => [p.power_id, p.relevance, p.source_url]);
+  }
+
+  it('statute powers carry their quotes', () => {
+    // Neb. Const. art. IV, secs. 15 and 28, art. VII, sec. 6; 72-1237(1); 57-904; 70-1003(1)(b).
+    expect(summary('Governor of Nebraska')).toEqual([
+      ['assessment-appeals', 1, `${NELEG}articles.php?article=IV-28`],
+      ['oil-gas-permits', 1, `${NELEG}statutes.php?statute=57-904`],
+      ['pension-investment', 1, `${NELEG}statutes.php?statute=72-1237`],
+      ['public-fund-investment', 1, `${NELEG}statutes.php?statute=72-1237`],
+      ['state-land-leasing', 1, `${NELEG}articles.php?article=VII-6`],
+      ['state-legislation', 2, `${NELEG}articles.php?article=IV-15`],
+      ['utility-resource-plans', 1, `${NELEG}statutes.php?statute=70-1003`],
+    ]);
+    expect(
+      powersOf('Governor of Nebraska').find((p) => p.power_id === 'state-legislation')?.quote,
+    ).toBe(
+      'Every bill passed by the Legislature, before it becomes a law, shall be presented to the Governor. If he approves he shall sign it, and thereupon it shall become a law, but if he does not approve or reduces any item or items of appropriations, he shall return it with his objections to the Legislature',
+    );
+    // III-10: the Lieutenant Governor presides and votes only on a tie.
+    expect(
+      powersOf('Lieutenant Governor of Nebraska').map((p) => [p.power_id, p.relevance, p.quote]),
+    ).toEqual([
+      [
+        'state-legislation',
+        1,
+        'The Lieutenant Governor shall preside, but shall vote only when the Legislature is equally divided.',
+      ],
+    ]);
+    // 32-202 supervises the elections the county officials conduct; 32-201 decides disputed points
+    // of election law until the courts change them.
+    expect(summary('Nebraska Secretary of State')).toEqual([
+      ['election-administration', 2, `${NELEG}statutes.php?statute=32-202`],
+      ['election-rules-enforcement', 2, `${NELEG}statutes.php?statute=32-201`],
+    ]);
+    // 84-204: the county attorneys' powers, held in every county beside them.
+    expect(summary('Nebraska Attorney General')).toEqual([
+      ['charging-decisions', 2, `${NELEG}statutes.php?statute=84-204`],
+    ]);
+    // 77-2301(1): the Treasurer banks the state's money; the Investment Council invests it, and the
+    // pension default is not carried (a nonvoting member of the council, 72-1237(1)).
+    expect(
+      powersOf('Nebraska State Treasurer').map((p) => [p.power_id, p.relevance, p.quote]),
+    ).toEqual([
+      [
+        'public-fund-investment',
+        2,
+        'The State Treasurer shall deposit, and at all times keep on deposit for safekeeping, in the state or national banks, or some of them doing business in this state and of approved standing and responsibility, the amount of money in his or her hands belonging to the several current funds in the state treasury.',
+      ],
+    ]);
+    // 66-1804(1) natural gas utilities and 57-1407(4) oil pipeline routes, for every district; the
+    // electric defaults are not carried (power plants are the Power Review Board's, 70-1012(1)).
+    for (const n of [1, 2, 3, 4, 5]) {
+      const rows = powersOf(commissioner(n));
+      expect(
+        rows.map((p) => [p.power_id, p.relevance, p.source_url]),
+        commissioner(n),
+      ).toEqual([
+        ['oil-gas-permits', 3, `${NELEG}statutes.php?statute=57-1407`],
+        ['utility-rates', 3, `${NELEG}statutes.php?statute=66-1804`],
+      ]);
+      expect(rows[0]?.quote).toBe(
+        'An application under the Major Oil Pipeline Siting Act shall be approved if the proposed route of the major oil pipeline is determined by the Public Service Commission to be in the public interest.',
+      );
+    }
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The Auditor's duties (84-304) name no power of the list, and its type has no default.
+    expect(powersOf('Nebraska Auditor of Public Accounts')).toEqual([]);
+  });
+
+  it('the chamber carries its constitutional powers', () => {
+    // Art. III, sec. 1 (lawmaking, the type's two defaults) and art. VII, sec. 6 (the approval of
+    // the Board of Educational Lands and Funds), read by stage 2 for every legislative office.
+    const [chamber] = merged.template.template.legislature;
+    expect(chamber?.powers.map((p) => [p.power, p.relevance, p.source_url])).toEqual([
+      ['state-legislation', 2, `${NELEG}articles.php?article=III-1`],
+      ['state-health-law', 2, `${NELEG}articles.php?article=III-1`],
+      ['state-land-leasing', 1, `${NELEG}articles.php?article=VII-6`],
+    ]);
+  });
+
+  it("legislators carry the constitution's qualifications", () => {
+    // Art. III, sec. 8 (a registered voter, 21, a year in the district) and sec. 9 (no federal or
+    // paid state office).
+    expect(
+      chamberEligibility(merged.template, 'state-senate', 'state:NE|state-senate')?.map((e) => [
+        e.kind,
+        e.value,
+        e.source_url,
+      ]),
+    ).toEqual([
+      ['min_age', '21', `${NELEG}articles.php?article=III-8`],
+      [
+        'residency',
+        'resident of the district for the one year before the election, unless absent on the public business of the United States or of Nebraska',
+        `${NELEG}articles.php?article=III-8`,
+      ],
+      [
+        'registered_voter',
+        'registered voter on the date of the general election',
+        `${NELEG}articles.php?article=III-8`,
+      ],
+      [
+        'outside_employment_ban',
+        'may not hold an office under the United States or a paid office under Nebraska',
+        `${NELEG}articles.php?article=III-9`,
+      ],
+    ]);
+    expect(chamberEligibility(merged.template, 'state-house', 'state:NE|state-house')).toBeNull();
+  });
+
+  it('a term start the schema cannot state is not written', () => {
+    // Neb. Const. art. XVII, sec. 5 starts every elected term on the first Thursday after the first
+    // Tuesday in January, which is neither a fixed day nor an nth weekday of the month (in 2027 the
+    // 7th, a first Thursday; in 2031 the 9th, a second Thursday): the rule is held, not written.
+    const { template } = merged.template;
+    expect(template.legislature.map((c) => c.term_start)).toEqual([null]);
+    for (const [title] of EXECUTIVES) {
+      const entry = template.statewide.find((e) => e.title === title);
+      expect(entry?.term_start, title).toBeNull();
+    }
+    for (const n of [1, 2, 3, 4, 5]) {
+      const entry = template.statewide.find((e) => e.title === commissioner(n));
+      expect(entry?.term_start, commissioner(n)).toBeNull();
+    }
   });
 });

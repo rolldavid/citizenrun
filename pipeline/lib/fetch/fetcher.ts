@@ -1,13 +1,19 @@
 // The pipeline's one way out to the network (PIPE-fetch). Every rule of the crawl policy (D-331)
 // is applied here, in one request path shared by fetch(), download() and stream(). robots.txt is
-// read and recorded with each request but never refuses one (D-982).
+// read and recorded with each request but never refuses one (D-982). A URL's collection mode
+// (D-1005) routes it: a `browser` URL goes to the shared browser path in a job that has one, and a
+// `browser-local` or `manual` URL is left for the owner's machine.
+import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import type { Logger } from '@citizenrun/shared';
 import type { DataBucket } from '../bucket.ts';
+import type { RefusePath } from './browser.ts';
+import { createManifestWriter } from './browser-manifest.ts';
 import { storeRawBody } from './cache.ts';
-import { isChallenge } from './challenge.ts';
+import { classifyChallenge, isChallenge } from './challenge.ts';
+import type { ChallengeMarker } from './challenge.ts';
 import type { Clock } from './clock.ts';
 import { FetchRequestError, ForbiddenHostError } from './errors.ts';
 import { HostLock } from './host-lock.ts';
@@ -26,14 +32,19 @@ import {
 } from './hosts.ts';
 import type { ApiKeyVariable, BlockReason, SourceHostRules } from './hosts.ts';
 import { DailyCapError, HostLimiter, MIN_GAP_MS } from './rate.ts';
+import { readHostModes, recordHostResult } from './host-modes.ts';
+import { NO_MODE_RULES, effectiveMode } from './modes.ts';
+import type { HostModes, ModeRules } from './modes.ts';
 import { ROBOTS_MAX_BYTES, RobotsCache, robotsDecision } from './robots.ts';
 import type { RobotsRecord, RobotsVerdict } from './robots.ts';
 import type { Transport, TransportResponse } from './transport.ts';
 import type {
+  BrowserPath,
   FetchClass,
   FetchRequest,
   FetchResult,
   Fetcher,
+  ManifestWriter,
   StreamMeta,
   StreamResult,
 } from './types.ts';
@@ -59,7 +70,7 @@ export const BACKOFF_BASE_MS = 2000;
 export const RETRY_AFTER_CAP_MS = 3_600_000;
 /** A crawl request told to wait longer than this defers its host instead of sleeping (D-884). */
 export const CRAWL_DEFER_AFTER_MS = 60_000;
-/** The bytes of a 403, 429 or 503 body read for the challenge scan. */
+/** The bytes of a 403, 429 or 503 body read for the challenge scan; a 2xx body under this is scanned too. */
 export const CHALLENGE_SCAN_BYTES = 65_536;
 /** The bytes of a non-2xx body an `api` request keeps as `bodyHead` (D-984). */
 export const BODY_HEAD_BYTES = 4096;
@@ -71,8 +82,15 @@ export const ELECTION_NIGHT_PACE_MS = 30 * 60 * 1000;
 export const ELECTION_NIGHT_DIR = 'election-night';
 /** The header an API key travels in when no keyed_api entry names another (D-981). */
 export const DEFAULT_KEY_HEADER = 'x-api-key';
-/** The only hosts an Authorization header may go to: those of the api.data.gov key (PIPE-fetch). */
-export const AUTHORIZATION_HOSTS: readonly string[] = ['api.data.gov', 'api.congress.gov'];
+/**
+ * The only hosts an Authorization header may go to: those of the api.data.gov key, and Corpus Law,
+ * whose key travels as a bearer token (PIPE-fetch, D-1005).
+ */
+export const AUTHORIZATION_HOSTS: readonly string[] = [
+  'api.data.gov',
+  'api.congress.gov',
+  'corpuslaw.us',
+];
 
 export { FetchRequestError, ForbiddenHostError };
 
@@ -92,6 +110,31 @@ export type FetcherDeps = {
   stateDir: string;
   /** Requests to one host in one UTC day; 0 means no cap, absent means DAILY_CAP (D-996). */
   hostDailyCap?: number | undefined;
+  /** True in a job that has a browser (PIPELINE_BROWSER, D-1005); absent means none. */
+  browser?: boolean | undefined;
+  /** Page loads per host per process on the browser path; 0 or absent means no cap (D-1005). */
+  browserHostCap?: number | undefined;
+  /** The register's URL-to-mode rules (D-1005); absent means every URL is `http`. */
+  modeRules?: ModeRules | undefined;
+  /** The hosts' recorded collection modes (D-1005); absent: read from the bucket on first use. */
+  hostModes?: HostModes | undefined;
+  /** The run the browser path's manifest rows belong to; absent: a local run id. */
+  runId?: string | undefined;
+  /** The register's refused paths (`refuse_paths`), applied to every browser request. */
+  refusePath?: RefusePath | undefined;
+  /** The browser path's manifest writer; absent: one for `runId`, flushed when the path closes. */
+  manifest?: ManifestWriter | undefined;
+  /** Opens the browser path; absent: Playwright's. A test passes a fake. */
+  openBrowserPath?:
+    ((fetcher: PipelineFetcher, opts: BrowserPathOpenOptions) => Promise<BrowserPath>) | undefined;
+};
+
+/** What the fetcher hands the browser path it opens. */
+export type BrowserPathOpenOptions = {
+  readonly manifest: ManifestWriter;
+  readonly hostCap: number;
+  readonly runId: string;
+  readonly sourceIdFor: (url: string) => string | null;
 };
 
 export type ChallengeEntry = {
@@ -115,6 +158,15 @@ export interface PipelineFetcher extends Fetcher {
   readonly userAgent: string;
   readonly origin: 'owner_machine' | 'github_runner';
   stoppedHosts(): readonly string[];
+  /** Releases what the fetcher holds open, so the process can end. */
+  close(): Promise<void>;
+  /**
+   * A host answered without a challenge (D-1005): in CI its strikes are reset and a
+   * `blocked_from_ci` mark is lifted.
+   */
+  noteHostOk?(host: string, status: number): Promise<void>;
+  /** The process's one browser path, opened on first use; only in a job that has a browser. */
+  browserPath?(): Promise<BrowserPath>;
 }
 
 type Target = { url: URL; upgraded: boolean };
@@ -134,7 +186,7 @@ type Attempt =
   | { kind: 'body'; status: number; headers: Headers; body: Uint8Array }
   | { kind: 'redirect'; status: number; location: string }
   | { kind: 'retry'; status: number; retryAfterMs: number | null; waitMs: number | null }
-  | { kind: 'block'; status: number; reason: BlockReason };
+  | { kind: 'block'; status: number; reason: BlockReason; marker?: ChallengeMarker };
 
 /**
  * What robots.txt says of a request, as the fetch.done line records it (D-982): `disallowed_read`
@@ -200,7 +252,9 @@ function checkHeaders(headers: Readonly<Record<string, string>>, host: string): 
       throw new FetchRequestError('a request never sends a cookie');
     }
     if (lower === 'authorization' && !AUTHORIZATION_HOSTS.includes(host)) {
-      throw new FetchRequestError('an Authorization header goes only to the api.data.gov hosts');
+      throw new FetchRequestError(
+        'an Authorization header goes only to the api.data.gov hosts and corpuslaw.us',
+      );
     }
   }
 }
@@ -273,6 +327,21 @@ function utcDate(ms: number): string {
 
 function isoAt(ms: number): string {
   return new Date(ms).toISOString();
+}
+
+/**
+ * The challenge a 2xx body under CHALLENGE_SCAN_BYTES is, or null (7.1 rule 5): Incapsula serves
+ * its interstitial with a 200, and a challenge body is never stored.
+ */
+function scanSmallBody(status: number, headers: Headers, body: Uint8Array): ChallengeMarker | null {
+  if (body.byteLength >= CHALLENGE_SCAN_BYTES) {
+    return null;
+  }
+  return classifyChallenge({
+    status,
+    bodyHead: Buffer.from(body).toString('utf8'),
+    setCookies: headers.getSetCookie(),
+  });
 }
 
 /** The fetcher. Refuses to start without the public crawl policy (D-331). */
@@ -406,6 +475,33 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
 
   const baseHeaders = (): Record<string, string> => ({ 'User-Agent': deps.userAgent });
 
+  // The host modes as they stood when the run began: a strike written in this run changes the
+  // host's mode for the next run (D-1005).
+  let modesLoad: Promise<HostModes> | null = null;
+  const hostModes = (): Promise<HostModes> => {
+    modesLoad ??=
+      deps.hostModes === undefined ? readHostModes(bucket) : Promise.resolve(deps.hostModes);
+    return modesLoad;
+  };
+  // Hosts struck in this run, and hosts whose strikes this run has already reset.
+  const struck = new Set<string>();
+  const reset = new Set<string>();
+
+  /** In CI, an answer without a challenge resets the host's strikes, once per host and run. */
+  const resetStrikes = async (host: string): Promise<void> => {
+    if (!deps.isCi || reset.has(host)) {
+      return;
+    }
+    const modes = await hostModes();
+    const known = Object.hasOwn(modes, host) ? modes[host] : undefined;
+    if (!struck.has(host) && (known === undefined || known.consecutive_challenges === 0)) {
+      return;
+    }
+    reset.add(host);
+    struck.delete(host);
+    await recordHostResult(bucket, host, 'ok', isoAt(clock.now()));
+  };
+
   /** Marks the host in CI and queues the URL; outside CI stops the host for the run (D-087). */
   const block = async (
     host: string,
@@ -425,6 +521,10 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
     if (entry !== null) {
       await queueForLocalFetch(bucket, host, { ...entry, queued_at: nowIso });
     }
+    // A challenge in CI is a strike against the host (PIPE-host-registry, D-1005).
+    struck.add(host);
+    reset.delete(host);
+    await recordHostResult(bucket, host, 'challenge', nowIso);
   };
 
   /** In CI, a host tried again after its 30 days that answered without a block is ok again. */
@@ -635,12 +735,54 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
         if (read.over) {
           return { kind: 'final', result: { kind: 'error', status, reason: 'too_large' } };
         }
+        const marker = scanSmallBody(status, response.headers, read.bytes);
+        if (marker !== null) {
+          return { kind: 'block', status, reason: 'challenge', marker };
+        }
         return { kind: 'body', status, headers: response.headers, body: read.bytes };
       }
       if (mode.kind === 'stream') {
         return await streamToConsumer(response, mode, target, controller, abortForTime, trace, () =>
           transportFailure(),
         );
+      }
+      const length = nonNegativeInt(response.headers.get('content-length'));
+      if (length !== null && length < CHALLENGE_SCAN_BYTES) {
+        // A small file is read whole and scanned before it is stored (7.1 rule 5).
+        let read: { bytes: Uint8Array; over: boolean };
+        try {
+          read = await readLimited(response.body, mode.maxBytes);
+        } catch {
+          return transportFailure();
+        }
+        if (read.over) {
+          return { kind: 'final', result: { kind: 'error', status, reason: 'too_large' } };
+        }
+        const marker = scanSmallBody(status, response.headers, read.bytes);
+        if (marker !== null) {
+          return { kind: 'block', status, reason: 'challenge', marker };
+        }
+        const contentType = response.headers.get('content-type');
+        const written = await bucket.putBytes(
+          mode.key,
+          read.bytes,
+          contentType ?? 'application/octet-stream',
+        );
+        trace.bytes = written.bytes;
+        return {
+          kind: 'final',
+          result: {
+            kind: 'ok',
+            finalUrl: target.url.href,
+            status,
+            contentType,
+            etag: response.headers.get('etag'),
+            lastModified: response.headers.get('last-modified'),
+            sha256: written.sha256,
+            bytes: written.bytes,
+            cacheKey: mode.key,
+          },
+        };
       }
       return await streamToBucket(response, mode, target, controller, abortForTime, trace, () =>
         transportFailure(),
@@ -1031,7 +1173,11 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
           return { kind: 'error', status: outcome.status, reason: 'http_status' };
         case 'block':
           await block(host, outcome.status, outcome.reason, entry);
-          return { kind: 'challenge', status: outcome.status };
+          return {
+            kind: 'challenge',
+            status: outcome.status,
+            ...(outcome.marker === undefined ? {} : { marker: outcome.marker }),
+          };
         case 'redirect': {
           await liftIfBlocked(host, outcome.status);
           hops += 1;
@@ -1093,12 +1239,151 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
     }
   };
 
+  /** The process's one browser path, opened on the first `browser` URL and closed by close(). */
+  const runId = deps.runId ?? `local-${randomUUID()}`;
+  let pathLoad: Promise<BrowserPath> | null = null;
+  const browserPath = (): Promise<BrowserPath> => {
+    pathLoad ??= (async () => {
+      const manifest = deps.manifest ?? createManifestWriter(bucket, runId);
+      const opts: BrowserPathOpenOptions = {
+        manifest,
+        hostCap: deps.browserHostCap ?? 0,
+        runId,
+        sourceIdFor: (url) => effectiveMode(url, deps.modeRules ?? NO_MODE_RULES, {}).sourceId,
+      };
+      if (deps.openBrowserPath !== undefined) {
+        return deps.openBrowserPath(fetcher, opts);
+      }
+      const { openBrowserPath } = await import('./browser-path.ts');
+      return openBrowserPath(fetcher, log, {
+        bucket,
+        clock,
+        manifest: opts.manifest,
+        hostCap: opts.hostCap,
+        runId: opts.runId,
+        refusePath: deps.refusePath,
+        sourceIdFor: opts.sourceIdFor,
+      });
+    })();
+    return pathLoad;
+  };
+
+  /** In CI, lifts a `blocked_from_ci` mark and resets the strikes of a host that answered. */
+  const noteHostOk = async (host: string, status: number): Promise<void> => {
+    const name = host.toLowerCase();
+    await liftIfBlocked(name, status);
+    await resetStrikes(name);
+  };
+
+  /**
+   * Routes a request by its URL's collection mode (D-1005); null leaves it to the HTTP path. A
+   * `browser-local` or `manual` URL is `local_only`, queued for collect-local in CI. A `browser`
+   * URL goes to the browser path in a job that has one, a blocked host's included (PIPE-host-registry);
+   * without a browser it is `needs_browser`, unless its host is blocked from CI, whose URLs the HTTP
+   * path queues as before.
+   */
+  const routeByMode = async (
+    req: FetchRequest,
+    mode: Mode,
+    trace: Trace,
+  ): Promise<FetchResult | Streamed | null> => {
+    const target = parseTarget(req.url);
+    const effective = effectiveMode(
+      target.url.href,
+      deps.modeRules ?? NO_MODE_RULES,
+      await hostModes(),
+    );
+    if (effective.mode === 'http') {
+      return null;
+    }
+    const host = target.url.hostname.toLowerCase();
+    trace.host = host;
+    assertHostClass(host, req.class);
+    assertPathAllowed(host, target.url.pathname);
+    checkHeaders(req.headers ?? {}, host);
+    if (isForbidden(host)) {
+      throw new ForbiddenHostError(host);
+    }
+    if (stopped.has(host)) {
+      return { kind: 'disallowed', reason: 'blocked_host' };
+    }
+    if (effective.mode === 'browser-local' || effective.mode === 'manual') {
+      if (deps.isCi) {
+        await queueForLocalFetch(bucket, host, {
+          url: req.url,
+          class: req.class,
+          state: req.state ?? null,
+          purpose: req.purpose ?? 'cache',
+          queued_at: isoAt(clock.now()),
+        });
+      }
+      log.info('fetch.local_only', { host, mode: effective.mode, ci: deps.isCi });
+      return { kind: 'disallowed', reason: 'local_only' };
+    }
+    if (deps.browser !== true) {
+      if (deps.isCi && (await registry()).isBlocked(host, clock.now())) {
+        return null;
+      }
+      log.info('fetch.needs_browser', { host, class: req.class });
+      return { kind: 'disallowed', reason: 'needs_browser' };
+    }
+    const path = await browserPath();
+    const routed: FetchRequest = { ...req, url: target.url.href };
+    const result =
+      mode.kind === 'download' ? await path.download(routed, mode.key) : await path.render(routed);
+    trace.status =
+      result.kind === 'ok' || result.kind === 'challenge' || result.kind === 'error'
+        ? result.status
+        : null;
+    if (result.kind !== 'ok') {
+      return result;
+    }
+    trace.bytes = result.bytes;
+    await noteHostOk(host, result.status);
+    if (mode.kind !== 'stream') {
+      return result;
+    }
+    // A stream of a rendered page hands the rendered document to the consumer.
+    const bytes = (await bucket.getBytes(result.cacheKey)) ?? new Uint8Array(0);
+    let verdict: 'done' | 'abort';
+    try {
+      verdict = await mode.consume(Readable.from([Buffer.from(bytes)]), {
+        status: result.status,
+        contentType: result.contentType,
+        etag: null,
+        lastModified: null,
+        contentRange: null,
+        contentLength: bytes.byteLength,
+      });
+    } catch (error) {
+      throw new ConsumerError(error);
+    }
+    return {
+      kind: 'streamed',
+      finalUrl: result.finalUrl,
+      status: result.status,
+      bytes: bytes.byteLength,
+      aborted: verdict === 'abort',
+    };
+  };
+
   const run = async (req: FetchRequest, mode: Mode): Promise<FetchResult | Streamed> => {
     const started = clock.now();
     const trace: Trace = { host: null, status: null, robots: null, bytes: 0, cached: false };
     let result: FetchResult | Streamed;
     try {
-      result = await requestPath(req, mode, trace);
+      const routed = await routeByMode(req, mode, trace);
+      if (routed === null) {
+        result = await requestPath(req, mode, trace);
+        if (
+          trace.host !== null &&
+          (result.kind === 'ok' || result.kind === 'not_modified' || result.kind === 'streamed')
+        ) {
+          await resetStrikes(trace.host);
+        }
+      } else {
+        result = routed;
+      }
     } catch (error) {
       if (!(error instanceof ConsumerError)) {
         throw error;
@@ -1129,7 +1414,7 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
     return result;
   };
 
-  return {
+  const fetcher: PipelineFetcher = {
     userAgent: deps.userAgent,
     origin: deps.isCi ? 'github_runner' : 'owner_machine',
     async fetch(req) {
@@ -1202,5 +1487,23 @@ export function createFetcher(deps: FetcherDeps): PipelineFetcher {
     stoppedHosts() {
       return [...stopped].sort();
     },
+    noteHostOk,
+    browserPath,
+    async close() {
+      const opened = pathLoad;
+      pathLoad = null;
+      if (opened === null) {
+        return;
+      }
+      let path: BrowserPath;
+      try {
+        path = await opened;
+      } catch {
+        // A path that failed to open holds nothing.
+        return;
+      }
+      await path.close();
+    },
   };
+  return fetcher;
 }

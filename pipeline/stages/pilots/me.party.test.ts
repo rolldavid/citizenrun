@@ -6,10 +6,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { meRules } from '@citizenrun/rules/states/me';
 import { mePartyPart } from '@citizenrun/rules/states/me/party';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
 import type { PartyCommittee } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
@@ -23,6 +25,7 @@ const TODAY = '2026-12-04';
 const NOW = new Date('2026-12-04T12:00:00.000Z');
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'me', 'party.yaml');
 const UNITS = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'me', 'party');
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'me');
 
 /** The four parties the 2026 Candidate's Guide to Ballot Access names as qualified, in its order. */
 const PARTIES = [
@@ -214,5 +217,75 @@ describe('Maine party family', () => {
       }
     }
     expect(run.deadlines.tracks).toEqual([]);
+  });
+});
+
+describe('Maine statute pass, party', () => {
+  // The merged folder (every family's fragment) expanded with the registered module over the
+  // family's saved units, Cumberland and Piscataquis.
+  let merged: PilotRun;
+  let mergedCommittee: PartyCommittee;
+
+  beforeAll(async () => {
+    const text = await readTemplateFile(TEMPLATE);
+    mergedCommittee = (parseYaml(text, 'me') as { party_committee: PartyCommittee })
+      .party_committee;
+    merged = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: meRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  /** The eligibility rows of an office that cite the party chapter of Title 21-A (§§311 to 322). */
+  function partyChapterRows(slug: string, key: string) {
+    const office = officesOf(merged, key).find((o) => o.slug === slug);
+    return (office?.eligibility ?? []).filter((row) =>
+      /^https:\/\/legislature\.maine\.gov\/statutes\/21-A\/title21-Asec3[12]\d\.html$/.test(
+        row.source_url ?? '',
+      ),
+    );
+  }
+
+  it('party offices carry their statute fields', () => {
+    // The merged template holds the fragment's committee unchanged.
+    expect(mergedCommittee).toEqual(committee);
+    // O-D: Title 21-A fixes no term start for either committee: §315 leaves the municipal
+    // committee's terms to the party's members and §322(3) the county committee's to its bylaws.
+    const normalised = merged.template.template.party_committee;
+    expect(normalised.offices.map((o) => [o.key, o.term_start, o.term_years])).toEqual([
+      ['municipal-committee-member', null, null],
+      ['county-committee-member', null, null],
+    ]);
+    // The code states no qualification for a municipal committee member, and one for a county
+    // committee member: nomination at a municipal caucus in the county (§321(2)(F)).
+    const county = {
+      kind: 'other',
+      value:
+        'nominated at a municipal caucus held in the county, unless party rules provide for election directly by the municipalities',
+      quote:
+        'Elect a county committee for each county from persons nominated at municipal caucuses held in the county, unless party rules provide for county committee members to be elected directly by their respective municipalities.',
+      source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec321.html',
+      // The harness grounds nothing, so a template quote is low here (PIPE-templates step 5).
+      confidence: 'low',
+    };
+    for (const [geoid] of COUNTIES) {
+      for (const [party] of PARTIES) {
+        const key = `party:ME:${geoid}:${party}`;
+        const offices = officesOf(merged, key);
+        expect(offices.map((o) => o.office_type_id).sort(), key).toEqual([
+          'party-committee',
+          'party-precinct-committee',
+        ]);
+        for (const office of offices) {
+          const rows = partyChapterRows(office.slug, key);
+          expect(rows, `${key} ${office.office_type_id}`).toEqual(
+            office.office_type_id === 'party-committee' ? [county] : [],
+          );
+        }
+      }
+    }
   });
 });

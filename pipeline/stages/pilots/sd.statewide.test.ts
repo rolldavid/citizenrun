@@ -7,15 +7,18 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { sdRules } from '@citizenrun/rules/states/sd';
 import { sdHolidays } from '@citizenrun/rules/states/sd/holidays';
 import { sdStatewidePart } from '@citizenrun/rules/states/sd/statewide';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { chamberEligibility } from '../expand/eligibility.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -271,5 +274,222 @@ describe('SD statewide family', () => {
     const lieutenant = office('Lieutenant Governor of South Dakota');
     const keys = new Set(electionsOf(run, lieutenant.slug).map((e) => e.source_key));
     expect(run.deadlines.tracks.filter((t) => keys.has(t.election_key))).toEqual([]);
+  });
+});
+
+const CODE = 'https://sdlegislature.gov/api/Statutes/';
+
+/**
+ * The powers the statute pass read for each office of the family, in power id order (the order
+ * the expansion writes them): [power, relevance, page].
+ */
+const STATUTE_POWERS: Readonly<Record<string, readonly (readonly [string, number, string])[]>> = {
+  'Governor of South Dakota': [
+    ['oil-gas-permits', 1, '1-41-19'],
+    ['state-education-policy', 1, '1-45-6.1'],
+    ['state-legislation', 2, '0N-4-4'],
+  ],
+  'Lieutenant Governor of South Dakota': [['state-legislation', 1, '0N-4-5']],
+  'South Dakota Secretary of State': [
+    ['election-administration', 2, '12-4-37'],
+    ['election-rules-enforcement', 2, '12-27-29.1'],
+  ],
+  'South Dakota Attorney General': [['charging-decisions', 2, '1-11-1']],
+  'South Dakota State Treasurer': [
+    ['pension-investment', 2, '4-5-13'],
+    ['public-fund-investment', 2, '1-10-1'],
+  ],
+  'South Dakota Commissioner of School and Public Lands': [
+    ['pension-investment', 2, '4-5-13'],
+    ['public-fund-investment', 2, '4-5-13'],
+    ['state-land-leasing', 3, '5-7-1'],
+  ],
+  'South Dakota Public Utilities Commissioner': [
+    ['large-load-contracts', 3, '49-34A-8.3'],
+    ['utility-rates', 3, '49-34A-6'],
+    ['utility-resource-plans', 3, '49-41B-4'],
+  ],
+  'South Dakota Retirement System Board of Trustees, trustees elected by member and employer groups':
+    [['pension-investment', 1, '3-12C-209']],
+};
+
+/** SDCL 3-1-2: the first Monday of January after the election. */
+const FIRST_MONDAY_OF_JANUARY = {
+  month: 1,
+  day: null,
+  nth_weekday: { n: 1, weekday: 'mon' },
+  year_offset: 1,
+};
+
+const ART_3_3 = `${CODE}0N-3-3.html`;
+const ART_3_4 = `${CODE}0N-3-4.html`;
+const ART_3_12 = `${CODE}0N-3-12.html`;
+const SDCL_12_6_3_1 = `${CODE}12-6-3.1.html`;
+
+describe('South Dakota statute pass, statewide', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: join(repoRoot(), 'data', 'templates', 'sd'),
+      rules: sdRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function mergedOffice(title: string) {
+    const found = officesOf(merged, STATE).filter((o) => o.title === title);
+    expect(found, title).toHaveLength(1);
+    const [only] = found;
+    if (only === undefined) {
+      throw new Error(`no office ${title}`);
+    }
+    return only;
+  }
+
+  function entry(key: string) {
+    const found = merged.template.template.statewide.find((e) => e.key === key);
+    if (found === undefined) {
+      throw new Error(`no statewide entry ${key}`);
+    }
+    return found;
+  }
+
+  it('statute powers carry their quotes', () => {
+    for (const [title, powers] of Object.entries(STATUTE_POWERS)) {
+      const office = mergedOffice(title);
+      const rows = merged.expand.officePowers.filter((p) => p.office_key === office.slug);
+      expect(
+        rows.map((p) => [p.power_id, p.relevance, p.source_url]),
+        title,
+      ).toEqual(
+        powers.map(([power, relevance, page]) => [power, relevance, `${CODE}${page}.html`]),
+      );
+      // Each row carries the template's own quote for that power.
+      const quotes = new Map(
+        merged.template.template.statewide
+          .filter((e) => e.title === title)
+          .flatMap((e) => e.powers.map((p) => [p.power, p.quote] as const)),
+      );
+      for (const row of rows) {
+        expect(row.quote, `${title} ${row.power_id}`).toBe(quotes.get(row.power_id));
+        expect(row.quote?.length ?? 0, `${title} ${row.power_id}`).toBeGreaterThan(40);
+      }
+    }
+    // Spot checks of the quoted words, copied from the cited sections.
+    const quoteOf = (key: string, power: string) =>
+      entry(key).powers.find((p) => p.power === power)?.quote;
+    expect(quoteOf('public-utilities-commissioner', 'utility-rates')).toContain(
+      'authorized, empowered and directed to regulate all rates',
+    );
+    expect(quoteOf('commissioner-of-school-and-public-lands', 'state-land-leasing')).toContain(
+      'shall conduct all leasing of mineral interests owned by the state',
+    );
+    expect(quoteOf('state-treasurer', 'pension-investment')).toContain(
+      'the state treasurer, the commissioner of school and public lands, and the executive director of the South Dakota Retirement System shall serve as ex officio voting members',
+    );
+  });
+
+  it('defaults are replaced only where the statute speaks', async () => {
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    // The State Auditor's type has no national default and no section read grants the office a
+    // power an id names (SDCL 4-9-1, the warrant, has none), so it has no rows at all.
+    expect(defaults.get('statewide-executive-other') ?? []).toEqual([]);
+    expect(entry('state-auditor').powers).toEqual([]);
+    const auditor = mergedOffice('South Dakota State Auditor');
+    expect(merged.expand.officePowers.filter((p) => p.office_key === auditor.slug)).toEqual([]);
+    // The chambers keep their national defaults (article III grants no power beyond lawmaking
+    // that an id names); stage 2 writes them, at low with no quote.
+    for (const chamber of merged.template.template.legislature) {
+      expect(chamber.powers, chamber.office_type).toEqual([]);
+      expect([...(defaults.get(chamber.office_type) ?? [])], chamber.office_type).toEqual([
+        ['state-legislation', 2],
+        ['state-health-law', 2],
+      ]);
+    }
+    // A pass entry replaces its type's defaults: the Attorney General's default
+    // labor-law-enforcement is not carried.
+    const attorney = mergedOffice('South Dakota Attorney General');
+    expect(
+      merged.expand.officePowers
+        .filter((p) => p.office_key === attorney.slug)
+        .map((p) => p.power_id),
+    ).toEqual(['charging-decisions']);
+  });
+
+  it("legislators carry the constitution's qualifications", () => {
+    const incompatible =
+      "may not be a judge or court clerk, secretary of state, attorney general, state's attorney, recorder, sheriff, collector of public moneys or member of Congress, or hold any lucrative office under the United States, South Dakota or a foreign government";
+    const duringTerm =
+      'during the term, may not be appointed or elected to a civil office created, or whose pay was raised, during that term, or receive a civil appointment from the Governor, the Governor and Senate or the Legislature';
+    const disqualified =
+      'not convicted of bribery, perjury or another infamous crime, and not a collector or holder of public money who has failed to account for and pay over all of it';
+    const expected = [
+      ['min_age', '21', ART_3_3],
+      ['residency', 'resident of South Dakota for the two years before the election', ART_3_3],
+      [
+        'residency',
+        'resident of the district when signing the declaration of candidacy',
+        SDCL_12_6_3_1,
+      ],
+      ['registered_voter', 'qualified elector in the district', ART_3_3],
+      ['outside_employment_ban', incompatible, ART_3_3],
+      ['outside_employment_ban', duringTerm, ART_3_12],
+      ['other', 'United States citizen', ART_3_3],
+      ['other', disqualified, ART_3_4],
+    ];
+    for (const chamber of ['state-senate', 'state-house'] as const) {
+      expect(
+        chamberEligibility(merged.template, chamber, `state:SD|${chamber}`)?.map((e) => [
+          e.kind,
+          e.value,
+          e.source_url,
+        ]),
+        chamber,
+      ).toEqual(expected);
+    }
+    // Each chamber quotes its own sentence of art. III, § 3.
+    const age = (chamber: string) =>
+      chamberEligibility(merged.template, chamber, `state:SD|${chamber}`)?.find(
+        (e) => e.kind === 'min_age',
+      )?.quote;
+    expect(age('state-senate')).toMatch(/^No person is eligible for the office of senator/);
+    expect(age('state-house')).toMatch(/^No person is eligible for the office of representative/);
+  });
+
+  it('terms start as the law says', () => {
+    const keys = [
+      'governor',
+      'lieutenant-governor',
+      'secretary-of-state',
+      'attorney-general',
+      'state-auditor',
+      'state-treasurer',
+      'commissioner-of-school-and-public-lands',
+    ];
+    for (const key of keys) {
+      const start = entry(key).term_start;
+      expect([start?.value, start?.source_url, start?.citation], key).toEqual([
+        FIRST_MONDAY_OF_JANUARY,
+        `${CODE}3-1-2.html`,
+        'SDCL 3-1-2',
+      ]);
+    }
+    // The Governor elected in 2026 takes office on Monday, January 4, 2027; in 2030, on Monday,
+    // January 6, 2031 (January 1 is a Friday in 2027 and a Wednesday in 2031).
+    const rule = entry('governor').term_start?.value;
+    expect(
+      rule === undefined ? null : [termStartDate(rule, 2026), termStartDate(rule, 2030)],
+    ).toEqual(['2027-01-04', '2031-01-06']);
+    // Not written: the commissioners' "first Tuesday after the first Monday in January" (SDCL
+    // 49-1-2), which the rule's shape cannot state; the trustees' (3-12C-204 fixes only the day a
+    // term expires); and the chambers' (no section read fixes when a legislator's term begins).
+    expect(entry('public-utilities-commissioner').term_start).toBeNull();
+    expect(entry('sdrs-elected-trustees').term_start).toBeNull();
+    for (const chamber of merged.template.template.legislature) {
+      expect(chamber.term_start, chamber.office_type).toBeNull();
+    }
   });
 });

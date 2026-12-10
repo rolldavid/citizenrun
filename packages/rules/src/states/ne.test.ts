@@ -6,7 +6,7 @@ import { eachZone } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
 import { NE_FIXTURES, NE_STATE_TEST_CASES } from '../__fixtures__/ne/index.ts';
 import { BUTLER_COUNTY_CLERK, BUTLER_OFFICES } from '../__fixtures__/ne/counties/offices.ts';
-import { SUPREME_COURT_JUDGE } from '../__fixtures__/ne/courts/offices.ts';
+import { DISTRICT_COURT_JUDGE, SUPREME_COURT_JUDGE } from '../__fixtures__/ne/courts/offices.ts';
 import { FRIDAY } from '../dates.ts';
 import { fixtureOffice, runStateRulesSuite } from '../testing/check-fixtures.ts';
 import type { RuleDeclaration } from '../testing/check-fixtures.ts';
@@ -14,7 +14,7 @@ import { partRulesForTest } from '../testing/part.ts';
 import type { ContestRef, IsoDate, OfficeRef, TrackKind } from '../types.ts';
 import { neRules } from './ne.ts';
 import { neCountiesPart } from './ne/counties.ts';
-import { neCourtsPart } from './ne/courts.ts';
+import { NE_COURT_RETENTION, neCourtsPart } from './ne/courts.ts';
 import { neHolidays } from './ne/holidays.ts';
 import { neMunicipalPart } from './ne/municipal.ts';
 import { nePartyPart } from './ne/party.ts';
@@ -342,11 +342,12 @@ describe('Nebraska composed rules', () => {
   it('retention has no candidate paper but the request', async () => {
     await eachZone(() => {
       // 24-814: a judge who wishes to be retained files by August 1; 2026's fell on a Saturday.
+      // The question is a retention contest (O-E).
       const judge = fixtureOffice('NE', SUPREME_COURT_JUDGE, 'judge');
-      const general: ContestRef = { date: '2026-11-03', kind: 'general', party: null };
+      const retention: ContestRef = { date: '2026-11-03', kind: 'retention', party: null };
       expect(
         neRules
-          .filingTracks({ office: judge, contest: general })
+          .filingTracks({ office: judge, contest: retention })
           .map((t) => [t.track, t.closesOn.value]),
       ).toEqual([['incumbent', '2026-08-03']]);
     });
@@ -485,5 +486,65 @@ describe('result-derived cycles in the other uncited branches (D-942)', () => {
       expect(generalYears(neRules, office, [2026, 2028])).toEqual([]);
       expect(generalYears(neRules, derived, [2026, 2028])).toEqual([2028]);
     });
+  });
+});
+
+// The courts part as the statute pass left it (D-942, D-950), through the registered composition:
+// every judge is retained by a yes-or-no question on the general election of an even year (Neb.
+// Const. art. V, sec. 21; Neb. Rev. Stat. 24-815, 32-403), whose one paper is the sitting judge's
+// request by August 1 (24-814(1)), moved off a weekend or holiday (32-206(3)).
+describe('Nebraska courts through the composed module, statute pass', () => {
+  const judges = [
+    fixtureOffice('NE', SUPREME_COURT_JUDGE, 'supreme court judge'),
+    fixtureOffice('NE', DISTRICT_COURT_JUDGE, 'district court judge'),
+  ];
+
+  it("the composition exports the courts part's id", () => {
+    expect(neRules.schedules).toContain(NE_COURT_RETENTION);
+    expect(neRules.trackSets).toContain(NE_COURT_RETENTION);
+  });
+
+  it('retention contests are retention', async () => {
+    await eachZone(() => {
+      // The general elections of 8 November 2022, 5 November 2024 and 3 November 2026 (32-403); the
+      // request was due Monday 1 August 2022, Thursday 1 August 2024 and, 1 August 2026 being a
+      // Saturday, Monday 3 August 2026.
+      const anchored: [number, string, string][] = [
+        [2022, '2022-11-08', '2022-08-01'],
+        [2024, '2024-11-05', '2024-08-01'],
+        [2026, '2026-11-03', '2026-08-03'],
+      ];
+      for (const judge of judges) {
+        for (const [year, date, due] of anchored) {
+          const contests = neRules.contests({ office: judge, year });
+          expect(
+            contests.map((c) => [c.date, c.kind, c.party, c.electsOutright]),
+            `${judge.templateKey} ${String(year)}`,
+          ).toEqual([[date, 'retention', null, false]]);
+          expect(
+            neRules
+              .filingTracks({ office: judge, contest: { date, kind: 'retention', party: null } })
+              .map((t) => [t.track, t.closesOn.value, t.whereToFile?.value]),
+          ).toEqual([['incumbent', due, 'the Secretary of State']]);
+        }
+      }
+    });
+  });
+
+  it('no retention without an anchored year', () => {
+    // No statewide general is held in an odd year (32-403), so no retention question.
+    for (const judge of judges) {
+      for (const year of [2023, 2025, 2027]) {
+        expect(neRules.contests({ office: judge, year }), String(year)).toEqual([]);
+      }
+    }
+  });
+
+  it('a general contest of a judge takes no paper', () => {
+    // A judge is never on a contested general (art. V, sec. 21): only the retention question files.
+    const general: ContestRef = { date: '2026-11-03', kind: 'general', party: null };
+    for (const judge of judges) {
+      expect(neRules.filingTracks({ office: judge, contest: general })).toEqual([]);
+    }
   });
 });

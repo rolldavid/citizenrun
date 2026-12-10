@@ -7,12 +7,17 @@ import { MT_FIXTURES } from '../__fixtures__/mt/index.ts';
 import { PRECINCT_COMMITTEE_MALE } from '../__fixtures__/mt/party/offices.ts';
 import { COUNTY_SUPERINTENDENT, TRUSTEE } from '../__fixtures__/mt/schools/offices.ts';
 import { COMMISSION, SHERIFF } from '../__fixtures__/mt/counties/offices.ts';
+import {
+  CHIEF_JUSTICE,
+  JUSTICE_4,
+  JUSTICE_OF_THE_PEACE_BEAVERHEAD,
+} from '../__fixtures__/mt/courts/offices.ts';
 import { commissioner } from '../__fixtures__/mt/statewide/offices.ts';
 import { fixtureOffice, runStateRulesSuite } from '../testing/check-fixtures.ts';
 import type { RuleDeclaration, StateSuiteInput } from '../testing/check-fixtures.ts';
 import type { ContestRef, OfficeRef, TrackKind } from '../types.ts';
 import { mtRules } from './mt.ts';
-import { HB_207_FROM as COURTS_HB_207_FROM } from './mt/courts.ts';
+import { HB_207_FROM as COURTS_HB_207_FROM, MT_COURT_DISTRICT } from './mt/courts.ts';
 import { HB_207_FROM as MUNI_HB_207_FROM, WINDOW_2025, WRITE_IN_2025 } from './mt/municipal.ts';
 import { assertRunPlanTemplate } from './run-plan-table.ts';
 
@@ -493,6 +498,71 @@ describe('MT composed rules', () => {
     // data/wave-dates.yaml's Montana row is computed_from_statute: 2027-12-09.
     for (const fixture of MT_FIXTURES) {
       expect(JSON.stringify(fixture)).not.toContain('2027-12-09');
+    }
+  });
+});
+
+// The courts family's statute pass through the composed module (D-942): the part is unchanged, so
+// its cycle holds in the state's rules, and no seat ever gets a retention contest.
+describe('Montana statute pass, composed rules', () => {
+  /** A whole office ref of a court fixture office, as the courts fragment writes it. */
+  const court = (fixture: typeof JUSTICE_OF_THE_PEACE_BEAVERHEAD): OfficeRef => ({
+    state: 'MT',
+    templateKey: fixture.templateKey,
+    officeTypeId: fixture.officeTypeId,
+    jurisdictionKind: fixture.jurisdictionKind ?? 'state',
+    countyGeoid: fixture.countyGeoid ?? null,
+    partisan: false,
+    schedule: fixture.schedule,
+    trackSet: fixture.trackSet,
+    staggerGroup: null,
+    termYears: fixture.termYears ?? null,
+    payAnnualCents: null,
+    population: null,
+    derivedCycle: fixture.derivedCycle ?? null,
+  });
+  const chief = court(CHIEF_JUSTICE);
+  const justice4 = court(JUSTICE_4);
+  const jp = court(JUSTICE_OF_THE_PEACE_BEAVERHEAD);
+  const district = (key: string): OfficeRef => ({
+    ...chief,
+    templateKey: key,
+    officeTypeId: 'trial-judge',
+    termYears: 6,
+    schedule: MT_COURT_DISTRICT,
+  });
+
+  it('judicial contests follow their cycle', () => {
+    // Department 4 of the 13th district was elected in 2026 for six years (Mont. Const. art. VII,
+    // sec. 7): contests in 2032, none in 2030; Justice No. 4's eight-year seat is next in 2034.
+    const dept = district('district-court-judge-13-4');
+    expect(mtRules.contests({ office: dept, year: 2032 }).map((c) => [c.date, c.kind])).toEqual([
+      ['2032-06-08', 'primary'],
+      ['2032-11-02', 'general'],
+    ]);
+    expect(mtRules.contests({ office: dept, year: 2030 })).toEqual([]);
+    expect(mtRules.contests({ office: justice4, year: 2034 }).map((c) => c.kind)).toEqual([
+      'primary',
+      'general',
+    ]);
+    expect(mtRules.contests({ office: justice4, year: 2030 })).toEqual([]);
+  });
+
+  it('no retention without a filing-independent rule', () => {
+    // Mont. Const. art. VII, sec. 8(3) and MCA 13-14-212 put an unopposed incumbent to the voters,
+    // which only the filings show, so no year of any court seat has a retention contest.
+    const seats = [
+      chief,
+      justice4,
+      jp,
+      district('district-court-judge-13-4'),
+      district('district-court-judge-20-1'),
+    ];
+    for (const seat of seats) {
+      for (let year = 2022; year <= 2060; year += 1) {
+        const kinds = mtRules.contests({ office: seat, year }).map((c) => c.kind);
+        expect(kinds.includes('retention'), `${seat.templateKey} ${String(year)}`).toBe(false);
+      }
     }
   });
 });

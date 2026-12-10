@@ -1,17 +1,34 @@
+import { createLogger } from '@citizenrun/shared';
+import type { Logger } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import {
   BrowserExportError,
+  anyRefusePath,
+  createRouteGate,
   decideRoute,
+  documentChallenge,
   downloadOnPageOrPopup,
   electionIdsFromHtml,
   exportAfterChoicesOn,
   mainDocumentError,
   readSelectOptionsOn,
   readTablePagesOn,
+  refusePathFromRows,
   selectOptionsFromHtml,
 } from './browser.ts';
-import type { ExportResult, FormPage, RouteDecision, RouteDeps } from './browser.ts';
+import type {
+  ExportResult,
+  FormPage,
+  GateRequest,
+  GateRoute,
+  RouteDecision,
+  RouteDeps,
+} from './browser.ts';
 import { DailyCapError } from './rate.ts';
+
+function quiet(): Logger {
+  return createLogger({ service: 'pipeline', level: 'error', sink: () => undefined });
+}
 
 type Robots = Awaited<ReturnType<RouteDeps['robotsFor']>>;
 
@@ -612,5 +629,162 @@ describe('readTablePages', () => {
         }),
       ),
     ).toMatchObject({ result: 'error', reason: 'table' });
+  });
+});
+
+describe('refuse_paths from the register (D-1005)', () => {
+  const refuse = refusePathFromRows([
+    {
+      url: 'https://data.example.test/portal',
+      refuse_paths: ['^/voter', 'download\\?file=.*voters'],
+    },
+    { url: 'https://other.example.test/', hosts: ['other.example.test', 'files.example.test'] },
+    { url: 'https://two.example.test/', hosts: ['Two.example.test'], refuse_paths: ['/vf/'] },
+  ]);
+
+  it('a refuse_paths match aborts with refused_path, before robots.txt or a slot', async () => {
+    const { routeDeps, calls } = deps({});
+    expect(
+      await decideRoute(
+        { url: 'https://data.example.test/VoterFile/2026.zip', resourceType: 'document' },
+        routeDeps,
+        refuse,
+      ),
+    ).toEqual({ action: 'abort', reason: 'refused_path' });
+    expect(
+      await decideRoute(
+        { url: 'https://data.example.test/download?file=2026-voters.csv', resourceType: 'fetch' },
+        routeDeps,
+        refuse,
+      ),
+    ).toEqual({ action: 'abort', reason: 'refused_path' });
+    expect(calls.robots).toEqual([]);
+    expect(calls.slots).toEqual([]);
+  });
+
+  it("matches only the row's own hosts, by its hosts list when it has one", () => {
+    expect(refuse('data.example.test', '/candidates')).toBe(false);
+    expect(refuse('other.example.test', '/voter')).toBe(false);
+    expect(refuse('two.example.test', '/a/vf/b')).toBe(true);
+    expect(refuse('elsewhere.example.test', '/voter')).toBe(false);
+    expect(anyRefusePath(undefined, refuse)('data.example.test', '/voter')).toBe(true);
+  });
+});
+
+/** A fake request and route as the context's route handler gets them. */
+function routed(url: string, opts: { main?: boolean; method?: string; type?: string } = {}) {
+  const outcome: { value: 'continue' | 'abort' | null; code: string | null } = {
+    value: null,
+    code: null,
+  };
+  const request: GateRequest = {
+    url: () => url,
+    method: () => opts.method ?? 'GET',
+    resourceType: () => opts.type ?? 'document',
+    isNavigationRequest: () => opts.main ?? true,
+    frame: () => ({ parentFrame: () => null, page: () => ({ isClosed: () => false }) }),
+  };
+  const route: GateRoute = {
+    request: () => request,
+    abort: (code) => {
+      outcome.value = 'abort';
+      outcome.code = code ?? null;
+      return Promise.resolve();
+    },
+    continue: () => {
+      outcome.value = 'continue';
+      return Promise.resolve();
+    },
+  };
+  return { request, route, outcome };
+}
+
+describe('the route gate', () => {
+  it('a second GET of the same main document in one step is a reload loop, aborted', async () => {
+    const { routeDeps } = deps({});
+    const gate = createRouteGate(routeDeps, quiet());
+    gate.begin();
+    const first = routed('https://a.example.test/page#top');
+    await gate.handle(first.route);
+    expect(first.outcome.value).toBe('continue');
+    gate.release(first.request);
+    // A postback to the same URL is not a reload.
+    const post = routed('https://a.example.test/page', { method: 'POST' });
+    await gate.handle(post.route);
+    expect(post.outcome.value).toBe('continue');
+    expect(gate.reloadLoop()).toBe(false);
+    const again = routed('https://a.example.test/page');
+    await gate.handle(again.route);
+    expect(again.outcome).toEqual({ value: 'abort', code: 'blockedbyclient' });
+    expect(gate.reloadLoop()).toBe(true);
+    expect(gate.mainAbort()).toBe('reload_loop');
+    expect(mainDocumentError('reload_loop')).toMatchObject({
+      result: 'challenge',
+      reason: 'reload_loop',
+      marker: 'reload_loop',
+    });
+    // A new step starts the count again.
+    gate.begin();
+    const next = routed('https://a.example.test/page');
+    await gate.handle(next.route);
+    expect(next.outcome.value).toBe('continue');
+    expect(gate.reloadLoop()).toBe(false);
+  });
+
+  it('records why a request was refused, for a page request to read', async () => {
+    const { routeDeps } = deps({ forbidden: ['forbidden.example.test'] });
+    const gate = createRouteGate(routeDeps, quiet());
+    gate.begin();
+    const refused = routed('https://forbidden.example.test/api', { main: false, type: 'fetch' });
+    await gate.handle(refused.route);
+    expect(refused.outcome.value).toBe('abort');
+    expect(gate.refusalOf('https://forbidden.example.test/api')).toBe('forbidden');
+    expect(gate.mainAbort()).toBeNull();
+    gate.begin();
+    expect(gate.refusalOf('https://forbidden.example.test/api')).toBeNull();
+  });
+
+  it('every slot a request holds is given back', async () => {
+    const { routeDeps, calls } = deps({});
+    const gate = createRouteGate(routeDeps, quiet());
+    const one = routed('https://a.example.test/a', { main: false, type: 'script' });
+    const two = routed('https://a.example.test/b', { main: false, type: 'script' });
+    await gate.handle(one.route);
+    await gate.handle(two.route);
+    gate.release(one.request);
+    gate.release(one.request);
+    expect(calls.released).toBe(1);
+    gate.releaseAll();
+    expect(calls.released).toBe(2);
+  });
+});
+
+describe('documentChallenge (7.1 rule 5)', () => {
+  const doc = (status: number, bodyHead = '', setCookies: readonly string[] = []) => ({
+    status,
+    bodyHead,
+    setCookies,
+  });
+  const once = { reloadLoop: false, firstToHost: false };
+
+  it('classifies the Incapsula marker at any status, and its cookie on a small body', () => {
+    expect(documentChallenge(doc(200, '<script src="/_Incapsula_Resource"></script>'), once)).toBe(
+      'incapsula',
+    );
+    expect(documentChallenge(doc(200, '<html></html>', ['visid_incap_1=x; path=/']), once)).toBe(
+      'incapsula',
+    );
+    expect(documentChallenge(doc(200, '<html>fine</html>'), once)).toBeNull();
+  });
+
+  it('a 403 is forbidden_first only on the host first document; a reload is reload_loop', () => {
+    expect(documentChallenge(doc(403, 'no'), { reloadLoop: false, firstToHost: true })).toBe(
+      'forbidden_first',
+    );
+    expect(documentChallenge(doc(403, 'no'), once)).toBeNull();
+    expect(documentChallenge(doc(200, 'x'), { reloadLoop: true, firstToHost: false })).toBe(
+      'reload_loop',
+    );
+    expect(documentChallenge(doc(503, '<title>Just a moment...</title>'), once)).toBe('cloudflare');
   });
 });

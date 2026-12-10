@@ -8,6 +8,7 @@ import { rulesFor } from '@citizenrun/rules';
 import { paRules } from '@citizenrun/rules/states/pa';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { readTemplateFile } from '../../templates/load.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
@@ -334,5 +335,167 @@ describe('the merged Pennsylvania template', () => {
     expect(
       tracksOf(run, general?.source_key ?? '').map((t) => [t.track, t.opens_on, t.closes_on]),
     ).toEqual([['independent', '2026-03-11', '2026-08-03']]);
+  });
+});
+
+describe('Pennsylvania statute pass, merged', () => {
+  const LEGIS = 'https://www.legis.state.pa.us/WU01/LI/LI';
+  const PALEGIS = 'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM';
+
+  /** The office's power rows as [power, relevance, source_url, quote], by power id. */
+  function powerRows(name: Family, jurisdictionKey: string, title: string) {
+    const run = family(name);
+    const office = officeByTitle(run, jurisdictionKey, title);
+    return run.expand.officePowers
+      .filter((p) => p.office_key === office.slug)
+      .map((p) => [p.power_id, p.relevance, p.source_url, p.quote])
+      .sort((a, b) => (String(a[0]) < String(b[0]) ? -1 : 1));
+  }
+
+  /** A template entry of the merged run, by key. */
+  function entry(name: Family, key: string) {
+    const template = family(name).template.template;
+    const found = [
+      ...template.statewide,
+      ...template.government_types.flatMap((type) => type.offices),
+    ].filter((o) => o.key === key);
+    const [only] = found;
+    if (only === undefined || found.length !== 1) {
+      throw new Error(`expected one entry ${key}, got ${String(found.length)}`);
+    }
+    return only;
+  }
+
+  it('statewide: the State Treasurer keeps the investment policy; elected PSERS members serve unpaid', () => {
+    // The Fiscal Code § 301.2 (3) and 24 Pa.C.S. § 8501(a), a member ex officio of the board (2).
+    expect(powerRows('statewide', STATE, 'State Treasurer of Pennsylvania')).toEqual([
+      [
+        'pension-investment',
+        2,
+        `${LEGIS}/CT/HTM/24/00.085.001.000..HTM`,
+        'The board shall be an independent administrative board and shall consist of 15 members: the Secretary of Education, ex officio; the State Treasurer, ex officio;',
+      ],
+      [
+        'public-fund-investment',
+        3,
+        `${LEGIS}/US/HTM/1929/0/0176..HTM`,
+        'The State Treasurer shall maintain an investment policy. The investment policy shall include provisions on general investment principles, including asset allocation, liquidity and operational cash management requirements, prohibited investment activity, investment performance review and any other item that the State Treasurer may include.',
+      ],
+    ]);
+    // 24 Pa.C.S. § 8501(d): "shall serve without compensation".
+    const annuitants = officeByTitle(
+      family('statewide'),
+      STATE,
+      "Public School Employees' Retirement Board, member elected by the annuitants and Class DC participants receiving distributions",
+    );
+    expect([annuitants.pay_kind, annuitants.pay_amount_cents, annuitants.pay_period]).toEqual([
+      'none',
+      0,
+      'year',
+    ]);
+  });
+
+  it("counties: Berks County's district attorney signs every indictment", () => {
+    // 16 Pa.C.S. § 14302.
+    expect(powerRows('counties', BERKS_COUNTY, 'Berks County District Attorney')).toEqual([
+      [
+        'charging-decisions',
+        3,
+        `${LEGIS}/CT/HTM/16/16.HTM`,
+        'The district attorney shall sign each bill of indictment and conduct in court each criminal and other prosecution, in the name of the Commonwealth or, if the Commonwealth is a party, that arises in the county for which the district attorney is elected',
+      ],
+    ]);
+  });
+
+  it("municipal: Kilbuck's supervisors hold the Second Class Township Code's powers from January", () => {
+    expect(
+      powerRows('municipal', KILBUCK_TOWNSHIP, 'Kilbuck township Board of Supervisors').map((r) => [
+        r[0],
+        r[1],
+      ]),
+    ).toEqual([
+      ['building-energy-codes', 2],
+      ['local-transport-funding', 2],
+      ['police-jail-budget', 3],
+      ['property-tax-levy', 3],
+      ['public-employee-bargaining', 2],
+      ['public-fund-investment', 3],
+      ['public-health-programs', 2],
+      ['tax-abatements', 2],
+      ['water-supply-rates', 3],
+      ['zoning-land-use', 3],
+    ]);
+    // 53 P.S. § 65403(a): a supervisor elected on 4 November 2025 serves from Monday 5 January 2026.
+    const supervisors = entry('municipal', 'township-supervisors');
+    expect(supervisors.term_start?.citation).toBe('53 P.S. § 65403(a)');
+    expect(supervisors.term_start && termStartDate(supervisors.term_start.value, 2025)).toBe(
+      '2026-01-05',
+    );
+  });
+
+  it("schools: Quaker Valley's directors adopt the budget, serve unpaid and start in December", () => {
+    const code = `${LEGIS}/US/HTM/1949/0/0014..HTM`;
+    expect(
+      powerRows(
+        'schools',
+        QUAKER_VALLEY,
+        'Quaker Valley School District Board of School Directors',
+      ).map((r) => r.slice(0, 3)),
+    ).toEqual([
+      ['property-tax-levy', 2, code],
+      ['public-employee-bargaining', 2, code],
+      ['public-fund-investment', 2, code],
+      ['school-governance', 3, code],
+      ['school-tax-abatements', 2, `${LEGIS}/US/HTM/1977/0/0076..HTM`],
+    ]);
+    // 24 P.S. § 3-321 (without pay, no maximum) and § 3-303(a): directors elected on 2 November
+    // 2027 take office on the first Monday of December, 6 December 2027.
+    const [board] = officesOf(family('schools'), QUAKER_VALLEY);
+    expect([
+      board?.pay_kind,
+      board?.pay_amount_cents,
+      board?.pay_period,
+      board?.pay_max_cents,
+      board?.pay_max_period,
+    ]).toEqual(['none', 0, 'year', null, null]);
+    const directors = entry('schools', 'school-directors');
+    expect(directors.term_start && termStartDate(directors.term_start.value, 2027)).toBe(
+      '2027-12-06',
+    );
+  });
+
+  it("courts: the Seventeenth District's judges sentence and hear tenancy appeals, with no anchored year", () => {
+    const title = 'Judge of the Court of Common Pleas of the Seventeenth Judicial District';
+    // 42 Pa.C.S. § 9721(a) (3) and the Landlord and Tenant Act of 1951, § 513(b) (2).
+    expect(powerRows('courts', STATE, title).map((r) => r.slice(0, 3))).toEqual([
+      ['bail-and-sentencing', 3, `${PALEGIS}&ttl=42&div=0&chapter=97&iFrame=true`],
+      ['housing-court', 2, `${LEGIS}/US/HTM/1951/0/0020..HTM`],
+    ]);
+    // Each judge's seat follows the judge's own term, so no source anchors a year (D-923).
+    const court = officeByTitle(family('courts'), STATE, title);
+    expect(electionsOf(family('courts'), court.slug)).toEqual([]);
+  });
+
+  it("party: a county committee member files the candidate's affidavit", () => {
+    // Election Code § 802, then § 910(f) and (j), on every county committee member.
+    const [member] = officesOf(family('party'), 'party:PA:42007:republican');
+    expect(member?.title).toBe('Beaver County Republican Party County Committee Member');
+    expect(member?.eligibility?.map((e) => [e.kind, e.value, e.source_url])).toEqual([
+      [
+        'party_member',
+        'registered and enrolled as a member of the party',
+        `${LEGIS}/US/HTM/1937/0/0320..HTM`,
+      ],
+      [
+        'other',
+        'not a candidate for nomination for the same office of any other party',
+        `${LEGIS}/US/HTM/1937/0/0320..HTM`,
+      ],
+      [
+        'other',
+        'not a candidate for an office already held whose term does not expire in the same year',
+        `${LEGIS}/US/HTM/1937/0/0320..HTM`,
+      ],
+    ]);
   });
 });

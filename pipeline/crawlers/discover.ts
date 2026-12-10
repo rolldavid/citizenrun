@@ -169,9 +169,12 @@ export function refusalOf(result: FetchResult): StopReason | null {
     case 'disallowed':
       switch (result.reason) {
         case 'blocked_host':
+        case 'needs_browser':
+        case 'local_only':
           return 'blocked';
         case 'daily_cap':
         case 'retry_later':
+        case 'host_cap':
           return 'deferred';
         case 'election_night':
         case 'election_night_pace':

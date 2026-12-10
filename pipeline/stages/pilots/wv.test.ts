@@ -5,8 +5,13 @@
 import { join } from 'node:path';
 import { wvRules } from '@citizenrun/rules/states/wv';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { readStatutePayFile } from '../../pay/data-files.ts';
+import type { StatutePayRow } from '../../pay/schema.ts';
 import { readTemplateFile } from '../../templates/load.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
+import { chamberEligibility } from '../expand/eligibility.ts';
+import { officePay } from '../expand/pay.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
@@ -348,5 +353,229 @@ describe('West Virginia, the merged template', () => {
       ['independent', null, '2026-08-03', null],
       ['write_in', null, '2026-09-15', null],
     ]);
+  });
+});
+
+describe('West Virginia statute pass, merged', () => {
+  // The seven families' fragments merged (D-950) and expanded with the composed module over each
+  // family's saved units: one value each family's pass wrote, worked by hand from its fragment and
+  // the cited sections of the West Virginia Code and Constitution.
+  const CODE = 'https://code.wvlegislature.gov/';
+  const CON = 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm';
+
+  type PowerRow = [string, number, string | null];
+
+  function powers(run: PilotRun, jurisdictionKey: string, title: string) {
+    const slug = officeByTitle(run, jurisdictionKey, title).slug;
+    return run.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .sort((a, b) => (a.power_id < b.power_id ? -1 : a.power_id > b.power_id ? 1 : 0));
+  }
+
+  const ids = (found: ReturnType<typeof powers>): PowerRow[] =>
+    found.map((p): PowerRow => [p.power_id, p.relevance, p.source_url]);
+
+  function entry(run: PilotRun, key: string) {
+    const { template } = run.template;
+    const found = [
+      ...template.government_types.flatMap((t) => t.offices),
+      ...template.statewide,
+      ...template.special_districts.flatMap((b) => b.offices),
+      ...template.party_committee.offices,
+    ].find((o) => o.key === key);
+    if (found === undefined) {
+      throw new Error(`no entry ${key}`);
+    }
+    return found;
+  }
+
+  function startIn(run: PilotRun, key: string, electionYear: number): string | null {
+    const start = entry(run, key).term_start;
+    return start === null ? null : termStartDate(start.value, electionYear);
+  }
+
+  it('statewide: the chief election official, and members seated on 1 December', () => {
+    const r = capture('statewide');
+    // W. Va. Code § 3-1A-6(a): the Secretary of State is the chief election official.
+    expect(ids(powers(r, STATE, 'West Virginia Secretary of State'))).toEqual([
+      ['election-administration', 3, `${CODE}3-1A-6/`],
+      ['election-rules-enforcement', 2, `${CODE}3-1A-6/`],
+    ]);
+    // Const. art. IV, § 7: members of the Legislature from 1 December after their election.
+    for (const chamber of r.template.template.legislature) {
+      const rule = chamber.term_start;
+      expect(rule === null ? null : termStartDate(rule.value, 2026), chamber.office_type).toBe(
+        '2026-12-01',
+      );
+    }
+    // Const. art. IV, § 4 and art. VI, § 14, added to each chamber's qualifications.
+    for (const chamber of ['state-senate', 'state-house'] as const) {
+      expect(
+        chamberEligibility(r.template, chamber, `${STATE}|${chamber}`)
+          ?.filter((e) => e.kind === 'registered_voter' || e.kind === 'other')
+          .map((e) => [e.kind, e.source_url]),
+        chamber,
+      ).toEqual([
+        ['registered_voter', CON],
+        ['other', CON],
+        ['other', CON],
+      ]);
+    }
+  });
+
+  it('counties: the sheriff keeps the jail; officers take office on 1 January', () => {
+    const r = capture('counties');
+    // W. Va. Code §§ 7-8-2 and 7-7-7.
+    expect(ids(powers(r, WIRT_COUNTY, 'Wirt County Sheriff'))).toEqual([
+      ['jail-and-patrol', 3, `${CODE}7-8-2/`],
+      ['public-employee-bargaining', 2, `${CODE}7-7-7/`],
+    ]);
+    // § 6-5-1: "on January 1, next after their election": elected 3 November 2026, in office
+    // from 1 January 2027.
+    expect(startIn(r, 'sheriff', 2026)).toBe('2027-01-01');
+    expect(startIn(r, 'county-commission', 2026)).toBe('2027-01-01');
+  });
+
+  it("municipal: the mayor's quoted powers replace the type's defaults", () => {
+    const r = capture('municipal');
+    // §§ 8A-7-1, 8-12-13, 11-8-6d, 8-5-12, 24-2-4b, 8-12-5, 8-10-1, 8-11-1 and 8-5-17; the mayor
+    // sits on the governing body (§ 8-5-7(a)).
+    expect(ids(powers(r, CHARLESTON, 'Charleston city Mayor'))).toEqual([
+      ['bail-and-sentencing', 2, `${CODE}8-11-1/`],
+      ['building-energy-codes', 2, `${CODE}8-12-13/`],
+      ['election-administration', 2, `${CODE}8-5-17/`],
+      ['local-transport-funding', 2, `${CODE}8-12-5/`],
+      ['police-jail-budget', 2, `${CODE}8-10-1/`],
+      ['property-tax-levy', 2, `${CODE}11-8-6d/`],
+      ['public-employee-bargaining', 3, `${CODE}8-5-12/`],
+      ['public-health-programs', 2, `${CODE}8-12-5/`],
+      ['public-hospital-governance', 2, `${CODE}8-12-5/`],
+      ['water-supply-rates', 2, `${CODE}24-2-4b/`],
+      ['zoning-land-use', 3, `${CODE}8A-7-1/`],
+    ]);
+    // The municipality fixes its own election day, so no term start is written (§ 8-5-9).
+    expect(entry(r, 'municipal-mayor').term_start).toBeNull();
+  });
+
+  it('schools: a board of education governs its schools and is paid by the meeting', () => {
+    const r = capture('schools');
+    const title = 'Kanawha County School District Board of Education';
+    // §§ 18-5-13(a), 11-8-16 and 18A-4-5a(a).
+    expect(ids(powers(r, KANAWHA_SCHOOLS, title))).toEqual([
+      ['property-tax-levy', 2, `${CODE}11-8-16/`],
+      ['public-employee-bargaining', 2, `${CODE}18A-4-5a/`],
+      ['school-governance', 3, `${CODE}18-5-13/`],
+    ]);
+    // § 18-5-1b: from 1 July after the May primary; § 18-5-4(e): $260 a meeting attended.
+    expect(startIn(r, 'board-of-education', 2026)).toBe('2026-07-01');
+    const board = officeByTitle(r, KANAWHA_SCHOOLS, title);
+    expect([board.pay_kind, board.pay_amount_cents, board.pay_period, board.pay_max_cents]).toEqual(
+      ['per_meeting', 26000, 'meeting', null],
+    );
+  });
+
+  it("special districts: the supervisors' powers, July term and $150 a day cap", async () => {
+    const r = capture('special-districts/c');
+    const title = 'Monongahela Conservation District Supervisors, Monongalia County';
+    // §§ 19-21A-8 and 19-21A-7(d).
+    expect(ids(powers(r, MONONGAHELA_CONSERVATION, title))).toEqual([
+      ['public-employee-bargaining', 2, `${CODE}19-21A-7/`],
+      ['soil-water-conservation', 3, `${CODE}19-21A-8/`],
+    ]);
+    // § 19-21A-6(b): from 1 July after the primary at which they were elected.
+    expect(startIn(r, 'monongahela-conservation-monongalia-supervisors', 2026)).toBe('2026-07-01');
+    // § 19-21A-7(c): the statute pay file's per diem maximum, joined as stage 4 joins it; the
+    // template gives no pay, so the office has the cap and no pay.
+    const { officeTypeIds } = await loadReferenceIds(repoRoot());
+    const file = await readStatutePayFile(
+      join(repoRoot(), 'data', 'pay', 'statutes', 'wv.yaml'),
+      officeTypeIds,
+    );
+    expect(
+      file.entries.map((e) => [e.key, e.pay, e.pay_max?.amount_cents, e.pay_max?.period]),
+    ).toEqual([['wv-conservation-supervisors', null, 15000, 'day']]);
+    const statute: StatutePayRow[] = file.entries.map((row) => ({
+      ...row,
+      state: 'WV',
+      grounded: {
+        pay_max: { grounded: true, checked_at: NOW.toISOString(), reason: 'grounded' as const },
+      },
+    }));
+    const supervisors = officeByTitle(r, MONONGAHELA_CONSERVATION, title);
+    const joined = (fn: string) => {
+      const pay = officePay({
+        office: {
+          source_key: supervisors.source_key,
+          jurisdiction_key: MONONGAHELA_CONSERVATION,
+          jurisdiction_kind: 'special_district',
+          special_district_function: fn,
+          unit_name: 'Monongahela Conservation District',
+          population: null,
+          office_type_id: supervisors.office_type_id,
+          title,
+          placeholder: supervisors.placeholder,
+        },
+        template: [],
+        county: null,
+        inputs: { register: [], statute },
+        now: NOW,
+      });
+      return [
+        pay.columns.pay_kind,
+        pay.columns.pay_max_cents,
+        pay.columns.pay_max_period,
+        pay.meta['pay_max_cents']?.source_url ?? null,
+      ];
+    };
+    expect(joined('88 - SOIL AND WATER CONSERVATION')).toEqual([
+      null,
+      15000,
+      'day',
+      `${CODE}19-21A-7/`,
+    ]);
+    // A district of another function takes no maximum.
+    expect(joined('80 - SEWERAGE')).toEqual([null, null, null, null]);
+  });
+
+  it("courts: a circuit's felony jurisdiction, magistrates seated on 1 January", () => {
+    const r = capture('courts');
+    // §§ 51-2-2 and 55-3A-1(a).
+    expect(ids(powers(r, STATE, 'Judge of the Circuit Court, Eighth Judicial Circuit'))).toEqual([
+      ['bail-and-sentencing', 3, `${CODE}51-2-2/`],
+      ['housing-court', 2, `${CODE}55-3A-1/`],
+    ]);
+    // §§ 50-2-3 and 50-2-1.
+    expect(ids(powers(r, 'census:176937', 'Kanawha County Magistrate'))).toEqual([
+      ['bail-and-sentencing', 3, `${CODE}50-2-3/`],
+      ['housing-court', 2, `${CODE}50-2-1/`],
+    ]);
+    // § 50-1-1: "January 1, of the year following the year of election": the 2028 magistrates
+    // take office on 1 January 2029.
+    expect(startIn(r, 'magistrate-kanawha', 2028)).toBe('2029-01-01');
+    // § 51-2A-2 grants the family courts no power of the list; the empty list keeps the type's
+    // national defaults, unquoted (held as a contract gap).
+    const family = powers(r, STATE, 'Family Court Judge, Eleventh Family Court Circuit');
+    expect(family.map((p) => [p.power_id, p.relevance, p.quote])).toEqual([
+      ['bail-and-sentencing', 3, null],
+      ['housing-court', 2, null],
+    ]);
+  });
+
+  it("party: committee members' qualifications and their 1 July term", () => {
+    const r = capture('party');
+    // § 3-1-9(f): terms begin on 1 July after the primary; § 3-5-7(d)(4) and (6): the
+    // certificate's voter and party qualifications.
+    for (const key of ['county-executive-committee-member', 'state-executive-committee-member']) {
+      expect(startIn(r, key, 2026), key).toBe('2026-07-01');
+      expect(
+        entry(r, key).eligibility.map((e) => [e.kind, e.source_url]),
+        key,
+      ).toEqual([
+        ['residency', `${CODE}3-1-9/`],
+        ['other', `${CODE}3-1-9/`],
+        ['registered_voter', `${CODE}3-5-7/`],
+        ['party_member', `${CODE}3-5-7/`],
+      ]);
+    }
   });
 });

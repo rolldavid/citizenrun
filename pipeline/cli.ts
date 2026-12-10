@@ -85,22 +85,50 @@ import {
   sourceHostRules,
   validateDataFiles,
 } from './lib/data-files.ts';
-import type { RecordsBodyEntry, RecordsFiles, SnapshotSource } from './lib/data-files.ts';
-import { openBrowserSession } from './lib/fetch/browser.ts';
+import type {
+  RecordsBodyEntry,
+  RecordsFiles,
+  SnapshotSource,
+  SourceEntry,
+} from './lib/data-files.ts';
+import { openBrowserSession, refusePathFromRows } from './lib/fetch/browser.ts';
+import { openBrowserPath } from './lib/fetch/browser-path.ts';
 import type { BrowserSession } from './lib/fetch/browser.ts';
 import { systemClock } from './lib/fetch/clock.ts';
 import { createFetcher } from './lib/fetch/fetcher.ts';
 import type { PipelineFetcher } from './lib/fetch/fetcher.ts';
 import { fetchStateDir } from './lib/fetch/host-lock.ts';
+import { readHostModes as readRecordedHostModes } from './lib/fetch/host-modes.ts';
+import { NO_MODE_RULES, effectiveMode } from './lib/fetch/modes.ts';
 import { nodeTransport } from './lib/fetch/transport.ts';
 import { userAgent } from './lib/fetch/user-agent.ts';
 import { HOME_COPY_SOURCE, HomeCopyError, assertRemoteTarget, homeCopy } from './lib/home-copy.ts';
 import { readSources, runFreshness } from './lib/freshness.ts';
 import { housekeeping } from './lib/housekeeping.ts';
-import { runLocalFetch } from './lib/local-fetch.ts';
+import { runCollectLocal } from './collect/local.ts';
+import {
+  MAX_COLLECT_SHARDS,
+  entriesForIds,
+  planCollect,
+  readCollectPlan,
+  writeCollectPlan,
+} from './collect/plan.ts';
+import type { PlanInputs } from './collect/plan.ts';
+import { COLLECT_RECIPES, recipesById } from './collect/registry.ts';
+import { collectSummaryLine, runCollect } from './collect/run.ts';
 import { dataDir, repoRoot } from './lib/paths.ts';
 import { PIPELINE_STATES } from './lib/states.ts';
 import { ReachabilityReportSchema, probeReachability } from './lib/reachability.ts';
+import { createLoader, openProbeBrowser } from './spike/browser-probe/load.ts';
+import type { PageLoader } from './spike/browser-probe/load.ts';
+import {
+  captureUrl,
+  parseHosts,
+  probeHosts,
+  readHostModes,
+  registerHosts,
+  targetsForHosts,
+} from './spike/browser-probe/probe.ts';
 import type { ReachabilityTarget } from './lib/reachability.ts';
 import {
   buildRunRecord,
@@ -186,6 +214,7 @@ import type { LoadSource } from './owner-saves/load.ts';
 import { readOwnerSavesIndex } from './owner-saves/index-file.ts';
 import { OwnerFolderError } from './owner-saves/scan.ts';
 import { runOpsSnapshot, snapshotLines } from './ops/snapshot.ts';
+import { CoverageReportMissing, coverageDiffLines, runCoverageDiff } from './ops/coverage-diff.ts';
 import { MONEY_BULK_DATASETS } from './money/bulk.ts';
 import { moneyBundleExitCode, runMoneyBundle } from './money/bundle.ts';
 import { pullMoneyExports } from './money/exports-pull.ts';
@@ -259,6 +288,10 @@ export type CliDeps = {
   readonly registration?: (opts: { readonly fetch: boolean }) => StageModule;
   /** `records-congress`, `records-openstates`: both ingest stages over the composed records method. */
   readonly recordsStages?: (openstates: OpenstatesStageOptions) => RecordsStages;
+  /** `collect-local` and its alias `fetch --hosts blocked`: runCollectLocal over the data files unless a test gives another. */
+  readonly collectLocal?: CollectLocalRunner;
+  /** `collect`: the register's rows it plans from; data/sources.yaml unless a test gives others. */
+  readonly collectSources?: () => Promise<readonly SourceEntry[]>;
   /** `records-bundle`: runRecordsBundle unless a test gives another. */
   readonly recordsBundle?: (
     ctx: RunContext,
@@ -267,6 +300,19 @@ export type CliDeps = {
   /** `records-documents`: the documents stage with the real readers unless a test gives another. */
   readonly recordsDocuments?: (opts: DocumentsStageOptions) => StageModule;
 };
+
+/** What `collect-local` and its alias `fetch --hosts blocked` hand the run (PIPE-collect). */
+export type CollectLocalArgs = {
+  readonly state: string | null;
+  readonly item: string | null;
+  readonly source: string | null;
+};
+
+export type CollectLocalRunner = (
+  ctx: RunContext,
+  local: CollectLocalArgs,
+  fetcher: PipelineFetcher,
+) => Promise<number>;
 
 export type RecordsStages = { readonly congress: StageModule; readonly openstates: StageModule };
 
@@ -326,18 +372,29 @@ function lazyBrowser(
 /** The URL a reachability probe checks for an entry (PIPE-reachability "Targets"). */
 function reachabilityTarget(entry: SnapshotSource): ReachabilityTarget {
   const { recipe } = entry;
-  const base = { state: entry.state, source: entry.source, kind: recipe.kind };
+  const base = { state: entry.state, source: entry.source };
   switch (recipe.kind) {
     case 'get':
-      return { ...base, url: recipe.url, linkPattern: null };
+      return { ...base, kind: recipe.kind, url: recipe.url, linkPattern: null };
     case 'discover_get':
-      return { ...base, url: recipe.page, linkPattern: recipe.link_pattern };
+      return { ...base, kind: recipe.kind, url: recipe.page, linkPattern: recipe.link_pattern };
     case 'playwright_export':
-      return { ...base, url: recipe.election_ids_from ?? recipe.url, linkPattern: null };
+      return {
+        ...base,
+        kind: recipe.kind,
+        url: recipe.election_ids_from ?? recipe.url,
+        linkPattern: null,
+      };
+    case 'collect':
+      // The reachability command reports a collect entry as not requested and never calls this.
+      throw new Error('a collect recipe has no reachability target');
   }
 }
 
-/** The recipe value a marker entry would be checked at, which is itself still a marker. */
+/**
+ * The recipe value a marker entry would be checked at, which is itself still a marker; for a
+ * collect entry, its recipe id.
+ */
 function markerTarget(entry: SnapshotSource): string {
   const { recipe } = entry;
   switch (recipe.kind) {
@@ -347,6 +404,8 @@ function markerTarget(entry: SnapshotSource): string {
       return recipe.page;
     case 'playwright_export':
       return recipe.election_ids_from ?? recipe.url;
+    case 'collect':
+      return recipe.recipe;
   }
 }
 
@@ -2942,6 +3001,453 @@ async function recordsAndSpikeLabelSource(ctx: RunContext): ReturnType<LabelComm
   };
 }
 
+const FROM_REGISTER = 'from-register';
+const BROWSER_PROBE_USAGE =
+  'browser-probe (--hosts <h,h> | --from-register) [--capture <url> [--local-out <dir>]] [--out <path>]';
+
+type BrowserProbeArgs =
+  | { readonly mode: 'hosts'; readonly hosts: readonly string[]; readonly out: string | null }
+  | { readonly mode: 'register'; readonly out: string | null }
+  | { readonly mode: 'capture'; readonly url: string; readonly localOut: string | null };
+
+/**
+ * The probe's arguments: `--hosts` or `--from-register`, with `--out`; or `--capture <url>` alone,
+ * with `--local-out`. Null for anything else.
+ */
+function browserProbeArgs(args: ParsedArgs): BrowserProbeArgs | null {
+  const allowed = new Set(['hosts', FROM_REGISTER, 'capture', 'local-out', 'out']);
+  if (args.states !== null || args.dryRun || [...args.flags.keys()].some((f) => !allowed.has(f))) {
+    return null;
+  }
+  const hosts = args.flags.get('hosts');
+  const fromRegister = args.flags.get(FROM_REGISTER);
+  const capture = args.flags.get('capture');
+  const localOut = args.flags.get('local-out') ?? null;
+  const out = args.flags.get('out') ?? null;
+  if (fromRegister !== undefined && fromRegister !== SWITCH_ON) {
+    return null;
+  }
+  const modes = [hosts, fromRegister, capture].filter((value) => value !== undefined);
+  if (modes.length !== 1) {
+    return null;
+  }
+  if (capture !== undefined) {
+    if (out !== null || !SafeUrlSchema.safeParse(capture).success) {
+      return null;
+    }
+    return { mode: 'capture', url: capture, localOut };
+  }
+  if (localOut !== null) {
+    return null;
+  }
+  if (hosts !== undefined) {
+    const parsed = parseHosts(hosts);
+    return parsed === null ? null : { mode: 'hosts', hosts: parsed, out };
+  }
+  return { mode: 'register', out };
+}
+
+/**
+ * `browser-probe` (D-1005): per host, what the plain client and an honest headless browser get. A
+ * capture renders one page into a scratch folder for a fixture, or into `fixtures-capture/` in a run.
+ */
+function browserProbeCommand(): Command {
+  return {
+    name: 'browser-probe',
+    usage: BROWSER_PROBE_USAGE,
+    needsFetcher: () => true,
+    beforeEnv(args) {
+      if (browserProbeArgs(args) === null) {
+        console.error(`usage: pnpm run pipeline ${BROWSER_PROBE_USAGE}`);
+        return Promise.resolve(2);
+      }
+      return Promise.resolve(null);
+    },
+    async run(ctx, args, fetcher) {
+      const parsed = browserProbeArgs(args);
+      if (parsed === null) {
+        console.error(`usage: pnpm run pipeline ${BROWSER_PROBE_USAGE}`);
+        return 2;
+      }
+      const live = requireFetcher(fetcher);
+      const browser: { opened: Promise<PageLoader> | null } = { opened: null };
+      const loader = (): Promise<PageLoader> => {
+        browser.opened ??= openProbeBrowser(live.userAgent).then((opened) =>
+          createLoader(opened, live, ctx.log),
+        );
+        return browser.opened;
+      };
+      try {
+        if (parsed.mode === 'capture') {
+          const captured = await captureUrl(
+            {
+              loader: await loader(),
+              bucket: ctx.bucket,
+              runId: ctx.runId,
+              localOut: parsed.localOut,
+            },
+            parsed.url,
+          );
+          if (captured.kind === 'not_saved') {
+            console.error(`browser-probe --capture: ${captured.result}`);
+            return 1;
+          }
+          console.log(
+            `browser-probe --capture: sha256=${captured.sha256} bytes=${String(captured.bytes)} saved=${captured.where}`,
+          );
+          return 0;
+        }
+        const sources = await loadSources();
+        const hosts =
+          parsed.mode === 'hosts'
+            ? parsed.hosts
+            : registerHosts(sources, await readHostModes(ctx.bucket));
+        const report = await probeHosts(
+          {
+            fetcher: live,
+            bucket: ctx.bucket,
+            log: ctx.log,
+            loader,
+            date: ctx.today,
+            isCi: ctx.isCi,
+          },
+          targetsForHosts(hosts, sources, (host) => live.isForbidden(host)),
+        );
+        const json = `${JSON.stringify(report, null, 2)}\n`;
+        process.stdout.write(json);
+        if (parsed.out !== null) {
+          writeFileSync(parsed.out, json);
+        }
+        return 0;
+      } finally {
+        if (browser.opened !== null) {
+          try {
+            await (await browser.opened).close();
+          } catch {
+            // A browser that failed to open has nothing to close.
+          }
+        }
+      }
+    },
+  };
+}
+
+const COLLECT_LOCAL_USAGE = 'collect-local [--state <ST>] [--item <id>] [--source <id>]';
+const LOCAL_FETCH_USAGE = 'fetch --hosts blocked [--state <ST>]';
+/** An owner item's or a source's id, as `--item` and `--source` take it. */
+const LOCAL_ID = /^[a-z0-9][a-z0-9-]{1,99}$/;
+
+/** The one `--state` of collect-local, null when none is given; undefined when the value is not one state. */
+function localState(args: ParsedArgs): string | null | undefined {
+  if (args.states === null) {
+    return null;
+  }
+  return args.states !== 'all' && args.states.length === 1 ? args.states[0] : undefined;
+}
+
+/** collect-local's arguments, or null for a usage error. */
+function collectLocalArgs(args: ParsedArgs): CollectLocalArgs | null {
+  const state = localState(args);
+  const item = args.flags.get('item') ?? null;
+  const source = args.flags.get('source') ?? null;
+  if (
+    state === undefined ||
+    args.dryRun ||
+    [...args.flags.keys()].some((flag) => flag !== 'item' && flag !== 'source') ||
+    (item !== null && source !== null) ||
+    (item !== null && !LOCAL_ID.test(item)) ||
+    (source !== null && !LOCAL_ID.test(source))
+  ) {
+    return null;
+  }
+  return { state, item, source };
+}
+
+/** `fetch --hosts blocked`'s arguments, the alias of collect-local; null for a usage error. */
+function localFetchArgs(args: ParsedArgs): CollectLocalArgs | null {
+  // The alias keeps its earlier reading of `--state all`: every state.
+  const state = args.states === 'all' ? null : localState(args);
+  if (
+    state === undefined ||
+    args.dryRun ||
+    args.flags.get('hosts') !== 'blocked' ||
+    args.flags.size !== 1
+  ) {
+    return null;
+  }
+  return { state, item: null, source: null };
+}
+
+/** collect-local over the repository's data files, with the owner's folder from OWNER_SAVES_DIR. */
+const collectLocalFromRepo: CollectLocalRunner = async (ctx, local, fetcher) => {
+  const [items, sources, snapshots] = await Promise.all([
+    loadOwnerSaves(),
+    loadSources(),
+    loadSnapshotSources(),
+  ]);
+  const browser = lazyBrowser(fetcher, ctx.log);
+  try {
+    const result = await runCollectLocal(ctx, {
+      fetcher,
+      ...local,
+      dir: ctx.env.OWNER_SAVES_DIR ?? null,
+      items,
+      sources,
+      snapshots,
+      browser: browser.open,
+      print: (line) => {
+        console.log(line);
+      },
+      printError: (line) => {
+        console.error(line);
+      },
+    });
+    return result.exitCode;
+  } finally {
+    await browser.close();
+  }
+};
+
+/**
+ * collect-local (A9), run by both its own name and `fetch --hosts blocked`. It is the owner's
+ * command: in CI it exits 2 before any request.
+ */
+function collectLocalCommand(
+  deps: CliDeps,
+  name: string,
+  usage: string,
+  parse: (args: ParsedArgs) => CollectLocalArgs | null,
+): Command {
+  return {
+    name,
+    usage,
+    needsFetcher: () => true,
+    beforeEnv(args) {
+      if (parse(args) === null) {
+        console.error(`usage: pnpm run pipeline ${usage}`);
+        return Promise.resolve(2);
+      }
+      return Promise.resolve(null);
+    },
+    async run(ctx, args, fetcher) {
+      const local = parse(args);
+      if (local === null) {
+        console.error(`usage: pnpm run pipeline ${usage}`);
+        return 2;
+      }
+      if (ctx.isCi) {
+        ctx.log.error('collect_local.ci_refused');
+        return 2;
+      }
+      return (deps.collectLocal ?? collectLocalFromRepo)(ctx, local, requireFetcher(fetcher));
+    },
+  };
+}
+
+const COLLECT_USAGE =
+  'collect [--state <ST,ST|all>] [--source <id>] [--plan-out <path>] [--shard <n>] [--dry-run]';
+const COLLECT_FLAGS: ReadonlySet<string> = new Set(['source', PLAN_OUT, 'shard']);
+/** A register row's id, as `--source` takes it. */
+const SOURCE_ID = /^[a-z0-9][a-z0-9-]{0,99}$/;
+
+/** What `collect` is asked to do (PIPE-collect). */
+type CollectArgs =
+  | { readonly mode: 'plan'; readonly out: string; readonly source: string | null }
+  | { readonly mode: 'shard'; readonly shard: number }
+  | { readonly mode: 'all'; readonly source: string | null };
+
+/** collect's arguments, or null for a usage error. `--shard` takes no other selection. */
+function collectArgs(args: ParsedArgs): CollectArgs | null {
+  if ([...args.flags.keys()].some((flag) => !COLLECT_FLAGS.has(flag))) {
+    return null;
+  }
+  const source = args.flags.get('source') ?? null;
+  const out = args.flags.get(PLAN_OUT);
+  const shard = args.flags.get('shard');
+  if (source !== null && !SOURCE_ID.test(source)) {
+    return null;
+  }
+  if (shard !== undefined) {
+    if (
+      out !== undefined ||
+      source !== null ||
+      args.states !== null ||
+      !/^\d{1,2}$/.test(shard) ||
+      Number(shard) >= MAX_COLLECT_SHARDS
+    ) {
+      return null;
+    }
+    return { mode: 'shard', shard: Number(shard) };
+  }
+  if (out !== undefined) {
+    return out === '' ? null : { mode: 'plan', out, source };
+  }
+  return { mode: 'all', source };
+}
+
+/** The plan's inputs: the register's rows and rules, the hosts' recorded modes and the recipes. */
+async function collectInputs(ctx: RunContext, rows: readonly SourceEntry[]): Promise<PlanInputs> {
+  return {
+    rows,
+    rules: sourceHostRules(rows).modeRules ?? NO_MODE_RULES,
+    hostModes: await readRecordedHostModes(ctx.bucket),
+    recipes: recipesById(COLLECT_RECIPES),
+  };
+}
+
+/**
+ * `collect` (PIPE-collect): with `--plan-out`, plans the sources and writes the shards to the
+ * file and to the run's plan in the bucket, collecting nothing; with `--shard <n>`, collects that
+ * shard of the run's plan (planned again when the run has none); otherwise collects every planned
+ * source in this process. `--dry-run` prints the shards and collects nothing.
+ */
+function collectCommand(deps: CliDeps): Command {
+  return {
+    name: 'collect',
+    usage: COLLECT_USAGE,
+    needsFetcher: (args) => !args.dryRun && !args.flags.has(PLAN_OUT),
+    beforeEnv(args) {
+      if (collectArgs(args) === null) {
+        console.error(`usage: pnpm run pipeline ${COLLECT_USAGE}`);
+        return Promise.resolve(2);
+      }
+      return Promise.resolve(null);
+    },
+    async run(ctx, args, fetcher) {
+      const parsed = collectArgs(args);
+      if (parsed === null) {
+        console.error(`usage: pnpm run pipeline ${COLLECT_USAGE}`);
+        return 2;
+      }
+      const rows = await (deps.collectSources ?? loadSources)();
+      const inputs = await collectInputs(ctx, rows);
+      const filter = {
+        states: args.states ?? ('all' as const),
+        source: parsed.mode === 'shard' ? null : parsed.source,
+      };
+      if (parsed.mode === 'plan') {
+        const plan = planCollect(inputs, filter);
+        const path = isAbsolute(parsed.out) ? parsed.out : resolve(repoRoot(), parsed.out);
+        mkdirSync(dirname(path), { recursive: true });
+        writeFileSync(path, `${JSON.stringify({ shards: plan.shards })}\n`);
+        await writeCollectPlan(ctx.bucket, {
+          run_id: ctx.runId,
+          made_at: ctx.now.toISOString(),
+          shards: plan.shards.map((ids) => [...ids]),
+        });
+        console.log(`shards=${String(plan.shards.length)} sources=${String(plan.entries.length)}`);
+        return 0;
+      }
+      // The shards this process collects: one of the run's plan, or the whole plan.
+      let shards: readonly (readonly string[])[];
+      let first = 0;
+      if (parsed.mode === 'shard') {
+        const stored = await readCollectPlan(ctx.bucket, ctx.runId);
+        if (stored === null) {
+          ctx.log.warn('collect.plan_recomputed', { shard: parsed.shard });
+        }
+        const shard = (stored?.shards ?? planCollect(inputs, filter).shards)[parsed.shard];
+        if (shard === undefined) {
+          console.error(`the plan has no shard ${String(parsed.shard)}`);
+          return 1;
+        }
+        shards = [shard];
+        first = parsed.shard;
+      } else {
+        shards = planCollect(inputs, filter).shards;
+      }
+      if (args.dryRun) {
+        shards.forEach((ids, index) => {
+          console.log(`shard ${String(first + index)}: ${ids.join(' ')}`);
+        });
+        return 0;
+      }
+      const live = requireFetcher(fetcher);
+      const selected = entriesForIds(shards.flat(), inputs);
+      const result = await runCollect(ctx, selected, {
+        fetcher: live,
+        rows,
+        recipes: inputs.recipes,
+        openBrowser:
+          ctx.env.PIPELINE_BROWSER === true
+            ? (manifest) =>
+                openBrowserPath(live, ctx.log, {
+                  bucket: ctx.bucket,
+                  manifest,
+                  hostCap: ctx.env.PIPELINE_BROWSER_HOST_CAP ?? 0,
+                  runId: ctx.runId,
+                  refusePath: refusePathFromRows(rows),
+                  sourceIdFor: (url) => effectiveMode(url, inputs.rules, {}).sourceId,
+                })
+            : null,
+      });
+      console.log(collectSummaryLine(result));
+      return result.exitCode;
+    },
+  };
+}
+
+const COVERAGE_DIFF_USAGE = 'coverage-diff --before <version> --after <version> [--out <path>]';
+const COVERAGE_DIFF_FLAGS: ReadonlySet<string> = new Set(['before', 'after', 'out']);
+
+/** True when both versions make a coverage-diff key. */
+function isDiffPair(before: string, after: string): boolean {
+  try {
+    bucketKeys.coverageDiff(before, after);
+    return isBundleVersion(before) && isBundleVersion(after);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * `coverage-diff` (D-1005): the per-state, per-level difference of two coverage reports, written to
+ * `reports/coverage-diff/<before>..<after>.json` and, with `--out`, a local file (a relative path
+ * from the repository root). Exit 1 when either report is missing, 2 on a usage error.
+ */
+const coverageDiffCommand: Command = {
+  name: 'coverage-diff',
+  usage: COVERAGE_DIFF_USAGE,
+  needsFetcher: () => false,
+  beforeEnv(args) {
+    const before = args.flags.get('before');
+    const after = args.flags.get('after');
+    const out = args.flags.get('out');
+    if (
+      [...args.flags.keys()].some((flag) => !COVERAGE_DIFF_FLAGS.has(flag)) ||
+      args.states !== null ||
+      before === undefined ||
+      after === undefined ||
+      out === '' ||
+      !isDiffPair(before, after)
+    ) {
+      console.error(`usage: pnpm run pipeline ${COVERAGE_DIFF_USAGE}`);
+      return Promise.resolve(2);
+    }
+    return Promise.resolve(null);
+  },
+  async run(ctx, args) {
+    const out = args.flags.get('out');
+    try {
+      const result = await runCoverageDiff(ctx, {
+        before: args.flags.get('before') ?? '',
+        after: args.flags.get('after') ?? '',
+        ...(out === undefined ? {} : { out: isAbsolute(out) ? out : resolve(repoRoot(), out) }),
+      });
+      for (const line of coverageDiffLines(result)) {
+        console.log(line);
+      }
+      return 0;
+    } catch (error) {
+      if (error instanceof CoverageReportMissing) {
+        console.error(error.message);
+        return 1;
+      }
+      throw error;
+    }
+  },
+};
+
 function buildCommands(deps: CliDeps): readonly Command[] {
   const { stages } = deps;
   return [
@@ -3093,33 +3599,8 @@ function buildCommands(deps: CliDeps): readonly Command[] {
         }
       },
     },
-    {
-      name: 'fetch',
-      usage: 'fetch --hosts blocked [--state <ST>]',
-      needsFetcher: () => true,
-      async run(ctx, args, fetcher) {
-        if (args.flags.get('hosts') !== 'blocked' || args.flags.size !== 1) {
-          console.error('usage: pnpm run pipeline fetch --hosts blocked [--state <ST>]');
-          return 2;
-        }
-        let state: string | null = null;
-        if (args.states !== null && args.states !== 'all') {
-          if (args.states.length !== 1) {
-            console.error('fetch --hosts blocked takes one state');
-            return 2;
-          }
-          state = args.states[0] ?? null;
-        }
-        const snapshots = await loadSnapshotSources();
-        const browser = lazyBrowser(requireFetcher(fetcher), ctx.log);
-        try {
-          const outcome = await runLocalFetch(ctx, { state, snapshots, browser: browser.open });
-          return outcome.exitCode;
-        } finally {
-          await browser.close();
-        }
-      },
-    },
+    collectLocalCommand(deps, 'fetch', LOCAL_FETCH_USAGE, localFetchArgs),
+    collectLocalCommand(deps, 'collect-local', COLLECT_LOCAL_USAGE, collectLocalArgs),
     {
       name: 'snapshots',
       usage: 'snapshots [--state <ST,ST|all>] [--hourly] [--dry-run]',
@@ -3196,7 +3677,8 @@ function buildCommands(deps: CliDeps): readonly Command[] {
         const targets: ReachabilityTarget[] = [];
         const markers: SnapshotSource[] = [];
         for (const entry of entries) {
-          if (hasMarker(entry)) {
+          // A collect entry's pages are its recipe's (PIPE-collect); like a marker, it is not requested.
+          if (hasMarker(entry) || entry.recipe.kind === 'collect') {
             markers.push(entry);
             continue;
           }
@@ -3214,7 +3696,11 @@ function buildCommands(deps: CliDeps): readonly Command[] {
           results: [
             ...report.results,
             ...markers.map((entry) => {
-              ctx.log.info('reachability.marker', { source: entry.source, state: entry.state });
+              ctx.log.info('reachability.marker', {
+                source: entry.source,
+                state: entry.state,
+                kind: entry.recipe.kind,
+              });
               return {
                 state: entry.state,
                 source: entry.source,
@@ -3246,6 +3732,8 @@ function buildCommands(deps: CliDeps): readonly Command[] {
         return 0;
       },
     },
+    browserProbeCommand(),
+    collectCommand(deps),
     wavesCommand,
     freshnessCommand,
     contestsMeasureCommand,
@@ -3254,6 +3742,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     replayCommand(deps),
     filingsSeedCommand(deps),
     coverageCommand,
+    coverageDiffCommand,
     crawlSizeCommand,
     crawlInventoryCommand,
     crawlRegistryCommand,
@@ -3653,6 +4142,7 @@ export function defaultCliDeps(): CliDeps {
       // The registers it enforces are loaded once per command run.
       const sources = await loadSources();
       const register = await loadTimezoneRegister();
+      const hostRules = sourceHostRules(sources);
       return createFetcher({
         transport: nodeTransport,
         clock: systemClock,
@@ -3661,13 +4151,16 @@ export function defaultCliDeps(): CliDeps {
         isCi: env.isCi,
         userAgent: userAgent(pipelineVersion()),
         repoRoot: repoRoot(),
-        hostRules: sourceHostRules(sources),
-        apiKeys: { FEC_API_KEY: env.FEC_API_KEY },
+        hostRules,
+        apiKeys: { FEC_API_KEY: env.FEC_API_KEY, CORPUS_LAW_KEY: env.CORPUS_LAW_KEY ?? null },
         zoneForState: (st) => zoneForState(register, st),
         // no source is marked results_host yet
         electionDatesForState: () => [],
         stateDir: fetchStateDir(),
         hostDailyCap: env.PIPELINE_HOST_DAILY_CAP,
+        browser: env.PIPELINE_BROWSER === true,
+        browserHostCap: env.PIPELINE_BROWSER_HOST_CAP ?? 0,
+        modeRules: hostRules.modeRules,
       });
     },
     filingAdapters: FILING_ADAPTERS,
@@ -3833,7 +4326,9 @@ export async function main(
   const noPublish = fetchSwitch === null ? null : takeSwitch(fetchSwitch.argv, NO_PUBLISH);
   const hourlySwitch = noPublish === null ? null : takeSwitch(noPublish.argv, HOURLY);
   const ifChangedSwitch = hourlySwitch === null ? null : takeSwitch(hourlySwitch.argv, IF_CHANGED);
-  const replayState = ifChangedSwitch === null ? null : takeReplayState(ifChangedSwitch.argv);
+  const fromRegister =
+    ifChangedSwitch === null ? null : takeSwitch(ifChangedSwitch.argv, FROM_REGISTER);
+  const replayState = fromRegister === null ? null : takeReplayState(fromRegister.argv);
   if (
     help === null ||
     check === null ||
@@ -3852,6 +4347,7 @@ export async function main(
     noPublish === null ||
     hourlySwitch === null ||
     ifChangedSwitch === null ||
+    fromRegister === null ||
     replayState === null
   ) {
     console.error(usage(commands));
@@ -3895,6 +4391,7 @@ export async function main(
       [noPublish.on, NO_PUBLISH],
       [hourlySwitch.on, HOURLY],
       [ifChangedSwitch.on, IF_CHANGED],
+      [fromRegister.on, FROM_REGISTER],
     ] as const) {
       if (on) {
         if (args.flags.has(name)) {
@@ -3984,6 +4481,15 @@ export async function main(
           gitSha: checkoutSha(),
         }),
       );
+    }
+    // An open browser never keeps the process alive, and a failure to close never replaces the
+    // command's own result.
+    if (fetcher !== null) {
+      try {
+        await fetcher.close();
+      } catch (error) {
+        log.warn('fetch.close_failed', { error: error instanceof Error ? error.name : 'Error' });
+      }
     }
   }
   log.info('cli.done', {

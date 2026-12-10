@@ -45,6 +45,17 @@ government_types:
           quote: 'Each county shall have a board of five commissioners who shall be known as the county board and whose terms of office shall be four years and until their successors qualify. In Anoka, Hennepin, Ramsey, and St. Louis Counties the board shall have seven members.'
           citation: 'Minn. Stat. 375.01'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/204D.02'
+          quote: 'The term of office of all elective state and county officers shall begin on the first Monday in January of the odd-numbered year following their election.'
+          citation: 'Minn. Stat. 204D.02, subd. 2'
         schedule: 'mn_county_commission'
         track_set: 'mn_county_nonpartisan'
         partisan:
@@ -52,7 +63,52 @@ government_types:
           source_url: 'https://www.revisor.mn.gov/statutes/cite/200.02'
           quote: '"Nonpartisan offices" means all judicial, county, municipal, school district, and special district offices.'
           citation: 'Minn. Stat. 200.02, subd. 28'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/394.21'
+            quote: 'For the purpose of promoting the health, safety, morals, and general welfare of the community any county in the state having less than 300,000 population according to the 1950 federal census is authorized to carry on county planning and zoning activities.'
+            citation: 'Minn. Stat. 394.21, subd. 1'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/326B.121'
+            quote: 'If a municipality is not required by paragraph (a) to administer and enforce the State Building Code, the municipality may choose to administer and enforce the State Building Code within its jurisdiction by adopting the code by ordinance.'
+            citation: 'Minn. Stat. 326B.121, subd. 2(b); a county is a municipality, 326B.103, subd. 9'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/469.1813'
+            quote: 'The governing body of a political subdivision may grant a current or prospective abatement, by contract or otherwise, of the taxes imposed by the political subdivision on a parcel of property'
+            citation: 'Minn. Stat. 469.1813, subd. 1; a county is a political subdivision and the county board its governing body, 469.1812, subds. 2 and 4'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/641.01'
+            quote: 'The county board of each county is authorized to construct, purchase, or lease, regulate and maintain, at the expense of the county, a jail for the safekeeping of prisoners, and also, adjoining and connected to it, a residence for the use of the sheriff.'
+            citation: 'Minn. Stat. 641.01'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/145A.03'
+            quote: 'The governing body of a county must undertake the responsibilities of a community health board by establishing or joining a community health board according to paragraphs (b) to (f) and assigning to it the powers and duties specified under section 145A.04.'
+            citation: 'Minn. Stat. 145A.03, subd. 1(a)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/163.02'
+            quote: 'The several county boards shall have general supervision over county highways, including those highways other than cartways within their respective counties established by judicial authority, and they may appropriate and expend sums of money from their respective county road and bridge funds as they deem necessary for the establishment, location, construction, reconstruction, improvement and maintenance, or vacation of such highways.'
+            citation: 'Minn. Stat. 163.02, subd. 1'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/275.07'
+            quote: 'the taxes voted by cities, counties, school districts, and special districts shall be certified by the proper authorities to the county auditor on or before five working days after December 20 in each year.'
+            citation: 'Minn. Stat. 275.07, subd. 1(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/179A.03'
+            quote: '(6) notwithstanding any other law to the contrary, the governing body of a political subdivision or its agency or instrumentality which has final budgetary approval authority for its employees.'
+            citation: 'Minn. Stat. 179A.03, subd. 15(a)(6)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/274.13'
+            quote: 'The county commissioners, or a majority of them, with the county auditor, or, if the auditor cannot be present, the deputy county auditor, or, if there is no deputy, the court administrator of the district court, shall form a board for the equalization of the assessment of the property of the county, including the property of all cities whose charters provide for a board of equalization.'
+            citation: 'Minn. Stat. 274.13, subd. 1'
         pay:
           local: true
         pay_range: null
@@ -105,6 +161,17 @@ government_types:
           quote: 'Each county shall have a board of five commissioners who shall be known as the county board and whose terms of office shall be four years and until their successors qualify. In Anoka, Hennepin, Ramsey, and St. Louis Counties the board shall have seven members.'
           citation: 'Minn. Stat. 375.01'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/204D.02'
+          quote: 'The term of office of all elective state and county officers shall begin on the first Monday in January of the odd-numbered year following their election.'
+          citation: 'Minn. Stat. 204D.02, subd. 2'
         schedule: 'mn_county_commission'
         track_set: 'mn_county_nonpartisan'
         partisan:
@@ -112,7 +179,47 @@ government_types:
           source_url: 'https://www.revisor.mn.gov/statutes/cite/200.02'
           quote: '"Nonpartisan offices" means all judicial, county, municipal, school district, and special district offices.'
           citation: 'Minn. Stat. 200.02, subd. 28'
-        powers: []
+        powers:
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/326B.121'
+            quote: 'If a municipality is not required by paragraph (a) to administer and enforce the State Building Code, the municipality may choose to administer and enforce the State Building Code within its jurisdiction by adopting the code by ordinance.'
+            citation: 'Minn. Stat. 326B.121, subd. 2(b); a county is a municipality, 326B.103, subd. 9'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/469.1813'
+            quote: 'The governing body of a political subdivision may grant a current or prospective abatement, by contract or otherwise, of the taxes imposed by the political subdivision on a parcel of property'
+            citation: 'Minn. Stat. 469.1813, subd. 1; a county is a political subdivision and the county board its governing body, 469.1812, subds. 2 and 4'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/641.01'
+            quote: 'The county board of each county is authorized to construct, purchase, or lease, regulate and maintain, at the expense of the county, a jail for the safekeeping of prisoners, and also, adjoining and connected to it, a residence for the use of the sheriff.'
+            citation: 'Minn. Stat. 641.01'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/145A.03'
+            quote: 'The governing body of a county must undertake the responsibilities of a community health board by establishing or joining a community health board according to paragraphs (b) to (f) and assigning to it the powers and duties specified under section 145A.04.'
+            citation: 'Minn. Stat. 145A.03, subd. 1(a)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/163.02'
+            quote: 'The several county boards shall have general supervision over county highways, including those highways other than cartways within their respective counties established by judicial authority, and they may appropriate and expend sums of money from their respective county road and bridge funds as they deem necessary for the establishment, location, construction, reconstruction, improvement and maintenance, or vacation of such highways.'
+            citation: 'Minn. Stat. 163.02, subd. 1'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/275.07'
+            quote: 'the taxes voted by cities, counties, school districts, and special districts shall be certified by the proper authorities to the county auditor on or before five working days after December 20 in each year.'
+            citation: 'Minn. Stat. 275.07, subd. 1(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/179A.03'
+            quote: '(6) notwithstanding any other law to the contrary, the governing body of a political subdivision or its agency or instrumentality which has final budgetary approval authority for its employees.'
+            citation: 'Minn. Stat. 179A.03, subd. 15(a)(6)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/274.13'
+            quote: 'The county commissioners, or a majority of them, with the county auditor, or, if the auditor cannot be present, the deputy county auditor, or, if there is no deputy, the court administrator of the district court, shall form a board for the equalization of the assessment of the property of the county, including the property of all cities whose charters provide for a board of equalization.'
+            citation: 'Minn. Stat. 274.13, subd. 1'
         pay:
           local: true
         pay_range: null
@@ -165,6 +272,17 @@ government_types:
           quote: 'Each county shall have a board of five commissioners who shall be known as the county board and whose terms of office shall be four years and until their successors qualify. In Anoka, Hennepin, Ramsey, and St. Louis Counties the board shall have seven members.'
           citation: 'Minn. Stat. 375.01'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/204D.02'
+          quote: 'The term of office of all elective state and county officers shall begin on the first Monday in January of the odd-numbered year following their election.'
+          citation: 'Minn. Stat. 204D.02, subd. 2'
         schedule: 'mn_county_commission'
         track_set: 'mn_county_nonpartisan'
         partisan:
@@ -172,7 +290,52 @@ government_types:
           source_url: 'https://www.revisor.mn.gov/statutes/cite/200.02'
           quote: '"Nonpartisan offices" means all judicial, county, municipal, school district, and special district offices.'
           citation: 'Minn. Stat. 200.02, subd. 28'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/394.21'
+            quote: 'For the purpose of promoting the health, safety, morals, and general welfare of the community any county in the state having less than 300,000 population according to the 1950 federal census is authorized to carry on county planning and zoning activities.'
+            citation: 'Minn. Stat. 394.21, subd. 1'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/326B.121'
+            quote: 'If a municipality is not required by paragraph (a) to administer and enforce the State Building Code, the municipality may choose to administer and enforce the State Building Code within its jurisdiction by adopting the code by ordinance.'
+            citation: 'Minn. Stat. 326B.121, subd. 2(b); a county is a municipality, 326B.103, subd. 9'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/469.1813'
+            quote: 'The governing body of a political subdivision may grant a current or prospective abatement, by contract or otherwise, of the taxes imposed by the political subdivision on a parcel of property'
+            citation: 'Minn. Stat. 469.1813, subd. 1; a county is a political subdivision and the county board its governing body, 469.1812, subds. 2 and 4'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/641.01'
+            quote: 'The county board of each county is authorized to construct, purchase, or lease, regulate and maintain, at the expense of the county, a jail for the safekeeping of prisoners, and also, adjoining and connected to it, a residence for the use of the sheriff.'
+            citation: 'Minn. Stat. 641.01'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/145A.03'
+            quote: 'The governing body of a county must undertake the responsibilities of a community health board by establishing or joining a community health board according to paragraphs (b) to (f) and assigning to it the powers and duties specified under section 145A.04.'
+            citation: 'Minn. Stat. 145A.03, subd. 1(a)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/163.02'
+            quote: 'The several county boards shall have general supervision over county highways, including those highways other than cartways within their respective counties established by judicial authority, and they may appropriate and expend sums of money from their respective county road and bridge funds as they deem necessary for the establishment, location, construction, reconstruction, improvement and maintenance, or vacation of such highways.'
+            citation: 'Minn. Stat. 163.02, subd. 1'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/275.07'
+            quote: 'the taxes voted by cities, counties, school districts, and special districts shall be certified by the proper authorities to the county auditor on or before five working days after December 20 in each year.'
+            citation: 'Minn. Stat. 275.07, subd. 1(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/179A.03'
+            quote: '(6) notwithstanding any other law to the contrary, the governing body of a political subdivision or its agency or instrumentality which has final budgetary approval authority for its employees.'
+            citation: 'Minn. Stat. 179A.03, subd. 15(a)(6)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/274.13'
+            quote: 'The county commissioners, or a majority of them, with the county auditor, or, if the auditor cannot be present, the deputy county auditor, or, if there is no deputy, the court administrator of the district court, shall form a board for the equalization of the assessment of the property of the county, including the property of all cities whose charters provide for a board of equalization.'
+            citation: 'Minn. Stat. 274.13, subd. 1'
         pay:
           local: true
         pay_range: null
@@ -225,6 +388,17 @@ government_types:
           quote: 'Each county shall have a board of five commissioners who shall be known as the county board and whose terms of office shall be four years and until their successors qualify. In Anoka, Hennepin, Ramsey, and St. Louis Counties the board shall have seven members.'
           citation: 'Minn. Stat. 375.01'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/204D.02'
+          quote: 'The term of office of all elective state and county officers shall begin on the first Monday in January of the odd-numbered year following their election.'
+          citation: 'Minn. Stat. 204D.02, subd. 2'
         schedule: 'mn_county_commission'
         track_set: 'mn_county_nonpartisan'
         partisan:
@@ -232,7 +406,52 @@ government_types:
           source_url: 'https://www.revisor.mn.gov/statutes/cite/200.02'
           quote: '"Nonpartisan offices" means all judicial, county, municipal, school district, and special district offices.'
           citation: 'Minn. Stat. 200.02, subd. 28'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/394.21'
+            quote: 'For the purpose of promoting the health, safety, morals, and general welfare of the community any county in the state having less than 300,000 population according to the 1950 federal census is authorized to carry on county planning and zoning activities.'
+            citation: 'Minn. Stat. 394.21, subd. 1'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/326B.121'
+            quote: 'If a municipality is not required by paragraph (a) to administer and enforce the State Building Code, the municipality may choose to administer and enforce the State Building Code within its jurisdiction by adopting the code by ordinance.'
+            citation: 'Minn. Stat. 326B.121, subd. 2(b); a county is a municipality, 326B.103, subd. 9'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/469.1813'
+            quote: 'The governing body of a political subdivision may grant a current or prospective abatement, by contract or otherwise, of the taxes imposed by the political subdivision on a parcel of property'
+            citation: 'Minn. Stat. 469.1813, subd. 1; a county is a political subdivision and the county board its governing body, 469.1812, subds. 2 and 4'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/641.01'
+            quote: 'The county board of each county is authorized to construct, purchase, or lease, regulate and maintain, at the expense of the county, a jail for the safekeeping of prisoners, and also, adjoining and connected to it, a residence for the use of the sheriff.'
+            citation: 'Minn. Stat. 641.01'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/145A.03'
+            quote: 'The governing body of a county must undertake the responsibilities of a community health board by establishing or joining a community health board according to paragraphs (b) to (f) and assigning to it the powers and duties specified under section 145A.04.'
+            citation: 'Minn. Stat. 145A.03, subd. 1(a)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/163.02'
+            quote: 'The several county boards shall have general supervision over county highways, including those highways other than cartways within their respective counties established by judicial authority, and they may appropriate and expend sums of money from their respective county road and bridge funds as they deem necessary for the establishment, location, construction, reconstruction, improvement and maintenance, or vacation of such highways.'
+            citation: 'Minn. Stat. 163.02, subd. 1'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/275.07'
+            quote: 'the taxes voted by cities, counties, school districts, and special districts shall be certified by the proper authorities to the county auditor on or before five working days after December 20 in each year.'
+            citation: 'Minn. Stat. 275.07, subd. 1(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/179A.03'
+            quote: '(6) notwithstanding any other law to the contrary, the governing body of a political subdivision or its agency or instrumentality which has final budgetary approval authority for its employees.'
+            citation: 'Minn. Stat. 179A.03, subd. 15(a)(6)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/274.13'
+            quote: 'The county commissioners, or a majority of them, with the county auditor, or, if the auditor cannot be present, the deputy county auditor, or, if there is no deputy, the court administrator of the district court, shall form a board for the equalization of the assessment of the property of the county, including the property of all cities whose charters provide for a board of equalization.'
+            citation: 'Minn. Stat. 274.13, subd. 1'
         pay:
           local: true
         pay_range: null
@@ -289,6 +508,17 @@ government_types:
           quote: 'The terms of office of these officers shall be four years and shall begin on the first Monday in January next succeeding their election.'
           citation: 'Minn. Stat. 382.01'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/382.01'
+          quote: 'The terms of office of these officers shall be four years and shall begin on the first Monday in January next succeeding their election.'
+          citation: 'Minn. Stat. 382.01'
         schedule: 'mn_county_officers'
         track_set: 'mn_county_nonpartisan'
         partisan:
@@ -296,7 +526,12 @@ government_types:
           source_url: 'https://www.revisor.mn.gov/statutes/cite/200.02'
           quote: '"Nonpartisan offices" means all judicial, county, municipal, school district, and special district offices.'
           citation: 'Minn. Stat. 200.02, subd. 28'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/201.021'
+            quote: 'The county auditor shall be chief registrar of voters and the chief custodian of the official registration records in each county.'
+            citation: 'Minn. Stat. 201.021'
         pay:
           local: true
         pay_range: null
@@ -358,6 +593,17 @@ government_types:
           quote: 'The terms of office of these officers shall be four years and shall begin on the first Monday in January next succeeding their election.'
           citation: 'Minn. Stat. 382.01'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/382.01'
+          quote: 'The terms of office of these officers shall be four years and shall begin on the first Monday in January next succeeding their election.'
+          citation: 'Minn. Stat. 382.01'
         schedule: 'mn_county_officers'
         track_set: 'mn_county_nonpartisan'
         partisan:
@@ -365,7 +611,12 @@ government_types:
           source_url: 'https://www.revisor.mn.gov/statutes/cite/200.02'
           quote: '"Nonpartisan offices" means all judicial, county, municipal, school district, and special district offices.'
           citation: 'Minn. Stat. 200.02, subd. 28'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/385.07'
+            quote: 'All county funds shall be deposited promptly and intact by the county treasurer in the name of the county or invested as provided in section 118A.04.'
+            citation: 'Minn. Stat. 385.07(a)'
         pay:
           local: true
         pay_range: null
@@ -427,6 +678,17 @@ government_types:
           quote: 'The terms of office of these officers shall be four years and shall begin on the first Monday in January next succeeding their election.'
           citation: 'Minn. Stat. 382.01'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/382.01'
+          quote: 'The terms of office of these officers shall be four years and shall begin on the first Monday in January next succeeding their election.'
+          citation: 'Minn. Stat. 382.01'
         schedule: 'mn_county_officers'
         track_set: 'mn_county_nonpartisan'
         partisan:
@@ -488,6 +750,17 @@ government_types:
           quote: 'The terms of office of these officers shall be four years and shall begin on the first Monday in January next succeeding their election.'
           citation: 'Minn. Stat. 382.01'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/382.01'
+          quote: 'The terms of office of these officers shall be four years and shall begin on the first Monday in January next succeeding their election.'
+          citation: 'Minn. Stat. 382.01'
         schedule: 'mn_county_officers'
         track_set: 'mn_county_nonpartisan'
         partisan:
@@ -495,7 +768,12 @@ government_types:
           source_url: 'https://www.revisor.mn.gov/statutes/cite/200.02'
           quote: '"Nonpartisan offices" means all judicial, county, municipal, school district, and special district offices.'
           citation: 'Minn. Stat. 200.02, subd. 28'
-        powers: []
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 3
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/387.03'
+            quote: 'The sheriff shall keep and preserve the peace of the county, for which purpose the sheriff may require the aid of such persons or power of the county as the sheriff deems necessary.'
+            citation: 'Minn. Stat. 387.03'
         pay:
           local: true
         pay_range: null
@@ -554,6 +832,17 @@ government_types:
           quote: 'The terms of office of these officers shall be four years and shall begin on the first Monday in January next succeeding their election.'
           citation: 'Minn. Stat. 382.01'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/382.01'
+          quote: 'The terms of office of these officers shall be four years and shall begin on the first Monday in January next succeeding their election.'
+          citation: 'Minn. Stat. 382.01'
         schedule: 'mn_county_officers'
         track_set: 'mn_county_nonpartisan'
         partisan:
@@ -561,7 +850,12 @@ government_types:
           source_url: 'https://www.revisor.mn.gov/statutes/cite/200.02'
           quote: '"Nonpartisan offices" means all judicial, county, municipal, school district, and special district offices.'
           citation: 'Minn. Stat. 200.02, subd. 28'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/388.051'
+            quote: '(3) prosecute felonies, including the drawing of indictments found by the grand jury, and, to the extent prescribed by law, gross misdemeanors, misdemeanors, petty misdemeanors, and violations of municipal ordinances, charter provisions and rules or regulations;'
+            citation: 'Minn. Stat. 388.051, subd. 1(3)'
         pay:
           local: true
         pay_range: null

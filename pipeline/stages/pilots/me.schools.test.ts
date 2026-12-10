@@ -7,10 +7,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { meRules } from '@citizenrun/rules/states/me';
 import { meSchoolsPart } from '@citizenrun/rules/states/me/schools';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import { StateTemplateSchema } from '../../templates/schema.ts';
 import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
@@ -209,5 +212,186 @@ describe('ME school and education boards', () => {
     for (const office of offices) {
       expect(electionsOf(run, office.slug), office.title).toEqual([]);
     }
+  });
+});
+
+describe('Maine statute pass, school', () => {
+  // The merged template (every family's fragment) with the state's registered module, expanded over
+  // the same saved units of counties 23011, 23015, 23019 and 23029.
+  const MERGED = join(repoRoot(), 'data', 'templates', 'me');
+  const TITLE_20A = 'https://legislature.maine.gov/statutes/20-A/title20-Asec';
+  const BOARD_KEYS = [
+    'sad-board-of-directors',
+    'rsu-board-of-directors',
+    'csd-school-committee',
+    'csd-board-of-trustees',
+    'school-committee',
+  ];
+  let merged: PilotRun;
+  let entries: Map<string, OfficeEntry>;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: meRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+    const template = StateTemplateSchema.parse(parseYaml(await readTemplateFile(MERGED), 'me'));
+    entries = new Map(
+      [
+        ...template.government_types.flatMap((g) => g.offices),
+        ...template.statewide,
+        ...template.special_districts.flatMap((b) => b.offices),
+      ].map((o) => [o.key, o]),
+    );
+  }, 120_000);
+
+  function entry(key: string): OfficeEntry {
+    const found = entries.get(key);
+    if (found === undefined) {
+      throw new Error(`no entry ${key}`);
+    }
+    return found;
+  }
+
+  function mergedOffice(title: string) {
+    const found = merged.expand.offices.find((o) => o.title === title);
+    if (found === undefined) {
+      throw new Error(`no office ${title}`);
+    }
+    return found;
+  }
+
+  /** [power, relevance, source_url, citation] of an entry, in the template's order. */
+  function listed(key: string) {
+    return entry(key).powers.map((p) => [p.power, p.relevance, p.source_url, p.citation]);
+  }
+
+  it('statute powers carry their quotes', () => {
+    // A school administrative district's and a regional school unit's directors elect the
+    // superintendent (20-A M.R.S. 1051(2)), warrant the voter-approved budget to the member towns'
+    // assessors (1310(1), 1489(1)) and set the salary rules teachers are nominated under (13201(1)).
+    expect(listed('sad-board-of-directors')).toEqual([
+      ['school-governance', 3, `${TITLE_20A}1051.html`, '20-A M.R.S. 1051(2)'],
+      ['property-tax-levy', 2, `${TITLE_20A}1310.html`, '20-A M.R.S. 1310(1)'],
+      ['public-employee-bargaining', 2, `${TITLE_20A}13201.html`, '20-A M.R.S. 13201(1)'],
+    ]);
+    expect(listed('rsu-board-of-directors')).toEqual([
+      ['school-governance', 3, `${TITLE_20A}1051.html`, '20-A M.R.S. 1051(2)'],
+      ['property-tax-levy', 2, `${TITLE_20A}1489.html`, '20-A M.R.S. 1489(1)'],
+      ['public-employee-bargaining', 2, `${TITLE_20A}13201.html`, '20-A M.R.S. 13201(1)'],
+    ]);
+    // A community school district's committee elects the superintendent (1051(6)(C)) and warrants
+    // the district's assessments (1703(1)).
+    expect(listed('csd-school-committee')).toEqual([
+      ['school-governance', 3, `${TITLE_20A}1051.html`, '20-A M.R.S. 1051(6)(C)'],
+      ['property-tax-levy', 2, `${TITLE_20A}1703.html`, '20-A M.R.S. 1703(1)'],
+      ['public-employee-bargaining', 2, `${TITLE_20A}13201.html`, '20-A M.R.S. 13201(1)'],
+    ]);
+    // A town's committee raises nothing itself: the town commits the school taxes (2307).
+    expect(listed('school-committee')).toEqual([
+      ['school-governance', 3, `${TITLE_20A}1051.html`, '20-A M.R.S. 1051(2)'],
+      ['public-employee-bargaining', 2, `${TITLE_20A}13201.html`, '20-A M.R.S. 13201(1)'],
+    ]);
+    // The trustees apportion the committee and borrow (1651(2)); no power id covers either.
+    expect(listed('csd-board-of-trustees')).toEqual([]);
+    expect(entry('sad-board-of-directors').powers[0]?.quote).toBe(
+      'The school board shall elect, by majority vote of the full membership, the superintendent.',
+    );
+    expect(entry('csd-school-committee').powers[0]?.quote).toBe(
+      'In a community school district, the district school committee shall elect the superintendent.',
+    );
+    expect(entry('rsu-board-of-directors').powers[1]?.quote).toContain(
+      'the regional school unit board shall issue its warrants to the assessors of each member municipality',
+    );
+    expect(entry('school-committee').powers[1]?.quote).toBe(
+      'The superintendent shall nominate all teachers, subject to such regulations governing salaries and the qualifications of teachers as the school board makes.',
+    );
+    // The template stage keeps each list with its quotes.
+    const normalised = merged.template.template.government_types
+      .flatMap((g) => g.offices)
+      .find((o) => o.key === 'rsu-board-of-directors');
+    expect(normalised?.powers).toEqual(entry('rsu-board-of-directors').powers);
+    // Every board is a placeholder entry, whose office takes no powers (PIPE-expand step 2): the
+    // statute's list waits for a unit whose board size a source gives.
+    for (const title of [
+      'School Administrative District 11 Board of Directors',
+      'Regional School Unit 02 Board of Directors',
+      'Boothbay-Boothbay Harbor Community School District School Committee',
+      'East Range Community School District Board of Trustees',
+      'Augusta School Committee',
+      'Winthrop School Committee',
+    ]) {
+      const office = mergedOffice(title);
+      expect(office.placeholder, title).toBe(true);
+      expect(
+        merged.expand.officePowers.filter((p) => p.office_key === office.slug),
+        title,
+      ).toEqual([]);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // 20-A M.R.S. 1003 starts a new member's term "Immediately upon being elected and sworn in" or
+    // on a date the town's voters fix (also 1653(1)(C), 1472-C, 2305(2)): no entry states one rule.
+    for (const key of BOARD_KEYS) {
+      expect(entry(key).term_start, key).toBeNull();
+    }
+    const normalised = merged.template.template.government_types
+      .flatMap((g) => g.offices)
+      .filter((o) => BOARD_KEYS.includes(o.key));
+    expect(normalised.map((o) => [o.key, o.term_start])).toEqual(
+      BOARD_KEYS.map((key) => [key, null]),
+    );
+  });
+
+  it('school and district pay and ceilings', () => {
+    // Directors are paid "between $10 and $25 per meeting" at a rate their voters approve (1251(4),
+    // 1471(3)); a CSD committee member takes what the member's town authorizes (1652(1)(B)); a town
+    // committee serves "without pay, unless otherwise voted by the town" (2306). Each is left to the
+    // unit, and no ceiling is stored as pay; the trustees' pay has no statute read.
+    for (const key of [
+      'sad-board-of-directors',
+      'rsu-board-of-directors',
+      'csd-school-committee',
+      'school-committee',
+    ]) {
+      expect(entry(key).pay, key).toEqual({ local: true });
+    }
+    expect(entry('csd-board-of-trustees').pay).toBeNull();
+    // A placeholder office takes no pay and no maximum.
+    for (const title of [
+      'School Administrative District 11 Board of Directors',
+      'Regional School Unit 02 Board of Directors',
+      'Augusta School Committee',
+    ]) {
+      const office = mergedOffice(title);
+      expect(
+        [
+          office.pay_kind,
+          office.pay_amount_cents,
+          office.pay_period,
+          office.pay_max_cents,
+          office.pay_max_period,
+        ],
+        title,
+      ).toEqual([null, null, null, null, null]);
+    }
+  });
+
+  it('elected superintendents, regents and township officers', () => {
+    // Unit superintendents are elected by their boards (1051(2)), the commissioner is appointed
+    // (251(1)), the state board (401(1)) and the community college trustees (12705) are appointed:
+    // no entry and no office of these types.
+    const types = new Set([
+      'school-superintendent',
+      'university-regent',
+      'community-college-board',
+      'state-education-board',
+    ]);
+    expect([...entries.values()].filter((o) => types.has(o.office_type))).toEqual([]);
+    expect(merged.expand.offices.filter((o) => types.has(o.office_type_id))).toEqual([]);
   });
 });

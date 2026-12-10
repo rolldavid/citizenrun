@@ -7,6 +7,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
+import { meRules } from '@citizenrun/rules/states/me';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
 import {
   ME_COUNTY_COMMISSION,
@@ -17,7 +18,8 @@ import {
 } from '@citizenrun/rules/states/me/counties';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
@@ -339,5 +341,205 @@ describe('Maine counties fragment', () => {
         key,
       ).toEqual([]);
     }
+  });
+});
+
+// The statute pass (D-942): the merged template, data/templates/me/, expanded with the registered
+// module over the same saved county units. Every expected power, relevance, URL and rule below is
+// written by hand from the cited sections of the Maine Revised Statutes and the Constitution.
+const MERGED = join(repoRoot(), 'data', 'templates', 'me');
+const STATUTES = 'https://legislature.maine.gov/statutes/';
+const CONSTITUTION = 'https://legislature.maine.gov/doc/10674';
+
+type PowerRow = readonly [string, number, string];
+
+/** The board of commissioners' powers every commissioner district entry carries. */
+const COMMISSIONERS: readonly PowerRow[] = [
+  ['police-jail-budget', 2, `${STATUTES}30-A/title30-Asec401.html`],
+  ['local-transport-funding', 2, `${STATUTES}23/title23sec2051.html`],
+  ['property-tax-levy', 2, `${STATUTES}30-A/title30-Asec706.html`],
+  ['public-employee-bargaining', 2, `${STATUTES}30-A/title30-Asec1501.html`],
+  ['assessment-appeals', 2, `${STATUTES}36/title36sec844.html`],
+];
+
+describe('Maine statute pass, county', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: meRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function countyEntry(key: string): OfficeEntry {
+    const county = merged.template.template.government_types.find((t) => t.key === 'county');
+    const entry = county?.offices.find((o) => o.key === key);
+    if (entry === undefined) {
+      throw new Error(`no county entry ${key}`);
+    }
+    return entry;
+  }
+
+  function mergedOffice(jurisdictionKey: string, title: string) {
+    const found = officesOf(merged, jurisdictionKey).filter((o) => o.title === title);
+    const [first] = found;
+    if (first === undefined || found.length !== 1) {
+      throw new Error(`expected one office ${title}, got ${String(found.length)}`);
+    }
+    return first;
+  }
+
+  function powerRows(jurisdictionKey: string, title: string) {
+    const slug = mergedOffice(jurisdictionKey, title).slug;
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .sort((a, b) => (a.power_id < b.power_id ? -1 : a.power_id > b.power_id ? 1 : 0));
+  }
+
+  function sorted(rows: readonly PowerRow[]): PowerRow[] {
+    return [...rows].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+  }
+
+  it('statute powers carry their quotes', () => {
+    const cases: readonly (readonly [string, string, string, readonly PowerRow[]])[] = [
+      [
+        CUMBERLAND_COUNTY,
+        'Cumberland County Commissioner, District 1',
+        'cumberland-commissioner-district-1',
+        COMMISSIONERS,
+      ],
+      // Somerset's charter board keeps the general law's powers.
+      [
+        SOMERSET_COUNTY,
+        'Somerset County Commissioner, District 4',
+        'somerset-commissioner-district-4',
+        COMMISSIONERS,
+      ],
+      [
+        CUMBERLAND_COUNTY,
+        'Cumberland County Sheriff',
+        'sheriff',
+        [['jail-and-patrol', 3, `${STATUTES}30-A/title30-Asec401.html`]],
+      ],
+      [
+        SOMERSET_COUNTY,
+        'Somerset County Sheriff',
+        'somerset-sheriff',
+        [['jail-and-patrol', 3, `${STATUTES}30-A/title30-Asec401.html`]],
+      ],
+      [
+        KENNEBEC_COUNTY,
+        'Kennebec County Treasurer',
+        'county-treasurer',
+        [['public-fund-investment', 2, `${STATUTES}30-A/title30-Asec171.html`]],
+      ],
+      [
+        KENNEBEC_COUNTY,
+        'District Attorney, Prosecutorial District 4',
+        'district-attorney-prosecutorial-district-4',
+        [['charging-decisions', 3, `${STATUTES}30-A/title30-Asec283.html`]],
+      ],
+      // The finance committee approves the budget that authorizes the county tax, which the
+      // commissioners may still change by a unanimous vote (30-A §739-B(4)): it shares the levy.
+      [
+        AROOSTOOK_COUNTY,
+        'Aroostook County Finance Committee, Subdivision 1',
+        'aroostook-finance-committee',
+        [['property-tax-levy', 2, `${STATUTES}30-A/title30-Asec739.html`]],
+      ],
+    ];
+    for (const [jurisdiction, title, key, expected] of cases) {
+      const rows = powerRows(jurisdiction, title);
+      expect(
+        rows.map((p) => [p.power_id, p.relevance, p.source_url]),
+        title,
+      ).toEqual(sorted(expected));
+      // Each row carries its entry's own quote, never a national default's empty one.
+      const quotes = new Map(countyEntry(key).powers.map((p) => [p.power, p.quote]));
+      for (const row of rows) {
+        expect(row.quote, `${title} ${row.power_id}`).not.toBeNull();
+        expect(row.quote, `${title} ${row.power_id}`).toBe(quotes.get(row.power_id));
+      }
+    }
+    // Two quotes as the Maine Revised Statutes give them.
+    expect(powerRows(CUMBERLAND_COUNTY, 'Cumberland County Sheriff')[0]?.quote).toBe(
+      "The sheriff shall act as the chief county law enforcement officer and is responsible for administering and directing the sheriff's department as authorized by the county budget.",
+    );
+    const levy = powerRows(KENNEBEC_COUNTY, 'Kennebec County Commissioner, District 2').find(
+      (p) => p.power_id === 'property-tax-levy',
+    );
+    expect(levy?.quote).toBe(
+      'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.',
+    );
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The registers' entries give no powers (no power id names recording deeds or probate
+    // records) and county-row-other has no national default, so they have no rows.
+    for (const key of ['register-of-deeds', 'register-of-probate']) {
+      expect(countyEntry(key).powers, key).toEqual([]);
+    }
+    expect(powerRows(CUMBERLAND_COUNTY, 'Cumberland County Register of Deeds')).toEqual([]);
+    expect(powerRows(CUMBERLAND_COUNTY, 'Cumberland County Register of Probate')).toEqual([]);
+    // A commissioner entry with statute powers carries no default the statute pass could not
+    // quote: Maine's county law grants the board no zoning, building code, tax abatement, wage
+    // standard or health department power, so those national defaults are gone.
+    const board = powerRows(AROOSTOOK_COUNTY, 'Aroostook County Commissioner, District 2');
+    for (const dropped of [
+      'zoning-land-use',
+      'building-energy-codes',
+      'tax-abatements',
+      'local-wage-labor-standards',
+      'public-health-programs',
+    ]) {
+      expect(
+        board.map((p) => p.power_id),
+        dropped,
+      ).not.toContain(dropped);
+    }
+    expect(board.every((p) => p.quote !== null && p.source_url !== null)).toBe(true);
+  });
+
+  it('terms start as the law says', () => {
+    const januaryFirstNextYear = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+    const cases: readonly (readonly [string, string, string])[] = [
+      ['sheriff', CONSTITUTION, 'Me. Const. art. IX, §10'],
+      ['somerset-sheriff', CONSTITUTION, 'Me. Const. art. IX, §10'],
+      ['county-treasurer', `${STATUTES}30-A/title30-Asec151.html`, '30-A M.R.S. §151(2)'],
+      ['somerset-county-treasurer', `${STATUTES}30-A/title30-Asec151.html`, '30-A M.R.S. §151(2)'],
+      ['register-of-deeds', `${STATUTES}33/title33sec602.html`, '33 M.R.S. §602'],
+      [
+        'aroostook-register-of-deeds-northern-district',
+        `${STATUTES}33/title33sec602.html`,
+        '33 M.R.S. §602',
+      ],
+      ['register-of-probate', CONSTITUTION, 'Me. Const. art. VI, §6'],
+      [
+        'district-attorney-prosecutorial-district-4',
+        `${STATUTES}30-A/title30-Asec251.html`,
+        '30-A M.R.S. §251',
+      ],
+    ];
+    for (const [key, url, citation] of cases) {
+      const rule = countyEntry(key).term_start;
+      expect(rule?.value, key).toEqual(januaryFirstNextYear);
+      expect([rule?.source_url, rule?.citation], key).toEqual([url, citation]);
+    }
+    // No section read fixes when a commissioner's or a committee member's term begins (a Knox
+    // budget committee term begins with the county's fiscal year, 30-A §751(1)(A)).
+    for (const key of [
+      'cumberland-commissioner-district-1',
+      'knox-budget-committee-district-1',
+      'aroostook-finance-committee',
+    ]) {
+      expect(countyEntry(key).term_start, key).toBeNull();
+    }
+    // A district attorney elected on 2026-11-03 enters office on 1 January 2027.
+    const rule = countyEntry('district-attorney-prosecutorial-district-4').term_start;
+    expect(rule === null ? null : termStartDate(rule.value, 2026)).toBe('2027-01-01');
   });
 });

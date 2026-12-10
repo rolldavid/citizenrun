@@ -55,7 +55,32 @@ government_types:
           source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
           quote: 'City elections shall be conducted in accordance with the election laws of the state insofar as applicable, but all city elective officers shall be elected by nonpartisan special elections.'
           citation: 'Revised Charter of Honolulu § 13-116(1)'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: 'Veto ordinances, resolutions authorizing proceedings in eminent domain and resolutions adopting or amending the general plan.'
+            citation: 'Revised Charter of Honolulu § 5-103(l)'
+          - power: rent-tenant-rules
+            relevance: 2
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: 'Veto ordinances, resolutions authorizing proceedings in eminent domain and resolutions adopting or amending the general plan.'
+            citation: 'Revised Charter of Honolulu § 5-103(l)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: 'If any bill appropriating money is presented to the mayor, the mayor may veto any item or items or portion or portions thereof by striking out or reducing the same.'
+            citation: 'Revised Charter of Honolulu § 3-203(2)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0089/HRS_0089-0006.htm
+            quote: 'For bargaining units (1), (2), (3), (4), (9), (10), (13), (14), and (15), the governor shall have six votes and the mayors, the chief justice, and the Hawaii health systems corporation board shall each have one vote if they have employees in the particular bargaining unit;'
+            citation: 'HRS § 89-6(d)(1)'
+          - power: transit-service-fares
+            relevance: 1
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: 'The mayor will transmit the recommendations to council, with or without amendments.'
+            citation: 'Revised Charter of Honolulu § 6-1705(1)'
         pay:
           local: true
         pay_range: null
@@ -120,7 +145,47 @@ government_types:
           source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
           quote: 'City elections shall be conducted in accordance with the election laws of the state insofar as applicable, but all city elective officers shall be elected by nonpartisan special elections.'
           citation: 'Revised Charter of Honolulu § 13-116(1)'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: 'The council shall, after public hearings, enact zoning ordinances which shall contain the necessary provisions to carry out the purpose of the general plan and development plans.'
+            citation: 'Revised Charter of Honolulu § 6-1514'
+          - power: rent-tenant-rules
+            relevance: 3
+            source_url: https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0046/HRS_0046-0001_0005.htm
+            quote: 'Each county shall have the power to regulate the renting, subletting, and rental conditions of property for places of abode by ordinance;'
+            citation: 'HRS § 46-1.5(20)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0107/HRS_0107-0028.htm
+            quote: 'The governing body of each county shall amend, adopt, and update the Hawaii state building codes as they apply within their respective jurisdiction, in accordance with section 46-1.5(13), without approval of the council.'
+            citation: 'HRS § 107-28(a)'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://lrb.hawaii.gov/constitution/
+            quote: 'The taxing power shall be reserved to the State, except so much thereof as may be delegated by the legislature to the political subdivisions, and except that all functions, powers and duties relating to the taxation of real property shall be exercised exclusively by the counties, with the exception of the county of Kalawao.'
+            citation: 'Haw. Const. art. VIII, § 3'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: 'Upon the conclusion of the hearings, the council may add new items to, or delete or amend any item or items in, the proposed executive program and annual budget and proposed annual legislative budget.'
+            citation: 'Revised Charter of Honolulu § 9-104(2)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0089/HRS_0089-0010.htm
+            quote: 'The state legislature or the legislative bodies of the counties acting in concert, as the case may be, may approve or reject the cost items submitted to them, as a whole.'
+            citation: 'HRS § 89-10(b)'
+          - power: transit-service-fares
+            relevance: 3
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: 'After receiving the recommendations from the mayor, the council shall fix and adjust reasonable fares, fees, rates, tolls and other charges for the use of any and all modes of the multimodal municipal transportation system so that the revenues derived therefrom, in conjunction with any other revenues allocated to the multimodal municipal transportation system, shall be sufficient or as nearly sufficient as possible, to support the operations and maintenance of the multimodal municipal transportation system.'
+            citation: 'Revised Charter of Honolulu § 6-1705(1)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: "The council shall, with or without amendments, approve the authority's appropriation requests."
+            citation: 'Revised Charter of Honolulu § 17-106'
         pay:
           local: true
         pay_range: null
@@ -180,7 +245,47 @@ government_types:
           source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
           quote: 'City elections shall be conducted in accordance with the election laws of the state insofar as applicable, but all city elective officers shall be elected by nonpartisan special elections.'
           citation: 'Revised Charter of Honolulu § 13-116(1)'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: 'The council shall, after public hearings, enact zoning ordinances which shall contain the necessary provisions to carry out the purpose of the general plan and development plans.'
+            citation: 'Revised Charter of Honolulu § 6-1514'
+          - power: rent-tenant-rules
+            relevance: 3
+            source_url: https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0046/HRS_0046-0001_0005.htm
+            quote: 'Each county shall have the power to regulate the renting, subletting, and rental conditions of property for places of abode by ordinance;'
+            citation: 'HRS § 46-1.5(20)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0107/HRS_0107-0028.htm
+            quote: 'The governing body of each county shall amend, adopt, and update the Hawaii state building codes as they apply within their respective jurisdiction, in accordance with section 46-1.5(13), without approval of the council.'
+            citation: 'HRS § 107-28(a)'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://lrb.hawaii.gov/constitution/
+            quote: 'The taxing power shall be reserved to the State, except so much thereof as may be delegated by the legislature to the political subdivisions, and except that all functions, powers and duties relating to the taxation of real property shall be exercised exclusively by the counties, with the exception of the county of Kalawao.'
+            citation: 'Haw. Const. art. VIII, § 3'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: 'Upon the conclusion of the hearings, the council may add new items to, or delete or amend any item or items in, the proposed executive program and annual budget and proposed annual legislative budget.'
+            citation: 'Revised Charter of Honolulu § 9-104(2)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0089/HRS_0089-0010.htm
+            quote: 'The state legislature or the legislative bodies of the counties acting in concert, as the case may be, may approve or reject the cost items submitted to them, as a whole.'
+            citation: 'HRS § 89-10(b)'
+          - power: transit-service-fares
+            relevance: 3
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: 'After receiving the recommendations from the mayor, the council shall fix and adjust reasonable fares, fees, rates, tolls and other charges for the use of any and all modes of the multimodal municipal transportation system so that the revenues derived therefrom, in conjunction with any other revenues allocated to the multimodal municipal transportation system, shall be sufficient or as nearly sufficient as possible, to support the operations and maintenance of the multimodal municipal transportation system.'
+            citation: 'Revised Charter of Honolulu § 6-1705(1)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: "The council shall, with or without amendments, approve the authority's appropriation requests."
+            citation: 'Revised Charter of Honolulu § 17-106'
         pay:
           local: true
         pay_range: null
@@ -240,7 +345,47 @@ government_types:
           source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
           quote: 'City elections shall be conducted in accordance with the election laws of the state insofar as applicable, but all city elective officers shall be elected by nonpartisan special elections.'
           citation: 'Revised Charter of Honolulu § 13-116(1)'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: 'The council shall, after public hearings, enact zoning ordinances which shall contain the necessary provisions to carry out the purpose of the general plan and development plans.'
+            citation: 'Revised Charter of Honolulu § 6-1514'
+          - power: rent-tenant-rules
+            relevance: 3
+            source_url: https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0046/HRS_0046-0001_0005.htm
+            quote: 'Each county shall have the power to regulate the renting, subletting, and rental conditions of property for places of abode by ordinance;'
+            citation: 'HRS § 46-1.5(20)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0107/HRS_0107-0028.htm
+            quote: 'The governing body of each county shall amend, adopt, and update the Hawaii state building codes as they apply within their respective jurisdiction, in accordance with section 46-1.5(13), without approval of the council.'
+            citation: 'HRS § 107-28(a)'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://lrb.hawaii.gov/constitution/
+            quote: 'The taxing power shall be reserved to the State, except so much thereof as may be delegated by the legislature to the political subdivisions, and except that all functions, powers and duties relating to the taxation of real property shall be exercised exclusively by the counties, with the exception of the county of Kalawao.'
+            citation: 'Haw. Const. art. VIII, § 3'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: 'Upon the conclusion of the hearings, the council may add new items to, or delete or amend any item or items in, the proposed executive program and annual budget and proposed annual legislative budget.'
+            citation: 'Revised Charter of Honolulu § 9-104(2)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0089/HRS_0089-0010.htm
+            quote: 'The state legislature or the legislative bodies of the counties acting in concert, as the case may be, may approve or reject the cost items submitted to them, as a whole.'
+            citation: 'HRS § 89-10(b)'
+          - power: transit-service-fares
+            relevance: 3
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: 'After receiving the recommendations from the mayor, the council shall fix and adjust reasonable fares, fees, rates, tolls and other charges for the use of any and all modes of the multimodal municipal transportation system so that the revenues derived therefrom, in conjunction with any other revenues allocated to the multimodal municipal transportation system, shall be sufficient or as nearly sufficient as possible, to support the operations and maintenance of the multimodal municipal transportation system.'
+            citation: 'Revised Charter of Honolulu § 6-1705(1)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: "The council shall, with or without amendments, approve the authority's appropriation requests."
+            citation: 'Revised Charter of Honolulu § 17-106'
         pay:
           local: true
         pay_range: null
@@ -300,7 +445,47 @@ government_types:
           source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
           quote: 'City elections shall be conducted in accordance with the election laws of the state insofar as applicable, but all city elective officers shall be elected by nonpartisan special elections.'
           citation: 'Revised Charter of Honolulu § 13-116(1)'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: 'The council shall, after public hearings, enact zoning ordinances which shall contain the necessary provisions to carry out the purpose of the general plan and development plans.'
+            citation: 'Revised Charter of Honolulu § 6-1514'
+          - power: rent-tenant-rules
+            relevance: 3
+            source_url: https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0046/HRS_0046-0001_0005.htm
+            quote: 'Each county shall have the power to regulate the renting, subletting, and rental conditions of property for places of abode by ordinance;'
+            citation: 'HRS § 46-1.5(20)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0107/HRS_0107-0028.htm
+            quote: 'The governing body of each county shall amend, adopt, and update the Hawaii state building codes as they apply within their respective jurisdiction, in accordance with section 46-1.5(13), without approval of the council.'
+            citation: 'HRS § 107-28(a)'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://lrb.hawaii.gov/constitution/
+            quote: 'The taxing power shall be reserved to the State, except so much thereof as may be delegated by the legislature to the political subdivisions, and except that all functions, powers and duties relating to the taxation of real property shall be exercised exclusively by the counties, with the exception of the county of Kalawao.'
+            citation: 'Haw. Const. art. VIII, § 3'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: 'Upon the conclusion of the hearings, the council may add new items to, or delete or amend any item or items in, the proposed executive program and annual budget and proposed annual legislative budget.'
+            citation: 'Revised Charter of Honolulu § 9-104(2)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0089/HRS_0089-0010.htm
+            quote: 'The state legislature or the legislative bodies of the counties acting in concert, as the case may be, may approve or reject the cost items submitted to them, as a whole.'
+            citation: 'HRS § 89-10(b)'
+          - power: transit-service-fares
+            relevance: 3
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: 'After receiving the recommendations from the mayor, the council shall fix and adjust reasonable fares, fees, rates, tolls and other charges for the use of any and all modes of the multimodal municipal transportation system so that the revenues derived therefrom, in conjunction with any other revenues allocated to the multimodal municipal transportation system, shall be sufficient or as nearly sufficient as possible, to support the operations and maintenance of the multimodal municipal transportation system.'
+            citation: 'Revised Charter of Honolulu § 6-1705(1)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: "The council shall, with or without amendments, approve the authority's appropriation requests."
+            citation: 'Revised Charter of Honolulu § 17-106'
         pay:
           local: true
         pay_range: null
@@ -360,7 +545,47 @@ government_types:
           source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
           quote: 'City elections shall be conducted in accordance with the election laws of the state insofar as applicable, but all city elective officers shall be elected by nonpartisan special elections.'
           citation: 'Revised Charter of Honolulu § 13-116(1)'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: 'The council shall, after public hearings, enact zoning ordinances which shall contain the necessary provisions to carry out the purpose of the general plan and development plans.'
+            citation: 'Revised Charter of Honolulu § 6-1514'
+          - power: rent-tenant-rules
+            relevance: 3
+            source_url: https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0046/HRS_0046-0001_0005.htm
+            quote: 'Each county shall have the power to regulate the renting, subletting, and rental conditions of property for places of abode by ordinance;'
+            citation: 'HRS § 46-1.5(20)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0107/HRS_0107-0028.htm
+            quote: 'The governing body of each county shall amend, adopt, and update the Hawaii state building codes as they apply within their respective jurisdiction, in accordance with section 46-1.5(13), without approval of the council.'
+            citation: 'HRS § 107-28(a)'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://lrb.hawaii.gov/constitution/
+            quote: 'The taxing power shall be reserved to the State, except so much thereof as may be delegated by the legislature to the political subdivisions, and except that all functions, powers and duties relating to the taxation of real property shall be exercised exclusively by the counties, with the exception of the county of Kalawao.'
+            citation: 'Haw. Const. art. VIII, § 3'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: 'Upon the conclusion of the hearings, the council may add new items to, or delete or amend any item or items in, the proposed executive program and annual budget and proposed annual legislative budget.'
+            citation: 'Revised Charter of Honolulu § 9-104(2)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0089/HRS_0089-0010.htm
+            quote: 'The state legislature or the legislative bodies of the counties acting in concert, as the case may be, may approve or reject the cost items submitted to them, as a whole.'
+            citation: 'HRS § 89-10(b)'
+          - power: transit-service-fares
+            relevance: 3
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: 'After receiving the recommendations from the mayor, the council shall fix and adjust reasonable fares, fees, rates, tolls and other charges for the use of any and all modes of the multimodal municipal transportation system so that the revenues derived therefrom, in conjunction with any other revenues allocated to the multimodal municipal transportation system, shall be sufficient or as nearly sufficient as possible, to support the operations and maintenance of the multimodal municipal transportation system.'
+            citation: 'Revised Charter of Honolulu § 6-1705(1)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: "The council shall, with or without amendments, approve the authority's appropriation requests."
+            citation: 'Revised Charter of Honolulu § 17-106'
         pay:
           local: true
         pay_range: null
@@ -420,7 +645,47 @@ government_types:
           source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
           quote: 'City elections shall be conducted in accordance with the election laws of the state insofar as applicable, but all city elective officers shall be elected by nonpartisan special elections.'
           citation: 'Revised Charter of Honolulu § 13-116(1)'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: 'The council shall, after public hearings, enact zoning ordinances which shall contain the necessary provisions to carry out the purpose of the general plan and development plans.'
+            citation: 'Revised Charter of Honolulu § 6-1514'
+          - power: rent-tenant-rules
+            relevance: 3
+            source_url: https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0046/HRS_0046-0001_0005.htm
+            quote: 'Each county shall have the power to regulate the renting, subletting, and rental conditions of property for places of abode by ordinance;'
+            citation: 'HRS § 46-1.5(20)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0107/HRS_0107-0028.htm
+            quote: 'The governing body of each county shall amend, adopt, and update the Hawaii state building codes as they apply within their respective jurisdiction, in accordance with section 46-1.5(13), without approval of the council.'
+            citation: 'HRS § 107-28(a)'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://lrb.hawaii.gov/constitution/
+            quote: 'The taxing power shall be reserved to the State, except so much thereof as may be delegated by the legislature to the political subdivisions, and except that all functions, powers and duties relating to the taxation of real property shall be exercised exclusively by the counties, with the exception of the county of Kalawao.'
+            citation: 'Haw. Const. art. VIII, § 3'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: 'Upon the conclusion of the hearings, the council may add new items to, or delete or amend any item or items in, the proposed executive program and annual budget and proposed annual legislative budget.'
+            citation: 'Revised Charter of Honolulu § 9-104(2)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0089/HRS_0089-0010.htm
+            quote: 'The state legislature or the legislative bodies of the counties acting in concert, as the case may be, may approve or reject the cost items submitted to them, as a whole.'
+            citation: 'HRS § 89-10(b)'
+          - power: transit-service-fares
+            relevance: 3
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: 'After receiving the recommendations from the mayor, the council shall fix and adjust reasonable fares, fees, rates, tolls and other charges for the use of any and all modes of the multimodal municipal transportation system so that the revenues derived therefrom, in conjunction with any other revenues allocated to the multimodal municipal transportation system, shall be sufficient or as nearly sufficient as possible, to support the operations and maintenance of the multimodal municipal transportation system.'
+            citation: 'Revised Charter of Honolulu § 6-1705(1)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: "The council shall, with or without amendments, approve the authority's appropriation requests."
+            citation: 'Revised Charter of Honolulu § 17-106'
         pay:
           local: true
         pay_range: null
@@ -480,7 +745,47 @@ government_types:
           source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
           quote: 'City elections shall be conducted in accordance with the election laws of the state insofar as applicable, but all city elective officers shall be elected by nonpartisan special elections.'
           citation: 'Revised Charter of Honolulu § 13-116(1)'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: 'The council shall, after public hearings, enact zoning ordinances which shall contain the necessary provisions to carry out the purpose of the general plan and development plans.'
+            citation: 'Revised Charter of Honolulu § 6-1514'
+          - power: rent-tenant-rules
+            relevance: 3
+            source_url: https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0046/HRS_0046-0001_0005.htm
+            quote: 'Each county shall have the power to regulate the renting, subletting, and rental conditions of property for places of abode by ordinance;'
+            citation: 'HRS § 46-1.5(20)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0107/HRS_0107-0028.htm
+            quote: 'The governing body of each county shall amend, adopt, and update the Hawaii state building codes as they apply within their respective jurisdiction, in accordance with section 46-1.5(13), without approval of the council.'
+            citation: 'HRS § 107-28(a)'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://lrb.hawaii.gov/constitution/
+            quote: 'The taxing power shall be reserved to the State, except so much thereof as may be delegated by the legislature to the political subdivisions, and except that all functions, powers and duties relating to the taxation of real property shall be exercised exclusively by the counties, with the exception of the county of Kalawao.'
+            citation: 'Haw. Const. art. VIII, § 3'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: 'Upon the conclusion of the hearings, the council may add new items to, or delete or amend any item or items in, the proposed executive program and annual budget and proposed annual legislative budget.'
+            citation: 'Revised Charter of Honolulu § 9-104(2)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0089/HRS_0089-0010.htm
+            quote: 'The state legislature or the legislative bodies of the counties acting in concert, as the case may be, may approve or reject the cost items submitted to them, as a whole.'
+            citation: 'HRS § 89-10(b)'
+          - power: transit-service-fares
+            relevance: 3
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: 'After receiving the recommendations from the mayor, the council shall fix and adjust reasonable fares, fees, rates, tolls and other charges for the use of any and all modes of the multimodal municipal transportation system so that the revenues derived therefrom, in conjunction with any other revenues allocated to the multimodal municipal transportation system, shall be sufficient or as nearly sufficient as possible, to support the operations and maintenance of the multimodal municipal transportation system.'
+            citation: 'Revised Charter of Honolulu § 6-1705(1)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: "The council shall, with or without amendments, approve the authority's appropriation requests."
+            citation: 'Revised Charter of Honolulu § 17-106'
         pay:
           local: true
         pay_range: null
@@ -540,7 +845,47 @@ government_types:
           source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
           quote: 'City elections shall be conducted in accordance with the election laws of the state insofar as applicable, but all city elective officers shall be elected by nonpartisan special elections.'
           citation: 'Revised Charter of Honolulu § 13-116(1)'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: 'The council shall, after public hearings, enact zoning ordinances which shall contain the necessary provisions to carry out the purpose of the general plan and development plans.'
+            citation: 'Revised Charter of Honolulu § 6-1514'
+          - power: rent-tenant-rules
+            relevance: 3
+            source_url: https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0046/HRS_0046-0001_0005.htm
+            quote: 'Each county shall have the power to regulate the renting, subletting, and rental conditions of property for places of abode by ordinance;'
+            citation: 'HRS § 46-1.5(20)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0107/HRS_0107-0028.htm
+            quote: 'The governing body of each county shall amend, adopt, and update the Hawaii state building codes as they apply within their respective jurisdiction, in accordance with section 46-1.5(13), without approval of the council.'
+            citation: 'HRS § 107-28(a)'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://lrb.hawaii.gov/constitution/
+            quote: 'The taxing power shall be reserved to the State, except so much thereof as may be delegated by the legislature to the political subdivisions, and except that all functions, powers and duties relating to the taxation of real property shall be exercised exclusively by the counties, with the exception of the county of Kalawao.'
+            citation: 'Haw. Const. art. VIII, § 3'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: 'Upon the conclusion of the hearings, the council may add new items to, or delete or amend any item or items in, the proposed executive program and annual budget and proposed annual legislative budget.'
+            citation: 'Revised Charter of Honolulu § 9-104(2)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0089/HRS_0089-0010.htm
+            quote: 'The state legislature or the legislative bodies of the counties acting in concert, as the case may be, may approve or reject the cost items submitted to them, as a whole.'
+            citation: 'HRS § 89-10(b)'
+          - power: transit-service-fares
+            relevance: 3
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: 'After receiving the recommendations from the mayor, the council shall fix and adjust reasonable fares, fees, rates, tolls and other charges for the use of any and all modes of the multimodal municipal transportation system so that the revenues derived therefrom, in conjunction with any other revenues allocated to the multimodal municipal transportation system, shall be sufficient or as nearly sufficient as possible, to support the operations and maintenance of the multimodal municipal transportation system.'
+            citation: 'Revised Charter of Honolulu § 6-1705(1)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: "The council shall, with or without amendments, approve the authority's appropriation requests."
+            citation: 'Revised Charter of Honolulu § 17-106'
         pay:
           local: true
         pay_range: null
@@ -600,7 +945,47 @@ government_types:
           source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
           quote: 'City elections shall be conducted in accordance with the election laws of the state insofar as applicable, but all city elective officers shall be elected by nonpartisan special elections.'
           citation: 'Revised Charter of Honolulu § 13-116(1)'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: 'The council shall, after public hearings, enact zoning ordinances which shall contain the necessary provisions to carry out the purpose of the general plan and development plans.'
+            citation: 'Revised Charter of Honolulu § 6-1514'
+          - power: rent-tenant-rules
+            relevance: 3
+            source_url: https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0046/HRS_0046-0001_0005.htm
+            quote: 'Each county shall have the power to regulate the renting, subletting, and rental conditions of property for places of abode by ordinance;'
+            citation: 'HRS § 46-1.5(20)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0107/HRS_0107-0028.htm
+            quote: 'The governing body of each county shall amend, adopt, and update the Hawaii state building codes as they apply within their respective jurisdiction, in accordance with section 46-1.5(13), without approval of the council.'
+            citation: 'HRS § 107-28(a)'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://lrb.hawaii.gov/constitution/
+            quote: 'The taxing power shall be reserved to the State, except so much thereof as may be delegated by the legislature to the political subdivisions, and except that all functions, powers and duties relating to the taxation of real property shall be exercised exclusively by the counties, with the exception of the county of Kalawao.'
+            citation: 'Haw. Const. art. VIII, § 3'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: 'Upon the conclusion of the hearings, the council may add new items to, or delete or amend any item or items in, the proposed executive program and annual budget and proposed annual legislative budget.'
+            citation: 'Revised Charter of Honolulu § 9-104(2)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0089/HRS_0089-0010.htm
+            quote: 'The state legislature or the legislative bodies of the counties acting in concert, as the case may be, may approve or reject the cost items submitted to them, as a whole.'
+            citation: 'HRS § 89-10(b)'
+          - power: transit-service-fares
+            relevance: 3
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: 'After receiving the recommendations from the mayor, the council shall fix and adjust reasonable fares, fees, rates, tolls and other charges for the use of any and all modes of the multimodal municipal transportation system so that the revenues derived therefrom, in conjunction with any other revenues allocated to the multimodal municipal transportation system, shall be sufficient or as nearly sufficient as possible, to support the operations and maintenance of the multimodal municipal transportation system.'
+            citation: 'Revised Charter of Honolulu § 6-1705(1)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://www.honolulu.gov/cor/wp-content/uploads/sites/17/2025/09/Charter-FINAL-9-11-25.pdf
+            quote: "The council shall, with or without amendments, approve the authority's appropriation requests."
+            citation: 'Revised Charter of Honolulu § 17-106'
         pay:
           local: true
         pay_range: null
@@ -632,7 +1017,15 @@ government_types:
           quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
           citation: 'Neighborhood Plan § 2-14-102(a)'
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: https://www.honolulu.gov/clerk/wp-content/uploads/sites/43/2024/04/2015-05_FINAL_Web.pdf
+          quote: 'The term of office for the members of the boards shall be for a period of two years, from July 1 of an odd numbered year to June 30 of the next successive odd numbered year.'
+          citation: 'Neighborhood Plan § 2-14-102(a)'
         schedule: hi_muni_neighborhood
         track_set: hi_muni_nonpartisan
         partisan: null

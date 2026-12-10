@@ -1,6 +1,7 @@
 # District of Columbia: school and education boards (PIPE-template-schema; a fragment of the folder data/templates/dc/).
 # The ward members are an extension of the District's city government type (08 section 5.6 rule 11),
 # one fixed-label entry per ward so the rules give each ward its cited cycle by key (D-894).
+# Powers are read in Title 38 (D-942); the members' salary is indexed each year and is not written.
 schema_version: 1
 state: 'DC'
 government_types:
@@ -69,7 +70,12 @@ government_types:
           source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
           quote: 'The election of the members of the Board shall be conducted on a nonpartisan basis and in accordance with subchapter I of Chapter 10 of Title 1 [§ 1-1001.01 et seq.].'
           citation: 'D.C. Code § 38-2651(f)'
-        powers: []
+        powers:
+          - power: 'state-education-policy'
+            relevance: 2
+            source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2652'
+            quote: 'Approve state academic standards, following a recommendation by the State Superintendent of Education'
+            citation: 'D.C. Code § 38-2652(a)(2)'
         pay: null
         pay_range: null
         benefits: null
@@ -144,7 +150,12 @@ government_types:
           source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
           quote: 'The election of the members of the Board shall be conducted on a nonpartisan basis and in accordance with subchapter I of Chapter 10 of Title 1 [§ 1-1001.01 et seq.].'
           citation: 'D.C. Code § 38-2651(f)'
-        powers: []
+        powers:
+          - power: 'state-education-policy'
+            relevance: 2
+            source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2652'
+            quote: 'Approve state academic standards, following a recommendation by the State Superintendent of Education'
+            citation: 'D.C. Code § 38-2652(a)(2)'
         pay: null
         pay_range: null
         benefits: null
@@ -219,7 +230,12 @@ government_types:
           source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
           quote: 'The election of the members of the Board shall be conducted on a nonpartisan basis and in accordance with subchapter I of Chapter 10 of Title 1 [§ 1-1001.01 et seq.].'
           citation: 'D.C. Code § 38-2651(f)'
-        powers: []
+        powers:
+          - power: 'state-education-policy'
+            relevance: 2
+            source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2652'
+            quote: 'Approve state academic standards, following a recommendation by the State Superintendent of Education'
+            citation: 'D.C. Code § 38-2652(a)(2)'
         pay: null
         pay_range: null
         benefits: null
@@ -294,7 +310,12 @@ government_types:
           source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
           quote: 'The election of the members of the Board shall be conducted on a nonpartisan basis and in accordance with subchapter I of Chapter 10 of Title 1 [§ 1-1001.01 et seq.].'
           citation: 'D.C. Code § 38-2651(f)'
-        powers: []
+        powers:
+          - power: 'state-education-policy'
+            relevance: 2
+            source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2652'
+            quote: 'Approve state academic standards, following a recommendation by the State Superintendent of Education'
+            citation: 'D.C. Code § 38-2652(a)(2)'
         pay: null
         pay_range: null
         benefits: null
@@ -369,7 +390,12 @@ government_types:
           source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
           quote: 'The election of the members of the Board shall be conducted on a nonpartisan basis and in accordance with subchapter I of Chapter 10 of Title 1 [§ 1-1001.01 et seq.].'
           citation: 'D.C. Code § 38-2651(f)'
-        powers: []
+        powers:
+          - power: 'state-education-policy'
+            relevance: 2
+            source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2652'
+            quote: 'Approve state academic standards, following a recommendation by the State Superintendent of Education'
+            citation: 'D.C. Code § 38-2652(a)(2)'
         pay: null
         pay_range: null
         benefits: null
@@ -444,7 +470,12 @@ government_types:
           source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
           quote: 'The election of the members of the Board shall be conducted on a nonpartisan basis and in accordance with subchapter I of Chapter 10 of Title 1 [§ 1-1001.01 et seq.].'
           citation: 'D.C. Code § 38-2651(f)'
-        powers: []
+        powers:
+          - power: 'state-education-policy'
+            relevance: 2
+            source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2652'
+            quote: 'Approve state academic standards, following a recommendation by the State Superintendent of Education'
+            citation: 'D.C. Code § 38-2652(a)(2)'
         pay: null
         pay_range: null
         benefits: null
@@ -519,7 +550,12 @@ government_types:
           source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
           quote: 'The election of the members of the Board shall be conducted on a nonpartisan basis and in accordance with subchapter I of Chapter 10 of Title 1 [§ 1-1001.01 et seq.].'
           citation: 'D.C. Code § 38-2651(f)'
-        powers: []
+        powers:
+          - power: 'state-education-policy'
+            relevance: 2
+            source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2652'
+            quote: 'Approve state academic standards, following a recommendation by the State Superintendent of Education'
+            citation: 'D.C. Code § 38-2652(a)(2)'
         pay: null
         pay_range: null
         benefits: null
@@ -594,7 +630,12 @@ government_types:
           source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
           quote: 'The election of the members of the Board shall be conducted on a nonpartisan basis and in accordance with subchapter I of Chapter 10 of Title 1 [§ 1-1001.01 et seq.].'
           citation: 'D.C. Code § 38-2651(f)'
-        powers: []
+        powers:
+          - power: 'state-education-policy'
+            relevance: 2
+            source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2652'
+            quote: 'Approve state academic standards, following a recommendation by the State Superintendent of Education'
+            citation: 'D.C. Code § 38-2652(a)(2)'
         pay: null
         pay_range: null
         benefits: null
@@ -670,7 +711,12 @@ statewide:
       source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2651'
       quote: 'The election of the members of the Board shall be conducted on a nonpartisan basis and in accordance with subchapter I of Chapter 10 of Title 1 [§ 1-1001.01 et seq.].'
       citation: 'D.C. Code § 38-2651(f)'
-    powers: []
+    powers:
+      - power: 'state-education-policy'
+        relevance: 2
+        source_url: 'https://code.dccouncil.gov/us/dc/council/code/sections/38-2652'
+        quote: 'Approve state academic standards, following a recommendation by the State Superintendent of Education'
+        citation: 'D.C. Code § 38-2652(a)(2)'
     pay: null
     pay_range: null
     benefits: null

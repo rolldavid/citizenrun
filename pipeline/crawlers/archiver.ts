@@ -9,8 +9,12 @@ import { hasMarker } from '../lib/data-files.ts';
 import type { SnapshotSource } from '../lib/data-files.ts';
 import { BrowserExportError } from '../lib/fetch/browser.ts';
 import type { BrowserSession } from '../lib/fetch/browser.ts';
+import { createManifestWriter } from '../lib/fetch/browser-manifest.ts';
 import { extForContentType } from '../lib/fetch/cache.ts';
-import type { FetchResult } from '../lib/fetch/types.ts';
+import type { PipelineFetcher } from '../lib/fetch/fetcher.ts';
+import type { BrowserPath, FetchResult, ManifestWriter } from '../lib/fetch/types.ts';
+import { NeedsBrowserError } from '../collect/copies.ts';
+import type { CollectOutcome, CollectRecipe } from '../collect/types.ts';
 import { chooseListLink, listExtension } from '../lib/reachability.ts';
 import { decodeHtml } from './text-decode.ts';
 import type { RunContext } from '../lib/runner.ts';
@@ -344,11 +348,136 @@ function fromBrowserError(source: string, state: string, error: unknown): Snapsh
   return { source, state, result: 'error', reason: 'browser', bytes: null };
 }
 
+/**
+ * What the `collect` kind runs with (PIPE-collect): the registry's recipes, the process's browser
+ * path and the run's manifest. Each defaults to the run's own: the registry, the fetcher's browser
+ * path in a job that has a browser (none otherwise), and a manifest writer for the run's id.
+ */
+export type ArchiverCollect = {
+  readonly recipes?: readonly CollectRecipe[];
+  readonly browser?: () => Promise<BrowserPath>;
+  readonly manifest?: ManifestWriter;
+};
+
+/** The `collect` kind's hooks once resolved; the manifest writer is made on first use. */
+type CollectHooks = {
+  readonly recipes: readonly CollectRecipe[];
+  readonly browser: () => Promise<BrowserPath>;
+  readonly manifest: () => ManifestWriter;
+};
+
+/** The registry's recipes, read when a `collect` entry runs (the registry imports recipes that import this file). */
+async function registryRecipes(): Promise<readonly CollectRecipe[]> {
+  const { COLLECT_RECIPES } = await import('../collect/registry.ts');
+  return COLLECT_RECIPES;
+}
+
+/** The fetcher's browser path in a job that has a browser; otherwise a refusal (`needs_browser`). */
+function fetcherBrowser(ctx: RunContext): () => Promise<BrowserPath> {
+  const fetcher = ctx.fetcher as Partial<PipelineFetcher>;
+  const open = fetcher.browserPath;
+  return ctx.env.PIPELINE_BROWSER === true && open !== undefined
+    ? () => open()
+    : () => Promise.reject(new NeedsBrowserError());
+}
+
+/** Whether a stored list differs from the source's previous copy of the same part. */
+async function differsFromPrevious(ctx: RunContext, key: string, sha256: string): Promise<boolean> {
+  const segments = key.split('/');
+  const match = BODY_NAME.exec(segments[5] ?? '');
+  if (
+    segments.length !== 6 ||
+    segments[0] !== 'raw' ||
+    segments[1] !== 'filings' ||
+    match === null
+  ) {
+    return false;
+  }
+  const previous = await previousSidecar(ctx, {
+    state: segments[2] ?? '',
+    source: segments[4] ?? '',
+    part: match[1] ?? null,
+    current: key,
+  });
+  return previous !== null && previous.sha256 !== sha256;
+}
+
+/** A recipe's outcome as the archiver's. */
+async function fromCollectOutcome(
+  ctx: RunContext,
+  base: { source: string; state: string },
+  outcome: CollectOutcome,
+): Promise<SnapshotOutcome> {
+  switch (outcome.result) {
+    case 'saved':
+    case 'unchanged': {
+      const bytes =
+        outcome.files.length === 0
+          ? null
+          : outcome.files.reduce((sum, file) => sum + file.bytes, 0);
+      let changed = false;
+      if (outcome.result === 'saved') {
+        for (const file of outcome.files) {
+          if (await differsFromPrevious(ctx, file.key, file.sha256)) {
+            changed = true;
+          }
+        }
+      }
+      return {
+        ...base,
+        result: outcome.result,
+        reason: null,
+        bytes,
+        ...(changed ? { changed: true as const } : {}),
+      };
+    }
+    case 'challenge':
+      return { ...base, result: 'challenge', reason: outcome.marker ?? 'challenge', bytes: null };
+    case 'disallowed':
+      return { ...base, result: 'disallowed', reason: outcome.reason, bytes: null };
+    case 'not_enabled':
+      return { ...base, result: 'skipped', reason: outcome.reason, bytes: null };
+    case 'error':
+      return { ...base, result: 'error', reason: outcome.reason, bytes: null };
+  }
+}
+
+/**
+ * The `collect` kind (PIPE-collect): the registry's recipe of that id reads the list straight to
+ * its raw/filings key and writes its sidecar. Only a recipe whose sink is `raw_filings` and whose
+ * source is the entry's runs here (7.1 rule 8).
+ */
+async function runCollectEntry(
+  ctx: RunContext,
+  entry: SnapshotSource,
+  recipeId: string,
+  hooks: CollectHooks,
+): Promise<SnapshotOutcome> {
+  const base = { source: entry.source, state: entry.state };
+  const recipe = hooks.recipes.find((candidate) => candidate.id === recipeId);
+  if (recipe === undefined) {
+    return { ...base, result: 'error', reason: 'unknown_recipe', bytes: null };
+  }
+  if (recipe.sink !== 'raw_filings' || recipe.sourceId !== entry.source) {
+    return { ...base, result: 'error', reason: 'not_this_list', bytes: null };
+  }
+  const outcome = await recipe.run({
+    run: ctx,
+    fetcher: ctx.fetcher as PipelineFetcher,
+    browser: hooks.browser,
+    manifest: hooks.manifest(),
+    state: entry.state,
+    local: false,
+  });
+  return fromCollectOutcome(ctx, base, outcome);
+}
+
 async function runEntry(
   ctx: RunContext,
   entry: SnapshotSource,
   includeBlocked: boolean,
   browser: () => Promise<BrowserSession>,
+  collect: () => Promise<CollectHooks>,
 ): Promise<readonly SnapshotOutcome[]> {
   const { source, state, recipe } = entry;
   const base = { source, state, bytes: null };
@@ -422,12 +551,16 @@ async function runEntry(
       }
       return outcomes;
     }
+    case 'collect':
+      return [await runCollectEntry(ctx, entry, recipe.recipe, await collect())];
   }
 }
 
 /**
  * Runs every due entry of `entries`, in file order. `browser` is called at most once, on the first
- * playwright_export entry; the caller closes the session it opened.
+ * playwright_export entry; the caller closes the session it opened. A `collect` entry runs its
+ * recipe with `collect`'s hooks (ArchiverCollect); the manifest rows its recipes add are written
+ * when the run ends.
  */
 export async function runSnapshots(
   ctx: RunContext,
@@ -436,6 +569,7 @@ export async function runSnapshots(
     includeBlocked: boolean;
     states: readonly string[] | 'all';
     browser: () => Promise<BrowserSession>;
+    collect?: ArchiverCollect;
   },
 ): Promise<SnapshotOutcome[]> {
   let opened: Promise<BrowserSession> | null = null;
@@ -443,6 +577,34 @@ export async function runSnapshots(
     opened ??= opts.browser();
     return opened;
   };
+  const held: { manifest: ManifestWriter | null } = { manifest: null };
+  const manifestOf = (): ManifestWriter => {
+    held.manifest ??= opts.collect?.manifest ?? createManifestWriter(ctx.bucket, ctx.runId);
+    return held.manifest;
+  };
+  let hooks: Promise<CollectHooks> | null = null;
+  const collect = (): Promise<CollectHooks> => {
+    hooks ??= (async () => ({
+      recipes: opts.collect?.recipes ?? (await registryRecipes()),
+      browser: opts.collect?.browser ?? fetcherBrowser(ctx),
+      manifest: manifestOf,
+    }))();
+    return hooks;
+  };
+  try {
+    return await snapshotEntries(ctx, entries, opts, browser, collect);
+  } finally {
+    await held.manifest?.flush();
+  }
+}
+
+async function snapshotEntries(
+  ctx: RunContext,
+  entries: readonly SnapshotSource[],
+  opts: { includeBlocked: boolean; states: readonly string[] | 'all' },
+  browser: () => Promise<BrowserSession>,
+  collect: () => Promise<CollectHooks>,
+): Promise<SnapshotOutcome[]> {
   const outcomes: SnapshotOutcome[] = [];
   for (const entry of entries) {
     if (opts.states !== 'all' && !opts.states.includes(entry.state)) {
@@ -453,7 +615,7 @@ export async function runSnapshots(
     }
     let results: readonly SnapshotOutcome[];
     try {
-      results = await runEntry(ctx, entry, opts.includeBlocked, browser);
+      results = await runEntry(ctx, entry, opts.includeBlocked, browser, collect);
     } catch {
       // One entry's failure never stops the others; its message is not logged (it can hold a URL).
       results = [

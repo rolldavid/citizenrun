@@ -53,7 +53,27 @@ government_types:
           source_url: 'https://sdlegislature.gov/api/Statutes/13-7-13.html'
           quote: 'No party affiliation may appear on the ballot and the names of the candidates for the respective vacancies shall be printed on the ballot.'
           citation: 'SDCL 13-7-13'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://sdlegislature.gov/api/Statutes/13-8-39.html'
+            quote: 'As provided and limited by law, the school board has general charge, direction and management of the schools of the district and control and care of all property belonging to it.'
+            citation: 'SDCL 13-8-39'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://sdlegislature.gov/api/Statutes/10-12-42.html'
+            quote: 'The school district may elect to tax at less than the maximum amounts set forth in this section.'
+            citation: 'SDCL 10-12-42; the school board is the governing board of the district, 13-8-1'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://sdlegislature.gov/api/Statutes/3-18-8.2.html'
+            quote: 'Any school district issuing contracts to teachers for the ensuing year, but prior to reaching agreement with the representatives of the recognized employee unit, shall issue the contracts under the same terms and conditions as for the current year.'
+            citation: "SDCL 3-18-8.2; the board fixes each employee's compensation, 13-10-2"
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://sdlegislature.gov/api/Statutes/13-16-15.html'
+            quote: 'The school board of every school district shall by resolution duly adopted at any annual, regular, or special meeting designate any bank or banks within the state as depositories for the funds or any part or parts of the funds of the district.'
+            citation: 'SDCL 13-16-15'
         pay:
           local: true
         pay_range: null
@@ -108,7 +128,27 @@ government_types:
           source_url: 'https://sdlegislature.gov/api/Statutes/13-7-13.html'
           quote: 'No party affiliation may appear on the ballot and the names of the candidates for the respective vacancies shall be printed on the ballot.'
           citation: 'SDCL 13-7-13'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://sdlegislature.gov/api/Statutes/13-8-39.html'
+            quote: 'As provided and limited by law, the school board has general charge, direction and management of the schools of the district and control and care of all property belonging to it.'
+            citation: 'SDCL 13-8-39'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://sdlegislature.gov/api/Statutes/10-12-42.html'
+            quote: 'The school district may elect to tax at less than the maximum amounts set forth in this section.'
+            citation: 'SDCL 10-12-42; the school board is the governing board of the district, 13-8-1'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://sdlegislature.gov/api/Statutes/3-18-8.2.html'
+            quote: 'Any school district issuing contracts to teachers for the ensuing year, but prior to reaching agreement with the representatives of the recognized employee unit, shall issue the contracts under the same terms and conditions as for the current year.'
+            citation: "SDCL 3-18-8.2; the board fixes each employee's compensation, 13-10-2"
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://sdlegislature.gov/api/Statutes/13-16-15.html'
+            quote: 'The school board of every school district shall by resolution duly adopted at any annual, regular, or special meeting designate any bank or banks within the state as depositories for the funds or any part or parts of the funds of the district.'
+            citation: 'SDCL 13-16-15'
         pay:
           local: true
         pay_range: null
@@ -148,7 +188,27 @@ government_types:
           source_url: 'https://sdlegislature.gov/api/Statutes/13-7-13.html'
           quote: 'No party affiliation may appear on the ballot and the names of the candidates for the respective vacancies shall be printed on the ballot.'
           citation: 'SDCL 13-7-13'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://sdlegislature.gov/api/Statutes/13-8-39.html'
+            quote: 'As provided and limited by law, the school board has general charge, direction and management of the schools of the district and control and care of all property belonging to it.'
+            citation: 'SDCL 13-8-39'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://sdlegislature.gov/api/Statutes/10-12-42.html'
+            quote: 'The school district may elect to tax at less than the maximum amounts set forth in this section.'
+            citation: 'SDCL 10-12-42; the school board is the governing board of the district, 13-8-1'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://sdlegislature.gov/api/Statutes/3-18-8.2.html'
+            quote: 'Any school district issuing contracts to teachers for the ensuing year, but prior to reaching agreement with the representatives of the recognized employee unit, shall issue the contracts under the same terms and conditions as for the current year.'
+            citation: "SDCL 3-18-8.2; the board fixes each employee's compensation, 13-10-2"
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://sdlegislature.gov/api/Statutes/13-16-15.html'
+            quote: 'The school board of every school district shall by resolution duly adopted at any annual, regular, or special meeting designate any bank or banks within the state as depositories for the funds or any part or parts of the funds of the district.'
+            citation: 'SDCL 13-16-15'
         pay:
           local: true
         pay_range: null
