@@ -13,6 +13,7 @@ import {
   createFetcher,
   modeFromRegisterOnly,
   strikesHost,
+  termsUnreadSourceIds,
 } from './fetcher.ts';
 import type { BrowserPathOpenOptions } from './fetcher.ts';
 import { HostModesFileSchema, readHostModes } from './host-modes.ts';
@@ -1581,6 +1582,7 @@ async function modeFetcher(opts: {
   clock?: TestClock;
   handler?: Handler;
   path?: BrowserPath;
+  termsUnread?: readonly string[];
 }) {
   const clock = opts.clock ?? new TestClock('2026-12-01T12:00:00.000Z');
   const transport = new FakeTransport(clock, opts.handler ?? site(() => ok()));
@@ -1603,6 +1605,7 @@ async function modeFetcher(opts: {
     browser: opts.browser,
     browserHostCap: 500,
     modeRules: compileModeRules(opts.rules ?? []),
+    ...(opts.termsUnread === undefined ? {} : { termsUnreadSources: new Set(opts.termsUnread) }),
     runId: 'run-1',
     openBrowserPath: (_fetcher, given) => {
       opened.push(given);
@@ -1613,6 +1616,85 @@ async function modeFetcher(opts: {
 }
 
 describe('collection modes (D-1005)', () => {
+  it('a browser URL whose register row records no terms reading is terms_unread, with no request', async () => {
+    for (const isCi of [true, false]) {
+      const { path, calls } = fakePath();
+      const { fetcher, transport, opened, lines } = await modeFetcher({
+        rules: [modeRule('browser')],
+        browser: true,
+        isCi,
+        path,
+        termsUnread: ['fixture-source'],
+      });
+      expect(await fetcher.fetch({ url: PAGE, class: 'crawl' })).toEqual({
+        kind: 'disallowed',
+        reason: 'terms_unread',
+      });
+      expect(await fetcher.download({ url: PAGE, class: 'dataset' }, 'datasets/x/1/x.csv')).toEqual(
+        { kind: 'disallowed', reason: 'terms_unread' },
+      );
+      expect(transport.requests).toEqual([]);
+      expect(opened).toEqual([]);
+      expect(calls.render).toEqual([]);
+      const logged = lines.filter((line) => line.parsed.event === 'fetch.terms_unread');
+      expect(logged).toHaveLength(2);
+      expect(logged[0]?.parsed.host).toBe(HOST);
+      expect(logged[0]?.raw).not.toContain('/page');
+    }
+  });
+
+  it('termsUnreadSourceIds takes the browser rows with no terms reading', () => {
+    expect([
+      ...termsUnreadSourceIds([
+        { id: 'unread', mode: 'browser', terms_read_on: null },
+        { id: 'read', mode: 'browser', terms_read_on: '2026-12-05' },
+        { id: 'http', mode: 'http', terms_read_on: null },
+        { id: 'local', mode: 'browser-local', terms_read_on: null },
+      ]),
+    ]).toEqual(['unread']);
+  });
+
+  it('a browser row with a terms reading renders, and an http row or a struck host is not held', async () => {
+    const { path, calls } = fakePath();
+    const at = '2026-12-01T02:00:00.000Z';
+    const { fetcher, transport } = await modeFetcher({
+      rules: [
+        modeRule('browser'),
+        { ...modeRule('http'), sourceId: 'plain-source', url: `https://${HOST}/plain` },
+      ],
+      browser: true,
+      path,
+      // Another row is unread; this one is not.
+      termsUnread: ['other-source', 'plain-source'],
+    });
+    expect(await fetcher.fetch({ url: PAGE, class: 'crawl' })).toEqual(renderedOk());
+    expect(calls.render).toEqual([PAGE]);
+    expect((await fetcher.fetch({ url: `https://${HOST}/plain`, class: 'crawl' })).kind).toBe('ok');
+    expect(transport.pages(HOST).map((req) => req.path)).toEqual(['/plain']);
+    // A host the runs struck to `browser`, with no browser row, is rendered: the gate holds rows only.
+    const struck = await modeFetcher({
+      browser: true,
+      path: fakePath().path,
+      termsUnread: ['fixture-source'],
+    });
+    await struck.bucket.putJson(
+      bucketKeys.browserHostModes(),
+      {
+        [HOST]: {
+          mode: 'browser',
+          consecutive_challenges: 1,
+          last_result: 'challenge',
+          last_checked_at: at,
+          since: at,
+          strike_basis: 'challenge_page',
+        },
+      },
+      HostModesFileSchema,
+    );
+    expect((await struck.fetcher.fetch({ url: PAGE, class: 'crawl' })).kind).toBe('ok');
+    expect(struck.transport.requests).toEqual([]);
+  });
+
   it('a browser URL with no browser is needs_browser and makes no transport call', async () => {
     const { fetcher, transport, opened, lines } = await modeFetcher({
       rules: [modeRule('browser')],

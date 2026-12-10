@@ -95,7 +95,7 @@ import { openBrowserSession, refusePathFromRows } from './lib/fetch/browser.ts';
 import { openBrowserPath } from './lib/fetch/browser-path.ts';
 import type { BrowserSession } from './lib/fetch/browser.ts';
 import { systemClock } from './lib/fetch/clock.ts';
-import { createFetcher } from './lib/fetch/fetcher.ts';
+import { createFetcher, termsUnreadSourceIds } from './lib/fetch/fetcher.ts';
 import type { PipelineFetcher } from './lib/fetch/fetcher.ts';
 import { fetchStateDir } from './lib/fetch/host-lock.ts';
 import { readHostModes as readRecordedHostModes } from './lib/fetch/host-modes.ts';
@@ -4326,6 +4326,7 @@ export function defaultCliDeps(): CliDeps {
         browser: env.PIPELINE_BROWSER === true,
         browserHostCap: env.PIPELINE_BROWSER_HOST_CAP ?? 0,
         modeRules: hostRules.modeRules,
+        termsUnreadSources: termsUnreadSourceIds(sources),
       });
     },
     filingAdapters: FILING_ADAPTERS,

@@ -51,6 +51,7 @@ function notSaved(result: Exclude<FetchResult, { kind: 'ok' }>): CaptureResult {
         case 'not_https':
         case 'needs_browser':
         case 'local_only':
+        case 'terms_unread':
           return { kind: 'refused', reason: result.reason };
       }
       return { kind: 'refused', reason: 'disallowed' };
