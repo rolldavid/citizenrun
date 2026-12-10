@@ -48,6 +48,15 @@ government_types:
           quote: "Except as provided in subsection C of this section and sections 15-429 and 15-430, the term of office for each member shall be four years from January 1 next following the member's election."
           citation: 'A.R.S. § 15-424(B)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.azleg.gov/ars/15/00424.htm'
+          quote: "Except as provided in subsection C of this section and sections 15-429 and 15-430, the term of office for each member shall be four years from January 1 next following the member's election."
+          citation: 'A.R.S. § 15-424(B)'
         schedule: 'az_school_board'
         track_set: 'az_school_board'
         partisan:
@@ -55,7 +64,22 @@ government_types:
           source_url: 'https://www.azleg.gov/ars/15/00422.htm'
           quote: 'In any event the names of all persons whose petitions have been filed shall appear on a ballot, without partisan or other designation except the title of the office.'
           citation: 'A.R.S. § 15-422(B)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/15/00341.htm'
+            quote: 'Prescribe and enforce policies and procedures to govern the schools that are not inconsistent with the laws or rules prescribed by the state board of education.'
+            citation: 'A.R.S. § 15-341(A)(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/ars/15/00991.htm'
+            quote: 'The county school superintendent must prepare and file with the governing board of each school district in the county and the property tax oversight commission on or before July 25 of each year a written estimate of the amount of monies required by each school district for the ensuing school year based on the proposed budget adopted by each school district governing board.'
+            citation: 'A.R.S. § 15-991(B)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/15/00502.htm'
+            quote: 'The governing board at any time may employ and fix the salaries and benefits of employees necessary for the succeeding year.'
+            citation: 'A.R.S. § 15-502(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -125,6 +149,15 @@ government_types:
           quote: 'The term of office of the members of the union high school district governing board shall be four years'
           citation: 'A.R.S. § 15-427(B)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.azleg.gov/ars/15/00424.htm'
+          quote: "Except as provided in subsection C of this section and sections 15-429 and 15-430, the term of office for each member shall be four years from January 1 next following the member's election."
+          citation: 'A.R.S. § 15-424(B)'
         schedule: 'az_school_board'
         track_set: 'az_school_board'
         partisan:
@@ -132,7 +165,22 @@ government_types:
           source_url: 'https://www.azleg.gov/ars/15/00422.htm'
           quote: 'In any event the names of all persons whose petitions have been filed shall appear on a ballot, without partisan or other designation except the title of the office.'
           citation: 'A.R.S. § 15-422(B)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/15/00341.htm'
+            quote: 'Prescribe and enforce policies and procedures to govern the schools that are not inconsistent with the laws or rules prescribed by the state board of education.'
+            citation: 'A.R.S. § 15-341(A)(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/ars/15/00991.htm'
+            quote: 'The county school superintendent must prepare and file with the governing board of each school district in the county and the property tax oversight commission on or before July 25 of each year a written estimate of the amount of monies required by each school district for the ensuing school year based on the proposed budget adopted by each school district governing board.'
+            citation: 'A.R.S. § 15-991(B)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/15/00502.htm'
+            quote: 'The governing board at any time may employ and fix the salaries and benefits of employees necessary for the succeeding year.'
+            citation: 'A.R.S. § 15-502(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -204,6 +252,15 @@ government_types:
           quote: "Except as provided in subsection C of this section and sections 15-429 and 15-430, the term of office for each member shall be four years from January 1 next following the member's election."
           citation: 'A.R.S. § 15-424(B)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.azleg.gov/ars/15/00424.htm'
+          quote: "Except as provided in subsection C of this section and sections 15-429 and 15-430, the term of office for each member shall be four years from January 1 next following the member's election."
+          citation: 'A.R.S. § 15-424(B)'
         schedule: 'az_school_board'
         track_set: 'az_school_board'
         partisan:
@@ -211,7 +268,22 @@ government_types:
           source_url: 'https://www.azleg.gov/ars/15/00422.htm'
           quote: 'In any event the names of all persons whose petitions have been filed shall appear on a ballot, without partisan or other designation except the title of the office.'
           citation: 'A.R.S. § 15-422(B)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/15/00341.htm'
+            quote: 'Prescribe and enforce policies and procedures to govern the schools that are not inconsistent with the laws or rules prescribed by the state board of education.'
+            citation: 'A.R.S. § 15-341(A)(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/ars/15/00991.htm'
+            quote: 'The county school superintendent must prepare and file with the governing board of each school district in the county and the property tax oversight commission on or before July 25 of each year a written estimate of the amount of monies required by each school district for the ensuing school year based on the proposed budget adopted by each school district governing board.'
+            citation: 'A.R.S. § 15-991(B)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/15/00502.htm'
+            quote: 'The governing board at any time may employ and fix the salaries and benefits of employees necessary for the succeeding year.'
+            citation: 'A.R.S. § 15-502(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -282,7 +354,22 @@ government_types:
         schedule: 'az_school_college'
         track_set: 'az_school_board'
         partisan: null
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/15/01445.htm'
+            quote: 'Adopt policies for the government of the community colleges under its jurisdiction.'
+            citation: 'A.R.S. § 15-1445(1)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/15/01461-01.htm'
+            quote: 'The district board shall consider a motion to levy the increased property taxes by roll call vote.'
+            citation: 'A.R.S. § 15-1461.01(A)(4)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/15/01444.htm'
+            quote: 'Determine the salaries of persons it appoints and employs.'
+            citation: 'A.R.S. § 15-1444(A)(7)'
         pay: null
         pay_range: null
         benefits: null
@@ -320,7 +407,22 @@ government_types:
         schedule: 'az_school_college'
         track_set: 'az_school_board'
         partisan: null
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/15/01445.htm'
+            quote: 'Adopt policies for the government of the community colleges under its jurisdiction.'
+            citation: 'A.R.S. § 15-1445(1)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/15/01461-01.htm'
+            quote: 'The district board shall consider a motion to levy the increased property taxes by roll call vote.'
+            citation: 'A.R.S. § 15-1461.01(A)(4)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/15/01444.htm'
+            quote: 'Determine the salaries of persons it appoints and employs.'
+            citation: 'A.R.S. § 15-1444(A)(7)'
         pay: null
         pay_range: null
         benefits: null
@@ -370,7 +472,22 @@ government_types:
         schedule: 'az_school_college'
         track_set: 'az_school_board'
         partisan: null
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/15/01445.htm'
+            quote: 'Adopt policies for the government of the community colleges under its jurisdiction.'
+            citation: 'A.R.S. § 15-1445(1)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/15/01461-01.htm'
+            quote: 'The district board shall consider a motion to levy the increased property taxes by roll call vote.'
+            citation: 'A.R.S. § 15-1461.01(A)(4)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/15/01444.htm'
+            quote: 'Determine the salaries of persons it appoints and employs.'
+            citation: 'A.R.S. § 15-1444(A)(7)'
         pay: null
         pay_range: null
         benefits: null
@@ -421,6 +538,15 @@ government_types:
           quote: 'The term of office of the members of the union high school district governing board shall be four years'
           citation: 'A.R.S. § 15-427(B)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.azleg.gov/ars/15/00424.htm'
+          quote: "Except as provided in subsection C of this section and sections 15-429 and 15-430, the term of office for each member shall be four years from January 1 next following the member's election."
+          citation: 'A.R.S. § 15-424(B)'
         schedule: 'az_school_board'
         track_set: 'az_school_board'
         partisan:
@@ -428,7 +554,17 @@ government_types:
           source_url: 'https://www.azleg.gov/ars/15/00422.htm'
           quote: 'In any event the names of all persons whose petitions have been filed shall appear on a ballot, without partisan or other designation except the title of the office.'
           citation: 'A.R.S. § 15-422(B)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/15/00393.htm'
+            quote: 'The management and control of a career technical education district are vested in the career technical education district governing board, including the content and quality of the courses offered by the district, the quality of teachers who provide instruction on behalf of the district, the salaries of teachers who provide instruction on behalf of the district and the reimbursement of other entities for the facilities used by the district.'
+            citation: 'A.R.S. § 15-393(A)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/15/00393.htm'
+            quote: 'The management and control of a career technical education district are vested in the career technical education district governing board, including the content and quality of the courses offered by the district, the quality of teachers who provide instruction on behalf of the district, the salaries of teachers who provide instruction on behalf of the district and the reimbursement of other entities for the facilities used by the district.'
+            citation: 'A.R.S. § 15-393(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -478,6 +614,15 @@ government_types:
           quote: "Except as provided in subsection C of this section and sections 15-429 and 15-430, the term of office for each member shall be four years from January 1 next following the member's election."
           citation: 'A.R.S. § 15-424(B)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.azleg.gov/ars/15/00424.htm'
+          quote: "Except as provided in subsection C of this section and sections 15-429 and 15-430, the term of office for each member shall be four years from January 1 next following the member's election."
+          citation: 'A.R.S. § 15-424(B)'
         schedule: 'az_school_board'
         track_set: 'az_school_board'
         partisan:
@@ -485,7 +630,22 @@ government_types:
           source_url: 'https://www.azleg.gov/ars/15/00422.htm'
           quote: 'In any event the names of all persons whose petitions have been filed shall appear on a ballot, without partisan or other designation except the title of the office.'
           citation: 'A.R.S. § 15-422(B)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/15/00341.htm'
+            quote: 'Prescribe and enforce policies and procedures to govern the schools that are not inconsistent with the laws or rules prescribed by the state board of education.'
+            citation: 'A.R.S. § 15-341(A)(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/ars/15/00991.htm'
+            quote: 'The county school superintendent must prepare and file with the governing board of each school district in the county and the property tax oversight commission on or before July 25 of each year a written estimate of the amount of monies required by each school district for the ensuing school year based on the proposed budget adopted by each school district governing board.'
+            citation: 'A.R.S. § 15-991(B)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.azleg.gov/ars/15/00502.htm'
+            quote: 'The governing board at any time may employ and fix the salaries and benefits of employees necessary for the succeeding year.'
+            citation: 'A.R.S. § 15-502(A)'
         pay: null
         pay_range: null
         benefits: null
@@ -547,6 +707,15 @@ government_types:
           quote: 'There are hereby created in and for each organized county of the state the following officers who shall be elected by the qualified electors thereof: a sheriff, a county attorney, a recorder, a treasurer, an assessor, a superintendent of schools and at least three supervisors, each of whom shall be elected and hold his office for a term of four (4) years beginning on the first of January next after his election'
           citation: 'Ariz. Const. art. 12, § 3'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.azleg.gov/const/12/3.htm'
+          quote: 'There are hereby created in and for each organized county of the state the following officers who shall be elected by the qualified electors thereof: a sheriff, a county attorney, a recorder, a treasurer, an assessor, a superintendent of schools and at least three supervisors, each of whom shall be elected and hold his office for a term of four (4) years beginning on the first of January next after his election'
+          citation: 'Ariz. Const. art. 12, § 3'
         schedule: 'az_school_partisan'
         track_set: 'az_school_partisan'
         partisan:
@@ -554,7 +723,12 @@ government_types:
           source_url: 'https://www.azleg.gov/ars/16/00301.htm'
           quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
           citation: 'A.R.S. § 16-301(A)'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://www.azleg.gov/ars/15/00302.htm'
+            quote: 'Be responsible, in cooperation with the school district governing boards and the board of supervisors, for all special school district elections.'
+            citation: 'A.R.S. § 15-302(A)(8)'
         pay: null
         pay_range: null
         benefits: null
@@ -598,6 +772,17 @@ statewide:
       quote: 'The executive department shall consist of the governor, lieutenant governor, secretary of state, attorney general, state treasurer and superintendent of public instruction, each of whom shall hold office for four years beginning on the first Monday of January, 1971 next after the regular general election in 1970.'
       citation: 'Ariz. Const. art. 5, § 1(A)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.azleg.gov/const/5/1.htm'
+      quote: 'The executive department shall consist of the governor, lieutenant governor, secretary of state, attorney general, state treasurer and superintendent of public instruction, each of whom shall hold office for four years beginning on the first Monday of January, 1971 next after the regular general election in 1970.'
+      citation: 'Ariz. Const. art. 5, § 1(A)'
     schedule: 'az_school_partisan'
     track_set: 'az_school_partisan'
     partisan:
@@ -605,7 +790,12 @@ statewide:
       source_url: 'https://www.azleg.gov/ars/16/00301.htm'
       quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
       citation: 'A.R.S. § 16-301(A)'
-    powers: []
+    powers:
+      - power: 'state-education-policy'
+        relevance: 2
+        source_url: 'https://www.azleg.gov/const/11/2.htm'
+        quote: 'The general conduct and supervision of the public school system shall be vested in a state board of education, a state superintendent of public instruction, county school superintendents, and such governing boards for the state institutions as may be provided by law.'
+        citation: 'Ariz. Const. art. 11, § 2'
     pay: null
     pay_range: null
     benefits: null
