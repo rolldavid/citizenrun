@@ -397,6 +397,8 @@ describe('pipeline-records workflow', () => {
       'records-notice-list',
       'own-words',
       'records-build',
+      'records-documents',
+      'records-bundle',
     ]);
     expect(asMap(inputs.draw, 'draw').options).toEqual([
       '',
@@ -408,7 +410,7 @@ describe('pipeline-records workflow', () => {
     expect(asMap(inputs.check, 'check')).toMatchObject({ type: 'boolean', default: false });
     const dispatch = job(RECORDS, 'dispatch');
     expect(condition(dispatch)).toBe(
-      `\${{ github.event_name == 'workflow_dispatch' && inputs.command != 'records-notice-list' && ${STAGING_READY} }}`,
+      `\${{ github.event_name == 'workflow_dispatch' && inputs.command != 'records-notice-list' && inputs.command != 'records-documents' && ${STAGING_READY} }}`,
     );
     const step = steps(dispatch).find((entry) => runOf(entry).includes('"${args[@]}"')) ?? {};
     expect(asMap(step.env, 'env')).toEqual({
@@ -420,10 +422,13 @@ describe('pipeline-records workflow', () => {
     });
     const script = runOf(step);
     expect(script).toContain("body_pattern='^(us-house|us-senate|[a-z]{2}-[a-z]+(-[a-z]+)*)$'");
-    expect(script).toContain("scope_pattern='^(US|[A-Z]{2})?$'");
+    expect(script).toContain("scope_pattern='^((US|[A-Z]{2})(,(US|[A-Z]{2}))*)?$'");
     expect(script.indexOf('scope_pattern')).toBeLessThan(script.indexOf('args=('));
     expect(script).toContain('*) echo "unknown command"; exit 1 ;;');
-    expect(script.trimEnd().split('\n').at(-1)).toBe('pnpm run pipeline "${args[@]}"');
+    // Every run goes through the checked argument list, once per listed scope or once.
+    expect(script.match(/pnpm run pipeline "\$\{args\[@\]\}"/g)).toHaveLength(2);
+    expect(script.match(/pnpm /g)).toHaveLength(2);
+    expect(script.trimEnd().split('\n').at(-1)).toBe('fi');
     // The monthly draw runs only in the first seven days of the month.
     const words = steps(job(RECORDS, 'weekly-words')).map(runOf).join('\n');
     expect(words).toContain('day=$((10#$(date -u +%d)))');
@@ -433,14 +438,26 @@ describe('pipeline-records workflow', () => {
   it('the documents job runs daily and builds only on changed=true', () => {
     const documents = job(RECORDS, 'documents');
     expect(condition(documents)).toBe(
-      `\${{ !cancelled() && ${STAGING_READY} && github.event.schedule == '23 15 * * *' && needs.reports-pull.result != 'failure' }}`,
+      `\${{ !cancelled() && ${STAGING_READY} && (github.event.schedule == '23 15 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'records-documents')) && needs.reports-pull.result != 'failure' }}`,
     );
     expect(documents.needs).toBe('reports-pull');
     const list = steps(documents);
     const check = list.findIndex((step) => step.id === 'documents');
-    expect(runOf(list[check] ?? {})).toBe(
-      'pnpm -s run pipeline records-documents --scope all --if-changed | grep -E \'^changed=(true|false)$\' >> "$GITHUB_OUTPUT"',
+    const changeTest = runOf(list[check] ?? {});
+    // The schedule's run reads every scope only when it changed; a dispatch reads its checked scopes.
+    expect(changeTest.split('\n')[0]).toBe('set -o pipefail');
+    expect(changeTest).toContain('args=(records-documents --scope all --if-changed)');
+    expect(changeTest).toContain("scope_pattern='^(US|[A-Z]{2})(,(US|[A-Z]{2}))*$'");
+    expect(changeTest.indexOf('scope_pattern')).toBeLessThan(
+      changeTest.indexOf('args=(records-documents --scope "$scope")'),
     );
+    expect(changeTest.trimEnd().split('\n').at(-1)).toBe(
+      'pnpm -s run pipeline "${args[@]}" | grep -E \'^changed=(true|false)$\' >> "$GITHUB_OUTPUT"',
+    );
+    expect(asMap(list[check]?.env, 'env')).toEqual({
+      EVENT: '${{ github.event_name }}',
+      SCOPE: '${{ inputs.scope }}',
+    });
     // The exports and the bundle wait for changed=true; nothing else runs records-build or fetches.
     const gated = "${{ !cancelled() && steps.documents.outputs.changed == 'true' }}";
     const download = list.findIndex((step) => usesAction(step, 'actions/download-artifact'));
