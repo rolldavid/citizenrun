@@ -8,10 +8,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { nyRules } from '@citizenrun/rules/states/ny';
 import { nyPartyPart } from '@citizenrun/rules/states/ny/party';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
 import type { PartyCommittee } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
@@ -168,7 +170,10 @@ describe('New York party family', () => {
         true,
       ],
     ]);
-    expect(committee.offices.map((o) => o.eligibility.map((e) => [e.kind, e.citation]))).toEqual([
+    // The family's two § 2-104(1) rows lead; the statute pass appends § 6-122's after them (D-942).
+    expect(
+      committee.offices.map((o) => o.eligibility.slice(0, 2).map((e) => [e.kind, e.citation])),
+    ).toEqual([
       [
         ['party_member', 'N.Y. Election Law § 2-104(1)'],
         ['residency', 'N.Y. Election Law § 2-104(1)'],
@@ -228,5 +233,125 @@ describe('New York party family', () => {
       expect(offices).toHaveLength(1);
       expect(electionsOf(run, offices[0]?.slug ?? ''), key).toEqual([]);
     }
+  });
+});
+
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'ny');
+const SECTION_2_104 = 'https://legislation.nysenate.gov/pdf/laws/ELN2-104/';
+const SECTION_6_122 = 'https://legislation.nysenate.gov/pdf/laws/ELN6-122/';
+const QUOTE_2_104 =
+  'Each member of a county committee shall be an enrolled voter of the party residing in the county and the assembly district from which or in the assembly district containing the election district in which such member is elected';
+const QUOTE_6_122 =
+  'A person shall not be designated or nominated for a public office or party position who (1) is not a citizen of the state of New York';
+
+/** The county committee member's rows after the pass, written by hand from the fragment. */
+const PASS_ROWS = [
+  {
+    kind: 'party_member',
+    value: 'an enrolled voter of the party',
+    source_url: SECTION_2_104,
+    quote: QUOTE_2_104,
+    citation: 'N.Y. Election Law § 2-104(1)',
+  },
+  {
+    kind: 'residency',
+    value: 'resident of the county and of the assembly district containing the election district',
+    source_url: SECTION_2_104,
+    quote: QUOTE_2_104,
+    citation: 'N.Y. Election Law § 2-104(1)',
+  },
+  {
+    kind: 'other',
+    value: 'a citizen of the state of New York',
+    source_url: SECTION_6_122,
+    quote: QUOTE_6_122,
+    citation: 'N.Y. Election Law § 6-122(1)',
+  },
+] as const;
+
+/** An expanded office's row of a template row; the harness grounds nothing, so each is low. */
+function asExpanded(row: (typeof PASS_ROWS)[number]) {
+  return {
+    kind: row.kind,
+    value: row.value,
+    quote: row.quote,
+    source_url: row.source_url,
+    confidence: 'low',
+  };
+}
+
+// The statute pass (D-941, D-942) on the merged folder data/templates/ny, expanded with the state's
+// registered module over the family's saved Erie and New York counties. The Election Law fixes no
+// day on which a county committee member's term begins: members hold office until the next
+// election of the committee (§ 2-106(4)), and the new committee assumes its authority at the end of
+// an organization meeting held from 17 September to 6 October (§ 2-112(1)(b)).
+describe('New York statute pass, party', () => {
+  let merged: PilotRun;
+  let mergedCommittee: PartyCommittee;
+
+  beforeAll(async () => {
+    const text = await readTemplateFile(TEMPLATE);
+    mergedCommittee = (parseYaml(text, 'ny') as { party_committee: PartyCommittee })
+      .party_committee;
+    merged = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: nyRules,
+      units: await loadPilotUnits(UNITS),
+      today: '2026-12-07',
+      now: new Date('2026-12-07T12:00:00.000Z'),
+    });
+  }, 120_000);
+
+  it('party offices carry their statute fields', () => {
+    // The merged template holds the fragment's committee unchanged.
+    expect(mergedCommittee).toEqual(committee);
+    // The entry: the two § 2-104(1) rows, then § 6-122(1)'s citizenship, each quoted from the
+    // Legislature's page of its section.
+    expect(
+      mergedCommittee.offices.map((o) =>
+        o.eligibility.map((e) => ({
+          kind: e.kind,
+          value: e.value,
+          source_url: e.source_url,
+          quote: e.quote,
+          citation: e.citation,
+        })),
+      ),
+    ).toEqual([PASS_ROWS]);
+    expect(mergedCommittee.offices.map((o) => o.job_restrictions)).toEqual([[]]);
+    // O-D: no term start, and the block's two-year term (§ 2-106(3)) unchanged.
+    expect(
+      merged.template.template.party_committee.offices.map((o) => [
+        o.key,
+        o.term_start,
+        o.term_years?.value ?? null,
+      ]),
+    ).toEqual([[COUNTY_KEY, null, 2]]);
+
+    // Every party office of the saved counties carries the three Election Law rows in the
+    // expansion's kind order (residency, party_member, other), and the entry's own 'other' row
+    // replaces any common row of that kind.
+    const expected = [PASS_ROWS[1], PASS_ROWS[0], PASS_ROWS[2]].map(asExpanded);
+    let seen = 0;
+    for (const [key] of PARTY_JURISDICTIONS) {
+      const offices = officesOf(merged, key);
+      expect(
+        offices.map((o) => [o.office_type_id, o.term_years]),
+        key,
+      ).toEqual([['party-precinct-committee', 2]]);
+      for (const office of offices) {
+        const rows = office.eligibility ?? [];
+        expect(
+          rows.filter((e) => (e.source_url ?? '').startsWith('https://legislation.nysenate.gov/')),
+          key,
+        ).toEqual(expected);
+        expect(
+          rows.filter((e) => e.kind === 'other'),
+          key,
+        ).toEqual([asExpanded(PASS_ROWS[2])]);
+        seen += 1;
+      }
+    }
+    expect(seen).toBe(8);
   });
 });
