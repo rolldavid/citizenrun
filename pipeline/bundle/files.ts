@@ -1,10 +1,12 @@
 // Step 10 of the bundle writer: byte-identical files. The same rows give the same bytes.
 import { createHash } from 'node:crypto';
-import { gzipSync } from 'node:zlib';
+import { once } from 'node:events';
+import { createGzip, gzipSync } from 'node:zlib';
 import { z } from 'zod';
 
 /** The gzip header's operating-system byte, fixed because zlib writes another value on macOS than on Linux. */
 const GZIP_OS_BYTE = 0x03;
+const BATCH_CHARS = 256 * 1024;
 
 /** A row that fails its bundle schema: a defect of the writer. Names the file and the key only. */
 export class BundleRowInvalid extends Error {
@@ -66,9 +68,7 @@ function ordered(schema: z.ZodType, value: unknown): unknown {
   return value;
 }
 
-/** Gzip at level 9 with MTIME 0, no file name and the fixed operating-system byte. */
-export function gzipFixed(text: string): Uint8Array {
-  const bytes = gzipSync(text, { level: 9 });
+function normaliseGzipHeader(bytes: Buffer): Uint8Array {
   if (bytes[0] !== 0x1f || bytes[1] !== 0x8b || bytes[2] !== 0x08 || bytes[3] !== 0x00) {
     throw new Error('gzip output does not start with a plain header');
   }
@@ -77,19 +77,20 @@ export function gzipFixed(text: string): Uint8Array {
   return new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength);
 }
 
+/** Gzip at level 9 with MTIME 0, no file name and the fixed operating-system byte. */
+export function gzipFixed(input: string | Uint8Array): Uint8Array {
+  return normaliseGzipHeader(gzipSync(input, { level: 9 }));
+}
+
 export function sha256Hex(bytes: Uint8Array): string {
   return createHash('sha256').update(bytes).digest('hex');
 }
 
-/**
- * Validates every row with its B- schema, sorts by `source_key` in byte order, writes each row on
- * one line with keys in the schema's order, and gzips at level 9 with a fixed header.
- */
-export function encodeFile<T>(
+function parseAndSortRows<T>(
   rows: readonly T[],
   schema: z.ZodType<T>,
-  file = 'bundle',
-): { bytes: Uint8Array; sha256: string; rows: number } {
+  file: string,
+): (T & { source_key: string })[] {
   const parsed = rows.map((row) => {
     const result = schema.safeParse(row);
     if (!result.success) {
@@ -99,10 +100,74 @@ export function encodeFile<T>(
     return result.data as T & { source_key: string };
   });
   parsed.sort((a, b) => byteOrder(a.source_key, b.source_key));
-  let text = '';
+  return parsed;
+}
+
+/**
+ * Validates every row with its B- schema, sorts by `source_key` in byte order, writes each row on
+ * one line with keys in the schema's order, and gzips at level 9 with a fixed header. Batches into
+ * UTF-8 buffers so large files never cross V8's string length limit.
+ */
+export function encodeFile<T>(
+  rows: readonly T[],
+  schema: z.ZodType<T>,
+  file = 'bundle',
+): { bytes: Uint8Array; sha256: string; rows: number } {
+  const parsed = parseAndSortRows(rows, schema, file);
+  const chunks: Buffer[] = [];
+  let batch = '';
   for (const row of parsed) {
-    text += `${JSON.stringify(ordered(schema, row))}\n`;
+    batch += `${JSON.stringify(ordered(schema, row))}\n`;
+    if (batch.length >= BATCH_CHARS) {
+      chunks.push(Buffer.from(batch, 'utf8'));
+      batch = '';
+    }
   }
-  const bytes = gzipFixed(text);
+  if (batch.length > 0) {
+    chunks.push(Buffer.from(batch, 'utf8'));
+  }
+  const bytes = gzipFixed(Buffer.concat(chunks));
+  return { bytes, sha256: sha256Hex(bytes), rows: parsed.length };
+}
+
+/**
+ * Streaming variant of `encodeFile`: compresses row batches directly through `createGzip({ level: 9 })`
+ * without assembling an uncompressed Buffer of the whole file, producing byte-identical output.
+ */
+export async function encodeFileAsync<T>(
+  rows: readonly T[],
+  schema: z.ZodType<T>,
+  file = 'bundle',
+): Promise<{ bytes: Uint8Array; sha256: string; rows: number }> {
+  const parsed = parseAndSortRows(rows, schema, file);
+  const gzip = createGzip({ level: 9 });
+  const compressed: Buffer[] = [];
+  const collected = new Promise<Buffer>((resolve, reject) => {
+    gzip.on('data', (chunk: Buffer) => {
+      compressed.push(chunk);
+    });
+    gzip.on('end', () => {
+      resolve(Buffer.concat(compressed));
+    });
+    gzip.on('error', reject);
+  });
+
+  let batch = '';
+  for (const row of parsed) {
+    batch += `${JSON.stringify(ordered(schema, row))}\n`;
+    if (batch.length >= BATCH_CHARS) {
+      const ok = gzip.write(Buffer.from(batch, 'utf8'));
+      batch = '';
+      if (!ok) {
+        await once(gzip, 'drain');
+      }
+    }
+  }
+  if (batch.length > 0) {
+    gzip.write(Buffer.from(batch, 'utf8'));
+  }
+  gzip.end();
+
+  const bytes = normaliseGzipHeader(await collected);
   return { bytes, sha256: sha256Hex(bytes), rows: parsed.length };
 }

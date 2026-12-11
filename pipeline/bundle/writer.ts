@@ -90,7 +90,7 @@ import { CoverageStatsSchema, coverageStats } from './coverage.ts';
 import { revisionWritesFilings } from './filings-bundle.ts';
 import { filingAdapterCoverage, readStateFilings } from './filings-inputs.ts';
 import type { CarriedSource } from './filings-inputs.ts';
-import { encodeFile } from './files.ts';
+import { encodeFileAsync } from './files.ts';
 import { planGeometry } from './geometry.ts';
 import { baseStates, readInputs } from './inputs.ts';
 import type { BundleInputs } from './inputs.ts';
@@ -772,7 +772,11 @@ export async function runBundle(
   if (opts.kind === 'full') {
     const files: BundleManifest['files'] = [];
     for (const name of fullFiles) {
-      const encoded = encodeFile(rows[name] as readonly unknown[], FILE_SCHEMAS[name], name);
+      const encoded = await encodeFileAsync(
+        rows[name] as readonly unknown[],
+        FILE_SCHEMAS[name],
+        name,
+      );
       const path = `${name}.ndjson.gz`;
       await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
       files.push({
@@ -787,7 +791,7 @@ export async function runBundle(
     }
     // Every carried source's rows in one file, after the files of revision 2 (B-filings).
     if (withFilings) {
-      const encoded = encodeFile(filingRows, BFilingSchema, 'filings');
+      const encoded = await encodeFileAsync(filingRows, BFilingSchema, 'filings');
       const path = 'filings.ndjson.gz';
       await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
       files.push({
@@ -804,7 +808,7 @@ export async function runBundle(
     // filings. The correction loop's evidence fills it; until then it has no row.
     if (FILE_FIRST_REVISION.field_report_resolutions <= deps.writerRevision) {
       const resolutions: readonly BFieldReportResolution[] = [];
-      const encoded = encodeFile(
+      const encoded = await encodeFileAsync(
         resolutions,
         BFieldReportResolutionSchema,
         'field_report_resolutions',
@@ -823,7 +827,7 @@ export async function runBundle(
     }
     // From revision 8, the party names (B-parties), after the resolutions.
     if (withParties) {
-      const encoded = encodeFile(parties.parties, BPartySchema, 'parties');
+      const encoded = await encodeFileAsync(parties.parties, BPartySchema, 'parties');
       const path = 'parties.ndjson.gz';
       await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
       files.push({
@@ -838,7 +842,7 @@ export async function runBundle(
     }
     // From revision 9, the nation's elector contests (B-elector_contests), after the resolutions.
     if (withElectorContests) {
-      const encoded = encodeFile(
+      const encoded = await encodeFileAsync(
         electorContests.contests,
         BElectorContestSchema,
         'elector_contests',
@@ -857,7 +861,7 @@ export async function runBundle(
     }
     // From revision 11, the registered voters of the districts (B-district_registrations).
     if (withRegistrations) {
-      const encoded = encodeFile(
+      const encoded = await encodeFileAsync(
         rows.district_registrations ?? [],
         BDistrictRegistrationSchema,
         'district_registrations',
@@ -885,7 +889,7 @@ export async function runBundle(
         ],
         ['campaign_links', rows.campaign_links ?? [], BCampaignLinkSchema],
       ] as const) {
-        const encoded = encodeFile(list as readonly unknown[], schema, name);
+        const encoded = await encodeFileAsync(list as readonly unknown[], schema, name);
         const path = `${name}.ndjson.gz`;
         await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
         files.push({
@@ -905,7 +909,7 @@ export async function runBundle(
         ['legislative_committees', rows.legislative_committees ?? [], BLegislativeCommitteeSchema],
         ['committee_memberships', rows.committee_memberships ?? [], BCommitteeMembershipSchema],
       ] as const) {
-        const encoded = encodeFile(list as readonly unknown[], schema, name);
+        const encoded = await encodeFileAsync(list as readonly unknown[], schema, name);
         const path = `${name}.ndjson.gz`;
         await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
         files.push({

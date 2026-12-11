@@ -176,11 +176,19 @@ export class NdjsonGzWriter {
 
 /** The gzip NDJSON of `rows` in one buffer, for small files: the same bytes as the writer. */
 export function encodeNdjsonGz(rows: Iterable<Readonly<Record<string, unknown>>>): Uint8Array {
-  let text = '';
+  const chunks: Buffer[] = [];
+  let batch = '';
   for (const row of rows) {
-    text += ndjsonLine(row);
+    batch += ndjsonLine(row);
+    if (batch.length >= 256 * 1024) {
+      chunks.push(Buffer.from(batch, 'utf8'));
+      batch = '';
+    }
   }
-  const bytes = gzipSync(text, GZIP_OPTIONS);
+  if (batch.length > 0) {
+    chunks.push(Buffer.from(batch, 'utf8'));
+  }
+  const bytes = gzipSync(Buffer.concat(chunks), GZIP_OPTIONS);
   normaliseHeader(bytes);
   return new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength);
 }
