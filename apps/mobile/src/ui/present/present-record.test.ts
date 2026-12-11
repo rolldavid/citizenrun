@@ -1,5 +1,15 @@
 import { createI18n } from '@citizenrun/shared';
-import type { FamilyClaim, PersonQuote, PersonReply, RecordVoteRow } from '@citizenrun/shared';
+import type {
+  FamilyClaim,
+  PersonQuote,
+  PersonRecord,
+  PersonReply,
+  RecordBodyView,
+  RecordTopic,
+  RecordVoteRow,
+  ReportTarget,
+  TopicMoneyLine,
+} from '@citizenrun/shared';
 import { line } from '@citizenrun/shared/record';
 import type { RenderedLine } from '@citizenrun/shared/record';
 import { FakeClock } from '@citizenrun/shared/testing';
@@ -17,13 +27,18 @@ import type { VoteRowDetailProps } from '@/ui/components/vote-row-detail';
 
 import type { ReportControl } from './present-funding';
 import {
+  RECORD_SECTION_TEST_IDS,
   presentFamilyLines,
   presentOwnWords,
   presentRecordPointer,
+  presentRecordSection,
+  presentRecordTopic,
   presentReplyBlock,
+  presentTopicMoneyLine,
   presentVoteRow,
   presentVoteRowDetail,
 } from './present-record';
+import type { RecordTopicBind } from './present-record';
 
 const { t } = createI18n();
 const ctx = { locale: 'en', now: new FakeClock('2026-11-15T17:00:00.000Z').now() };
@@ -977,5 +992,700 @@ describe('the props of the record components', () => {
         expect(key.toLowerCase()).not.toMatch(/amount|cents|committee/);
       }
     }
+  });
+});
+
+// The section's presenters. Every person, body, committee and topic here is invented.
+const PERSON = 'Dana Fixture';
+const SENATE = { key: 'zz-senate', name: 'Fixture Senate' };
+const HOUSE = { key: 'zz-house', name: 'Fixture House' };
+const COMMITTEES = [
+  { key: 'fec:C00000001', name: 'Fixture Committee A PAC' },
+  { key: 'fec:C00000002', name: 'Fixture Committee B Fund' },
+];
+const LIMITS =
+  'This line names committees that gave or passed on money. Committees often give to people who already share their views. It does not show why anyone voted as they did.';
+const REPORT_LABEL = 'Report a problem';
+const OFFLINE_LABEL = 'Needs a connection';
+
+/** A topic line of the given status, over the 2026 period unless stated. */
+function moneyLine(
+  status: TopicMoneyLine['status'],
+  over: Partial<Omit<TopicMoneyLine, 'status'>> = {},
+): TopicMoneyLine {
+  return {
+    status,
+    committees: [],
+    window: status === 'not_live' ? null : { fromCycle: 2026, toCycle: 2026 },
+    through: null,
+    checked: null,
+    unchecked: null,
+    uncheckedCommittees: [],
+    ...over,
+  };
+}
+
+/** A topic with nothing in it, changed by `over`. */
+function topicOf(over: Partial<RecordTopic> = {}): RecordTopic {
+  return {
+    issueId: 'topic-a',
+    reportTarget: { targetType: 'topic_line', targetKey: 'fixture-topic-line-key' },
+    topicName: 'Fixture topic A',
+    families: [],
+    listedCount: 0,
+    largerCount: 0,
+    lines: [],
+    ownWords: null,
+    reply: null,
+    moneyLine: moneyLine('not_live'),
+    votesHref: '/c/dana-fixture/record/topic-a',
+    ...over,
+  };
+}
+
+/** A body as shown for a person, with its as-of line. */
+function bodyOf(
+  body: { key: string; name: string },
+  over: Partial<RecordBodyView> = {},
+): RecordBodyView {
+  return {
+    bodyKey: body.key,
+    name: body.name,
+    tier: 'state',
+    scope: 'ZZ',
+    relation: 'current',
+    stage: 'directed',
+    memberCoverage: 'covered',
+    asOf: '2026-11-01',
+    years: { from: 2023, to: 2026 },
+    lines: [line('record.as_of', { date: '2026-11-01', body: body.name })],
+    summary: null,
+    composition: null,
+    ...over,
+  };
+}
+
+function recordOf(over: Partial<PersonRecord> = {}): PersonRecord {
+  return {
+    personId: '01890000-0000-7000-8000-0000000000d1',
+    coverage: 'covered',
+    coverageLine: null,
+    minutesUrl: null,
+    bodies: [],
+    topics: [],
+    footers: [line('record.footer_recorded_only', {}), line('record.footer_one_part', {})],
+    itemUrl: '/c/dana-fixture/record',
+    ...over,
+  };
+}
+
+function fundingHref(input: { cycle: number; committees: readonly string[] }): string {
+  return `/c/dana-fixture/funding?cycle=${String(input.cycle)}&committees=${encodeURIComponent(input.committees.join(','))}`;
+}
+
+function topicListHref(issueId: string): string {
+  return `/how-we-count#topic-${issueId}`;
+}
+
+/** What a topic is bound with: a report control that says which item it reports. */
+function topicBind(over: Partial<RecordTopicBind> = {}): RecordTopicBind {
+  return {
+    index: 0,
+    bodyNames: null,
+    report: (target: ReportTarget | null) =>
+      target === null ? null : { label: REPORT_LABEL, onPress: vi.fn<() => void>() },
+    onOpenHistory: vi.fn<(issueId: string) => void>(),
+    onOpenLink: vi.fn<(url: string) => void>(),
+    reply: null,
+    offline: false,
+    fundingHref,
+    topicListHref,
+    ...over,
+  };
+}
+
+function sectionBind(
+  over: Partial<Parameters<typeof presentRecordSection>[4]> = {},
+): Parameters<typeof presentRecordSection>[4] {
+  const { index: _index, bodyNames: _bodyNames, ...topic } = topicBind();
+  return {
+    methodHref: '/how-we-count#record',
+    coverageHref: '/how-we-count#coverage',
+    topic,
+    ownerReply: null,
+    ...over,
+  };
+}
+
+describe('presentTopicMoneyLine', () => {
+  const report = { label: REPORT_LABEL, onPress: vi.fn<() => void>() };
+  const bind = { fundingHref, topicListHref, report, testID: 'record.topic-0-money-line' };
+  const LIST = { label: 'The list for this topic', href: '/how-we-count#topic-topic-a' };
+  const PLAIN = {
+    footer: LIMITS,
+    onPress: null,
+    href: null,
+    list: null,
+    unchecked: null,
+    report: null,
+    underReview: false,
+    testID: 'record.topic-0-money-line',
+  };
+
+  it('topic line for each status', () => {
+    // Names: the line leads to those rows of Funding, and the list is a control of its own.
+    expect(
+      presentTopicMoneyLine(
+        topicOf({ moneyLine: moneyLine('names', { committees: COMMITTEES }) }),
+        PERSON,
+        t,
+        bind,
+      ),
+    ).toEqual({
+      props: {
+        ...PLAIN,
+        line: "Committees on this topic's list that gave to Dana Fixture's campaign, or passed on individuals' earmarked contributions to it, in 2025-26: Fixture Committee A PAC, Fixture Committee B Fund. Amounts and filings are in Funding.",
+        href: '/c/dana-fixture/funding?cycle=2026&committees=fec%3AC00000001%2Cfec%3AC00000002',
+        list: LIST,
+        report,
+      },
+      dropped: 0,
+    });
+
+    // None, every committee checked: the line itself leads to the list.
+    const none = presentTopicMoneyLine(
+      topicOf({ moneyLine: moneyLine('none', { checked: 14, through: '2026-09-30' }) }),
+      PERSON,
+      t,
+      bind,
+    );
+    expect(none?.props).toEqual({
+      ...PLAIN,
+      line: expect.stringMatching(/^No committee on this topic's list gave .* See the list\.$/),
+      href: LIST.href,
+      report,
+    });
+    expect(none?.props.line).toContain("Read from 14 committees' reports");
+
+    // None, with committees that could not be checked: the press names them, with the list.
+    const unchecked = presentTopicMoneyLine(
+      topicOf({
+        moneyLine: moneyLine('none', {
+          checked: 14,
+          through: '2026-09-30',
+          unchecked: 2,
+          uncheckedCommittees: COMMITTEES,
+        }),
+      }),
+      PERSON,
+      t,
+      bind,
+    );
+    expect(unchecked?.props).toEqual({
+      ...PLAIN,
+      line: expect.stringContaining('2 could not be checked'),
+      unchecked: {
+        title: 'Could not be checked yet',
+        names: ['Fixture Committee A PAC', 'Fixture Committee B Fund'],
+        list: LIST,
+      },
+      report,
+    });
+
+    // A held line: the notice, with no way on and no control.
+    expect(
+      presentTopicMoneyLine(topicOf({ moneyLine: moneyLine('under_review') }), PERSON, t, bind)
+        ?.props,
+    ).toEqual({ ...PLAIN, line: 'Under review', underReview: true });
+
+    // The coverage lines are plain sentences.
+    for (const status of ['no_link', 'window_gap', 'race_pending'] as const) {
+      const plain = presentTopicMoneyLine(topicOf({ moneyLine: moneyLine(status) }), PERSON, t, {
+        ...bind,
+      });
+      expect(plain?.dropped, status).toBe(0);
+      expect(plain?.props, status).toEqual({ ...PLAIN, line: expect.any(String) });
+      expect(plain?.props.line.length, status).toBeGreaterThan(10);
+    }
+
+    // Not live: nothing at all, not an empty line.
+    expect(
+      presentTopicMoneyLine(topicOf({ moneyLine: moneyLine('not_live') }), PERSON, t, bind),
+    ).toBeNull();
+    // The footer stands under every line that is drawn, and the line's own press is never set.
+    for (const status of ['names', 'none', 'under_review', 'no_link'] as const) {
+      const drawn = presentTopicMoneyLine(topicOf({ moneyLine: moneyLine(status) }), PERSON, t, {
+        ...bind,
+      });
+      expect(drawn?.props.footer, status).toBe(LIMITS);
+      expect(drawn?.props.onPress, status).toBeNull();
+    }
+  });
+
+  it('the candidate gets the same line', () => {
+    // The words depend on the line's values and the name alone: two people with the same values
+    // read the same sentence, each with their own name.
+    const money = moneyLine('names', { committees: COMMITTEES });
+    const dana = presentTopicMoneyLine(topicOf({ moneyLine: money }), 'Dana Fixture', t, bind);
+    const lee = presentTopicMoneyLine(topicOf({ moneyLine: money }), 'Lee Fixture', t, bind);
+    expect(lee?.props.line).toBe(dana?.props.line.replace('Dana Fixture', 'Lee Fixture'));
+    expect(lee?.props.footer).toBe(dana?.props.footer);
+  });
+});
+
+describe('presentRecordTopic', () => {
+  it('each part as sent, in its own place', () => {
+    const presented = presentRecordTopic(
+      topicOf({
+        families: [claim()],
+        listedCount: 9,
+        largerCount: 2,
+        lines: [line('record.larger_bills', { count: 2 })],
+        ownWords: quote({ issueId: 'topic-a' }),
+        reply: { issueId: 'topic-a', text: 'A reply.', updatedAt: '2026-11-27T15:04:05.000Z' },
+        moneyLine: moneyLine('names', { committees: COMMITTEES }),
+      }),
+      PERSON,
+      t,
+      ctx,
+      topicBind({ index: 3 }),
+    );
+    expect(presented?.dropped).toBe(0);
+    const props = presented?.props;
+    expect(props?.name).toBe('Fixture topic A');
+    expect(props?.testID).toBe('record.topic-3');
+    expect(props?.families.map((family) => family.testID)).toEqual(['record.topic-3-family-0']);
+    expect(props?.families[0]?.body).toBeNull();
+    expect(props?.families[0]?.report).toEqual({
+      label: REPORT_LABEL,
+      onPress: expect.any(Function),
+    });
+    expect(props?.largerBills).toHaveLength(1);
+    expect(props?.votes).toEqual({
+      label: 'See 9 listed votes',
+      href: '/c/dana-fixture/record/topic-a',
+    });
+    expect(props?.ownWords?.testID).toBe('record.topic-3-quote');
+    expect(props?.reply?.testID).toBe('record.topic-3-reply');
+    expect(props?.reply?.text).toBe('A reply.');
+    expect(props?.reply?.edit).toBeNull();
+    expect(props?.addReply).toBeNull();
+    expect(props?.moneyLine?.testID).toBe('record.topic-3-money-line');
+  });
+
+  it('a topic with nothing is dropped', () => {
+    expect(presentRecordTopic(topicOf(), PERSON, t, ctx, topicBind())).toBeNull();
+    // What only the owner sees is no part of the record: the topic is still a bare heading.
+    expect(
+      presentRecordTopic(
+        topicOf(),
+        PERSON,
+        t,
+        ctx,
+        topicBind({ reply: { onOpen: vi.fn<(issueId: string) => void>() } }),
+      ),
+    ).toBeNull();
+    // A topic whose only line this build has no words for is dropped too, and counted.
+    expect(
+      presentRecordTopic(
+        topicOf({ lines: [unworded('record.not_in_this_build')] }),
+        PERSON,
+        t,
+        ctx,
+        topicBind(),
+      ),
+    ).toBeNull();
+    // One part is enough to keep it.
+    for (const over of [
+      { listedCount: 1 },
+      { ownWords: quote() },
+      { moneyLine: moneyLine('race_pending') },
+      { families: [claim()] },
+    ] satisfies Partial<RecordTopic>[]) {
+      expect(
+        presentRecordTopic(topicOf(over), PERSON, t, ctx, topicBind()),
+        Object.keys(over).join(),
+      ).not.toBeNull();
+    }
+  });
+
+  it('votes label is plural', () => {
+    const label = (listedCount: number): string | undefined =>
+      presentRecordTopic(topicOf({ listedCount, families: [claim()] }), PERSON, t, ctx, topicBind())
+        ?.props.votes?.label;
+    expect(label(1)).toBe('See 1 listed vote');
+    expect(label(9)).toBe('See 9 listed votes');
+    // With no listed vote there is no way to a list.
+    expect(
+      presentRecordTopic(topicOf({ families: [claim()] }), PERSON, t, ctx, topicBind())?.props
+        .votes,
+    ).toBeNull();
+  });
+
+  it('the owner gets the reply controls, and offline they cannot be used', () => {
+    const onOpen = vi.fn<(issueId: string) => void>();
+    const owner = topicBind({ reply: { onOpen } });
+    const replied = topicOf({
+      listedCount: 1,
+      reply: { issueId: 'topic-a', text: 'A reply.', updatedAt: '2026-11-27T15:04:05.000Z' },
+    });
+    // On a topic with a reply: its own edit control, and no second one.
+    const withReply = presentRecordTopic(replied, PERSON, t, ctx, owner)?.props;
+    expect(withReply?.addReply).toBeNull();
+    expect(withReply?.reply?.edit?.label).toBe('Edit reply');
+    const edit = withReply?.reply?.edit;
+    if (edit !== null && edit !== undefined && 'onPress' in edit) edit.onPress();
+    expect(onOpen).toHaveBeenLastCalledWith('topic-a');
+    // On a topic with none: the control that starts one.
+    const without = presentRecordTopic(topicOf({ listedCount: 1 }), PERSON, t, ctx, owner)?.props;
+    expect(without?.reply).toBeNull();
+    expect(without?.addReply).toEqual({ label: 'Add a reply', onPress: expect.any(Function) });
+    // Every other reader gets neither.
+    const reader = presentRecordTopic(topicOf({ listedCount: 1 }), PERSON, t, ctx, topicBind());
+    expect(reader?.props.addReply).toBeNull();
+    // While the data is stale both are shown and neither can be used.
+    const stale = topicBind({ reply: { onOpen }, offline: true });
+    expect(presentRecordTopic(replied, PERSON, t, ctx, stale)?.props.reply?.edit).toEqual({
+      label: OFFLINE_LABEL,
+      disabled: true,
+    });
+    expect(
+      presentRecordTopic(topicOf({ listedCount: 1 }), PERSON, t, ctx, stale)?.props.addReply,
+    ).toEqual({ label: OFFLINE_LABEL, disabled: true });
+  });
+
+  it('the history opens for its own topic', () => {
+    const onOpenHistory = vi.fn<(issueId: string) => void>();
+    const props = presentRecordTopic(
+      topicOf({ issueId: 'topic-b', ownWords: quote({ issueId: 'topic-b' }) }),
+      PERSON,
+      t,
+      ctx,
+      topicBind({ onOpenHistory }),
+    )?.props;
+    const history = props?.ownWords?.history;
+    expect(history).not.toBeNull();
+    history?.onPress();
+    expect(onOpenHistory).toHaveBeenCalledWith('topic-b');
+  });
+});
+
+describe('presentRecordSection', () => {
+  it('the frame, the bodies, the topics and the footers', () => {
+    const { props, dropped } = presentRecordSection(
+      recordOf({
+        bodies: [bodyOf(SENATE)],
+        topics: [topicOf({ listedCount: 2 }), topicOf({ issueId: 'topic-b', listedCount: 1 })],
+      }),
+      PERSON,
+      t,
+      ctx,
+      sectionBind(),
+    );
+    expect(dropped).toBe(0);
+    expect(props.title).toBe('Record');
+    expect(props.method).toEqual({ label: 'How this is counted', href: '/how-we-count#record' });
+    expect(props.coverage).toBeNull();
+    expect(props.bodies).toEqual([
+      {
+        id: 'zz-senate',
+        name: null,
+        lines: ['Votes as of Sunday, November 1, 2026 (Fixture Senate).'],
+        summary: null,
+        composition: null,
+      },
+    ]);
+    // The topics in the order sent, each with its place in its id.
+    expect(props.topics.map((topic) => topic.testID)).toEqual(['record.topic-0', 'record.topic-1']);
+    expect(props.footers).toEqual({
+      lines: [
+        'Only recorded votes appear. Many decisions are made by voice vote or consent.',
+        'Recorded votes are one part of a record. Committee work, negotiation and constituent service are not shown.',
+      ],
+      links: [
+        { label: 'How votes are selected and counted', href: '/how-we-count#record' },
+        { label: 'Which bodies are covered', href: '/how-we-count#coverage' },
+      ],
+      note: null,
+      testID: 'record.footers',
+    });
+    expect(props.ownerReply).toBeNull();
+    expect(props.partTestIDs).toEqual({
+      method: 'record.method-link',
+      asOf: 'record.as-of',
+      footers: 'record.footers',
+      otherTopic: 'record.section-other-topic',
+      composition: 'record.composition',
+    });
+    expect(props.headingLevel).toBe(2);
+    expect(props.testID).toBe(RECORD_SECTION_TEST_IDS.section);
+    expect(props.testID).toBe('record.section');
+  });
+
+  it('a dropped topic keeps the places of the others', () => {
+    const { props } = presentRecordSection(
+      recordOf({
+        topics: [
+          topicOf({ listedCount: 1 }),
+          topicOf({ issueId: 'topic-b' }),
+          topicOf({ issueId: 'topic-c', listedCount: 1, topicName: 'Fixture topic C' }),
+        ],
+      }),
+      PERSON,
+      t,
+      ctx,
+      sectionBind(),
+    );
+    // The empty topic is left out; the one after it keeps the id of its place as sent.
+    expect(props.topics.map((topic) => [topic.name, topic.testID])).toEqual([
+      ['Fixture topic A', 'record.topic-0'],
+      ['Fixture topic C', 'record.topic-2'],
+    ]);
+  });
+
+  it('body names only with two bodies', () => {
+    const one = presentRecordSection(
+      recordOf({
+        bodies: [bodyOf(SENATE)],
+        topics: [topicOf({ families: [claim()] })],
+      }),
+      PERSON,
+      t,
+      ctx,
+      sectionBind(),
+    ).props;
+    expect(one.bodies.map((body) => body.name)).toEqual([null]);
+    expect(one.topics[0]?.families[0]?.body).toBeNull();
+
+    const two = presentRecordSection(
+      recordOf({
+        bodies: [bodyOf(SENATE), bodyOf(HOUSE, { relation: 'prior_office' })],
+        topics: [topicOf({ families: [claim(), claim({ bodyKey: 'zz-house' })] })],
+      }),
+      PERSON,
+      t,
+      ctx,
+      sectionBind(),
+    ).props;
+    expect(two.bodies.map((body) => [body.id, body.name])).toEqual([
+      ['zz-senate', 'Fixture Senate'],
+      ['zz-house', 'Fixture House'],
+    ]);
+    // Each family says which body its lines are from.
+    expect(two.topics[0]?.families.map((family) => family.body)).toEqual([
+      'Fixture Senate',
+      'Fixture House',
+    ]);
+  });
+
+  it('summary split by template, order kept', () => {
+    const summary = [
+      line('record.summary_lead', {
+        count: 12,
+        recorded: 640,
+        sinceYear: 2023,
+        body: 'Fixture Senate',
+      }),
+      line('record.summary_topic', {
+        topic: 'Fixture topic B',
+        k: 2,
+        count: 3,
+        outcome: 'fixture program B',
+      }),
+      line('record.summary_topic', {
+        topic: 'Fixture topic A',
+        k: 7,
+        count: 9,
+        outcome: 'fixture program A',
+      }),
+      line('record.summary_more', { count: 2 }),
+    ];
+    const composition = [
+      line('record.composition', {
+        count: 40,
+        body: 'Fixture Senate',
+        sinceYear: 2023,
+        a: 18,
+        b: 15,
+        c: 7,
+      }),
+      line('record.composition_procedural', { count: 5 }),
+    ];
+    const { props, dropped } = presentRecordSection(
+      recordOf({ bodies: [bodyOf(SENATE, { summary, composition })] }),
+      PERSON,
+      t,
+      ctx,
+      sectionBind(),
+    );
+    expect(dropped).toBe(0);
+    expect(props.bodies[0]?.summary).toEqual({
+      lead: '12 votes counted under our rules, of 640 recorded votes cast since 2023 (Fixture Senate).',
+      // As sent: topic B before topic A. Nothing here sorts them.
+      topics: [
+        'Fixture topic B: 2 of 3 votes on the side of fixture program B.',
+        'Fixture topic A: 7 of 9 votes on the side of fixture program A.',
+      ],
+      more: '2 more topics have votes listed and too few counted.',
+      testID: 'record.summary',
+    });
+    expect(props.bodies[0]?.composition).toEqual([
+      'Of the 40 measures counted in the Fixture Senate since 2023, 18 were backed by most Republicans and opposed by most Democrats, 15 the reverse, and 7 had majorities of both.',
+      '5 measures decided only on procedural votes are listed, not counted.',
+    ]);
+    // A summary with no lead this build has words for is not drawn in part.
+    const headless = presentRecordSection(
+      recordOf({
+        bodies: [
+          bodyOf(SENATE, { summary: [unworded('record.not_in_this_build'), ...summary.slice(1)] }),
+        ],
+      }),
+      PERSON,
+      t,
+      ctx,
+      sectionBind(),
+    );
+    expect(headless.props.bodies[0]?.summary).toBeNull();
+    expect(headless.dropped).toBe(4);
+  });
+
+  it('the coverage line of a record that cannot be shown in full', () => {
+    const cases = [
+      ['no_votes_yet', line('record.no_votes_yet', {}), 'No votes in this office yet.'],
+      [
+        'incomplete',
+        line('record.member_incomplete', {}),
+        "This member's vote data is incomplete.",
+      ],
+      [
+        'no_covered_office',
+        line('record.no_covered_office', {}),
+        'No votes in an office we cover.',
+      ],
+    ] as const;
+    for (const [coverage, coverageLine, text] of cases) {
+      const { props } = presentRecordSection(
+        recordOf({ coverage, coverageLine, minutesUrl: 'https://www.example.org/minutes' }),
+        PERSON,
+        t,
+        ctx,
+        sectionBind(),
+      );
+      // The one sentence; a body's own page is never linked from here.
+      expect(props.coverage, coverage).toEqual({ text, link: null, testID: 'record.coverage' });
+    }
+    // A covered record has no such line, whatever was sent with it.
+    expect(
+      presentRecordSection(
+        recordOf({ coverageLine: line('record.no_votes_yet', {}) }),
+        PERSON,
+        t,
+        ctx,
+        sectionBind(),
+      ).props.coverage,
+    ).toBeNull();
+  });
+
+  it('newer-lines note only when a line was dropped', () => {
+    const NOTE = 'Some lines need a newer version of the app.';
+    const whole = recordOf({
+      bodies: [bodyOf(SENATE)],
+      topics: [topicOf({ families: [claim()], listedCount: 1 })],
+    });
+    expect(
+      presentRecordSection(whole, PERSON, t, ctx, sectionBind()).props.footers.note,
+    ).toBeNull();
+    const newer = unworded('record.not_in_this_build');
+    // A line left out anywhere in the section puts the note under the footers.
+    const cases: readonly (readonly [string, PersonRecord])[] = [
+      ['a body line', { ...whole, bodies: [bodyOf(SENATE, { lines: [newer] })] }],
+      ['a composition line', { ...whole, bodies: [bodyOf(SENATE, { composition: [newer] })] }],
+      [
+        'a family line',
+        { ...whole, topics: [topicOf({ families: [claim({ lines: [...FAMILY_LINES, newer] })] })] },
+      ],
+      ['a larger-bills line', { ...whole, topics: [topicOf({ listedCount: 1, lines: [newer] })] }],
+      ['a footer', { ...whole, footers: [...whole.footers, newer] }],
+    ];
+    for (const [name, record] of cases) {
+      const { props, dropped } = presentRecordSection(record, PERSON, t, ctx, sectionBind());
+      expect(dropped, name).toBe(1);
+      expect(props.footers.note, name).toBe(NOTE);
+      // No word of the unknown line reaches the page.
+      expect(JSON.stringify(props), name).not.toContain('not_in_this_build');
+    }
+  });
+
+  it('other topics only for the owner', () => {
+    const record = recordOf({ topics: [topicOf({ listedCount: 1 })] });
+    const otherTopics = [
+      { issueId: 'topic-c', topicName: 'Fixture topic C' },
+      { issueId: 'topic-d', topicName: 'Fixture topic D' },
+    ];
+    const onSelect = vi.fn<(issueId: string) => void>();
+    // Every other reader: no list.
+    expect(presentRecordSection(record, PERSON, t, ctx, sectionBind()).props.ownerReply).toBeNull();
+    // The owner: the topics as given, in the order given, under the one label.
+    const owner = presentRecordSection(
+      record,
+      PERSON,
+      t,
+      ctx,
+      sectionBind({ ownerReply: { otherTopics, onSelect } }),
+    ).props.ownerReply;
+    expect(owner).toEqual({
+      label: 'Reply on another topic',
+      options: [
+        { value: 'topic-c', label: 'Fixture topic C' },
+        { value: 'topic-d', label: 'Fixture topic D' },
+      ],
+      onSelect,
+    });
+    // The owner with no topic left to reply on: no list either.
+    expect(
+      presentRecordSection(
+        record,
+        PERSON,
+        t,
+        ctx,
+        sectionBind({ ownerReply: { otherTopics: [], onSelect } }),
+      ).props.ownerReply,
+    ).toBeNull();
+  });
+
+  it('the same section for everyone', () => {
+    // What the section says does not depend on who reads it: with and without a session, the
+    // words are the same, and only the controls that write differ.
+    const record = recordOf({
+      bodies: [bodyOf(SENATE)],
+      topics: [
+        topicOf({
+          families: [claim()],
+          listedCount: 9,
+          moneyLine: moneyLine('names', { committees: COMMITTEES }),
+        }),
+      ],
+    });
+    const signedIn = presentRecordSection(record, PERSON, t, ctx, sectionBind()).props;
+    const {
+      index: _index,
+      bodyNames: _bodyNames,
+      ...topic
+    } = topicBind({
+      report: (target) =>
+        target === null
+          ? null
+          : { label: 'Report a problem with the correction form', href: SUPPORT },
+    });
+    const signedOut = presentRecordSection(record, PERSON, t, ctx, sectionBind({ topic })).props;
+    const said = (props: typeof signedIn): unknown =>
+      JSON.parse(
+        JSON.stringify(props, (key, value: unknown) => (key === 'report' ? undefined : value)),
+      );
+    expect(said(signedOut)).toEqual(said(signedIn));
+    expect(signedOut.topics[0]?.families[0]?.report).toEqual({
+      label: 'Report a problem with the correction form',
+      href: SUPPORT,
+    });
   });
 });

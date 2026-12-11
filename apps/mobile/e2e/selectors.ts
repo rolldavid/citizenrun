@@ -359,6 +359,7 @@ export const SELECTORS = {
     postGrid: 'person.post-grid',
     // The fixed row that opens the person's Funding where the page shows "I'll help".
     fundingEntry: 'person.funding-entry',
+    recordEntry: 'person.record-entry',
   },
   settings: {
     rowProfile: 'settings.row-profile',
@@ -581,5 +582,68 @@ export const SELECTORS = {
       'record.report-sheet',
       (reason: string) => `record.report-sheet-reason-${reason}`,
     ),
+    // The Record section, on a person's page and on its own screen.
+    section: 'record.section',
+    methodLink: 'record.method-link',
+    coverage: 'record.coverage',
+    asOf: 'record.as-of',
+    summary: 'record.summary',
+    composition: 'record.composition',
+    footers: 'record.footers',
+    footersLink: derived('record.footers', (n: string) => `record.footers-link-${n}`),
+    otherTopic: 'record.section-other-topic',
+    // A topic of the section, by position from 0, and its parts.
+    topic: derived('record.topic', (n: string) => `record.topic-${n}`),
+    topicPart: derived(
+      'record.topic',
+      (
+        at: `${number}:${
+          | 'votes'
+          | 'quote'
+          | 'quote-source'
+          | 'quote-history'
+          | 'quote-report'
+          | 'reply'
+          | 'reply-edit'
+          | 'money-line'
+          | 'money-line-detail'
+          | 'money-line-detail-list'
+          | 'money-line-list'
+          | 'money-line-report'}`,
+      ) => {
+        const [n = '', part = ''] = at.split(':');
+        return `record.topic-${n}-${part}`;
+      },
+    ),
+    // A measure family of a topic, both by position from 0, and its parts.
+    topicFamily: derived('record.topic', (at: `${number}:${number}`) => {
+      const [n = '', m = ''] = at.split(':');
+      return `record.topic-${n}-family-${m}`;
+    }),
+    topicFamilyPart: derived(
+      'record.topic',
+      (at: `${number}:${number}:${'side-rule' | 'side-rule-detail' | 'report'}`) => {
+        const [n = '', m = '', part = ''] = at.split(':');
+        return `record.topic-${n}-family-${m}-${part}`;
+      },
+    ),
+    // The owner's reply editor and the dialog that confirms a removal.
+    replyEditor: 'record.reply-editor',
+    replyEditorPart: derived(
+      'record.reply-editor',
+      (part: 'field' | 'save' | 'remove' | 'error') => `record.reply-editor-${part}`,
+    ),
+    replyRemoveDialog: 'record.reply-remove-dialog',
+    replyRemoveDialogPart: derived(
+      'record.reply-remove-dialog',
+      (part: 'cancel' | 'confirm') => `record.reply-remove-dialog-${part}`,
+    ),
+    // A topic's statements, and each of them by position from 0.
+    quoteHistory: 'record.quote-history',
+    quoteHistoryItem: derived('record.quote-history', (n: string) => `record.quote-history-${n}`),
+    // The person's Record on a screen of its own.
+    screen: 'record.screen',
+    person: 'record.person',
+    notFound: 'record.not-found',
   },
 } as const;

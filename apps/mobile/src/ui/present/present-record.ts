@@ -1,16 +1,29 @@
-import type { FamilyClaim, PersonQuote, PersonReply, RecordVoteRow } from '@citizenrun/shared';
+import type {
+  FamilyClaim,
+  PersonQuote,
+  PersonRecord,
+  PersonReply,
+  RecordTopic,
+  RecordVoteRow,
+  ReportTarget,
+} from '@citizenrun/shared';
+import { topicLineToRendered } from '@citizenrun/shared/funding';
 import type { TFunction } from 'i18next';
 import type { RenderedLine } from '@citizenrun/shared/record';
 
 import type { FamilyLinesProps } from '@/ui/components/family-lines';
 import type { OwnWordsProps } from '@/ui/components/own-words';
 import type { PartyTalliesProps } from '@/ui/components/party-tallies';
+import type { RecordSectionProps } from '@/ui/components/record-section';
+import type { RecordSummaryProps } from '@/ui/components/record-summary';
+import type { RecordTopicProps } from '@/ui/components/record-topic';
 import type { ReplyBlockProps } from '@/ui/components/reply-block';
+import type { TopicMoneyLineProps } from '@/ui/components/topic-money-line';
 import type { VoteRowProps } from '@/ui/components/vote-row';
 import type { VoteRowDetailProps } from '@/ui/components/vote-row-detail';
 
 import type { PresentCtx, ReportControl } from './present-funding';
-import { presentLine } from './present-line';
+import { presentLine, presentLines } from './present-line';
 
 /** The translate function these presenters read the record catalog with; the app's own `t` is one. */
 export type RecordT = TFunction<readonly ['common', 'record']>;
@@ -425,4 +438,388 @@ export function presentRecordPointer(
     t,
   );
   return text === null ? null : { text, href: `/c/${slug}/record` };
+}
+
+/** The translate function the section's presenters read the record and funding catalogs with. */
+export type RecordSectionT = TFunction<readonly ['common', 'record', 'funding']>;
+
+/** The ids of the Record section and of the parts the section names for it. */
+export const RECORD_SECTION_TEST_IDS = {
+  section: 'record.section',
+  method: 'record.method-link',
+  coverage: 'record.coverage',
+  asOf: 'record.as-of',
+  summary: 'record.summary',
+  composition: 'record.composition',
+  footers: 'record.footers',
+  otherTopic: 'record.section-other-topic',
+  /** A topic adds its place in the list, and each of its parts its own name after that. */
+  topic: 'record.topic',
+} as const;
+
+const SUMMARY_LEAD = 'record.summary_lead';
+const SUMMARY_TOPIC = 'record.summary_topic';
+const SUMMARY_MORE = 'record.summary_more';
+
+/** What the topic presenters are given to bind a topic's controls and links with. */
+export type RecordTopicBind = {
+  /** The topic's place in the section, from 0. */
+  index: number;
+  /** A body's key to its name, when more than one body is shown; null with one body. */
+  bodyNames: ReadonlyMap<string, string> | null;
+  report: (target: ReportTarget | null, subject: string) => ReportControl;
+  onOpenHistory: (issueId: string) => void;
+  onOpenLink: (url: string) => void;
+  /** Set for the person who owns the profile. */
+  reply: { onOpen: (issueId: string) => void } | null;
+  /** True while the data is stale: the controls that write take their disabled form. */
+  offline: boolean;
+  fundingHref: (input: { cycle: number; committees: readonly string[] }) => string;
+  topicListHref: (issueId: string) => string;
+};
+
+/**
+ * The line that names listed committees under a topic, with its footer. Null where topic lines are
+ * not live: nothing is drawn then, not even a gap. A line is never drawn without its footer, so
+ * where this build has no words for either, the line is left out and counted. The sentence is the
+ * shared renderer's; this adds where a press leads. A line that names committees leads to those
+ * rows of Funding, and the topic's list is a control of its own. A "none" line leads to the list,
+ * unless some committees could not be checked: then its press names them. A held line and the
+ * coverage lines lead nowhere.
+ */
+export function presentTopicMoneyLine(
+  topic: RecordTopic,
+  personName: string,
+  t: RecordSectionT,
+  bind: {
+    fundingHref: (input: { cycle: number; committees: readonly string[] }) => string;
+    topicListHref: (issueId: string) => string;
+    report: ReportControl;
+    testID: string;
+  },
+): { props: TopicMoneyLineProps; dropped: number } | null {
+  const { moneyLine } = topic;
+  const rendered = topicLineToRendered(moneyLine, personName);
+  if (rendered === null) {
+    return null;
+  }
+  const line = presentLine(rendered.line, t);
+  const footer = presentLine(rendered.footer, t);
+  if (line === null || footer === null) {
+    return { props: emptyMoneyLine(bind.testID), dropped: 1 };
+  }
+
+  const list = { label: t('record:ui.topicLine.list'), href: bind.topicListHref(topic.issueId) };
+  const props: TopicMoneyLineProps = {
+    ...emptyMoneyLine(bind.testID),
+    line,
+    footer,
+  };
+  // The coverage lines (no link, a gap in the window, a race not matched yet) lead nowhere.
+  const { status } = moneyLine;
+  if (status === 'names') {
+    if (moneyLine.window !== null) {
+      props.href = bind.fundingHref({
+        cycle: moneyLine.window.toCycle,
+        committees: moneyLine.committees.map((committee) => committee.key),
+      });
+    }
+    props.list = list;
+    props.report = bind.report;
+  } else if (status === 'none') {
+    if (moneyLine.uncheckedCommittees.length === 0) {
+      props.href = list.href;
+    } else {
+      props.unchecked = {
+        title: t('funding:ui.topicLine.unchecked'),
+        names: moneyLine.uncheckedCommittees.map((committee) => committee.name),
+        list,
+      };
+    }
+    props.report = bind.report;
+  } else if (status === 'under_review') {
+    props.underReview = true;
+  }
+  return { props, dropped: 0 };
+}
+
+/** A topic line with nothing in it: the form the presenter fills, and what a dropped line returns. */
+function emptyMoneyLine(testID: string): TopicMoneyLineProps {
+  return {
+    line: '',
+    footer: '',
+    onPress: null,
+    href: null,
+    list: null,
+    unchecked: null,
+    report: null,
+    underReview: false,
+    testID,
+  };
+}
+
+/**
+ * One topic of a person's record: its neutral name and its parts, each as it was sent and in the
+ * fixed order. Null for a topic that would be a bare heading. `dropped` counts the lines this
+ * build had no words for. Nothing is counted, compared or reordered here.
+ */
+export function presentRecordTopic(
+  topic: RecordTopic,
+  personName: string,
+  t: RecordSectionT,
+  ctx: PresentCtx,
+  bind: RecordTopicBind,
+): { props: RecordTopicProps; dropped: number } | null {
+  const testID = `${RECORD_SECTION_TEST_IDS.topic}-${String(bind.index)}`;
+  const { issueId } = topic;
+  let dropped = 0;
+
+  const families: RecordTopicProps['families'][number][] = [];
+  topic.families.forEach((claim, at) => {
+    const family = presentFamilyLines(claim, t, ctx, {
+      bodyName: bind.bodyNames?.get(claim.bodyKey) ?? null,
+      report: bind.report(claim.reportTarget, topic.topicName),
+      testID: `${testID}-family-${String(at)}`,
+    });
+    dropped += family.dropped;
+    // A family none of whose lines this build has words for draws nothing.
+    if (family.props.lines.length > 0) {
+      families.push(family.props);
+    }
+  });
+
+  const larger = presentLines(topic.lines, t);
+  dropped += larger.dropped;
+
+  let ownWords: RecordTopicProps['ownWords'] = null;
+  if (topic.ownWords !== null) {
+    const quote = topic.ownWords;
+    const words = presentOwnWords(quote, t, ctx, {
+      onOpenHistory: () => {
+        bind.onOpenHistory(issueId);
+      },
+      report: bind.report(quote.reportTarget, topic.topicName),
+      onOpen: bind.onOpenLink,
+      testID: `${testID}-quote`,
+    });
+    dropped += words.dropped;
+    if (words.props.line !== null || words.props.underReview !== null) {
+      ownWords = words.props;
+    }
+  }
+
+  const owner = bind.reply;
+  const offlineControl = { label: t('common:states.offlineAction'), disabled: true } as const;
+  let reply: RecordTopicProps['reply'] = null;
+  let addReply: RecordTopicProps['addReply'] = null;
+  if (topic.reply !== null) {
+    reply = presentReplyBlock(topic.reply, personName, t, ctx, {
+      onEdit:
+        owner === null
+          ? null
+          : () => {
+              owner.onOpen(issueId);
+            },
+      testID: `${testID}-reply`,
+    });
+    if (bind.offline && reply.edit !== null) {
+      reply = { ...reply, edit: offlineControl };
+    }
+  } else if (owner !== null) {
+    addReply = bind.offline
+      ? offlineControl
+      : {
+          label: t('record:ui.reply.add'),
+          onPress: () => {
+            owner.onOpen(issueId);
+          },
+        };
+  }
+
+  const money = presentTopicMoneyLine(topic, personName, t, {
+    fundingHref: bind.fundingHref,
+    topicListHref: bind.topicListHref,
+    report: bind.report(topic.reportTarget, topic.topicName),
+    testID: `${testID}-money-line`,
+  });
+  dropped += money?.dropped ?? 0;
+  const moneyLine = money === null || money.dropped > 0 ? null : money.props;
+
+  const votes =
+    topic.listedCount >= 1
+      ? { label: t('record:ui.topic.votes', { count: topic.listedCount }), href: topic.votesHref }
+      : null;
+
+  // What only the owner sees is no part of the record: a topic that holds nothing else is dropped.
+  if (
+    families.length === 0 &&
+    larger.texts.length === 0 &&
+    votes === null &&
+    ownWords === null &&
+    reply === null &&
+    moneyLine === null
+  ) {
+    return null;
+  }
+  return {
+    props: {
+      name: topic.topicName,
+      families,
+      largerBills: larger.texts,
+      votes,
+      ownWords,
+      reply,
+      addReply,
+      moneyLine,
+      testID,
+    },
+    dropped,
+  };
+}
+
+/**
+ * A body's summary, read into the component's three places by each line's template: the lead, the
+ * topic lines in the order sent, and the line that says more follow. Null where there is no lead
+ * this build has words for; a line that fits no place is counted as left out.
+ */
+function presentSummary(
+  lines: readonly RenderedLine[],
+  t: RecordSectionT,
+): { props: RecordSummaryProps | null; dropped: number } {
+  let lead: string | null = null;
+  const topics: string[] = [];
+  let more: string | null = null;
+  let dropped = 0;
+  for (const line of lines) {
+    const text = presentLine(line, t);
+    if (text === null) {
+      dropped += 1;
+    } else if (line.template === SUMMARY_LEAD && lead === null) {
+      lead = text;
+    } else if (line.template === SUMMARY_TOPIC) {
+      topics.push(text);
+    } else if (line.template === SUMMARY_MORE && more === null) {
+      more = text;
+    } else {
+      dropped += 1;
+    }
+  }
+  if (lead === null) {
+    return { props: null, dropped: dropped + topics.length + (more === null ? 0 : 1) };
+  }
+  return {
+    props: { lead, topics, more, testID: RECORD_SECTION_TEST_IDS.summary },
+    dropped,
+  };
+}
+
+/**
+ * The Record section of one person: the frame's labels, the coverage line where the record cannot
+ * be shown in full, each body and each topic in the order sent, and the fixed footers. A body is
+ * named only where there is more than one. The note that says a line was left out stands when any
+ * line of the section was. Reading the sent lines into the frame's places is all that happens
+ * here: no line is written, chosen or reordered.
+ */
+export function presentRecordSection(
+  record: PersonRecord,
+  personName: string,
+  t: RecordSectionT,
+  ctx: PresentCtx,
+  bind: {
+    methodHref: string;
+    coverageHref: string;
+    topic: Omit<RecordTopicBind, 'index' | 'bodyNames'>;
+    ownerReply: {
+      otherTopics: readonly { issueId: string; topicName: string }[];
+      onSelect: (issueId: string) => void;
+    } | null;
+  },
+): { props: RecordSectionProps; dropped: number } {
+  let dropped = 0;
+
+  let coverage: RecordSectionProps['coverage'] = null;
+  if (record.coverage !== 'covered' && record.coverageLine !== null) {
+    const text = presentLine(record.coverageLine, t);
+    if (text === null) {
+      dropped += 1;
+    } else {
+      coverage = { text, link: null, testID: RECORD_SECTION_TEST_IDS.coverage };
+    }
+  }
+
+  const named = record.bodies.length > 1;
+  const bodies = record.bodies.map((body) => {
+    const lines = presentLines(body.lines, t);
+    const summary =
+      body.summary === null ? { props: null, dropped: 0 } : presentSummary(body.summary, t);
+    const composition = body.composition === null ? null : presentLines(body.composition, t);
+    dropped += lines.dropped + summary.dropped + (composition?.dropped ?? 0);
+    return {
+      id: body.bodyKey,
+      name: named ? body.name : null,
+      lines: lines.texts,
+      summary: summary.props,
+      composition: composition === null ? null : composition.texts,
+    };
+  });
+  const bodyNames = named
+    ? new Map(record.bodies.map((body) => [body.bodyKey, body.name] as const))
+    : null;
+
+  const topics: RecordTopicProps[] = [];
+  record.topics.forEach((topic, index) => {
+    const presented = presentRecordTopic(topic, personName, t, ctx, {
+      ...bind.topic,
+      index,
+      bodyNames,
+    });
+    if (presented !== null) {
+      dropped += presented.dropped;
+      topics.push(presented.props);
+    }
+  });
+
+  const footers = presentLines(record.footers, t);
+  dropped += footers.dropped;
+
+  const { ownerReply } = bind;
+  return {
+    props: {
+      title: t('record:ui.section.title'),
+      method: { label: t('record:ui.section.method'), href: bind.methodHref },
+      coverage,
+      bodies,
+      topics,
+      footers: {
+        lines: footers.texts,
+        links: [
+          { label: t('record:ui.footer.method'), href: bind.methodHref },
+          { label: t('record:ui.footer.coverage'), href: bind.coverageHref },
+        ],
+        note: dropped > 0 ? t('record:ui.newerLines') : null,
+        testID: RECORD_SECTION_TEST_IDS.footers,
+      },
+      ownerReply:
+        ownerReply === null || ownerReply.otherTopics.length === 0
+          ? null
+          : {
+              label: t('record:ui.reply.otherTopic'),
+              options: ownerReply.otherTopics.map((other) => ({
+                value: other.issueId,
+                label: other.topicName,
+              })),
+              onSelect: ownerReply.onSelect,
+            },
+      partTestIDs: {
+        method: RECORD_SECTION_TEST_IDS.method,
+        asOf: RECORD_SECTION_TEST_IDS.asOf,
+        footers: RECORD_SECTION_TEST_IDS.footers,
+        otherTopic: RECORD_SECTION_TEST_IDS.otherTopic,
+        composition: RECORD_SECTION_TEST_IDS.composition,
+      },
+      headingLevel: 2,
+      testID: RECORD_SECTION_TEST_IDS.section,
+    },
+    dropped,
+  };
 }

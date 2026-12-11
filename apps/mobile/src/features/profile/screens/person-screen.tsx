@@ -17,8 +17,10 @@ import {
 } from '@/features/profile/components/present-person';
 import type { PersonReadyData, PersonViewModel } from '@/features/profile/view-models/person.types';
 import { usePersonViewModel } from '@/features/profile/view-models/use-person-view-model';
+import { RecordSectionBlock } from '@/features/record';
 import { SafetyOverlays, ShareMenu } from '@/features/safety';
 import { goBack } from '@/lib/navigation';
+import { useRecordCatalogs } from '@/lib/record-catalogs';
 import { head } from '@/platform/head';
 import { EmptyState } from '@/ui/components/empty-state';
 import { ListRow } from '@/ui/components/list-row';
@@ -36,7 +38,10 @@ export type PersonScreenProps = { slug: string };
 
 type ReadyPerson = Extract<PersonViewModel, { status: 'ready' }>;
 
-const PERSON_NAMESPACES = ['profile', 'funding', 'common', 'errors', 'post'] as const;
+const PERSON_NAMESPACES = ['profile', 'funding', 'record', 'common', 'errors', 'post'] as const;
+
+/** The row that leads to a person's Record where the section stands on its own screen. */
+const RECORD_ENTRY_TEST_ID = 'person.record-entry';
 
 /** The seat rows the page shows while it loads. */
 const LOADING_ROWS = 2;
@@ -118,6 +123,45 @@ function PersonLoading(): JSX.Element {
 }
 
 /**
+ * The Record on the person's page, after the offices held and before Funding, each under its own
+ * heading. Where the page asks for help for the person, the section stands on its own screen and
+ * one row leads there; the row reads the same for every person, whatever their record holds.
+ * Everywhere else the section stands here in full, in the form its own screen draws. Nothing is
+ * drawn, and no room is kept, for a person with no Record to show. The block's words load on
+ * demand: it is drawn once they have.
+ */
+function PersonRecord({ data }: { data: PersonReadyData }): JSX.Element | null {
+  const t = usePageT();
+  const { record, soliciting } = data;
+  const worded = useRecordCatalogs(record !== null);
+  if (record === null || !worded) {
+    return null;
+  }
+  if (soliciting) {
+    return (
+      <View style={SECTION}>
+        <ListRow
+          title={t('record:ui.entry.title')}
+          subtitle={t('record:ui.entry.subtitle')}
+          trailing={{ kind: 'chevron' }}
+          href={record.href}
+          form="floating"
+          testID={RECORD_ENTRY_TEST_ID}
+        />
+      </View>
+    );
+  }
+  if (record.section === null) {
+    return null;
+  }
+  return (
+    <View style={SECTION}>
+      <RecordSectionBlock model={record.section} />
+    </View>
+  );
+}
+
+/**
  * Funding on the person's page, after the offices held. Where the page asks for help for the
  * person, the section stands on its own screen and one row leads there; the row reads the same for
  * every person. Everywhere else the section stands here in full. Nothing is drawn, and no room is
@@ -162,8 +206,9 @@ function PersonFunding({ data }: { data: PersonReadyData }): JSX.Element | null 
 
 /**
  * The page itself: the header every person gets, the offices held, each a way to its office, then
- * Funding, then the posts that tag the person. The posts never hold the page back: until their
- * first page answers the page ends at Funding, and from then on their grid scrolls the page.
+ * the Record and Funding, then the posts that tag the person. The posts never hold the page back:
+ * until their first page answers the page ends at Funding, and from then on their grid scrolls the
+ * page.
  */
 function PersonPage({ vm }: { vm: ReadyPerson }): JSX.Element {
   const t = usePageT();
@@ -204,6 +249,7 @@ function PersonPage({ vm }: { vm: ReadyPerson }): JSX.Element {
           </View>
         )}
       </View>
+      <PersonRecord data={data} />
       <PersonFunding data={data} />
     </>
   );

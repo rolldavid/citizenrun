@@ -108,6 +108,14 @@ import { Radio } from '@/ui/components/radio';
 import { RadioGroup } from '@/ui/components/radio-group';
 import { ReceiptLinks } from '@/ui/components/receipt-links';
 import { RecordReportSheet } from '@/ui/components/record-report-sheet';
+import { RecordSection } from '@/ui/components/record-section';
+import { RecordSummary } from '@/ui/components/record-summary';
+import { RecordTopic } from '@/ui/components/record-topic';
+import { RecordCoverage } from '@/ui/components/record-coverage';
+import { RecordFooters } from '@/ui/components/record-footers';
+import { CompositionLine } from '@/ui/components/composition-line';
+import { TopicMoneyLine } from '@/ui/components/topic-money-line';
+import { ReplyEditor } from '@/ui/components/reply-editor';
 import { ReplyBlock } from '@/ui/components/reply-block';
 import { ReportSheet } from '@/ui/components/report-sheet';
 import { Rule } from '@/ui/components/rule';
@@ -183,6 +191,7 @@ import type {
   PostCardProps,
   PullToRefreshProps,
   RadioGroupProps,
+  ReplyEditorProps,
   RadioProps,
   RecordReportSheetProps,
   ReportSheetProps,
@@ -301,6 +310,14 @@ import * as radioGroupFixtures from '@/ui/components/radio-group.fixtures';
 import * as radioFixtures from '@/ui/components/radio.fixtures';
 import * as receiptLinksFixtures from '@/ui/components/receipt-links.fixtures';
 import * as recordReportSheetFixtures from '@/ui/components/record-report-sheet.fixtures';
+import * as recordSectionFixtures from '@/ui/components/record-section.fixtures';
+import * as recordSummaryFixtures from '@/ui/components/record-summary.fixtures';
+import * as recordTopicFixtures from '@/ui/components/record-topic.fixtures';
+import * as recordCoverageFixtures from '@/ui/components/record-coverage.fixtures';
+import * as recordFootersFixtures from '@/ui/components/record-footers.fixtures';
+import * as compositionLineFixtures from '@/ui/components/composition-line.fixtures';
+import * as topicMoneyLineFixtures from '@/ui/components/topic-money-line.fixtures';
+import * as replyEditorFixtures from '@/ui/components/reply-editor.fixtures';
 import * as replyBlockFixtures from '@/ui/components/reply-block.fixtures';
 import * as reportSheetFixtures from '@/ui/components/report-sheet.fixtures';
 import * as ruleFixtures from '@/ui/components/rule.fixtures';
@@ -1654,6 +1671,44 @@ function VoteRowDetailSpecimen({
 }
 
 /**
+ * One state of C-ReplyEditor: the button that opens it, and the sheet, closed until then. The
+ * specimen holds the text, from the state's own value, so the field can be typed in; nothing is
+ * saved, and closing the sheet puts the state's text back.
+ */
+function ReplyEditorSpecimen({
+  state,
+  fixture,
+}: {
+  state: string;
+  fixture: ReplyEditorProps;
+}): JSX.Element {
+  const [open, setOpen] = useState(false);
+  const [value, setValue] = useState(fixture.value);
+  return (
+    <>
+      <Button
+        variant="secondary"
+        label={`Open ${state}`}
+        testID={`gallery.open-reply-editor-${kebab(state)}`}
+        onPress={() => {
+          setOpen(true);
+        }}
+      />
+      <ReplyEditor
+        {...fixture}
+        open={open}
+        value={value}
+        onChange={setValue}
+        onClose={() => {
+          setOpen(false);
+          setValue(fixture.value);
+        }}
+      />
+    </>
+  );
+}
+
+/**
  * One state of C-RecordReportSheet: the button that opens it, and the sheet, closed until then. The
  * specimen holds what is chosen and typed, from the state's own values, so the form can be used;
  * nothing is sent, and closing the sheet puts the state's values back.
@@ -2353,6 +2408,27 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
   section('C-LargerBills', 'larger-bills', 'wide', LargerBills, largerBillsFixtures),
   section('C-OwnWords', 'own-words', 'wide', OwnWords, ownWordsFixtures),
   section('C-ReplyBlock', 'reply-block', 'wide', ReplyBlock, replyBlockFixtures),
+  // The section and its parts. A line that names what could not be checked opens when pressed.
+  section('C-RecordSection', 'record-section', 'full', RecordSection, recordSectionFixtures),
+  section('C-RecordSummary', 'record-summary', 'wide', RecordSummary, recordSummaryFixtures),
+  section('C-RecordTopic', 'record-topic', 'wide', RecordTopic, recordTopicFixtures),
+  section(
+    'C-CompositionLine',
+    'composition-line',
+    'wide',
+    CompositionLine,
+    compositionLineFixtures,
+  ),
+  section('C-RecordFooters', 'record-footers', 'wide', RecordFooters, recordFootersFixtures),
+  section('C-RecordCoverage', 'record-coverage', 'wide', RecordCoverage, recordCoverageFixtures),
+  section('C-TopicMoneyLine', 'topic-money-line', 'wide', TopicMoneyLine, topicMoneyLineFixtures),
+  fixtureSection<ReplyEditorProps>(
+    'C-ReplyEditor',
+    'reply-editor',
+    'wide',
+    replyEditorFixtures,
+    (fixture, state) => <ReplyEditorSpecimen state={state} fixture={fixture} />,
+  ),
 ];
 
 type ControlOption<T> = { value: T; label: string; testID: string };
