@@ -538,4 +538,13 @@ describe('pipeline-records workflow', () => {
       }
     }
   });
+
+  it('container jobs declare bash as their default run shell', () => {
+    for (const [id, value] of Object.entries(jobs(RECORDS))) {
+      if (value.container === undefined) continue;
+      const defaults = asMap(value.defaults, `${id} defaults`);
+      const run = asMap(defaults.run, `${id} defaults.run`);
+      expect(run.shell, id).toBe('bash');
+    }
+  });
 });

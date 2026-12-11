@@ -245,6 +245,9 @@ jobs:
     environment: staging
     timeout-minutes: 120
     container: mcr.microsoft.com/playwright:v1.65.1-noble
+    defaults:
+      run:
+        shell: bash
     env:
       DATA_BUCKET: ${{ vars.DATA_BUCKET }}
       DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
@@ -274,6 +277,9 @@ jobs:
     environment: staging
     timeout-minutes: 180
     container: mcr.microsoft.com/playwright:v1.65.1-noble
+    defaults:
+      run:
+        shell: bash
     strategy:
       fail-fast: false
       max-parallel: 5
@@ -307,6 +313,9 @@ jobs:
     environment: staging
     timeout-minutes: 120
     container: mcr.microsoft.com/playwright:v1.65.1-noble
+    defaults:
+      run:
+        shell: bash
     env:
       DATA_BUCKET: ${{ vars.DATA_BUCKET }}
       DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
@@ -403,6 +412,9 @@ jobs:
     environment: staging
     timeout-minutes: 360
     container: mcr.microsoft.com/playwright:v1.65.1-noble
+    defaults:
+      run:
+        shell: bash
     env:
       DATA_BUCKET: ${{ vars.DATA_BUCKET }}
       DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
