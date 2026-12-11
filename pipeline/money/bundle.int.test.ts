@@ -977,4 +977,69 @@ describe('the build inputs', () => {
     const outcome = await run(bucket);
     expect(failedNames(outcome)).toEqual(['input:s07-funding']);
   });
+
+  it('platform-totals.json and queues/lda-registrants.json are copied to reports/funding/<version>/ even when a gate fails', async () => {
+    const { bucket } = await getTestBucket('data');
+    const platformTotalsReport = {
+      version: 1,
+      conduits_output: '2026-12-04T09:00:00.000Z',
+      totals: [
+        {
+          campaign_committee_id: 'C99999201',
+          platform_committee_id: 'C99999801',
+          cycle: 2026,
+          status: 'small',
+          cents: null,
+          rows: null,
+          matched_rows: null,
+          matched_cents: null,
+        },
+      ],
+    };
+    const registrantsQueue = {
+      version: 1,
+      generated_at: '2026-12-04T10:00:00.000Z',
+      items: [],
+    };
+    await writeBundleInputs(bucket, {
+      files: {
+        money_scopes: buildFiles({ nn: '11', file: 'money_scopes' }).money_scopes ?? [],
+        report_platform_totals: [platformTotalsReport],
+        queue_lda_registrants: [registrantsQueue],
+      },
+    });
+    const outcome = await run(bucket);
+    expect(outcome.published).toBeNull();
+    expect(
+      JSON.parse(
+        Buffer.from(
+          (await bucket.getBytes(`reports/funding/${VERSION}/platform-totals.json`)) ?? [],
+        ).toString('utf8'),
+      ),
+    ).toEqual(platformTotalsReport);
+    expect(
+      JSON.parse(
+        Buffer.from(
+          (await bucket.getBytes(`reports/funding/${VERSION}/queues/lda-registrants.json`)) ?? [],
+        ).toString('utf8'),
+      ),
+    ).toEqual(registrantsQueue);
+  });
+
+  it('house-lda is not listed and the LDA statement is absent when the build did not read it', async () => {
+    const { bucket } = await getTestBucket('data');
+    await writeBundleInputs(bucket);
+    const outcome = await run(bucket);
+    expect(outcome.published).toBe(VERSION);
+    const manifest = await bucket.getJson(
+      bucketKeys.bundleFile(VERSION, 'manifest.json'),
+      KindManifestSchema,
+    );
+    expect(manifest?.datasets['house-lda']).toBeUndefined();
+    const attribution = Buffer.from(
+      (await bucket.getBytes(bucketKeys.bundleFile(VERSION, 'ATTRIBUTION.md'))) ?? [],
+    ).toString('utf8');
+    expect(attribution).not.toContain('Senate Office of Public Records cannot vouch');
+    expect(attribution).not.toContain('House Clerk lobbying');
+  });
 });

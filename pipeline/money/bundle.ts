@@ -33,6 +33,8 @@ import { greatestRubricVersion } from '../records/bundle-write.ts';
 import { issueFamilyRows } from '../records/rubric.ts';
 import { newestFailure } from '../stages/shared/stage-io.ts';
 import { FEC_OUTAGE_CHECK } from './bulk.ts';
+import { DATASETS_BUILD_FILE, DatasetsBuildSchema } from './build.ts';
+import { stageJson } from './build-inputs.ts';
 import { changeCauses, labelChanges } from './bundle-labels.ts';
 import { applyMoneyOverrides, applyTopicOverrides, recountListed } from './bundle-overrides.ts';
 import { loadPartyOf } from './bundle-party.ts';
@@ -192,7 +194,10 @@ async function officeholders(ctx: RunContext): Promise<GateContext['currentOffic
   return out;
 }
 
-/** The manifest's datasets: the bulk parses, the build's own, and the raw filings, RSS feed and API when used. */
+/**
+ * The manifest's datasets: the bulk parses, the build's own (from 16 `datasets-build.json`, with
+ * `house-lda` when the build read it), and the raw filings, RSS feed and API when used.
+ */
 async function moneyDatasets(
   ctx: RunContext,
   funding: StageMeta,
@@ -201,9 +206,17 @@ async function moneyDatasets(
   rows: MoneyRows,
 ): Promise<KindManifest['datasets']> {
   const bulk = await readStageMeta(ctx.bucket, BULK_STAGE_ID, MONEY_SCOPE);
+  const built = await stageJson(
+    ctx,
+    FUNDING_STAGE,
+    DATASETS_BUILD_FILE,
+    DatasetsBuildSchema,
+    funding,
+  );
+  const base = Object.keys(funding.datasets).length > 0 ? funding.datasets : (bulk?.datasets ?? {});
   const out: Record<string, { edition: string; downloaded_on: string; source_url: string }> = {
-    ...(bulk?.datasets ?? {}),
-    ...funding.datasets,
+    ...base,
+    ...(built?.datasets ?? {}),
   };
   const day = (instant: string) => instant.slice(0, 10);
   const add = (id: keyof typeof MONEY_SOURCE_ROOTS, date: string) => {

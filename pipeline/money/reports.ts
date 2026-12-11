@@ -11,6 +11,9 @@ import {
   FecCommitteeIdSchema,
 } from '@citizenrun/shared/kinds';
 import { z } from 'zod';
+import type { RegistrantQueueItem } from './lobbying.ts';
+import { PlatformTotalSchema } from './platforms.ts';
+import type { PlatformTotal } from './platforms.ts';
 import { queuesOverItemised } from './status.ts';
 import type { BEntityTopicLink, BIssueMoneyList, TopicQueueFile } from './topics.ts';
 import { LinkQueueItemSchema } from './types.ts';
@@ -121,6 +124,7 @@ export const LINK_QUEUE_KINDS = [
   'unmatched_filed_candidate',
   'missing_candidate_id',
   'via_jfc_ambiguous',
+  'leadership_sponsor',
 ] as const;
 
 const Items = <T extends z.ZodType>(item: T) => z.strictObject({ ...Header, items: z.array(item) });
@@ -156,6 +160,45 @@ export const PlatformCandidatesQueueSchema = Items(LinkQueueItemSchema);
 export const EntityKeysQueueSchema = Items(EntityKey);
 export const QuotesFailedQueueSchema = Items(z.string().min(1).max(2400));
 
+const RegistrantId = z.string().regex(/^[0-9]{1,12}$/);
+const FiledName = z.string().min(1).max(500);
+
+/**
+ * A proposed LD-203 registrant link (PIPE-money-lobbying): the committee, the PAC name and the
+ * organisation as filed, their ids and the registrant's issue codes; never a lobbyist's name.
+ */
+export const RegistrantQueueItemSchema = z.strictObject({
+  committeeId: FecCommitteeIdSchema,
+  cmName: FiledName,
+  cmCycle: CycleSchema,
+  designation: z.string().min(1).max(1).nullable(),
+  pacNameAsFiled: FiledName,
+  normalised: FiledName,
+  registrant: z.strictObject({
+    houseRegId: RegistrantId.nullable(),
+    senateRegId: RegistrantId.nullable(),
+    nameAsFiled: FiledName,
+  }),
+  ld203: z.strictObject({
+    filingId: z.string().min(1).max(64),
+    year: z.int().min(1990).max(2100),
+    period: z.string().min(1).max(40),
+  }),
+  issueCodes: z.array(z.string().regex(/^[A-Z]{3}$/)).nullable(),
+  otherCommitteesWithSameName: z.array(FecCommitteeIdSchema),
+});
+export const RegistrantsQueueSchema = Items(RegistrantQueueItemSchema);
+
+/**
+ * `report-platform-totals` (PIPE-money-reports "Platform totals"): every line of the conduits
+ * output for the build's periods, `small` and `pending_conduit_rows` ones with no number.
+ */
+export const PlatformTotalsReportSchema = z.strictObject({
+  version: z.literal(1),
+  conduits_output: IsoInstantSchema.nullable(),
+  totals: z.array(PlatformTotalSchema),
+});
+
 /** Each report's name (its JSON file name without `.json`) and schema, in write order. */
 export const REPORT_SCHEMAS = {
   'report-filers-by-status': FilersByStatusReportSchema,
@@ -167,6 +210,8 @@ export const REPORT_SCHEMAS = {
   'queue-display-names': EntityKeysQueueSchema,
   'queue-groups': EntityKeysQueueSchema,
   'queue-quotes-failed': QuotesFailedQueueSchema,
+  'queue-lda-registrants': RegistrantsQueueSchema,
+  'report-platform-totals': PlatformTotalsReportSchema,
 } as const satisfies Readonly<Record<string, z.ZodType>>;
 export type ReportName = keyof typeof REPORT_SCHEMAS;
 export const REPORT_NAMES = Object.keys(REPORT_SCHEMAS) as ReportName[];
@@ -211,6 +256,13 @@ export type ReportInputs = {
   readonly displayNames: readonly string[];
   readonly groups: readonly string[];
   readonly quotesFailed: readonly string[];
+  /** The registrant queue (PIPE-money-lobbying); none when absent. */
+  readonly registrantQueue?: readonly RegistrantQueueItem[];
+  /** The conduits output's platform totals (PIPE-money-platforms); none when absent. */
+  readonly platformTotals?: {
+    readonly conduitsOutput: string | null;
+    readonly totals: readonly PlatformTotal[];
+  };
 };
 
 function byText(a: string, b: string): number {
@@ -366,6 +418,29 @@ export function buildReports(input: ReportInputs): { name: ReportName; json: unk
     {
       name: 'queue-quotes-failed',
       json: { ...header, items: [...new Set(input.quotesFailed)].sort(byText) },
+    },
+    {
+      name: 'queue-lda-registrants',
+      json: {
+        ...header,
+        items: [...(input.registrantQueue ?? [])].sort(
+          (a, b) =>
+            byText(a.committeeId, b.committeeId) || byText(a.ld203.filingId, b.ld203.filingId),
+        ),
+      },
+    },
+    {
+      name: 'report-platform-totals',
+      json: {
+        version: 1,
+        conduits_output: input.platformTotals?.conduitsOutput ?? null,
+        totals: [...(input.platformTotals?.totals ?? [])].sort(
+          (a, b) =>
+            a.cycle - b.cycle ||
+            byText(a.campaign_committee_id, b.campaign_committee_id) ||
+            byText(a.platform_committee_id, b.platform_committee_id),
+        ),
+      },
     },
   ];
   return reports.map((report) => ({

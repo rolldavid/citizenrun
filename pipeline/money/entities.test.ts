@@ -3,7 +3,11 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { bucketKeys } from '../lib/bucket.ts';
-import { GroupsFileSchema, loadFundingFiles } from '../lib/data-files-funding.ts';
+import {
+  GroupsFileSchema,
+  PlatformsFileSchema,
+  loadFundingFiles,
+} from '../lib/data-files-funding.ts';
 import type { FundingFiles } from '../lib/data-files-funding.ts';
 import { loadSources } from '../lib/data-files.ts';
 import { makeFetcher, removeStateDirs, robotsAnswer } from '../lib/fetch/test-fakes.ts';
@@ -844,5 +848,46 @@ describe('gatherEntityEvidence', () => {
     );
     expect(build.links).toEqual([]);
     expect(entityOf(build, 'fec:C99000003')?.group_key).toBe('group:fixture-trade');
+  });
+
+  it('a platforms.yaml committee that cm holds gets a minimal entity flagged is_platform with no row, and one absent from cm gets none', () => {
+    const build = buildEntities(
+      entityInputs({
+        rows: [],
+        platforms: PlatformsFileSchema.parse([
+          {
+            entity: 'fec:C99000001',
+            basis: 'recipient_count',
+            recipient_count: 1500,
+            cycle: 2026,
+            quote: null,
+            quote_url: null,
+            read_on: null,
+            saved_copy_sha256: null,
+            decided_on: '2026-11-20',
+          },
+          {
+            entity: 'fec:C99999999',
+            basis: 'recipient_count',
+            recipient_count: 1200,
+            cycle: 2026,
+            quote: null,
+            quote_url: null,
+            read_on: null,
+            saved_copy_sha256: null,
+            decided_on: '2026-11-20',
+          },
+        ]),
+      }),
+    );
+    expect(entityOf(build, 'fec:C99000001')).toMatchObject({
+      source_key: 'fec:C99000001',
+      fec_committee_id: 'C99000001',
+      is_platform: true,
+      platform_basis: 'recipient_count',
+      is_conduit: false,
+      is_major: false,
+    });
+    expect(entityOf(build, 'fec:C99999999')).toBeUndefined();
   });
 });

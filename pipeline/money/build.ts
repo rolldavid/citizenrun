@@ -6,7 +6,6 @@
 // other row of the last good output unchanged. From 15 the build applies rule P between the rows
 // and the entities (PIPE-money-topics) and writes the topic tables, queues and re-check dates.
 // Logs carry counts and ids only.
-import { createHash } from 'node:crypto';
 import { IsoInstantSchema } from '@citizenrun/shared';
 import { filerKey } from '@citizenrun/shared/funding';
 import {
@@ -31,8 +30,10 @@ import { loadFundingFiles } from '../lib/data-files-funding.ts';
 import type { FundingFiles } from '../lib/data-files-funding.ts';
 import { readNdjsonGz } from '../lib/ndjson.ts';
 import { repoRoot } from '../lib/paths.ts';
-import { readStageMeta, runStage, stageFileObjectName } from '../lib/runner.ts';
+import { FetcherUnavailableError, runStage } from '../lib/runner.ts';
 import type { RunContext, StageModule, StageOutput, StageResult } from '../lib/runner.ts';
+import { HOUSE_LDA_DATASET, HOUSE_LDA_FORMAT, refreshHouseLda } from '../sources/house-lda.ts';
+import type { HouseLdaFormat, HouseLdaRead } from '../sources/house-lda.ts';
 import { RawRunReportSchema } from './raw.ts';
 import {
   FUNDING_STAGE,
@@ -46,12 +47,22 @@ import {
   loadConduitState,
   loadFilingsLog,
   loadLinkOutputs,
+  loadLobbyistBundle,
+  loadPlatformInputs,
   loadRawOutputs,
+  loadedPeriods,
   personOffices,
   requiredFile,
   stageFile,
+  stageJson,
 } from './build-inputs.ts';
-import type { BulkInputs, LinkIndexes, LinkOutputs, RawOutputs } from './build-inputs.ts';
+import type {
+  BulkInputs,
+  LinkIndexes,
+  LinkOutputs,
+  PlatformInputs,
+  RawOutputs,
+} from './build-inputs.ts';
 import { excludedFromConduits, platformCommittees, weeklyConduitTests } from './conduits.ts';
 import {
   calendarCoverageEnd,
@@ -65,6 +76,11 @@ import type { SourceRow } from './direct.ts';
 import { firstDueDate } from './due-dates.ts';
 import { buildEntities, connectedOrgResolver, gatherEntityEvidence } from './entities.ts';
 import type { DisplayNameFinding, EntityBuild, ReceiptsMix } from './entities.ts';
+import { runForm3lStep } from './form3l.ts';
+import type { Form3lRunReport } from './form3l.ts';
+import { applyRegistrants, proposeRegistrantLinks } from './lobbying.ts';
+import type { RegistrantQueueItem } from './lobbying.ts';
+import type { PlatformTotal } from './platforms.ts';
 import {
   loadCertifiedSenateResults,
   loadCurrentOfficeholders,
@@ -116,7 +132,11 @@ import type {
   RawCheckLine,
 } from './types.ts';
 
-export type BuildOptions = { readonly spendingOnly: boolean };
+export type BuildOptions = {
+  readonly spendingOnly: boolean;
+  /** The House Clerk files' layout; HOUSE_LDA_FORMAT when absent (only a fixture build sets it). */
+  readonly houseLdaFormat?: HouseLdaFormat | null;
+};
 
 /** What a test replaces: the funding files and the topic files (the command reads the repository's). */
 export type BuildDeps = {
@@ -162,6 +182,21 @@ export const TOPIC_CHECKS_FILE = 'topic-checks.json';
 
 /** The cited filings' facts for `money_filings` (PIPE-money-bundle). */
 export const FILING_FACTS_FILE = 'filing_facts';
+/** The datasets the build itself read (from 16 `house-lda`), for the manifest (PIPE-money-bundle). */
+export const DATASETS_BUILD_FILE = 'datasets-build.json';
+
+export const DatasetsBuildSchema = z.strictObject({
+  version: z.literal(1),
+  datasets: z.record(
+    z.string().regex(/^[a-z0-9-]+$/),
+    z.strictObject({
+      edition: z.string().min(1).max(40),
+      downloaded_on: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+      source_url: z.string().min(1).max(500),
+    }),
+  ),
+});
+export type DatasetsBuild = z.infer<typeof DatasetsBuildSchema>;
 /** The build's one-row run report. */
 export const BUILD_RUN_REPORT = 'run_report';
 
@@ -225,6 +260,79 @@ const TopicsReportSchema = z.strictObject({
   ),
 });
 
+const FileNumber = z.int().min(1).max(99_999_999);
+const CommitteeId = z.string().regex(/^C\d{8}$/);
+
+/** The run report's Form 3L block (PIPE-money-3l): counts, file numbers and committee ids only. */
+const Form3lReportSchema = z.strictObject({
+  ok: z.boolean(),
+  copied_forward: z.boolean(),
+  list_source: z.enum(['api', 'keyless', 'mixed']),
+  listed: Count,
+  read: Count,
+  from_cache: Count,
+  unfetched: z.array(FileNumber).max(10_000),
+  faults: z
+    .array(
+      z.strictObject({
+        file_number: FileNumber,
+        reason: z.string().min(1).max(60),
+        line: z.int().min(1).nullable(),
+      }),
+    )
+    .max(10_000),
+  unlisted: Count,
+  superseded: Count,
+  contained: Count,
+  overlaps: z.array(z.strictObject({ recipient: CommitteeId, cycle: CycleSchema })).max(10_000),
+  no_id_bundlers: Count,
+  recipient_not_campaign: Count,
+  suppressed: Count,
+  bundler_no_status: Count,
+  bundler_unreconciled: Count,
+  rows: Count,
+  lobbyist_totals_stored: Count,
+  lobbyist_totals_under_five: Count,
+  thresholds_missing: z.array(z.int().min(2000).max(2100)).max(200),
+  lookups_skipped: z.array(z.string().min(1).max(60)).max(20),
+});
+export type Form3lReport = z.infer<typeof Form3lReportSchema>;
+
+/** The run report's House Clerk block (PIPE-money-lobbying): faults, counts and entity keys only. */
+const HouseLdaReportSchema = z.strictObject({
+  faults: z.array(z.string().min(1).max(120)).max(100),
+  ld203_reports: Count,
+  ld203_lobbyist_reports_skipped: Count,
+  ld2_registrants: Count,
+  registrants_applied: Count,
+  registrants_copied_forward: Count,
+  not_found: z.array(z.string().min(1).max(200)).max(20_000),
+  joins: z.record(z.string().min(1).max(200), z.enum(['house', 'senate', 'none'])),
+  queue: z.strictObject({
+    items: Count,
+    pac_names: Count,
+    matched: Count,
+    not_entity: Count,
+    already_reviewed: Count,
+  }),
+});
+export type HouseLdaReport = z.infer<typeof HouseLdaReportSchema>;
+
+/** The run report's platform block (PIPE-money-platforms): counts of persons and platforms only. */
+const PlatformTotalsRunSchema = z.strictObject({
+  entries: Count,
+  persons: Count,
+  left_out: z.strictObject({
+    campaign_unread: Count,
+    small: Count,
+    pending: Count,
+    not_positive: Count,
+    not_platform_entity: Count,
+  }),
+  periods_without_conduits_output: Count,
+});
+export type PlatformTotalsRun = z.infer<typeof PlatformTotalsRunSchema>;
+
 /** `stage-out/s07-funding/US/run_report.ndjson.gz`: counts and ids only. */
 export const BuildRunReportSchema = z.strictObject({
   version: z.literal(1),
@@ -240,6 +348,12 @@ export const BuildRunReportSchema = z.strictObject({
   lookups_skipped_ids: z.array(z.string().min(1).max(80)).max(1000),
   /** Null on a `--spending-only` run, which copies the topic files. */
   topics: TopicsReportSchema.nullable(),
+  /** From 16; null on a `--spending-only` run, which copies the Form 3L rows and columns. */
+  form3l: Form3lReportSchema.nullable(),
+  /** From 16; null on a `--spending-only` run, which reads no House Clerk file. */
+  house_lda: HouseLdaReportSchema.nullable(),
+  /** From 16; null on a `--spending-only` run, which copies the person cycles. */
+  platform_totals: PlatformTotalsRunSchema.nullable(),
 });
 export type BuildRunReport = z.infer<typeof BuildRunReportSchema>;
 
@@ -405,6 +519,8 @@ export function composeFilers(input: FilerInputs): BMoneyFiler[] {
 
 export type ScopeInputs = {
   readonly scopes: FundingFiles['scopes'];
+  /** The periods the build loaded; `federal.cycles` when absent (PIPE-money "Cycles"). */
+  readonly loaded?: readonly number[];
   readonly ruleM: FundingFiles['ruleM'];
   readonly currentCycle: number;
   /** Per cycle: the latest coverage end in the cycle's committee summary file, null when not read. */
@@ -417,10 +533,10 @@ export type ScopeInputs = {
 /** The federal `money_scopes` row (T-money_scopes). Pure. */
 export function composeScope(input: ScopeInputs): BMoneyScope {
   const federal = input.scopes.find((scope) => scope.scope === 'federal');
-  if (federal === undefined || federal.scope !== 'federal') {
+  if (federal === undefined) {
     throw new Error('scopes.yaml has no federal entry');
   }
-  const cycles = [...federal.cycles];
+  const cycles = [...(input.loaded ?? federal.cycles)];
   const periods = cycles.map((cycle) => ({
     cycle,
     summary_through: input.summaryThrough.get(cycle) ?? null,
@@ -614,6 +730,190 @@ export function filingFacts(input: FilingFactInputs): { facts: FilingFact[]; unk
   return { facts, unknown };
 }
 
+/** The run report's Form 3L block from `Form3lRunReport`: snake case, counts and ids only. */
+export function form3lReport(
+  report: Form3lRunReport,
+  ok: boolean,
+  copiedForward: boolean,
+): Form3lReport {
+  return Form3lReportSchema.parse({
+    ok,
+    copied_forward: copiedForward,
+    list_source: report.listSource,
+    listed: report.listed,
+    read: report.read,
+    from_cache: report.fromCache,
+    unfetched: [...report.unfetched].sort((a, b) => a - b),
+    faults: report.faults.map((fault) => ({
+      file_number: fault.fileNumber,
+      reason: fault.reason,
+      line: fault.line,
+    })),
+    unlisted: report.unlisted,
+    superseded: report.superseded,
+    contained: report.contained,
+    overlaps: report.overlaps.map((pair) => ({ recipient: pair.recipient, cycle: pair.cycle })),
+    no_id_bundlers: report.noIdBundlers,
+    recipient_not_campaign: report.recipientNotCampaign,
+    suppressed: report.suppressed,
+    bundler_no_status: report.bundlerNoStatus,
+    bundler_unreconciled: report.bundlerUnreconciled,
+    rows: report.rows,
+    lobbyist_totals_stored: report.lobbyistTotalsStored,
+    lobbyist_totals_under_five: report.lobbyistTotalsUnderFive,
+    thresholds_missing: [...report.thresholdsMissing],
+    lookups_skipped: [...report.lookupsSkipped],
+  });
+}
+
+/** The individual lobbyists' Form 3L columns of a person and period, by `${person}|${cycle}`. */
+export type Form3lColumns = ReadonlyMap<string, { count: number | null; cents: number | null }>;
+
+/**
+ * Sets each federal person cycle's `form3l_lobbyist_count` and `form3l_lobbyist_cents` from
+ * `columns`; both null for a person and period it does not list (T-money_person_cycles). Pure.
+ */
+export function withForm3lColumns(
+  personCycles: readonly BMoneyPersonCycle[],
+  columns: Form3lColumns,
+): BMoneyPersonCycle[] {
+  return personCycles.map((cycle) => {
+    const value =
+      cycle.scope === 'federal'
+        ? (columns.get(`${cycle.person_key}|${String(cycle.cycle)}`) ?? null)
+        : null;
+    const count = value?.count ?? null;
+    const cents = count === null ? null : (value?.cents ?? null);
+    if (cycle.form3l_lobbyist_count === count && cycle.form3l_lobbyist_cents === cents) {
+      return cycle;
+    }
+    return BMoneyPersonCycleSchema.parse({
+      ...cycle,
+      form3l_lobbyist_count: count,
+      form3l_lobbyist_cents: cents,
+    });
+  });
+}
+
+export type PlatformTotalsInputs = {
+  readonly personCycles: readonly BMoneyPersonCycle[];
+  readonly links: readonly BFinanceFilerLink[];
+  /** Per period with a conduits output: the campaigns the stream read and its lines. */
+  readonly byCycle: PlatformInputs['byCycle'];
+  /** The build's periods. */
+  readonly cycles: readonly number[];
+  /** The entity keys of the build's entities flagged `is_platform`. */
+  readonly platformEntities: ReadonlySet<string>;
+};
+
+/**
+ * Each covered federal person cycle's `platform_totals` (PIPE-money-platforms;
+ * T-money_person_cycles): per platform a line of one of the person's P- or
+ * A-linked campaigns names, the campaigns' `total` lines summed, written only when every campaign
+ * was read by the stream, none has a `small` or `pending_conduit_rows` line for it, the sum is
+ * above zero, the count five or more, and the platform is an entity flagged `is_platform`. Every
+ * other person cycle has `[]`. The report counts persons and platforms, never an amount. Pure.
+ */
+export function composePlatformTotals(input: PlatformTotalsInputs): {
+  personCycles: BMoneyPersonCycle[];
+  report: PlatformTotalsRun;
+} {
+  const campaignsOf = new Map<string, Set<string>>();
+  for (const link of input.links) {
+    if (
+      link.scope === 'federal' &&
+      link.filer_kind === 'fec_committee' &&
+      link.fec_committee_id !== null &&
+      (link.fec_designation === 'P' || link.fec_designation === 'A')
+    ) {
+      const key = `${link.person_key}|${String(link.cycle)}`;
+      const set = campaignsOf.get(key) ?? new Set<string>();
+      set.add(link.fec_committee_id);
+      campaignsOf.set(key, set);
+    }
+  }
+  const linesOf = new Map<string, PlatformTotal[]>();
+  for (const [cycle, period] of input.byCycle) {
+    for (const line of period.lines) {
+      const key = `${String(cycle)}|${line.campaign_committee_id}`;
+      const list = linesOf.get(key) ?? [];
+      list.push(line);
+      linesOf.set(key, list);
+    }
+  }
+  const leftOut = {
+    campaign_unread: 0,
+    small: 0,
+    pending: 0,
+    not_positive: 0,
+    not_platform_entity: 0,
+  };
+  let entries = 0;
+  let persons = 0;
+  const personCycles = input.personCycles.map((cycle) => {
+    const period = input.byCycle.get(cycle.cycle);
+    const totals: BMoneyPersonCycle['platform_totals'] = [];
+    if (cycle.scope === 'federal' && cycle.coverage === 'covered' && period !== undefined) {
+      const campaigns = [
+        ...(campaignsOf.get(`${cycle.person_key}|${String(cycle.cycle)}`) ?? []),
+      ].sort(byteOrder);
+      const lines = campaigns.flatMap(
+        (campaign) => linesOf.get(`${String(cycle.cycle)}|${campaign}`) ?? [],
+      );
+      const platformIds = [...new Set(lines.map((line) => line.platform_committee_id))].sort(
+        byteOrder,
+      );
+      for (const platform of platformIds) {
+        if (campaigns.some((campaign) => !period.covered.has(campaign))) {
+          leftOut.campaign_unread += 1;
+          continue;
+        }
+        const mine = lines.filter((line) => line.platform_committee_id === platform);
+        if (mine.some((line) => line.status === 'small')) {
+          leftOut.small += 1;
+          continue;
+        }
+        if (mine.some((line) => line.status === 'pending_conduit_rows')) {
+          leftOut.pending += 1;
+          continue;
+        }
+        let cents = 0;
+        let rows = 0;
+        for (const line of mine) {
+          cents += line.cents ?? 0;
+          rows += line.rows ?? 0;
+        }
+        if (cents <= 0 || rows < 5) {
+          leftOut.not_positive += 1;
+          continue;
+        }
+        const entityKey = `fec:${platform}`;
+        if (!input.platformEntities.has(entityKey)) {
+          leftOut.not_platform_entity += 1;
+          continue;
+        }
+        totals.push({ entity_key: entityKey, amount_cents: cents, contribution_count: rows });
+      }
+    }
+    totals.sort((a, b) => byteOrder(a.entity_key, b.entity_key));
+    entries += totals.length;
+    persons += totals.length > 0 ? 1 : 0;
+    if (JSON.stringify(totals) === JSON.stringify(cycle.platform_totals)) {
+      return cycle;
+    }
+    return BMoneyPersonCycleSchema.parse({ ...cycle, platform_totals: totals });
+  });
+  return {
+    personCycles,
+    report: {
+      entries,
+      persons,
+      left_out: leftOut,
+      periods_without_conduits_output: input.cycles.filter((c) => !input.byCycle.has(c)).length,
+    },
+  };
+}
+
 // ---------------------------------------------------------------------------------------------
 // The build
 
@@ -634,6 +934,10 @@ type Outputs = {
   findings: DisplayNameFinding[];
   /** The four topic files; null when a `--spending-only` run's last good output has none. */
   topics: TopicOutputs | null;
+  /** The datasets the build read itself (`house-lda`). */
+  datasetsBuild: DatasetsBuild;
+  /** The build's non-blocking checks (`form3l`, `house_lda`). */
+  checks: StageResult['checks'];
 };
 
 type TopicOutputs = {
@@ -743,29 +1047,12 @@ async function previousTopicLinks(ctx: RunContext): Promise<BEntityTopicLink[]> 
 }
 
 /** A JSON file of the last complete `s07-funding` output, checked against `_meta.json`; else null. */
-async function previousFundingJson<T>(
+function previousFundingJson<T>(
   ctx: RunContext,
   name: string,
   schema: z.ZodType<T>,
 ): Promise<T | null> {
-  const meta = await readStageMeta(ctx.bucket, FUNDING_STAGE, MONEY_SCOPE);
-  const entry = meta?.files.find((file) => file.name === name);
-  if (entry === undefined) {
-    return null;
-  }
-  const bytes = await ctx.bucket.getBytes(
-    bucketKeys.stageOut(FUNDING_STAGE, MONEY_SCOPE, stageFileObjectName(name)),
-  );
-  if (bytes === null || createHash('sha256').update(bytes).digest('hex') !== entry.sha256) {
-    ctx.log.warn('money.input_missing', { stage: FUNDING_STAGE, scope: MONEY_SCOPE, file: name });
-    return null;
-  }
-  try {
-    const parsed = schema.safeParse(JSON.parse(Buffer.from(bytes).toString('utf8')));
-    return parsed.success ? parsed.data : null;
-  } catch {
-    return null;
-  }
+  return stageJson(ctx, FUNDING_STAGE, name, schema);
 }
 
 function topicsReport(
@@ -906,6 +1193,239 @@ async function readShared(
     headers,
     coverageEnd: makeCoverageEnd(headers, logByNumber),
     now: ctx.now.toISOString(),
+  };
+}
+
+/** The cached headers of `numbers` not yet in the headers map, added to it. */
+async function addCachedHeaders(
+  ctx: RunContext,
+  shared: Shared,
+  numbers: Iterable<number>,
+): Promise<void> {
+  const wanted = [...new Set(numbers)].filter((n) => !shared.headers.has(n));
+  if (wanted.length === 0) {
+    return;
+  }
+  const cached = await cachedHeaderNumbers(ctx);
+  const more = await loadFilingHeaders(
+    ctx,
+    wanted.filter((n) => cached.has(n)),
+  );
+  for (const [n, header] of more) {
+    shared.headers.set(n, header);
+  }
+}
+
+type Form3lOutcome = {
+  rows: BMoneyReceipt[];
+  columns: Form3lColumns;
+  /** The Form 3L file numbers the rows and the stored lobbyists' totals rest on. */
+  cited: number[];
+  report: Form3lReport;
+  check: StageResult['checks'][number];
+};
+
+/**
+ * Step 8 of PIPE-money (PIPE-money-3l): the Form 3L rows and the lobbyists' columns. When a
+ * threshold year is missing, the previous complete output's `bundled_3l` rows and columns of the
+ * periods still loaded are copied forward (a copied row takes its bundler's status of this build,
+ * and one whose bundler has none or is unreconciled is left out), and `form3l` fails.
+ */
+async function form3lStep(
+  ctx: RunContext,
+  shared: Shared,
+  input: {
+    links: readonly BFinanceFilerLink[];
+    earmarked: readonly BMoneyReceipt[];
+    lineStatus: (committeeId: string, cycle: number) => Line23Status | null;
+  },
+): Promise<Form3lOutcome> {
+  const result = await runForm3lStep(ctx, {
+    cycles: shared.cycles,
+    links: input.links,
+    earmarked: input.earmarked,
+    thresholds: shared.files.form3lThresholds,
+    log: shared.log,
+    lobbyistBundle: await loadLobbyistBundle(ctx),
+    lineStatus: input.lineStatus,
+    now: shared.now,
+  });
+  if (result.ok) {
+    const columns = new Map<string, { count: number | null; cents: number | null }>();
+    for (const total of result.lobbyistTotals) {
+      columns.set(`${total.personKey}|${String(total.cycle)}`, {
+        count: total.count,
+        cents: total.cents,
+      });
+    }
+    return {
+      rows: result.rows,
+      columns,
+      cited: result.citedFileNumbers,
+      report: form3lReport(result.report, true, false),
+      check: { name: 'form3l', passed: true, detail: `${String(result.rows.length)} rows` },
+    };
+  }
+  const loaded = new Set(shared.cycles);
+  const rows: BMoneyReceipt[] = [];
+  for (const row of (await stageFile(
+    ctx,
+    FUNDING_STAGE,
+    'money_receipts',
+    BMoneyReceiptSchema,
+    (r) => r.channel === 'bundled_3l' && loaded.has(r.cycle),
+  )) ?? []) {
+    const status = row.committee_id === null ? null : input.lineStatus(row.committee_id, row.cycle);
+    if (status === null || status === 'unreconciled') {
+      continue;
+    }
+    rows.push(
+      status === row.filer_status
+        ? row
+        : BMoneyReceiptSchema.parse({ ...row, filer_status: status }),
+    );
+  }
+  const columns = new Map<string, { count: number | null; cents: number | null }>();
+  for (const cycle of (await stageFile(
+    ctx,
+    FUNDING_STAGE,
+    'money_person_cycles',
+    BMoneyPersonCycleSchema,
+    (p) => p.scope === 'federal' && loaded.has(p.cycle) && p.form3l_lobbyist_count !== null,
+  )) ?? []) {
+    columns.set(`${cycle.person_key}|${String(cycle.cycle)}`, {
+      count: cycle.form3l_lobbyist_count,
+      cents: cycle.form3l_lobbyist_cents,
+    });
+  }
+  const years = result.report.thresholdsMissing.map(String).join(', ');
+  ctx.log.warn('money.form3l_copied_forward', {
+    rows: rows.length,
+    columns: columns.size,
+    thresholdsMissing: result.report.thresholdsMissing,
+  });
+  return {
+    rows,
+    columns,
+    cited: [...new Set(rows.flatMap((row) => row.source_files ?? []))].sort((a, b) => a - b),
+    report: form3lReport(result.report, false, true),
+    check: {
+      name: 'form3l',
+      passed: false,
+      detail: `no Form 3L threshold for ${years}; the previous rows and totals are copied forward`,
+    },
+  };
+}
+
+type RegistrantOutcome = {
+  entities: BDonorEntity[];
+  queue: RegistrantQueueItem[];
+  report: HouseLdaReport;
+  datasets: DatasetsBuild['datasets'];
+  check: StageResult['checks'][number];
+};
+
+/**
+ * The House Clerk files and the registrant fields (PIPE-money-lobbying; PIPE-money-entities):
+ * reads `house-lda`, sets the three fields of each entity with a reviewed entry, and queues the
+ * matches of the LD-203 PAC names. When the LD-203 half is not read, each still-reviewed entity
+ * keeps its fields from the previous complete output. A fault is the non-blocking `house_lda`.
+ */
+async function registrantStep(
+  ctx: RunContext,
+  shared: Shared,
+  format: HouseLdaFormat | null,
+  entities: readonly BDonorEntity[],
+): Promise<RegistrantOutcome> {
+  let read: HouseLdaRead;
+  try {
+    read = await refreshHouseLda(ctx, format);
+  } catch (error) {
+    if (!(error instanceof FetcherUnavailableError)) {
+      throw error;
+    }
+    read = { ld203: null, ld2: null, dataset: null, faults: ['fetcher_unavailable'] };
+  }
+  const reviewed = shared.files.ldaRegistrants;
+  const ld2 = read.ld2?.registrants ?? null;
+  let next: BDonorEntity[];
+  let notFound: string[] = [];
+  let joins: Record<string, 'house' | 'senate' | 'none'> = {};
+  let copied = 0;
+  if (read.ld203 === null) {
+    const reviewedKeys = new Set(reviewed.map((entry) => entry.entity));
+    const previous = new Map(
+      (
+        (await stageFile(ctx, FUNDING_STAGE, 'donor_entities', BDonorEntitySchema, (e) =>
+          reviewedKeys.has(e.source_key),
+        )) ?? []
+      ).map((e) => [e.source_key, e] as const),
+    );
+    next = entities.map((entity) => {
+      const before = previous.get(entity.source_key);
+      if (before === undefined || before.lda_registrant_ids === null) {
+        return entity;
+      }
+      copied += 1;
+      return BDonorEntitySchema.parse({
+        ...entity,
+        lda_registrant_ids: before.lda_registrant_ids,
+        lda_registrant_name: before.lda_registrant_name,
+        lda_issue_codes: before.lda_issue_codes,
+      });
+    });
+  } else {
+    const applied = applyRegistrants({ entities, reviewed, reports: read.ld203.reports, ld2 });
+    next = applied.entities;
+    notFound = applied.notFound;
+    joins = applied.joins;
+  }
+  const entityCommittees = new Set(
+    next.map((e) => e.fec_committee_id).filter((id): id is string => id !== null),
+  );
+  const proposed = proposeRegistrantLinks({
+    reports: read.ld203?.reports ?? [],
+    cm: shared.bulk.cmRows,
+    entityCommittees,
+    reviewed,
+    ld2,
+  });
+  const report = HouseLdaReportSchema.parse({
+    faults: [...read.faults],
+    ld203_reports: read.ld203?.reports.length ?? 0,
+    ld203_lobbyist_reports_skipped: read.ld203?.lobbyistReportsSkipped ?? 0,
+    ld2_registrants: ld2?.size ?? 0,
+    registrants_applied: next.filter((e) => e.lda_registrant_ids !== null).length,
+    registrants_copied_forward: copied,
+    not_found: notFound,
+    joins: Object.fromEntries(Object.entries(joins).sort(([a], [b]) => byteOrder(a, b))),
+    queue: {
+      items: proposed.queue.length,
+      pac_names: proposed.counts.pacNames,
+      matched: proposed.counts.matched,
+      not_entity: proposed.counts.notEntity,
+      already_reviewed: proposed.counts.alreadyReviewed,
+    },
+  });
+  const datasets: DatasetsBuild['datasets'] =
+    read.dataset === null
+      ? {}
+      : {
+          [HOUSE_LDA_DATASET]: {
+            edition: read.dataset.edition,
+            downloaded_on: read.dataset.downloadedOn,
+            source_url: read.dataset.sourceUrl,
+          },
+        };
+  return {
+    entities: next,
+    queue: proposed.queue,
+    report,
+    datasets,
+    check:
+      read.faults.length === 0
+        ? { name: 'house_lda', passed: true, detail: 'read' }
+        : { name: 'house_lda', passed: false, detail: read.faults.join(', ').slice(0, 2000) },
   };
 }
 
@@ -1214,6 +1734,7 @@ async function fullBuild(
   ctx: RunContext,
   shared: Shared,
   topicFiles: TopicStepInput['files'],
+  houseLdaFormat: HouseLdaFormat | null,
 ): Promise<Outputs> {
   const { files, cycles, currentCycle, bulk, linkOut, idx, now } = shared;
   const raw = await loadRawOutputs(ctx, cycles);
@@ -1264,7 +1785,29 @@ async function fullBuild(
     now,
   });
   const spending = spendingOf(shared, ctx);
-  const kept = keepRows([...rawRows, ...direct.rows, ...spending.rows], idx, platforms);
+  const base = keepRows([...rawRows, ...direct.rows, ...spending.rows], idx, platforms);
+
+  // Form 3L (step 8): after the statuses and the earmarked rows, before the entities, so each
+  // bundler gets its entity and a filer row for the period (money_gate_01).
+  const form3l = await form3lStep(ctx, shared, {
+    links: linkOut.links,
+    earmarked: base.rows.filter((row) => row.channel === 'earmarked_through'),
+    lineStatus: (committeeId, cycle) => {
+      const key = `${String(cycle)}|${committeeId}`;
+      return bulk.cm.has(key) || raw.checks.has(key) ? line23(committeeId, cycle).status : null;
+    },
+  });
+  await addCachedHeaders(ctx, shared, [
+    ...form3l.cited,
+    ...form3l.rows.flatMap((row) => row.source_files ?? []),
+  ]);
+  const withForm3l = keepRows([...base.rows, ...form3l.rows], idx, platforms);
+  const kept: RowFilter = {
+    rows: withForm3l.rows,
+    dropped: Object.fromEntries(
+      Object.entries(base.dropped).map(([k, v]) => [k, v + (withForm3l.dropped[k] ?? 0)]),
+    ),
+  };
 
   // Entities.
   const conduits: ConduitRecord[] = [...(await loadConduitState(ctx))];
@@ -1417,7 +1960,10 @@ async function fullBuild(
     topicCommitteeIds: topic.build.topicCommitteeIds,
     now,
   });
-  const entityKeys = new Set(entityBuild.entities.map((e) => e.source_key));
+  // The House Clerk files and the registrant fields (PIPE-money-lobbying), after the entities.
+  const registrants = await registrantStep(ctx, shared, houseLdaFormat, entityBuild.entities);
+  const entities = registrants.entities;
+  const entityKeys = new Set(entities.map((e) => e.source_key));
   const receipts = kept.rows.filter((row) => entityKeys.has(row.entity_key));
   const dropped: Record<string, number> = {
     ...kept.dropped,
@@ -1434,6 +1980,18 @@ async function fullBuild(
     certified: new Set(certified.filter((r) => r.kind === 'general').map((r) => r.office_key)),
     rows: receipts,
   });
+  // The lobbyists' Form 3L columns, then the platform totals (PIPE-money-platforms).
+  const platformInputs = await loadPlatformInputs(ctx, cycles);
+  const platformTotals = composePlatformTotals({
+    personCycles: withForm3lColumns(windows.personCycles, form3l.columns),
+    links: linkOut.links,
+    byCycle: platformInputs.byCycle,
+    cycles,
+    platformEntities: new Set(
+      entities.filter((e) => e.is_platform === true).map((e) => e.source_key),
+    ),
+  });
+  const personCycles = platformTotals.personCycles;
   const comparisons = buildComparisons({
     rows: receipts,
     links: linkOut.links,
@@ -1450,7 +2008,7 @@ async function fullBuild(
   const statusFor = statusForOf(shared, ctx);
   let filers = composeFilers({
     cycles,
-    entities: entityBuild.entities,
+    entities,
     rows: receipts,
     spenders: spending.spenders,
     statusFor,
@@ -1464,19 +2022,24 @@ async function fullBuild(
   });
   const scope = composeScope({
     scopes: files.scopes,
+    loaded: cycles,
     ruleM: files.ruleM,
     currentCycle,
     summaryThrough: summaryThroughOf(bulk, cycles),
     spendingThrough: bulk.spendingEditions,
     now,
   });
-  const factBuild = filingFacts(factInputs(shared, citedNumbers(receipts, filers)));
+  // The cited filings: the rows' and filers' file numbers, and the Form 3L reports the stored
+  // lobbyists' totals rest on (their facts come from the header cache the Form 3L reads fill).
+  const cited = () => new Set([...citedNumbers(receipts, filers), ...form3l.cited]);
+  const factBuild = filingFacts(factInputs(shared, cited()));
   filers = withKnownNumbers(filers, new Set(factBuild.unknown));
   // A row's own files always have a fact (each came from a source row); recheck after the cut.
-  const finalFacts = filingFacts(factInputs(shared, citedNumbers(receipts, filers)));
+  const finalFacts = filingFacts(factInputs(shared, cited()));
 
   const rawReport = await rawRunReport(ctx);
-  const designations = new Map(entityBuild.entities.map((e) => [e.source_key, e.fec_designation]));
+  const designations = new Map(entities.map((e) => [e.source_key, e.fec_designation]));
+  const platformLines = [...platformInputs.byCycle.values()].flatMap((period) => period.lines);
   const reports = buildReports({
     cycles,
     generatedAt: now,
@@ -1493,6 +2056,8 @@ async function fullBuild(
     displayNames: entityBuild.queues.displayNames,
     groups: entityBuild.queues.groups,
     quotesFailed: entityBuild.queues.quotesFailed,
+    registrantQueue: registrants.queue,
+    platformTotals: { conduitsOutput: platformInputs.conduitsOutput, totals: platformLines },
   });
 
   const unreconciled = [...raw.checks.values()].filter(
@@ -1510,9 +2075,9 @@ async function fullBuild(
       raw_rows: rawRows.length,
       direct_rows: direct.rows.length,
       spending_rows: spending.rows.length,
-      entities: entityBuild.entities.length,
+      entities: entities.length,
       filers: filers.length,
-      person_cycles: windows.personCycles.length,
+      person_cycles: personCycles.length,
       comparisons: comparisons.length,
       finance_links: linkOut.links.length,
       filing_facts: finalFacts.facts.length,
@@ -1521,6 +2086,7 @@ async function fullBuild(
       held_spenders: spending.heldQueue.length,
       earmark_rows_excluded: direct.counts.earmarkRowsExcluded,
       rows_without_through: direct.counts.rowsWithoutThrough,
+      bundled_3l_rows: receipts.filter((row) => row.channel === 'bundled_3l').length,
     },
     dropped: {
       ...dropped,
@@ -1536,9 +2102,12 @@ async function fullBuild(
     lookups_skipped: evidence.lookupsSkipped.length,
     lookups_skipped_ids: evidence.lookupsSkipped.slice(0, 1000),
     topics: topicsReport(topicFiles, topic.build, topic.report),
+    form3l: form3l.report,
+    house_lda: registrants.report,
+    platform_totals: platformTotals.report,
   };
   return {
-    entities: bySourceKey([...entityBuild.entities]),
+    entities: bySourceKey([...entities]),
     names: bySourceKey([...entityBuild.names]),
     groups: bySourceKey([...entityBuild.groups]),
     entityLinks: bySourceKey([...entityBuild.links]),
@@ -1546,7 +2115,7 @@ async function fullBuild(
     filers,
     financeLinks: bySourceKey([...linkOut.links]),
     receipts: bySourceKey([...receipts]),
-    personCycles: bySourceKey([...windows.personCycles]),
+    personCycles: bySourceKey([...personCycles]),
     comparisons: bySourceKey([...comparisons]),
     facts: finalFacts.facts,
     reports,
@@ -1558,6 +2127,8 @@ async function fullBuild(
       queues: topic.build.queues,
       checks: topic.checks,
     },
+    datasetsBuild: { version: 1, datasets: registrants.datasets },
+    checks: [form3l.check, registrants.check],
   };
 }
 
@@ -1667,8 +2238,10 @@ async function spendingOnlyBuild(ctx: RunContext, shared: Shared): Promise<Outpu
     topicCommitteeIds: new Set(),
     now,
   });
+  // A platform's entity comes from the full build; the daily run copies the entities.
   const newEntities = fresh.entities.filter(
-    (e) => e.entity_type === 'fec_committee' && !prevKeys.has(e.source_key),
+    (e) =>
+      e.entity_type === 'fec_committee' && e.is_platform !== true && !prevKeys.has(e.source_key),
   );
   const newKeys = new Set(newEntities.map((e) => e.source_key));
   const entities = [...prevEntities, ...newEntities];
@@ -1812,6 +2385,9 @@ async function spendingOnlyBuild(ctx: RunContext, shared: Shared): Promise<Outpu
     lookups_skipped: 0,
     lookups_skipped_ids: [],
     topics: null,
+    form3l: null,
+    house_lda: null,
+    platform_totals: null,
   };
   const prevNames = prev.donor_entity_names as BDonorEntityName[];
   return {
@@ -1830,6 +2406,11 @@ async function spendingOnlyBuild(ctx: RunContext, shared: Shared): Promise<Outpu
     report,
     findings: [],
     topics: await previousTopicOutputs(ctx),
+    datasetsBuild: (await previousFundingJson(ctx, DATASETS_BUILD_FILE, DatasetsBuildSchema)) ?? {
+      version: 1,
+      datasets: {},
+    },
+    checks: [],
   };
 }
 
@@ -1908,6 +2489,16 @@ async function writeOutputs(out: StageOutput, outputs: Outputs): Promise<StageRe
       ),
     );
   }
+  if (out.writeJson === undefined) {
+    throw new Error('the stage writer writes no JSON file');
+  }
+  written.push(
+    await out.writeJson(
+      DATASETS_BUILD_FILE,
+      DatasetsBuildSchema.parse(outputs.datasetsBuild),
+      DatasetsBuildSchema,
+    ),
+  );
   written.push(await writeStageRows(out, FILING_FACTS_FILE, FilingFactSchema, outputs.facts));
   for (const report of outputs.reports) {
     const schema = REPORT_SCHEMAS[report.name] as z.ZodType<Record<string, unknown>>;
@@ -1928,9 +2519,9 @@ async function build(
   out: StageOutput,
 ): Promise<StageResult> {
   const files = deps.fundingFiles ?? loadFundingFiles(repoRoot());
-  const cycles = federalCycles(files).sort((a, b) => a - b);
+  const scopeCycles = federalCycles(files).sort((a, b) => a - b);
   const currentCycle = cycleOfDate(ctx.today);
-  if (!cycles.includes(currentCycle)) {
+  if (!scopeCycles.includes(currentCycle)) {
     ctx.log.error('money.current_cycle_missing', { cycle: currentCycle });
     return failed(
       'current_cycle_loaded',
@@ -1939,12 +2530,36 @@ async function build(
   }
   let outputs: Outputs;
   let datasets: StageResult['datasets'];
+  const periodChecks: StageResult['checks'][number][] = [];
   try {
+    // A closed period whose bulk output lacks a core parse is left out of this run (PIPE-money
+    // "Cycles"): its person cycles read `window_gap` and `cycle_inputs:<cycle>` fails, not blocking.
+    const periods = await loadedPeriods(ctx, scopeCycles, currentCycle);
+    for (const left of periods.leftOut) {
+      ctx.log.warn('money.cycle_left_out', { cycle: left.cycle, missing: left.missing });
+      periodChecks.push({
+        name: `cycle_inputs:${String(left.cycle)}`,
+        passed: false,
+        detail: `missing ${left.missing.join(', ')}`,
+      });
+    }
+    const cycles = periods.cycles;
     const shared = await readShared(ctx, files, cycles, currentCycle);
-    datasets = shared.bulk.datasets;
+    const loaded = new Set(cycles);
+    datasets = Object.fromEntries(
+      Object.entries(shared.bulk.datasets).filter(([key]) => {
+        const cycle = /@(\d{4})$/.exec(key)?.[1];
+        return cycle === undefined || loaded.has(Number(cycle));
+      }),
+    );
     outputs = opts.spendingOnly
       ? await spendingOnlyBuild(ctx, shared)
-      : await fullBuild(ctx, shared, deps.topicFiles ?? loadTopicFiles(repoRoot()));
+      : await fullBuild(
+          ctx,
+          shared,
+          deps.topicFiles ?? loadTopicFiles(repoRoot()),
+          opts.houseLdaFormat === undefined ? HOUSE_LDA_FORMAT : opts.houseLdaFormat,
+        );
   } catch (error) {
     if (error instanceof MissingInput) {
       return failed(`input:${error.stage}`, error.detail);
@@ -1976,6 +2591,8 @@ async function build(
         passed: true,
         detail: `${String(outputs.report.headers_pending)} report headers wait for a later run`,
       },
+      ...periodChecks,
+      ...outputs.checks,
     ],
     datasets,
   };

@@ -1,14 +1,22 @@
 // The inputs `money-raw` and `money-build` share: the newest complete outputs of the earlier money
 // stages read through their `_meta.json` (PIPE-runner rule 1), the filings log, the conduit list,
 // the dispute filings, and the indexes over the link rows both commands need. Read-only.
+import { createHash } from 'node:crypto';
 import type { BOfficeholder } from '@citizenrun/shared';
 import { BFinanceFilerLinkSchema, BMoneyReceiptSchema } from '@citizenrun/shared/kinds';
 import type { z } from 'zod';
 import { bucketKeys } from '../lib/bucket.ts';
 import { NdjsonLineError, readNdjsonGz } from '../lib/ndjson.ts';
-import { StageOutputMismatchError, StageOutputMissingError, readStageMeta } from '../lib/runner.ts';
+import {
+  StageOutputMismatchError,
+  StageOutputMissingError,
+  readStageMeta,
+  stageFileObjectName,
+} from '../lib/runner.ts';
 import type { RunContext, StageId, StageMeta } from '../lib/runner.ts';
 import { EcParsedRowSchema } from '../sources/fec/ec.ts';
+import { LobbyistBundleRowSchema } from '../sources/fec/lobbyist-bundle.ts';
+import type { LobbyistBundleRow } from '../sources/fec/lobbyist-bundle.ts';
 import { bulkFileName } from './bulk.ts';
 import {
   ConduitsStateSchema,
@@ -20,6 +28,8 @@ import { readStageRows } from './inputs.ts';
 import type { FederalOffice } from './inputs.ts';
 import { LinkCheckedRowSchema, LinkUnregisteredRowSchema } from './links.ts';
 import { cycleEnd, cycleStart } from './period.ts';
+import { PlatformCampaignsSchema, PlatformTotalSchema, platformFiles } from './platforms.ts';
+import type { PlatformTotal } from './platforms.ts';
 import { RawCheckLineSchema } from './types.ts';
 import type {
   BFinanceFilerLink,
@@ -136,6 +146,147 @@ export async function requiredMeta(ctx: RunContext, stage: StageId): Promise<Sta
     throw new MissingInput(stage, 'no complete output');
   }
   return meta;
+}
+
+/**
+ * A JSON file of a stage's newest complete output, checked against its `_meta.json`; null when
+ * the output lacks it, its bytes differ, or it does not parse with `schema`.
+ */
+export async function stageJson<T>(
+  ctx: RunContext,
+  stage: StageId,
+  name: string,
+  schema: z.ZodType<T>,
+  meta?: StageMeta | null,
+): Promise<T | null> {
+  const known = meta === undefined ? await readStageMeta(ctx.bucket, stage, MONEY_SCOPE) : meta;
+  const entry = known?.files.find((file) => file.name === name);
+  if (entry === undefined) {
+    return null;
+  }
+  const bytes = await ctx.bucket.getBytes(
+    bucketKeys.stageOut(stage, MONEY_SCOPE, stageFileObjectName(name)),
+  );
+  if (bytes === null || createHash('sha256').update(bytes).digest('hex') !== entry.sha256) {
+    ctx.log.warn('money.input_missing', { stage, scope: MONEY_SCOPE, file: name });
+    return null;
+  }
+  try {
+    const parsed = schema.safeParse(JSON.parse(Buffer.from(bytes).toString('utf8')));
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// The loaded periods
+
+/** The parses a closed period needs in the newest `s07-money-bulk` output to be loaded (PIPE-money "Cycles"). */
+export const CORE_BULK_DATASETS = [
+  'fec-cm',
+  'fec-cn',
+  'fec-ccl',
+  'fec-pas2',
+  'fec-oth',
+  'fec-committee-summary',
+  'fec-candidate-summary',
+] as const;
+
+export type LoadedPeriods = {
+  /** The periods this run builds, ascending. */
+  readonly cycles: number[];
+  /** Each closed period left out, with the core parses its bulk output lacks. */
+  readonly leftOut: { cycle: number; missing: string[] }[];
+};
+
+/**
+ * The build's periods: every period of `federal.cycles` but a closed one (below `currentCycle`)
+ * whose newest `s07-money-bulk` output lacks a core parse. The current period is always kept; a
+ * missing parse of it is the blocking `input:s07-money-bulk` of the bulk read.
+ */
+export async function loadedPeriods(
+  ctx: RunContext,
+  scopeCycles: readonly number[],
+  currentCycle: number,
+): Promise<LoadedPeriods> {
+  const meta = await requiredMeta(ctx, BULK_STAGE);
+  const names = new Set(meta.files.map((file) => file.name));
+  const cycles: number[] = [];
+  const leftOut: { cycle: number; missing: string[] }[] = [];
+  for (const cycle of [...new Set(scopeCycles)].sort((a, b) => a - b)) {
+    const missing =
+      cycle >= currentCycle
+        ? []
+        : CORE_BULK_DATASETS.filter((dataset) => !names.has(bulkFileName(dataset, cycle)));
+    if (missing.length === 0) {
+      cycles.push(cycle);
+    } else {
+      leftOut.push({ cycle, missing: [...missing] });
+    }
+  }
+  return { cycles, leftOut };
+}
+
+/** The `fec-lobbyist-bundle` rows of the newest `s07-money-bulk` output; none when it has none. */
+export async function loadLobbyistBundle(ctx: RunContext): Promise<LobbyistBundleRow[]> {
+  const meta = await readStageMeta(ctx.bucket, BULK_STAGE, MONEY_SCOPE);
+  const name = bulkFileName('fec-lobbyist-bundle', null);
+  if (meta === null || !meta.files.some((file) => file.name === name)) {
+    return [];
+  }
+  return (await stageFile(ctx, BULK_STAGE, name, LobbyistBundleRowSchema)) ?? [];
+}
+
+// ---------------------------------------------------------------------------------------------
+// The platform totals (PIPE-money-platforms "Where the totals go")
+
+export type PlatformInputs = {
+  /** The conduits run that wrote the files (its `_meta.json` `finished_at`); null with no output. */
+  readonly conduitsOutput: string | null;
+  /** Per period with a `platform-campaigns-<cycle>.json`: the campaigns read and the lines. */
+  readonly byCycle: ReadonlyMap<number, { covered: ReadonlySet<string>; lines: PlatformTotal[] }>;
+};
+
+/**
+ * Every `platform_totals_<cycle>` and `platform-campaigns-<cycle>.json` of the newest complete
+ * `s07-money-conduits` output for the build's periods. A period whose campaigns file is absent
+ * has no entry, and its person cycles keep `[]`.
+ */
+export async function loadPlatformInputs(
+  ctx: RunContext,
+  cycles: readonly number[],
+): Promise<PlatformInputs> {
+  const meta = await readStageMeta(ctx.bucket, CONDUITS_STAGE, MONEY_SCOPE);
+  const byCycle = new Map<number, { covered: ReadonlySet<string>; lines: PlatformTotal[] }>();
+  if (meta === null) {
+    return { conduitsOutput: null, byCycle };
+  }
+  for (const cycle of cycles) {
+    const names = platformFiles(cycle);
+    const campaigns = await stageJson(
+      ctx,
+      CONDUITS_STAGE,
+      names.campaigns,
+      PlatformCampaignsSchema,
+      meta,
+    );
+    if (campaigns === null || campaigns.cycle !== cycle) {
+      continue;
+    }
+    const listed = meta.files.some((file) => file.name === names.totals);
+    const lines = listed
+      ? await stageFile(ctx, CONDUITS_STAGE, names.totals, PlatformTotalSchema)
+      : [];
+    if (lines === null) {
+      continue;
+    }
+    byCycle.set(cycle, {
+      covered: new Set(campaigns.covered_campaigns),
+      lines: lines.filter((line) => line.cycle === cycle),
+    });
+  }
+  return { conduitsOutput: meta.finished_at, byCycle };
 }
 
 // ---------------------------------------------------------------------------------------------

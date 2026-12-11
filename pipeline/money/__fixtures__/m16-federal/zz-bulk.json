@@ -1,0 +1,441 @@
+{
+  "files": {
+    "fec_cm_2022": [
+      {
+        "cycle": 2022,
+        "committeeId": "C99999103",
+        "name": "FIXTURE TWO FOR SENATE",
+        "designation": "P",
+        "type": "S",
+        "filingFrequency": "Q",
+        "orgType": null,
+        "connectedOrgName": null,
+        "candidateId": "S6ZZ00002"
+      }
+    ],
+    "fec_cn_2022": [],
+    "fec_pas2_2022": [],
+    "fec_oth_2022": [],
+    "fec_webk_2022": [],
+    "fec_committee_summary_2022": [],
+    "fec_candidate_summary_2022": [],
+    "fec_cm_2024": [
+      {
+        "cycle": 2024,
+        "committeeId": "C99999101",
+        "name": "FIXTURE ONE FOR CONGRESS",
+        "designation": "P",
+        "type": "H",
+        "filingFrequency": "Q",
+        "orgType": null,
+        "connectedOrgName": null,
+        "candidateId": "H6ZZ01001"
+      },
+      {
+        "cycle": 2024,
+        "committeeId": "C99999102",
+        "name": "FIXTURE ONE VICTORY COMMITTEE",
+        "designation": "A",
+        "type": "H",
+        "filingFrequency": "Q",
+        "orgType": null,
+        "connectedOrgName": null,
+        "candidateId": "H6ZZ01001"
+      },
+      {
+        "cycle": 2024,
+        "committeeId": "C99999103",
+        "name": "FIXTURE TWO FOR SENATE",
+        "designation": "P",
+        "type": "S",
+        "filingFrequency": "Q",
+        "orgType": null,
+        "connectedOrgName": null,
+        "candidateId": "S6ZZ00002"
+      },
+      {
+        "cycle": 2024,
+        "committeeId": "C99999104",
+        "name": "FIXTURE TWO SENATE COMMITTEE",
+        "designation": "A",
+        "type": "S",
+        "filingFrequency": "Q",
+        "orgType": null,
+        "connectedOrgName": null,
+        "candidateId": "S6ZZ00002"
+      },
+      {
+        "cycle": 2024,
+        "committeeId": "C99999105",
+        "name": "FIXTURE THREE FOR CONGRESS",
+        "designation": "P",
+        "type": "H",
+        "filingFrequency": "Q",
+        "orgType": null,
+        "connectedOrgName": null,
+        "candidateId": "H6ZZ03003"
+      },
+      {
+        "cycle": 2024,
+        "committeeId": "C99999106",
+        "name": "FIXTURE FIVE FOR CONGRESS",
+        "designation": "P",
+        "type": "H",
+        "filingFrequency": "Q",
+        "orgType": null,
+        "connectedOrgName": null,
+        "candidateId": "H6ZZ05005"
+      },
+      {
+        "cycle": 2024,
+        "committeeId": "C99999107",
+        "name": "FIXTURE FOUR FOR CONGRESS",
+        "designation": "P",
+        "type": "H",
+        "filingFrequency": "Q",
+        "orgType": null,
+        "connectedOrgName": null,
+        "candidateId": "H6ZZ04004"
+      },
+      {
+        "cycle": 2024,
+        "committeeId": "C99999108",
+        "name": "FIXTURE FOUR ACTION COMMITTEE",
+        "designation": "A",
+        "type": "H",
+        "filingFrequency": "Q",
+        "orgType": null,
+        "connectedOrgName": null,
+        "candidateId": "H6ZZ04004"
+      }
+    ],
+    "fec_cn_2024": [],
+    "fec_ccl_2024": [
+      { "cycle": 2024, "candidateId": "H6ZZ01001", "candidateElectionYear": 2024, "fecElectionYear": 2024, "committeeId": "C99999101", "committeeType": "H", "designation": "P", "linkageId": "9102401" },
+      { "cycle": 2024, "candidateId": "H6ZZ01001", "candidateElectionYear": 2024, "fecElectionYear": 2024, "committeeId": "C99999102", "committeeType": "H", "designation": "A", "linkageId": "9102402" },
+      { "cycle": 2024, "candidateId": "S6ZZ00002", "candidateElectionYear": 2028, "fecElectionYear": 2024, "committeeId": "C99999103", "committeeType": "S", "designation": "P", "linkageId": "9102403" },
+      { "cycle": 2024, "candidateId": "S6ZZ00002", "candidateElectionYear": 2028, "fecElectionYear": 2024, "committeeId": "C99999104", "committeeType": "S", "designation": "A", "linkageId": "9102404" },
+      { "cycle": 2024, "candidateId": "H6ZZ03003", "candidateElectionYear": 2024, "fecElectionYear": 2024, "committeeId": "C99999105", "committeeType": "H", "designation": "P", "linkageId": "9102405" },
+      { "cycle": 2024, "candidateId": "H6ZZ05005", "candidateElectionYear": 2024, "fecElectionYear": 2024, "committeeId": "C99999106", "committeeType": "H", "designation": "P", "linkageId": "9102406" },
+      { "cycle": 2024, "candidateId": "H6ZZ04004", "candidateElectionYear": 2024, "fecElectionYear": 2024, "committeeId": "C99999107", "committeeType": "H", "designation": "P", "linkageId": "9102407" },
+      { "cycle": 2024, "candidateId": "H6ZZ04004", "candidateElectionYear": 2024, "fecElectionYear": 2024, "committeeId": "C99999108", "committeeType": "H", "designation": "A", "linkageId": "9102408" }
+    ],
+    "fec_pas2_2024": [],
+    "fec_oth_2024": [],
+    "fec_webk_2024": [],
+    "fec_committee_summary_2024": [
+      { "cycle": 2024, "committeeId": "C99999101", "line23Cents": 0, "coverageEnd": "2024-12-31", "totalReceiptsCents": 1000000, "individualContributionsCents": 1000000, "otherCommitteeContributionsCents": 0, "partyContributionsCents": 0, "totalDisbursementsCents": 900000 }
+    ],
+    "fec_candidate_summary_2024": [],
+    "fec_ie_2024": [],
+    "fec_comm_costs_2024": [],
+    "fec_ec_2024": [],
+    "fec_cm_2026": [
+      {
+        "cycle": 2026,
+        "committeeId": "C99999101",
+        "name": "FIXTURE ONE FOR CONGRESS",
+        "designation": "P",
+        "type": "H",
+        "filingFrequency": "Q",
+        "orgType": null,
+        "connectedOrgName": null,
+        "candidateId": "H6ZZ01001"
+      },
+      {
+        "cycle": 2026,
+        "committeeId": "C99999102",
+        "name": "FIXTURE ONE VICTORY COMMITTEE",
+        "designation": "A",
+        "type": "H",
+        "filingFrequency": "Q",
+        "orgType": null,
+        "connectedOrgName": null,
+        "candidateId": "H6ZZ01001"
+      },
+      {
+        "cycle": 2026,
+        "committeeId": "C99999103",
+        "name": "FIXTURE TWO FOR SENATE",
+        "designation": "P",
+        "type": "S",
+        "filingFrequency": "Q",
+        "orgType": null,
+        "connectedOrgName": null,
+        "candidateId": "S6ZZ00002"
+      },
+      {
+        "cycle": 2026,
+        "committeeId": "C99999104",
+        "name": "FIXTURE TWO SENATE COMMITTEE",
+        "designation": "A",
+        "type": "S",
+        "filingFrequency": "Q",
+        "orgType": null,
+        "connectedOrgName": null,
+        "candidateId": "S6ZZ00002"
+      },
+      {
+        "cycle": 2026,
+        "committeeId": "C99999105",
+        "name": "FIXTURE THREE FOR CONGRESS",
+        "designation": "P",
+        "type": "H",
+        "filingFrequency": "Q",
+        "orgType": null,
+        "connectedOrgName": null,
+        "candidateId": "H6ZZ03003"
+      },
+      {
+        "cycle": 2026,
+        "committeeId": "C99999106",
+        "name": "FIXTURE FIVE FOR CONGRESS",
+        "designation": "P",
+        "type": "H",
+        "filingFrequency": "Q",
+        "orgType": null,
+        "connectedOrgName": null,
+        "candidateId": "H6ZZ05005"
+      },
+      {
+        "cycle": 2026,
+        "committeeId": "C99999107",
+        "name": "FIXTURE FOUR FOR CONGRESS",
+        "designation": "P",
+        "type": "H",
+        "filingFrequency": "Q",
+        "orgType": null,
+        "connectedOrgName": null,
+        "candidateId": "H6ZZ04004"
+      },
+      {
+        "cycle": 2026,
+        "committeeId": "C99999108",
+        "name": "FIXTURE FOUR ACTION COMMITTEE",
+        "designation": "A",
+        "type": "H",
+        "filingFrequency": "Q",
+        "orgType": null,
+        "connectedOrgName": null,
+        "candidateId": "H6ZZ04004"
+      },
+      {
+        "cycle": 2026,
+        "committeeId": "C99999601",
+        "name": "FIXTURE ONE LEADERSHIP PAC",
+        "designation": "D",
+        "type": "Q",
+        "filingFrequency": "Q",
+        "orgType": null,
+        "connectedOrgName": null,
+        "candidateId": null
+      },
+      {
+        "cycle": 2026,
+        "committeeId": "C99999602",
+        "name": "FIXTURE THREE LEADERSHIP PAC",
+        "designation": "D",
+        "type": "Q",
+        "filingFrequency": "Q",
+        "orgType": null,
+        "connectedOrgName": null,
+        "candidateId": null
+      },
+      {
+        "cycle": 2026,
+        "committeeId": "C99999701",
+        "name": "DISTILLED SPIRITS COUNCIL OF THE UNITED STATES INC PAC",
+        "designation": "B",
+        "type": "Q",
+        "filingFrequency": "Q",
+        "orgType": "T",
+        "connectedOrgName": "DISTILLED SPIRITS COUNCIL OF THE U.S., INC.",
+        "candidateId": null
+      },
+      {
+        "cycle": 2026,
+        "committeeId": "C99999702",
+        "name": "AMERICAN MOTORCYCLIST PAC",
+        "designation": "B",
+        "type": "Q",
+        "filingFrequency": "Q",
+        "orgType": "M",
+        "connectedOrgName": "AMERICAN MOTORCYCLIST ASSOCIATION",
+        "candidateId": null
+      },
+      {
+        "cycle": 2026,
+        "committeeId": "C99999801",
+        "name": "FIXTURE GIVING PLATFORM",
+        "designation": "U",
+        "type": "Q",
+        "filingFrequency": "Q",
+        "orgType": null,
+        "connectedOrgName": null,
+        "candidateId": null
+      },
+      {
+        "cycle": 2026,
+        "committeeId": "C99999901",
+        "name": "FIXTURE BUNDLER ONE PAC",
+        "designation": "U",
+        "type": "Q",
+        "filingFrequency": "Q",
+        "orgType": null,
+        "connectedOrgName": "FIXTURE BUNDLER ONE ORG",
+        "candidateId": null
+      },
+      {
+        "cycle": 2026,
+        "committeeId": "C99999902",
+        "name": "FIXTURE BUNDLER TWO PAC",
+        "designation": "B",
+        "type": "Q",
+        "filingFrequency": "Q",
+        "orgType": null,
+        "connectedOrgName": "FIXTURE BUNDLER TWO ORG",
+        "candidateId": null
+      }
+    ],
+    "fec_cn_2026": [],
+    "fec_ccl_2026": [
+      { "cycle": 2026, "candidateId": "H6ZZ01001", "candidateElectionYear": 2026, "fecElectionYear": 2026, "committeeId": "C99999101", "committeeType": "H", "designation": "P", "linkageId": "9102601" },
+      { "cycle": 2026, "candidateId": "H6ZZ01001", "candidateElectionYear": 2026, "fecElectionYear": 2026, "committeeId": "C99999102", "committeeType": "H", "designation": "A", "linkageId": "9102602" },
+      { "cycle": 2026, "candidateId": "S6ZZ00002", "candidateElectionYear": 2028, "fecElectionYear": 2026, "committeeId": "C99999103", "committeeType": "S", "designation": "P", "linkageId": "9102603" },
+      { "cycle": 2026, "candidateId": "S6ZZ00002", "candidateElectionYear": 2028, "fecElectionYear": 2026, "committeeId": "C99999104", "committeeType": "S", "designation": "A", "linkageId": "9102604" },
+      { "cycle": 2026, "candidateId": "H6ZZ03003", "candidateElectionYear": 2026, "fecElectionYear": 2026, "committeeId": "C99999105", "committeeType": "H", "designation": "P", "linkageId": "9102605" },
+      { "cycle": 2026, "candidateId": "H6ZZ05005", "candidateElectionYear": 2026, "fecElectionYear": 2026, "committeeId": "C99999106", "committeeType": "H", "designation": "P", "linkageId": "9102606" },
+      { "cycle": 2026, "candidateId": "H6ZZ04004", "candidateElectionYear": 2026, "fecElectionYear": 2026, "committeeId": "C99999107", "committeeType": "H", "designation": "P", "linkageId": "9102607" },
+      { "cycle": 2026, "candidateId": "H6ZZ04004", "candidateElectionYear": 2026, "fecElectionYear": 2026, "committeeId": "C99999108", "committeeType": "H", "designation": "A", "linkageId": "9102608" }
+    ],
+    "fec_pas2_2026": [
+      {
+        "source": "pas2",
+        "cycle": 2026,
+        "committeeId": "C99999701",
+        "reportType": "Q3",
+        "amendment": "N",
+        "electionCode": "G2026",
+        "transactionType": "24K",
+        "entityType": "CCM",
+        "date": "2026-08-15",
+        "amountCents": 250000,
+        "otherId": "C99999101",
+        "candidateId": "H6ZZ01001",
+        "fileNumber": 9100701,
+        "memo": false,
+        "earmark": false,
+        "transactionId": null
+      },
+      {
+        "source": "pas2",
+        "cycle": 2026,
+        "committeeId": "C99999702",
+        "reportType": "Q3",
+        "amendment": "N",
+        "electionCode": "G2026",
+        "transactionType": "24K",
+        "entityType": "CCM",
+        "date": "2026-08-16",
+        "amountCents": 150000,
+        "otherId": "C99999101",
+        "candidateId": "H6ZZ01001",
+        "fileNumber": 9100702,
+        "memo": false,
+        "earmark": false,
+        "transactionId": null
+      }
+    ],
+    "fec_oth_2026": [],
+    "fec_webk_2026": [],
+    "fec_committee_summary_2026": [
+      { "cycle": 2026, "committeeId": "C99999101", "line23Cents": 0, "coverageEnd": "2026-09-30", "totalReceiptsCents": 2000000, "individualContributionsCents": 1500000, "otherCommitteeContributionsCents": 500000, "partyContributionsCents": 0, "totalDisbursementsCents": 1500000 },
+      { "cycle": 2026, "committeeId": "C99999701", "line23Cents": 250000, "coverageEnd": "2026-09-30", "totalReceiptsCents": 500000, "individualContributionsCents": 0, "otherCommitteeContributionsCents": 0, "partyContributionsCents": 0, "totalDisbursementsCents": 250000 },
+      { "cycle": 2026, "committeeId": "C99999702", "line23Cents": 150000, "coverageEnd": "2026-09-30", "totalReceiptsCents": 400000, "individualContributionsCents": 0, "otherCommitteeContributionsCents": 0, "partyContributionsCents": 0, "totalDisbursementsCents": 150000 },
+      { "cycle": 2026, "committeeId": "C99999901", "line23Cents": 600000, "coverageEnd": "2026-09-30", "totalReceiptsCents": 800000, "individualContributionsCents": 0, "otherCommitteeContributionsCents": 0, "partyContributionsCents": 0, "totalDisbursementsCents": 600000 },
+      { "cycle": 2026, "committeeId": "C99999902", "line23Cents": 0, "coverageEnd": "2026-09-30", "totalReceiptsCents": 300000, "individualContributionsCents": 0, "otherCommitteeContributionsCents": 0, "partyContributionsCents": 0, "totalDisbursementsCents": 0 }
+    ],
+    "fec_candidate_summary_2026": [],
+    "fec_ie_2026": [],
+    "fec_comm_costs_2026": [],
+    "fec_ec_2026": [],
+    "fec_lobbyist": [
+      { "committeeId": "C99999701", "isLobbyist": true },
+      { "committeeId": "C99999702", "isLobbyist": true },
+      { "committeeId": "C99999902", "isLobbyist": true }
+    ],
+    "fec_lobbyist_bundle": [
+      {
+        "committeeId": "C99999101",
+        "reportType": "APRIL QUARTERLY",
+        "coverageFrom": "2026-01-01",
+        "coverageThrough": "2026-03-31",
+        "periodCents": 1750000,
+        "semiAnnualCents": null,
+        "fileNumber": 9100001
+      }
+    ]
+  },
+  "datasets": {
+    "fec-cm@2022": {
+      "edition": "20261201T060000Z",
+      "downloaded_on": "2026-12-01",
+      "source_url": "https://www.fec.gov/files/bulk-downloads/2022/cm22.zip"
+    },
+    "fec-cm@2024": {
+      "edition": "20261201T060000Z",
+      "downloaded_on": "2026-12-01",
+      "source_url": "https://www.fec.gov/files/bulk-downloads/2024/cm24.zip"
+    },
+    "fec-cm@2026": {
+      "edition": "20261201T060000Z",
+      "downloaded_on": "2026-12-01",
+      "source_url": "https://www.fec.gov/files/bulk-downloads/2026/cm26.zip"
+    },
+    "fec-pas2@2026": {
+      "edition": "20261201T060000Z",
+      "downloaded_on": "2026-12-01",
+      "source_url": "https://www.fec.gov/files/bulk-downloads/2026/pas226.zip"
+    },
+    "fec-ie@2024": {
+      "edition": "20250114T060000Z",
+      "downloaded_on": "2025-01-14",
+      "source_url": "https://www.fec.gov/files/bulk-downloads/2024/independent_expenditure_2024.csv"
+    },
+    "fec-comm-costs@2024": {
+      "edition": "20250114T060000Z",
+      "downloaded_on": "2025-01-14",
+      "source_url": "https://www.fec.gov/files/bulk-downloads/2024/CommunicationCosts_2024.csv"
+    },
+    "fec-ec@2024": {
+      "edition": "20250114T060000Z",
+      "downloaded_on": "2025-01-14",
+      "source_url": "https://www.fec.gov/files/bulk-downloads/2024/ElectioneeringComm_2024.csv"
+    },
+    "fec-ie@2026": {
+      "edition": "20261130T060000Z",
+      "downloaded_on": "2026-11-30",
+      "source_url": "https://www.fec.gov/files/bulk-downloads/2026/independent_expenditure_2026.csv"
+    },
+    "fec-comm-costs@2026": {
+      "edition": "20261130T060000Z",
+      "downloaded_on": "2026-11-30",
+      "source_url": "https://www.fec.gov/files/bulk-downloads/2026/CommunicationCosts_2026.csv"
+    },
+    "fec-ec@2026": {
+      "edition": "20261130T060000Z",
+      "downloaded_on": "2026-11-30",
+      "source_url": "https://www.fec.gov/files/bulk-downloads/2026/ElectioneeringComm_2026.csv"
+    },
+    "fec-lobbyist": {
+      "edition": "20261201T060000Z",
+      "downloaded_on": "2026-12-01",
+      "source_url": "https://www.fec.gov/files/bulk-downloads/data.fec.gov/lobbyist.csv"
+    },
+    "fec-lobbyist-bundle": {
+      "edition": "20261201T060000Z",
+      "downloaded_on": "2026-12-01",
+      "source_url": "https://www.fec.gov/files/bulk-downloads/data.fec.gov/lobbyist_bundle.csv"
+    }
+  }
+}

@@ -5,7 +5,7 @@
 // row's content.
 import { ISSUE_IDS, looksPersonal } from '@citizenrun/shared';
 import { isIdentityName } from '@citizenrun/shared/funding';
-import { MONEY_ROW_SCHEMAS } from '@citizenrun/shared/kinds';
+import { MONEY_ROW_SCHEMAS, PlatformTotalsSchema } from '@citizenrun/shared/kinds';
 import type { MoneyFileNameR7 } from '@citizenrun/shared/kinds';
 import { FEC_HOSTS, hostAllowed } from '@citizenrun/shared/record';
 import { z } from 'zod';
@@ -52,6 +52,18 @@ const SPENDING_CHANNELS: ReadonlySet<string> = new Set([
   'ec',
 ]);
 const LINK_DESIGNATIONS: ReadonlySet<string> = new Set(['P', 'A', 'D', 'J']);
+
+type PersonCycleRow = MoneyRows['money_person_cycles'][number];
+
+/** A person cycle's platform totals as staged; a row written before 16 has none. */
+function platformTotalsOf(
+  cycle: PersonCycleRow,
+): readonly { entity_key: string; contribution_count: number }[] {
+  const value = (cycle as { platform_totals?: unknown }).platform_totals;
+  return Array.isArray(value)
+    ? (value as { entity_key: string; contribution_count: number }[])
+    : [];
+}
 
 function clip(text: string): string {
   return text.length <= DETAIL_MAX ? text : `${text.slice(0, DETAIL_MAX - 3)}...`;
@@ -296,6 +308,7 @@ export function gate07(rows: MoneyRows): GateResult {
       failing.push(row.source_key);
     }
   }
+  let platformEntries = 0;
   for (const cycle of rows.money_person_cycles) {
     const count = cycle.form3l_lobbyist_count;
     if (
@@ -303,6 +316,17 @@ export function gate07(rows: MoneyRows): GateResult {
       (cycle.form3l_lobbyist_cents !== null && (count === null || count < 5))
     ) {
       failing.push(cycle.source_key);
+    }
+    // From 16: a platform total rests on five or more contributions (PlatformTotalsSchema).
+    const totals = platformTotalsOf(cycle);
+    platformEntries += totals.length;
+    for (const entry of totals) {
+      if (!(entry.contribution_count >= 5)) {
+        failing.push(`${cycle.source_key}|${entry.entity_key}`);
+      }
+    }
+    if (totals.length > 0 && !PlatformTotalsSchema.safeParse(totals).success) {
+      failing.push(`${cycle.source_key}|platform_totals`);
     }
   }
   for (const filer of rows.money_filers) {
@@ -315,7 +339,10 @@ export function gate07(rows: MoneyRows): GateResult {
     }
   }
   const checked =
-    rows.money_receipts.length + rows.money_person_cycles.length + rows.money_filers.length;
+    rows.money_receipts.length +
+    rows.money_person_cycles.length +
+    rows.money_filers.length +
+    platformEntries;
   return gate('money_gate_07', checked, failing);
 }
 
@@ -424,7 +451,10 @@ export function gate08(rows: MoneyRows, personal: GateResult): GateResult {
   return result;
 }
 
-/** money_gate_09: no named row's giver is a payment platform. */
+/**
+ * money_gate_09: no named row's giver is a payment platform, and from 16 every `platform_totals`
+ * entry names a staged entity flagged a platform.
+ */
 export function gate09(rows: MoneyRows): GateResult {
   const platforms = new Set(
     rows.donor_entities.filter((e) => e.is_platform === true).map((e) => e.source_key),
@@ -432,7 +462,16 @@ export function gate09(rows: MoneyRows): GateResult {
   const failing = rows.money_receipts
     .filter((row) => platforms.has(row.entity_key))
     .map((row) => row.source_key);
-  return gate('money_gate_09', rows.money_receipts.length, failing);
+  let entries = 0;
+  for (const cycle of rows.money_person_cycles) {
+    for (const entry of platformTotalsOf(cycle)) {
+      entries += 1;
+      if (!platforms.has(entry.entity_key)) {
+        failing.push(`${cycle.source_key}|${entry.entity_key}`);
+      }
+    }
+  }
+  return gate('money_gate_09', rows.money_receipts.length + entries, failing);
 }
 
 /** Committee types and designations never listed on a topic (party X Y Z, candidate H S P, leadership PAC D). */

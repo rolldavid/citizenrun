@@ -406,6 +406,14 @@ export function buildEntities(inputs: EntityInputs): EntityBuild {
       committees.add(id);
     }
   }
+  // From 16, every committee of platforms.yaml that `cm` holds: the platform list (E-FND-04) and
+  // the `platform_totals` entries (money_gate_09) name it, and it never has a row of its own.
+  for (const platform of inputs.platforms) {
+    const id = /^fec:(C\d{8})$/.exec(platform.entity)?.[1];
+    if (id !== undefined && masterOf(id) !== null) {
+      committees.add(id);
+    }
+  }
 
   type OrgFact = { name: string; sourceUrl: string; quote: string };
   const orgs = new Map<string, OrgFact>();

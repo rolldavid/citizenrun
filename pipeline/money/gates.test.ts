@@ -5,9 +5,12 @@ import { citedFileNumbers, moneyFilingsFrom } from './bundle-write.ts';
 import {
   GATE_10_NO_LINKS,
   checkMoneyGates,
+  gate01,
+  gate02,
   gate03,
   gate05,
   gate07,
+  gate09,
   gate10,
   gate11,
   gate12,
@@ -614,5 +617,138 @@ describe('topic_references', () => {
     expect(check.detail).toContain(dangling.source_key);
     expect(check.detail).toContain('issue_money_lists:climate');
     expect(check.detail).toContain('issue_money_lists:not-an-issue');
+  });
+});
+
+function bundledRow(over: Partial<BMoneyReceipt> = {}): BMoneyReceipt {
+  const base = receipt(finalRows(), R1);
+  return {
+    ...base,
+    source_key: 'fec:2026:C99999201:C99999101:bundled_3l',
+    channel: 'bundled_3l',
+    built_from: 'raw_form3l',
+    earmark_text: false,
+    amount_net_cents: 500_000,
+    gross_cents: 500_000,
+    voids_cents: 0,
+    refunds_cents: 0,
+    refund_source: null,
+    count: null,
+    count_kind: 'none',
+    small_group: false,
+    source_files: [1000001],
+    source_url: 'https://docquery.fec.gov/cgi-bin/forms/C99999201/1000001/',
+    filer_status: 'complete',
+    ...over,
+  };
+}
+
+describe('Form 3L and platform totals in the money gates', () => {
+  it('a bundled_3l row whose bundler has no filer row for its period fails money_gate_01', () => {
+    const rows = finalRows();
+    const withRow = { ...rows, money_receipts: [...rows.money_receipts, bundledRow()] };
+    expect(gate01(withRow).passed).toBe(true);
+    const missingFiler = {
+      ...withRow,
+      money_filers: withRow.money_filers.filter((f) => f.source_key !== 'fec:C99999101|2026'),
+    };
+    const gate = gate01(missingFiler);
+    expect(gate.passed).toBe(false);
+    expect(gate.detail).toContain('fec:2026:C99999201:C99999101:bundled_3l');
+  });
+
+  it("a bundled_3l row whose filer_status differs from the bundler's line23_status fails money_gate_02", () => {
+    const rows = finalRows();
+    const mismatched = bundledRow({ filer_status: 'lagging' });
+    const withRow = { ...rows, money_receipts: [...rows.money_receipts, mismatched] };
+    const gate = gate02(withRow);
+    expect(gate.passed).toBe(false);
+    expect(gate.detail).toContain(mismatched.source_key);
+    const matched = { ...rows, money_receipts: [...rows.money_receipts, bundledRow()] };
+    expect(gate02(matched).passed).toBe(true);
+  });
+
+  it('two bundled_3l rows for one recipient, bundler and period fail money_gate_05', () => {
+    const rows = finalRows();
+    const first = bundledRow();
+    const second = bundledRow({ source_key: 'fec:2026:C99999201:C99999101:bundled_3l:dup' });
+    const gate = gate05({ ...rows, money_receipts: [...rows.money_receipts, first, second] });
+    expect(gate.passed).toBe(false);
+    expect(gate.detail).toContain(first.source_key);
+    expect(gate.detail).toContain(second.source_key);
+  });
+
+  it('form3l_lobbyist_count 4 fails money_gate_07, and cents with a null count fails it', () => {
+    const rows = finalRows();
+    const cycle = rows.money_person_cycles[0];
+    if (cycle === undefined) throw new Error('no fixture person cycle');
+    cycle.form3l_lobbyist_count = 5;
+    cycle.form3l_lobbyist_cents = 500_000;
+    expect(gate07(rows).passed).toBe(true);
+
+    cycle.form3l_lobbyist_count = 4;
+    const countFour = gate07(rows);
+    expect(countFour.passed).toBe(false);
+    expect(countFour.detail).toContain(cycle.source_key);
+
+    cycle.form3l_lobbyist_count = null;
+    cycle.form3l_lobbyist_cents = 500_000;
+    const nullCount = gate07(rows);
+    expect(nullCount.passed).toBe(false);
+    expect(nullCount.detail).toContain(cycle.source_key);
+  });
+
+  it('a platform_totals entry with contribution_count 4 fails money_gate_07', () => {
+    const rows = finalRows();
+    const cycle = rows.money_person_cycles[0];
+    if (cycle === undefined) throw new Error('no fixture person cycle');
+    cycle.platform_totals = [
+      { entity_key: 'fec:C99999801', amount_cents: 250_000, contribution_count: 5 },
+    ];
+    expect(gate07(rows).passed).toBe(true);
+    cycle.platform_totals = [
+      { entity_key: 'fec:C99999801', amount_cents: 250_000, contribution_count: 4 },
+    ];
+    const gate = gate07(rows);
+    expect(gate.passed).toBe(false);
+    expect(gate.detail).toContain(`${cycle.source_key}|fec:C99999801`);
+    expect(gate.detail).not.toContain('250000');
+  });
+
+  it('a platform_totals entry whose entity_key is not a staged entity with is_platform true fails money_gate_09, and one whose entity is flagged passes', () => {
+    const rows = finalRows();
+    const cycle = rows.money_person_cycles[0];
+    if (cycle === undefined) throw new Error('no fixture person cycle');
+    cycle.platform_totals = [
+      { entity_key: 'fec:C99999801', amount_cents: 300_000, contribution_count: 6 },
+    ];
+    // Absent from donor_entities -> fails money_gate_09.
+    const absent = gate09(rows);
+    expect(absent.passed).toBe(false);
+    expect(absent.detail).toContain(`${cycle.source_key}|fec:C99999801`);
+    expect(absent.detail).not.toContain('300000');
+
+    // Present in donor_entities with is_platform false -> still fails money_gate_09.
+    const unflagged = {
+      ...rows,
+      donor_entities: [
+        ...rows.donor_entities,
+        entity('C99999801', 'FIXTURE PLATFORM PAC', { is_platform: false }),
+      ],
+    };
+    expect(gate09(unflagged).passed).toBe(false);
+
+    // Flagged is_platform true -> passes money_gate_09 (and has no money_receipts row).
+    const flagged = {
+      ...rows,
+      donor_entities: [
+        ...rows.donor_entities,
+        entity('C99999801', 'FIXTURE PLATFORM PAC', {
+          is_platform: true,
+          platform_basis: 'recipient_count',
+        }),
+      ],
+    };
+    expect(gate09(flagged).passed).toBe(true);
   });
 });

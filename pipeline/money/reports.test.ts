@@ -233,6 +233,84 @@ describe('the funding reports', () => {
     const items = report(all, 'queue-links')['items'] as { kind: string }[];
     expect(items.map((item) => item.kind)).toEqual(['u_link']);
   });
+
+  it('queue-lda-registrants.json is written, empty when there is no match', () => {
+    const empty = buildReports(inputs({}));
+    expect(report(empty, 'queue-lda-registrants')).toEqual({
+      version: 1,
+      generated_at: NOW,
+      items: [],
+    });
+    const matched = buildReports(
+      inputs({
+        registrantQueue: [
+          {
+            committeeId: 'C99999702',
+            cmName: 'FIXTURE MOTORCYCLIST PAC',
+            cmCycle: 2026,
+            designation: 'B',
+            pacNameAsFiled: 'Fixture Motorcyclist PAC',
+            normalised: 'FIXTURE MOTORCYCLIST',
+            registrant: {
+              houseRegId: '31098',
+              senateRegId: '2913',
+              nameAsFiled: 'Fixture Motorcyclist Association',
+            },
+            ld203: { filingId: '701302124', year: 2026, period: 'MidYear' },
+            issueCodes: ['TRD'],
+            otherCommitteesWithSameName: [],
+          },
+          {
+            committeeId: 'C99999701',
+            cmName: 'FIXTURE SPIRITS PAC',
+            cmCycle: 2026,
+            designation: 'B',
+            pacNameAsFiled: 'Fixture Spirits PAC',
+            normalised: 'FIXTURE SPIRITS',
+            registrant: {
+              houseRegId: '31866',
+              senateRegId: '12391',
+              nameAsFiled: 'Fixture Spirits Council',
+            },
+            ld203: { filingId: '701291235', year: 2026, period: 'MidYear' },
+            issueCodes: ['ALC', 'TAX'],
+            otherCommitteesWithSameName: [],
+          },
+        ],
+      }),
+    );
+    const items = report(matched, 'queue-lda-registrants')['items'] as { committeeId: string }[];
+    expect(items.map((item) => item.committeeId)).toEqual(['C99999701', 'C99999702']);
+  });
+
+  it('the link queue lists leadership_sponsor items', () => {
+    const all = buildReports(
+      inputs({
+        linkQueue: [
+          {
+            kind: 'leadership_sponsor',
+            personKey: 'bioguide:Z000001',
+            cycle: 2026,
+            candidateId: 'H6ZZ01001',
+            committeeId: 'C99999602',
+            evidence: { method: 'leadership_file_name', sponsor_name: 'FIXTURE, ONE' },
+          },
+          {
+            kind: 'platform_candidate',
+            personKey: null,
+            cycle: 2026,
+            candidateId: null,
+            committeeId: 'C99999010',
+            evidence: { recipients: 1200 },
+          },
+        ],
+      }),
+    );
+    const items = report(all, 'queue-links')['items'] as { kind: string; committeeId: string }[];
+    expect(items.map((item) => [item.kind, item.committeeId])).toEqual([
+      ['leadership_sponsor', 'C99999602'],
+    ]);
+  });
 });
 
 // The equal-treatment report: hand-made rows of fixture committees and two fixture people. Every
