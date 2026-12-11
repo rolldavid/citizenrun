@@ -525,7 +525,7 @@ describe('pipeline-bundle.yml', () => {
     expect(job(bundle, 'plan')['timeout-minutes']).toBe(15);
     expect(job(bundle, 'stages')['timeout-minutes']).toBe(120);
     expect(job(bundle, 'bundle')['timeout-minutes']).toBe(240);
-    expect(job(bundle, 'freshness')['timeout-minutes']).toBe(30);
+    expect(job(bundle, 'freshness')['timeout-minutes']).toBe(60);
   });
 
   it('fans stages 3 to 5 out by host group and publishes only after every group passed (D-1006)', () => {
@@ -1390,8 +1390,12 @@ const ConsumerWorkflowSchema = z.looseObject({
     z.string(),
     z.looseObject({
       container: z.string().optional(),
+      defaults: z
+        .looseObject({ run: z.looseObject({ shell: z.string().optional() }).optional() })
+        .optional(),
       env: z.record(z.string(), z.string()).optional(),
       services: z.unknown().optional(),
+      steps: z.array(StepSchema).optional(),
     }),
   ),
 });
@@ -1458,6 +1462,31 @@ describe('the jobs that read browser pages (D-1005)', () => {
         }
       }
     }
+  });
+
+  it('every container job sets bash as its default shell and never invokes jq', () => {
+    for (const [file, flow] of flows) {
+      for (const [id, entry] of Object.entries(flow.jobs)) {
+        if (entry.container === undefined) continue;
+        expect(entry.defaults?.run?.shell, `${file} ${id}`).toBe('bash');
+        for (const step of entry.steps ?? []) {
+          expect(step.run ?? '', `${file} ${id}`).not.toMatch(/\bjq\b/);
+        }
+      }
+    }
+  });
+
+  it('pipeline-snapshots runs reachability weekly and writes its artifact to RUNNER_TEMP', () => {
+    const snapshots = workflow('pipeline-snapshots.yml');
+    expect(snapshots.on.schedule.map((entry) => entry.cron)).toEqual(['53 5 * * *', '23 3 * * 0']);
+    const steps = job(snapshots, 'snapshots').steps;
+    const reach = steps.find((step) => step.run?.includes('pipeline reachability') === true);
+    expect(reach?.run).toContain('--out "$RUNNER_TEMP/reachability.json"');
+    const upload = steps.find((step) => (step.uses ?? '').includes('upload-artifact'));
+    expect(upload?.['with']).toMatchObject({
+      path: '${{ runner.temp }}/reachability.json',
+      'if-no-files-found': 'error',
+    });
   });
 });
 

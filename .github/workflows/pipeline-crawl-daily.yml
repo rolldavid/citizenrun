@@ -59,6 +59,9 @@ jobs:
     environment: staging
     timeout-minutes: 345
     container: mcr.microsoft.com/playwright:v1.65.1-noble
+    defaults:
+      run:
+        shell: bash
     strategy:
       matrix:
         shard: ${{ fromJSON(needs.plan.outputs.shards) }}
@@ -92,6 +95,9 @@ jobs:
     environment: staging
     timeout-minutes: 60
     container: mcr.microsoft.com/playwright:v1.65.1-noble
+    defaults:
+      run:
+        shell: bash
     env:
       DATA_BUCKET: ${{ vars.DATA_BUCKET }}
       DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}

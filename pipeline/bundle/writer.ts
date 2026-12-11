@@ -1,8 +1,7 @@
 // Stage 10, the bundle writer (PIPE-bundle-writer): files, ATTRIBUTION.md and coverage, then the
 // manifest, then the pointers, then the carried filing sources in published.json. Nothing is
 // written on any stop.
-import { execFile, spawn } from 'node:child_process';
-import { promisify } from 'node:util';
+import { spawn } from 'node:child_process';
 import {
   BDistrictFallbackSchema,
   BCampaignLinkSchema,
@@ -101,7 +100,7 @@ import {
   freshenRows,
   mergeFacts,
 } from './merge.ts';
-import { readLoader, versionStamp } from './publish.ts';
+import { checkoutGitSha, readLoader, versionStamp } from './publish.ts';
 
 export { versionStamp } from './publish.ts';
 
@@ -325,8 +324,6 @@ export async function runStageForBundle(
   };
 }
 
-const execFileAsync = promisify(execFile);
-
 /** The repository's default deps: the registered rules, the three stages and the real commands. */
 export function defaultBundleDeps(): BundleDeps {
   return {
@@ -343,11 +340,12 @@ export function defaultBundleDeps(): BundleDeps {
           resolve({ passed: code === 0, detail: `exit=${String(code)}` });
         });
       }),
-    gitSha: async (root) => {
-      const { stdout } = await execFileAsync('git', ['rev-parse', 'HEAD'], { cwd: root });
-      const sha = stdout.trim();
-      if (!/^[0-9a-f]{40}$/.test(sha)) throw new Error('git rev-parse HEAD gave no commit');
-      return sha;
+    gitSha: (root) => {
+      const sha = checkoutGitSha(root);
+      if (sha === null) {
+        return Promise.reject(new Error('git rev-parse HEAD gave no commit'));
+      }
+      return Promise.resolve(sha);
     },
     runStage: runStageForBundle,
     stages: { s03: s03Templates, s04: s04Expand, s05: s05Deadlines, s10: s10Derive },

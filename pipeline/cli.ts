@@ -3892,7 +3892,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
         const json = `${JSON.stringify(full, null, 2)}\n`;
         process.stdout.write(json);
         if (out !== undefined) {
-          writeFileSync(out, json);
+          writeFileSync(isAbsolute(out) ? out : resolve(repoRoot(), out), json);
         }
         return 0;
       },

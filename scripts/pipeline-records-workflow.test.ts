@@ -353,7 +353,9 @@ describe('pipeline-records workflow', () => {
       expect(published, id).toBeGreaterThan(bundle);
       const read = runOf(list[published] ?? {});
       expect(read).toContain('f="$RUNNER_TEMP/records-artifact/promote.json"');
-      expect(read).toContain('jq -r .version "$f"');
+      expect(read).toContain(
+        'JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")).version',
+      );
       expect(read).toContain("'^[0-9]{8}T[0-9]{6}Z-records$'");
       expect(read).toContain('echo "version=" >> "$GITHUB_OUTPUT"');
       const upload = list.findIndex((step) => usesAction(step, 'actions/upload-artifact'));
@@ -539,12 +541,15 @@ describe('pipeline-records workflow', () => {
     }
   });
 
-  it('container jobs declare bash as their default run shell', () => {
+  it('container jobs declare bash as their default run shell and do not rely on jq', () => {
     for (const [id, value] of Object.entries(jobs(RECORDS))) {
       if (value.container === undefined) continue;
       const defaults = asMap(value.defaults, `${id} defaults`);
       const run = asMap(defaults.run, `${id} defaults.run`);
       expect(run.shell, id).toBe('bash');
+      for (const step of steps(value)) {
+        expect(runOf(step), id).not.toMatch(/\bjq\b/);
+      }
     }
   });
 });

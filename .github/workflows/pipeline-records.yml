@@ -118,7 +118,7 @@ jobs:
           f="$RUNNER_TEMP/records-artifact/promote.json"
           pattern='^[0-9]{8}T[0-9]{6}Z-records$'
           v=''
-          if [ -f "$f" ]; then v="$(jq -r .version "$f")"; fi
+          if [ -f "$f" ]; then v="$(node -e 'process.stdout.write(String(JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")).version ?? ""))' "$f")"; fi
           if [[ "$v" =~ $pattern ]]; then echo "version=$v" >> "$GITHUB_OUTPUT"; else echo "version=" >> "$GITHUB_OUTPUT"; fi
       - if: ${{ steps.published.outputs.version != '' && vars.RAILWAY_PRODUCTION_READY == 'true' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -228,7 +228,7 @@ jobs:
           f="$RUNNER_TEMP/records-artifact/promote.json"
           pattern='^[0-9]{8}T[0-9]{6}Z-records$'
           v=''
-          if [ -f "$f" ]; then v="$(jq -r .version "$f")"; fi
+          if [ -f "$f" ]; then v="$(node -e 'process.stdout.write(String(JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")).version ?? ""))' "$f")"; fi
           if [[ "$v" =~ $pattern ]]; then echo "version=$v" >> "$GITHUB_OUTPUT"; else echo "version=" >> "$GITHUB_OUTPUT"; fi
       - if: ${{ steps.published.outputs.version != '' && vars.RAILWAY_PRODUCTION_READY == 'true' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -311,7 +311,7 @@ jobs:
     if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '47 16 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'records-documents')) && needs.reports-pull.result != 'failure' }}
     runs-on: ubuntu-24.04
     environment: staging
-    timeout-minutes: 120
+    timeout-minutes: 360
     container: mcr.microsoft.com/playwright:v1.65.1-noble
     defaults:
       run:
@@ -365,7 +365,7 @@ jobs:
           f="$RUNNER_TEMP/records-artifact/promote.json"
           pattern='^[0-9]{8}T[0-9]{6}Z-records$'
           v=''
-          if [ -f "$f" ]; then v="$(jq -r .version "$f")"; fi
+          if [ -f "$f" ]; then v="$(node -e 'process.stdout.write(String(JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")).version ?? ""))' "$f")"; fi
           if [[ "$v" =~ $pattern ]]; then echo "version=$v" >> "$GITHUB_OUTPUT"; else echo "version=" >> "$GITHUB_OUTPUT"; fi
       - if: ${{ !cancelled() && steps.published.outputs.version != '' && vars.RAILWAY_PRODUCTION_READY == 'true' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

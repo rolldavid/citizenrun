@@ -25,13 +25,22 @@ function readGitHeadSha(root: string): string | null {
     if (SHA.test(head)) return head;
     if (!head.startsWith('ref:')) return null;
     const ref = head.slice('ref:'.length).trim();
+    let commonDir = gitDir;
     try {
-      const sha = readFileSync(join(gitDir, ref), 'utf8').trim();
-      if (SHA.test(sha)) return sha;
+      const common = readFileSync(join(gitDir, 'commondir'), 'utf8').trim();
+      if (common.length > 0) commonDir = resolve(gitDir, common);
     } catch {
-      // Fall through to packed-refs.
+      // Not a linked worktree; refs live directly under gitDir.
     }
-    const packed = readFileSync(join(gitDir, 'packed-refs'), 'utf8');
+    for (const dir of [gitDir, commonDir]) {
+      try {
+        const sha = readFileSync(join(dir, ref), 'utf8').trim();
+        if (SHA.test(sha)) return sha;
+      } catch {
+        // Fall through to commonDir / packed-refs.
+      }
+    }
+    const packed = readFileSync(join(commonDir, 'packed-refs'), 'utf8');
     for (const line of packed.split('\n')) {
       const parts = line.trim().split(' ');
       if (parts[1] === ref && parts[0] !== undefined && SHA.test(parts[0])) {
@@ -45,8 +54,7 @@ function readGitHeadSha(root: string): string | null {
 }
 
 /** The commit the checkout is at, reading .git/HEAD directly when git is unavailable in a container. */
-export function checkoutGitSha(): string | null {
-  const root = repoRoot();
+export function checkoutGitSha(root: string = repoRoot()): string | null {
   try {
     const out = execFileSync('git', ['-c', `safe.directory=${root}`, 'rev-parse', 'HEAD'], {
       cwd: root,
