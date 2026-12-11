@@ -46,6 +46,8 @@ export type FundingPeriodProps = {
     noneLine: { text: string; report: ReportControl; underReview: boolean } | null;
     /** A check that could not be made: not a "none", and not reportable. */
     uncheckedLine: string | null;
+    /** When opened from a topic line: the note under the named committees' rows. */
+    topicRows?: { note: string } | null;
     showAll: { label: string; onPress: () => void } | null;
     /** While "Show all" is open. */
     more: {
@@ -63,6 +65,7 @@ export type FundingPeriodProps = {
       noneLine: string;
       noneReport: string;
       unchecked: string;
+      topicRows?: string;
     };
     testID: string;
   }[];
@@ -176,7 +179,7 @@ function GroupBlock({ group }: { group: Group }): JSX.Element {
   const { t } = useTranslation('common');
   // The sentence of "Show all", kept from the press that opened the group, for the status below.
   const [opened, setOpened] = useState<string | null>(null);
-  const { heading, rows, noneLine, uncheckedLine, showAll, more, partTestIDs } = group;
+  const { heading, rows, noneLine, uncheckedLine, topicRows, showAll, more, partTestIDs } = group;
   return (
     <View testID={group.testID}>
       <MoneyGroupHeading text={heading.text} sentence={heading.sentence} level={3} />
@@ -188,6 +191,13 @@ function GroupBlock({ group }: { group: Group }): JSX.Element {
               <MoneyRow {...row} />
             </View>
           ))}
+        </View>
+      )}
+      {topicRows === null || topicRows === undefined ? null : (
+        <View style={UNDER} testID={partTestIDs.topicRows ?? `${group.testID}-topic-rows`}>
+          <Text role="caption" tone="secondary">
+            {topicRows.note}
+          </Text>
         </View>
       )}
       {noneLine === null ? null : noneLine.underReview ? (

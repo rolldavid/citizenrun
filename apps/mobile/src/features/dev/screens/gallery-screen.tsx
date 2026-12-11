@@ -113,6 +113,7 @@ import { RecordSummary } from '@/ui/components/record-summary';
 import { RecordTopic } from '@/ui/components/record-topic';
 import { RecordCoverage } from '@/ui/components/record-coverage';
 import { RecordFooters } from '@/ui/components/record-footers';
+import { RecordPointer } from '@/ui/components/record-pointer';
 import { CompositionLine } from '@/ui/components/composition-line';
 import { TopicMoneyLine } from '@/ui/components/topic-money-line';
 import { ReplyEditor } from '@/ui/components/reply-editor';
@@ -315,6 +316,7 @@ import * as recordSummaryFixtures from '@/ui/components/record-summary.fixtures'
 import * as recordTopicFixtures from '@/ui/components/record-topic.fixtures';
 import * as recordCoverageFixtures from '@/ui/components/record-coverage.fixtures';
 import * as recordFootersFixtures from '@/ui/components/record-footers.fixtures';
+import * as recordPointerFixtures from '@/ui/components/record-pointer.fixtures';
 import * as compositionLineFixtures from '@/ui/components/composition-line.fixtures';
 import * as topicMoneyLineFixtures from '@/ui/components/topic-money-line.fixtures';
 import * as replyEditorFixtures from '@/ui/components/reply-editor.fixtures';
@@ -2429,6 +2431,7 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
     replyEditorFixtures,
     (fixture, state) => <ReplyEditorSpecimen state={state} fixture={fixture} />,
   ),
+  section('C-RecordPointer', 'record-pointer', 'wide', RecordPointer, recordPointerFixtures),
 ];
 
 type ControlOption<T> = { value: T; label: string; testID: string };

@@ -69,6 +69,13 @@ export type ShowAllState<Row extends MoneyRowShape = MoneyRowShape> = {
   onRetry: () => void;
 };
 
+/** One group's rows of the committees a topic line named, for one period. */
+export type TopicRowsGroupState<Row extends MoneyRowShape = MoneyRowShape> = {
+  rows: readonly Row[];
+  status: 'loading' | 'ready' | 'failed';
+  onRetry: () => void;
+};
+
 type Total = FundingPeriodProps['totals'][number];
 type Group = FundingPeriodProps['groups'][number];
 type More = NonNullable<Group['more']>;
@@ -82,6 +89,7 @@ const GROUP_ID = 'funding.group';
 const SHOW_ALL_ID = 'funding.show-all';
 const SHOW_MORE_ID = 'funding.show-more';
 const SHOW_FEWER_ID = 'funding.show-fewer';
+const TOPIC_ROWS_ID = 'funding.topic-rows';
 const TYPE_BREAKDOWN_ID = 'funding.type-breakdown';
 
 const nothing = (): void => undefined;
@@ -229,6 +237,9 @@ export function presentFundingPeriod<Row extends MoneyRowShape, Name extends str
     onShowAll: (group: Name) => void;
     onShowFewer: (group: Name) => void;
     noneReport: (which: 'ie' | 'committeeMoney') => ReportControl;
+    /** The rows a topic line named, for the campaign and earmarked groups of this period. */
+    topicRows: Readonly<Partial<Record<'campaign' | 'earmarked', TopicRowsGroupState<Row>>>> | null;
+    onClearTopicRows: () => void;
   },
 ): { props: FundingPeriodProps; dropped: number } {
   let dropped = 0;
@@ -291,7 +302,20 @@ export function presentFundingPeriod<Row extends MoneyRowShape, Name extends str
     }
     const open = bind.expanded.has(name);
     const state = bind.showAll[name];
-    const sent = open && state !== undefined && state.rows.length > 0 ? state.rows : group.rows;
+    const topicGroup: 'campaign' | 'earmarked' | null =
+      name === 'campaign' ? 'campaign' : name === 'earmarked' ? 'earmarked' : null;
+    const topicState =
+      bind.topicRows !== null && topicGroup !== null ? bind.topicRows[topicGroup] : undefined;
+    // A group with no named row keeps its short list; loading, failed and ready-with-rows replace it.
+    const topicReplacing =
+      topicState !== undefined && (topicState.status !== 'ready' || topicState.rows.length > 0);
+    const sent = topicReplacing
+      ? topicState.status === 'ready'
+        ? topicState.rows
+        : []
+      : open && state !== undefined && state.rows.length > 0
+        ? state.rows
+        : group.rows;
     const rows: MoneyRowProps[] = [];
     for (const row of sent) {
       const presented = presentMoneyRow(row, t, ctx, {
@@ -328,17 +352,35 @@ export function presentFundingPeriod<Row extends MoneyRowShape, Name extends str
       }
     }
     // A heading with nothing under it says nothing: no "none" is ever made from an empty list.
-    if (rows.length === 0 && noneLine === null && uncheckedLine === null) {
+    if (rows.length === 0 && noneLine === null && uncheckedLine === null && !topicReplacing) {
       continue;
     }
 
-    groups.push({
-      id: name,
-      heading,
-      rows,
-      noneLine,
-      uncheckedLine,
-      showAll:
+    let topicRows: Group['topicRows'] = null;
+    let showAll: Group['showAll'] = null;
+    let more: Group['more'] = null;
+    if (topicReplacing) {
+      if (topicState.status === 'ready') {
+        topicRows = { note: t('funding:ui.topicRows') };
+        showAll = {
+          label: t('funding:ui.showAll', { count: group.rowCount }),
+          onPress: () => {
+            bind.onClearTopicRows();
+            if (group.showAll !== null) bind.onShowAll(name);
+          },
+        };
+      } else {
+        more = {
+          status: topicState.status,
+          moreLabel: t('funding:ui.showMore'),
+          fewerLabel: t('funding:ui.showFewer'),
+          onMore: nothing,
+          onFewer: bind.onClearTopicRows,
+          onRetry: topicState.onRetry,
+        };
+      }
+    } else {
+      showAll =
         group.showAll !== null && !open
           ? {
               label: t('funding:ui.showAll', { count: group.rowCount }),
@@ -346,8 +388,8 @@ export function presentFundingPeriod<Row extends MoneyRowShape, Name extends str
                 bind.onShowAll(name);
               },
             }
-          : null,
-      more: open
+          : null;
+      more = open
         ? {
             status: moreStatus(state),
             moreLabel: t('funding:ui.showMore'),
@@ -358,7 +400,18 @@ export function presentFundingPeriod<Row extends MoneyRowShape, Name extends str
             },
             onRetry: state?.onRetry ?? nothing,
           }
-        : null,
+        : null;
+    }
+
+    groups.push({
+      id: name,
+      heading,
+      rows,
+      noneLine,
+      uncheckedLine,
+      topicRows,
+      showAll,
+      more,
       partTestIDs: {
         showAll: `${SHOW_ALL_ID}-${name}`,
         showMore: `${SHOW_MORE_ID}-${name}`,
@@ -366,6 +419,7 @@ export function presentFundingPeriod<Row extends MoneyRowShape, Name extends str
         noneLine: 'funding.ie-none',
         noneReport: 'funding.ie-none-report',
         unchecked: 'funding.ie-unchecked',
+        topicRows: `${TOPIC_ROWS_ID}-${name}`,
       },
       testID: `${GROUP_ID}-${name}`,
     });

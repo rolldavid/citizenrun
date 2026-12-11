@@ -1208,6 +1208,12 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
     prepare: waitForGallerySection,
   },
+  {
+    id: 'dev-gallery-section-record-pointer',
+    path: '/dev/gallery?only=record-pointer',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
   // The gallery at 130% text, one section at a time, as above: the whole of it at that size is
   // taller still.
   {
@@ -2077,6 +2083,12 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-reply-editor-x130',
     path: '/dev/gallery?only=reply-editor&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-record-pointer-x130',
+    path: '/dev/gallery?only=record-pointer&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },

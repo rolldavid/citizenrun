@@ -39,6 +39,7 @@ const STATE_NAMES = [
   'groupLoadingMore',
   'groupMoreFailed',
   'groupUnchecked',
+  'groupTopicRows',
 ] as const;
 
 const ALL: Readonly<Record<StateName, FundingPeriodProps>> = STATES;
@@ -115,6 +116,7 @@ function given(props: FundingPeriodProps): Set<string> {
     add(group.noneLine?.text);
     add(group.noneLine?.report?.label);
     add(group.uncheckedLine);
+    add(group.topicRows?.note);
     add(group.showAll?.label);
     add(group.more?.moreLabel);
     add(group.more?.fewerLabel);
@@ -698,6 +700,24 @@ describe('FundingPeriod', () => {
     expect(within(root).queryAllByRole('progressbar')).toHaveLength(0);
     expect(within(root).queryByRole('alert')).toBeNull();
     expect(within(root).getByTestId(parts.showFewer)).toBeDefined();
+  });
+
+  it('topic rows note', () => {
+    const root = draw(STATES.groupTopicRows);
+    const group = STATES.groupTopicRows.groups[0];
+    if (group === undefined) {
+      throw new Error('groupTopicRows has no group');
+    }
+    const topicRowsId = group.partTestIDs.topicRows;
+    if (topicRowsId === undefined) {
+      throw new Error('groupTopicRows has no topicRows testID');
+    }
+    const note = within(root).getByTestId(topicRowsId);
+    expect(note.textContent).toBe('Rows of the committees named on the topic line.');
+    const lastRow = within(root).getAllByRole('listitem').at(-1) as HTMLElement;
+    const showAll = within(root).getByTestId(group.partTestIDs.showAll);
+    expect(lastRow.compareDocumentPosition(note) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(note.compareDocumentPosition(showAll) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('nothing is colored and no figure is set apart', () => {

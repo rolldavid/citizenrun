@@ -164,6 +164,8 @@ function bind(over: Partial<Bind> = {}): Bind {
     onShowAll: () => undefined,
     onShowFewer: () => undefined,
     noneReport: () => null,
+    topicRows: null,
+    onClearTopicRows: () => undefined,
     ...over,
   };
 }
@@ -389,6 +391,7 @@ describe('presentFundingPeriod', () => {
       noneLine: 'funding.ie-none',
       noneReport: 'funding.ie-none-report',
       unchecked: 'funding.ie-unchecked',
+      topicRows: 'funding.topic-rows-campaign',
     });
     // A group that is sent no heading gets its label; a group that is sent one keeps the sentence.
     expect(props.groups.map((each) => each.heading)).toEqual([
@@ -673,6 +676,124 @@ describe('presentFundingPeriod', () => {
       bind(),
     );
     expect(single.props.groups[0]?.showAll?.label).toBe('Show the 1 row');
+  });
+});
+
+describe('presentFundingPeriod topic rows', () => {
+  it('topic rows replace the short list', () => {
+    const rowB = direct('B', 1_000_000);
+    const rowA = direct('A', 500_000);
+    const shortA = direct('C', 2_000_000);
+    const made = presentFundingPeriod(
+      period({
+        groups: [
+          group('campaign', [shortA], {
+            rowCount: 10,
+            showAll: { channels: ['direct'], recipientKind: 'campaign' },
+          }),
+          group('earmarked', [smallGroup()], { rowCount: 4 }),
+        ],
+      }),
+      t,
+      ctx,
+      bind({
+        topicRows: {
+          campaign: { rows: [rowB, rowA], status: 'ready', onRetry: () => undefined },
+          earmarked: { rows: [], status: 'ready', onRetry: () => undefined },
+        },
+      }),
+    );
+    const campaign = made.props.groups[0];
+    const earmarked = made.props.groups[1];
+    expect(campaign?.rows.map((r) => r.line)).toEqual([
+      expect.stringContaining('Fixture Committee B PAC'),
+      expect.stringContaining('Fixture Committee A PAC'),
+    ]);
+    expect(campaign?.topicRows).toEqual({
+      note: 'Rows of the committees named on the topic line.',
+    });
+    expect(campaign?.partTestIDs.topicRows).toBe('funding.topic-rows-campaign');
+    expect(campaign?.showAll?.label).toBe('Show all 10 rows');
+    expect(campaign?.more).toBeNull();
+    // A group with no named row keeps its short list.
+    expect(earmarked?.rows).toHaveLength(1);
+    expect(earmarked?.topicRows).toBeNull();
+  });
+
+  it('show all clears the filter and opens the whole group', () => {
+    const calls: string[] = [];
+    const made = presentFundingPeriod(
+      period({
+        groups: [
+          group('campaign', [direct('C', 2_000_000)], {
+            rowCount: 10,
+            showAll: { channels: ['direct'], recipientKind: 'campaign' },
+          }),
+          group('earmarked', [smallGroup()], { rowCount: 3, showAll: null }),
+        ],
+      }),
+      t,
+      ctx,
+      bind({
+        topicRows: {
+          campaign: {
+            rows: [direct('A', 500_000)],
+            status: 'ready',
+            onRetry: () => undefined,
+          },
+          earmarked: {
+            rows: [smallGroup()],
+            status: 'ready',
+            onRetry: () => undefined,
+          },
+        },
+        onClearTopicRows: () => {
+          calls.push('clear');
+        },
+        onShowAll: (name) => {
+          calls.push(`showAll:${name}`);
+        },
+      }),
+    );
+    made.props.groups[0]?.showAll?.onPress();
+    expect(calls).toEqual(['clear', 'showAll:campaign']);
+    calls.length = 0;
+    // A group whose whole list fit in its short list clears the filter without requesting pages.
+    made.props.groups[1]?.showAll?.onPress();
+    expect(calls).toEqual(['clear']);
+  });
+
+  it('loading and failed topic rows', () => {
+    const onRetry = vi.fn<() => void>();
+    const onClear = vi.fn<() => void>();
+    const made = presentFundingPeriod(
+      period({
+        groups: [
+          group('campaign', [direct('A', 1_000_000)], { rowCount: 6 }),
+          group('earmarked', [smallGroup()], { rowCount: 2 }),
+        ],
+      }),
+      t,
+      ctx,
+      bind({
+        topicRows: {
+          campaign: { rows: [], status: 'loading', onRetry },
+          earmarked: { rows: [], status: 'failed', onRetry },
+        },
+        onClearTopicRows: onClear,
+      }),
+    );
+    const campaign = made.props.groups[0];
+    const earmarked = made.props.groups[1];
+    expect(campaign?.rows).toEqual([]);
+    expect(campaign?.more?.status).toBe('loading');
+    expect(campaign?.showAll).toBeNull();
+    expect(earmarked?.rows).toEqual([]);
+    expect(earmarked?.more?.status).toBe('failed');
+    earmarked?.more?.onRetry();
+    expect(onRetry).toHaveBeenCalledTimes(1);
+    earmarked?.more?.onFewer();
+    expect(onClear).toHaveBeenCalledTimes(1);
   });
 });
 

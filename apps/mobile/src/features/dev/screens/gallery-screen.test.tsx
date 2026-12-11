@@ -82,6 +82,7 @@ import * as recordFootersFixtures from '@/ui/components/record-footers.fixtures'
 import * as recordCoverageFixtures from '@/ui/components/record-coverage.fixtures';
 import * as topicMoneyLineFixtures from '@/ui/components/topic-money-line.fixtures';
 import * as replyEditorFixtures from '@/ui/components/reply-editor.fixtures';
+import * as recordPointerFixtures from '@/ui/components/record-pointer.fixtures';
 import * as meterFixtures from '@/ui/components/meter.fixtures';
 import * as factTileFixtures from '@/ui/components/fact-tile.fixtures';
 import * as featuredCardFixtures from '@/ui/components/featured-card.fixtures';
@@ -519,6 +520,11 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
     states: Object.keys(topicMoneyLineFixtures.STATES),
   },
   { id: 'C-ReplyEditor', slug: 'reply-editor', states: Object.keys(replyEditorFixtures.STATES) },
+  {
+    id: 'C-RecordPointer',
+    slug: 'record-pointer',
+    states: Object.keys(recordPointerFixtures.STATES),
+  },
 ];
 
 /** The civic components, in the order of the design system, and the still of the mini map after them. */
@@ -803,6 +809,7 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-RecordCoverage',
       'C-TopicMoneyLine',
       'C-ReplyEditor',
+      'C-RecordPointer',
     ]);
     expect(COMPONENTS.map((component) => component.id)).toEqual(sectionHeadings());
     // The gallery's own heading is the page's, and the page has one main landmark of its own, which

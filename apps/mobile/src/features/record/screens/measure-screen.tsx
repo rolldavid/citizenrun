@@ -1,24 +1,577 @@
-import type { JSX } from 'react';
+import { assertNever, measurePageMeta, typeRoles } from '@citizenrun/shared';
+import { useEffect, useRef } from 'react';
+import type { JSX, ReactElement, ReactNode } from 'react';
+import { AccessibilityInfo, View } from 'react-native';
+import type { HostInstance, ViewInstance, ViewStyle } from 'react-native';
 
-import { Screen } from '@/ui/components/screen';
+import { goBack } from '@/lib/navigation';
+import { head } from '@/platform/head';
+import { Button } from '@/ui/components/button';
+import { ConfidenceBadge } from '@/ui/components/confidence-badge';
+import { EmptyState } from '@/ui/components/empty-state';
+import { LabelChangeRow } from '@/ui/components/label-change-row';
+import { Link } from '@/ui/components/link';
+import { Notice } from '@/ui/components/notice';
+import { Rule } from '@/ui/components/rule';
+import { Screen, ScreenVisit } from '@/ui/components/screen';
+import { SectionHeader } from '@/ui/components/section-header';
 import { Skeleton } from '@/ui/components/skeleton';
+import { Table } from '@/ui/components/table';
+import { Text } from '@/ui/components/text';
+import { UnderReview } from '@/ui/components/under-review';
+import type { DisplayValue } from '@/ui/display-value';
+import type { ReportControl } from '@/ui/present/present-funding';
+import { presentMeasure } from '@/ui/present/present-measure';
+import type { MeasureLabelPresentation } from '@/ui/present/present-measure';
+import { reportControl } from '@/ui/present/present-report-sheet';
+import { size, space } from '@/ui/tokens';
 
+import { MeasureRollCall } from '../components/measure-roll-call';
+import { ReportSheetHost, errorSentence, useRecordWords } from '../components/report-sheet-host';
 import type { MeasureViewModel } from '../view-models/measure.types';
+import type { PublicPageChrome } from '../view-models/public-page.types';
 import type { ItemFocus } from '../view-models/shared.types';
 import { useMeasureViewModel } from '../view-models/use-measure-view-model';
 
-/** A typed shell of SCR-measures-slug: the frame alone, until the screen is drawn. */
-export function MeasureScreenView(_props: { vm: MeasureViewModel }): JSX.Element {
+type ReadyMeasure = Extract<MeasureViewModel, { status: 'ready' }>;
+
+/** The ids of SCR-measures-slug. */
+const MEASURE_TEST_IDS = {
+  screen: 'measure.screen',
+  screenRetry: 'measure.screen-retry',
+  share: 'measure.share',
+  header: 'measure.header',
+  source: 'measure.source',
+  versions: 'measure.versions',
+  versionText: 'measure.version-text',
+  methodLink: 'measure.method-link',
+  labelItem: 'measure.label',
+  underReview: 'measure.under-review',
+  report: 'measure.report',
+  rollCall: 'measure.roll-call',
+  changes: 'measure.changes',
+  change: 'measure.change',
+  notFound: 'measure.not-found',
+  notFoundAction: 'measure.not-found-action',
+} as const;
+
+const REPORT_SHEET_TEST_ID = 'record.report-sheet';
+const LOADING_GROUPS = 5;
+
+const PAGE: ViewStyle = {
+  alignSelf: 'stretch',
+  width: '100%',
+  maxWidth: size.officeContent,
+  paddingTop: space.x4,
+  paddingBottom: space.x12,
+};
+const BLOCK: ViewStyle = { marginTop: space.x8 };
+const STATE: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x8 };
+const LOADING_GROUP: ViewStyle = { paddingVertical: space.x3 };
+const UNDER: ViewStyle = { marginTop: space.x1 };
+const APART: ViewStyle = { marginTop: space.x2 };
+const ITEM: ViewStyle = { paddingVertical: space.x3 };
+const SOURCE_ROW: ViewStyle = {
+  minHeight: size.target,
+  justifyContent: 'center',
+  marginTop: space.x1,
+};
+const CONFIDENCE: ViewStyle = {
+  flexDirection: 'row',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  columnGap: space.x2,
+  rowGap: space.x1,
+  marginTop: space.x2,
+};
+const GIVES_WAY: ViewStyle = { flexShrink: 1 };
+const CONTROL: ViewStyle = { alignItems: 'flex-start', marginTop: space.x3 };
+const NOTE: ViewStyle = { marginTop: space.x4 };
+const LANDING = { tabIndex: -1 } as const;
+const LANDING_STYLE: ViewStyle = { outlineStyle: 'solid', outlineWidth: 0 };
+
+const QUIET = {
+  'aria-hidden': true,
+  accessibilityElementsHidden: true,
+  importantForAccessibility: 'no-hide-descendants',
+} as const;
+
+/** Tells the public page's chrome that the screen has drawn its content, once. */
+function usePublicPageReady(publicPage: PublicPageChrome | null): void {
+  const told = useRef(false);
+  useEffect(() => {
+    if (publicPage === null || told.current) return;
+    told.current = true;
+    publicPage.onReady();
+  }, [publicPage]);
+}
+
+/** Moves focus to `ref` once when `active` becomes true with the target mounted. */
+function useLandOnce(ref: React.RefObject<HostInstance | null>, active: boolean): void {
+  const landed = useRef(false);
+  useEffect(() => {
+    const target = ref.current;
+    if (!active || landed.current || target === null) return;
+    landed.current = true;
+    const focusable: { focus?: () => void } = target;
+    if (typeof focusable.focus === 'function') focusable.focus();
+    const info: Partial<Pick<typeof AccessibilityInfo, 'sendAccessibilityEvent'>> =
+      AccessibilityInfo;
+    if (typeof info.sendAccessibilityEvent === 'function') {
+      info.sendAccessibilityEvent(target, 'focus');
+    }
+  }, [ref, active]);
+}
+
+/** A report control drawn as a quiet small button, in whichever form it arrives. */
+function ReportButton({
+  control,
+  testID,
+}: {
+  control: NonNullable<ReportControl>;
+  testID: string;
+}): JSX.Element {
+  if ('disabled' in control) {
+    return (
+      <Button variant="quiet" size="sm" label={control.label} disabled={true} testID={testID} />
+    );
+  }
+  return 'href' in control ? (
+    <Button variant="quiet" size="sm" label={control.label} href={control.href} testID={testID} />
+  ) : (
+    <Button
+      variant="quiet"
+      size="sm"
+      label={control.label}
+      onPress={control.onPress}
+      testID={testID}
+    />
+  );
+}
+
+/** The screen's frame under its bar. When ready, the measure's identifier is the level 1 heading. */
+function Frame({
+  plainTitle = false,
+  offline = false,
+  onShare = null,
+  children,
+}: {
+  plainTitle?: boolean;
+  offline?: boolean;
+  onShare?: (() => void) | null;
+  children: ReactNode;
+}): JSX.Element {
+  const { t } = useRecordWords();
+  const title = t('record:ui.measure.title');
   return (
-    <Screen appBar={null} width="page" testID="record.typed-shell">
-      <Skeleton shape="line" lines={3} />
-      <Skeleton shape="line" lines={3} />
-      <Skeleton shape="line" lines={3} />
+    <Screen
+      width="page"
+      offline={offline}
+      appBar={{
+        variant: 'screen',
+        title: plainTitle ? null : title,
+        onBack: () => {
+          goBack('/');
+        },
+        ...(plainTitle
+          ? {
+              center: (
+                <Text role="bodyStrong" numberOfLines={1} align="center">
+                  {title}
+                </Text>
+              ),
+            }
+          : {}),
+        ...(onShare === null
+          ? {}
+          : {
+              action: {
+                icon: 'share',
+                label: t('common:ui.actions.share'),
+                onPress: onShare,
+                testID: MEASURE_TEST_IDS.share,
+              },
+            }),
+      }}
+      testID={MEASURE_TEST_IDS.screen}
+    >
+      {children}
     </Screen>
   );
 }
 
+/** The page while the measure loads: a title block, then five groups of lines. */
+function MeasureLoading(): JSX.Element {
+  return (
+    <Frame>
+      <View style={PAGE}>
+        <Skeleton shape="block" height={typeRoles.title.lineHeight} />
+        <View {...QUIET}>
+          {Array.from({ length: LOADING_GROUPS }, (_each, index) => (
+            <View key={index}>
+              {index === 0 ? null : <Rule variant="soft" />}
+              <View style={LOADING_GROUP}>
+                <Skeleton shape="line" lines={3} />
+              </View>
+            </View>
+          ))}
+        </View>
+      </View>
+    </Frame>
+  );
+}
+
+/** One label on a measure: its topic, the version it came from, its quote and model provenance. */
+function LabelItem({ label }: { label: MeasureLabelPresentation }): JSX.Element {
+  const testID = `${MEASURE_TEST_IDS.labelItem}-${label.id}`;
+  if (label.underReview !== null) {
+    return (
+      <View style={ITEM} testID={testID}>
+        <Text role="label">{label.topic}</Text>
+        <View style={APART}>
+          <UnderReview text={label.underReview} testID={MEASURE_TEST_IDS.underReview} />
+        </View>
+      </View>
+    );
+  }
+  return (
+    <View style={ITEM} testID={testID}>
+      <Text role="label">{label.topic}</Text>
+      {label.fromVersion === null ? null : (
+        <View style={UNDER}>
+          <Text role="caption" tone="secondary">
+            {label.fromVersion}
+          </Text>
+        </View>
+      )}
+      {label.effect === null ? null : (
+        <View style={UNDER}>
+          <Text role="body" selectable={true}>
+            {label.effect}
+          </Text>
+        </View>
+      )}
+      {label.clean === null ? null : (
+        <View style={UNDER}>
+          <Text role="caption">{label.clean}</Text>
+        </View>
+      )}
+      {label.cleanQuote === null ? null : (
+        <View style={UNDER}>
+          <Text role="caption" selectable={true}>
+            {label.cleanQuote}
+          </Text>
+        </View>
+      )}
+      {label.quote === null ? null : (
+        <View style={APART}>
+          <Text role="body" selectable={true}>
+            {label.quote}
+          </Text>
+          {label.quoteSource === null ? null : (
+            <View style={UNDER}>
+              <Text role="meta" tone="secondary">
+                {label.quoteSource}
+              </Text>
+            </View>
+          )}
+        </View>
+      )}
+      {label.confidenceLine === null ? null : (
+        <View style={CONFIDENCE}>
+          <ConfidenceBadge kind="confidence" level="medium" />
+          <View style={GIVES_WAY}>
+            <Text role="meta" tone="secondary">
+              {label.confidenceLine}
+            </Text>
+          </View>
+        </View>
+      )}
+      {label.status === null ? null : (
+        <View style={UNDER}>
+          <Text role="caption">{label.status}</Text>
+        </View>
+      )}
+      {label.made === null ? null : (
+        <View style={UNDER}>
+          <Text role="meta" tone="secondary">
+            {label.made}
+          </Text>
+        </View>
+      )}
+    </View>
+  );
+}
+
+/**
+ * The measure page itself: header, text versions table, labels with what each rests on, roll calls
+ * with no member list, and the change log. No person is named anywhere.
+ */
+function MeasurePage({ vm }: { vm: ReadyMeasure }): JSX.Element {
+  const { t, record, report: reportT, ctx } = useRecordWords();
+  const { measure, focus, report, share, publicPage, methodHref } = vm.data;
+  usePublicPageReady(publicPage);
+
+  const p = presentMeasure(measure, record, ctx);
+  const labelsFrame = useRef<ViewInstance>(null);
+  const landsOnLabels = focus?.param === 'label';
+  useLandOnce(labelsFrame, landsOnLabels);
+
+  const labelReport = reportControl(
+    report,
+    measure.labels[0]?.reportTarget ?? null,
+    measure.identifier,
+    reportT,
+    vm.stale,
+  );
+
+  return (
+    <Frame plainTitle={true} offline={vm.stale} onShare={share}>
+      <View style={PAGE}>
+        <View testID={MEASURE_TEST_IDS.header}>
+          <Text role="title" heading={1}>
+            {p.header.identifier}
+          </Text>
+          <View style={APART}>
+            <Text role="body" selectable={true}>
+              {p.header.title}
+            </Text>
+          </View>
+          <View style={UNDER}>
+            <Text role="caption" tone="secondary">
+              {p.header.body}
+            </Text>
+          </View>
+          {p.header.session === null ? null : (
+            <View style={UNDER}>
+              <Text role="caption" tone="secondary">
+                {p.header.session}
+              </Text>
+            </View>
+          )}
+          {p.header.source === null ? null : (
+            <View style={SOURCE_ROW}>
+              <Text role="meta" tone="secondary">
+                <Link
+                  external={true}
+                  variant="inline"
+                  href={p.header.source.url}
+                  testID={MEASURE_TEST_IDS.source}
+                >
+                  {p.header.source.label}
+                </Link>
+              </Text>
+            </View>
+          )}
+        </View>
+
+        <View style={BLOCK}>
+          <SectionHeader label={t('record:ui.measure.versions')} level={2} />
+          <View style={APART}>
+            <Table
+              caption={p.versions.caption}
+              columns={p.versions.columns}
+              rows={p.versions.rows.map((row) => {
+                const version: DisplayValue = { text: row.code, about: false };
+                const basis: DisplayValue = { text: row.basis, about: false };
+                const textCell: DisplayValue | ReactElement =
+                  row.text === null ? (
+                    { text: null, about: false }
+                  ) : (
+                    <Text role="body">
+                      <Link
+                        external={true}
+                        variant="inline"
+                        href={row.text.url}
+                        testID={`${MEASURE_TEST_IDS.versionText}-${row.id}`}
+                      >
+                        {row.text.label}
+                      </Link>
+                    </Text>
+                  );
+                return {
+                  id: row.id,
+                  cells: { version, date: row.date, basis, text: textCell },
+                };
+              })}
+              testID={MEASURE_TEST_IDS.versions}
+            />
+          </View>
+        </View>
+
+        <View
+          ref={labelsFrame}
+          style={landsOnLabels ? [BLOCK, LANDING_STYLE] : BLOCK}
+          {...(landsOnLabels ? LANDING : {})}
+        >
+          <SectionHeader
+            label={t('record:ui.measure.labels')}
+            level={2}
+            trailing={
+              <Button
+                variant="quiet"
+                size="sm"
+                label={t('record:ui.section.method')}
+                href={methodHref}
+                testID={MEASURE_TEST_IDS.methodLink}
+              />
+            }
+          />
+          {p.labels.map((label, index) => (
+            <View key={label.id}>
+              {index === 0 ? null : <Rule variant="soft" />}
+              <LabelItem label={label} />
+            </View>
+          ))}
+          {labelReport === null ? null : (
+            <View style={CONTROL}>
+              <ReportButton control={labelReport} testID={MEASURE_TEST_IDS.report} />
+            </View>
+          )}
+        </View>
+
+        <View style={BLOCK}>
+          <SectionHeader label={t('record:ui.measure.rollCalls')} level={2} />
+          {p.rollCalls.length === 0 ? (
+            <View style={APART}>
+              <Text role="caption" tone="secondary">
+                {t('record:ui.measure.noRollCalls')}
+              </Text>
+            </View>
+          ) : (
+            p.rollCalls.map((roll, index) => (
+              <View key={roll.id}>
+                {index === 0 ? null : <Rule variant="soft" />}
+                <MeasureRollCall
+                  {...roll}
+                  testID={`${MEASURE_TEST_IDS.rollCall}-${String(index)}`}
+                />
+              </View>
+            ))
+          )}
+        </View>
+
+        <View style={BLOCK} testID={MEASURE_TEST_IDS.changes}>
+          <SectionHeader label={t('record:ui.measure.changes')} level={2} />
+          {p.changes.length === 0 ? (
+            <View style={APART}>
+              <Text role="caption" tone="secondary">
+                {t('record:ui.measure.noChanges')}
+              </Text>
+            </View>
+          ) : (
+            p.changes.map((change, index) => (
+              <View key={index}>
+                {index === 0 ? null : <Rule variant="soft" />}
+                <LabelChangeRow
+                  {...change}
+                  testID={`${MEASURE_TEST_IDS.change}-${String(index)}`}
+                />
+              </View>
+            ))
+          )}
+        </View>
+
+        {p.dropped === 0 ? null : (
+          <View style={NOTE}>
+            <Notice kind="info" text={t('record:ui.newerLines')} />
+          </View>
+        )}
+      </View>
+      <ReportSheetHost flow={report} testID={REPORT_SHEET_TEST_ID} />
+    </Frame>
+  );
+}
+
+function MeasureStates({ vm }: { vm: MeasureViewModel }): JSX.Element {
+  const { t } = useRecordWords();
+  switch (vm.status) {
+    case 'loading':
+      return <MeasureLoading />;
+    case 'notFound':
+      return (
+        <Frame>
+          <View style={STATE}>
+            <EmptyState
+              kind="empty"
+              art="chair"
+              title={t('record:ui.notFound.title')}
+              action={{
+                label: t('profile:empty.explore'),
+                href: '/explore',
+                testID: MEASURE_TEST_IDS.notFoundAction,
+              }}
+              testID={MEASURE_TEST_IDS.notFound}
+            />
+          </View>
+        </Frame>
+      );
+    case 'error':
+      return (
+        <Frame>
+          <View style={STATE}>
+            <EmptyState
+              kind="error"
+              art="chair"
+              title={t('common:states.errorTitle')}
+              body={errorSentence(vm.code, t)}
+              action={{
+                label: t('common:ui.retry'),
+                onPress: vm.onRetry,
+                testID: MEASURE_TEST_IDS.screenRetry,
+              }}
+            />
+          </View>
+        </Frame>
+      );
+    case 'offline':
+      return (
+        <Frame>
+          <View style={STATE}>
+            <EmptyState
+              art="chair"
+              title={t('common:states.offlineTitle')}
+              body={t('common:states.offlineBody')}
+              action={{
+                label: t('common:ui.retry'),
+                onPress: vm.onRetry,
+                testID: MEASURE_TEST_IDS.screenRetry,
+              }}
+            />
+          </View>
+        </Frame>
+      );
+    case 'ready':
+      return <MeasurePage vm={vm} />;
+    default:
+      return assertNever(vm);
+  }
+}
+
+/** SCR-measures-slug: a measure's versions, labels, roll calls and changes, all of its states one visit. */
+export function MeasureScreenView({ vm }: { vm: MeasureViewModel }): JSX.Element {
+  return (
+    <ScreenVisit>
+      <MeasureStates vm={vm} />
+    </ScreenVisit>
+  );
+}
+
 export function MeasureScreen(props: { slug: string; focus: ItemFocus }): JSX.Element {
+  const { t } = useRecordWords();
   const vm = useMeasureViewModel(props);
-  return <MeasureScreenView vm={vm} />;
+  const title =
+    vm.status === 'ready'
+      ? measurePageMeta(
+          { identifier: vm.data.measure.identifier, path: `/measures/${props.slug}` },
+          t,
+          '',
+        ).title
+      : t('common:documentTitle', { title: t('record:ui.measure.title') });
+  return (
+    <>
+      <head.Title>{title}</head.Title>
+      <MeasureScreenView vm={vm} />
+    </>
+  );
 }
