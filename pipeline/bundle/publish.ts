@@ -1,23 +1,63 @@
 // What every bundle writer shares: the deployed loader's revision it reads first
 // (PIPE-bundle-writer step 2), the version stamp and the commit a manifest names.
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import { BUNDLE_SCHEMA_VERSION, LoaderInfoSchema } from '@citizenrun/shared';
 import { bucketKeys } from '../lib/bucket.ts';
 import { repoRoot } from '../lib/paths.ts';
 import type { RunContext } from '../lib/runner.ts';
 
-/** The commit the checkout is at, or null outside a git checkout. */
-export function checkoutGitSha(): string | null {
+const SHA = /^[0-9a-f]{40}$/;
+
+function readGitHeadSha(root: string): string | null {
   try {
-    const out = execFileSync('git', ['rev-parse', 'HEAD'], {
-      cwd: repoRoot(),
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'ignore'],
-    }).trim();
-    return /^[0-9a-f]{40}$/.test(out) ? out : null;
+    let gitDir = join(root, '.git');
+    try {
+      const pointer = readFileSync(gitDir, 'utf8').trim();
+      if (pointer.startsWith('gitdir:')) {
+        gitDir = resolve(root, pointer.slice('gitdir:'.length).trim());
+      }
+    } catch {
+      // .git is a directory, not a worktree pointer file.
+    }
+    const head = readFileSync(join(gitDir, 'HEAD'), 'utf8').trim();
+    if (SHA.test(head)) return head;
+    if (!head.startsWith('ref:')) return null;
+    const ref = head.slice('ref:'.length).trim();
+    try {
+      const sha = readFileSync(join(gitDir, ref), 'utf8').trim();
+      if (SHA.test(sha)) return sha;
+    } catch {
+      // Fall through to packed-refs.
+    }
+    const packed = readFileSync(join(gitDir, 'packed-refs'), 'utf8');
+    for (const line of packed.split('\n')) {
+      const parts = line.trim().split(' ');
+      if (parts[1] === ref && parts[0] !== undefined && SHA.test(parts[0])) {
+        return parts[0];
+      }
+    }
+    return null;
   } catch {
     return null;
   }
+}
+
+/** The commit the checkout is at, reading .git/HEAD directly when git is unavailable in a container. */
+export function checkoutGitSha(): string | null {
+  const root = repoRoot();
+  try {
+    const out = execFileSync('git', ['-c', `safe.directory=${root}`, 'rev-parse', 'HEAD'], {
+      cwd: root,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+    if (SHA.test(out)) return out;
+  } catch {
+    // Fall through to reading .git/HEAD directly inside containers without git.
+  }
+  return readGitHeadSha(root);
 }
 
 /** `YYYYMMDDTHHMMSSZ` of `now`, in UTC. */

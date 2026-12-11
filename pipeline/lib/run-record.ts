@@ -1,13 +1,12 @@
 // PIPE-run-records: one record of every `pnpm pipeline` command that runs, written to the bucket
 // after the command returns or throws. A record holds the command, three scope flags, times, the
 // exit code, the outcome, the error's class and counts; never a URL, path, host or other argument.
-import { execFileSync } from 'node:child_process';
+import { checkoutGitSha } from '../bundle/publish.ts';
 import { RUN_COUNT_KEY, RunRecordSchema, WORKFLOW_FILE, newId } from '@citizenrun/shared';
 import type { RunOutcome, RunRecord, RunTrigger } from '@citizenrun/shared';
 import type { PipelineEnv } from '../env.ts';
 import type { ParsedArgs } from './args.ts';
 import { bucketKeys } from './bucket.ts';
-import { repoRoot } from './paths.ts';
 import type { RunContext } from './runner.ts';
 
 /** A count handed to addRunCounts whose key or value a record cannot hold. */
@@ -106,18 +105,9 @@ function errorClassOf(error: unknown): string {
   return (name === '' ? 'Error' : name).slice(0, 100);
 }
 
-/** The checkout's commit, or null outside a git checkout. */
+/** The checkout's commit, reading .git/HEAD directly when git is unavailable in a container. */
 export function checkoutSha(): string | null {
-  try {
-    const out = execFileSync('git', ['rev-parse', 'HEAD'], {
-      cwd: repoRoot(),
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'ignore'],
-    }).trim();
-    return /^[0-9a-f]{40}$/.test(out) ? out : null;
-  } catch {
-    return null;
-  }
+  return checkoutGitSha();
 }
 
 export type RunRecordInput = {
