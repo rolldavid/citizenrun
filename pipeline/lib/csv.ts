@@ -36,7 +36,12 @@ export async function* readDelimited(
     record_delimiter: ['\n', '\r\n'],
     info: true,
   });
-  body.on('error', (error) => parser.destroy(error));
+  const onError = (error: Error): void => {
+    if (!parser.destroyed) {
+      parser.destroy(error);
+    }
+  };
+  body.on('error', onError);
   body.pipe(parser);
   let seen = 0;
   try {
@@ -52,8 +57,14 @@ export async function* readDelimited(
     }
     throw error;
   } finally {
+    body.off('error', onError);
     body.unpipe(parser);
-    parser.destroy();
+    if (!body.destroyed) {
+      body.destroy();
+    }
+    if (!parser.destroyed) {
+      parser.destroy();
+    }
   }
   if (opts.header && seen === 0) {
     throw new CsvFormatError(1);

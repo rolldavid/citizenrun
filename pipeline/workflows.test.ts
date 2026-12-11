@@ -173,7 +173,7 @@ describe('pipeline-base.yml', () => {
       registration: [MONTHLY, 'registration', 120],
       budgets: [MONTHLY, 'budgets', 300],
       pay: [PAY_DAILY, 'pay', 180],
-      'finance-links': [FINANCE_DAILY, 'finance-links', 120],
+      'finance-links': [FINANCE_DAILY, 'finance-links', 360],
     };
     for (const [id, [cron, command, minutes]] of Object.entries(expected)) {
       expect(job(base, id).if, id).toContain(trigger(cron, command));

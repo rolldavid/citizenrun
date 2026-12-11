@@ -178,9 +178,12 @@ async function* bundleRows<T>(
         done(null, chunk);
       },
     });
-    found.body.on('error', (error) => {
-      counted.destroy(error);
-    });
+    const onError = (error: Error): void => {
+      if (!counted.destroyed) {
+        counted.destroy(error);
+      }
+    };
+    found.body.on('error', onError);
     found.body.pipe(counted);
     try {
       yield* readNdjsonGz(counted, schema);
@@ -189,6 +192,15 @@ async function* bundleRows<T>(
         throw new CoverageReportError('bundle_invalid', key);
       }
       throw error;
+    } finally {
+      found.body.off('error', onError);
+      found.body.unpipe(counted);
+      if (!found.body.destroyed) {
+        found.body.destroy();
+      }
+      if (!counted.destroyed) {
+        counted.destroy();
+      }
     }
     if (bytes !== entry.bytes || hash.digest('hex') !== entry.sha256) {
       throw new CoverageReportError('bundle_invalid', key);

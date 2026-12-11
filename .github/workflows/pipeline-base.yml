@@ -331,7 +331,7 @@ jobs:
     if: vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '29 8 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'finance-links'))
     runs-on: ubuntu-24.04
     environment: staging
-    timeout-minutes: 120
+    timeout-minutes: 360
     container: mcr.microsoft.com/playwright:v1.65.1-noble
     env:
       DATA_BUCKET: ${{ vars.DATA_BUCKET }}
