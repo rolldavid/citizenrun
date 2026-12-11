@@ -122,7 +122,7 @@ async function runCore(
   try {
     return await loadMoneyBundle(ctx.db, reader, ROOT_MANIFEST, {
       bundleId: row.id,
-      approved: payload.mode === 'approved',
+      approved: payload.mode === 'approved' || ctx.env.autoApproveBundleHolds,
       now: ctx.now(),
       enqueue: ctx.enqueue,
     });

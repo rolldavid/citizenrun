@@ -68,7 +68,7 @@ async function runCore(ctx: JobContext, row: BundleRow, payload: Payload): Promi
   try {
     return await loadBundle(ctx.db, reader, ROOT_MANIFEST, {
       bundleId: row.id,
-      approved: payload.mode === 'approved',
+      approved: payload.mode === 'approved' || ctx.env.autoApproveBundleHolds,
       now: ctx.now(),
       enqueue: ctx.enqueue,
       media: createMediaAssetWriter(mediaObjectStore(ctx.storage.media)),

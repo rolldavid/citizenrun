@@ -131,6 +131,7 @@ const DERIVED_ENV_MEMBERS: ReadonlySet<string> = new Set([
   'ownerInputReport',
   'captureMail',
   'capturePush',
+  'autoApproveBundleHolds',
   'envLabel',
 ]);
 
