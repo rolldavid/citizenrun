@@ -1195,6 +1195,7 @@ describe('the daily crawl counts', () => {
         party: 0,
         finance_agency: 0,
         other_public: 0,
+        governing_body: 0,
       },
       sites_checked_on_day: 1,
       sites_refused: { robots: 2, terms: 1, blocked: 0, robots_unavailable: 0 },

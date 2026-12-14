@@ -3,7 +3,10 @@
 // with a validated website and the crawl registries. The inventory never adds a unit site of its
 // own: a unit's site is the website stage 1 validated (PIPE-base-load step 10). Each state's
 // template pages (`template-pages.ts`) join the site that serves them, so the daily crawl watches
-// every page a template value is read from (PIPE-templates, D-945).
+// every page a template value is read from (PIPE-templates, D-945). The governing bodies that
+// discovery found (`stage-out/s09-bodies/<ST>/bodies.ndjson.gz`), with the verified additions and
+// corrections of `governing-bodies.yaml`, join as `governing_body` sites; a body on its unit's own
+// site joins that site's watch list.
 import { BJurisdictionSchema, SafeUrlSchema, SourceKeySchema, text } from '@citizenrun/shared';
 import type { BJurisdiction } from '@citizenrun/shared';
 import { z } from 'zod';
@@ -16,14 +19,25 @@ import { encodeNdjsonGz, readNdjsonGz } from '../lib/ndjson.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { loadStageRows } from '../stages/shared/stage-io.ts';
 import {
+  BODIES_FILE,
+  BODIES_STAGE,
   CRAWL_CATEGORIES,
+  GoverningBodyRowSchema,
   ListedBySchema,
   REGISTRY_PAGES_MAX,
   RegistryStateSchema,
   WatchedPageSchema,
   loadCrawlRegistries,
+  loadGoverningBodies,
 } from './registry-schema.ts';
-import type { CategorisedEntry, CrawlCategory, ListedBy, WatchedPage } from './registry-schema.ts';
+import type {
+  CategorisedEntry,
+  CrawlCategory,
+  GoverningBodyEntry,
+  GoverningBodyRow,
+  ListedBy,
+  WatchedPage,
+} from './registry-schema.ts';
 import { loadTemplatePages } from './template-pages.ts';
 import type { TemplatePage } from './template-pages.ts';
 
@@ -68,6 +82,8 @@ export type InventoryRegisters = {
   readonly templatePages?: ReadonlyMap<string, readonly TemplatePage[]>;
   /** Hosts a `data/sources.yaml` entry lists and does not exclude: their terms were read (D-331 rule 5). */
   readonly registeredHosts?: ReadonlySet<string>;
+  /** `governing-bodies.yaml`: verified bodies, each replacing a discovered body of its unit. */
+  readonly governingBodies?: readonly GoverningBodyEntry[];
 };
 
 export type InventoryCounts = {
@@ -88,6 +104,11 @@ export type InventoryCounts = {
   /** Template pages left out: on an excluded or refused host, or with no site to carry them. */
   readonly templatePagesExcluded: number;
   readonly templatePagesUnplaced: number;
+  /**
+   * The state's governing bodies: discovered, with the verified entries in place of their unit's
+   * discovered body, before any drop or merge. Always set by `assembleInventory`.
+   */
+  readonly governingBodies?: number;
 };
 
 /** A count of zero for every category. */
@@ -100,6 +121,7 @@ export function emptyCategoryCounts(): Record<CrawlCategory, number> {
     party: 0,
     finance_agency: 0,
     other_public: 0,
+    governing_body: 0,
   };
 }
 
@@ -132,6 +154,7 @@ export async function loadInventoryRegisters(
     unitListedBy: { source: unitSource.id, page: unitSource.url },
     templatePages: await loadTemplatePages(opts.templatesDir),
     registeredHosts: registeredSourceHosts(sources),
+    governingBodies: await loadGoverningBodies(opts.registriesDir),
   };
 }
 
@@ -179,12 +202,16 @@ const CATEGORY_ORDER: ReadonlyMap<CrawlCategory, number> = new Map(
   CRAWL_CATEGORIES.map((category, index) => [category, index]),
 );
 
-/** Registry entries before units; among registries, the category order then the key. */
+/** Registry entries first, then units, then governing bodies (a body never takes its unit's key). */
+function rank(category: CrawlCategory): number {
+  return category === 'unit' ? 1 : category === 'governing_body' ? 2 : 0;
+}
+
+/** By rank; among registries, the category order; then the key. */
 function precedence(a: CrawlSite, b: CrawlSite): number {
-  const unitA = a.category === 'unit' ? 1 : 0;
-  const unitB = b.category === 'unit' ? 1 : 0;
-  if (unitA !== unitB) {
-    return unitA - unitB;
+  const byRank = rank(a.category) - rank(b.category);
+  if (byRank !== 0) {
+    return byRank;
   }
   const order = (CATEGORY_ORDER.get(a.category) ?? 0) - (CATEGORY_ORDER.get(b.category) ?? 0);
   return order !== 0 ? order : byString(a.site_key, b.site_key);
@@ -219,6 +246,70 @@ function registrySite({ category, entry }: CategorisedEntry): CrawlSite {
     population: null,
     also: [],
   };
+}
+
+/**
+ * A governing body's site: its home page, then the body's pages in their order, each on a host
+ * neither excluded nor refused. It is listed by the unit list its unit is listed by.
+ */
+function bodySite(
+  state: string,
+  body: GoverningBodyRow,
+  population: number | null,
+  registers: Pick<InventoryRegisters, 'excludedHosts' | 'refusedHosts' | 'unitListedBy'>,
+): CrawlSite {
+  const site = new URL(body.site).href;
+  const pages = body.pages.filter((page) => {
+    const host = hostOf(page.url);
+    return !registers.excludedHosts.has(host) && !registers.refusedHosts.has(host);
+  });
+  return {
+    site_key: `governing_body:${body.unit_key}`,
+    state,
+    category: 'governing_body',
+    name: body.name,
+    site,
+    host: hostOf(site),
+    pages: uniquePages([
+      { url: site, page_kind: 'site' },
+      ...pages.map((page) => ({ url: page.url, page_kind: page.page_kind })),
+    ]),
+    listed_by: registers.unitListedBy,
+    population,
+    also: [],
+  };
+}
+
+/**
+ * The state's bodies: the discovered rows, each replaced by the verified entry of its unit, then the
+ * verified entries of units discovery found no body for; in unit key order.
+ */
+export function stateBodies(
+  state: string,
+  discovered: readonly GoverningBodyRow[],
+  verified: readonly GoverningBodyEntry[],
+): readonly GoverningBodyRow[] {
+  const byUnit = new Map<string, GoverningBodyRow>();
+  for (const row of discovered) {
+    byUnit.set(row.unit_key, row);
+  }
+  for (const entry of verified) {
+    if (entry.state !== state) {
+      continue;
+    }
+    byUnit.set(entry.unit_key, {
+      unit_key: entry.unit_key,
+      office_type_ids: entry.office_type_ids,
+      name: entry.name,
+      site: entry.site,
+      platform: entry.platform,
+      pages: entry.pages,
+      found_via: entry.found_via,
+      read_on: entry.read_on,
+      terms: entry.terms,
+    });
+  }
+  return [...byUnit.values()].sort((a, b) => byString(a.unit_key, b.unit_key));
 }
 
 /** One site from the entries on one site: the first by precedence leads; the rest are kept in `also`. */
@@ -271,7 +362,8 @@ export function placeTemplatePages(
     const domain = registrableDomain(site.host);
     if (!byDomain.has(domain)) byDomain.set(domain, site);
   }
-  const lead = ordered.find((site) => site.category !== 'unit') ?? null;
+  const lead =
+    ordered.find((site) => site.category !== 'unit' && site.category !== 'governing_body') ?? null;
   const named = new Set(sites.flatMap((site) => site.pages.map((page) => page.url)));
   const added = new Map<string, WatchedPage[]>();
   let placed = 0;
@@ -319,17 +411,23 @@ export function placeTemplatePages(
 /**
  * The state's inventory from its stage 1 units and the registers: units without a website are not
  * listed; registry entries are listed in the inventory of their `state` (`US` entries only in
- * `US`); a site on an excluded or refused host is dropped; entries on one site merge, the
- * registry's category leading. Sorted by `site_key`, every row validated.
+ * `US`); the state's governing bodies (`bodies`, discovered, with the verified entries in their
+ * place) are listed as `governing_body` sites, each on its own site or merged into the site it
+ * shares, never leading a unit or registry site; a site on an excluded or refused host is dropped;
+ * entries on one site merge, the registry's category leading. Sorted by `site_key`, every row
+ * validated.
  */
 export function assembleInventory(
   state: string,
   units: readonly BJurisdiction[] | null,
   registers: InventoryRegisters,
+  bodies: readonly GoverningBodyRow[] | null = null,
 ): { readonly sites: readonly CrawlSite[]; readonly counts: InventoryCounts } {
   const candidates: CrawlSite[] = [];
+  const population = new Map<string, number | null>();
   if (state !== 'US') {
     for (const unit of units ?? []) {
+      population.set(unit.source_key, unit.population);
       if (unit.website !== null && unit.state === state) {
         candidates.push(unitSite(unit, unit.website, registers.unitListedBy));
       }
@@ -340,6 +438,11 @@ export function assembleInventory(
     if (listed.entry.state === state) {
       candidates.push(registrySite(listed));
     }
+  }
+  const governingBodies =
+    state === 'US' ? [] : stateBodies(state, bodies ?? [], registers.governingBodies ?? []);
+  for (const body of governingBodies) {
+    candidates.push(bodySite(state, body, population.get(body.unit_key) ?? null, registers));
   }
   let droppedExcluded = 0;
   let droppedRefused = 0;
@@ -389,6 +492,7 @@ export function assembleInventory(
       templatePagesScreened: templates.screened,
       templatePagesExcluded: templates.excluded,
       templatePagesUnplaced: templates.unplaced,
+      governingBodies: governingBodies.length,
     },
   };
 }
@@ -421,8 +525,9 @@ export async function readInventory(
 }
 
 /**
- * Builds the state's inventory from stage 1's latest complete output and the registers, and
- * writes it (a dry run's bucket counts the write instead). Returns the counts; logs counts only.
+ * Builds the state's inventory from stage 1's latest complete output, the latest complete output
+ * of body discovery (none yet reads as no body) and the registers, and writes it (a dry run's
+ * bucket counts the write instead). Returns the counts; logs counts only.
  */
 export async function buildInventory(
   ctx: RunContext,
@@ -434,7 +539,11 @@ export async function buildInventory(
     state === 'US'
       ? []
       : await loadStageRows(ctx, 's01-base', state, 'jurisdictions', BJurisdictionSchema);
-  const { sites, counts } = assembleInventory(state, units, loaded);
+  const bodies =
+    state === 'US'
+      ? []
+      : await loadStageRows(ctx, BODIES_STAGE, state, BODIES_FILE, GoverningBodyRowSchema);
+  const { sites, counts } = assembleInventory(state, units, loaded, bodies);
   await ctx.bucket.putBytes(crawlSitesKey(state), encodeNdjsonGz(sites), NDJSON_GZ_TYPE);
   ctx.log.info('crawl.inventory', {
     state,
@@ -448,6 +557,7 @@ export async function buildInventory(
     templatePages: counts.templatePages,
     templatePagesScreened: counts.templatePagesScreened,
     templatePagesLeftOut: counts.templatePagesExcluded + counts.templatePagesUnplaced,
+    governingBodies: counts.governingBodies ?? 0,
   });
   return counts;
 }
