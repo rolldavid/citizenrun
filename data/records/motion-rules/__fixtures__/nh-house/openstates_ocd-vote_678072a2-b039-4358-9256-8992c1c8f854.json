@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-03-23 02:04:25.199835+00",
+      "2023-12-07 08:12:28.271425+00",
+      "{}",
+      "ocd-vote/678072a2-b039-4358-9256-8992c1c8f854",
+      "",
+      "Special Order",
+      "{passage}",
+      "2023-03-22T14:56:56-04:00",
+      "pass",
+      "ocd-bill/33492a5c-abc2-459e-b8df-8b29eed0b83f",
+      null,
+      "5a852c09-afa9-420d-b9c0-e471d94b5e1d",
+      "ocd-organization/3b857974-4029-4508-94d4-ce3b86c64602",
+      "0",
+      "2023H109"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "b5aabb16-f5dd-45ab-bb55-5a40e0b9aed8",
+        "yes",
+        "291",
+        "ocd-vote/678072a2-b039-4358-9256-8992c1c8f854"
+      ],
+      [
+        "1bcac891-c59f-4b45-9949-4c9034099eab",
+        "no",
+        "87",
+        "ocd-vote/678072a2-b039-4358-9256-8992c1c8f854"
+      ],
+      [
+        "b110910d-ae55-4fa6-944f-da64e7b33591",
+        "other",
+        "17",
+        "ocd-vote/678072a2-b039-4358-9256-8992c1c8f854"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2022-12-25 07:02:54.005291+00",
+      "2023-11-27 06:06:27.98337+00",
+      "{\"_code\": \"3089\"}",
+      "ocd-bill/33492a5c-abc2-459e-b8df-8b29eed0b83f",
+      "HB 49",
+      "relative to postponing the closure of the Sununu Youth Services Center.",
+      "{bill}",
+      "{}",
+      "ocd-organization/3b857974-4029-4508-94d4-ce3b86c64602",
+      "5a852c09-afa9-420d-b9c0-e471d94b5e1d",
+      "2022-12-23",
+      "2023-04-18",
+      "Signed by Governor Sununu 04/13/2023; Chapter 2; Eff: 04/13/2023",
+      "2023-04-13",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "561523af-55c7-4267-936c-d7cd7a632a8a",
+        "Amendment #2023-1369e",
+        "",
+        "ocd-bill/33492a5c-abc2-459e-b8df-8b29eed0b83f",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

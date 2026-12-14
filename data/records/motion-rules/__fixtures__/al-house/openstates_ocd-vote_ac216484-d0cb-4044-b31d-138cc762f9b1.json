@@ -1,0 +1,168 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-30 23:37:02.829573+00",
+      "2026-10-30 23:37:02.829591+00",
+      "{}",
+      "ocd-vote/ac216484-d0cb-4044-b31d-138cc762f9b1",
+      "",
+      "In Conference Committee",
+      "{}",
+      "2026-04-07",
+      "pass",
+      "ocd-bill/cf3d2646-57f2-4c35-b408-be6e3781d7e1",
+      null,
+      "d7d6cbcd-e95e-4aa9-8fde-87e6ab47dd29",
+      "ocd-organization/74ad748b-f0a1-408f-9aa6-3319a868fd55",
+      "0",
+      "SB174#lower#1249"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "2285c941-c73b-4c25-95bd-6a391de1fd2b",
+        "yes",
+        "103",
+        "ocd-vote/ac216484-d0cb-4044-b31d-138cc762f9b1"
+      ],
+      [
+        "a282af01-9656-44cd-9af2-616332fc3eb8",
+        "no",
+        "0",
+        "ocd-vote/ac216484-d0cb-4044-b31d-138cc762f9b1"
+      ],
+      [
+        "5bbab934-ca70-4b5e-990c-077494cbc972",
+        "abstain",
+        "0",
+        "ocd-vote/ac216484-d0cb-4044-b31d-138cc762f9b1"
+      ],
+      [
+        "a7728d86-11f3-4c44-adce-ad0062083bd5",
+        "not voting",
+        "2",
+        "ocd-vote/ac216484-d0cb-4044-b31d-138cc762f9b1"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-20 22:12:52.24094+00",
+      "2026-07-09 22:44:15.582155+00",
+      "{\"AL_BILL_ID\": \"22164022\"}",
+      "ocd-bill/cf3d2646-57f2-4c35-b408-be6e3781d7e1",
+      "SB 174",
+      "Natural resources; conversion of oil and gas wells into alternative energy facilities authorized; lease of state lands for energy sources by Commissioner of Conservation expanded",
+      "{bill}",
+      "{\"Conservation & Natural Resources\"}",
+      "ocd-organization/ddf820b5-5246-46b3-a807-99b5914ad39f",
+      "d7d6cbcd-e95e-4aa9-8fde-87e6ab47dd29",
+      "2026-01-20T05:00:00+00:00",
+      "2026-04-16T04:00:00+00:00",
+      "Enacted",
+      "2026-04-02T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "48e0b7a2-3caa-467a-b609-876213c37a2f",
+        "Introduced",
+        "",
+        "ocd-bill/cf3d2646-57f2-4c35-b408-be6e3781d7e1",
+        "{}",
+        ""
+      ],
+      [
+        "a7b49fab-6beb-4bb8-831e-c4b2ce46f37a",
+        "Engrossed",
+        "",
+        "ocd-bill/cf3d2646-57f2-4c35-b408-be6e3781d7e1",
+        "{}",
+        ""
+      ],
+      [
+        "023c3674-db28-41de-a8d5-6d2f24bcb22a",
+        "Enrolled",
+        "",
+        "ocd-bill/cf3d2646-57f2-4c35-b408-be6e3781d7e1",
+        "{}",
+        ""
+      ],
+      [
+        "20be142f-247f-498f-b558-4e6f5f035fbe",
+        "Senate Concurs in Conference Committee Report",
+        "",
+        "ocd-bill/cf3d2646-57f2-4c35-b408-be6e3781d7e1",
+        "{}",
+        ""
+      ],
+      [
+        "496b189c-18c6-49f2-b8bf-5562bd73f148",
+        "Motion to Adopt - Adopted Roll Call 1170",
+        "",
+        "ocd-bill/cf3d2646-57f2-4c35-b408-be6e3781d7e1",
+        "{}",
+        ""
+      ],
+      [
+        "73507e0d-3d8a-4d66-946e-293abd9efc00",
+        "Woods motion to Adopt - Adopted Roll Call 227",
+        "",
+        "ocd-bill/cf3d2646-57f2-4c35-b408-be6e3781d7e1",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "state": "OR",
+  "counties": [
+    "41051",
+    "41021",
+    "41037"
+  ],
+  "captured_at": "2026-12-09T08:38:21.023Z",
+  "stage1_finished_at": "2026-12-06T18:19:40.597Z",
+  "stage2_finished_at": "2026-12-04T11:39:04.499Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 5,
+    "districts": 5,
+    "district_fallbacks": 0,
+    "geometry": 5,
+    "listing": 4,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the rows of the counties 41051, 41021, 41037 and the state's own jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Cut the counties to the state and 4 units: 211254, 173685, 133214, 133221.",
+    "Kept no stage 2 office ref: the municipal offices read none."
+  ]
+}

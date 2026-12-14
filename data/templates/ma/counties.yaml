@@ -67,7 +67,22 @@ government_types:
           source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
           quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
           citation: 'M.G.L. c. 53, § 48'
-        powers: []
+        powers:
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXIV/Chapter82/Section1'
+            quote: 'County commissioners, councils of governments, or other duly authorized councils, committees or boards, in this chapter called county commissioners, in their respective jurisdictions may lay out, alter, relocate, order specific repairs, discontinue and discontinue maintenance of county highways or roads in the manner herein provided, unless other provision is made by law.'
+            citation: 'M.G.L. c. 82, § 1'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVI/Chapter35/Section53'
+            quote: 'The county commissioners of the several counties shall (1) keep on file in their respective offices the duplicate roster of officers and employees of their county, furnished by the director under section fifty; (2) receive and forward to the board, with their report and recommendations thereon, appeals, as provided in section fifty-two; (3) receive and act upon recommendations for salary increases, as provided in section fifty-four, and (4) perform such other functions and duties as may be imposed upon them by said sections forty-eight to fifty-six, inclusive.'
+            citation: 'M.G.L. c. 35, § 53'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVI/Chapter35/Section30'
+            quote: 'The amount which the county commissioners of each county, except Suffolk and Nantucket, shall levy as the county tax shall be as voted by the county commissioners and approved by the advisory board on county expenditures'
+            citation: 'M.G.L. c. 35, § 30'
         pay: null
         pay_range: null
         benefits: null
@@ -126,7 +141,12 @@ government_types:
           source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
           quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
           citation: 'M.G.L. c. 53, § 48'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVI/Chapter35/Section22'
+            quote: 'County treasurers may also deposit in time deposits in such national banks, trust companies or banking companies and invest in United States treasury bills.'
+            citation: 'M.G.L. c. 35, § 22'
         pay:
           local: true
         pay_range: null
@@ -195,7 +215,22 @@ government_types:
           source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
           quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
           citation: 'M.G.L. c. 53, § 48'
-        powers: []
+        powers:
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXIV/Chapter82/Section1'
+            quote: 'County commissioners, councils of governments, or other duly authorized councils, committees or boards, in this chapter called county commissioners, in their respective jurisdictions may lay out, alter, relocate, order specific repairs, discontinue and discontinue maintenance of county highways or roads in the manner herein provided, unless other provision is made by law.'
+            citation: 'M.G.L. c. 82, § 1'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVI/Chapter35/Section53'
+            quote: 'The county commissioners of the several counties shall (1) keep on file in their respective offices the duplicate roster of officers and employees of their county, furnished by the director under section fifty; (2) receive and forward to the board, with their report and recommendations thereon, appeals, as provided in section fifty-two; (3) receive and act upon recommendations for salary increases, as provided in section fifty-four, and (4) perform such other functions and duties as may be imposed upon them by said sections forty-eight to fifty-six, inclusive.'
+            citation: 'M.G.L. c. 35, § 53'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVI/Chapter35/Section30'
+            quote: 'The amount which the county commissioners of each county, except Suffolk and Nantucket, shall levy as the county tax shall be as voted by the county commissioners and approved by the advisory board on county expenditures'
+            citation: 'M.G.L. c. 35, § 30'
         pay: null
         pay_range: null
         benefits: null
@@ -254,7 +289,12 @@ government_types:
           source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
           quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
           citation: 'M.G.L. c. 53, § 48'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVI/Chapter35/Section22'
+            quote: 'County treasurers may also deposit in time deposits in such national banks, trust companies or banking companies and invest in United States treasury bills.'
+            citation: 'M.G.L. c. 35, § 22'
         pay:
           local: true
         pay_range: null
@@ -323,7 +363,22 @@ government_types:
           source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
           quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
           citation: 'M.G.L. c. 53, § 48'
-        powers: []
+        powers:
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXIV/Chapter82/Section1'
+            quote: 'County commissioners, councils of governments, or other duly authorized councils, committees or boards, in this chapter called county commissioners, in their respective jurisdictions may lay out, alter, relocate, order specific repairs, discontinue and discontinue maintenance of county highways or roads in the manner herein provided, unless other provision is made by law.'
+            citation: 'M.G.L. c. 82, § 1'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVI/Chapter35/Section53'
+            quote: 'The county commissioners of the several counties shall (1) keep on file in their respective offices the duplicate roster of officers and employees of their county, furnished by the director under section fifty; (2) receive and forward to the board, with their report and recommendations thereon, appeals, as provided in section fifty-two; (3) receive and act upon recommendations for salary increases, as provided in section fifty-four, and (4) perform such other functions and duties as may be imposed upon them by said sections forty-eight to fifty-six, inclusive.'
+            citation: 'M.G.L. c. 35, § 53'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVI/Chapter35/Section30'
+            quote: 'The amount which the county commissioners of each county, except Suffolk and Nantucket, shall levy as the county tax shall be as voted by the county commissioners and approved by the advisory board on county expenditures'
+            citation: 'M.G.L. c. 35, § 30'
         pay: null
         pay_range: null
         benefits: null
@@ -382,7 +437,12 @@ government_types:
           source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
           quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
           citation: 'M.G.L. c. 53, § 48'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVI/Chapter35/Section22'
+            quote: 'County treasurers may also deposit in time deposits in such national banks, trust companies or banking companies and invest in United States treasury bills.'
+            citation: 'M.G.L. c. 35, § 22'
         pay:
           local: true
         pay_range: null
@@ -701,7 +761,12 @@ government_types:
           source_url: 'https://www.capecod.gov/wp-content/uploads/2022/06/Current-Home-Rule-Charter-2010.pdf'
           quote: 'The nomination of candidates for nomination at state primaries shall be by nomination papers. In the case of candidates for the office of regional commissioner the nomination papers shall be signed in the aggregate by at least five hundred voters of the county.'
           citation: 'Barnstable County Home Rule Charter § 8-3'
-        powers: []
+        powers:
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXIV/Chapter82/Section1'
+            quote: 'County commissioners, councils of governments, or other duly authorized councils, committees or boards, in this chapter called county commissioners, in their respective jurisdictions may lay out, alter, relocate, order specific repairs, discontinue and discontinue maintenance of county highways or roads in the manner herein provided, unless other provision is made by law.'
+            citation: 'M.G.L. c. 82, § 1'
         pay:
           local: true
         pay_range: null
@@ -747,7 +812,22 @@ government_types:
           source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
           quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
           citation: 'M.G.L. c. 53, § 48'
-        powers: []
+        powers:
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXIV/Chapter82/Section1'
+            quote: 'County commissioners, councils of governments, or other duly authorized councils, committees or boards, in this chapter called county commissioners, in their respective jurisdictions may lay out, alter, relocate, order specific repairs, discontinue and discontinue maintenance of county highways or roads in the manner herein provided, unless other provision is made by law.'
+            citation: 'M.G.L. c. 82, § 1'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVI/Chapter35/Section53'
+            quote: 'The county commissioners of the several counties shall (1) keep on file in their respective offices the duplicate roster of officers and employees of their county, furnished by the director under section fifty; (2) receive and forward to the board, with their report and recommendations thereon, appeals, as provided in section fifty-two; (3) receive and act upon recommendations for salary increases, as provided in section fifty-four, and (4) perform such other functions and duties as may be imposed upon them by said sections forty-eight to fifty-six, inclusive.'
+            citation: 'M.G.L. c. 35, § 53'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVI/Chapter35/Section30'
+            quote: 'The amount which the county commissioners of each county, except Suffolk and Nantucket, shall levy as the county tax shall be as voted by the county commissioners and approved by the advisory board on county expenditures'
+            citation: 'M.G.L. c. 35, § 30'
         pay: null
         pay_range: null
         benefits: null
@@ -792,7 +872,12 @@ government_types:
           source_url: 'https://www.capecod.gov/wp-content/uploads/2022/06/Current-Home-Rule-Charter-2010.pdf'
           quote: 'Elections for the office of assembly of delegates shall be non partisan and the names of candidates shall not appear on the ballot at the state primary election.'
           citation: 'Barnstable County Home Rule Charter § 8-3'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.capecod.gov/wp-content/uploads/2022/06/Current-Home-Rule-Charter-2010.pdf'
+            quote: 'The regional assessment may be reduced or increased pursuant to the action of the assembly of delegates subject to the same formula and limits of the former county tax.'
+            citation: 'Barnstable County Home Rule Charter § 5A-1'
         pay:
           local: true
         pay_range: null
@@ -844,7 +929,12 @@ government_types:
           source_url: 'https://www.capecod.gov/wp-content/uploads/2022/06/Current-Home-Rule-Charter-2010.pdf'
           quote: 'Elections for the office of assembly of delegates shall be non partisan and the names of candidates shall not appear on the ballot at the state primary election.'
           citation: 'Barnstable County Home Rule Charter § 8-3'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.capecod.gov/wp-content/uploads/2022/06/Current-Home-Rule-Charter-2010.pdf'
+            quote: 'The regional assessment may be reduced or increased pursuant to the action of the assembly of delegates subject to the same formula and limits of the former county tax.'
+            citation: 'Barnstable County Home Rule Charter § 5A-1'
         pay:
           local: true
         pay_range: null
@@ -896,7 +986,12 @@ government_types:
           source_url: 'https://www.capecod.gov/wp-content/uploads/2022/06/Current-Home-Rule-Charter-2010.pdf'
           quote: 'Elections for the office of assembly of delegates shall be non partisan and the names of candidates shall not appear on the ballot at the state primary election.'
           citation: 'Barnstable County Home Rule Charter § 8-3'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.capecod.gov/wp-content/uploads/2022/06/Current-Home-Rule-Charter-2010.pdf'
+            quote: 'The regional assessment may be reduced or increased pursuant to the action of the assembly of delegates subject to the same formula and limits of the former county tax.'
+            citation: 'Barnstable County Home Rule Charter § 5A-1'
         pay:
           local: true
         pay_range: null
@@ -948,7 +1043,12 @@ government_types:
           source_url: 'https://www.capecod.gov/wp-content/uploads/2022/06/Current-Home-Rule-Charter-2010.pdf'
           quote: 'Elections for the office of assembly of delegates shall be non partisan and the names of candidates shall not appear on the ballot at the state primary election.'
           citation: 'Barnstable County Home Rule Charter § 8-3'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.capecod.gov/wp-content/uploads/2022/06/Current-Home-Rule-Charter-2010.pdf'
+            quote: 'The regional assessment may be reduced or increased pursuant to the action of the assembly of delegates subject to the same formula and limits of the former county tax.'
+            citation: 'Barnstable County Home Rule Charter § 5A-1'
         pay:
           local: true
         pay_range: null
@@ -1000,7 +1100,12 @@ government_types:
           source_url: 'https://www.capecod.gov/wp-content/uploads/2022/06/Current-Home-Rule-Charter-2010.pdf'
           quote: 'Elections for the office of assembly of delegates shall be non partisan and the names of candidates shall not appear on the ballot at the state primary election.'
           citation: 'Barnstable County Home Rule Charter § 8-3'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.capecod.gov/wp-content/uploads/2022/06/Current-Home-Rule-Charter-2010.pdf'
+            quote: 'The regional assessment may be reduced or increased pursuant to the action of the assembly of delegates subject to the same formula and limits of the former county tax.'
+            citation: 'Barnstable County Home Rule Charter § 5A-1'
         pay:
           local: true
         pay_range: null
@@ -1052,7 +1157,12 @@ government_types:
           source_url: 'https://www.capecod.gov/wp-content/uploads/2022/06/Current-Home-Rule-Charter-2010.pdf'
           quote: 'Elections for the office of assembly of delegates shall be non partisan and the names of candidates shall not appear on the ballot at the state primary election.'
           citation: 'Barnstable County Home Rule Charter § 8-3'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.capecod.gov/wp-content/uploads/2022/06/Current-Home-Rule-Charter-2010.pdf'
+            quote: 'The regional assessment may be reduced or increased pursuant to the action of the assembly of delegates subject to the same formula and limits of the former county tax.'
+            citation: 'Barnstable County Home Rule Charter § 5A-1'
         pay:
           local: true
         pay_range: null
@@ -1104,7 +1214,12 @@ government_types:
           source_url: 'https://www.capecod.gov/wp-content/uploads/2022/06/Current-Home-Rule-Charter-2010.pdf'
           quote: 'Elections for the office of assembly of delegates shall be non partisan and the names of candidates shall not appear on the ballot at the state primary election.'
           citation: 'Barnstable County Home Rule Charter § 8-3'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.capecod.gov/wp-content/uploads/2022/06/Current-Home-Rule-Charter-2010.pdf'
+            quote: 'The regional assessment may be reduced or increased pursuant to the action of the assembly of delegates subject to the same formula and limits of the former county tax.'
+            citation: 'Barnstable County Home Rule Charter § 5A-1'
         pay:
           local: true
         pay_range: null
@@ -1156,7 +1271,12 @@ government_types:
           source_url: 'https://www.capecod.gov/wp-content/uploads/2022/06/Current-Home-Rule-Charter-2010.pdf'
           quote: 'Elections for the office of assembly of delegates shall be non partisan and the names of candidates shall not appear on the ballot at the state primary election.'
           citation: 'Barnstable County Home Rule Charter § 8-3'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.capecod.gov/wp-content/uploads/2022/06/Current-Home-Rule-Charter-2010.pdf'
+            quote: 'The regional assessment may be reduced or increased pursuant to the action of the assembly of delegates subject to the same formula and limits of the former county tax.'
+            citation: 'Barnstable County Home Rule Charter § 5A-1'
         pay:
           local: true
         pay_range: null
@@ -1208,7 +1328,12 @@ government_types:
           source_url: 'https://www.capecod.gov/wp-content/uploads/2022/06/Current-Home-Rule-Charter-2010.pdf'
           quote: 'Elections for the office of assembly of delegates shall be non partisan and the names of candidates shall not appear on the ballot at the state primary election.'
           citation: 'Barnstable County Home Rule Charter § 8-3'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.capecod.gov/wp-content/uploads/2022/06/Current-Home-Rule-Charter-2010.pdf'
+            quote: 'The regional assessment may be reduced or increased pursuant to the action of the assembly of delegates subject to the same formula and limits of the former county tax.'
+            citation: 'Barnstable County Home Rule Charter § 5A-1'
         pay:
           local: true
         pay_range: null
@@ -1260,7 +1385,12 @@ government_types:
           source_url: 'https://www.capecod.gov/wp-content/uploads/2022/06/Current-Home-Rule-Charter-2010.pdf'
           quote: 'Elections for the office of assembly of delegates shall be non partisan and the names of candidates shall not appear on the ballot at the state primary election.'
           citation: 'Barnstable County Home Rule Charter § 8-3'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.capecod.gov/wp-content/uploads/2022/06/Current-Home-Rule-Charter-2010.pdf'
+            quote: 'The regional assessment may be reduced or increased pursuant to the action of the assembly of delegates subject to the same formula and limits of the former county tax.'
+            citation: 'Barnstable County Home Rule Charter § 5A-1'
         pay:
           local: true
         pay_range: null
@@ -1312,7 +1442,12 @@ government_types:
           source_url: 'https://www.capecod.gov/wp-content/uploads/2022/06/Current-Home-Rule-Charter-2010.pdf'
           quote: 'Elections for the office of assembly of delegates shall be non partisan and the names of candidates shall not appear on the ballot at the state primary election.'
           citation: 'Barnstable County Home Rule Charter § 8-3'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.capecod.gov/wp-content/uploads/2022/06/Current-Home-Rule-Charter-2010.pdf'
+            quote: 'The regional assessment may be reduced or increased pursuant to the action of the assembly of delegates subject to the same formula and limits of the former county tax.'
+            citation: 'Barnstable County Home Rule Charter § 5A-1'
         pay:
           local: true
         pay_range: null
@@ -1364,7 +1499,12 @@ government_types:
           source_url: 'https://www.capecod.gov/wp-content/uploads/2022/06/Current-Home-Rule-Charter-2010.pdf'
           quote: 'Elections for the office of assembly of delegates shall be non partisan and the names of candidates shall not appear on the ballot at the state primary election.'
           citation: 'Barnstable County Home Rule Charter § 8-3'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.capecod.gov/wp-content/uploads/2022/06/Current-Home-Rule-Charter-2010.pdf'
+            quote: 'The regional assessment may be reduced or increased pursuant to the action of the assembly of delegates subject to the same formula and limits of the former county tax.'
+            citation: 'Barnstable County Home Rule Charter § 5A-1'
         pay:
           local: true
         pay_range: null
@@ -1416,7 +1556,12 @@ government_types:
           source_url: 'https://www.capecod.gov/wp-content/uploads/2022/06/Current-Home-Rule-Charter-2010.pdf'
           quote: 'Elections for the office of assembly of delegates shall be non partisan and the names of candidates shall not appear on the ballot at the state primary election.'
           citation: 'Barnstable County Home Rule Charter § 8-3'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.capecod.gov/wp-content/uploads/2022/06/Current-Home-Rule-Charter-2010.pdf'
+            quote: 'The regional assessment may be reduced or increased pursuant to the action of the assembly of delegates subject to the same formula and limits of the former county tax.'
+            citation: 'Barnstable County Home Rule Charter § 5A-1'
         pay:
           local: true
         pay_range: null
@@ -1468,7 +1613,12 @@ government_types:
           source_url: 'https://www.capecod.gov/wp-content/uploads/2022/06/Current-Home-Rule-Charter-2010.pdf'
           quote: 'Elections for the office of assembly of delegates shall be non partisan and the names of candidates shall not appear on the ballot at the state primary election.'
           citation: 'Barnstable County Home Rule Charter § 8-3'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.capecod.gov/wp-content/uploads/2022/06/Current-Home-Rule-Charter-2010.pdf'
+            quote: 'The regional assessment may be reduced or increased pursuant to the action of the assembly of delegates subject to the same formula and limits of the former county tax.'
+            citation: 'Barnstable County Home Rule Charter § 5A-1'
         pay:
           local: true
         pay_range: null
@@ -1520,7 +1670,12 @@ government_types:
           source_url: 'https://www.capecod.gov/wp-content/uploads/2022/06/Current-Home-Rule-Charter-2010.pdf'
           quote: 'Elections for the office of assembly of delegates shall be non partisan and the names of candidates shall not appear on the ballot at the state primary election.'
           citation: 'Barnstable County Home Rule Charter § 8-3'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.capecod.gov/wp-content/uploads/2022/06/Current-Home-Rule-Charter-2010.pdf'
+            quote: 'The regional assessment may be reduced or increased pursuant to the action of the assembly of delegates subject to the same formula and limits of the former county tax.'
+            citation: 'Barnstable County Home Rule Charter § 5A-1'
         pay:
           local: true
         pay_range: null
@@ -1584,7 +1739,12 @@ statewide:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
       quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
       citation: 'M.G.L. c. 53, § 48'
-    powers: []
+    powers:
+      - power: 'jail-and-patrol'
+        relevance: 3
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVIII/Chapter126/Section16'
+        quote: 'The sheriff shall have custody and control of the jails in his county, and, except in Suffolk county, of the houses of correction therein, and of all prisoners committed thereto, and shall keep the same himself or by his deputy as jailer, superintendent or keeper, and shall be responsible for them.'
+        citation: 'M.G.L. c. 126, § 16'
     pay:
       rule: 'county_pay'
     pay_range: null
@@ -1618,9 +1778,23 @@ statewide:
         seats: 1
         every: 6
         first: 2026
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter217/Section4'
+      quote: 'There shall be in each county a register of probate and insolvency, who shall hold office for six years beginning with the first Wednesday in January in the year succeeding his election, and until his successor is qualified.'
+      citation: 'M.G.L. c. 217, § 4'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter217/Section4'
+      quote: 'There shall be in each county a register of probate and insolvency, who shall hold office for six years beginning with the first Wednesday in January in the year succeeding his election, and until his successor is qualified.'
+      citation: 'M.G.L. c. 217, § 4'
     schedule: 'ma_county_state'
     track_set: 'ma_county_party'
     partisan:
@@ -1661,9 +1835,23 @@ statewide:
         seats: 1
         every: 6
         first: 2024
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter221/Section3'
+      quote: 'All of said officers shall hold office for six years beginning with the first Wednesday of January following their election and until their successors are qualified.'
+      citation: 'M.G.L. c. 221, § 3'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter221/Section3'
+      quote: 'All of said officers shall hold office for six years beginning with the first Wednesday of January following their election and until their successors are qualified.'
+      citation: 'M.G.L. c. 221, § 3'
     schedule: 'ma_county_state'
     track_set: 'ma_county_party'
     partisan:
@@ -1728,7 +1916,12 @@ statewide:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
       quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
       citation: 'M.G.L. c. 53, § 48'
-    powers: []
+    powers:
+      - power: 'jail-and-patrol'
+        relevance: 3
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVIII/Chapter126/Section16'
+        quote: 'The sheriff shall have custody and control of the jails in his county, and, except in Suffolk county, of the houses of correction therein, and of all prisoners committed thereto, and shall keep the same himself or by his deputy as jailer, superintendent or keeper, and shall be responsible for them.'
+        citation: 'M.G.L. c. 126, § 16'
     pay:
       rule: 'county_pay'
     pay_range: null
@@ -1762,9 +1955,23 @@ statewide:
         seats: 1
         every: 6
         first: 2026
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter217/Section4'
+      quote: 'There shall be in each county a register of probate and insolvency, who shall hold office for six years beginning with the first Wednesday in January in the year succeeding his election, and until his successor is qualified.'
+      citation: 'M.G.L. c. 217, § 4'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter217/Section4'
+      quote: 'There shall be in each county a register of probate and insolvency, who shall hold office for six years beginning with the first Wednesday in January in the year succeeding his election, and until his successor is qualified.'
+      citation: 'M.G.L. c. 217, § 4'
     schedule: 'ma_county_state'
     track_set: 'ma_county_party'
     partisan:
@@ -1805,9 +2012,23 @@ statewide:
         seats: 1
         every: 6
         first: 2024
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter221/Section3'
+      quote: 'All of said officers shall hold office for six years beginning with the first Wednesday of January following their election and until their successors are qualified.'
+      citation: 'M.G.L. c. 221, § 3'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter221/Section3'
+      quote: 'All of said officers shall hold office for six years beginning with the first Wednesday of January following their election and until their successors are qualified.'
+      citation: 'M.G.L. c. 221, § 3'
     schedule: 'ma_county_state'
     track_set: 'ma_county_party'
     partisan:
@@ -1872,7 +2093,12 @@ statewide:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
       quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
       citation: 'M.G.L. c. 53, § 48'
-    powers: []
+    powers:
+      - power: 'jail-and-patrol'
+        relevance: 3
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVIII/Chapter126/Section16'
+        quote: 'The sheriff shall have custody and control of the jails in his county, and, except in Suffolk county, of the houses of correction therein, and of all prisoners committed thereto, and shall keep the same himself or by his deputy as jailer, superintendent or keeper, and shall be responsible for them.'
+        citation: 'M.G.L. c. 126, § 16'
     pay:
       rule: 'county_pay'
     pay_range: null
@@ -1906,9 +2132,23 @@ statewide:
         seats: 1
         every: 6
         first: 2026
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter217/Section4'
+      quote: 'There shall be in each county a register of probate and insolvency, who shall hold office for six years beginning with the first Wednesday in January in the year succeeding his election, and until his successor is qualified.'
+      citation: 'M.G.L. c. 217, § 4'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter217/Section4'
+      quote: 'There shall be in each county a register of probate and insolvency, who shall hold office for six years beginning with the first Wednesday in January in the year succeeding his election, and until his successor is qualified.'
+      citation: 'M.G.L. c. 217, § 4'
     schedule: 'ma_county_state'
     track_set: 'ma_county_party'
     partisan:
@@ -1949,9 +2189,23 @@ statewide:
         seats: 1
         every: 6
         first: 2024
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter221/Section3'
+      quote: 'All of said officers shall hold office for six years beginning with the first Wednesday of January following their election and until their successors are qualified.'
+      citation: 'M.G.L. c. 221, § 3'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter221/Section3'
+      quote: 'All of said officers shall hold office for six years beginning with the first Wednesday of January following their election and until their successors are qualified.'
+      citation: 'M.G.L. c. 221, § 3'
     schedule: 'ma_county_state'
     track_set: 'ma_county_party'
     partisan:
@@ -2016,7 +2270,12 @@ statewide:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
       quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
       citation: 'M.G.L. c. 53, § 48'
-    powers: []
+    powers:
+      - power: 'jail-and-patrol'
+        relevance: 3
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVIII/Chapter126/Section16'
+        quote: 'The sheriff shall have custody and control of the jails in his county, and, except in Suffolk county, of the houses of correction therein, and of all prisoners committed thereto, and shall keep the same himself or by his deputy as jailer, superintendent or keeper, and shall be responsible for them.'
+        citation: 'M.G.L. c. 126, § 16'
     pay:
       rule: 'county_pay'
     pay_range: null
@@ -2050,9 +2309,23 @@ statewide:
         seats: 1
         every: 6
         first: 2026
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter217/Section4'
+      quote: 'There shall be in each county a register of probate and insolvency, who shall hold office for six years beginning with the first Wednesday in January in the year succeeding his election, and until his successor is qualified.'
+      citation: 'M.G.L. c. 217, § 4'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter217/Section4'
+      quote: 'There shall be in each county a register of probate and insolvency, who shall hold office for six years beginning with the first Wednesday in January in the year succeeding his election, and until his successor is qualified.'
+      citation: 'M.G.L. c. 217, § 4'
     schedule: 'ma_county_state'
     track_set: 'ma_county_party'
     partisan:
@@ -2093,9 +2366,23 @@ statewide:
         seats: 1
         every: 6
         first: 2024
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter221/Section3'
+      quote: 'All of said officers shall hold office for six years beginning with the first Wednesday of January following their election and until their successors are qualified.'
+      citation: 'M.G.L. c. 221, § 3'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter221/Section3'
+      quote: 'All of said officers shall hold office for six years beginning with the first Wednesday of January following their election and until their successors are qualified.'
+      citation: 'M.G.L. c. 221, § 3'
     schedule: 'ma_county_state'
     track_set: 'ma_county_party'
     partisan:
@@ -2160,7 +2447,12 @@ statewide:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
       quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
       citation: 'M.G.L. c. 53, § 48'
-    powers: []
+    powers:
+      - power: 'jail-and-patrol'
+        relevance: 3
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVIII/Chapter126/Section16'
+        quote: 'The sheriff shall have custody and control of the jails in his county, and, except in Suffolk county, of the houses of correction therein, and of all prisoners committed thereto, and shall keep the same himself or by his deputy as jailer, superintendent or keeper, and shall be responsible for them.'
+        citation: 'M.G.L. c. 126, § 16'
     pay:
       rule: 'county_pay'
     pay_range: null
@@ -2194,9 +2486,23 @@ statewide:
         seats: 1
         every: 6
         first: 2026
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter217/Section4'
+      quote: 'There shall be in each county a register of probate and insolvency, who shall hold office for six years beginning with the first Wednesday in January in the year succeeding his election, and until his successor is qualified.'
+      citation: 'M.G.L. c. 217, § 4'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter217/Section4'
+      quote: 'There shall be in each county a register of probate and insolvency, who shall hold office for six years beginning with the first Wednesday in January in the year succeeding his election, and until his successor is qualified.'
+      citation: 'M.G.L. c. 217, § 4'
     schedule: 'ma_county_state'
     track_set: 'ma_county_party'
     partisan:
@@ -2237,9 +2543,23 @@ statewide:
         seats: 1
         every: 6
         first: 2024
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter221/Section3'
+      quote: 'All of said officers shall hold office for six years beginning with the first Wednesday of January following their election and until their successors are qualified.'
+      citation: 'M.G.L. c. 221, § 3'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter221/Section3'
+      quote: 'All of said officers shall hold office for six years beginning with the first Wednesday of January following their election and until their successors are qualified.'
+      citation: 'M.G.L. c. 221, § 3'
     schedule: 'ma_county_state'
     track_set: 'ma_county_party'
     partisan:
@@ -2304,7 +2624,12 @@ statewide:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
       quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
       citation: 'M.G.L. c. 53, § 48'
-    powers: []
+    powers:
+      - power: 'jail-and-patrol'
+        relevance: 3
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVIII/Chapter126/Section16'
+        quote: 'The sheriff shall have custody and control of the jails in his county, and, except in Suffolk county, of the houses of correction therein, and of all prisoners committed thereto, and shall keep the same himself or by his deputy as jailer, superintendent or keeper, and shall be responsible for them.'
+        citation: 'M.G.L. c. 126, § 16'
     pay:
       rule: 'county_pay'
     pay_range: null
@@ -2338,9 +2663,23 @@ statewide:
         seats: 1
         every: 6
         first: 2026
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter217/Section4'
+      quote: 'There shall be in each county a register of probate and insolvency, who shall hold office for six years beginning with the first Wednesday in January in the year succeeding his election, and until his successor is qualified.'
+      citation: 'M.G.L. c. 217, § 4'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter217/Section4'
+      quote: 'There shall be in each county a register of probate and insolvency, who shall hold office for six years beginning with the first Wednesday in January in the year succeeding his election, and until his successor is qualified.'
+      citation: 'M.G.L. c. 217, § 4'
     schedule: 'ma_county_state'
     track_set: 'ma_county_party'
     partisan:
@@ -2381,9 +2720,23 @@ statewide:
         seats: 1
         every: 6
         first: 2024
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter221/Section3'
+      quote: 'All of said officers shall hold office for six years beginning with the first Wednesday of January following their election and until their successors are qualified.'
+      citation: 'M.G.L. c. 221, § 3'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter221/Section3'
+      quote: 'All of said officers shall hold office for six years beginning with the first Wednesday of January following their election and until their successors are qualified.'
+      citation: 'M.G.L. c. 221, § 3'
     schedule: 'ma_county_state'
     track_set: 'ma_county_party'
     partisan:
@@ -2448,7 +2801,12 @@ statewide:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
       quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
       citation: 'M.G.L. c. 53, § 48'
-    powers: []
+    powers:
+      - power: 'jail-and-patrol'
+        relevance: 3
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVIII/Chapter126/Section16'
+        quote: 'The sheriff shall have custody and control of the jails in his county, and, except in Suffolk county, of the houses of correction therein, and of all prisoners committed thereto, and shall keep the same himself or by his deputy as jailer, superintendent or keeper, and shall be responsible for them.'
+        citation: 'M.G.L. c. 126, § 16'
     pay:
       rule: 'county_pay'
     pay_range: null
@@ -2482,9 +2840,23 @@ statewide:
         seats: 1
         every: 6
         first: 2026
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter217/Section4'
+      quote: 'There shall be in each county a register of probate and insolvency, who shall hold office for six years beginning with the first Wednesday in January in the year succeeding his election, and until his successor is qualified.'
+      citation: 'M.G.L. c. 217, § 4'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter217/Section4'
+      quote: 'There shall be in each county a register of probate and insolvency, who shall hold office for six years beginning with the first Wednesday in January in the year succeeding his election, and until his successor is qualified.'
+      citation: 'M.G.L. c. 217, § 4'
     schedule: 'ma_county_state'
     track_set: 'ma_county_party'
     partisan:
@@ -2525,9 +2897,23 @@ statewide:
         seats: 1
         every: 6
         first: 2024
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter221/Section3'
+      quote: 'All of said officers shall hold office for six years beginning with the first Wednesday of January following their election and until their successors are qualified.'
+      citation: 'M.G.L. c. 221, § 3'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter221/Section3'
+      quote: 'All of said officers shall hold office for six years beginning with the first Wednesday of January following their election and until their successors are qualified.'
+      citation: 'M.G.L. c. 221, § 3'
     schedule: 'ma_county_state'
     track_set: 'ma_county_party'
     partisan:
@@ -2592,7 +2978,12 @@ statewide:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
       quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
       citation: 'M.G.L. c. 53, § 48'
-    powers: []
+    powers:
+      - power: 'jail-and-patrol'
+        relevance: 3
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVIII/Chapter126/Section16'
+        quote: 'The sheriff shall have custody and control of the jails in his county, and, except in Suffolk county, of the houses of correction therein, and of all prisoners committed thereto, and shall keep the same himself or by his deputy as jailer, superintendent or keeper, and shall be responsible for them.'
+        citation: 'M.G.L. c. 126, § 16'
     pay:
       rule: 'county_pay'
     pay_range: null
@@ -2626,9 +3017,23 @@ statewide:
         seats: 1
         every: 6
         first: 2026
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter217/Section4'
+      quote: 'There shall be in each county a register of probate and insolvency, who shall hold office for six years beginning with the first Wednesday in January in the year succeeding his election, and until his successor is qualified.'
+      citation: 'M.G.L. c. 217, § 4'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter217/Section4'
+      quote: 'There shall be in each county a register of probate and insolvency, who shall hold office for six years beginning with the first Wednesday in January in the year succeeding his election, and until his successor is qualified.'
+      citation: 'M.G.L. c. 217, § 4'
     schedule: 'ma_county_state'
     track_set: 'ma_county_party'
     partisan:
@@ -2669,9 +3074,23 @@ statewide:
         seats: 1
         every: 6
         first: 2024
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter221/Section3'
+      quote: 'All of said officers shall hold office for six years beginning with the first Wednesday of January following their election and until their successors are qualified.'
+      citation: 'M.G.L. c. 221, § 3'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter221/Section3'
+      quote: 'All of said officers shall hold office for six years beginning with the first Wednesday of January following their election and until their successors are qualified.'
+      citation: 'M.G.L. c. 221, § 3'
     schedule: 'ma_county_state'
     track_set: 'ma_county_party'
     partisan:
@@ -2736,7 +3155,12 @@ statewide:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
       quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
       citation: 'M.G.L. c. 53, § 48'
-    powers: []
+    powers:
+      - power: 'jail-and-patrol'
+        relevance: 3
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVIII/Chapter126/Section16'
+        quote: 'The sheriff shall have custody and control of the jails in his county, and, except in Suffolk county, of the houses of correction therein, and of all prisoners committed thereto, and shall keep the same himself or by his deputy as jailer, superintendent or keeper, and shall be responsible for them.'
+        citation: 'M.G.L. c. 126, § 16'
     pay:
       rule: 'county_pay'
     pay_range: null
@@ -2770,9 +3194,23 @@ statewide:
         seats: 1
         every: 6
         first: 2026
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter217/Section4'
+      quote: 'There shall be in each county a register of probate and insolvency, who shall hold office for six years beginning with the first Wednesday in January in the year succeeding his election, and until his successor is qualified.'
+      citation: 'M.G.L. c. 217, § 4'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter217/Section4'
+      quote: 'There shall be in each county a register of probate and insolvency, who shall hold office for six years beginning with the first Wednesday in January in the year succeeding his election, and until his successor is qualified.'
+      citation: 'M.G.L. c. 217, § 4'
     schedule: 'ma_county_state'
     track_set: 'ma_county_party'
     partisan:
@@ -2813,9 +3251,23 @@ statewide:
         seats: 1
         every: 6
         first: 2024
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter221/Section3'
+      quote: 'All of said officers shall hold office for six years beginning with the first Wednesday of January following their election and until their successors are qualified.'
+      citation: 'M.G.L. c. 221, § 3'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter221/Section3'
+      quote: 'All of said officers shall hold office for six years beginning with the first Wednesday of January following their election and until their successors are qualified.'
+      citation: 'M.G.L. c. 221, § 3'
     schedule: 'ma_county_state'
     track_set: 'ma_county_party'
     partisan:
@@ -2880,7 +3332,12 @@ statewide:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
       quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
       citation: 'M.G.L. c. 53, § 48'
-    powers: []
+    powers:
+      - power: 'jail-and-patrol'
+        relevance: 3
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVIII/Chapter126/Section16'
+        quote: 'The sheriff shall have custody and control of the jails in his county, and, except in Suffolk county, of the houses of correction therein, and of all prisoners committed thereto, and shall keep the same himself or by his deputy as jailer, superintendent or keeper, and shall be responsible for them.'
+        citation: 'M.G.L. c. 126, § 16'
     pay:
       rule: 'county_pay'
     pay_range: null
@@ -2914,9 +3371,23 @@ statewide:
         seats: 1
         every: 6
         first: 2026
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter217/Section4'
+      quote: 'There shall be in each county a register of probate and insolvency, who shall hold office for six years beginning with the first Wednesday in January in the year succeeding his election, and until his successor is qualified.'
+      citation: 'M.G.L. c. 217, § 4'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter217/Section4'
+      quote: 'There shall be in each county a register of probate and insolvency, who shall hold office for six years beginning with the first Wednesday in January in the year succeeding his election, and until his successor is qualified.'
+      citation: 'M.G.L. c. 217, § 4'
     schedule: 'ma_county_state'
     track_set: 'ma_county_party'
     partisan:
@@ -2957,9 +3428,23 @@ statewide:
         seats: 1
         every: 6
         first: 2024
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter221/Section3'
+      quote: 'All of said officers shall hold office for six years beginning with the first Wednesday of January following their election and until their successors are qualified.'
+      citation: 'M.G.L. c. 221, § 3'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter221/Section3'
+      quote: 'All of said officers shall hold office for six years beginning with the first Wednesday of January following their election and until their successors are qualified.'
+      citation: 'M.G.L. c. 221, § 3'
     schedule: 'ma_county_state'
     track_set: 'ma_county_party'
     partisan:
@@ -3024,7 +3509,12 @@ statewide:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
       quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
       citation: 'M.G.L. c. 53, § 48'
-    powers: []
+    powers:
+      - power: 'jail-and-patrol'
+        relevance: 3
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVIII/Chapter126/Section16'
+        quote: 'The sheriff shall have custody and control of the jails in his county, and, except in Suffolk county, of the houses of correction therein, and of all prisoners committed thereto, and shall keep the same himself or by his deputy as jailer, superintendent or keeper, and shall be responsible for them.'
+        citation: 'M.G.L. c. 126, § 16'
     pay:
       rule: 'county_pay'
     pay_range: null
@@ -3058,9 +3548,23 @@ statewide:
         seats: 1
         every: 6
         first: 2026
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter217/Section4'
+      quote: 'There shall be in each county a register of probate and insolvency, who shall hold office for six years beginning with the first Wednesday in January in the year succeeding his election, and until his successor is qualified.'
+      citation: 'M.G.L. c. 217, § 4'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter217/Section4'
+      quote: 'There shall be in each county a register of probate and insolvency, who shall hold office for six years beginning with the first Wednesday in January in the year succeeding his election, and until his successor is qualified.'
+      citation: 'M.G.L. c. 217, § 4'
     schedule: 'ma_county_state'
     track_set: 'ma_county_party'
     partisan:
@@ -3101,9 +3605,23 @@ statewide:
         seats: 1
         every: 6
         first: 2024
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter221/Section3'
+      quote: 'All of said officers shall hold office for six years beginning with the first Wednesday of January following their election and until their successors are qualified.'
+      citation: 'M.G.L. c. 221, § 3'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter221/Section3'
+      quote: 'All of said officers shall hold office for six years beginning with the first Wednesday of January following their election and until their successors are qualified.'
+      citation: 'M.G.L. c. 221, § 3'
     schedule: 'ma_county_state'
     track_set: 'ma_county_party'
     partisan:
@@ -3168,7 +3686,12 @@ statewide:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
       quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
       citation: 'M.G.L. c. 53, § 48'
-    powers: []
+    powers:
+      - power: 'jail-and-patrol'
+        relevance: 3
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVIII/Chapter126/Section16'
+        quote: 'The sheriff shall have custody and control of the jails in his county, and, except in Suffolk county, of the houses of correction therein, and of all prisoners committed thereto, and shall keep the same himself or by his deputy as jailer, superintendent or keeper, and shall be responsible for them.'
+        citation: 'M.G.L. c. 126, § 16'
     pay:
       rule: 'county_pay'
     pay_range: null
@@ -3202,9 +3725,23 @@ statewide:
         seats: 1
         every: 6
         first: 2026
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter217/Section4'
+      quote: 'There shall be in each county a register of probate and insolvency, who shall hold office for six years beginning with the first Wednesday in January in the year succeeding his election, and until his successor is qualified.'
+      citation: 'M.G.L. c. 217, § 4'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter217/Section4'
+      quote: 'There shall be in each county a register of probate and insolvency, who shall hold office for six years beginning with the first Wednesday in January in the year succeeding his election, and until his successor is qualified.'
+      citation: 'M.G.L. c. 217, § 4'
     schedule: 'ma_county_state'
     track_set: 'ma_county_party'
     partisan:
@@ -3245,9 +3782,23 @@ statewide:
         seats: 1
         every: 6
         first: 2024
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter221/Section3'
+      quote: 'All of said officers shall hold office for six years beginning with the first Wednesday of January following their election and until their successors are qualified.'
+      citation: 'M.G.L. c. 221, § 3'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter221/Section3'
+      quote: 'All of said officers shall hold office for six years beginning with the first Wednesday of January following their election and until their successors are qualified.'
+      citation: 'M.G.L. c. 221, § 3'
     schedule: 'ma_county_state'
     track_set: 'ma_county_party'
     partisan:
@@ -3312,7 +3863,12 @@ statewide:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
       quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
       citation: 'M.G.L. c. 53, § 48'
-    powers: []
+    powers:
+      - power: 'jail-and-patrol'
+        relevance: 3
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVIII/Chapter126/Section16'
+        quote: 'The sheriff shall have custody and control of the jails in his county, and, except in Suffolk county, of the houses of correction therein, and of all prisoners committed thereto, and shall keep the same himself or by his deputy as jailer, superintendent or keeper, and shall be responsible for them.'
+        citation: 'M.G.L. c. 126, § 16'
     pay:
       rule: 'county_pay'
     pay_range: null
@@ -3346,9 +3902,23 @@ statewide:
         seats: 1
         every: 6
         first: 2026
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter217/Section4'
+      quote: 'There shall be in each county a register of probate and insolvency, who shall hold office for six years beginning with the first Wednesday in January in the year succeeding his election, and until his successor is qualified.'
+      citation: 'M.G.L. c. 217, § 4'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter217/Section4'
+      quote: 'There shall be in each county a register of probate and insolvency, who shall hold office for six years beginning with the first Wednesday in January in the year succeeding his election, and until his successor is qualified.'
+      citation: 'M.G.L. c. 217, § 4'
     schedule: 'ma_county_state'
     track_set: 'ma_county_party'
     partisan:
@@ -3389,9 +3959,23 @@ statewide:
         seats: 1
         every: 6
         first: 2024
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter221/Section3'
+      quote: 'All of said officers shall hold office for six years beginning with the first Wednesday of January following their election and until their successors are qualified.'
+      citation: 'M.G.L. c. 221, § 3'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter221/Section3'
+      quote: 'All of said officers shall hold office for six years beginning with the first Wednesday of January following their election and until their successors are qualified.'
+      citation: 'M.G.L. c. 221, § 3'
     schedule: 'ma_county_state'
     track_set: 'ma_county_party'
     partisan:
@@ -3432,9 +4016,23 @@ statewide:
         seats: 1
         every: 6
         first: 2024
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter221/Section3'
+      quote: 'All of said officers shall hold office for six years beginning with the first Wednesday of January following their election and until their successors are qualified.'
+      citation: 'M.G.L. c. 221, § 3'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter221/Section3'
+      quote: 'All of said officers shall hold office for six years beginning with the first Wednesday of January following their election and until their successors are qualified.'
+      citation: 'M.G.L. c. 221, § 3'
     schedule: 'ma_county_state'
     track_set: 'ma_county_party'
     partisan:
@@ -3475,9 +4073,23 @@ statewide:
         seats: 1
         every: 6
         first: 2024
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter221/Section3'
+      quote: 'All of said officers shall hold office for six years beginning with the first Wednesday of January following their election and until their successors are qualified.'
+      citation: 'M.G.L. c. 221, § 3'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter221/Section3'
+      quote: 'All of said officers shall hold office for six years beginning with the first Wednesday of January following their election and until their successors are qualified.'
+      citation: 'M.G.L. c. 221, § 3'
     schedule: 'ma_county_state'
     track_set: 'ma_county_party'
     partisan:
@@ -3542,7 +4154,12 @@ statewide:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
       quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
       citation: 'M.G.L. c. 53, § 48'
-    powers: []
+    powers:
+      - power: 'jail-and-patrol'
+        relevance: 3
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVIII/Chapter126/Section16'
+        quote: 'The sheriff shall have custody and control of the jails in his county, and, except in Suffolk county, of the houses of correction therein, and of all prisoners committed thereto, and shall keep the same himself or by his deputy as jailer, superintendent or keeper, and shall be responsible for them.'
+        citation: 'M.G.L. c. 126, § 16'
     pay:
       rule: 'county_pay'
     pay_range: null
@@ -3576,9 +4193,23 @@ statewide:
         seats: 1
         every: 6
         first: 2026
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter217/Section4'
+      quote: 'There shall be in each county a register of probate and insolvency, who shall hold office for six years beginning with the first Wednesday in January in the year succeeding his election, and until his successor is qualified.'
+      citation: 'M.G.L. c. 217, § 4'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter217/Section4'
+      quote: 'There shall be in each county a register of probate and insolvency, who shall hold office for six years beginning with the first Wednesday in January in the year succeeding his election, and until his successor is qualified.'
+      citation: 'M.G.L. c. 217, § 4'
     schedule: 'ma_county_state'
     track_set: 'ma_county_party'
     partisan:
@@ -3619,9 +4250,23 @@ statewide:
         seats: 1
         every: 6
         first: 2024
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter221/Section3'
+      quote: 'All of said officers shall hold office for six years beginning with the first Wednesday of January following their election and until their successors are qualified.'
+      citation: 'M.G.L. c. 221, § 3'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartIII/TitleI/Chapter221/Section3'
+      quote: 'All of said officers shall hold office for six years beginning with the first Wednesday of January following their election and until their successors are qualified.'
+      citation: 'M.G.L. c. 221, § 3'
     schedule: 'ma_county_state'
     track_set: 'ma_county_party'
     partisan:
@@ -4532,9 +5177,23 @@ statewide:
         seats: 1
         every: 4
         first: 2026
-    term_years: null
+    term_years:
+      value: 4
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter12/Section12'
+      quote: 'He shall serve for four years beginning with the first Wednesday of January after his election and until his successor is qualified.'
+      citation: 'M.G.L. c. 12, § 12'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter12/Section12'
+      quote: 'He shall serve for four years beginning with the first Wednesday of January after his election and until his successor is qualified.'
+      citation: 'M.G.L. c. 12, § 12'
     schedule: 'ma_county_state'
     track_set: 'ma_county_party'
     partisan:
@@ -4542,7 +5201,12 @@ statewide:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
       quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
       citation: 'M.G.L. c. 53, § 48'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 2
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter12/Section27'
+        quote: 'District attorneys within their respective districts shall appear for the commonwealth in the superior court in all cases, criminal or civil, in which the commonwealth is a party or interested, and in the hearing, in the supreme judicial court, of all questions of law arising in the cases of which they respectively have charge, shall aid the attorney general in the duties required of him, and perform such of his duties as are not required of him personally; but the attorney general, when present, shall have the control of such cases.'
+        citation: 'M.G.L. c. 12, § 27'
     pay: null
     pay_range: null
     benefits: null
@@ -4575,9 +5239,23 @@ statewide:
         seats: 1
         every: 4
         first: 2026
-    term_years: null
+    term_years:
+      value: 4
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter12/Section12'
+      quote: 'He shall serve for four years beginning with the first Wednesday of January after his election and until his successor is qualified.'
+      citation: 'M.G.L. c. 12, § 12'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter12/Section12'
+      quote: 'He shall serve for four years beginning with the first Wednesday of January after his election and until his successor is qualified.'
+      citation: 'M.G.L. c. 12, § 12'
     schedule: 'ma_county_state'
     track_set: 'ma_county_party'
     partisan:
@@ -4585,7 +5263,12 @@ statewide:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
       quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
       citation: 'M.G.L. c. 53, § 48'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 2
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter12/Section27'
+        quote: 'District attorneys within their respective districts shall appear for the commonwealth in the superior court in all cases, criminal or civil, in which the commonwealth is a party or interested, and in the hearing, in the supreme judicial court, of all questions of law arising in the cases of which they respectively have charge, shall aid the attorney general in the duties required of him, and perform such of his duties as are not required of him personally; but the attorney general, when present, shall have the control of such cases.'
+        citation: 'M.G.L. c. 12, § 27'
     pay: null
     pay_range: null
     benefits: null
@@ -4618,9 +5301,23 @@ statewide:
         seats: 1
         every: 4
         first: 2026
-    term_years: null
+    term_years:
+      value: 4
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter12/Section12'
+      quote: 'He shall serve for four years beginning with the first Wednesday of January after his election and until his successor is qualified.'
+      citation: 'M.G.L. c. 12, § 12'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter12/Section12'
+      quote: 'He shall serve for four years beginning with the first Wednesday of January after his election and until his successor is qualified.'
+      citation: 'M.G.L. c. 12, § 12'
     schedule: 'ma_county_state'
     track_set: 'ma_county_party'
     partisan:
@@ -4628,7 +5325,12 @@ statewide:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
       quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
       citation: 'M.G.L. c. 53, § 48'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 2
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter12/Section27'
+        quote: 'District attorneys within their respective districts shall appear for the commonwealth in the superior court in all cases, criminal or civil, in which the commonwealth is a party or interested, and in the hearing, in the supreme judicial court, of all questions of law arising in the cases of which they respectively have charge, shall aid the attorney general in the duties required of him, and perform such of his duties as are not required of him personally; but the attorney general, when present, shall have the control of such cases.'
+        citation: 'M.G.L. c. 12, § 27'
     pay: null
     pay_range: null
     benefits: null
@@ -4661,9 +5363,23 @@ statewide:
         seats: 1
         every: 4
         first: 2026
-    term_years: null
+    term_years:
+      value: 4
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter12/Section12'
+      quote: 'He shall serve for four years beginning with the first Wednesday of January after his election and until his successor is qualified.'
+      citation: 'M.G.L. c. 12, § 12'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter12/Section12'
+      quote: 'He shall serve for four years beginning with the first Wednesday of January after his election and until his successor is qualified.'
+      citation: 'M.G.L. c. 12, § 12'
     schedule: 'ma_county_state'
     track_set: 'ma_county_party'
     partisan:
@@ -4671,7 +5387,12 @@ statewide:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
       quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
       citation: 'M.G.L. c. 53, § 48'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 2
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter12/Section27'
+        quote: 'District attorneys within their respective districts shall appear for the commonwealth in the superior court in all cases, criminal or civil, in which the commonwealth is a party or interested, and in the hearing, in the supreme judicial court, of all questions of law arising in the cases of which they respectively have charge, shall aid the attorney general in the duties required of him, and perform such of his duties as are not required of him personally; but the attorney general, when present, shall have the control of such cases.'
+        citation: 'M.G.L. c. 12, § 27'
     pay: null
     pay_range: null
     benefits: null
@@ -4704,9 +5425,23 @@ statewide:
         seats: 1
         every: 4
         first: 2026
-    term_years: null
+    term_years:
+      value: 4
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter12/Section12'
+      quote: 'He shall serve for four years beginning with the first Wednesday of January after his election and until his successor is qualified.'
+      citation: 'M.G.L. c. 12, § 12'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter12/Section12'
+      quote: 'He shall serve for four years beginning with the first Wednesday of January after his election and until his successor is qualified.'
+      citation: 'M.G.L. c. 12, § 12'
     schedule: 'ma_county_state'
     track_set: 'ma_county_party'
     partisan:
@@ -4714,7 +5449,12 @@ statewide:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
       quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
       citation: 'M.G.L. c. 53, § 48'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 2
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter12/Section27'
+        quote: 'District attorneys within their respective districts shall appear for the commonwealth in the superior court in all cases, criminal or civil, in which the commonwealth is a party or interested, and in the hearing, in the supreme judicial court, of all questions of law arising in the cases of which they respectively have charge, shall aid the attorney general in the duties required of him, and perform such of his duties as are not required of him personally; but the attorney general, when present, shall have the control of such cases.'
+        citation: 'M.G.L. c. 12, § 27'
     pay: null
     pay_range: null
     benefits: null
@@ -4747,9 +5487,23 @@ statewide:
         seats: 1
         every: 4
         first: 2026
-    term_years: null
+    term_years:
+      value: 4
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter12/Section12'
+      quote: 'He shall serve for four years beginning with the first Wednesday of January after his election and until his successor is qualified.'
+      citation: 'M.G.L. c. 12, § 12'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter12/Section12'
+      quote: 'He shall serve for four years beginning with the first Wednesday of January after his election and until his successor is qualified.'
+      citation: 'M.G.L. c. 12, § 12'
     schedule: 'ma_county_state'
     track_set: 'ma_county_party'
     partisan:
@@ -4757,7 +5511,12 @@ statewide:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
       quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
       citation: 'M.G.L. c. 53, § 48'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 2
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter12/Section27'
+        quote: 'District attorneys within their respective districts shall appear for the commonwealth in the superior court in all cases, criminal or civil, in which the commonwealth is a party or interested, and in the hearing, in the supreme judicial court, of all questions of law arising in the cases of which they respectively have charge, shall aid the attorney general in the duties required of him, and perform such of his duties as are not required of him personally; but the attorney general, when present, shall have the control of such cases.'
+        citation: 'M.G.L. c. 12, § 27'
     pay: null
     pay_range: null
     benefits: null
@@ -4790,9 +5549,23 @@ statewide:
         seats: 1
         every: 4
         first: 2026
-    term_years: null
+    term_years:
+      value: 4
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter12/Section12'
+      quote: 'He shall serve for four years beginning with the first Wednesday of January after his election and until his successor is qualified.'
+      citation: 'M.G.L. c. 12, § 12'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter12/Section12'
+      quote: 'He shall serve for four years beginning with the first Wednesday of January after his election and until his successor is qualified.'
+      citation: 'M.G.L. c. 12, § 12'
     schedule: 'ma_county_state'
     track_set: 'ma_county_party'
     partisan:
@@ -4800,7 +5573,12 @@ statewide:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
       quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
       citation: 'M.G.L. c. 53, § 48'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 2
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter12/Section27'
+        quote: 'District attorneys within their respective districts shall appear for the commonwealth in the superior court in all cases, criminal or civil, in which the commonwealth is a party or interested, and in the hearing, in the supreme judicial court, of all questions of law arising in the cases of which they respectively have charge, shall aid the attorney general in the duties required of him, and perform such of his duties as are not required of him personally; but the attorney general, when present, shall have the control of such cases.'
+        citation: 'M.G.L. c. 12, § 27'
     pay: null
     pay_range: null
     benefits: null
@@ -4833,9 +5611,23 @@ statewide:
         seats: 1
         every: 4
         first: 2026
-    term_years: null
+    term_years:
+      value: 4
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter12/Section12'
+      quote: 'He shall serve for four years beginning with the first Wednesday of January after his election and until his successor is qualified.'
+      citation: 'M.G.L. c. 12, § 12'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter12/Section12'
+      quote: 'He shall serve for four years beginning with the first Wednesday of January after his election and until his successor is qualified.'
+      citation: 'M.G.L. c. 12, § 12'
     schedule: 'ma_county_state'
     track_set: 'ma_county_party'
     partisan:
@@ -4843,7 +5635,12 @@ statewide:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
       quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
       citation: 'M.G.L. c. 53, § 48'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 2
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter12/Section27'
+        quote: 'District attorneys within their respective districts shall appear for the commonwealth in the superior court in all cases, criminal or civil, in which the commonwealth is a party or interested, and in the hearing, in the supreme judicial court, of all questions of law arising in the cases of which they respectively have charge, shall aid the attorney general in the duties required of him, and perform such of his duties as are not required of him personally; but the attorney general, when present, shall have the control of such cases.'
+        citation: 'M.G.L. c. 12, § 27'
     pay: null
     pay_range: null
     benefits: null
@@ -4876,9 +5673,23 @@ statewide:
         seats: 1
         every: 4
         first: 2026
-    term_years: null
+    term_years:
+      value: 4
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter12/Section12'
+      quote: 'He shall serve for four years beginning with the first Wednesday of January after his election and until his successor is qualified.'
+      citation: 'M.G.L. c. 12, § 12'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter12/Section12'
+      quote: 'He shall serve for four years beginning with the first Wednesday of January after his election and until his successor is qualified.'
+      citation: 'M.G.L. c. 12, § 12'
     schedule: 'ma_county_state'
     track_set: 'ma_county_party'
     partisan:
@@ -4886,7 +5697,12 @@ statewide:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
       quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
       citation: 'M.G.L. c. 53, § 48'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 2
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter12/Section27'
+        quote: 'District attorneys within their respective districts shall appear for the commonwealth in the superior court in all cases, criminal or civil, in which the commonwealth is a party or interested, and in the hearing, in the supreme judicial court, of all questions of law arising in the cases of which they respectively have charge, shall aid the attorney general in the duties required of him, and perform such of his duties as are not required of him personally; but the attorney general, when present, shall have the control of such cases.'
+        citation: 'M.G.L. c. 12, § 27'
     pay: null
     pay_range: null
     benefits: null
@@ -4919,9 +5735,23 @@ statewide:
         seats: 1
         every: 4
         first: 2026
-    term_years: null
+    term_years:
+      value: 4
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter12/Section12'
+      quote: 'He shall serve for four years beginning with the first Wednesday of January after his election and until his successor is qualified.'
+      citation: 'M.G.L. c. 12, § 12'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter12/Section12'
+      quote: 'He shall serve for four years beginning with the first Wednesday of January after his election and until his successor is qualified.'
+      citation: 'M.G.L. c. 12, § 12'
     schedule: 'ma_county_state'
     track_set: 'ma_county_party'
     partisan:
@@ -4929,7 +5759,12 @@ statewide:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
       quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
       citation: 'M.G.L. c. 53, § 48'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 2
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter12/Section27'
+        quote: 'District attorneys within their respective districts shall appear for the commonwealth in the superior court in all cases, criminal or civil, in which the commonwealth is a party or interested, and in the hearing, in the supreme judicial court, of all questions of law arising in the cases of which they respectively have charge, shall aid the attorney general in the duties required of him, and perform such of his duties as are not required of him personally; but the attorney general, when present, shall have the control of such cases.'
+        citation: 'M.G.L. c. 12, § 27'
     pay: null
     pay_range: null
     benefits: null
@@ -4962,9 +5797,23 @@ statewide:
         seats: 1
         every: 4
         first: 2026
-    term_years: null
+    term_years:
+      value: 4
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter12/Section12'
+      quote: 'He shall serve for four years beginning with the first Wednesday of January after his election and until his successor is qualified.'
+      citation: 'M.G.L. c. 12, § 12'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter12/Section12'
+      quote: 'He shall serve for four years beginning with the first Wednesday of January after his election and until his successor is qualified.'
+      citation: 'M.G.L. c. 12, § 12'
     schedule: 'ma_county_state'
     track_set: 'ma_county_party'
     partisan:
@@ -4972,7 +5821,12 @@ statewide:
       source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter53/Section48'
       quote: "There shall not be printed on the ballot at the state primary the name of any person as a candidate for nomination for any office to be filled by all the voters of the commonwealth, or for representative in congress, governor's councillor, senator in the general court, representative in the general court, district attorney, clerk of court, register of probate and insolvency, register of deeds, county commissioner, sheriff, or county treasurer, unless a certificate from the registrars of voters of the city or town wherein such person is a registered voter, certifying that he has been enrolled as a member of the political party whose nomination he seeks throughout the ninety days prior to the last day herein provided for filing nomination papers with the state secretary, is filed with the state secretary on or before such filing deadline."
       citation: 'M.G.L. c. 53, § 48'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 2
+        source_url: 'https://malegislature.gov/Laws/GeneralLaws/PartI/TitleII/Chapter12/Section27'
+        quote: 'District attorneys within their respective districts shall appear for the commonwealth in the superior court in all cases, criminal or civil, in which the commonwealth is a party or interested, and in the hearing, in the supreme judicial court, of all questions of law arising in the cases of which they respectively have charge, shall aid the attorney general in the duties required of him, and perform such of his duties as are not required of him personally; but the attorney general, when present, shall have the control of such cases.'
+        citation: 'M.G.L. c. 12, § 27'
     pay: null
     pay_range: null
     benefits: null

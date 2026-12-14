@@ -1,0 +1,116 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-05-20 04:04:31.980896+00",
+      "2023-12-07 08:12:33.178743+00",
+      "{}",
+      "ocd-vote/82f3ef74-a2a8-43b4-aa46-2ff657d2ceae",
+      "",
+      "Rereferred",
+      "{passage}",
+      "2023-05-18T00:00:00-04:00",
+      "pass",
+      "ocd-bill/e06f1881-b892-4f40-b650-139ef10cdd26",
+      null,
+      "5a852c09-afa9-420d-b9c0-e471d94b5e1d",
+      "ocd-organization/c95932a0-2ac1-4f14-a0c4-ade8568daac6",
+      "0",
+      "2023S68"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "9cad00d3-30e2-41e3-932a-cdcb46d46ace",
+        "yes",
+        "14",
+        "ocd-vote/82f3ef74-a2a8-43b4-aa46-2ff657d2ceae"
+      ],
+      [
+        "67f181af-adcf-4447-903e-96ff0ae75eba",
+        "no",
+        "10",
+        "ocd-vote/82f3ef74-a2a8-43b4-aa46-2ff657d2ceae"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-13 08:02:54.729858+00",
+      "2023-11-27 06:08:39.839713+00",
+      "{\"_code\": \"5012\"}",
+      "ocd-bill/e06f1881-b892-4f40-b650-139ef10cdd26",
+      "HB 596",
+      "prohibiting the use of racial profiling in law enforcement activities and in sentencing.",
+      "{bill}",
+      "{}",
+      "ocd-organization/3b857974-4029-4508-94d4-ce3b86c64602",
+      "5a852c09-afa9-420d-b9c0-e471d94b5e1d",
+      "2023-01-12",
+      "2023-05-18",
+      "Rereferred to Committee, RC 14Y-10N, MA; 05/18/2023;  SJ 15",
+      "2023-03-16",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "77f0b117-3aad-4467-a737-850dd4e6f7d5",
+        "Amendment #2023-0596h",
+        "",
+        "ocd-bill/e06f1881-b892-4f40-b650-139ef10cdd26",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

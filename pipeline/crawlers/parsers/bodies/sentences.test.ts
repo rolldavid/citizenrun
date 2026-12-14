@@ -1,0 +1,322 @@
+// The meeting, pay, hours and benefit readers over sentences written the way county, city, school
+// and district pages state them, each read through the page parser so that the grounding of every
+// value against its quote is part of the check (PIPE-grounding).
+import { describe, expect, it } from 'vitest';
+import { BODY_FIXTURES, bodyFixtureHtml } from './__fixtures__/zz-bodies.ts';
+import { readBodyPage, readByCode } from './index.ts';
+import type { BodyFinding, BodyPageRead } from './index.ts';
+import { isFuturePay, meetingClassesOf, payClauses, sentencesOf } from './sentences.ts';
+
+const TODAY = '2026-12-14';
+
+function page(sentence: string, role: BodyPageRead['role'] = 'home'): BodyPageRead {
+  const html = `<!doctype html><html><body><main><p>${sentence}</p></main></body></html>`;
+  return readBodyPage({ url: 'https://www.fixture.example.gov/council', html, role, today: TODAY });
+}
+
+function only(findings: readonly BodyFinding[], field: BodyFinding['field']) {
+  return findings
+    .filter((f) => f.field === field)
+    .map((f) => ({ value: f.value, target: f.target }));
+}
+
+describe('meeting schedule sentences', () => {
+  it.each([
+    [
+      'Regular meetings of the City Council are held the first and third Tuesday of each month at 6:00 p.m. in the Council Chambers.',
+      ['evenings'],
+    ],
+    ['The Board of Supervisors meets every Tuesday at 9:30 a.m.', ['daytime']],
+    [
+      'The Board of County Commissioners holds its regular meetings on the second and fourth Mondays of each month at 10:00 a.m.',
+      ['daytime'],
+    ],
+    [
+      'The Town Council meets on the first Monday of every month at 7 pm at Town Hall.',
+      ['evenings'],
+    ],
+    [
+      'Regular Board meetings are held on the third Wednesday of each month beginning at 5:30 PM.',
+      ['evenings'],
+    ],
+    [
+      'The Village Board of Trustees meets the second and fourth Thursday of the month at 7:00 p.m.',
+      ['evenings'],
+    ],
+    ['Council meetings are held on Mondays at 6:00 p.m. unless otherwise noticed.', ['evenings']],
+    [
+      'The Board of Education meets monthly, generally on the second Tuesday, at 6:30 PM.',
+      ['evenings'],
+    ],
+    [
+      'The Commissioners Court meets in regular session on the second and fourth Tuesdays of each month at 9:00 a.m.',
+      ['daytime'],
+    ],
+    [
+      'Regular meetings are held at 1:30 p.m. on the first Wednesday of each month and at 6:00 p.m. on the third Wednesday of each month.',
+      ['daytime', 'evenings'],
+    ],
+    [
+      'The Board of Directors meets on the fourth Saturday of each month at 9:00 a.m.',
+      ['weekends'],
+    ],
+    ['The Board meets twice a month in the evening.', ['evenings']],
+    [
+      'The Township Board of Supervisors meets the first Monday of each month at 7:30 PM.',
+      ['evenings'],
+    ],
+    ['Board meetings are held at noon on the first Friday of every month.', ['daytime']],
+    [
+      'The Fire District Board of Commissioners meets the second Tuesday of every month at 19:00 at Station 1.',
+      ['evenings'],
+    ],
+    [
+      'City Council work sessions are held at 4:00 p.m. and regular meetings at 7:00 p.m. on the first and third Tuesdays.',
+      ['daytime', 'evenings'],
+    ],
+    [
+      'The Selectboard meets every other Monday at 6:30 p.m. in the Town Office meeting room.',
+      ['evenings'],
+    ],
+    [
+      'The Board of Trustees holds regular monthly meetings on the second Thursday at 8:30 a.m.',
+      ['daytime'],
+    ],
+    [
+      'The Board of Directors of the District meets regularly on the first Tuesday of each month at 3 p.m.',
+      ['daytime'],
+    ],
+    ['The Council meets weekly on Wednesday afternoons.', ['daytime']],
+  ])('%s', (sentence, classes) => {
+    expect(only(page(sentence).findings, 'meeting_times')).toEqual([
+      { value: classes, target: 'members' },
+    ]);
+  });
+
+  it.each([
+    'The Planning Commission meets on the first Thursday of each month at 6:00 p.m.',
+    'A special meeting of the Board will be held on March 3, 2025 at 5:00 p.m.',
+    'Meeting agendas are posted at least 72 hours before each meeting.',
+    'Meetings are held monthly.',
+    'The Library Board meets every other Wednesday at 4 p.m.',
+    'Office hours are Monday through Friday, 8:00 a.m. to 5:00 p.m.',
+  ])('reads no meeting times from: %s', (sentence) => {
+    expect(only(page(sentence).findings, 'meeting_times')).toEqual([]);
+  });
+
+  it('does not read a sentence naming weekend and weekday meetings', () => {
+    const sentence =
+      'The Board meets on the first Saturday and third Tuesday of each month at 9:00 a.m.';
+    expect(meetingClassesOf(sentence)).toEqual({ skip: 'meeting_ambiguous' });
+    expect(page(sentence).counts['meeting_ambiguous']).toBe(1);
+  });
+
+  it('prefers the regular meeting sentence to another meeting sentence on the same page', () => {
+    const read = page(
+      'The Board holds work sessions on the first Monday of each month at 4:00 p.m. Regular meetings are held on the third Monday of each month at 7:00 p.m.',
+      'meetings',
+    );
+    expect(only(read.findings, 'meeting_times')).toEqual([
+      { value: ['evenings'], target: 'members' },
+    ]);
+    expect(readByCode(read)).toBe(true);
+  });
+});
+
+describe('pay sentences', () => {
+  const pay = (sentence: string, role: BodyPageRead['role'] = 'home') => {
+    const read = page(sentence, role);
+    const groups = new Map<number, Record<string, unknown>>();
+    for (const f of read.findings) {
+      if (f.group === null) continue;
+      const row = groups.get(f.group) ?? { target: f.target };
+      row[f.field] = f.value;
+      groups.set(f.group, row);
+    }
+    return [...groups.values()];
+  };
+
+  it.each([
+    [
+      'Council members receive a salary of $1,200 per month.',
+      [{ target: 'members', pay_amount: 120000, pay_period: 'month' }],
+    ],
+    [
+      'The Mayor is paid an annual salary of $45,000.',
+      [{ target: 'mayor', pay_amount: 4500000, pay_period: 'year', pay_annual: 4500000 }],
+    ],
+    [
+      'Each member of the Board of Supervisors receives an annual salary of $98,500.',
+      [{ target: 'members', pay_amount: 9850000, pay_period: 'year', pay_annual: 9850000 }],
+    ],
+    [
+      'Board members are paid $75 per meeting attended.',
+      [{ target: 'members', pay_amount: 7500, pay_period: 'meeting' }],
+    ],
+    [
+      'Commissioners receive a monthly stipend of $500.',
+      [{ target: 'members', pay_amount: 50000, pay_period: 'month' }],
+    ],
+    [
+      'Council Members receive $9,600 per year.',
+      [{ target: 'members', pay_amount: 960000, pay_period: 'year', pay_annual: 960000 }],
+    ],
+    [
+      'Trustees are compensated at a rate of $50 per meeting.',
+      [{ target: 'members', pay_amount: 5000, pay_period: 'meeting' }],
+    ],
+    [
+      'The annual compensation for each Commissioner is $24,000.',
+      [{ target: 'members', pay_amount: 2400000, pay_period: 'year', pay_annual: 2400000 }],
+    ],
+    [
+      'Directors receive $100 for each Board meeting attended, as set by Board resolution.',
+      [{ target: 'members', pay_amount: 10000, pay_period: 'meeting' }],
+    ],
+    [
+      'Council members receive $400 per month and the Mayor receives $600 per month.',
+      [
+        { target: 'members', pay_amount: 40000, pay_period: 'month' },
+        { target: 'mayor', pay_amount: 60000, pay_period: 'month' },
+      ],
+    ],
+    [
+      'The Mayor and Council members each receive $500 per month.',
+      [
+        { target: 'members', pay_amount: 50000, pay_period: 'month' },
+        { target: 'mayor', pay_amount: 50000, pay_period: 'month' },
+      ],
+    ],
+    [
+      'Effective July 1, 2024, the Mayor’s salary is $52,000 per year.',
+      [{ target: 'mayor', pay_amount: 5200000, pay_period: 'year', pay_annual: 5200000 }],
+    ],
+    [
+      'Supervisors earn $2,000 monthly.',
+      [{ target: 'members', pay_amount: 200000, pay_period: 'month' }],
+    ],
+    [
+      'Members of the Board of Education receive $25 per meeting; the Board President receives $35 per meeting.',
+      [{ target: 'members', pay_amount: 2500, pay_period: 'meeting' }],
+    ],
+  ])('%s', (sentence, groups) => {
+    expect(pay(sentence)).toEqual(groups);
+  });
+
+  it('reads a sentence that names no one only on the body’s compensation page', () => {
+    const sentence = 'Compensation is $750 per month.';
+    expect(pay(sentence)).toEqual([]);
+    expect(pay(sentence, 'compensation')).toEqual([
+      { target: 'members', pay_amount: 75000, pay_period: 'month' },
+    ]);
+  });
+
+  it.each([
+    'Members of the Board of Education serve without compensation.',
+    "The City Manager's annual salary is $165,000.",
+    'The filing fee for City Council candidates is $25.',
+    'The adopted budget for the Council is $1.2 million.',
+    'Council members receive $50 per meeting, up to $200 per month.',
+    'Members are reimbursed for mileage at $0.67 per mile.',
+    'The Board President receives $200 per month.',
+    'Council members receive an annual stipend of $3,600, paid monthly.',
+    'Council members receive $1,000.',
+  ])('reads no pay from: %s', (sentence) => {
+    expect(pay(sentence)).toEqual([]);
+  });
+
+  it('reads a pay change still to come as the next pay change, not as pay', () => {
+    const sentence = 'Beginning January 1, 2027, council members will receive $700 per month.';
+    const read = page(sentence);
+    expect(only(read.findings, 'pay_amount')).toEqual([]);
+    expect(only(read.findings, 'pay_change_note')).toEqual([
+      { value: sentence, target: 'members' },
+    ]);
+    expect(
+      isFuturePay('Effective January 1, 2027, the stipend rises to $700 per month.', TODAY),
+    ).toBe(true);
+    expect(isFuturePay('Effective January 1, 2025, the stipend is $700 per month.', TODAY)).toBe(
+      false,
+    );
+  });
+
+  it('cuts a sentence at a new subject only when each part states an amount', () => {
+    expect(
+      payClauses('Council members receive $400 per month and the Mayor receives $600 per month.'),
+    ).toEqual(['Council members receive $400 per month', 'the Mayor receives $600 per month.']);
+    expect(payClauses('The Mayor and Council members each receive $500 per month.')).toHaveLength(
+      1,
+    );
+  });
+});
+
+describe('hours and benefit sentences', () => {
+  it.each([
+    ['Council members typically spend about 20 hours per week on council business.', [20]],
+    ['Commissioners work 40 hours a week.', [40]],
+    ['Council members spend 10-15 hours per week on council business.', []],
+    ['The position requires 10 to 15 hours a week.', []],
+    ['City Hall is open 40 hours per week.', []],
+  ])('%s', (sentence, values) => {
+    expect(only(page(sentence).findings, 'hours_per_week').map((f) => f.value)).toEqual(values);
+  });
+
+  it.each([
+    ['Council members are eligible for health, dental and vision insurance.', [['health']]],
+    [
+      'Board members may participate in the state retirement system and receive health insurance.',
+      [['health', 'retirement']],
+    ],
+    ['Trustees are not eligible for benefits.', [[]]],
+    ['Supervisors do not receive health benefits.', []],
+    ['City employees receive health insurance.', []],
+  ])('%s', (sentence, values) => {
+    expect(only(page(sentence).findings, 'benefits').map((f) => f.value)).toEqual(values);
+  });
+});
+
+describe('the fixture pages', () => {
+  it('reads the stated facts of each page, grounded against its main text', () => {
+    const read = (name: keyof typeof BODY_FIXTURES, role: BodyPageRead['role']) =>
+      readBodyPage({
+        url: BODY_FIXTURES[name].url,
+        html: bodyFixtureHtml(name),
+        role,
+        today: TODAY,
+      });
+    const widget = read('civicplusWidget', 'home');
+    expect(widget.findings.map((f) => [f.field, f.target, f.value])).toEqual([
+      ['meeting_times', 'members', ['evenings']],
+      ['pay_amount', 'members', 60000],
+      ['pay_period', 'members', 'month'],
+      ['pay_amount', 'mayor', 90000],
+      ['pay_period', 'mayor', 'month'],
+      [
+        'pay_change_note',
+        'members',
+        'Effective January 1, 2099, council member pay will increase to $650 per month.',
+      ],
+      ['benefits', 'members', []],
+    ]);
+    const table = read('table', 'members');
+    expect(table.findings.map((f) => [f.field, f.value])).toEqual([
+      ['meeting_times', ['daytime']],
+      ['hours_per_week', 10],
+    ]);
+    // `$150 per meeting, for up to ten meetings per month` names two periods.
+    expect(table.counts['pay_ambiguous']).toBe(1);
+  });
+});
+
+describe('sentences', () => {
+  it('keeps a.m., p.m. and abbreviations inside a sentence', () => {
+    expect(
+      sentencesOf(
+        'The Board meets at 9:00 a.m. on the first Tue. of each month. Agendas are posted online.',
+      ),
+    ).toEqual([
+      'The Board meets at 9:00 a.m. on the first Tue. of each month.',
+      'Agendas are posted online.',
+    ]);
+  });
+});

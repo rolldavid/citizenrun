@@ -1,6 +1,8 @@
 // PIPE-records-bundle step 5: the byte-stable files in the load order, every measure part and
 // every body part present, empty when it has no row, so a missing row always means removed
-// (PC12B-48); the bundle's ATTRIBUTION.md; and the manifest.
+// (PC12B-48); a local body's measures in its own `legistar:<client>` part; the committee scope
+// parts of every scope that has committees; the local bodies' datasets and credits; the bundle's
+// ATTRIBUTION.md; and the manifest.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BRAND, BUNDLE_SCHEMA_REVISION, BUNDLE_SCHEMA_VERSION } from '@citizenrun/shared';
@@ -20,12 +22,14 @@ import { CLAIM_RULE_VERSION } from '@citizenrun/shared/record';
 import { AttributionSourceMissing, LICENCE_PARAGRAPH } from '../bundle/attribution.ts';
 import type { SourcesFile } from '../bundle/attribution.ts';
 import { encodeFile } from '../bundle/files.ts';
+import type { RecordsBodyEntry } from '../lib/data-files-records.ts';
 import { REGISTER_FILES } from '../lib/data-files.ts';
 import { dataDir } from '../lib/paths.ts';
 import type { StageMeta } from '../lib/runner.ts';
 import { parseYamlWith } from '../lib/yaml.ts';
 import { byteOrder } from './bundle-assemble.ts';
 import type { FinalRows } from './bundle-assemble.ts';
+import type { ServiceRows } from './bundle-rows.ts';
 
 /** One encoded file of the bundle: its name, part, path and bytes. */
 export type EncodedFile = {
@@ -42,27 +46,60 @@ export function filePath(name: string, part: string): string {
   return part === '' ? `${name}.ndjson.gz` : `${name}/${part.replaceAll(':', '_')}.ndjson.gz`;
 }
 
+const LOCAL_PREFIX = 'legistar:';
+
+/**
+ * The measure parts of the local bodies (12a 7.1: `legistar:<client>`), one per local body of
+ * `bodies.yaml` in `sort` order, so a body that carried nothing still has its empty parts.
+ */
+export function localMeasureParts(bodies: readonly RecordsBodyEntry[]): string[] {
+  return [...bodies]
+    .filter((body) => body.tier === 'local' && body.key.startsWith(LOCAL_PREFIX))
+    .sort((a, b) => a.sort - b.sort || byteOrder(a.key, b.key))
+    .map((body) => body.key);
+}
+
+/** `legistar:<client>` of a measure key that starts `legistar:`; null for any other key. */
+export function localMeasurePart(measureKey: string): string | null {
+  if (!measureKey.startsWith(LOCAL_PREFIX)) return null;
+  const end = measureKey.indexOf(':', LOCAL_PREFIX.length);
+  return end === -1 ? null : measureKey.slice(0, end);
+}
+
 /**
  * Each row's part: a measure-part row's is its measure's scope (or the scope whose output carried
- * the measure); a body-part row's is its body (a member vote's, its roll call's body). `unknown`
+ * the measure), or for a measure key that starts `legistar:` its client's part when `localParts`
+ * holds it; a body-part row's is its body (a member vote's, its roll call's body). `unknown`
  * lists the rows with no part, which stop the publish.
  */
 export function rowParts(
   rows: FinalRows,
   measureOrigin: ReadonlyMap<string, string>,
+  localParts: ReadonlySet<string> = new Set(),
 ): { partOf: (file: RecordsFileName, row: unknown) => string | null; unknown: string[] } {
   const measureScope = new Map(measureOrigin);
   for (const measure of rows.measures) measureScope.set(measure.source_key, measure.scope);
   const rollCallBody = new Map(rows.roll_calls.map((r) => [r.source_key, r.body_key]));
+  const measurePart = (measureKey: string): string | null => {
+    if (measureKey.startsWith(LOCAL_PREFIX)) {
+      const part = localMeasurePart(measureKey);
+      return part !== null && localParts.has(part) ? part : null;
+    }
+    return measureScope.get(measureKey) ?? null;
+  };
   const partOf = (file: RecordsFileName, row: unknown): string | null => {
     const r = row as Record<string, unknown>;
     switch (file) {
       case 'measures':
-        return typeof r.scope === 'string' ? r.scope : null;
+        return typeof r.source_key === 'string' && r.source_key.startsWith(LOCAL_PREFIX)
+          ? measurePart(r.source_key)
+          : typeof r.scope === 'string'
+            ? r.scope
+            : null;
       case 'measure_versions':
       case 'measure_labels':
       case 'measure_sponsors':
-        return measureScope.get(String(r.measure_key)) ?? null;
+        return measurePart(String(r.measure_key));
       case 'roll_calls':
       case 'record_body_members':
       case 'position_claims':
@@ -90,8 +127,12 @@ export function rowParts(
 
 /**
  * Every file of the bundle in the load order: unparted files once, each measure-part file once per
- * scope in `scopes`' order and each body-part file once per body in `bodies`' order, each sorted by
- * `source_key`, keys in schema order, gzip level 9 with a fixed header (PIPE-bundle-writer step 10).
+ * scope in `scopes`' order then once per local part in `localParts`' order, and each body-part
+ * file once per body in `bodies`' order; then the committee files once per scope of
+ * `service.committeeScopes` (scope parts, 12a 7.1) and the attendance file once per body (body
+ * parts). Each is sorted by `source_key`, keys in schema order, gzip level 9 with a fixed header
+ * (PIPE-bundle-writer step 10), so an unchanged part keeps its SHA-256. Every part is written,
+ * empty or not.
  */
 export function encodeRecordsFiles(
   rows: FinalRows,
@@ -99,18 +140,45 @@ export function encodeRecordsFiles(
     scopes: readonly string[];
     bodies: readonly string[];
     partOf: (file: RecordsFileName, row: unknown) => string | null;
+    localParts?: readonly string[];
+    /** The committee and attendance rows; none when absent. */
+    service?: ServiceRows;
   },
 ): EncodedFile[] {
   const out: EncodedFile[] = [];
+  const measureParts = [...i.scopes, ...(i.localParts ?? [])];
   for (const name of RECORDS_FILES_R7) {
     const kind = RECORDS_FILE_PART[name];
     const all = rows[name] as readonly unknown[];
-    const parts = kind === 'none' ? [''] : kind === 'measure' ? i.scopes : i.bodies;
+    const parts = kind === 'none' ? [''] : kind === 'measure' ? measureParts : i.bodies;
     for (const part of parts) {
       const selected = kind === 'none' ? all : all.filter((row) => i.partOf(name, row) === part);
       const encoded = encodeFile(selected, RECORDS_ROW_SCHEMAS[name], name);
       out.push({ name, part, path: filePath(name, part), ...encoded });
     }
+  }
+  for (const name of ['record_committees', 'committee_seats'] as const) {
+    const all = i.service?.[name] ?? [];
+    for (const scope of i.service?.committeeScopes ?? []) {
+      const selected = all.filter((entry) => entry.scope === scope).map((entry) => entry.row);
+      const encoded = encodeFile(selected, RECORDS_ROW_SCHEMAS[name], name);
+      out.push({ name, part: scope, path: filePath(name, scope), ...encoded });
+    }
+  }
+  const attendance = i.service?.member_attendance ?? [];
+  for (const body of i.bodies) {
+    const selected = attendance.filter((row) => (row as { body_key?: unknown }).body_key === body);
+    const encoded = encodeFile(
+      selected,
+      RECORDS_ROW_SCHEMAS.member_attendance,
+      'member_attendance',
+    );
+    out.push({
+      name: 'member_attendance',
+      part: body,
+      path: filePath('member_attendance', body),
+      ...encoded,
+    });
   }
   return out;
 }
@@ -128,8 +196,10 @@ export function greatestRubricVersion(families: readonly BIssueFamily[]): string
   return best?.text ?? null;
 }
 
-/** The union of the scope outputs' datasets; the later download date wins when an id repeats. */
-export function unionDatasets(metas: readonly StageMeta[]): KindManifest['datasets'] {
+/** The union of the stage outputs' datasets; the later download date wins when an id repeats. */
+export function unionDatasets(
+  metas: readonly Pick<StageMeta, 'datasets'>[],
+): KindManifest['datasets'] {
   const out: KindManifest['datasets'] = {};
   for (const meta of metas) {
     for (const [id, dataset] of Object.entries(meta.datasets)) {
@@ -144,6 +214,19 @@ export function unionDatasets(metas: readonly StageMeta[]): KindManifest['datase
     }
   }
   return Object.fromEntries(Object.entries(out).sort(([a], [b]) => byteOrder(a, b)));
+}
+
+/** The datasets of two lists, the later download date winning when an id repeats; sorted by id. */
+export function mergeDatasets(
+  a: KindManifest['datasets'],
+  b: KindManifest['datasets'],
+): KindManifest['datasets'] {
+  const out: KindManifest['datasets'] = { ...a };
+  for (const [id, dataset] of Object.entries(b)) {
+    const before = out[id];
+    if (before === undefined || dataset.downloaded_on > before.downloaded_on) out[id] = dataset;
+  }
+  return Object.fromEntries(Object.entries(out).sort(([x], [y]) => byteOrder(x, y)));
 }
 
 /** The manifest, parsed with KindManifestSchema. */
@@ -220,13 +303,15 @@ function datasetId(key: string): string {
 
 /**
  * The records bundle's ATTRIBUTION.md (B-attribution; CTL-115): the CC BY 4.0 line, one line per
- * dataset of the manifest with its publisher, edition and licence, the required credits, and the
- * sentence that quoted words of persons are outside the data licence. Throws
+ * dataset of the manifest with its publisher, edition and licence (or, with none, its basis), the
+ * required credits, then `localCredits` (one line per local body that carried a roll call, in
+ * body order), and the sentence that quoted words of persons are outside the data licence. Throws
  * AttributionSourceMissing for a dataset with no entry in data/sources.yaml.
  */
 export function renderRecordsAttribution(
   manifest: Pick<KindManifest, 'version' | 'created_at' | 'datasets'>,
   sources: SourcesFile,
+  localCredits: readonly string[] = [],
 ): string {
   const byId = new Map(sources.map((entry) => [entry.id, entry]));
   const lines: string[] = [];
@@ -241,6 +326,7 @@ export function renderRecordsAttribution(
     lines.push(
       `- ${entry.attribution ?? entry.publisher}. ${entry.name}${part}, edition ${used.edition}, ` +
         `downloaded ${used.downloaded_on}. Licence: ${entry.licence_spdx ?? 'no licence stated'}. ` +
+        (entry.licence_spdx === null ? `Basis: ${entry.basis} ` : '') +
         `Source: ${used.source_url}`,
     );
   }
@@ -258,6 +344,7 @@ export function renderRecordsAttribution(
     '## Credits',
     '',
     ...RECORDS_CREDITS.map((credit) => `- ${credit}`),
+    ...localCredits.map((credit) => `- ${credit}`),
     '',
     QUOTED_PERSONS_SENTENCE,
     '',

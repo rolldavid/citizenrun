@@ -160,16 +160,25 @@ const PILOT_EXPECT: Readonly<
     name: 'Texas',
     fips: '48',
     unitKinds: ['county', 'city', 'school_district', 'special_district'],
-    specialDistrictsDeferred: true,
+    // From the family records (D-950): the special-district blocks, the State Board of Education,
+    // the appellate courts, the district attorneys on their county unions and the Employees
+    // Retirement System's elected trustees.
+    specialDistrictsDeferred: false,
     statewideOfficeTypes: [
       'attorney-general',
+      'district-attorney',
       'governor',
       'oil-gas-land-commission',
+      'pension-board',
+      'state-appellate-judge',
+      'state-education-board',
       'state-treasurer',
       'statewide-executive-other',
       'trial-judge',
     ],
-    specialDistrictFunctions: [],
+    // Fire and hospital districts have no block: the listing does not tell an elected board from
+    // an appointed one (Health & Safety Code §§ 775.034, 775.0345; chs. 281 to 286).
+    specialDistrictFunctions: [WATER, SOIL],
     partySelection: 'primary_ballot',
     countyPay: 'local',
     countyPayRuleEntries: false,
@@ -177,7 +186,7 @@ const PILOT_EXPECT: Readonly<
       { officeType: 'state-senate', highest: 31 },
       { officeType: 'state-house', highest: 150 },
     ],
-    pensionBoard: false,
+    pensionBoard: true,
   },
   LA: {
     name: 'Louisiana',

@@ -154,6 +154,8 @@ describe('the register files', () => {
       { canonical: 'francisco', alias: 'paco', note: 'Spanish hypocorism' },
     ]);
     expect(timezones.map((entry) => entry.state).sort()).toEqual([
+      'AL',
+      'AR',
       'AZ',
       'CA',
       'CO',
@@ -164,6 +166,7 @@ describe('the register files', () => {
       'ID',
       'IL',
       'IN',
+      'KY',
       'LA',
       'MA',
       'MD',
@@ -179,6 +182,7 @@ describe('the register files', () => {
       'NV',
       'NY',
       'OH',
+      'OR',
       'PA',
       'SC',
       'SD',
@@ -187,6 +191,7 @@ describe('the register files', () => {
       'UT',
       'VA',
       'WA',
+      'WI',
       'WV',
     ]);
     expect(Object.keys(parties.aliases)).toContain('independent');
@@ -2134,7 +2139,8 @@ describe('the state, local and lobbying reference files', () => {
     const records = loadRecordsFiles(repoRoot());
     expect(funding.ldaRegistrants).toEqual([]);
     expect(funding.form3lThresholds.length).toBeGreaterThan(0);
-    expect(funding.stateDonors.size).toBe(0);
+    expect([...funding.stateDonors.keys()]).toEqual(['WA']);
+    expect(funding.stateDonors.get('WA')?.reviewed_on).not.toBeNull();
     expect(records.legistarClients).toEqual([]);
     expect(records.priorOffice).toEqual([]);
     expect(records.localSalience?.length).toBe(4);
@@ -2328,6 +2334,77 @@ describe('the state, local and lobbying reference files', () => {
     expect(bad.join('\n')).toContain('[0].client');
   });
 
+  describe('legistar clients: the executive_actions key', () => {
+    const client = {
+      client: 'fixtureville',
+      jurisdiction: 'census:990003',
+      body: 'legistar:fixtureville',
+      office_type_ids: ['city-council'],
+      action_rules: [{ action_name: 'Passed', final: true }],
+      from: '2023-01-01',
+    };
+    const verified = {
+      veto_status_names: ['Vetoed'],
+      veto_action_names: ['Vetoed by the Mayor'],
+      verified_on: '2026-12-13',
+    };
+    function problems(entry: Record<string, unknown>): string[] {
+      const parsed = LegistarClientsFileSchema.safeParse([entry]);
+      return parsed.success
+        ? []
+        : parsed.error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`);
+    }
+
+    it('is optional, and a verified entry passes', () => {
+      expect(problems(client)).toEqual([]);
+      expect(problems({ ...client, executive_actions: verified })).toEqual([]);
+      const [parsed] = LegistarClientsFileSchema.parse([
+        { ...client, executive_actions: verified },
+      ]);
+      expect(parsed?.executive_actions).toEqual(verified);
+    });
+
+    it('an entry missing verified_on fails', () => {
+      const unverified = {
+        veto_status_names: verified.veto_status_names,
+        veto_action_names: verified.veto_action_names,
+      };
+      expect(problems({ ...client, executive_actions: unverified })).toEqual([
+        expect.stringContaining('0.executive_actions.verified_on'),
+      ]);
+    });
+
+    it('an entry with no veto status or action name, a repeated name or another key fails', () => {
+      expect(
+        problems({ ...client, executive_actions: { ...verified, veto_status_names: [] } }).join(),
+      ).toContain('0.executive_actions.veto_status_names');
+      expect(
+        problems({ ...client, executive_actions: { ...verified, veto_action_names: [] } }).join(),
+      ).toContain('0.executive_actions.veto_action_names');
+      expect(
+        problems({
+          ...client,
+          executive_actions: { ...verified, veto_action_names: ['Vetoed', 'Vetoed'] },
+        }).join(),
+      ).toContain('0.executive_actions.veto_action_names.1: names are distinct');
+      expect(
+        problems({
+          ...client,
+          executive_actions: { ...verified, veto_status_names: [' Vetoed'] },
+        }).join(),
+      ).toContain('0.executive_actions.veto_status_names.0');
+      expect(
+        problems({ ...client, executive_actions: { ...verified, signed: ['Signed'] } }).join(),
+      ).toContain('executive_actions');
+      expect(
+        problems({
+          ...client,
+          executive_actions: { ...verified, verified_on: '13 December 2026' },
+        }).join(),
+      ).toContain('0.executive_actions.verified_on');
+    });
+  });
+
   it('prior office: dates in order', async () => {
     const dates = await fixtureProblems('prior-office-dates', PriorOfficeFileSchema);
     expect(dates.join('\n')).toContain('from is on or before to');
@@ -2399,6 +2476,64 @@ describe('the state, local and lobbying reference files', () => {
     ]);
   });
 
+  it('one local body seats an office type of a jurisdiction, a city set before a Legistar client', async () => {
+    const check = (partial: Partial<RecordsFiles>) =>
+      messagesOf(checkRecordsFiles(recordsFiles(partial), { rubric: RUBRIC }));
+    const [legistar] = await parseFixture('bodies-local', RecordsBodiesFileSchema);
+    const [client] = await parseFixture('legistar-clients', LegistarClientsFileSchema);
+    if (legistar === undefined || client === undefined) throw new Error('fixture missing');
+    const socrata = {
+      ...legistar,
+      key: 'legistar:socrata-fixture-city',
+      legistar_client: 'socrata-fixture-city',
+      source: 'socrata' as const,
+      sort: 9951,
+    };
+    const socrataClient = {
+      ...client,
+      client: 'socrata-fixture-city',
+      body: 'legistar:socrata-fixture-city',
+    };
+    // The Socrata set's body is kept wherever it stands; the Legistar client's is the finding.
+    for (const bodies of [
+      [legistar, socrata],
+      [socrata, legistar],
+    ]) {
+      const legistarAt = bodies.indexOf(legistar);
+      const clients = legistarAt === 0 ? [client, socrataClient] : [socrataClient, client];
+      expect(check({ bodies, legistarClients: clients })).toEqual([
+        `data/records/bodies.yaml: [${String(legistarAt)}].jurisdiction: another local body seats the same office type of this jurisdiction`,
+        `data/records/legistar-clients.yaml: [${String(legistarAt)}].jurisdiction: another client seats the same office type of this jurisdiction`,
+      ]);
+    }
+    // Two Legistar clients of one council: the later is the finding.
+    const second = {
+      ...legistar,
+      key: 'legistar:fixture-city-two',
+      legistar_client: 'fixture-city-two',
+    };
+    const secondClient = {
+      ...client,
+      client: 'fixture-city-two',
+      body: 'legistar:fixture-city-two',
+    };
+    expect(check({ bodies: [legistar, second], legistarClients: [client, secondClient] })).toEqual([
+      'data/records/bodies.yaml: [1].jurisdiction: another local body seats the same office type of this jurisdiction',
+      'data/records/legistar-clients.yaml: [1].jurisdiction: another client seats the same office type of this jurisdiction',
+    ]);
+    // Another jurisdiction, or another office type of the same one, is no repeat.
+    const elsewhere = { ...second, jurisdiction: 'census:999998' };
+    const elsewhereClient = { ...secondClient, jurisdiction: 'census:999998' };
+    expect(
+      check({ bodies: [legistar, elsewhere], legistarClients: [client, elsewhereClient] }),
+    ).toEqual([]);
+    const county = { ...second, office_type_ids: ['county-commission'] };
+    const countyClient = { ...secondClient, office_type_ids: ['county-commission'] };
+    expect(check({ bodies: [legistar, county], legistarClients: [client, countyClient] })).toEqual(
+      [],
+    );
+  });
+
   it('every invalid file stops a command at start', async () => {
     const unclosed = await readFile(fixturePath('local-salience-unclosed'), 'utf8');
     await withTree({ 'data/records/local-salience.yaml': unclosed }, async (root) => {
@@ -2415,5 +2550,34 @@ describe('the state, local and lobbying reference files', () => {
       expect(problems).toContain('[0].patterns[0]');
       expect(problems).not.toContain('(unclosed');
     });
+  });
+});
+
+describe('the audits file name of a local body', () => {
+  it('a local audits file is named with _ for :', async () => {
+    const audits = (body: string) => `body: ${body}\nruns: []\n`;
+    await withTree(
+      { 'data/records/audits/legistar_fixture-city.yaml': audits('legistar:fixture-city') },
+      (root) => {
+        const files = loadRecordsFiles(root);
+        expect([...files.audits.keys()]).toEqual(['legistar:fixture-city']);
+        expect(files.audits.get('legistar:fixture-city')?.body).toBe('legistar:fixture-city');
+      },
+    );
+    await withTree(
+      { 'data/records/audits/legistar_fixture-city.yaml': audits('legistar:other') },
+      (root) => {
+        let failure: unknown = null;
+        try {
+          loadRecordsFiles(root);
+        } catch (error) {
+          failure = error;
+        }
+        expect(failure).toBeInstanceOf(DataFileError);
+        expect((failure as DataFileError).problems.join('\n')).toContain(
+          'the file is not named after its body',
+        );
+      },
+    );
   });
 });

@@ -41,6 +41,7 @@ export const RECORD_HOST_CLASSES: Readonly<Record<string, FetchClass>> = {
   // Local votes: Legistar, the CivicClerk tenants and the cities' Socrata portals.
   'webapi.legistar.com': 'api',
   'stjosephmo.api.civicclerk.com': 'api',
+  'penderconc.api.civicclerk.com': 'api',
   'datahub.austintexas.gov': 'api',
   'www.dallasopendata.com': 'api',
   // State campaign finance files. data.wa.gov, prd.tecprd.ethicsefile.com and the host its zip

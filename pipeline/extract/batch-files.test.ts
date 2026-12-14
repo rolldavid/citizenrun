@@ -109,6 +109,22 @@ describe('batch files', () => {
     expect(await readBatchResults(bucket, 'msgbatch_01ab')).toEqual(LINES);
   });
 
+  it('results lines carry the custom id of every label kind (PC12B-53)', () => {
+    const hex = 'c'.repeat(40);
+    for (const customId of [`L${hex}A`, `L${hex}B`, `S${hex}`, `W${hex}`, `T${hex}`]) {
+      expect(
+        BatchResultLineSchema.safeParse({ customId, type: 'canceled' }).success,
+        customId,
+      ).toBe(true);
+    }
+    for (const customId of [`X${hex}`, `T${hex}A`, `W${hex.slice(1)}`]) {
+      expect(
+        BatchResultLineSchema.safeParse({ customId, type: 'canceled' }).success,
+        customId,
+      ).toBe(false);
+    }
+  });
+
   it('a results line with a provider message field is refused', async () => {
     const withMessage = {
       customId: id('errored'),

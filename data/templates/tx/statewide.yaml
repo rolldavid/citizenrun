@@ -1,0 +1,870 @@
+schema_version: 1
+state: TX
+calendar_pages:
+  - url: https://www.sos.texas.gov/elections/voter/important-election-dates.shtml
+    scope: state
+    notes: Primary, runoff primary and uniform election dates with the candidate filing periods of the current and next two years
+  - url: https://www.sos.texas.gov/elections/candidates/guide/2026/dates2026.shtml
+    scope: state
+    notes: Primary and general election calendar of the 2026 cycle, with filing, independent candidate and canvass dates
+  - url: https://www.sos.texas.gov/elections/candidates/guide/2024/dates2024.shtml
+    scope: state
+    notes: Primary and general election calendar of the 2024 cycle
+  - url: https://www.sos.texas.gov/elections/candidates-guide-2026
+    scope: state
+    notes: Candidate's guide of the 2026 cycle, with the offices up for election, the qualifications for each office and the important dates
+parties_with_primaries:
+  - democratic
+  - republican
+statewide:
+  - key: governor
+    office_type: governor
+    applies_to: null
+    title: Governor
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.4.htm
+        quote: The Executive Department of the State shall consist of a Governor, who shall be the Chief Executive Officer of the State, a Lieutenant Governor, Secretary of State, Comptroller of Public Accounts, Commissioner of the General Land Office, and Attorney General.
+        citation: Tex. Const. art. 4, § 1
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.4.htm
+      quote: The Executive Department of the State shall consist of a Governor, who shall be the Chief Executive Officer of the State, a Lieutenant Governor, Secretary of State, Comptroller of Public Accounts, Commissioner of the General Land Office, and Attorney General.
+      citation: Tex. Const. art. 4, § 1
+    stagger:
+      - group: A
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.4.htm
+      quote: The Governor elected at the general election in 1974, and thereafter, shall be installed on the first Tuesday after the organization of the Legislature, or as soon thereafter as practicable, and shall hold his office for the term of four years, or until his successor shall be duly installed.
+      citation: Tex. Const. art. 4, § 4
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 3, weekday: tue }, year_offset: 1 }
+      source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.4.htm
+      quote: 'shall be installed on the first Tuesday after the organization of the Legislature, or as soon thereafter as practicable'
+      citation: "Tex. Const. art. 4, § 4; Gov't Code § 301.001"
+    schedule: tx_state_general
+    track_set: tx_partisan
+    partisan:
+      value: true
+      source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
+      quote: a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election
+      citation: Tex. Elec. Code § 172.001
+    powers:
+      - power: state-legislation
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.4.htm
+        quote: 'Every bill which shall have passed both houses of the Legislature shall be presented to the Governor for his approval.'
+        citation: 'Tex. Const. art. 4, § 14'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: min_age
+        value: '30'
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.4.htm
+        quote: 'He shall be at least thirty years of age, a citizen of the United States, and shall have resided in this State at least five years immediately preceding his election.'
+        citation: 'Tex. Const. art. 4, § 4'
+      - kind: residency
+        value: 'resided in Texas at least five years immediately before the election'
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.4.htm
+        quote: 'He shall be at least thirty years of age, a citizen of the United States, and shall have resided in this State at least five years immediately preceding his election.'
+        citation: 'Tex. Const. art. 4, § 4'
+      - kind: other
+        value: 'United States citizen'
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.4.htm
+        quote: 'He shall be at least thirty years of age, a citizen of the United States, and shall have resided in this State at least five years immediately preceding his election.'
+        citation: 'Tex. Const. art. 4, § 4'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+        quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+        citation: 'Tex. Const. art. 16, § 40(a)'
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: lieutenant-governor
+    office_type: statewide-executive-other
+    applies_to: null
+    title: Lieutenant Governor
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.4.htm
+        quote: The Executive Department of the State shall consist of a Governor, who shall be the Chief Executive Officer of the State, a Lieutenant Governor, Secretary of State, Comptroller of Public Accounts, Commissioner of the General Land Office, and Attorney General.
+        citation: Tex. Const. art. 4, § 1
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.4.htm
+      quote: The Executive Department of the State shall consist of a Governor, who shall be the Chief Executive Officer of the State, a Lieutenant Governor, Secretary of State, Comptroller of Public Accounts, Commissioner of the General Land Office, and Attorney General.
+      citation: Tex. Const. art. 4, § 1
+    stagger:
+      - group: A
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.4.htm
+      quote: There shall also be a Lieutenant Governor, who shall be chosen at every election for Governor by the same voters, in the same manner, continue in office for the same time, and possess the same qualifications.
+      citation: Tex. Const. art. 4, § 16(a)
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 3, weekday: tue }, year_offset: 1 }
+      source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.4.htm
+      quote: 'continue in office for the same time'
+      citation: 'Tex. Const. art. 4, § 16(a)'
+    schedule: tx_state_general
+    track_set: tx_partisan
+    partisan:
+      value: true
+      source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
+      quote: a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election
+      citation: Tex. Elec. Code § 172.001
+    powers:
+      - power: state-legislation
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.4.htm
+        quote: 'The Lieutenant Governor shall by virtue of his office be President of the Senate, and shall have, when in Committee of the Whole, a right to debate and vote on all questions; and when the Senate is equally divided to give the casting vote.'
+        citation: 'Tex. Const. art. 4, § 16(b)'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: min_age
+        value: '30'
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.4.htm
+        quote: 'He shall be at least thirty years of age, a citizen of the United States, and shall have resided in this State at least five years immediately preceding his election.'
+        citation: 'Tex. Const. art. 4, §§ 4 and 16(a)'
+      - kind: residency
+        value: 'resided in Texas at least five years immediately before the election'
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.4.htm
+        quote: 'He shall be at least thirty years of age, a citizen of the United States, and shall have resided in this State at least five years immediately preceding his election.'
+        citation: 'Tex. Const. art. 4, §§ 4 and 16(a)'
+      - kind: other
+        value: 'United States citizen'
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.4.htm
+        quote: 'He shall be at least thirty years of age, a citizen of the United States, and shall have resided in this State at least five years immediately preceding his election.'
+        citation: 'Tex. Const. art. 4, §§ 4 and 16(a)'
+      - kind: other
+        value: 'the same qualifications as the Governor'
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.4.htm
+        quote: '(a) There shall also be a Lieutenant Governor, who shall be chosen at every election for Governor by the same voters, in the same manner, continue in office for the same time, and possess the same qualifications.'
+        citation: 'Tex. Const. art. 4, § 16(a)'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+        quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+        citation: 'Tex. Const. art. 16, § 40(a)'
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: attorney-general
+    office_type: attorney-general
+    applies_to: null
+    title: Attorney General
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.4.htm
+        quote: All the above officers of the Executive Department (except Secretary of State) shall be elected by the qualified voters of the State at the time and places of election for members of the Legislature.
+        citation: Tex. Const. art. 4, § 2
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.4.htm
+      quote: All the above officers of the Executive Department (except Secretary of State) shall be elected by the qualified voters of the State at the time and places of election for members of the Legislature.
+      citation: Tex. Const. art. 4, § 2
+    stagger:
+      - group: A
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.4.htm
+      quote: The Comptroller of Public Accounts, the Commissioner of the General Land Office, the Attorney General, and any statutory State officer who is elected by the electorate of Texas at large, unless a term of office is otherwise specifically provided in this Constitution, shall each hold office for the term of four years.
+      citation: Tex. Const. art. 4, § 23
+    term_limit_terms: null
+    schedule: tx_state_general
+    track_set: tx_partisan
+    partisan:
+      value: true
+      source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
+      quote: a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election
+      citation: Tex. Elec. Code § 172.001
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: min_age
+        value: '18'
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+        quote: '(2) be 18 years of age or older on the first day of the term to be filled at the election or on the date of appointment, as applicable;'
+        citation: 'Tex. Elec. Code § 141.001(a)(2)'
+      - kind: residency
+        value: 'resided continuously in Texas for 12 months and in the territory of the office for six months before the filing deadline'
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+        quote: '(5) have resided continuously in the state for 12 months and in the territory from which the office is elected for six months immediately preceding the following date:'
+        citation: 'Tex. Elec. Code § 141.001(a)(5)'
+      - kind: registered_voter
+        value: 'registered to vote in the territory of the office'
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+        quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+        citation: 'Tex. Elec. Code § 141.001(a)(6)'
+      - kind: other
+        value: 'United States citizen'
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+        quote: '(1) be a United States citizen;'
+        citation: 'Tex. Elec. Code § 141.001(a)(1)'
+      - kind: other
+        value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+        quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+        citation: 'Tex. Elec. Code § 141.001(a)(3)'
+      - kind: other
+        value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+        quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+        citation: 'Tex. Elec. Code § 141.001(a)(4)'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+        quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+        citation: 'Tex. Const. art. 16, § 40(a)'
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: comptroller
+    office_type: state-treasurer
+    applies_to: null
+    title: Comptroller of Public Accounts
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.4.htm
+        quote: All the above officers of the Executive Department (except Secretary of State) shall be elected by the qualified voters of the State at the time and places of election for members of the Legislature.
+        citation: Tex. Const. art. 4, § 2
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.4.htm
+      quote: All the above officers of the Executive Department (except Secretary of State) shall be elected by the qualified voters of the State at the time and places of election for members of the Legislature.
+      citation: Tex. Const. art. 4, § 2
+    stagger:
+      - group: A
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.4.htm
+      quote: The Comptroller of Public Accounts, the Commissioner of the General Land Office, the Attorney General, and any statutory State officer who is elected by the electorate of Texas at large, unless a term of office is otherwise specifically provided in this Constitution, shall each hold office for the term of four years.
+      citation: Tex. Const. art. 4, § 23
+    term_limit_terms: null
+    schedule: tx_state_general
+    track_set: tx_partisan
+    partisan:
+      value: true
+      source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
+      quote: a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election
+      citation: Tex. Elec. Code § 172.001
+    powers:
+      - power: public-fund-investment
+        relevance: 3
+        source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.404.htm
+        quote: 'state funds not deposited in state depositories shall be invested by the comptroller in:'
+        citation: "Tex. Gov't Code § 404.024(b)"
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: min_age
+        value: '18'
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+        quote: '(2) be 18 years of age or older on the first day of the term to be filled at the election or on the date of appointment, as applicable;'
+        citation: 'Tex. Elec. Code § 141.001(a)(2)'
+      - kind: residency
+        value: 'resided continuously in Texas for 12 months and in the territory of the office for six months before the filing deadline'
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+        quote: '(5) have resided continuously in the state for 12 months and in the territory from which the office is elected for six months immediately preceding the following date:'
+        citation: 'Tex. Elec. Code § 141.001(a)(5)'
+      - kind: registered_voter
+        value: 'registered to vote in the territory of the office'
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+        quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+        citation: 'Tex. Elec. Code § 141.001(a)(6)'
+      - kind: other
+        value: 'United States citizen'
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+        quote: '(1) be a United States citizen;'
+        citation: 'Tex. Elec. Code § 141.001(a)(1)'
+      - kind: other
+        value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+        quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+        citation: 'Tex. Elec. Code § 141.001(a)(3)'
+      - kind: other
+        value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+        quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+        citation: 'Tex. Elec. Code § 141.001(a)(4)'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+        quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+        citation: 'Tex. Const. art. 16, § 40(a)'
+    district: null
+    wikidata_position: Q8350359
+    roster_url: null
+  - key: land-commissioner
+    office_type: oil-gas-land-commission
+    applies_to: null
+    title: Commissioner of the General Land Office
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.4.htm
+        quote: All the above officers of the Executive Department (except Secretary of State) shall be elected by the qualified voters of the State at the time and places of election for members of the Legislature.
+        citation: Tex. Const. art. 4, § 2
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.4.htm
+      quote: All the above officers of the Executive Department (except Secretary of State) shall be elected by the qualified voters of the State at the time and places of election for members of the Legislature.
+      citation: Tex. Const. art. 4, § 2
+    stagger:
+      - group: A
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.4.htm
+      quote: The Comptroller of Public Accounts, the Commissioner of the General Land Office, the Attorney General, and any statutory State officer who is elected by the electorate of Texas at large, unless a term of office is otherwise specifically provided in this Constitution, shall each hold office for the term of four years.
+      citation: Tex. Const. art. 4, § 23
+    term_limit_terms: null
+    schedule: tx_state_general
+    track_set: tx_partisan
+    partisan:
+      value: true
+      source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
+      quote: a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election
+      citation: Tex. Elec. Code § 172.001
+    powers:
+      - power: state-land-leasing
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/NR/htm/NR.52.htm
+        quote: 'the board may lease to any person for the production of oil and natural gas:'
+        citation: 'Tex. Nat. Res. Code § 52.011 (the School Land Board, which the commissioner chairs, § 32.014)'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: min_age
+        value: '18'
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+        quote: '(2) be 18 years of age or older on the first day of the term to be filled at the election or on the date of appointment, as applicable;'
+        citation: 'Tex. Elec. Code § 141.001(a)(2)'
+      - kind: residency
+        value: 'resided continuously in Texas for 12 months and in the territory of the office for six months before the filing deadline'
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+        quote: '(5) have resided continuously in the state for 12 months and in the territory from which the office is elected for six months immediately preceding the following date:'
+        citation: 'Tex. Elec. Code § 141.001(a)(5)'
+      - kind: registered_voter
+        value: 'registered to vote in the territory of the office'
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+        quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+        citation: 'Tex. Elec. Code § 141.001(a)(6)'
+      - kind: other
+        value: 'United States citizen'
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+        quote: '(1) be a United States citizen;'
+        citation: 'Tex. Elec. Code § 141.001(a)(1)'
+      - kind: other
+        value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+        quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+        citation: 'Tex. Elec. Code § 141.001(a)(3)'
+      - kind: other
+        value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+        quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+        citation: 'Tex. Elec. Code § 141.001(a)(4)'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+        quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+        citation: 'Tex. Const. art. 16, § 40(a)'
+    district: null
+    wikidata_position: Q124518473
+    roster_url: null
+  - key: agriculture-commissioner
+    office_type: statewide-executive-other
+    applies_to: null
+    title: Commissioner of Agriculture
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://tcss.legis.texas.gov/resources/AG/htm/AG.11.htm
+        quote: The Department of Agriculture is under the direction of the commissioner of agriculture, who is responsible for exercising the powers and performing the duties assigned to the department by this code or other law.
+        citation: Tex. Agric. Code § 11.001
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: https://tcss.legis.texas.gov/resources/AG/htm/AG.11.htm
+      quote: The Department of Agriculture is under the direction of the commissioner of agriculture, who is responsible for exercising the powers and performing the duties assigned to the department by this code or other law.
+      citation: Tex. Agric. Code § 11.001
+    stagger:
+      - group: A
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: https://tcss.legis.texas.gov/resources/AG/htm/AG.11.htm
+      quote: The commissioner is elected for a term of four years.
+      citation: Tex. Agric. Code § 11.004
+    term_limit_terms: null
+    schedule: tx_state_general
+    track_set: tx_partisan
+    partisan:
+      value: true
+      source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
+      quote: a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election
+      citation: Tex. Elec. Code § 172.001
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: min_age
+        value: '18'
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+        quote: '(2) be 18 years of age or older on the first day of the term to be filled at the election or on the date of appointment, as applicable;'
+        citation: 'Tex. Elec. Code § 141.001(a)(2)'
+      - kind: residency
+        value: 'resided continuously in Texas for 12 months and in the territory of the office for six months before the filing deadline'
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+        quote: '(5) have resided continuously in the state for 12 months and in the territory from which the office is elected for six months immediately preceding the following date:'
+        citation: 'Tex. Elec. Code § 141.001(a)(5)'
+      - kind: registered_voter
+        value: 'registered to vote in the territory of the office'
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+        quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+        citation: 'Tex. Elec. Code § 141.001(a)(6)'
+      - kind: other
+        value: 'United States citizen'
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+        quote: '(1) be a United States citizen;'
+        citation: 'Tex. Elec. Code § 141.001(a)(1)'
+      - kind: other
+        value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+        quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+        citation: 'Tex. Elec. Code § 141.001(a)(3)'
+      - kind: other
+        value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+        quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+        citation: 'Tex. Elec. Code § 141.001(a)(4)'
+      - kind: other
+        value: 'one of four agricultural backgrounds the section lists, among them at least five of the 10 years before the election engaged in the business of agriculture'
+        source_url: https://tcss.legis.texas.gov/resources/AG/htm/AG.11.htm
+        quote: "(1) have been engaged, for at least five of the 10 years preceding the year in which the person is elected or appointed to the person's initial term, in the business of agriculture;"
+        citation: 'Tex. Agric. Code § 11.005(a)'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+        quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+        citation: 'Tex. Const. art. 16, § 40(a)'
+    district: null
+    wikidata_position: null
+    roster_url: https://texasagriculture.gov/About/Commissioner-Miller
+  - key: railroad-commissioner
+    office_type: oil-gas-land-commission
+    applies_to: null
+    title: Railroad Commissioner
+    seats:
+      arrangement: at_large
+      count:
+        value: 3
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+        quote: When a Railroad Commission is created by law it shall be composed of three Commissioners who shall be elected by the people at a general election for State officers, and their terms of office shall be six years.
+        citation: Tex. Const. art. 16, § 30(b)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 3
+      source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+      quote: When a Railroad Commission is created by law it shall be composed of three Commissioners who shall be elected by the people at a general election for State officers, and their terms of office shall be six years.
+      citation: Tex. Const. art. 16, § 30(b)
+    stagger:
+      - group: A
+        seats: 1
+        every: 6
+        first: 2026
+      - group: B
+        seats: 1
+        every: 6
+        first: 2028
+      - group: C
+        seats: 1
+        every: 6
+        first: 2030
+    term_years:
+      value: 6
+      source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+      quote: When a Railroad Commission is created by law it shall be composed of three Commissioners who shall be elected by the people at a general election for State officers, and their terms of office shall be six years.
+      citation: Tex. Const. art. 16, § 30(b)
+    term_limit_terms: null
+    schedule: tx_state_general
+    track_set: tx_partisan
+    partisan:
+      value: true
+      source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
+      quote: a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election
+      citation: Tex. Elec. Code § 172.001
+    powers:
+      - power: oil-gas-permits
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/NR/htm/NR.81.htm
+        quote: '(a) The commission has jurisdiction over all: (1) common carrier pipelines defined in Section 111.002 of this code in Texas; (2) oil and gas wells in Texas;'
+        citation: 'Tex. Nat. Res. Code § 81.051(a)'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: min_age
+        value: '25'
+        source_url: https://tcss.legis.texas.gov/resources/NR/htm/NR.81.htm
+        quote: 'A commissioner must be: (1) a qualified voter under the constitution and laws; and (2) at least 25 years of age.'
+        citation: 'Tex. Nat. Res. Code § 81.01003'
+      - kind: residency
+        value: 'resided continuously in Texas for 12 months and in the territory of the office for six months before the filing deadline'
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+        quote: '(5) have resided continuously in the state for 12 months and in the territory from which the office is elected for six months immediately preceding the following date:'
+        citation: 'Tex. Elec. Code § 141.001(a)(5)'
+      - kind: registered_voter
+        value: 'registered to vote in the territory of the office'
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+        quote: '(6) on the date described by Subdivision (5), be registered to vote in the territory from which the office is elected; and'
+        citation: 'Tex. Elec. Code § 141.001(a)(6)'
+      - kind: other
+        value: 'United States citizen'
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+        quote: '(1) be a United States citizen;'
+        citation: 'Tex. Elec. Code § 141.001(a)(1)'
+      - kind: other
+        value: 'a qualified voter under the constitution and laws'
+        source_url: https://tcss.legis.texas.gov/resources/NR/htm/NR.81.htm
+        quote: 'A commissioner must be: (1) a qualified voter under the constitution and laws; and (2) at least 25 years of age.'
+        citation: 'Tex. Nat. Res. Code § 81.01003'
+      - kind: other
+        value: 'not found by a final probate judgment to be totally mentally incapacitated, or partially mentally incapacitated without the right to vote'
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+        quote: '(3) have not been determined by a final judgment of a court exercising probate jurisdiction to be: (A) totally mentally incapacitated; or (B) partially mentally incapacitated without the right to vote;'
+        citation: 'Tex. Elec. Code § 141.001(a)(3)'
+      - kind: other
+        value: 'no final felony conviction, unless pardoned or otherwise released from its disabilities'
+        source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.141.htm
+        quote: '(4) have not been finally convicted of a felony from which the person has not been pardoned or otherwise released from the resulting disabilities;'
+        citation: 'Tex. Elec. Code § 141.001(a)(4)'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+        quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+        citation: 'Tex. Const. art. 16, § 40(a)'
+    district: null
+    wikidata_position: null
+    roster_url: https://www.rrc.texas.gov/about-us/commissioners/
+  - key: ers-elected-trustee
+    office_type: pension-board
+    applies_to: null
+    title: Employees Retirement System of Texas Board of Trustees, Elected Trustee
+    seats:
+      arrangement: at_large
+      count:
+        value: 3
+        source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.815.htm
+        quote: Three members of the board of trustees are nominated and elected by members of the retirement system and retirees under rules adopted by the board.
+        citation: "Tex. Gov't Code § 815.003(a)"
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 6
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.815.htm
+      quote: The board of trustees is composed of six members.
+      citation: "Tex. Gov't Code § 815.001"
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.815.htm
+      quote: (c) Elected trustees hold office for staggered terms of six years, with the term of one trustee expiring on August 31 of each odd-numbered year.
+      citation: "Tex. Gov't Code § 815.003(c)"
+    term_limit_terms: null
+    schedule: tx_no_public_election
+    track_set: tx_local
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: 'a member of the retirement system in the employee class, not with an agency or department where another trustee holds a position; the third elected seat may instead be held by a retiree'
+        source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.815.htm
+        quote: '(b) Two of the elected members of the board must be members of the retirement system and must hold positions that: (1) are included in the employee class of membership; and (2) are not with an agency or department with which another trustee holds a position. (b-1) The third elected member of the board must: (1) meet the requirements of Subsection (b); or (2) be a retiree.'
+        citation: "Tex. Gov't Code § 815.003(b), (b-1)"
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: "not eligible if the person or the person's spouse is employed by or helps manage a business receiving funds from the retirement system, or owns or controls more than a 10 percent interest in one"
+        source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.815.htm
+        quote: "(a) A person is not eligible for appointment or election to the board if the person or the person's spouse: (1) is employed by or participates in the management of a business entity or other organization receiving funds from the retirement system; or (2) owns or controls, directly or indirectly, more than a 10 percent interest in a business entity or other organization receiving funds from the retirement system."
+        citation: "Tex. Gov't Code § 815.0031(a)"
+    district: null
+    wikidata_position: null
+    roster_url: https://www.ers.texas.gov/About-ERS/ERS-Board-of-Trustees
+legislature:
+  - office_type: state-senate
+    title: State Senator, District {label}
+    seats_per_district: null
+    district_groups:
+      - group: A
+        districts:
+          - '6'
+          - '7'
+          - '8'
+          - '10'
+          - '12'
+          - '14'
+          - '15'
+          - '16'
+          - '17'
+          - '20'
+          - '23'
+          - '25'
+          - '27'
+          - '29'
+          - '30'
+        every: 4
+        first: 2024
+      - group: B
+        districts:
+          - '1'
+          - '2'
+          - '3'
+          - '4'
+          - '5'
+          - '9'
+          - '11'
+          - '13'
+          - '18'
+          - '19'
+          - '21'
+          - '22'
+          - '24'
+          - '26'
+          - '28'
+          - '31'
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.3.htm
+      quote: The Senators shall be chosen by the qualified voters for the term of four years
+      citation: Tex. Const. art. 3, § 3
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.301.htm
+      quote: 'The legislature shall convene at the seat of government in regular session at 12 noon on the second Tuesday in January of each odd-numbered year.'
+      citation: "Tex. Const. art. 3, §§ 3, 4; Gov't Code § 301.001"
+    partisan:
+      value: true
+      source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
+      quote: a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election
+      citation: Tex. Elec. Code § 172.001
+    pay:
+      kind: salary
+      amount_cents: 60000
+      period: month
+      source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.3.htm
+      quote: Members of the Legislature shall receive from the Public Treasury a salary of Six Hundred Dollars ($600) per month
+      citation: Tex. Const. art. 3, § 24(a)
+    schedule: tx_state_general
+    track_set: tx_partisan
+    powers:
+      - power: state-legislation
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.3.htm
+        quote: 'The Legislative power of this State shall be vested in a Senate and House of Representatives'
+        citation: 'Tex. Const. art. 3, § 1'
+      - power: state-health-law
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.3.htm
+        quote: 'The Legislature may provide by General Law for medical care, rehabilitation and other similar services for needy persons.'
+        citation: 'Tex. Const. art. 3, § 51-a(b)'
+      - power: state-education-policy
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.7.htm
+        quote: 'it shall be the duty of the Legislature of the State to establish and make suitable provision for the support and maintenance of an efficient system of public free schools.'
+        citation: 'Tex. Const. art. 7, § 1'
+    eligibility:
+      - kind: min_age
+        value: '26'
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.3.htm
+        quote: 'No person shall be a Senator, unless he be a citizen of the United States, and, at the time of his election a qualified voter of this State, and shall have been a resident of this State five years next preceding his election, and the last year thereof a resident of the district for which he shall be chosen, and shall have attained the age of twenty-six years.'
+        citation: 'Tex. Const. art. 3, § 6'
+      - kind: residency
+        value: 'resident of Texas five years before the election, the last year in the district'
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.3.htm
+        quote: 'No person shall be a Senator, unless he be a citizen of the United States, and, at the time of his election a qualified voter of this State, and shall have been a resident of this State five years next preceding his election, and the last year thereof a resident of the district for which he shall be chosen, and shall have attained the age of twenty-six years.'
+        citation: 'Tex. Const. art. 3, § 6'
+      - kind: registered_voter
+        value: 'qualified voter of Texas at the time of the election'
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.3.htm
+        quote: 'No person shall be a Senator, unless he be a citizen of the United States, and, at the time of his election a qualified voter of this State, and shall have been a resident of this State five years next preceding his election, and the last year thereof a resident of the district for which he shall be chosen, and shall have attained the age of twenty-six years.'
+        citation: 'Tex. Const. art. 3, § 6'
+      - kind: other
+        value: 'United States citizen'
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.3.htm
+        quote: 'No person shall be a Senator, unless he be a citizen of the United States, and, at the time of his election a qualified voter of this State, and shall have been a resident of this State five years next preceding his election, and the last year thereof a resident of the district for which he shall be chosen, and shall have attained the age of twenty-six years.'
+        citation: 'Tex. Const. art. 3, § 6'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'a judge, the Secretary of State, the Attorney General, a clerk of a court of record or a holder of a lucrative office under the United States, this State or a foreign government is not eligible to the Legislature'
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.3.htm
+        quote: 'No judge of any Court, Secretary of State, Attorney General, Clerk of any Court of Record, or any person holding a lucrative office under the United States, or this State, or any foreign government shall during the term for which he is elected or appointed, be eligible to the Legislature.'
+        citation: 'Tex. Const. art. 3, § 19'
+      - kind: outside_employment_ban
+        value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+        quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+        citation: 'Tex. Const. art. 16, § 40(a)'
+  - office_type: state-house
+    title: State Representative, District {label}
+    seats_per_district: null
+    district_groups:
+      - group: A
+        districts: all
+        every: 2
+        first: 2024
+    term_years:
+      value: 2
+      source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.3.htm
+      quote: The Members of the House of Representatives shall be chosen by the qualified voters for the term of two years.
+      citation: Tex. Const. art. 3, § 4
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: https://tcss.legis.texas.gov/resources/GV/htm/GV.301.htm
+      quote: 'The legislature shall convene at the seat of government in regular session at 12 noon on the second Tuesday in January of each odd-numbered year.'
+      citation: "Tex. Const. art. 3, §§ 3, 4; Gov't Code § 301.001"
+    partisan:
+      value: true
+      source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
+      quote: a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election
+      citation: Tex. Elec. Code § 172.001
+    pay:
+      kind: salary
+      amount_cents: 60000
+      period: month
+      source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.3.htm
+      quote: Members of the Legislature shall receive from the Public Treasury a salary of Six Hundred Dollars ($600) per month
+      citation: Tex. Const. art. 3, § 24(a)
+    schedule: tx_state_general
+    track_set: tx_partisan
+    powers:
+      - power: state-legislation
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.3.htm
+        quote: 'The Legislative power of this State shall be vested in a Senate and House of Representatives'
+        citation: 'Tex. Const. art. 3, § 1'
+      - power: state-health-law
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.3.htm
+        quote: 'The Legislature may provide by General Law for medical care, rehabilitation and other similar services for needy persons.'
+        citation: 'Tex. Const. art. 3, § 51-a(b)'
+      - power: state-education-policy
+        relevance: 2
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.7.htm
+        quote: 'it shall be the duty of the Legislature of the State to establish and make suitable provision for the support and maintenance of an efficient system of public free schools.'
+        citation: 'Tex. Const. art. 7, § 1'
+    eligibility:
+      - kind: min_age
+        value: '21'
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.3.htm
+        quote: 'No person shall be a Representative, unless he be a citizen of the United States, and, at the time of his election, a qualified voter of this State, and shall have been a resident of this State two years next preceding his election, the last year thereof a resident of the district for which he shall be chosen, and shall have attained the age of twenty-one years.'
+        citation: 'Tex. Const. art. 3, § 7'
+      - kind: residency
+        value: 'resident of Texas two years before the election, the last year in the district'
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.3.htm
+        quote: 'No person shall be a Representative, unless he be a citizen of the United States, and, at the time of his election, a qualified voter of this State, and shall have been a resident of this State two years next preceding his election, the last year thereof a resident of the district for which he shall be chosen, and shall have attained the age of twenty-one years.'
+        citation: 'Tex. Const. art. 3, § 7'
+      - kind: registered_voter
+        value: 'qualified voter of Texas at the time of the election'
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.3.htm
+        quote: 'No person shall be a Representative, unless he be a citizen of the United States, and, at the time of his election, a qualified voter of this State, and shall have been a resident of this State two years next preceding his election, the last year thereof a resident of the district for which he shall be chosen, and shall have attained the age of twenty-one years.'
+        citation: 'Tex. Const. art. 3, § 7'
+      - kind: other
+        value: 'United States citizen'
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.3.htm
+        quote: 'No person shall be a Representative, unless he be a citizen of the United States, and, at the time of his election, a qualified voter of this State, and shall have been a resident of this State two years next preceding his election, the last year thereof a resident of the district for which he shall be chosen, and shall have attained the age of twenty-one years.'
+        citation: 'Tex. Const. art. 3, § 7'
+    job_restrictions:
+      - kind: outside_employment_ban
+        value: 'a judge, the Secretary of State, the Attorney General, a clerk of a court of record or a holder of a lucrative office under the United States, this State or a foreign government is not eligible to the Legislature'
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.3.htm
+        quote: 'No judge of any Court, Secretary of State, Attorney General, Clerk of any Court of Record, or any person holding a lucrative office under the United States, or this State, or any foreign government shall during the term for which he is elected or appointed, be eligible to the Legislature.'
+        citation: 'Tex. Const. art. 3, § 19'
+      - kind: outside_employment_ban
+        value: 'may not hold two civil offices of emolument at the same time, except those the section names'
+        source_url: https://tcss.legis.texas.gov/resources/CN/htm/CN.16.htm
+        quote: 'No person shall hold or exercise at the same time, more than one civil office of emolument, except that of Justice of the Peace, County Commissioner, Notary Public and Postmaster, Officer of the National Guard, the National Guard Reserve, and the Officers Reserve Corps of the United States and enlisted men of the National Guard, the National Guard Reserve, and the Organized Reserves of the United States, and retired officers of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and retired warrant officers, and retired enlisted men of the United States Army, Air Force, Navy, Marine Corps, and Coast Guard, and officers and enlisted members of the Texas State Guard and any other active militia or military force organized under state law, and the officers and directors of soil and water conservation districts, unless otherwise specially provided herein.'
+        citation: 'Tex. Const. art. 16, § 40(a)'
+federal:
+  us_house:
+    partisan:
+      value: true
+      source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
+      quote: a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election
+      citation: Tex. Elec. Code § 172.001
+    schedule: tx_state_general
+    track_set: tx_partisan
+  us_senate:
+    partisan:
+      value: true
+      source_url: https://tcss.legis.texas.gov/resources/EL/htm/EL.172.htm
+      quote: a political party's nominees in the general election for offices of state and county government and the United States Congress must be nominated by primary election
+      citation: Tex. Elec. Code § 172.001
+    schedule: tx_state_general
+    track_set: tx_partisan
+eligibility_common: []

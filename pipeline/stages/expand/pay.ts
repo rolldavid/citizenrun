@@ -9,8 +9,10 @@ import type { Evidence } from '../../lib/confidence.ts';
 import type { ConflictRow } from '../../lib/conflicts.ts';
 import { checkPayAgainstMaximum } from '../../lib/plausibility.ts';
 import type { RunContext } from '../../lib/runner.ts';
+import { loadStatutePayFile } from '../../pay/data-files.ts';
+import type { StatutePayEntry, StatutePayFile } from '../../pay/data-files.ts';
 import { PAY_FILES, PayRegisterRowSchema, StatutePayRowSchema } from '../../pay/schema.ts';
-import type { PayRegisterRow, StatuteMark, StatutePayRow } from '../../pay/schema.ts';
+import type { PayRegisterRow, StatuteMark, StatutePart, StatutePayRow } from '../../pay/schema.ts';
 import { loadStageRows } from '../shared/stage-io.ts';
 import { patternMatches } from './match.ts';
 
@@ -22,13 +24,88 @@ export type PayInputs = {
 /** No register row and no statute entry: every office keeps its template and county pay. */
 export const NO_PAY_INPUTS: PayInputs = Object.freeze({ register: [], statute: [] });
 
-/** The state's newest complete `s03-pay` output, else no rows. */
-export async function readPayInputs(ctx: RunContext, state: string): Promise<PayInputs> {
-  const [register, statute] = await Promise.all([
+type CitedPart = { readonly source_url: string; readonly quote: string };
+
+/** The cited parts of a statute pay entry, each with its page and quote. */
+function citedParts(entry: StatutePayEntry): [StatutePart, CitedPart][] {
+  const parts: [StatutePart, CitedPart | null][] = [
+    ['pay', entry.pay],
+    ['pay_max', entry.pay_max],
+    ['benefits.health', entry.benefits?.health ?? null],
+    ['benefits.retirement', entry.benefits?.retirement ?? null],
+    ['full_time', entry.full_time],
+    ['hours_per_week', entry.hours_per_week],
+  ];
+  return parts.flatMap(([part, node]) =>
+    node === null ? [] : [[part, node] as [StatutePart, CitedPart]],
+  );
+}
+
+/**
+ * The statute rows the join reads: one per entry of the state's statute pay file as the repository
+ * holds it now, each part keeping the grounding mark `s03-pay` gave it when that run read the same
+ * page and quote. An entry or part the pay stage has not grounded yet (added or changed since its
+ * last run) carries no mark, so it joins as an ungrounded entry does: `template_default` with its
+ * https source, at low confidence (PIPE-pay step 5). An entry the file no longer holds is dropped.
+ * With no file, the stored rows stand as they are.
+ */
+export function currentStatuteRows(
+  stored: readonly StatutePayRow[],
+  file: StatutePayFile | null,
+  state: string,
+): { readonly rows: readonly StatutePayRow[]; readonly unmarkedParts: number } {
+  if (file === null) {
+    return { rows: stored, unmarkedParts: 0 };
+  }
+  const byKey = new Map(stored.map((row) => [row.key, row]));
+  let unmarkedParts = 0;
+  const rows = file.entries.map((entry) => {
+    const before = byKey.get(entry.key);
+    const earlier = before === undefined ? [] : citedParts(before);
+    const grounded: Partial<Record<StatutePart, StatuteMark>> = {};
+    for (const [part, node] of citedParts(entry)) {
+      const old = earlier.find(([name]) => name === part)?.[1];
+      const mark = before?.grounded[part];
+      if (
+        old !== undefined &&
+        mark !== undefined &&
+        old.source_url === node.source_url &&
+        old.quote === node.quote
+      ) {
+        grounded[part] = mark;
+      } else {
+        unmarkedParts += 1;
+      }
+    }
+    return StatutePayRowSchema.parse({ ...entry, state, grounded });
+  });
+  return { rows, unmarkedParts };
+}
+
+/**
+ * The state's newest complete `s03-pay` output, else no rows. Its statute rows are brought up to
+ * the repository's statute pay file (currentStatuteRows), so an entry added since the pay stage
+ * last ran still reaches its offices.
+ */
+export async function readPayInputs(
+  ctx: RunContext,
+  state: string,
+  statuteFile: (state: string) => Promise<StatutePayFile | null> = (code) =>
+    loadStatutePayFile(code),
+): Promise<PayInputs> {
+  const [register, statute, file] = await Promise.all([
     loadStageRows(ctx, 's03-pay', state, PAY_FILES.register, PayRegisterRowSchema),
     loadStageRows(ctx, 's03-pay', state, PAY_FILES.statute, StatutePayRowSchema),
+    statuteFile(state),
   ]);
-  return { register: register ?? [], statute: statute ?? [] };
+  const current = currentStatuteRows(statute ?? [], file, state);
+  // Counts only: never an amount or a quote (D-116).
+  ctx.log.info('s04_expand.statute_pay', {
+    state,
+    statuteRows: current.rows.length,
+    unmarkedParts: current.unmarkedParts,
+  });
+  return { register: register ?? [], statute: current.rows };
 }
 
 /** What the join reads of an office. `source_key` is the key its conflict rows name. */

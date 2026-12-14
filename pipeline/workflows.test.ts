@@ -839,6 +839,8 @@ const CRAWL_JOB = 'pipeline-crawl.yml crawl';
 const CRAWL_TRIGGER = trigger('11 6 * * *', 'crawl');
 /** The weekly browser collection's schedule (PIPE-collect). */
 const COLLECT_CRON = '37 2 * * 0';
+/** The weekly governing-body discovery's schedule (D-1017 B1). */
+const BODIES_CRON = '43 1 * * 6';
 /** The browser probe's job: a dispatch with `command: browser-probe` only. */
 const PROBE_IF = `${READY} && github.event_name == 'workflow_dispatch' && inputs.command == 'browser-probe'`;
 /** The pin every workflow of the repository uses for actions/upload-artifact. */
@@ -900,7 +902,11 @@ function runPlanScript(event: string, states: string) {
 
 describe('the stage 6 workflows', () => {
   it('the crawl runs daily at 06:11 and the AI workflows at 13:47 and hourly at 17', () => {
-    expect(crawl.on.schedule.map((entry) => entry.cron)).toEqual(['11 6 * * *', COLLECT_CRON]);
+    expect(crawl.on.schedule.map((entry) => entry.cron)).toEqual([
+      '11 6 * * *',
+      COLLECT_CRON,
+      BODIES_CRON,
+    ]);
     expect(submit.on.schedule.map((entry) => entry.cron)).toEqual(['47 13 * * *']);
     expect(collect.on.schedule.map((entry) => entry.cron)).toEqual(['17 * * * *']);
     for (const [file, flow] of STAGE6) {
@@ -915,7 +921,7 @@ describe('the stage 6 workflows', () => {
       command: {
         description: expect.any(String),
         type: 'choice',
-        options: ['crawl', 'forms', 'browser-probe', 'collect'],
+        options: ['crawl', 'forms', 'browser-probe', 'collect', 'bodies'],
         default: 'crawl',
       },
       states,
@@ -947,6 +953,8 @@ describe('the stage 6 workflows', () => {
       'browser-probe',
       'collect-plan',
       'collect',
+      'bodies-plan',
+      'bodies',
     ]);
     expect(Object.keys(submit.jobs)).toEqual([
       'ai-submit',
@@ -961,6 +969,8 @@ describe('the stage 6 workflows', () => {
     expect(job(crawl, 'browser-probe')['timeout-minutes']).toBe(60);
     expect(job(crawl, 'collect-plan')['timeout-minutes']).toBe(15);
     expect(job(crawl, 'collect')['timeout-minutes']).toBe(360);
+    expect(job(crawl, 'bodies-plan')['timeout-minutes']).toBe(15);
+    expect(job(crawl, 'bodies')['timeout-minutes']).toBe(360);
     expect(job(submit, 'ai-submit')['timeout-minutes']).toBe(60);
     expect(job(submit, 'ai-calibrate')['timeout-minutes']).toBe(60);
     expect(job(submit, 'phrases-draft')['timeout-minutes']).toBe(30);
@@ -1386,7 +1396,7 @@ describe('the collect jobs of pipeline-crawl.yml', () => {
       expect(admits(job(crawl, id).if, COLLECT_CRON), id).toBe(true);
       expect(admits(job(crawl, id).if, '11 6 * * *'), id).toBe(false);
     }
-    for (const id of ['plan', 'crawl', 'browser-probe']) {
+    for (const id of ['plan', 'crawl', 'browser-probe', 'bodies-plan', 'bodies']) {
       expect(admits(job(crawl, id).if, COLLECT_CRON), id).toBe(false);
       expect(job(crawl, id).if, id).not.toContain("inputs.command == 'collect'");
     }
@@ -2589,6 +2599,7 @@ describe('the records workflow', () => {
       'records-build',
       'records-documents',
       'records-bundle',
+      'records-committees',
     ]) {
       const other = { schedule: '', name: 'workflow_dispatch', command };
       expect(holds(condition('states-plan'), other), command).toBe(false);
@@ -2599,6 +2610,53 @@ describe('the records workflow', () => {
     }
     // The dispatch job's script refuses the command if it were ever reached.
     const refused = runDispatchStep({ COMMAND: 'records-states' });
+    expect(refused.status).toBe(1);
+    expect(refused.calls).toEqual([]);
+  });
+
+  it('a dispatch of records-committees runs the committees job alone, as its daily cron does', () => {
+    const daily = { schedule: '43 6 * * *', name: 'schedule', command: '' };
+    const dispatch = { schedule: '', name: 'workflow_dispatch', command: 'records-committees' };
+    const condition = (job: string): string => {
+      const found = records.jobs[job];
+      if (found?.if === undefined) throw new Error(`no condition on ${job}`);
+      return found.if;
+    };
+    expect(holds(condition('committees'), daily)).toBe(true);
+    expect(holds(condition('committees'), dispatch)).toBe(true);
+    for (const job of [
+      'reports-pull',
+      'congress',
+      'states-plan',
+      'weekly-words',
+      'weekly-words-states',
+      'documents-plan',
+      'documents',
+      'documents-bundle',
+      'executive-checks',
+      'local',
+      'dispatch',
+    ]) {
+      expect(holds(condition(job), dispatch), job).toBe(false);
+    }
+    // No other dispatch or cron starts it.
+    for (const command of [
+      'records-audit',
+      'records-notice-list',
+      'own-words',
+      'records-build',
+      'records-documents',
+      'records-bundle',
+      'records-states',
+    ]) {
+      const other = { schedule: '', name: 'workflow_dispatch', command };
+      expect(holds(condition('committees'), other), command).toBe(false);
+    }
+    for (const cron of ['11 7 * * *', '19 8 * * 3', DOCUMENTS_DAILY, '17 6 * * *', '29 9 * * 6']) {
+      expect(holds(condition('committees'), { ...daily, schedule: cron }), cron).toBe(false);
+    }
+    // The dispatch job's script refuses the command if it were ever reached.
+    const refused = runDispatchStep({ COMMAND: 'records-committees' });
     expect(refused.status).toBe(1);
     expect(refused.calls).toEqual([]);
   });
@@ -2615,5 +2673,341 @@ describe('the records workflow', () => {
         cron: DOCUMENTS_DAILY,
       });
     }
+  });
+});
+
+/** The money workflow, read loosely like the records workflow. */
+const money = z
+  .looseObject({
+    on: z.looseObject({ schedule: z.array(z.strictObject({ cron: z.string() })) }),
+    jobs: z.record(z.string(), JobSchema.extend({ outputs: z.unknown().optional() })),
+  })
+  .parse(parse(text('pipeline-money.yml')));
+const LOBBYING_DAILY = '47 10 * * *';
+/** The datasets of the state lobbying run (PIPE-money-lobbying-state). */
+const LOBBYING_SOURCES = [
+  'wa-pdc-lobby-employers',
+  'wa-pdc-lobby-sources',
+  'wa-pdc-lobby-l7',
+  'ny-lobby-client-semiannual',
+  'ny-lobby-bimonthly',
+  'tx-lobby-activities',
+  'ca-lobby-calaccess',
+] as const;
+
+/**
+ * Runs the change-test step of the money workflow's lobbying job in bash, with `pnpm` replaced by
+ * a stub printing `lines`: the exit status, the stub's arguments and what reached $GITHUB_OUTPUT.
+ */
+function runLobbyingStep(
+  lines: readonly string[],
+  env: Readonly<Record<string, string>> = {},
+): { status: number; args: string[]; output: string } {
+  const dir = mkdtempSync(join(tmpdir(), 'money-lobbying-'));
+  const bin = join(dir, 'bin');
+  mkdirSync(bin);
+  const calls = join(dir, 'calls.txt');
+  const output = join(dir, 'github-output.txt');
+  writeFileSync(
+    join(bin, 'pnpm'),
+    [
+      '#!/usr/bin/env bash',
+      'printf "%s\\n" "$@" >> "$STUB_CALLS"',
+      ...lines.map((line) => `printf '%s\\n' '${line}'`),
+      'exit "${STUB_EXIT:-0}"',
+      '',
+    ].join('\n'),
+  );
+  chmodSync(join(bin, 'pnpm'), 0o755);
+  const step = money.jobs.lobbying?.steps.find((s) => (s as { id?: string }).id === 'lobbying');
+  if (step?.run === undefined) {
+    throw new Error('no lobbying step');
+  }
+  // GitHub's default shell: bash -e, without pipefail unless the script sets it.
+  const result = spawnSync('bash', ['--noprofile', '--norc', '-e', '-c', step.run], {
+    env: { PATH: `${bin}:/usr/bin:/bin`, GITHUB_OUTPUT: output, STUB_CALLS: calls, ...env },
+  });
+  return {
+    status: result.status ?? -1,
+    args: existsSync(calls)
+      ? readFileSync(calls, 'utf8')
+          .split('\n')
+          .filter((arg) => arg !== '')
+      : [],
+    output: existsSync(output) ? readFileSync(output, 'utf8') : '',
+  };
+}
+
+describe('the money workflow', () => {
+  it('the daily job runs money-lobbying --if-changed and builds the bundle only on changed=true', () => {
+    expect(money.on.schedule.map((entry) => entry.cron)).toContain(LOBBYING_DAILY);
+    const lobbying = money.jobs.lobbying;
+    if (lobbying === undefined) throw new Error('no lobbying job');
+    const daily = { schedule: LOBBYING_DAILY, name: 'schedule', command: '' };
+    expect(holds(lobbying.if, daily)).toBe(true);
+    expect(holds(lobbying.if, { ...daily, schedule: '37 11 * * *' })).toBe(false);
+    expect(holds(lobbying.if, { ...daily, schedule: '37 10 * * 1' })).toBe(false);
+    expect(holds(lobbying.if, { schedule: '', name: 'workflow_dispatch', command: '' })).toBe(
+      false,
+    );
+    // The command's own changed= line reaches the step output, and the logger's lines do not.
+    const changed = runLobbyingStep(['{"event":"cli.start"}', 'changed=true']);
+    expect(changed.args).toEqual([
+      '-s',
+      'run',
+      'pipeline',
+      'money-lobbying',
+      '--state',
+      'all',
+      '--if-changed',
+    ]);
+    expect(changed.output).toBe('changed=true\n');
+    expect(runLobbyingStep(['changed=false']).output).toBe('changed=false\n');
+    // A state that fails fails the step, and its changed= line still reaches the output.
+    const failed = runLobbyingStep(['changed=true'], { STUB_EXIT: '1' });
+    expect(failed.status).toBe(1);
+    expect(failed.output).toBe('changed=true\n');
+    // Every step that builds or downloads waits for changed=true.
+    const steps = lobbying.steps as { id?: string; if?: string; run?: string; uses?: string }[];
+    const at = steps.findIndex((step) => step.id === 'lobbying');
+    const after = steps.slice(at + 1);
+    for (const step of after) {
+      if (step.run?.includes('money-bundle') === true || (step.uses ?? '').includes('download')) {
+        expect(step.if).toBe("${{ !cancelled() && steps.lobbying.outputs.changed == 'true' }}");
+      }
+    }
+    expect(after.some((step) => step.run?.includes('money-bundle') === true)).toBe(true);
+    // The Monday job runs the state lobbying run before its bundle, unconditionally.
+    const weekly = runs(money as unknown as Workflow, 'weekly');
+    const run = weekly.indexOf('pnpm run pipeline money-lobbying --state all');
+    expect(run).toBeGreaterThan(weekly.indexOf('pnpm run pipeline money-build'));
+    expect(run).toBeLessThan(weekly.findIndex((line) => line.includes('money-bundle')));
+  });
+
+  it('every state lobbying dataset is scheduled on the daily lobbying job', async () => {
+    const rows = (await loadSources()).filter((entry) =>
+      (LOBBYING_SOURCES as readonly string[]).includes(entry.id),
+    );
+    expect(rows.map((entry) => entry.id).sort()).toEqual([...LOBBYING_SOURCES].sort());
+    for (const entry of rows) {
+      expect(entry.schedule, entry.id).toEqual({
+        workflow: 'pipeline-money.yml',
+        job: 'lobbying',
+        cron: LOBBYING_DAILY,
+      });
+    }
+  });
+});
+
+/**
+ * Runs a plan step's script in bash as the runner would, with `pnpm` replaced by a stub that
+ * records its arguments and writes `plan` to its `--plan-out` path; `jq` is the system's.
+ */
+function runStatesPlanScript(script: string, env: Record<string, string>, plan: string) {
+  const dir = mkdtempSync(join(tmpdir(), 'states-plan-'));
+  const bin = join(dir, 'bin');
+  mkdirSync(bin);
+  const calls = join(dir, 'calls.txt');
+  const output = join(dir, 'github-output.txt');
+  writeFileSync(
+    join(bin, 'pnpm'),
+    [
+      '#!/usr/bin/env bash',
+      'printf "%s\\n" "$@" >> "$STUB_CALLS"',
+      'out=""; prev=""',
+      'for arg in "$@"; do if [ "$prev" = "--plan-out" ]; then out="$arg"; fi; prev="$arg"; done',
+      'printf \'%s\' "$STUB_PLAN" > "$out"',
+      '',
+    ].join('\n'),
+  );
+  chmodSync(join(bin, 'pnpm'), 0o755);
+  execFileSync('bash', ['--noprofile', '--norc', '-eo', 'pipefail', '-c', script], {
+    env: {
+      ...env,
+      PATH: `${bin}:/usr/bin:/bin`,
+      RUNNER_TEMP: dir,
+      GITHUB_OUTPUT: output,
+      STUB_CALLS: calls,
+      STUB_PLAN: plan,
+    },
+  });
+  return {
+    dir,
+    args: readFileSync(calls, 'utf8').split('\n').slice(0, -1),
+    output: readFileSync(output, 'utf8'),
+  };
+}
+
+/** The governing-body discovery jobs: the weekly schedule, or a dispatch of the bodies command. */
+const BODIES_TRIGGER = trigger(BODIES_CRON, 'bodies');
+
+describe('the governing-body discovery jobs of pipeline-crawl.yml', () => {
+  it('run on their weekly schedule or a dispatch of bodies, and on nothing else', () => {
+    expect(job(crawl, 'bodies-plan').if).toBe(`${READY} && ${BODIES_TRIGGER}`);
+    expect(job(crawl, 'bodies').if).toBe(
+      `${READY} && ${BODIES_TRIGGER} && needs.bodies-plan.outputs.states != '[]'`,
+    );
+    expect(job(crawl, 'bodies').needs).toBe('bodies-plan');
+    for (const id of ['bodies-plan', 'bodies']) {
+      expect(admits(job(crawl, id).if, BODIES_CRON), id).toBe(true);
+      expect(admits(job(crawl, id).if, '11 6 * * *'), id).toBe(false);
+    }
+    for (const id of ['plan', 'crawl', 'forms', 'browser-probe', 'collect-plan', 'collect']) {
+      expect(admits(job(crawl, id).if, BODIES_CRON), id).toBe(false);
+      expect(job(crawl, id).if, id).not.toContain("inputs.command == 'bodies'");
+    }
+  });
+
+  it('the plan job lists the states with the states input only through env', () => {
+    const plan = job(crawl, 'bodies-plan');
+    expect(plan.container).toBeUndefined();
+    expect(plan.env).toEqual(DATA_ENV);
+    expect(plan.outputs).toEqual({ states: '${{ steps.plan.outputs.states }}' });
+    expect(plan.steps.map((step) => step.uses ?? null)).toEqual([
+      CHECKOUT,
+      './.github/actions/setup',
+      null,
+    ]);
+    const step = plan.steps[2];
+    expect(step?.env).toEqual({ STATES: "${{ inputs.states || 'all' }}" });
+    const script = step?.run ?? '';
+    expect(script).not.toContain('${{');
+
+    const planned = runStatesPlanScript(script, { STATES: 'all' }, '{"states":["CA","NC"]}');
+    expect(planned.args).toEqual([
+      'run',
+      'pipeline',
+      'bodies-discover',
+      '--state',
+      'all',
+      '--plan-out',
+      join(planned.dir, 'bodies-plan.json'),
+    ]);
+    expect(planned.output).toBe('states=["CA","NC"]\n');
+
+    const hostile = 'NC"; touch "$RUNNER_TEMP/ran';
+    const injected = runStatesPlanScript(script, { STATES: hostile }, '{"states":[]}');
+    expect(injected.args[4]).toBe(hostile);
+    expect(existsSync(join(injected.dir, 'ran'))).toBe(false);
+  });
+
+  it('the matrix discovers each state, at most 20 at once, in the Playwright container with the browser on', () => {
+    const matrix = job(crawl, 'bodies');
+    expect(matrix.strategy).toEqual({
+      matrix: { state: '${{ fromJSON(needs.bodies-plan.outputs.states) }}' },
+      'max-parallel': 20,
+      'fail-fast': false,
+    });
+    expect(matrix.container).toBe(PLAYWRIGHT_IMAGE);
+    expect(matrix.env).toEqual({ ...DATA_ENV, PIPELINE_BROWSER: '1' });
+    expect(matrix.steps.map((step) => step.uses ?? null)).toEqual([
+      CHECKOUT,
+      './.github/actions/setup',
+      null,
+    ]);
+    expect(matrix.steps[2]?.env).toEqual({ STATE: '${{ matrix.state }}' });
+    expect(matrix.steps[2]?.run).toBe(
+      'pnpm run pipeline bodies-discover --state "$STATE" --budget-minutes 330',
+    );
+  });
+});
+
+describe('pipeline-local.yml', () => {
+  const local = workflow('pipeline-local.yml');
+
+  it('runs daily at 03:17 and on a dispatch of its states, with no push trigger', () => {
+    expect(local.name).toBe('pipeline-local');
+    expect(Object.keys(local.on).sort()).toEqual(['schedule', 'workflow_dispatch']);
+    expect(local.on.schedule.map((entry) => entry.cron)).toEqual(['17 3 * * *']);
+    expect(local.on.workflow_dispatch.inputs).toEqual({
+      states: { description: expect.any(String), type: 'string', default: 'all' },
+    });
+    expect(local.permissions).toEqual({ contents: 'read' });
+    expect(local.concurrency).toEqual({ group: 'pipeline-local', 'cancel-in-progress': false });
+    expect(text('pipeline-local.yml')).not.toMatch(/upload-artifact|pull_request_target/);
+  });
+
+  it('has a plan job and a per-state matrix, each on staging with its time limit', () => {
+    expect(Object.keys(local.jobs)).toEqual(['plan', 'local-bodies']);
+    for (const [id, entry] of Object.entries(local.jobs)) {
+      expect(entry['runs-on'], id).toBe('ubuntu-24.04');
+      expect(entry.environment, id).toBe('staging');
+      expect(entry.if.startsWith(READY), id).toBe(true);
+      expect(entry.steps[0]?.uses, id).toBe(CHECKOUT);
+      expect(entry.steps[1]?.uses, id).toBe('./.github/actions/setup');
+      for (const step of entry.steps.slice(2)) {
+        expect(step.uses, id).toBeUndefined();
+        expect(step.run ?? '', id).not.toContain('${{');
+      }
+    }
+    expect(job(local, 'plan')['timeout-minutes']).toBe(15);
+    expect(job(local, 'local-bodies')['timeout-minutes']).toBe(240);
+    expect(job(local, 'plan').if).toBe(READY);
+    expect(job(local, 'local-bodies').if).toBe(`${READY} && needs.plan.outputs.states != '[]'`);
+    expect(job(local, 'local-bodies').needs).toBe('plan');
+    // The daily schedule reaches both jobs (the legistar source is scheduled on the matrix).
+    expect(admits(job(local, 'local-bodies').if, '17 3 * * *')).toBe(true);
+  });
+
+  it('the matrix runs one state per process, four at once, without failing fast (D-1016)', () => {
+    const matrix = job(local, 'local-bodies');
+    expect(matrix.strategy).toEqual({
+      matrix: { state: '${{ fromJSON(needs.plan.outputs.states) }}' },
+      'max-parallel': 4,
+      'fail-fast': false,
+    });
+    expect(matrix.container).toBe(PLAYWRIGHT_IMAGE);
+    expect(matrix.env).toEqual({
+      ...DATA_ENV,
+      PIPELINE_BROWSER: '1',
+      CORPUS_LAW_KEY: '${{ secrets.CORPUS_KEY }}',
+    });
+    expect(matrix.steps[2]?.env).toEqual({
+      STATE: '${{ matrix.state }}',
+      LEGISTAR_BUDGET: '${{ needs.plan.outputs.budget }}',
+    });
+    expect(matrix.steps[2]?.run).toBe(
+      'pnpm run pipeline local-bodies --state "$STATE" --legistar-budget "$LEGISTAR_BUDGET"',
+    );
+    // The plan job holds no key and runs no browser.
+    expect(job(local, 'plan').env).toEqual(DATA_ENV);
+    expect(job(local, 'plan').container).toBeUndefined();
+  });
+
+  it('the plan lists the states and splits the 700 Legistar requests among them (D-770)', () => {
+    const plan = job(local, 'plan');
+    expect(plan.outputs).toEqual({
+      states: '${{ steps.plan.outputs.states }}',
+      budget: '${{ steps.plan.outputs.budget }}',
+    });
+    const step = plan.steps[2];
+    expect(step?.env).toEqual({ STATES: "${{ inputs.states || 'all' }}" });
+    const script = step?.run ?? '';
+
+    const three = runStatesPlanScript(script, { STATES: 'all' }, '{"states":["CA","TX","WA"]}');
+    expect(three.args).toEqual([
+      'run',
+      'pipeline',
+      'local-bodies',
+      '--state',
+      'all',
+      '--plan-out',
+      join(three.dir, 'local-plan.json'),
+    ]);
+    expect(three.output).toBe('states=["CA","TX","WA"]\nbudget=233\n');
+    // Together the shares never pass 700, and a single state keeps the whole budget.
+    expect(runStatesPlanScript(script, { STATES: 'WA' }, '{"states":["WA"]}').output).toBe(
+      'states=["WA"]\nbudget=700\n',
+    );
+    const many = JSON.stringify({ states: Array.from({ length: 51 }, (_, i) => `S${String(i)}`) });
+    expect(runStatesPlanScript(script, { STATES: 'all' }, many).output).toMatch(/budget=13\n$/);
+    expect(runStatesPlanScript(script, { STATES: 'all' }, '{"states":[]}').output).toBe(
+      'states=[]\nbudget=700\n',
+    );
+
+    const hostile = 'WA"; touch "$RUNNER_TEMP/ran';
+    const injected = runStatesPlanScript(script, { STATES: hostile }, '{"states":[]}');
+    expect(injected.args[4]).toBe(hostile);
+    expect(existsSync(join(injected.dir, 'ran'))).toBe(false);
   });
 });

@@ -48,7 +48,17 @@ statewide:
       source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t21-(v18)-2023-pdf.pdf'
       quote: '(a) A political party shall nominate its candidates for public office in a primary.'
       citation: 'O.C.G.A. § 21-2-151(a)'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+        quote: 'The Governor may veto, approve, or take no action on any such bill or resolution.'
+        citation: 'Ga. Const. art. V, § II, ¶ IV'
+      - power: 'state-education-policy'
+        relevance: 1
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+        quote: '(a) There shall be a State Board of Education which shall consist of one member from each congressional district in the state appointed by the Governor and confirmed by the Senate.'
+        citation: 'Ga. Const. art. VIII, § II, ¶ I(a)'
     pay:
       kind: 'salary'
       amount_cents: 17500000
@@ -180,7 +190,12 @@ statewide:
       source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t21-(v18)-2023-pdf.pdf'
       quote: '(a) A political party shall nominate its candidates for public office in a primary.'
       citation: 'O.C.G.A. § 21-2-151(a)'
-    powers: []
+    powers:
+      - power: 'election-administration'
+        relevance: 2
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t21-(v18)-2023-pdf.pdf'
+        quote: '(14) To maintain the official list of registered voters for this state and the list of inactive voters required by this chapter; and'
+        citation: 'O.C.G.A. § 21-2-50(a)(14)'
     pay:
       kind: 'salary'
       amount_cents: 10270800
@@ -246,7 +261,12 @@ statewide:
       source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t21-(v18)-2023-pdf.pdf'
       quote: '(a) A political party shall nominate its candidates for public office in a primary.'
       citation: 'O.C.G.A. § 21-2-151(a)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 2
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t45-(v33)-pdf.pdf?sfvrsn=c5ce751b_0'
+        quote: '(1) Prosecute in the criminal courts of this state any official, person, firm, or corporation which violates any criminal statute while dealing with or for the state or any official, employee, department, agency, board, bureau, commission, institution, or appointee thereof;'
+        citation: 'O.C.G.A. § 45-15-10(1)'
     pay:
       kind: 'salary'
       amount_cents: 11463300
@@ -383,7 +403,12 @@ statewide:
       source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t21-(v18)-2023-pdf.pdf'
       quote: '(a) A political party shall nominate its candidates for public office in a primary.'
       citation: 'O.C.G.A. § 21-2-151(a)'
-    powers: []
+    powers:
+      - power: 'insurance-rate-review'
+        relevance: 2
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t33-ch1-22-(v24)-pdf.pdf'
+        quote: 'no such rate, rating plan, rating system, or underwriting rule shall become effective, nor may any premium be collected by any insurer thereunder, unless the filing has been received by the Commissioner in his or her office and such filing has been approved by the Commissioner or a period of 45 days has elapsed from the date such filing was received by the Commissioner during which time such filing has not been disapproved by the Commissioner.'
+        citation: 'O.C.G.A. § 33-9-21(b)(1)'
     pay:
       kind: 'salary'
       amount_cents: 10039600
@@ -449,7 +474,12 @@ statewide:
       source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t21-(v18)-2023-pdf.pdf'
       quote: '(a) A political party shall nominate its candidates for public office in a primary.'
       citation: 'O.C.G.A. § 21-2-151(a)'
-    powers: []
+    powers:
+      - power: 'labor-law-enforcement'
+        relevance: 2
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t34-(v26)-pdf.pdf'
+        quote: '(1) To superintend the enforcement of all labor laws in the State of Georgia, the enforcement of which is not otherwise specifically provided for, and all rules and regulations made pursuant to this title;'
+        citation: 'O.C.G.A. § 34-2-6(a)(1)'
     pay:
       kind: 'salary'
       amount_cents: 10041800
@@ -520,7 +550,22 @@ statewide:
       source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t21-(v18)-2023-pdf.pdf'
       quote: '(a) A political party shall nominate its candidates for public office in a primary.'
       citation: 'O.C.G.A. § 21-2-151(a)'
-    powers: []
+    powers:
+      - power: 'utility-rates'
+        relevance: 3
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t46-(v34)-2025-pdf.pdf?sfvrsn=48adb3c4_0'
+        quote: '(a) The commission shall have exclusive power to determine what are just and reasonable rates and charges to be made by any person, firm, or corporation subject to its jurisdiction.'
+        citation: 'O.C.G.A. § 46-2-23(a)'
+      - power: 'utility-resource-plans'
+        relevance: 3
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t46-(v34)-2025-pdf.pdf?sfvrsn=48adb3c4_0'
+        quote: '(c) Within 120 days after the filing of each integrated resource plan, the commission shall approve and adopt an integrated resource plan.'
+        citation: 'O.C.G.A. § 46-3A-2(c)'
+      - power: 'large-load-contracts'
+        relevance: 3
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t46-(v34)-2025-pdf.pdf?sfvrsn=48adb3c4_0'
+        quote: '(a) The commission shall have exclusive power to determine what are just and reasonable rates and charges to be made by any person, firm, or corporation subject to its jurisdiction.'
+        citation: 'O.C.G.A. § 46-2-23(a)'
     pay:
       kind: 'salary'
       amount_cents: 9665500
@@ -591,7 +636,22 @@ statewide:
       source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t21-(v18)-2023-pdf.pdf'
       quote: '(a) A political party shall nominate its candidates for public office in a primary.'
       citation: 'O.C.G.A. § 21-2-151(a)'
-    powers: []
+    powers:
+      - power: 'utility-rates'
+        relevance: 3
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t46-(v34)-2025-pdf.pdf?sfvrsn=48adb3c4_0'
+        quote: '(a) The commission shall have exclusive power to determine what are just and reasonable rates and charges to be made by any person, firm, or corporation subject to its jurisdiction.'
+        citation: 'O.C.G.A. § 46-2-23(a)'
+      - power: 'utility-resource-plans'
+        relevance: 3
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t46-(v34)-2025-pdf.pdf?sfvrsn=48adb3c4_0'
+        quote: '(c) Within 120 days after the filing of each integrated resource plan, the commission shall approve and adopt an integrated resource plan.'
+        citation: 'O.C.G.A. § 46-3A-2(c)'
+      - power: 'large-load-contracts'
+        relevance: 3
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t46-(v34)-2025-pdf.pdf?sfvrsn=48adb3c4_0'
+        quote: '(a) The commission shall have exclusive power to determine what are just and reasonable rates and charges to be made by any person, firm, or corporation subject to its jurisdiction.'
+        citation: 'O.C.G.A. § 46-2-23(a)'
     pay:
       kind: 'salary'
       amount_cents: 9665500
@@ -662,7 +722,22 @@ statewide:
       source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t21-(v18)-2023-pdf.pdf'
       quote: '(a) A political party shall nominate its candidates for public office in a primary.'
       citation: 'O.C.G.A. § 21-2-151(a)'
-    powers: []
+    powers:
+      - power: 'utility-rates'
+        relevance: 3
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t46-(v34)-2025-pdf.pdf?sfvrsn=48adb3c4_0'
+        quote: '(a) The commission shall have exclusive power to determine what are just and reasonable rates and charges to be made by any person, firm, or corporation subject to its jurisdiction.'
+        citation: 'O.C.G.A. § 46-2-23(a)'
+      - power: 'utility-resource-plans'
+        relevance: 3
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t46-(v34)-2025-pdf.pdf?sfvrsn=48adb3c4_0'
+        quote: '(c) Within 120 days after the filing of each integrated resource plan, the commission shall approve and adopt an integrated resource plan.'
+        citation: 'O.C.G.A. § 46-3A-2(c)'
+      - power: 'large-load-contracts'
+        relevance: 3
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t46-(v34)-2025-pdf.pdf?sfvrsn=48adb3c4_0'
+        quote: '(a) The commission shall have exclusive power to determine what are just and reasonable rates and charges to be made by any person, firm, or corporation subject to its jurisdiction.'
+        citation: 'O.C.G.A. § 46-2-23(a)'
     pay:
       kind: 'salary'
       amount_cents: 9665500
@@ -733,7 +808,22 @@ statewide:
       source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t21-(v18)-2023-pdf.pdf'
       quote: '(a) A political party shall nominate its candidates for public office in a primary.'
       citation: 'O.C.G.A. § 21-2-151(a)'
-    powers: []
+    powers:
+      - power: 'utility-rates'
+        relevance: 3
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t46-(v34)-2025-pdf.pdf?sfvrsn=48adb3c4_0'
+        quote: '(a) The commission shall have exclusive power to determine what are just and reasonable rates and charges to be made by any person, firm, or corporation subject to its jurisdiction.'
+        citation: 'O.C.G.A. § 46-2-23(a)'
+      - power: 'utility-resource-plans'
+        relevance: 3
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t46-(v34)-2025-pdf.pdf?sfvrsn=48adb3c4_0'
+        quote: '(c) Within 120 days after the filing of each integrated resource plan, the commission shall approve and adopt an integrated resource plan.'
+        citation: 'O.C.G.A. § 46-3A-2(c)'
+      - power: 'large-load-contracts'
+        relevance: 3
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t46-(v34)-2025-pdf.pdf?sfvrsn=48adb3c4_0'
+        quote: '(a) The commission shall have exclusive power to determine what are just and reasonable rates and charges to be made by any person, firm, or corporation subject to its jurisdiction.'
+        citation: 'O.C.G.A. § 46-2-23(a)'
     pay:
       kind: 'salary'
       amount_cents: 9665500
@@ -804,7 +894,22 @@ statewide:
       source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t21-(v18)-2023-pdf.pdf'
       quote: '(a) A political party shall nominate its candidates for public office in a primary.'
       citation: 'O.C.G.A. § 21-2-151(a)'
-    powers: []
+    powers:
+      - power: 'utility-rates'
+        relevance: 3
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t46-(v34)-2025-pdf.pdf?sfvrsn=48adb3c4_0'
+        quote: '(a) The commission shall have exclusive power to determine what are just and reasonable rates and charges to be made by any person, firm, or corporation subject to its jurisdiction.'
+        citation: 'O.C.G.A. § 46-2-23(a)'
+      - power: 'utility-resource-plans'
+        relevance: 3
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t46-(v34)-2025-pdf.pdf?sfvrsn=48adb3c4_0'
+        quote: '(c) Within 120 days after the filing of each integrated resource plan, the commission shall approve and adopt an integrated resource plan.'
+        citation: 'O.C.G.A. § 46-3A-2(c)'
+      - power: 'large-load-contracts'
+        relevance: 3
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t46-(v34)-2025-pdf.pdf?sfvrsn=48adb3c4_0'
+        quote: '(a) The commission shall have exclusive power to determine what are just and reasonable rates and charges to be made by any person, firm, or corporation subject to its jurisdiction.'
+        citation: 'O.C.G.A. § 46-2-23(a)'
     pay:
       kind: 'salary'
       amount_cents: 9665500
@@ -849,6 +954,17 @@ legislature:
       quote: '(a) The members of the General Assembly shall be elected by the qualified electors of their respective districts for a term of two years and shall serve until the time fixed for the convening of the next General Assembly.'
       citation: 'Ga. Const. art. III, § II, ¶ V(a)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+      quote: '(a) The Senate and House of Representatives shall organize each odd-numbered year and shall be a different General Assembly for each two-year period. The General Assembly shall meet in regular session on the second Monday in January of each year, or otherwise as provided by law,'
+      citation: 'Ga. Const. art. III, § IV, ¶ I(a); art. III, § II, ¶ V(a)'
     partisan:
       value: true
       source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t21-(v18)-2023-pdf.pdf'
@@ -863,7 +979,22 @@ legislature:
       citation: 'O.C.G.A. § 45-7-4(a) (the statutory salary, which the General Appropriations Act may raise under § 45-7-4(b))'
     schedule: 'ga_biennial'
     track_set: 'ga_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+        quote: 'The legislative power of the state shall be vested in a General Assembly which shall consist of a Senate and a House of Representatives.'
+        citation: 'Ga. Const. art. III, § I, ¶ I'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+        quote: 'The legislative power of the state shall be vested in a General Assembly which shall consist of a Senate and a House of Representatives.'
+        citation: 'Ga. Const. art. III, § I, ¶ I'
+      - power: 'state-education-policy'
+        relevance: 1
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+        quote: '(a) There shall be a State Board of Education which shall consist of one member from each congressional district in the state appointed by the Governor and confirmed by the Senate.'
+        citation: 'Ga. Const. art. VIII, § II, ¶ I(a)'
     eligibility:
       - kind: 'min_age'
         value: '25'
@@ -875,7 +1006,17 @@ legislature:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: '(a) At the time of their election, the members of the Senate shall be citizens of the United States, shall be at least 25 years of age, shall have been citizens of this state for at least two years, and shall have been legal residents of the territory embraced within the district from which elected for at least one year.'
         citation: 'Ga. Const. art. III, § II, ¶ III(a)'
+      - kind: 'other'
+        value: 'not on active duty with any branch of the armed forces of the United States, unless a law provides otherwise'
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+        quote: '(a) No person on active duty with any branch of the armed forces of the United States shall have a seat in either house unless otherwise provided by law.'
+        citation: 'Ga. Const. art. III, § II, ¶ IV(a)'
     job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'holds no civil appointment or office with pay under the United States, Georgia or any other state'
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+        quote: '(b) No person holding any civil appointment or office having any emolument annexed thereto under the United States, this state, or any other state shall have a seat in either house.'
+        citation: 'Ga. Const. art. III, § II, ¶ IV(b)'
       - kind: 'resign_to_run'
         value: 'an elected state, county or municipal official who qualifies for this office vacates the office held when the new term begins more than 30 days before the old one ends'
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
@@ -895,6 +1036,17 @@ legislature:
       quote: '(a) The members of the General Assembly shall be elected by the qualified electors of their respective districts for a term of two years and shall serve until the time fixed for the convening of the next General Assembly.'
       citation: 'Ga. Const. art. III, § II, ¶ V(a)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+      quote: '(a) The Senate and House of Representatives shall organize each odd-numbered year and shall be a different General Assembly for each two-year period. The General Assembly shall meet in regular session on the second Monday in January of each year, or otherwise as provided by law,'
+      citation: 'Ga. Const. art. III, § IV, ¶ I(a); art. III, § II, ¶ V(a)'
     partisan:
       value: true
       source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t21-(v18)-2023-pdf.pdf'
@@ -921,7 +1073,17 @@ legislature:
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
         quote: '(b) At the time of their election, the members of the House of Representatives shall be citizens of the United States, shall be at least 21 years of age, shall have been citizens of this state for at least two years, and shall have been legal residents of the territory embraced within the district from which elected for at least one year.'
         citation: 'Ga. Const. art. III, § II, ¶ III(b)'
+      - kind: 'other'
+        value: 'not on active duty with any branch of the armed forces of the United States, unless a law provides otherwise'
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+        quote: '(a) No person on active duty with any branch of the armed forces of the United States shall have a seat in either house unless otherwise provided by law.'
+        citation: 'Ga. Const. art. III, § II, ¶ IV(a)'
     job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'holds no civil appointment or office with pay under the United States, Georgia or any other state'
+        source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+        quote: '(b) No person holding any civil appointment or office having any emolument annexed thereto under the United States, this state, or any other state shall have a seat in either house.'
+        citation: 'Ga. Const. art. III, § II, ¶ IV(b)'
       - kind: 'resign_to_run'
         value: 'an elected state, county or municipal official who qualifies for this office vacates the office held when the new term begins more than 30 days before the old one ends'
         source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'

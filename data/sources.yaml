@@ -860,6 +860,112 @@
   fetch_class: dataset
   schedule: { workflow: pipeline-base.yml, job: known, cron: '41 5 * * *' }
 
+- id: congress-committees
+  kind: dataset
+  name: congress-legislators, committees-current.yaml
+  publisher: The unitedstates project
+  url: https://unitedstates.github.io/congress-legislators/committees-current.yaml
+  terms_url: https://github.com/unitedstates/congress-legislators
+  terms_read_on: 2026-12-04
+  basis: The repository is published under CC0-1.0.
+  licence_spdx: CC0-1.0
+  attribution: The unitedstates project, congress-legislators
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  notes: "Read on 2026-12-14: a YAML list of the current House, Senate and joint committees, each with its subcommittees. unitedstates.github.io has no robots.txt (404). Only the keys listed in fields are read; a subcommittee's id is its parent's thomas_id followed by its own two digits. Fetched with a conditional request, so an unchanged file costs one request."
+  hosts: [unitedstates.github.io]
+  cadence: daily
+  fetch_class: dataset
+  fields:
+    - type
+    - name
+    - url
+    - thomas_id
+    - house_committee_id
+    - subcommittees[].name
+    - subcommittees[].thomas_id
+  credit: false
+  schedule: { workflow: pipeline-records.yml, job: committees, cron: '43 6 * * *' }
+
+- id: congress-committee-membership
+  kind: dataset
+  name: congress-legislators, committee-membership-current.yaml
+  publisher: The unitedstates project
+  url: https://unitedstates.github.io/congress-legislators/committee-membership-current.yaml
+  terms_url: https://github.com/unitedstates/congress-legislators
+  terms_read_on: 2026-12-04
+  basis: The repository is published under CC0-1.0.
+  licence_spdx: CC0-1.0
+  attribution: The unitedstates project, congress-legislators
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  notes: "Read on 2026-12-14: a YAML map from a committee's or subcommittee's full thomas id to its members. unitedstates.github.io has no robots.txt (404). Each member's bioguide id, side (the key party, majority or minority), rank and title are read; the name is dropped at parse. Fetched with a conditional request, so an unchanged file costs one request."
+  hosts: [unitedstates.github.io]
+  cadence: daily
+  fetch_class: dataset
+  fields:
+    - <thomas id>[].bioguide
+    - <thomas id>[].party
+    - <thomas id>[].rank
+    - <thomas id>[].title
+  credit: false
+  schedule: { workflow: pipeline-records.yml, job: committees, cron: '43 6 * * *' }
+
+- id: house-clerk-members
+  kind: dataset
+  name: House member data with committee assignments (MemberData.xml)
+  publisher: Office of the Clerk, U.S. House of Representatives
+  url: https://clerk.house.gov/xml/lists/MemberData.xml
+  terms_url: https://www.house.gov/terms-of-use
+  terms_read_on: 2026-12-09
+  basis: U.S. government work, public domain (17 U.S.C. 105)
+  licence_spdx: null
+  attribution: Office of the Clerk, U.S. House of Representatives
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  notes: "HTTP 200 with the XML file from a local run on 2026-12-14 (557,942 bytes, publish-date December 3, 2026); the host has no robots.txt. Used only to cross-check the House seats of congress-committee-membership; a committee code maps through committees-current.yaml's house_committee_id (IG00 is HLIG, EC00 the joint JSEC), a subcommittee code to its parent's id and digits. Only the element paths in fields are read; names, offices, phones and every other element are dropped. A refused host is queued for a hand save (OI-local-fetches)."
+  hosts: [clerk.house.gov]
+  cadence: daily
+  fetch_class: adapter
+  fields:
+    - MemberData/members/member/member-info/bioguideID
+    - MemberData/members/member/committee-assignments/committee/@comcode
+    - MemberData/members/member/committee-assignments/committee/@rank
+    - MemberData/members/member/committee-assignments/committee/@leadership
+    - MemberData/members/member/committee-assignments/subcommittee/@subcomcode
+    - MemberData/members/member/committee-assignments/subcommittee/@rank
+    - MemberData/members/member/committee-assignments/subcommittee/@leadership
+  credit: false
+  schedule: { workflow: pipeline-records.yml, job: committees, cron: '43 6 * * *' }
+
+- id: senate-committee-membership
+  kind: dataset
+  name: Senate committee membership (XML)
+  publisher: U.S. Senate
+  url: https://www.senate.gov/general/committee_membership/committee_memberships_<code>.xml
+  terms_url: https://www.senate.gov/usage/internetpolicy.htm
+  terms_read_on: 2026-12-09
+  basis: U.S. government work, public domain
+  licence_spdx: null
+  attribution: U.S. Senate
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  notes: 'HTTP 200 with the XML file from a local run on 2026-12-14 (21 committee files, each answered 200; robots.txt of www.senate.gov allows them); one file per Senate committee, holding its subcommittees. The file names each member by name, state and party and carries no bioguide or LIS member id. A member is matched by a bioguide or LIS member id when its element carries one, else by exact state and last name against the current senators of congress-legislators, only when exactly one current senator of that state has that last name; the state and last name are held in memory for the match and never written. Every other Senate seat is counted unmatched and no Senate omission is raised for its committee. Used only to cross-check congress-committee-membership. A refused host is queued for a hand save (OI-local-fetches).'
+  hosts: [www.senate.gov]
+  cadence: daily
+  fetch_class: adapter
+  fields:
+    - committee_membership/committees/committee_code
+    - committee_membership/committees/members/member/position
+    - committee_membership/committees/members/member/state
+    - committee_membership/committees/members/member/name/last
+    - committee_membership/committees/subcommittee/committee_code
+    - committee_membership/committees/subcommittee/members/member/position
+    - committee_membership/committees/subcommittee/members/member/state
+    - committee_membership/committees/subcommittee/members/member/name/last
+  credit: false
+  schedule: { workflow: pipeline-records.yml, job: committees, cron: '43 6 * * *' }
+
 - id: congress-legislators-terms
   kind: dataset
   name: congress-legislators, legislators-current.yaml
@@ -1028,6 +1134,17 @@
   hosts: [github.com, codeload.github.com, api.github.com]
   cadence: daily
   fetch_class: dataset
+  fields:
+    - 'data/<st>/committees/*.yml: id'
+    - 'data/<st>/committees/*.yml: name'
+    - 'data/<st>/committees/*.yml: chamber'
+    - 'data/<st>/committees/*.yml: classification'
+    - 'data/<st>/committees/*.yml: parent'
+    - 'data/<st>/committees/*.yml: members[].name'
+    - 'data/<st>/committees/*.yml: members[].role'
+    - 'data/<st>/committees/*.yml: members[].person_id'
+    - 'data/<st>/committees/*.yml: links[].url'
+    - 'data/<st>/committees/*.yml: sources[].url'
   schedule: { workflow: pipeline-base.yml, job: people, cron: '41 5 * * *' }
 
 - id: wikidata
@@ -2138,8 +2255,8 @@
   attribution: Meeting and vote records of the City of St. Joseph, Missouri, and Pender County, North Carolina, through CivicClerk
   robots_checked_on: 2026-12-10
   ci_status: unknown
-  notes: "Tenants: stjosephmo.api.civicclerk.com, the City of St. Joseph, Missouri (public portal https://stjosephmo.portal.civicclerk.com/). Pender County's tenant was not found on 2026-12-10: the API hosts of the tenant names pendercountync, pendercounty and pendernc answered 404 to /v1/Events, and the county's portal and website pages are drawn by script, so the tenant name could not be read from them. Read on 2026-12-10: /v1/Events?$top=1 is an OData object whose value[] holds id, agendaId, startDateTime and the event's files; /v1/Meetings/<agendaId> (agenda 1202) holds the key paths below, among them items[].minutesItemVotes[], which was empty on the first item, so a vote's own keys were not seen. robots.txt of stjosephmo.api.civicclerk.com allows the paths for the product token. No API terms are published; the portal states none."
-  hosts: [stjosephmo.api.civicclerk.com]
+  notes: "Tenants: stjosephmo.api.civicclerk.com, the City of St. Joseph, Missouri (public portal https://stjosephmo.portal.civicclerk.com/). Pender County's tenant was not found on 2026-12-10: the API hosts of the tenant names pendercountync, pendercounty and pendernc answered 404 to /v1/Events. On 2026-12-14 the county's home page (https://www.pendercountync.gov/) linked its agendas and minutes to the portal https://penderconc.portal.civicclerk.com/, and penderconc.api.civicclerk.com/v1/Events answered 200 with the Board of County Commissioners' meetings: the tenant is penderconc. Read on 2026-12-10: /v1/Events?$top=1 is an OData object whose value[] holds id, agendaId, startDateTime and the event's files; /v1/Meetings/<agendaId> (agenda 1202) holds the key paths below, among them items[].minutesItemVotes[], which was empty on the first item, so a vote's own keys were not seen. robots.txt of stjosephmo.api.civicclerk.com allows the paths for the product token. No API terms are published; the portal states none."
+  hosts: [stjosephmo.api.civicclerk.com, penderconc.api.civicclerk.com]
   fetch_class: api
   fields:
     - '@odata.context'
@@ -2851,8 +2968,7 @@
     - cast_code
     - prob
   cadence: daily
-  schedule:
-    none: 'Read by the records pipeline, whose workflow is not yet in place.'
+  schedule: { workflow: pipeline-records.yml, job: congress, cron: '11 7 * * *' }
 
 - id: voteview-members
   kind: dataset
@@ -2941,6 +3057,8 @@
     - roll_call_vote/count
     - roll_call_vote/members/member/lis_member_id
     - roll_call_vote/members/member/vote_cast
+    - roll_call_vote/tie_breaker/by_whom
+    - roll_call_vote/tie_breaker/tie_breaker_vote
   cadence: intraday
   schedule: { workflow: pipeline-records-daily.yml, job: congress, cron: '23 1-23/2 * * *' }
 
@@ -2967,6 +3085,60 @@
     - vote_summary/votes/vote/vote_date
   cadence: intraday
   schedule: { workflow: pipeline-records-daily.yml, job: congress, cron: '23 1-23/2 * * *' }
+
+- id: federal-register-eo
+  kind: dataset
+  name: Federal Register API, executive orders
+  publisher: Office of the Federal Register (National Archives) and the U.S. Government Publishing Office
+  url: https://www.federalregister.gov/api/v1/documents.json
+  terms_url: https://www.federalregister.gov/reader-aids/government-policy-and-ofr-procedures/about-this-site
+  terms_read_on: 2026-12-13
+  basis: 'The about page states that any person may reproduce or republish any material appearing in any regular or special edition of the Federal Register (1 CFR 2.6), with no restrictions on what is reproduced, who reproduces it or where. Presidential documents are U.S. government works (17 U.S.C. 105).'
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: 'Office of the Federal Register, FederalRegister.gov'
+  robots_checked_on: 2026-12-13
+  ci_status: unknown
+  hosts: [www.federalregister.gov]
+  notes: "Read with the documents endpoint filtered to presidential documents of type executive_order, oldest first, asking only for the fields listed; a full read takes the orders signed since 2023-01-01 and a daily read those published since the last run's date. The developer documentation states the APIs need no API key. robots.txt of www.federalregister.gov disallows search, email and account paths only (/documents/search, /articles/search, /my/, /auth/ and the like); /api/ is not named. The site answers some clients' page requests with a challenge page; the API answered JSON when checked on 2026-12-13. The order's signer is compared with the officeholder rows."
+  fetch_class: api
+  fields:
+    - document_number
+    - executive_order_number
+    - subtype
+    - title
+    - signing_date
+    - publication_date
+    - president
+    - html_url
+    - raw_text_url
+    - citation
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: congress, cron: '11 7 * * *' }
+
+- id: ice-287g
+  kind: dataset
+  name: 287(g) participating agencies list
+  publisher: U.S. Immigration and Customs Enforcement
+  url: https://www.ice.gov/identify-and-arrest/287g
+  terms_url: https://www.ice.gov/site-policies
+  terms_read_on: 2026-12-13
+  basis: 'The site policies page states that information presented on the ICE website is considered public information and may be distributed or copied, and asks that appropriate credit be given to ICE. U.S. government work (17 U.S.C. 105).'
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: U.S. Immigration and Customs Enforcement
+  robots_checked_on: 2026-12-13
+  ci_status: unknown
+  hosts: [www.ice.gov]
+  notes: "The 287(g) program page (served from https://www.ice.gov/287g after a redirect) links the participating agencies workbook, https://www.ice.gov/doclib/about/offices/ero/287g/participatingAgencies.xlsx; the page is read for that link and the workbook for its rows, by conditional request on its ETag and Last-Modified, once a day. fields are the workbook's column headers as written (MOA when the sheet has it). robots.txt of www.ice.gov disallows /core/, /profiles/, /admin/ and /search/ for every agent; the page and /doclib/ are allowed. A sheriff's office row is matched to its county's sheriff office; an agency the bundle cannot place is queued, never guessed."
+  fetch_class: dataset
+  fields:
+    - STATE
+    - LAW ENFORCEMENT AGENCY
+    - TYPE
+    - SUPPORT TYPE
+    - SIGNED
+    - MOA
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: executive-checks, cron: '17 6 * * *' }
 
 - id: govinfo-billstatus
   kind: dataset
@@ -3003,8 +3175,7 @@
     - billStatus/bill/summaries/summary/versionCode
     - billStatus/bill/summaries/summary/text
   cadence: daily
-  schedule:
-    none: 'Read by the records pipeline, whose workflow is not yet in place.'
+  schedule: { workflow: pipeline-records.yml, job: congress, cron: '11 7 * * *' }
 
 - id: govinfo-billstatus-bill
   kind: dataset
@@ -3088,8 +3259,7 @@
     - 'opencivicdata_votecount: id, option, value, vote_event_id'
     - 'opencivicdata_searchablebill: id, bill_id, raw_text'
   cadence: monthly
-  schedule:
-    none: 'Read by the records pipeline, whose workflow is not yet in place.'
+  schedule: { workflow: pipeline-records.yml, job: states-ingest, cron: '19 8 * * 3' }
 
 - id: openstates-api
   kind: dataset
@@ -8024,6 +8194,24 @@
   schedule:
     by_hand: 'Read with pnpm pipeline crawl-registry when the crawl registries are revised; the daily crawl checks the sites the list names, not the list.'
 
+- id: md-manual-pages
+  kind: crawl_host
+  name: 'Maryland Manual On-Line: the court and county pages the Maryland template cites'
+  publisher: Maryland State Archives
+  url: https://msa.maryland.gov/msa/mdmanual/30sp/html/sp.html
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: the Maryland Manual pages on the courts and the county governments, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: Maryland State Archives
+  robots_checked_on: 2026-12-05
+  ci_status: unknown
+  state: MD
+  notes: "Serves the Maryland Manual pages the Maryland template cites: the Supreme Court and the Appellate Court (/msa/mdmanual/30sp/, /msa/mdmanual/29ap/) and each county's government and legislative branch pages (/msa/mdmanual/36loc/). The list itself is the md-manual row, which the crawl registries read weekly; this row is the cited pages, which the nightly bundle grounds. No terms page is linked from the pages read; robots.txt allowed them when md-manual was read (2026-12-05)."
+  hosts: [msa.maryland.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
 - id: mn-osa
   kind: crawl_host
   name: Minnesota Office of the State Auditor
@@ -9714,9 +9902,9 @@
   basis: 'Public government records: the chapters of the New Mexico Statutes and the Constitution the New Mexico template and rules module cite, quoted with a link to the page.'
   licence_spdx: null
   attribution: 'New Mexico Compilation Commission'
-  robots_checked_on: 2026-12-07
+  robots_checked_on: 2026-12-10
   ci_status: unknown
-  notes: 'Serves the unannotated NMSA 1978 one chapter to a PDF (/nmos/nmsa-unanno/en/<id>/1/document.do) and the Constitution, which the New Mexico template, rules module and fixtures cite. robots.txt (200): the * group disallows four /icm/ item paths only, none of them cited. Terms page not read.'
+  notes: "Serves the unannotated NMSA 1978 one chapter to a PDF (/nmos/nmsa-unanno/en/<id>/1/document.do) and the annotated Constitution (/nmos/c/en/5916/1/document.do), which the New Mexico template, rules module and fixtures cite: the statewide offices' powers, terms, term starts, eligibility and pay (the Constitution; chapters 1, 6, 8, 9, 10, 19, 22, 50 and 70); the county offices' powers (chapters 1, 3, 4, 5, 6, 7, 27, 33, 36 and 67) and the district attorneys' office (Constitution art. VI, sec. 24); the municipal governing bodies' powers and term starts (chapters 1, 3, 7 and 10); the school, college and Public Education Commission values (chapters 1, 9, 21 and 22); the special-district boards (chapters 1, 3, 4, 49, 72, 73 and 76); the courts (chapters 1, 34, 35 and 47); and the party offices (chapter 1). The host links no terms page (the site footer names the Compilation Commission). robots.txt (200, read 2026-12-07 and 2026-12-10) disallows BUbiNG and four /icm/ item paths, and allows every page cited."
   hosts: [nmonesource.com]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
@@ -9748,10 +9936,10 @@
   basis: "Public government records: the appellate courts' pages the New Mexico template cites as rosters, linked to their source."
   licence_spdx: null
   attribution: 'New Mexico Judicial Branch'
-  robots_checked_on: null
+  robots_checked_on: 2026-12-10
   ci_status: unknown
-  notes: "The Supreme Court's and the Court of Appeals' pages the New Mexico template cites. robots.txt and terms page not read by this unit; the templates run reads robots.txt before each page."
-  hosts: [supremecourt.nmcourts.gov, coa.nmcourts.gov]
+  notes: "The Supreme Court's and the Court of Appeals' pages the New Mexico template cites as rosters; the Courts by District list (https://nmcourts.gov/courts-by-district/), read as the second source of the judicial districts' counties; and the municipal courts site (https://municipalcourts.nmcourts.gov/, its About the Courts judgeship counts and its directory of municipal courts), read as the second source of the judgeship counts and of the municipalities with a municipal court. robots.txt of nmcourts.gov and municipalcourts.nmcourts.gov is empty (read 2026-12-10). Terms page not read."
+  hosts: [supremecourt.nmcourts.gov, coa.nmcourts.gov, nmcourts.gov, municipalcourts.nmcourts.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
@@ -9841,10 +10029,10 @@
   basis: 'Public government records: statute sections, municipal charters and legislative publications, quoted with a link to the page.'
   licence_spdx: null
   attribution: 'Maryland General Assembly'
-  robots_checked_on: 2026-12-07
+  robots_checked_on: 2026-12-10
   ci_status: unknown
   state: MD
-  notes: 'Serves the Annotated Code sections (Laws/StatuteText), the statute PDFs (2026RS/Statute_Web), the municipal charters (Pubs/LegisLegal/Muni-Charters) and the Department of Legislative Services publications the Maryland template and rules module cite. robots.txt answered 404 when the template-and-rules half read it (2026-12-07), so every path is allowed. Terms page not read.'
+  notes: 'Serves the Constitution and the Annotated Code sections (Laws/StatuteText), the statute PDFs (2026RS/Statute_Web), the municipal charters (Pubs/LegisLegal/Muni-Charters: Frederick, Gaithersburg, Rockville, Bowie and Hagerstown among them) and the Department of Legislative Services publications the Maryland template and rules module cite: the statewide officers, the legislature and the county, municipal, school, special-district and court sections. robots.txt answered 404 on 2026-12-07 and 2026-12-10, so every path is allowed. Terms page not read.'
   hosts: [mgaleg.maryland.gov, www.mgaleg.maryland.gov, dls.maryland.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
@@ -9877,10 +10065,10 @@
   basis: 'Public government records: the election rules and notices of two special taxing districts, quoted with a link to the page.'
   licence_spdx: null
   attribution: "Village of Friendship Heights; Drummond Citizens' Committee"
-  robots_checked_on: 2026-12-07
+  robots_checked_on: 2026-12-13
   ci_status: unknown
   state: MD
-  notes: "Serves the election rules and notices of the Friendship Heights Village Council and the Drummond Citizens' Committee that the Maryland template and rules fixtures cite (/wp-content/uploads/ PDFs). robots.txt of both hosts allowed /wp-content/uploads/ when the template-and-rules half read it (2026-12-07). Terms pages not read."
+  notes: "Serves the election rules and notices of the Friendship Heights Village Council and the Drummond Citizens' Committee that the Maryland template and rules fixtures cite (/wp-content/uploads/ PDFs), and each village's copy of the Montgomery County Code chapter that creates its special taxing district (chapter 66 at friendshipheightsmd.gov/wp-content/uploads/2026/04/montgomerycounty-md-1.pdf, chapter 65 at drummondmd.gov/wp-content/uploads/2024/10/montgomerycounty-md-1.pdf). Friendship Heights links a privacy policy (/privacy-policy, not read) and no terms page; Drummond links neither. robots.txt of both hosts (User-agent * disallows /calendar/action*, /events/action*, /cdn-cgi* and query strings; read 2026-12-07 and 2026-12-13) allows the cited pages."
   hosts: [friendshipheightsmd.gov, drummondmd.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
@@ -9934,14 +10122,14 @@
   name: 'General Laws, Constitution and session laws of Massachusetts'
   publisher: 'The General Court of the Commonwealth of Massachusetts'
   url: https://malegislature.gov/
-  terms_url: null
-  terms_read_on: null
-  basis: 'Public government records: the General Laws, the Constitution and the session laws (city charters among them), quoted with a link to the page. Terms not read.'
+  terms_url: https://malegislature.gov/StateHouse/TermsAndConditions
+  terms_read_on: 2026-12-10
+  basis: "Public government records: the General Laws, the Constitution and the session laws (city charters among them), quoted with a link to the page. The terms restrict photographs and videos and the site's own design, layout and features to fair use (comment, research and the like); they state no limit on reading the law's text and none on automated access."
   licence_spdx: null
   attribution: 'The General Court of the Commonwealth of Massachusetts'
-  robots_checked_on: 2026-12-07
+  robots_checked_on: 2026-12-10
   ci_status: unknown
-  notes: "Serves the General Laws, the Constitution and the session laws that the Massachusetts template and rules module cite. robots.txt (200 on 2026-12-07) has a User-agent * group with an empty Disallow. On 2026-12-09 robots.txt and two sections answered 500 (the server's own error page)."
+  notes: "Serves the General Laws (/Laws/GeneralLaws/...), the Constitution (/Laws/Constitution) and the session laws (/Laws/SessionLaws/...) that the Massachusetts template and rules module cite: for the statewide offices and chambers the Constitution (powers, qualifications, incompatible offices, term starts) and chapters 9, 10, 12, 15, 26, 29, 32, 53, 54 and 149; for the county offices chapter 12 sections 12 and 27, chapter 35 sections 22, 30 and 53, chapter 82 section 1, chapter 126 section 16, chapter 217 section 4 and chapter 221 section 3; for the municipal offices chapter 40 sections 56 and 59, chapter 40A section 5, chapter 44 sections 32 and 55, chapter 51 section 15, chapter 150E section 1, chapter 39 section 14, chapter 41 sections 1 and 107 and chapter 43 section 17, with St. 2007, c. 125 (Springfield) and St. 2020, c. 225 (Lowell); for the school committees chapter 71 sections 16B, 37 and 52; for the town housing authority members chapter 121B sections 7, 11 and 32; for the ward and town committee members chapter 52 section 2. robots.txt (User-agent *, empty Disallow) answered 200 on 2026-12-07 and 2026-12-10 and allowed every page fetched. On 2026-12-09 robots.txt and two sections answered 500 (the server's own error page)."
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
@@ -9950,14 +10138,14 @@
   name: 'Mass.gov'
   publisher: 'Commonwealth of Massachusetts'
   url: https://www.mass.gov/
-  terms_url: null
-  terms_read_on: null
-  basis: 'Public government records: the pages of state offices that the template cites as roster pages, quoted with a link to the page. Terms not read: the site policies page answered 403 to the research tool on 2026-12-09.'
+  terms_url: https://www.mass.gov/massgov-terms-of-use
+  terms_read_on: 2026-12-10
+  basis: "Public government records: the pages of state offices that the template cites as roster pages, quoted with a link to the page. The terms of use say most public record on the Commonwealth's sites can be copied and used for any purpose, while the Commonwealth holds copyright in most Mass.gov content and permits fair use."
   licence_spdx: null
   attribution: 'Commonwealth of Massachusetts'
-  robots_checked_on: 2026-12-07
+  robots_checked_on: 2026-12-10
   ci_status: unknown
-  notes: "Serves the office pages of the State Auditor, the Governor's Council and the Treasurer and Receiver-General that the Massachusetts template cites. robots.txt answered 200 on 2026-12-07, and the three pages 200."
+  notes: "Serves the office pages of the State Auditor, the Governor's Council and the Treasurer and Receiver-General that the Massachusetts template cites. The court system's organization list (/orgs/massachusetts-court-system) and the Judicial Nominating Commission page (/orgs/judicial-nominating-commission), read on 2026-12-10, name the Supreme Judicial Court, the Appeals Court and the seven Trial Court departments, whose judges the governor appoints; the template cites neither. robots.txt answered 200 on 2026-12-07 and 2026-12-10: the * group disallows only admin, search, user, media, node, taxonomy, document-download and file paths."
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
@@ -9971,9 +10159,9 @@
   basis: 'Public government records: the city charter and election calls, quoted with a link to the page. Terms not read.'
   licence_spdx: null
   attribution: 'City of Boston'
-  robots_checked_on: 2026-12-07
+  robots_checked_on: 2026-12-10
   ci_status: unknown
-  notes: "Serves Boston's charter (the city's compilation, updated 2025) and election calls that the Massachusetts template and rules module cite. robots.txt answered 200 on 2026-12-07."
+  notes: "Serves Boston's charter (the city's compilation, updated 2025) and election calls that the Massachusetts template and rules module cite; the charter for the mayor's and council's seats, terms and term start (sections 9, 12, 14), budget powers (section 48) and the appointed school committee (section 70). robots.txt answered 200 on 2026-12-07."
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
@@ -10003,9 +10191,9 @@
   basis: 'Public government records: the city charter and election commission documents, quoted with a link to the page. Terms not read.'
   licence_spdx: null
   attribution: 'City of Worcester'
-  robots_checked_on: 2026-12-07
+  robots_checked_on: 2026-12-10
   ci_status: unknown
-  notes: "Serves Worcester's charter and election documents that the Massachusetts template cites. robots.txt of worcesterma.gov answered 200 on 2026-12-07; its election calendar page redirected to an unauthorized page and was not retried."
+  notes: "Serves Worcester's charter and election documents that the Massachusetts template cites; the charter for the council's seats and terms (section 2-1), the mayor (section 2-2), the school committee chair (section 4-2) and the budget (section 5-2). robots.txt of worcesterma.gov answered 200 on 2026-12-07; its election calendar page redirected to an unauthorized page and was not retried."
   hosts: [www.worcesterma.gov, worcesterma.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
@@ -10047,14 +10235,14 @@
   name: 'Barnstable County web site'
   publisher: 'Barnstable County'
   url: https://www.capecod.gov/
-  terms_url: null
-  terms_read_on: null
-  basis: 'Public government records: the county home rule charter, quoted with a link to the page. Terms not read.'
+  terms_url: https://www.capecod.gov/privacy-policy/
+  terms_read_on: 2026-12-10
+  basis: 'Public government records: the county home rule charter, quoted with a link to the page. The site publishes a privacy policy and no terms of use.'
   licence_spdx: null
   attribution: 'Barnstable County'
-  robots_checked_on: 2026-12-07
+  robots_checked_on: 2026-12-10
   ci_status: unknown
-  notes: "Serves Barnstable County's home rule charter (2010) that the Massachusetts template and rules module cite. robots.txt answered 200 on 2026-12-07."
+  notes: "Serves Barnstable County's home rule charter (2010; /wp-content/uploads/2022/06/Current-Home-Rule-Charter-2010.pdf) that the Massachusetts template and rules module cite, among other things for the assembly of delegates and the board of regional commissioners. robots.txt answered 200 on 2026-12-07 and 2026-12-10 and disallows only /wp-admin/."
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
@@ -10111,14 +10299,14 @@
   name: 'Idaho Statutes and Constitution'
   publisher: 'Idaho Legislature'
   url: https://legislature.idaho.gov/statutesrules/
-  terms_url: null
-  terms_read_on: null
+  terms_url: https://legislature.idaho.gov/site-disclaimer/
+  terms_read_on: 2026-12-10
   basis: 'Public government records: statutes and constitutional sections, quoted with a link to the page.'
   licence_spdx: null
   attribution: 'Idaho Legislature'
-  robots_checked_on: null
+  robots_checked_on: 2026-12-10
   ci_status: unknown
-  notes: 'Serves the Idaho Code sections and constitutional sections the Idaho template and rules module cite (statutesrules/idstat/Title<n>/..., statutesrules/idconst/...). Read by the template packages with the web fetch tool; robots.txt and terms page not read by this unit; the templates run reads robots.txt before each page.'
+  notes: "Serves the Idaho Code sections and Constitution articles the Idaho template and rules module cite (statutesrules/idstat/Title<n>/..., statutesrules/idconst/...), and the session laws and bills under sessioninfo/ and wp-content/uploads/sessioninfo/: among them the statewide officers' powers (Const. art. IV secs. 10, 13; art. IX sec. 7; Idaho Code 33-102, 34-201, 41-202, 47-314, 59-1304, 61-201, 67-1210, 67-1401, 67-6623, 67-6625), the chambers' qualifications (Const. art. III sec. 6; 34-614) and term starts (Const. art. III sec. 3, art. IV sec. 1), the election statutes of Title 34, and the county, municipal, school, special-district and court sections of Titles 1, 6, 22, 27, 31, 33, 39, 40, 42, 50, 63 and 67 and Const. arts. IV, V and IX. robots.txt of legislature.idaho.gov (200, read 2026-12-10) disallows /wp-admin/ and calendar views for every user agent and names no rule for the product token. The site disclaimer states no restriction on reading or quoting and names the LEXIS edition as the official copy of the Idaho Code."
   hosts: [legislature.idaho.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
@@ -10208,9 +10396,9 @@
   basis: 'Public government records: statutes and constitutional sections, quoted with a link to the page.'
   licence_spdx: null
   attribution: 'Missouri Revisor of Statutes'
-  robots_checked_on: 2026-12-07
+  robots_checked_on: 2026-12-10
   ci_status: unknown
-  notes: "Serves the sections of the Revised Statutes of Missouri and the Constitution that the Missouri template and rules module cite (OneSection.aspx, OneChapter.aspx). robots.txt answers with the site's home page and holds no rules, so every path is allowed. Terms page not read."
+  notes: 'Serves the sections of the Revised Statutes of Missouri (OneSection.aspx, OneChapter.aspx) and the Constitution (OneSection.aspx with constit=y) that the Missouri template and rules module cite: the statewide offices (the Constitution, arts. III, IV, VII, IX; chapters 26 to 30, 50, 56, 57, 104, 115, 169, 386); the county offices (chapters 49 to 60, 64, 105, 110, 115, 137, 139, 192, 221, 290, 473, 483); the municipalities and townships (chapters 65, 80, 89, 91, 353); the schools (chapters 99, 162, 164, 165, 168, 171, 178); the special districts (chapters 190, 198, 206, 233, 247, 321); the courts (the Constitution, art. V; chapters 477, 478, 534, 535, 544, 547, 557, 565); and the party offices (chapter 115). robots.txt answers with the site''s home page and holds no rules, so every path is allowed (read 2026-12-07 and 2026-12-10). The host links no terms page (the footer reads "Missouri Legislature, all rights reserved").'
   hosts: [revisor.mo.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
@@ -10225,9 +10413,9 @@
   basis: 'Public government records: the circuits, their counties and the court pages the Missouri template cites, quoted with a link to the page.'
   licence_spdx: null
   attribution: 'Supreme Court of Missouri'
-  robots_checked_on: 2026-12-07
+  robots_checked_on: 2026-12-10
   ci_status: unknown
-  notes: 'Serves the circuit and appellate district county lists and court pages the Missouri template cites (page.jsp, file.jsp). robots.txt (200): the * group disallows Case.net and a few pages, none of them cited. Terms page not read.'
+  notes: 'Serves the circuit and appellate district county list (file.jsp?id=281), the Supreme Court and Court of Appeals roster pages (page.jsp?id=2032, page.jsp?id=1753) and the other court pages the Missouri template cites (page.jsp, file.jsp). robots.txt (200, read 2026-12-07 and 2026-12-10): the * group disallows Case.net and a few pages, none of them cited; its comment block reads "Access to any Missouri judicial website, including but not limited to Case.net, by a site data scraper or any similar software intended to discover and extract data from a website through automated, repetitive querying for the purpose of collecting such data is expressly prohibited." The pipeline makes one conditional request of each cited page a day. Terms page not read.'
   hosts: [www.courts.mo.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
@@ -10261,7 +10449,7 @@
   attribution: 'City of St. Louis'
   robots_checked_on: 2026-12-09
   ci_status: unknown
-  notes: "Serves the City charter and the aldermen and election pages the Missouri template cites, and the 2020 Wards layer of data/boundary_sources.yaml (the City's map server maps8.stlouis-mo.gov, listed on its Ward Boundaries dataset page, which states no licence). robots.txt of www.stlouis-mo.gov has no disallow for the paths read. Terms page not read."
+  notes: "Serves the City charter (its articles IV and XVI among others) and the aldermen and election pages the Missouri template cites, and the 2020 Wards layer of data/boundary_sources.yaml (the City's map server maps8.stlouis-mo.gov, listed on its Ward Boundaries dataset page, which states no licence). robots.txt of www.stlouis-mo.gov has no disallow for the paths read. Terms page not read."
   hosts: [www.stlouis-mo.gov, maps8.stlouis-mo.gov, static.stlouis-mo.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
@@ -10350,9 +10538,9 @@
   basis: 'Public government records: statutes, the constitution and bills, quoted with a link to the page.'
   licence_spdx: null
   attribution: 'New York State Senate'
-  robots_checked_on: 2026-12-09
+  robots_checked_on: 2026-12-10
   ci_status: unknown
-  notes: 'Serves the Election, Town, Village, County, Education, Judiciary and General Construction Law sections and the constitution articles the New York template and rules module cite (legislation.nysenate.gov/pdf/laws/), and bill texts. robots.txt of legislation.nysenate.gov answered 200 with one User-agent * group and no Disallow line on 2026-12-09. robots.txt of www.nysenate.gov answered a Cloudflare challenge (403) on 2026-12-09, so no page of that host was requested. Terms page not read.'
+  notes: 'Serves the Election, Town, Village, County, Education, Judiciary, General Construction, Public Officers, Legislative, Public Service, Financial Services, Labor, Environmental Conservation, Executive, Retirement and Social Security, State Finance, Correction, Public Health, Highway, Real Property Tax, Real Property Actions and Proceedings, General Municipal, Civil Service and Criminal Procedure Law sections, the Uniform City Court and Uniform Justice Court Acts, the Family Court Act and the constitution articles (III, IV, V, VI and XIII among others) the New York template and rules module cite (legislation.nysenate.gov/pdf/laws/), and bill texts. robots.txt of legislation.nysenate.gov answered 200 with one User-agent * group and no Disallow line on 2026-12-09 and 2026-12-10. robots.txt of www.nysenate.gov answered a Cloudflare challenge (403) on 2026-12-09, so no page of that host was requested. Terms page not read.'
   hosts: [legislation.nysenate.gov, www.nysenate.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
@@ -13814,6 +14002,857 @@
   fetch_class: api
   cadence: daily
   schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
+
+- id: wa-pdc-lobby-employers
+  kind: dataset
+  name: Washington PDC lobbyist employers summary (biux-xiwe)
+  publisher: Washington State Public Disclosure Commission
+  url: https://data.wa.gov/resource/biux-xiwe.json
+  terms_url: https://data.wa.gov/d/biux-xiwe
+  terms_read_on: 2026-12-13
+  basis: 'The catalog licence field reads See Terms of Use. Condition of release, verbatim: "This publication and or referenced documents constitutes a list of individuals prepared by the Washington State Public Disclosure Commission and may not be used for commercial purposes." (RCW 42.56.070(9), AGO 1975 No. 15). Used because the service is non-commercial (docs/crawl-policy.md).'
+  licence_spdx: LicenseRef-WA-PDC-terms
+  attribution: Washington State Public Disclosure Commission
+  robots_checked_on: 2026-12-13
+  ci_status: unknown
+  state: WA
+  hosts: [data.wa.gov]
+  robots_decisions:
+    - {
+        url: 'https://data.wa.gov/resource/biux-xiwe.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-13,
+      }
+  fields:
+    [
+      id,
+      year,
+      employer_name,
+      employer_email,
+      employer_phone,
+      employer_address,
+      employer_city,
+      employer_state,
+      employer_zip,
+      employer_country,
+      compensation,
+      expenditures,
+      agg_contrib,
+      ballot_prop,
+      entertain,
+      vendor,
+      expert_retain,
+      inform_material,
+      lobbying_comm,
+      ie_in_support,
+      itemized_exp,
+      other_l3_exp,
+      political,
+      corr_compensation,
+      corr_expend,
+      total_exp,
+      l3_nid,
+      employer_nid,
+      url,
+    ]
+  notes: 'Socrata SoQL, one row per lobbyist employer and year (L3 annual reports) from 2016. Read through the fetcher on 2026-12-13: the metadata https://data.wa.gov/api/views/biux-xiwe.json names it "Lobbyist Employers Summary", posting frequency Daily, 29 columns in the order of fields, 17,453 rows, rowsUpdatedAt 2026-12-14T02:59:00Z; its description ends with the condition of release quoted in basis. data.wa.gov links no Terms of Use page, so the dataset page is the terms_url; the PDC privacy notice https://www.pdc.wa.gov/privacy-notice says the site''s information may be distributed or copied and forbids commercial use of lists of individuals. robots.txt has no rule for /resource/ or /api/views/. Kept: id (employer_nid-year), year, employer_nid, employer_name (read in memory and named only through the reviewed list), compensation, expenditures (the expenses total; total_exp adds other report lines and is not read) and url (the L3 report on my.pdc.wa.gov, linked, never fetched). Never requested: employer_email, employer_phone, employer_address, employer_city, employer_state, employer_zip, employer_country and the itemised lines. Each run first reads rowsUpdatedAt from the metadata and reads rows only when it changed (D-945).'
+  fetch_class: api
+  cadence: daily
+  schedule: { workflow: pipeline-money.yml, job: lobbying, cron: '47 10 * * *' }
+
+- id: wa-pdc-lobby-sources
+  kind: dataset
+  name: Washington PDC lobbyist compensation and expenses by source (9nnw-c693)
+  publisher: Washington State Public Disclosure Commission
+  url: https://data.wa.gov/resource/9nnw-c693.json
+  terms_url: https://data.wa.gov/d/9nnw-c693
+  terms_read_on: 2026-12-13
+  basis: 'The catalog licence field reads Public Domain. Condition of release, verbatim: "This publication constitutes a list of individuals prepared by the Washington State Public Disclosure Commission and may not be used for commercial purposes." (RCW 42.56.070(9), AGO 1975 No. 15). Used because the service is non-commercial (docs/crawl-policy.md).'
+  licence_spdx: LicenseRef-WA-PDC-terms
+  attribution: Washington State Public Disclosure Commission
+  robots_checked_on: 2026-12-13
+  ci_status: unknown
+  state: WA
+  hosts: [data.wa.gov]
+  robots_decisions:
+    - {
+        url: 'https://data.wa.gov/resource/9nnw-c693.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-13,
+      }
+  fields:
+    [
+      id,
+      report_number,
+      origin,
+      filer_id,
+      filer_name,
+      type,
+      funding_source_id,
+      funding_source,
+      filing_period,
+      first_filed_at,
+      receipt_date,
+      employer_id,
+      employer_name,
+      compensation,
+      sub_lobbyist_compensation,
+      net_compensation,
+      personal_expenses,
+      entertainment,
+      contributions,
+      advertising,
+      political_ads,
+      independent_expenditures_candidate,
+      independent_expenditures_ballot,
+      other,
+      direct_expenses,
+      indirect_expenses,
+      contributions_total,
+      total_expenses,
+      net_total,
+      employment_registration_id,
+      employment_type,
+      contractor_id,
+      contractor_name,
+      url,
+    ]
+  notes: 'Socrata SoQL, one row per client and monthly L2 report from 2016, the cross-check source. Read through the fetcher on 2026-12-13: the metadata https://data.wa.gov/api/views/9nnw-c693.json names it "Lobbyist Compensation and Expenses by Source", posting frequency Daily, 34 columns in the order of fields, 343,369 rows, rowsUpdatedAt 2026-12-14T01:07:04Z; its description ends with the condition of release quoted in basis. type is Employer (a client paid) or Lobbyist (a firm''s own expenses no client repaid). data.wa.gov links no Terms of Use page, so the dataset page is the terms_url. robots.txt has no rule for /resource/ or /api/views/. Kept: id, report_number, type, filing_period (the period), employer_id and employer_name (the client; the employer_nid of wa-pdc-lobby-employers; the name in memory only), compensation and total_expenses (the totals) and url (the L2 report on my.pdc.wa.gov, linked). Dropped at parse or never requested: filer_id and filer_name (the lobbyist), funding_source_id and funding_source, contractor_id and contractor_name (a firm), employment_registration_id and the itemised lines. Each run first reads rowsUpdatedAt and reads rows only when it changed (D-945).'
+  fetch_class: api
+  cadence: daily
+  schedule: { workflow: pipeline-money.yml, job: lobbying, cron: '47 10 * * *' }
+
+- id: wa-pdc-lobby-l7
+  kind: dataset
+  name: Washington PDC L7 employment of legislators and state officials (ef7g-tyg8)
+  publisher: Washington State Public Disclosure Commission
+  url: https://data.wa.gov/resource/ef7g-tyg8.json
+  terms_url: https://data.wa.gov/d/ef7g-tyg8
+  terms_read_on: 2026-12-13
+  basis: 'The catalog licence field reads See Terms of Use. Condition of release, verbatim: "This publication constitutes a list of individuals prepared by the Washington State Public Disclosure Commission and may not be used for commercial purposes." (RCW 42.56.070(9), AGO 1975 No. 15). Used because the service is non-commercial (docs/crawl-policy.md).'
+  licence_spdx: LicenseRef-WA-PDC-terms
+  attribution: Washington State Public Disclosure Commission
+  robots_checked_on: 2026-12-13
+  ci_status: unknown
+  state: WA
+  hosts: [data.wa.gov]
+  robots_decisions:
+    - {
+        url: 'https://data.wa.gov/resource/ef7g-tyg8.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-13,
+      }
+  fields:
+    [
+      id,
+      report_number,
+      amended_by,
+      amends,
+      receipt_date,
+      firm_id,
+      client_id,
+      lobbyist_type,
+      lobbyist_name,
+      lobbyist_address,
+      lobbyist_city,
+      lobbyist_state,
+      lobbyist_postcode,
+      employee_name,
+      lobbyist_employment_compensation,
+      lobbyist_employment_description,
+      public_employment_description,
+      user_data,
+      pdc_report_url,
+    ]
+  notes: 'Socrata SoQL, one row per L7 report that a lobbyist or lobbyist employer employs a legislator, legislative employee, board or commission member or state employee, from 28 November 2023. Read through the fetcher on 2026-12-13: the metadata https://data.wa.gov/api/views/ef7g-tyg8.json names it "L7 - Employment of Legislators and State Officials", posting frequency Daily, 19 columns in the order of fields, 16 rows (lobbyist_type Client 9, Firm 7), rowsUpdatedAt 2026-12-10T18:49:11Z; its description ends with the condition of release quoted in basis. data.wa.gov links no Terms of Use page, so the dataset page is the terms_url. robots.txt has no rule for /resource/ or /api/views/. Kept: id, report_number, amended_by, amends, receipt_date, client_id, lobbyist_type, employee_name (in memory only, for the reviewed official match), lobbyist_employment_compensation, lobbyist_employment_description, public_employment_description and pdc_report_url (the report, linked). Dropped at parse: lobbyist_name, lobbyist_address, lobbyist_city, lobbyist_state, lobbyist_postcode, firm_id and user_data (it repeats the filer''s details). Each run first reads rowsUpdatedAt and reads rows only when it changed (D-945).'
+  fetch_class: api
+  cadence: daily
+  schedule: { workflow: pipeline-money.yml, job: lobbying, cron: '47 10 * * *' }
+
+- id: ny-lobby-client-semiannual
+  kind: dataset
+  name: New York COELIG Client Semi-Annual Report (qym9-xzj6)
+  publisher: New York State Commission on Ethics and Lobbying in Government
+  url: https://data.ny.gov/resource/qym9-xzj6.json
+  terms_url: https://data.ny.gov/dataset/OPEN-NY-Terms-Of-Use/77gx-ii52
+  terms_read_on: 2026-12-13
+  basis: 'OPEN-NY Terms of Use: the public may "freely download and use this Content", re-uses must be lawful, and no attribution is required. Their acceptable-use list forbids reaching the site "through unauthorized means, including ... by using an automated device, script, bot, spider, crawler or scraper"; the SODA API the portal publishes for programs is the means used.'
+  licence_spdx: null
+  attribution: New York State Commission on Ethics and Lobbying in Government
+  robots_checked_on: 2026-12-13
+  ci_status: unknown
+  state: NY
+  hosts: [data.ny.gov]
+  robots_decisions:
+    - {
+        url: 'https://data.ny.gov/resource/qym9-xzj6.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-13,
+      }
+  fields:
+    [
+      form_submission_id,
+      reporting_year,
+      reporting_period,
+      filing_type,
+      contractual_client_name,
+      beneficial_client,
+      principal_lobbyist,
+      type_of_lobbying_relationship,
+      level_of_government,
+      current_period_compensation,
+      current_period_reimbursement,
+      lobbying_expenses_less_than_75,
+      lobbying_expenses_for_non_lobbying_employees,
+      itemized_expense_amount,
+      itemized_expense_type,
+      itemized_expense_paid_to,
+      itemized_expense_reimbursed_to_lobbyist,
+      itemized_expense_purpose,
+      itemized_expense_date,
+      itemized_expense_details_name,
+      itemized_expense_details_title,
+      itemized_expense_details_amount,
+      itemized_expense_details_employer,
+      unstructured_coalition_name,
+      unstructured_coalition_contribution,
+      was_an_expense_incurred_on_behalf_of_unstructured_coalition,
+      total_amount_of_the_expense_incurred_on_behalf_of_unstructured_coalition,
+      was_the_expense_paid_for,
+      if_pooled_funds_were_used_member_s_portion_of_incurred_expense,
+      total_contribution_amount,
+      unstructured_coalition_contribution_expense,
+      lobbying_subjects,
+      type_of_lobbying_focus,
+      focus_identifying_number,
+      type_of_lobbying_communication,
+      government_body,
+      monitoring_only,
+      parties_lobbied,
+      first_and_last_name_or_title_of_person_lobbied,
+      unit_division_department_or_social_media_platform_lobbied,
+      unique_id,
+    ]
+  notes: 'Socrata SoQL, one row per line of a Client Semi-Annual report (January to June, July to December) from 2019. Read through the fetcher on 2026-12-13: the metadata https://data.ny.gov/api/views/qym9-xzj6.json names it "Client Semi-Annual Report: Beginning 2019", posting frequency Semi-Annually, attribution NYS Commission on Ethics and Lobbying in Government (COELIG), 41 columns in the order of fields, rowsUpdatedAt 2026-10-20T19:58:23Z. The client is contractual_client_name (beneficial_client when another party benefits); current_period_compensation and current_period_reimbursement are the period totals. itemized_expense_details_name and _title name the person an itemized expense was for (titles seen include staff and patients as well as officials); read in memory only, for the reviewed official match, with _amount, itemized_expense_purpose and itemized_expense_date. Every line of a report repeats its figures, so the reader groups by report and lobbyist relationship: principal_lobbyist is grouped on and never selected. unstructured_coalition_name, itemized_expense_paid_to, itemized_expense_details_employer and first_and_last_name_or_title_of_person_lobbied are never read. The agency download page https://ethics.ny.gov/lobbying-data-0 ("COELIG Data on Open NY") is hashed daily for change, and each run first reads rowsUpdatedAt (D-945). robots.txt of data.ny.gov disallows only /browse query paths.'
+  fetch_class: api
+  cadence: on_publication
+  publication:
+    {
+      name: 'COELIG semi-annual posting of the Client Semi-Annual Report data on Open NY',
+      every_days: 184,
+    }
+  schedule: { workflow: pipeline-money.yml, job: lobbying, cron: '47 10 * * *' }
+
+- id: ny-lobby-bimonthly
+  kind: dataset
+  name: New York COELIG Lobbyist Bi-Monthly Reports (t9kf-dqbc)
+  publisher: New York State Commission on Ethics and Lobbying in Government
+  url: https://data.ny.gov/resource/t9kf-dqbc.json
+  terms_url: https://data.ny.gov/dataset/OPEN-NY-Terms-Of-Use/77gx-ii52
+  terms_read_on: 2026-12-13
+  basis: 'OPEN-NY Terms of Use: the public may "freely download and use this Content", re-uses must be lawful, and no attribution is required. Their acceptable-use list forbids reaching the site "through unauthorized means, including ... by using an automated device, script, bot, spider, crawler or scraper"; the SODA API the portal publishes for programs is the means used.'
+  licence_spdx: null
+  attribution: New York State Commission on Ethics and Lobbying in Government
+  robots_checked_on: 2026-12-13
+  ci_status: unknown
+  state: NY
+  hosts: [data.ny.gov]
+  robots_decisions:
+    - {
+        url: 'https://data.ny.gov/resource/t9kf-dqbc.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-13,
+      }
+  fields:
+    [
+      form_submission_id,
+      reporting_year,
+      filing_type,
+      reporting_period,
+      principal_lobbyist_name,
+      contractual_client_name,
+      beneficial_client_name,
+      co_lobbyist,
+      sub_lobbyist,
+      individual_lobbyist_name,
+      compensation,
+      reimbursed_expenses,
+      expenses_less_than_75,
+      lobbying_expenses_for_non,
+      itemized_expenses,
+      expense_type,
+      expense_paid_to,
+      expense_reimbursed_by_client,
+      expense_purpose,
+      expense_date,
+      expense_details_name,
+      expense_details_title,
+      expense_details_employer,
+      expense_details_amount,
+      coalition_name,
+      contribution_amount,
+      was_an_expense_incurred_on,
+      total_amount_of_the_expense,
+      was_the_expense_paid_for,
+      if_pooled_funds_were_used,
+      total_contribution_amount,
+      coalition_contribution_expense,
+      lobbying_subjects,
+      level_of_government,
+      lobbying_focus_type,
+      focus_identifying_number,
+      type_of_lobbying_communication,
+      government_body,
+      monitoring_only,
+      party_name,
+      person_lobbied,
+      department_lobbied,
+      unique_id,
+    ]
+  notes: 'Socrata SoQL, one row per line of a principal lobbyist''s Bi-Monthly report from 2019, the cross-check source for the clients'' semi-annual totals. Read through the fetcher on 2026-12-13: the metadata https://data.ny.gov/api/views/t9kf-dqbc.json names it "Lobbyist Bi-Monthly Reports: Beginning 2019", posting frequency Semi-annually, 43 columns in the order of fields, rowsUpdatedAt 2026-10-22T01:21:18Z. Kept: form_submission_id, reporting_year, reporting_period, filing_type, level_of_government, contractual_client_name and beneficial_client_name (the client, named only through the reviewed list), compensation and reimbursed_expenses (summed per client and year over each lobbyist''s newest report). principal_lobbyist_name is read only to tell one lobbyist''s amended report from another''s and is reduced to a hash at parse. Never read: co_lobbyist, sub_lobbyist, individual_lobbyist_name (lobbyists and firms), the expense_details columns, person_lobbied, expense_paid_to and coalition_name. The agency download page https://ethics.ny.gov/lobbying-data-0 is hashed daily for change, and each run first reads rowsUpdatedAt (D-945).'
+  fetch_class: api
+  cadence: on_publication
+  publication:
+    {
+      name: 'COELIG semi-annual posting of the Lobbyist Bi-Monthly Report data on Open NY',
+      every_days: 184,
+    }
+  schedule: { workflow: pipeline-money.yml, job: lobbying, cron: '47 10 * * *' }
+
+- id: tx-lobby-activities
+  kind: dataset
+  name: Texas Ethics Commission lobby activities reports database (TEC_LA_CSV.zip)
+  publisher: Texas Ethics Commission
+  url: https://prd.tecprd.ethicsefile.com/public/lobby/public/TEC_LA_CSV.zip
+  terms_url: https://www.ethics.texas.gov/sitepolicies/
+  terms_read_on: 2026-12-13
+  basis: 'Reports filed with the Texas Ethics Commission and published by it. The site policies page, read through the fetcher on 2026-12-13, describes site logging and security monitoring only and states no restriction on reuse or automated access.'
+  licence_spdx: null
+  attribution: Texas Ethics Commission
+  robots_checked_on: 2026-12-13
+  ci_status: unknown
+  state: TX
+  hosts: [prd.tecprd.ethicsefile.com]
+  robots_decisions:
+    - {
+        url: 'https://prd.tecprd.ethicsefile.com/public/lobby/public/TEC_LA_CSV.zip',
+        decision: disallowed,
+        rule: 'Disallow: /public/lobby/',
+        checked_on: 2026-12-13,
+      }
+    - {
+        url: 'https://www.ethics.texas.gov/data-reports/lobby/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-13,
+      }
+  validators: { etag: false, last_modified: true, checked_on: 2026-12-13 }
+  files:
+    - name: LaCvr.csv
+      columns:
+        [
+          recordType,
+          formTypeCd,
+          reportTypeCd,
+          reportInfoIdent,
+          applicableYear,
+          filerIdent,
+          filerTypeCd,
+          filerName,
+          filerSort,
+          dueDt,
+          receivedDt,
+          periodStartDt,
+          periodEndDt,
+          filedDt,
+          regReportInfoIdent,
+          sourceCategoryCd,
+          filerPersentTypeCd,
+          filerNameOrganization,
+          filerNameLast,
+          filerNameSuffixCd,
+          filerNameFirst,
+          filerNamePrefixCd,
+          filerNameShort,
+          signerPrintedName,
+          onbehalfFlag,
+          totalExpendTransportation,
+          totalExpendFood,
+          totalExpendEntertainment,
+          totalExpendGift,
+          totalExpendAward,
+          totalExpendEvent,
+          totalExpendMedia,
+          totalBenefitStateSen,
+          totalBenefitStateRep,
+          totalBenefitOtherElected,
+          totalBenefitLegEmpl,
+          totalBenefitExecEmpl,
+          totalBenefitFamily,
+          totalBenefitEvent,
+          totalBenefitGuest,
+          lobbyistRegisteredDt,
+          lobbyistTerminatedDt,
+          corrExplMemo,
+          coverSheetMemo,
+          subjectMatterMemo,
+          docketsMemo,
+        ]
+    - name: LaI4E.csv
+      columns:
+        [
+          recordType,
+          formTypeCd,
+          reportTypeCd,
+          reportInfoIdent,
+          applicableYear,
+          filerIdent,
+          filerTypeCd,
+          filerName,
+          filerSort,
+          dueDt,
+          receivedDt,
+          periodStartDt,
+          periodEndDt,
+          lobbyExpendOnbehalfId,
+          onbehalfName,
+          onbehalfMailingAddr1,
+          onbehalfMailingAddr2,
+          onbehalfMailingCity,
+          onbehalfMailingStateCd,
+          onbehalfMailingCountyCd,
+          onbehalfMailingCountryCd,
+          onbehalfMailingPostalCode,
+          onbehalfMailingRegion,
+          onbehalfPrimaryUsaPhoneFlag,
+          onbehalfPrimaryPhoneNumber,
+          onbehalfPrimaryPhoneExt,
+        ]
+    - name: LaSub.csv
+      columns:
+        [
+          recordType,
+          formTypeCd,
+          reportTypeCd,
+          reportInfoIdent,
+          applicableYear,
+          filerIdent,
+          filerTypeCd,
+          filerName,
+          filerSort,
+          dueDt,
+          receivedDt,
+          periodStartDt,
+          periodEndDt,
+          lobbyFormType,
+          lobbySubjectmatterId,
+          subjectMatterCd,
+          subjectMatterCodeValue,
+          subjectMatterDescr,
+        ]
+    - name: LaDock.csv
+      columns:
+        [
+          recordType,
+          formTypeCd,
+          reportTypeCd,
+          reportInfoIdent,
+          applicableYear,
+          filerIdent,
+          filerTypeCd,
+          filerName,
+          filerSort,
+          dueDt,
+          receivedDt,
+          periodStartDt,
+          periodEndDt,
+          lobbyFormType,
+          lobbyDocketdesigId,
+          designationText,
+          agencyName,
+        ]
+    - name: LaTran.csv
+      columns:
+        [
+          recordType,
+          formTypeCd,
+          reportTypeCd,
+          reportInfoIdent,
+          applicableYear,
+          filerIdent,
+          filerTypeCd,
+          filerName,
+          filerSort,
+          dueDt,
+          receivedDt,
+          periodStartDt,
+          periodEndDt,
+          lobbyActivityId,
+          lobactivityTravelId,
+          creditCardFlag,
+          lobbyActivityPeriodCd,
+          recipientPersentTypeCd,
+          recipientNameOrganization,
+          recipientNameLast,
+          recipientNameSuffixCd,
+          recipientNameFirst,
+          recipientNamePrefixCd,
+          recipientNameShort,
+          lodgingName,
+          lodgingStreetAddr1,
+          lodgingStreetAddr2,
+          lodgingStreetCity,
+          lodgingStreetStateCd,
+          lodgingStreetCountryCd,
+          lodgingStreetPostalCode,
+          lodgingStreetRegion,
+          checkInDt,
+          checkOutDt,
+          transportationTypeCd,
+          transportationTypeDescr,
+          departureCity,
+          departureDt,
+          arrivalCity,
+          arrivalDt,
+          travelPurpose,
+        ]
+    - name: LaFood.csv
+      columns:
+        [
+          recordType,
+          formTypeCd,
+          reportTypeCd,
+          reportInfoIdent,
+          applicableYear,
+          filerIdent,
+          filerTypeCd,
+          filerName,
+          filerSort,
+          dueDt,
+          receivedDt,
+          periodStartDt,
+          periodEndDt,
+          lobbyActivityId,
+          creditCardFlag,
+          activityDate,
+          activityAmountCd,
+          activityExactAmount,
+          activityAmountRangeLow,
+          activityAmountRangeHigh,
+          recipientPersentTypeCd,
+          recipientNameOrganization,
+          recipientNameLast,
+          recipientNameSuffixCd,
+          recipientNameFirst,
+          recipientNamePrefixCd,
+          recipientNameShort,
+          restaurantName,
+          restaurantStreetCity,
+          restaurantStreetStateCd,
+          restaurantStreetCountryCd,
+          restaurantStreetPostalCode,
+          restaurantStreetRegion,
+        ]
+    - name: LaEnt.csv
+      columns:
+        [
+          recordType,
+          formTypeCd,
+          reportTypeCd,
+          reportInfoIdent,
+          applicableYear,
+          filerIdent,
+          filerTypeCd,
+          filerName,
+          filerSort,
+          dueDt,
+          receivedDt,
+          periodStartDt,
+          periodEndDt,
+          lobbyActivityId,
+          creditCardFlag,
+          activityDate,
+          activityAmountCd,
+          activityExactAmount,
+          activityAmountRangeLow,
+          activityAmountRangeHigh,
+          recipientPersentTypeCd,
+          recipientNameOrganization,
+          recipientNameLast,
+          recipientNameSuffixCd,
+          recipientNameFirst,
+          recipientNamePrefixCd,
+          recipientNameShort,
+          entertainmentName,
+          entertainmentStreetAddr1,
+          entertainmentStreetAddr2,
+          entertainmentStreetCity,
+          entertainmentStreetStateCd,
+          entertainmentStreetCountryCd,
+          entertainmentStreetPostalCode,
+          entertainmentStreetRegion,
+        ]
+    - name: LaGift.csv
+      columns:
+        [
+          recordType,
+          formTypeCd,
+          reportTypeCd,
+          reportInfoIdent,
+          applicableYear,
+          filerIdent,
+          filerTypeCd,
+          filerName,
+          filerSort,
+          dueDt,
+          receivedDt,
+          periodStartDt,
+          periodEndDt,
+          lobbyActivityId,
+          creditCardFlag,
+          lobbyActivityPeriodCd,
+          activityDescription,
+          activityAmountCd,
+          activityExactAmount,
+          activityAmountRangeLow,
+          activityAmountRangeHigh,
+          recipientPersentTypeCd,
+          recipientNameOrganization,
+          recipientNameLast,
+          recipientNameSuffixCd,
+          recipientNameFirst,
+          recipientNamePrefixCd,
+          recipientNameShort,
+        ]
+    - name: LaAwrd.csv
+      columns:
+        [
+          recordType,
+          formTypeCd,
+          reportTypeCd,
+          reportInfoIdent,
+          applicableYear,
+          filerIdent,
+          filerTypeCd,
+          filerName,
+          filerSort,
+          dueDt,
+          receivedDt,
+          periodStartDt,
+          periodEndDt,
+          lobbyActivityId,
+          creditCardFlag,
+          lobbyActivityPeriodCd,
+          activityDescription,
+          activityAmountCd,
+          activityExactAmount,
+          activityAmountRangeLow,
+          activityAmountRangeHigh,
+          recipientPersentTypeCd,
+          recipientNameOrganization,
+          recipientNameLast,
+          recipientNameSuffixCd,
+          recipientNameFirst,
+          recipientNamePrefixCd,
+          recipientNameShort,
+        ]
+    - name: LaEvnt.csv
+      columns:
+        [
+          recordType,
+          formTypeCd,
+          reportTypeCd,
+          reportInfoIdent,
+          applicableYear,
+          filerIdent,
+          filerTypeCd,
+          filerName,
+          filerSort,
+          dueDt,
+          receivedDt,
+          periodStartDt,
+          periodEndDt,
+          lobbyActivityId,
+          creditCardFlag,
+          activityDate,
+          activityDescription,
+          lobbyEventKindCd,
+          recipientPersentTypeCd,
+          recipientNameOrganization,
+          recipientNameLast,
+          recipientNameSuffixCd,
+          recipientNameFirst,
+          recipientNamePrefixCd,
+          recipientNameShort,
+          beneficiaryPersentTypeCd,
+          beneficiaryNameOrganization,
+          beneficiaryNameLast,
+          beneficiaryNameSuffixCd,
+          beneficiaryNameFirst,
+          beneficiaryNamePrefixCd,
+          beneficiaryNameShort,
+        ]
+  notes: 'One zip of ten CSV files and LobbyLAR-ReadMe.txt, the record layouts (linked "CSV Record Layouts" from the agency page). The Lobby Reports page https://www.ethics.texas.gov/data-reports/lobby/ ("Database of Lobby Activities Report") says "This file is updated daily and reflects data filed through the previous business day"; that page is hashed daily for change. Read through the fetcher on 2026-12-13: 200, application/zip, 17,404,048 bytes, Last-Modified Sun, 13 Dec 2026 06:40:34 GMT and no ETag; files holds each CSV''s header. Each row is a Lobby Activities report (Form LA) line of a registered lobbyist (filerName, dropped at parse). LaCvr.csv carries the report totals, among them the benefits to state senators, representatives, other elected officials and employees (totalBenefitStateSen to totalBenefitGuest); LaFood, LaEnt, LaGift, LaAwrd, LaTran and LaEvnt name each recipient (recipientName*, in memory only, for the reviewed official match); LaI4E names the persons on whose behalf a report was filed (onbehalfName, the employer, named only through the reviewed list; its address and phone columns are dropped). Restaurant, lodging and entertainment venue names and addresses are dropped. robots.txt of prd.tecprd.ethicsefile.com disallows /public/lobby/ for every agent; recorded only (D-982).'
+  fetch_class: dataset
+  cadence: daily
+  schedule: { workflow: pipeline-money.yml, job: lobbying, cron: '47 10 * * *' }
+
+- id: ca-lobby-calaccess
+  kind: dataset
+  name: CAL-ACCESS raw data, lobbying tables (dbwebexport.zip)
+  publisher: California Secretary of State
+  url: https://campaignfinance.cdn.sos.ca.gov/dbwebexport.zip
+  terms_url: https://www.sos.ca.gov/administration/privacy-policy/
+  terms_read_on: 2026-12-13
+  basis: 'Public records of the Secretary of State, offered as raw data "to allow people with technical expertise to create their own databases". The privacy policy, read through the fetcher on 2026-12-13, concerns information the office collects and states no restriction on reuse or automated access.'
+  licence_spdx: null
+  attribution: California Secretary of State
+  robots_checked_on: 2026-12-13
+  ci_status: unknown
+  state: CA
+  hosts: [campaignfinance.cdn.sos.ca.gov]
+  robots_decisions:
+    - {
+        url: 'https://campaignfinance.cdn.sos.ca.gov/dbwebexport.zip',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-13,
+      }
+    - {
+        url: 'https://www.sos.ca.gov/campaign-lobbying/helpful-resources/raw-data-campaign-finance-and-lobbying-activity',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-13,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-13 }
+  files:
+    - name: CalAccess/DATA/CVR_LOBBY_DISCLOSURE_CD.TSV
+      columns:
+        [
+          FILING_ID,
+          AMEND_ID,
+          REC_TYPE,
+          FORM_TYPE,
+          SENDER_ID,
+          FILER_ID,
+          ENTITY_CD,
+          FILER_NAML,
+          FILER_NAMF,
+          FILER_NAMT,
+          FILER_NAMS,
+          REPORT_NUM,
+          RPT_DATE,
+          FROM_DATE,
+          THRU_DATE,
+          CUM_BEG_DT,
+          FIRM_ID,
+          FIRM_NAME,
+          FIRM_CITY,
+          FIRM_ST,
+          FIRM_ZIP4,
+          FIRM_PHON,
+          MAIL_CITY,
+          MAIL_ST,
+          MAIL_ZIP4,
+          MAIL_PHON,
+          SIG_DATE,
+          SIG_LOC,
+          SIG_NAML,
+          SIG_NAMF,
+          SIG_NAMT,
+          SIG_NAMS,
+          PRN_NAML,
+          PRN_NAMF,
+          PRN_NAMT,
+          PRN_NAMS,
+          SIG_TITLE,
+          NOPART1_CB,
+          NOPART2_CB,
+          PART1_1_CB,
+          PART1_2_CB,
+          CTRIB_N_CB,
+          CTRIB_Y_CB,
+          LBY_ACTVTY,
+          LOBBY_N_CB,
+          LOBBY_Y_CB,
+          MAJOR_NAML,
+          MAJOR_NAMF,
+          MAJOR_NAMT,
+          MAJOR_NAMS,
+          RCPCMTE_NM,
+          RCPCMTE_ID,
+        ]
+    - name: CalAccess/DATA/LEXP_CD.TSV
+      columns:
+        [
+          FILING_ID,
+          AMEND_ID,
+          LINE_ITEM,
+          REC_TYPE,
+          FORM_TYPE,
+          TRAN_ID,
+          RECSUBTYPE,
+          ENTITY_CD,
+          PAYEE_NAML,
+          PAYEE_NAMF,
+          PAYEE_NAMT,
+          PAYEE_NAMS,
+          PAYEE_CITY,
+          PAYEE_ST,
+          PAYEE_ZIP4,
+          CREDCARDCO,
+          BENE_NAME,
+          BENE_POSIT,
+          BENE_AMT,
+          EXPN_DSCR,
+          EXPN_DATE,
+          AMOUNT,
+          MEMO_CODE,
+          MEMO_REFNO,
+          BAKREF_TID,
+        ]
+    - name: CalAccess/DATA/LPAY_CD.TSV
+      columns:
+        [
+          FILING_ID,
+          AMEND_ID,
+          LINE_ITEM,
+          REC_TYPE,
+          FORM_TYPE,
+          TRAN_ID,
+          ENTITY_CD,
+          EMPLR_NAML,
+          EMPLR_NAMF,
+          EMPLR_NAMT,
+          EMPLR_NAMS,
+          EMPLR_CITY,
+          EMPLR_ST,
+          EMPLR_ZIP4,
+          EMPLR_PHON,
+          LBY_ACTVTY,
+          FEES_AMT,
+          REIMB_AMT,
+          ADVAN_AMT,
+          ADVAN_DSCR,
+          PER_TOTAL,
+          CUM_TOTAL,
+          MEMO_CODE,
+          MEMO_REFNO,
+          BAKREF_TID,
+          EMPLR_ID,
+        ]
+    - name: CalAccess/DATA/SMRY_CD.TSV
+      columns:
+        [FILING_ID, AMEND_ID, LINE_ITEM, REC_TYPE, FORM_TYPE, AMOUNT_A, AMOUNT_B, AMOUNT_C, ELEC_DT]
+  notes: 'The lobbying tables of the CAL-ACCESS export (the zip of ca-calaccess, kept in its dataset editions), linked from https://www.sos.ca.gov/campaign-lobbying/helpful-resources/raw-data-campaign-finance-and-lobbying-activity ("updated once per day"). Streamed through the fetcher on 2026-12-13: 200, 1,611,544,379 bytes, ETag and Last-Modified Sun, 13 Dec 2026 10:06:08 GMT; files holds the header of each table read. Read: the quarterly Form 635 reports of lobbyist employers and coalitions (CVR_LOBBY_DISCLOSURE_CD, latest AMEND_ID); the filer is the employer, named only through the reviewed list, and a filer with a first name is dropped. SMRY_CD lines A to D are the payments: A and B (in-house lobbyists, firms) the compensation, C and D (activity expenses, other payments) the expenses. The cross-check is Part III: F635P3A line 1, LPAY_CD F635P3B PER_TOTAL, LEXP_CD F635P3C AMOUNT and F635P3D line 3; of the 77,322 reports of 2022 to 2026 the itemized payments agreed with line B in 76,405 and the activity expenses with line C in 77,188. LEXP_CD names each person an expense benefited and their position (BENE_NAME in memory only, for the reviewed match). Dropped at parse: lobbyist, firm and payee names, cities, states, ZIPs, phones, signer and preparer. Not read: Forms 615, 625 and 645, whose expenses do not name the employer, and LOBBYIST_EMPLOYER1 to 3 and LOBBYIST_FIRM_EMPLOYER1 and 2, which hold no session from 2021 on. The zip''s Last-Modified is checked daily by a conditional request. campaignfinance.cdn.sos.ca.gov answered 403 to robots.txt (no rules, absent).'
+  fetch_class: dataset
+  cadence: daily
+  schedule: { workflow: pipeline-money.yml, job: lobbying, cron: '47 10 * * *' }
 
 - id: ny-ethics-enforcement
   kind: dataset
@@ -19823,6 +20862,58 @@
   mode_checked_on: 2026-12-10
   owner_item: il-colesco
 
+- id: ga-leg
+  kind: crawl_host
+  name: 'Official Code of Georgia Annotated volumes and the Constitution of the State of Georgia'
+  publisher: 'Georgia General Assembly'
+  url: https://www.legis.ga.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: the Constitution and the Code volumes the General Assembly publishes on its own host ("Published Under Authority of the State of Georgia"), quoted with a link to the volume. No terms of use were found on the host.'
+  licence_spdx: null
+  attribution: 'Georgia General Assembly'
+  robots_checked_on: 2026-12-10
+  ci_status: unknown
+  state: GA
+  notes: 'Serves the PDF volumes under /api/document/docs/default-source/joint-features-document-library/ that the Georgia template cites: the Constitution (2ga-const-(v2)-2016-pdf.pdf), Title 15 chapters 1 to 11A (2025 supplement, t15-ch1-11a-(v13)-pdf.pdf), Title 21 (2023 volume and 2025 supplement), Title 33 chapters 1 to 22 (2025 supplement), Title 34 (2025 supplement), Title 45 (2025 supplement) and Title 46 (2025 volume), and bill documents under /api/legislation/document/. The site is script-rendered and serves its HTML shell at /robots.txt (no robots file). The commercial free-access Code site the General Assembly also links to is not used.'
+  hosts: [www.legis.ga.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ga-cic-code
+  kind: crawl_host
+  name: 'Official Code of Georgia Annotated, structured HTML of the Code Revision Commission releases'
+  publisher: "UniCourt for Public.Resource.Org, from the Code Revision Commission's releases of the Official Code of Georgia Annotated"
+  url: https://unicourt.github.io/cic-code-ga/
+  terms_url: https://github.com/UniCourt/cic-code-ga/blob/master/LICENSE
+  terms_read_on: '2026-12-10'
+  basis: 'Public domain: the repository is licensed CC0 1.0 Universal and its README says "All this work is in the public domain and there are NO RIGHTS RESERVED"; the original release files are on the Internet Archive (items gov.ga.ocga.*).'
+  licence_spdx: CC0-1.0
+  attribution: 'Official Code of Georgia Annotated, release 86 (November 2022), via UniCourt and Public.Resource.Org'
+  robots_checked_on: '2026-12-10'
+  ci_status: unknown
+  state: GA
+  notes: "Serves Official Code of Georgia sections the Georgia templates cite where the official code's public access site is terms-gated and the General Assembly's host publishes no volume of the title: one HTML file per title (transforms/ga/ocga/r<release>/gov.ga.ocga.title.<n>.html). The newest release is 86 of November 2022 (releases 70 to 86 are published; the repository was last changed 2023-03-17), so a section amended after 2022 is not current here: a value cites it only with the release named, and its current text is checked against Corpus Law. Cited by the counties template: Titles 15, 36, 42, 45 and 48. robots.txt of unicourt.github.io 404 (every path allowed)."
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+- id: ga-ocga-public-resource
+  kind: crawl_host
+  name: "Official Code of Georgia, the Legislative Counsel's copy"
+  publisher: 'Public.Resource.Org (Internet Archive item gov.ga.ocga.2024)'
+  url: https://archive.org/details/gov.ga.ocga.2024
+  terms_url: null
+  terms_read_on: null
+  basis: "The Official Code of Georgia Annotated, which is not copyrightable (Georgia v. Public.Resource.Org, 2020); Public.Resource.Org publishes the Legislative Counsel's copy, and Corpus Law names it as the provenance of its Georgia nodes."
+  licence_spdx: null
+  attribution: 'Official Code of Georgia (Public.Resource.Org release)'
+  robots_checked_on: null
+  ci_status: unknown
+  state: GA
+  notes: 'Serves the plain-text volume of Titles 1 to 3 (archive.org redirects the download to a dnNNNNNN.ca.archive.org host), cited for O.C.G.A. §§ 2-6-31(b)(1), 2-6-32(a) and 2-6-33(8) by the Georgia special-district template. Read 2026-12-10: 200, 2,408,744 bytes. robots.txt and terms page not read.'
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
 - id: ga-agriculture-department
   kind: crawl_host
   name: 'Georgia Department of Agriculture'
@@ -19947,7 +21038,7 @@
   attribution: 'Judicial Council of Georgia Administrative Office of the Courts'
   robots_checked_on: '2026-12-13'
   ci_status: unknown
-  notes: 'Serves the guide to the courts, the judicial workload assessment and the judicial election hot sheets that the Georgia courts template quotes. robots.txt of jcaoc.georgiacourts.gov and research.georgiacourts.gov (200) has a User-agent * group with one path rule; assets.georgiacourts.gov is an object store that answers robots.txt with an AccessDenied error (403), so it has no robots file. Terms page not read.'
+  notes: 'Serves the guide to the courts, the judicial workload assessment and the judicial election hot sheets, the Court Guide to Statistical Reporting and the Council of State Court Judges fact sheet that the Georgia courts template quotes. robots.txt of jcaoc.georgiacourts.gov and research.georgiacourts.gov (200) has a User-agent * group with one path rule; assets.georgiacourts.gov is an object store that answers robots.txt with an AccessDenied error (403), so it has no robots file. Terms page not read.'
   hosts: [jcaoc.georgiacourts.gov, research.georgiacourts.gov, assets.georgiacourts.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
@@ -20211,6 +21302,24 @@
   cadence: yearly
   schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
 
+- id: ia-leg
+  kind: crawl_host
+  name: 'Iowa Code and the Constitution of the State of Iowa'
+  publisher: 'Iowa Legislature, Legislative Services Agency'
+  url: https://www.legis.iowa.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: the Iowa Code sections and chapters and the codified Constitution the Legislature publishes on its own host, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Iowa Legislature'
+  robots_checked_on: 2026-12-10
+  ci_status: unknown
+  state: IA
+  notes: 'Serves the PDFs the Iowa template cites: Code sections and chapters under /docs/code/<section or chapter>.pdf, the codified Constitution (/docs/publications/ICP/1518288.pdf) and the Acts under /docs/publications/iactc/. robots.txt (200) disallows only /chambers/ for every user agent. Terms page not read.'
+  hosts: [www.legis.iowa.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
 - id: ia-sos-site
   kind: crawl_host
   name: 'Iowa Secretary of State election publications and forms'
@@ -20296,7 +21405,7 @@
   robots_checked_on: '2026-12-14'
   ci_status: unknown
   state: IA
-  notes: 'Serves the Supreme Court justices and Court of Appeals judges pages that the Iowa template links. robots.txt (200) allows every path to every agent but a list of named crawlers. Terms page not read.'
+  notes: "Serves the Supreme Court justices and Court of Appeals judges pages that the Iowa template links, the courts index with each judicial district's judges and magistrates (/iowa-courts/), and the Iowa Business Court page (/iowa-courts/iowa-business-specialty-court/), read as the second source of that court's two judgeships. robots.txt (200) allows every path to every agent but a list of named crawlers. Terms page not read."
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
 
@@ -20521,6 +21630,24 @@
   cadence: yearly
   schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
 
+- id: nv-leg
+  kind: crawl_host
+  name: 'Nevada Revised Statutes and Constitution'
+  publisher: 'Nevada Legislature'
+  url: https://www.leg.state.nv.us/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public government records: statutes, the constitution and city charters, quoted with a link to the page.'
+  licence_spdx: null
+  attribution: 'Nevada Legislature'
+  robots_checked_on: 2026-12-10
+  ci_status: unknown
+  state: NV
+  notes: 'Serves the Nevada Revised Statutes chapters (one page a chapter, /NRS/NRS-<chapter>.html), the Constitution (/Const/NvConst.html) and the City Charters (/CityCharters/<page>.html) that the Nevada template and rules module cite: the statewide offices (the Constitution; chapters 218A, 223 to 228, 286, 293, 355, 607, 703), the counties (chapters 211, 244, 246 to 250, 252, 253, 278, 288, 293, 355, 361, 450 and the Carson City charter), the cities (chapters 266 and 278 and thirteen city charters), the schools (chapters 385, 386, 391, 396), the special districts (chapters 318, 548), the courts (the Constitution; chapters 2, 2A, 3, 4, 5, 40, 176, 178, 293) and the party offices (chapter 293). robots.txt (200) disallows for every user agent only /*.axd, two fiscal-note folders, */Reports/*, /App/Lobbyist/Paytest, /App/Opinions/* and */ExhibitDocument/*; /NRS/, /Const/ and /CityCharters/ are allowed. Terms page not read.'
+  hosts: [www.leg.state.nv.us]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
 - id: nv-clark-county-elections
   kind: crawl_host
   name: 'Clark County Election Department'
@@ -20737,10 +21864,10 @@
   basis: 'Public government records: statute sections, constitutional sections and session laws, quoted with a link to the page.'
   licence_spdx: null
   attribution: 'Arizona State Legislature'
-  robots_checked_on: 2026-12-09
+  robots_checked_on: 2026-12-10
   ci_status: unknown
   state: AZ
-  notes: 'Serves the sections of the Arizona Revised Statutes (/ars/), the Constitution (/const/) and the session laws (/legtext/) that the Arizona template and rules module cite. robots.txt answered 200 on 2026-12-08 and 2026-12-09; its * group disallows search, print and calendar paths and allows /ars/, /arsDetail/, /const/ and /legtext/ (its Crawl-delay is not part of RFC 9309). Terms page not read; the privacy page (/legal/privacy.htm, read 2026-12-13) states no terms of reuse.'
+  notes: 'Serves the sections of the Arizona Revised Statutes (/ars/), the title indexes (/arsDetail/), the Constitution (/const/) and the session laws (/legtext/) that the Arizona template and rules module cite. robots.txt answered 200 on 2026-12-08, 2026-12-09 and 2026-12-10; its * group disallows search, print and calendar paths and allows /ars/, /arsDetail/, /const/ and /legtext/ (its Crawl-delay is not part of RFC 9309). Terms page not read; the privacy page (/legal/privacy.htm, read 2026-12-13) states no terms of reuse.'
   hosts: [www.azleg.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
@@ -20773,10 +21900,10 @@
   basis: 'Public government information: the per-county court counts and the justices page, quoted with a link to the page.'
   licence_spdx: null
   attribution: 'Arizona Judicial Branch'
-  robots_checked_on: 2026-12-08
+  robots_checked_on: 2026-12-10
   ci_status: unknown
   state: AZ
-  notes: 'Serves the court organization page (superior court judges per county, "Updated based on 2025 Annual Report") and the justices page the Arizona template cites. robots.txt answered 200 on 2026-12-08. Terms page not read.'
+  notes: 'Serves the court organization page (superior court judges per county, "Updated based on 2025 Annual Report"), the justices page (meetthejustices) and the 2018 Coconino County merit-selection notice the Arizona template cites. robots.txt answered 200 on 2026-12-08 and 2026-12-10: User-agent * disallows /*/ctl/, /admin/, /Admin-Login/, /App_*/, /bin/, /Components/ and similar paths, none of them cited. Terms page not read.'
   hosts: [www.azcourts.gov]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
@@ -20994,6 +22121,25 @@
   cadence: yearly
   schedule: { workflow: pipeline-base.yml, job: base, cron: '23 6 20 10 *' }
 
+- id: sc-leg
+  kind: crawl_host
+  name: 'South Carolina Code of Laws, Constitution and acts'
+  publisher: 'South Carolina Legislature'
+  url: 'https://www.scstatehouse.gov/'
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public statute, constitution and session-law text, quoted with a link to the page in the citation of each template value.'
+  licence_spdx: null
+  attribution: 'South Carolina Legislature'
+  robots_checked_on: 2026-12-13
+  ci_status: unknown
+  state: SC
+  notes: 'Serves the Code of Laws (one page a chapter, /code/t<title>c<chapter>.php, now answered by a 301 to the same path without .php, which the fetcher follows), the Constitution (one PDF an article, /scconstitution/A<nn>.pdf) and the session acts (/sess<nnn>_<years>/bills/<bill>.htm) that the South Carolina template and rules module cite. robots.txt (200, read 2026-12-13) disallows for every user agent paths such as /testing/, /images/, /query and /votehistory; /code/ is allowed. Terms page not read.'
+  hosts: [www.scstatehouse.gov]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+  fetch_class: crawl
+
 - id: sc-state-agencies
   kind: crawl_host
   name: 'South Carolina state agency pages'
@@ -21129,3 +22275,382 @@
   mode: browser
   mode_reason: refused_plain_client
   mode_checked_on: 2026-12-13
+
+- id: nj-leg
+  kind: crawl_host
+  name: 'New Jersey Statutes, Constitution and session laws'
+  publisher: 'New Jersey Legislature, Office of Legislative Services'
+  url: https://www.njleg.state.nj.us/
+  terms_url: https://www.njleg.state.nj.us/disclaimer
+  terms_read_on: 2026-12-13
+  basis: "Public government records: the Revised Statutes, the New Jersey Constitution and the session laws, quoted with a link to the page. The Legislature's disclaimer says the information is provided free of charge to the public under C.52:11-78 and sets no limit on automated reading."
+  licence_spdx: null
+  attribution: 'New Jersey Legislature'
+  robots_checked_on: 2026-12-13
+  ci_status: unknown
+  state: NJ
+  notes: "Serves the Constitution (www.njleg.state.nj.us/constitution, one page), the Revised Statutes (lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/<path>) and the session laws (pub.njleg.gov/Bills/<session>/PL<yy>/<chapter>_.HTM, and two chapter laws on pub.njleg.state.nj.us) that the New Jersey template cites: among them the Constitution (arts. IV to VII and XI), P.L.2018, c.55 (the Police and Firemen's Retirement System board) and P.L.2023, c.349 (the Governor's and legislators' salaries). robots.txt of www.njleg.state.nj.us allows every path (pub.njleg.gov answers the same file); robots.txt of lis.njleg.state.nj.us (User-agent * Allow /) allowed every page fetched. The statute document paths are positions in the database's table of contents and change when the statutes are republished; a republication ungrounds the quotes until they are re-addressed, which the daily watch shows the day it happens."
+  hosts: [www.njleg.state.nj.us, lis.njleg.state.nj.us, pub.njleg.gov, pub.njleg.state.nj.us]
+  cadence: daily
+  schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+# --- local and judicial rosters: read by the daily local bodies run, each source again when its stored read is a week old (D-1016) ---
+
+- id: courtlistener
+  kind: crawl_host
+  name: 'CourtListener judges database, quarterly bulk files (courts, people, positions)'
+  publisher: 'Free Law Project'
+  url: https://com-courtlistener-storage.s3-us-west-2.amazonaws.com/bulk-data/
+  terms_url: https://www.courtlistener.com/terms/
+  terms_read_on: null
+  basis: 'Records of public office: the judges of the state courts, their courts, positions and dates, as Free Law Project publishes them in its bulk files.'
+  licence_spdx: null
+  attribution: 'Free Law Project, CourtListener'
+  robots_checked_on: null
+  ci_status: unknown
+  hosts: [com-courtlistener-storage.s3-us-west-2.amazonaws.com]
+  notes: 'Read without a key (D-981): the bucket listing of each of the three tables, then the newest edition all three share, through the fetcher as datasets. Only a seat position of a state court that is current today gives a judge; birth, death, place, gender, religion and fundraising columns are never read. The terms page answered 403 to a lookup on 2026-12-14, so its reading waits for OI-local-fetches.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: aoc-rosters
+  kind: crawl_host
+  name: 'California court directories of justices (Supreme Court and Courts of Appeal)'
+  publisher: 'Judicial Council of California'
+  url: https://supreme.courts.ca.gov/about-court/justices-court
+  terms_url: https://courts.ca.gov/about/terms-use
+  terms_read_on: 2026-12-05
+  basis: 'Public government records: the justices of each court, their titles and stated start, quoted with a link to the page. The terms were read for the ca-courts row on the same hosts.'
+  licence_spdx: null
+  attribution: 'Judicial Council of California'
+  robots_checked_on: 2026-12-02
+  ci_status: unknown
+  state: CA
+  hosts: [supreme.courts.ca.gov, appellate.courts.ca.gov]
+  notes: "The Supreme Court page and each appellate district's justices page, read as crawl pages; only the name, title, division and stated start reach a record, never a phone, email, street address or portrait (D-084, D-333). A court whose directory was read speaks for its bench, and CourtListener's record of the same judge raises the holder to high."
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-spdpid
+  kind: crawl_host
+  name: 'Special Purpose District Public Information Database, open-data files'
+  publisher: 'Texas Comptroller of Public Accounts'
+  url: https://assets.comptroller.texas.gov/open-data-files/
+  terms_url: null
+  terms_read_on: null
+  basis: "Published by the state government itself as open data: each special district's yearly report, its counties, its website and the board members the report names."
+  licence_spdx: null
+  attribution: 'Texas Comptroller of Public Accounts'
+  robots_checked_on: null
+  ci_status: unknown
+  state: TX
+  notes: "The entity, county and related-party files, newest edition each, read as datasets. Only names, titles, seats, term dates and the district's website are read; the phone, email and address columns are never indexed (D-084). A director is linked only to the one expanded special-district office it can stand on. The district list is also in data/registries.yaml."
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: co-dola-local-governments
+  kind: crawl_host
+  name: 'Colorado local governments list and county file (lginfo.csv, lg2cnty.csv)'
+  publisher: 'Colorado Department of Local Affairs'
+  url: https://storage.googleapis.com/co-publicdata/lginfo.csv
+  terms_url: null
+  terms_read_on: null
+  basis: "Published by the state government itself as public data: each local government's name, kind, counties and website."
+  licence_spdx: null
+  attribution: 'Colorado Department of Local Affairs'
+  robots_checked_on: null
+  ci_status: unknown
+  state: CO
+  hosts: [storage.googleapis.com]
+  notes: "Read as datasets, newest edition each. The Department's active local officials sit behind the interactive-use page of the co-dola-colorado-gov row and are read only from an owner save (OI-local-fetches); until then Colorado's districts give their websites to governing-body discovery and no director."
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: corpus-law-charters
+  kind: crawl_host
+  name: 'City and county charters, through Corpus Law'
+  publisher: "Corpus Law, for each charter's official publisher"
+  url: https://corpuslaw.us/
+  terms_url: null
+  terms_read_on: null
+  basis: "Public law: each charter section is quoted with its official source as Corpus Law's provenance names it (D-1005, D-981)."
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  notes: "The charter pass searches each charter Corpus Law maps and reads the sections that state the governing body's seats, body size, term, term limit, election cycle, full-time status, pay and powers, at most 120 calls a state a week inside the month's shared cap. The key travels in its header only and is the staging secret CORPUS_KEY (OI-corpus-key-ci); without it the pass makes no request. A value no section states stays null."
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: coop-elections
+  kind: crawl_host
+  name: 'Electric co-op annual meeting and director election pages'
+  publisher: 'Each electric cooperative EIA-861 lists with a website'
+  url: https://www.eia.gov/electricity/data/eia861/
+  terms_url: null
+  terms_read_on: null
+  basis: "Public notices of member-owned utilities: the date of the annual meeting and of the board election, quoted from the co-op's own site."
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  notes: "At most 8 requests a co-op a week on its own site, after its home page names it and its terms are screened (D-331 rule 6). Only dates the page states with their year are kept, each with its sentence as the quote; no person's name, contact detail or photo is read."
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pension-board-reports
+  kind: crawl_host
+  name: 'Public pension systems: trustee election pages and annual reports'
+  publisher: 'Each public pension system with member-elected trustees in a state template'
+  url: https://www.calpers.ca.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public records of public pension systems: trustee election dates and the member counts their annual reports state.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  notes: "At most 10 requests a system a week on its own site. A member count becomes the electorate of a trustee office only when the office's template title names that group of members and the report states an exact count, with the sentence as the quote (R-037)."
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: governing-bodies
+  kind: crawl_host
+  name: 'Governing-body pages of counties, cities, townships, school districts and special districts'
+  publisher: 'Each local government on its own site'
+  url: https://github.com/rolldavid/citizenrun/tree/main/data/crawl-registries
+  terms_url: null
+  terms_read_on: null
+  basis: "Public pages of the government units: the members, meetings, pay and contact pages of each unit's governing body. Each host's robots.txt is read before its pages and its terms are screened before discovery keeps the site (D-331)."
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  notes: 'Discovery (pnpm run pipeline bodies-discover) runs weekly in pipeline-crawl.yml and keeps at most 12 pages a body; the daily crawl then checks every registered page, and its page index is their fetch evidence (the crawl-daily row). BoardDocs, CivicWeb and CivicClerk portals are recorded and never requested. Photos are not read (D-313).'
+  cadence: daily
+  schedule:
+    none: 'Fetched by the daily crawl (the crawl-daily row), whose page index is the evidence; discovery runs in pipeline-crawl.yml bodies.'
+
+- id: ca-roster
+  kind: crawl_host
+  name: 'California Roster'
+  publisher: 'California Secretary of State'
+  url: https://www.sos.ca.gov/administration/california-roster
+  terms_url: https://www.sos.ca.gov/administration/privacy-policy/
+  terms_read_on: 2026-12-05
+  basis: 'Published by the state government itself: the yearly directory of county and city officials each jurisdiction reports.'
+  licence_spdx: null
+  attribution: 'California Secretary of State'
+  robots_checked_on: null
+  ci_status: unknown
+  state: CA
+  hosts: [www.sos.ca.gov, admin.cdn.sos.ca.gov]
+  notes: "The County Officials and Incorporated Cities and Town Officials PDF sections of the current edition: office titles, bodies, seats, holders, roles, the council's regular meeting time and the unit's site. Addresses, phones, faxes, emails, office hours and populations are dropped at parse (D-084). Published yearly; read weekly so a new edition is taken within a week."
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nc-sog-forms-of-government
+  kind: crawl_host
+  name: 'Forms of Government and Methods of Election in North Carolina Municipalities'
+  publisher: 'UNC School of Government'
+  url: https://www.sog.unc.edu/resources/microsites/forms-north-carolina-city-government/forms-government-data-archive
+  terms_url: https://www.unc.edu/about/privacy-statement/
+  terms_read_on: 2026-12-14
+  basis: "Published by a public university: each municipality's form of government, council size, terms and method of election."
+  licence_spdx: null
+  attribution: 'UNC School of Government'
+  robots_checked_on: null
+  ci_status: unknown
+  state: NC
+  notes: 'The newest workbook the archive page links. The current database needs a browser session, so its export is an owner save.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-dos-local-government-handbook
+  kind: crawl_host
+  name: 'Local Government Handbook: county and city tables'
+  publisher: 'New York Department of State'
+  url: https://video.dos.ny.gov/lg/handbook/html/county_government.html
+  terms_url: https://dos.ny.gov/disclaimer
+  terms_read_on: 2026-12-14
+  basis: "Published by the state government itself: each county's legislative body and its number of members, and each city's form of government and council size."
+  licence_spdx: null
+  attribution: 'New York Department of State'
+  robots_checked_on: null
+  ci_status: unknown
+  state: NY
+  notes: 'No terms sentence was found on the disclaimer page. The city table is from a 2007 directory; each value carries its page and quote.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: oh-sos-county-boards-of-elections
+  kind: crawl_host
+  name: 'County Boards of Elections Directory'
+  publisher: 'Ohio Secretary of State'
+  url: https://www.ohiosos.gov/elections/elections-officials/county-boards-of-elections-directory/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Published by the state government itself: each county board of elections with the link to its own site.'
+  licence_spdx: null
+  attribution: 'Ohio Secretary of State'
+  robots_checked_on: null
+  ci_status: unknown
+  state: OH
+  hosts: [www.ohiosos.gov, web.archive.org]
+  notes: "The host challenges automated requests, so the Internet Archive's capture is read in its place; the page names no officeholder. No terms page was found."
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-dced-local-officials
+  kind: crawl_host
+  name: 'Local Government Official Information (Municipal Statistics)'
+  publisher: 'Pennsylvania Department of Community and Economic Development'
+  url: https://apps.dced.pa.gov/munstats-public/ReportInformation2.aspx?report=LocalOfficial_Excel
+  terms_url: https://dced.pa.gov/privacy-policy/
+  terms_read_on: 2026-12-14
+  basis: 'Published by the state government itself: "Information provided on the Commonwealth''s websites is intended to allow for access to public information."'
+  licence_spdx: null
+  attribution: 'Pennsylvania Department of Community and Economic Development'
+  robots_checked_on: null
+  ci_status: unknown
+  state: PA
+  notes: "Every county and municipality's elected and appointed officials with party and the year the term ends, from the report viewer's CSV export one county at a time through the run's browser form session; a run with no browser defers it. The export's address, phone, fax, email and sex columns are never read (D-084)."
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: va-elect-local-schedules
+  kind: crawl_host
+  name: 'Election schedules for local offices'
+  publisher: 'Virginia Department of Elections'
+  url: https://www.elections.virginia.gov/casting-a-ballot/calendars-schedules/
+  terms_url: https://www.elections.virginia.gov/privacy-policy/
+  terms_read_on: 2026-12-05
+  basis: "Published by the state government itself: the seats, districts, terms and election years of every locality's offices."
+  licence_spdx: null
+  attribution: 'Virginia Department of Elections'
+  robots_checked_on: null
+  ci_status: unknown
+  state: VA
+  notes: 'One PDF table per kind of local office, read by column position.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-sos-county-elections-offices
+  kind: crawl_host
+  name: 'County Elections Offices'
+  publisher: 'Washington Secretary of State'
+  url: https://www.sos.wa.gov/elections/voters/voter-registration/county-elections-offices
+  terms_url: https://www.sos.wa.gov/web-sites-privacy-policy
+  terms_read_on: 2026-12-14
+  basis: 'Published by the state government itself: "This is a public domain web site."'
+  licence_spdx: null
+  attribution: 'Washington Secretary of State'
+  robots_checked_on: null
+  ci_status: unknown
+  state: WA
+  notes: "Each county's elections office with the link to its own page; the page names no officeholder."
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-wec-clerks
+  kind: crawl_host
+  name: 'Directory of Wisconsin Clerks'
+  publisher: 'Wisconsin Elections Commission'
+  url: https://elections.wi.gov/clerks/directory
+  terms_url: null
+  terms_read_on: null
+  basis: "Published by the state government itself: every county, city, village and town clerk with the unit's web site."
+  licence_spdx: null
+  attribution: 'Wisconsin Elections Commission'
+  robots_checked_on: null
+  ci_status: unknown
+  state: WI
+  hosts: [elections.wi.gov, web.archive.org]
+  notes: "The County Clerks and Municipal Clerks reports. The host challenges automated requests, so the Internet Archive's captures are read in their place. No terms page was found."
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: sc-sos-spd-directory
+  kind: crawl_host
+  name: 'Special Purpose Districts Biennial Directory'
+  publisher: 'South Carolina Secretary of State'
+  url: https://sos.sc.gov/sites/sos/files/Documents/Mail%20In%20Service/Municipalities/2024%20SPD%20Directory.pdf
+  terms_url: https://sos.sc.gov/privacy-policy
+  terms_read_on: 2026-12-14
+  basis: "Published by the state government itself: every special purpose district by county with its board's selection method and each member's term end and title."
+  licence_spdx: null
+  attribution: 'South Carolina Secretary of State'
+  robots_checked_on: null
+  ci_status: unknown
+  state: SC
+  notes: 'Listed in data/registries.yaml as providing rosters. The contact block of each district is never read (D-084). Published every two years; read weekly so a new edition is taken within a week.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: fl-dos-officials
+  kind: crawl_host
+  name: 'Division of Elections officials lists'
+  publisher: 'Florida Department of State'
+  url: https://dos.fl.gov/elections/
+  terms_url: https://dos.fl.gov/
+  terms_read_on: 2026-12-06
+  basis: "Not read: the Department's terms forbid republishing its material (D-331 rule 6)."
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: FL
+  notes: 'Terms: "No material from this site ... may be copied, reproduced, republished, uploaded, posted, transmitted, or distributed in any way, except that you may download the materials on any single computer for your personal, non-commercial use only". No request is made.'
+  cadence: weekly
+  schedule: { none: 'Not read: the terms forbid republishing (D-331 rule 6).' }
+
+- id: mn-sos-county-governments
+  kind: crawl_host
+  name: 'Legislative Manual: county governments'
+  publisher: 'Minnesota Secretary of State'
+  url: https://www.sos.mn.gov/media/2ffbxp13/county-govs-2025.pdf
+  terms_url: https://www.sos.mn.gov/about-the-office/about-the-office/web-site-terms-and-conditions-of-use/
+  terms_read_on: 2026-12-06
+  basis: "Not read: the Secretary's terms forbid automated data collection (D-331 rule 6)."
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: MN
+  notes: 'Terms: "Data scraping and data collection by Users, either with or without the use of bots (automatic tools) is strictly prohibited". No request is made.'
+  cadence: weekly
+  schedule: { none: 'Not read: the terms forbid automated collection (D-331 rule 6).' }
+
+- id: wa-mrsc-city-profiles
+  kind: crawl_host
+  name: 'Washington City and Town Profiles'
+  publisher: 'Municipal Research and Services Center of Washington'
+  url: https://mrsc.org/research-tools/washington-city-and-town-profiles
+  terms_url: https://mrsc.org/privacy-and-terms
+  terms_read_on: 2026-12-14
+  basis: 'Not read: its terms forbid use without written permission (D-331 rule 6).'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: WA
+  notes: 'No request is made.'
+  cadence: weekly
+  schedule: { none: 'Not read: the terms forbid use without written permission (D-331 rule 6).' }
+
+- id: mi-sos-local-officials
+  kind: crawl_host
+  name: 'Election officials (county, city and township clerks)'
+  publisher: 'Michigan Department of State'
+  url: https://www.michigan.gov/sos/elections
+  terms_url: null
+  terms_read_on: null
+  basis: 'Not read: the Department publishes no list of local officials (clerks are found by an address lookup only).'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: MI
+  notes: 'Its host refuses automated requests. No request is made.'
+  cadence: weekly
+  schedule: { none: 'Not read: no list of local officials is published.' }

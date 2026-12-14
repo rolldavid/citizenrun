@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-06-17 00:09:11.607966+00",
+      "2026-06-17 00:09:11.607994+00",
+      "{}",
+      "ocd-vote/02adb7e7-8153-4c1d-b33b-d8b5d4c25cdf",
+      "18-H",
+      "House/ passed 3rd reading",
+      "{passage}",
+      "2026-01-20T23:33:52+00:00",
+      "pass",
+      "ocd-bill/069cc56a-6f5a-4556-9e0d-437664b753ba",
+      null,
+      "b2ef8233-caff-4596-b5d6-e2f6fe538bea",
+      "ocd-organization/c7625e7e-dc12-49cf-aa73-fa96c5bf4b11",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "a9738515-3b9d-4f2c-8e60-0effa942ef1e",
+        "yes",
+        "70",
+        "ocd-vote/02adb7e7-8153-4c1d-b33b-d8b5d4c25cdf"
+      ],
+      [
+        "c1726d30-1187-42e5-b891-b1cc9aa8201f",
+        "no",
+        "3",
+        "ocd-vote/02adb7e7-8153-4c1d-b33b-d8b5d4c25cdf"
+      ],
+      [
+        "62f609c3-0890-4d64-9f63-3d0c7ca4ba19",
+        "other",
+        "2",
+        "ocd-vote/02adb7e7-8153-4c1d-b33b-d8b5d4c25cdf"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-12-06 00:59:13.776783+00",
+      "2026-10-27 13:49:38.998797+00",
+      "{}",
+      "ocd-bill/069cc56a-6f5a-4556-9e0d-437664b753ba",
+      "HB 29",
+      "Unfair and Deceptive Pricing Amendments",
+      "{bill}",
+      "{Business,\"Business Entities\",\"Commerce and Trade\",\"Consumer Protection\",\"Labor and Employment\",\"Rental and Leasing Services\",\"Retail Trade\"}",
+      "ocd-organization/c7625e7e-dc12-49cf-aa73-fa96c5bf4b11",
+      "b2ef8233-caff-4596-b5d6-e2f6fe538bea",
+      "2025-12-05T22:05:05+00:00",
+      "2026-03-07T06:59:59+00:00",
+      "House/ filed",
+      "2026-01-20T23:33:52+00:00",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"13-2-1\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"13-2-1\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "855836f2-969b-46d9-b647-cd9d5e5c6dc6",
+        "Introduced",
+        "",
+        "ocd-bill/069cc56a-6f5a-4556-9e0d-437664b753ba",
+        "{}",
+        ""
+      ],
+      [
+        "ed64dd4b-f678-4821-b47d-d1fd366aeb7d",
+        "Comparison to Original Bill",
+        "",
+        "ocd-bill/069cc56a-6f5a-4556-9e0d-437664b753ba",
+        "{}",
+        ""
+      ],
+      [
+        "21053f56-b31a-4192-8ef2-ae87b6e9b4e5",
+        "Substitute #1",
+        "",
+        "ocd-bill/069cc56a-6f5a-4556-9e0d-437664b753ba",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

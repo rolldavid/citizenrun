@@ -9,17 +9,21 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { scRules } from '@citizenrun/rules/states/sc';
 import {
   SC_COUNTY_LOCAL,
   SC_COUNTY_PARTISAN,
   scCountiesPart,
 } from '@citizenrun/rules/states/sc/counties';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import { StateTemplateSchema } from '../../templates/schema.ts';
 import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -501,5 +505,215 @@ describe('South Carolina counties fragment', () => {
       }
     }
     expect(run.expand.checks.filter((c) => !c.passed).map((c) => c.name)).toEqual([]);
+  });
+});
+
+// The statute pass (D-941, D-942) on the merged template, data/templates/sc, expanded with the
+// registered South Carolina module over the same captured counties. Power ids, relevance and pages
+// are written by hand from the fragment's entries and the sections they quote.
+const CODE = 'https://www.scstatehouse.gov/code/';
+type PowerRow = [string, number, string];
+
+/** A county council's statute powers (S.C. Code 4-9-30, 6-29-720, 6-9-10, 12-44-40), in order. */
+const COUNCIL_POWERS: readonly PowerRow[] = [
+  ['zoning-land-use', 3, `${CODE}t06c029.php`],
+  ['building-energy-codes', 2, `${CODE}t06c009.php`],
+  ['tax-abatements', 3, `${CODE}t12c044.php`],
+  ['police-jail-budget', 2, `${CODE}t04c009.php`],
+  ['public-health-programs', 2, `${CODE}t04c009.php`],
+  ['local-transport-funding', 2, `${CODE}t04c009.php`],
+  ['property-tax-levy', 2, `${CODE}t04c009.php`],
+  ['public-employee-bargaining', 2, `${CODE}t04c009.php`],
+];
+
+describe('South Carolina statute pass, county', () => {
+  const MERGED = join(repoRoot(), 'data', 'templates', 'sc');
+  let mergedTemplate: StateTemplate;
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    mergedTemplate = StateTemplateSchema.parse(
+      parseYaml(await readTemplateFile(MERGED), 'data/templates/sc'),
+    );
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: scRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  function countyAndStatewide(): readonly OfficeEntry[] {
+    return [
+      ...mergedTemplate.government_types
+        .filter((t) => t.kind === 'county')
+        .flatMap((t) => t.offices),
+      ...mergedTemplate.statewide,
+    ];
+  }
+
+  function mergedEntry(key: string): OfficeEntry {
+    const found = countyAndStatewide().find((o) => o.key === key);
+    if (found === undefined) {
+      throw new Error(`no entry ${key}`);
+    }
+    return found;
+  }
+
+  function mergedOffice(unit: string, title: string) {
+    const found = officesOf(merged, unit).filter((o) => o.title === title);
+    if (found.length !== 1 || found[0] === undefined) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    return found[0];
+  }
+
+  /** The merged template's county or statewide entry behind one office of the run. */
+  function entryOf(unit: string, title: string): OfficeEntry {
+    const slug = mergedOffice(unit, title).slug;
+    const ref = merged.expand.officeRefs.find((r) => r.slug === slug);
+    return mergedEntry(ref?.template_key ?? '');
+  }
+
+  function powerRows(unit: string, title: string) {
+    const slug = mergedOffice(unit, title).slug;
+    return merged.expand.officePowers.filter((p) => p.office_key === slug);
+  }
+
+  // The expansion orders an office's rows by power id, not by the entry's order.
+  const byPower = <T extends readonly unknown[]>(a: T, b: T) =>
+    String(a[0]) < String(b[0]) ? -1 : String(a[0]) > String(b[0]) ? 1 : 0;
+
+  it('statute powers carry their quotes', () => {
+    const expected: [string, string, readonly PowerRow[]][] = [
+      [GREENVILLE, 'Greenville County Council, District 1', COUNCIL_POWERS],
+      [BERKELEY, 'Berkeley County Council, District 8', COUNCIL_POWERS],
+      [HORRY, 'Horry County Council Chairman', COUNCIL_POWERS],
+      [
+        BERKELEY,
+        'Berkeley County Supervisor',
+        [['public-employee-bargaining', 2, `${CODE}t04c009.php`]],
+      ],
+      [ALLENDALE, 'Allendale County Sheriff', [['jail-and-patrol', 3, `${CODE}t23c013.php`]]],
+      [
+        ALLENDALE,
+        'Allendale County Treasurer',
+        [['public-fund-investment', 2, `${CODE}t12c045.php`]],
+      ],
+      [ALLENDALE, 'Allendale County Auditor', [['property-assessment', 2, `${CODE}t12c039.php`]]],
+      [
+        STATE,
+        'Solicitor, 13th Judicial Circuit',
+        [['charging-decisions', 3, `${CODE}t01c007.php`]],
+      ],
+    ];
+    for (const [unit, title, powers] of expected) {
+      const entry = entryOf(unit, title);
+      expect(
+        entry.powers.map((p): PowerRow => [p.power, p.relevance, p.source_url]),
+        title,
+      ).toEqual(powers);
+      const rows = powerRows(unit, title);
+      expect(
+        rows.map((r): PowerRow => [r.power_id, r.relevance, r.source_url ?? '']),
+        title,
+      ).toEqual([...powers].sort(byPower));
+      // Each row carries its entry's own quote and page.
+      expect(
+        rows.map((r) => [r.power_id, r.quote, r.source_url]),
+        title,
+      ).toEqual(entry.powers.map((p) => [p.power, p.quote, p.source_url]).sort(byPower));
+    }
+    // Every circuit's solicitor carries the same docket section.
+    const solicitors = mergedTemplate.statewide.filter(
+      (o) => o.office_type === 'district-attorney',
+    );
+    expect(solicitors).toHaveLength(16);
+    for (const solicitor of solicitors) {
+      expect(
+        solicitor.powers.map((p) => [p.power, p.relevance, p.citation]),
+        solicitor.key,
+      ).toEqual([['charging-decisions', 3, 'S.C. Code § 1-7-330']]);
+    }
+    expect(powerRows(ALLENDALE, 'Allendale County Sheriff')[0]?.quote).toBe(
+      'The deputy sheriffs shall patrol the entire county at least twice a week by sections assigned to each by the sheriff, remaining on duty at night when occasion or circumstances suggest the propriety thereof to prevent or detect crime or to make an arrest.',
+    );
+    expect(
+      powerRows(GREENVILLE, 'Greenville County Council, District 1').find(
+        (r) => r.power_id === 'zoning-land-use',
+      )?.quote,
+    ).toBe(
+      'the governing body of a municipality or county may adopt a zoning ordinance to help implement the comprehensive plan.',
+    );
+  });
+
+  it('defaults are replaced only where the statute speaks', async () => {
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    // A council's default that no section read grants the council is not carried.
+    const council = powerRows(GREENVILLE, 'Greenville County Council, District 1');
+    expect(defaults.get('county-commission')?.has('local-wage-labor-standards')).toBe(true);
+    expect(council.map((r) => r.power_id)).not.toContain('local-wage-labor-standards');
+    expect(council.every((r) => r.quote !== null)).toBe(true);
+    // The auditor (county-clerk) runs no election: the county board of voter registration and
+    // elections does (7-5-10), so neither election default stays beside the statute row.
+    const auditor = powerRows(ALLENDALE, 'Allendale County Auditor').map((r) => r.power_id);
+    for (const dropped of ['election-administration', 'election-rules-enforcement']) {
+      expect(defaults.get('county-clerk')?.has(dropped), dropped).toBe(true);
+      expect(auditor, dropped).not.toContain(dropped);
+    }
+    // The clerk of court and the coroner are county row offices: no national default and no
+    // statute power, so no rows at all.
+    expect(defaults.get('county-row-other')).toBeUndefined();
+    for (const title of ['Allendale County Clerk of Court', 'Allendale County Coroner']) {
+      expect(entryOf(ALLENDALE, title).powers, title).toEqual([]);
+      expect(powerRows(ALLENDALE, title), title).toEqual([]);
+    }
+    // The placeholder council of a county whose form was not read carries no powers (4-9-30
+    // excludes the board of commissioners form), and a placeholder office expands none.
+    expect(mergedEntry('county-commission-placeholder').powers).toEqual([]);
+    expect(powerRows(ALLENDALE, 'Allendale County Council')).toEqual([]);
+  });
+
+  it('terms start as the law says', () => {
+    const JANUARY_FIRST = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+    // 4-9-610: a council-administrator council's terms begin on the first of January after the
+    // election; Charleston's page names that form.
+    const charleston = mergedEntry('charleston-county-council').term_start;
+    expect(charleston?.value).toEqual(JANUARY_FIRST);
+    expect(charleston?.citation).toBe('S.C. Code § 4-9-610');
+    expect(charleston?.source_url).toBe(`${CODE}t04c009.php`);
+    // Richland's own page.
+    expect(mergedEntry('richland-county-council').term_start?.value).toEqual(JANUARY_FIRST);
+    // 12-45-20: the treasurer's term begins on the first day of July after the election.
+    const treasurer = mergedEntry('treasurer').term_start;
+    expect(treasurer?.value).toEqual({ month: 7, day: 1, nth_weekday: null, year_offset: 1 });
+    expect(treasurer?.citation).toBe('S.C. Code § 12-45-20');
+    // 4-9-90: a council whose form's article fixes no start (Berkeley's council-supervisor form,
+    // 4-9-410) begins its terms on the second of January after the election.
+    const berkeley = mergedEntry('berkeley-county-council').term_start;
+    expect(berkeley?.value).toEqual({ month: 1, day: 2, nth_weekday: null, year_offset: 1 });
+    expect(berkeley?.citation).toBe('S.C. Code § 4-9-90');
+    expect(berkeley?.source_url).toBe(`${CODE}t04c009.php`);
+    // The supervisor's own section (4-9-410) fixes no start, and the councils whose form was not
+    // read take none (4-9-610 and 4-9-810 give the first of January, 4-9-90 the second). No
+    // section read fixes the start of the row offices' terms, and the solicitor's (1-7-310: the
+    // first Wednesday after the second Tuesday in January) is neither a fixed day nor an nth
+    // weekday, so none is written.
+    for (const key of [
+      'greenville-county-council',
+      'horry-county-council',
+      'lexington-county-council',
+      'berkeley-county-supervisor',
+      'horry-county-council-chairman',
+      'county-commission-placeholder',
+      'sheriff',
+      'clerk-of-court',
+      'coroner',
+      'auditor',
+      'solicitor-circuit-13',
+    ]) {
+      expect(mergedEntry(key).term_start, key).toBeNull();
+    }
   });
 });

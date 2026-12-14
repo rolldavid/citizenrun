@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-06-08 21:08:33.531694+00",
+      "2024-03-08 00:19:12.661692+00",
+      "{}",
+      "ocd-vote/c014cb7d-d142-45dd-bd59-cb27c775aa29",
+      "",
+      "COMMIT",
+      "{passage}",
+      "2023-06-08",
+      "fail",
+      "ocd-bill/ce9f228b-6ca8-4279-bd36-9ee21bb67fda",
+      null,
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "ocd-organization/fe33521e-3c48-445a-adf7-75ff8a7674e4",
+      "0",
+      "https://legislature.maine.gov/LawMakerWeb/rollcall.asp?ID=280086800&chamber=Senate&serialnumber=255"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "852bc042-e590-4ca0-ad72-673711787664",
+        "yes",
+        "13",
+        "ocd-vote/c014cb7d-d142-45dd-bd59-cb27c775aa29"
+      ],
+      [
+        "08d3c515-db48-49e0-a850-e17389cfcd38",
+        "no",
+        "21",
+        "ocd-vote/c014cb7d-d142-45dd-bd59-cb27c775aa29"
+      ],
+      [
+        "084fb9ec-5b51-45b2-96bf-c186b4acb00e",
+        "other",
+        "1",
+        "ocd-vote/c014cb7d-d142-45dd-bd59-cb27c775aa29"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-27 21:22:29.905024+00",
+      "2024-02-23 01:24:25.320059+00",
+      "{\"ld_number\": \"LD 892\"}",
+      "ocd-bill/ce9f228b-6ca8-4279-bd36-9ee21bb67fda",
+      "LD 892",
+      "An Act To Improve School Safety And Preparedness Through Comprehensive Health And Safety And Emergency Management Planning",
+      "{bill}",
+      "{PREPAREDNESS,SAFETY,\"SCHOOL POLICIES\"}",
+      "ocd-organization/fe33521e-3c48-445a-adf7-75ff8a7674e4",
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "2023-02-28",
+      "2023-06-22",
+      "Signed by Governor",
+      "2023-06-15",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "3271e6d3-03c5-4d5a-960c-e52ebf00d71e",
+        "Documents and Disposition",
+        "",
+        "ocd-bill/ce9f228b-6ca8-4279-bd36-9ee21bb67fda",
+        "{}",
+        ""
+      ],
+      [
+        "6d26753c-acc0-4ae4-bb8a-9df666327870",
+        "Adopted Amendments",
+        "",
+        "ocd-bill/ce9f228b-6ca8-4279-bd36-9ee21bb67fda",
+        "{}",
+        ""
+      ],
+      [
+        "9a2ffa75-9fcd-422a-92c7-867e947c53fe",
+        "Final Disposition",
+        "",
+        "ocd-bill/ce9f228b-6ca8-4279-bd36-9ee21bb67fda",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

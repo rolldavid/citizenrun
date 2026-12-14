@@ -573,9 +573,9 @@ describe('bundle row schemas', () => {
     ).toBe(false);
   });
 
-  it('the schema revision is 17 and the loader accepts it', () => {
-    expect(BUNDLE_SCHEMA_REVISION).toBe(17);
-    expect(LOADER_SCHEMA_REVISION).toBe(17);
+  it('the schema revision is 21 and the loader accepts it', () => {
+    expect(BUNDLE_SCHEMA_REVISION).toBe(21);
+    expect(LOADER_SCHEMA_REVISION).toBe(21);
   });
 
   it('an office with a per-meeting maximum and an annual cap parses', () => {
@@ -643,6 +643,125 @@ describe('bundle row schemas', () => {
     expect(parsed.pay_max_cents).toBeNull();
     expect(parsed.pay_max_period).toBeNull();
     expect(parsed.pay_max_annual_cents).toBeNull();
+  });
+
+  describe('the body page and contact page of an office', () => {
+    // Fixture values only: the host and the link texts are made up.
+    const pageProof = {
+      source_url: 'https://fixture-county.example.test/government',
+      quote: 'Board of Supervisors',
+      confidence: 'medium',
+      checked_at: '2026-12-14T03:00:00.000Z',
+    };
+    const contactProof = { ...pageProof, quote: 'Contact the Board' };
+    const linked = {
+      ...ROW_FIXTURES.offices,
+      body_page_url: 'https://fixture-county.example.test/board-of-supervisors',
+      contact_url: 'https://fixture-county.example.test/board-of-supervisors/contact',
+      field_meta: {
+        ...ROW_FIXTURES.offices.field_meta,
+        body_page_url: pageProof,
+        contact_url: contactProof,
+      },
+    };
+
+    it('both links with their proof parse as given', () => {
+      const parsed = BOfficeSchema.parse(linked);
+      expect(parsed.body_page_url).toBe(linked.body_page_url);
+      expect(parsed.contact_url).toBe(linked.contact_url);
+      expect(parsed.field_meta.body_page_url).toEqual(pageProof);
+      expect(parsed.field_meta.contact_url).toEqual(contactProof);
+      // Either link alone, or both null with no proof, parses too.
+      const base = ROW_FIXTURES.offices.field_meta;
+      expect(
+        passes('offices', {
+          ...linked,
+          contact_url: null,
+          field_meta: { ...base, body_page_url: pageProof },
+        }),
+      ).toBe(true);
+      expect(
+        passes('offices', {
+          ...linked,
+          body_page_url: null,
+          field_meta: { ...base, contact_url: contactProof },
+        }),
+      ).toBe(true);
+      expect(
+        passes('offices', {
+          ...linked,
+          body_page_url: null,
+          contact_url: null,
+          field_meta: ROW_FIXTURES.offices.field_meta,
+        }),
+      ).toBe(true);
+    });
+
+    it('an office of an earlier revision parses with neither link', () => {
+      const earlier: Record<string, unknown> = { ...ROW_FIXTURES.offices };
+      expect('body_page_url' in earlier || 'contact_url' in earlier).toBe(false);
+      const parsed = BOfficeSchema.parse(earlier);
+      expect(parsed.body_page_url ?? null).toBeNull();
+      expect(parsed.contact_url ?? null).toBeNull();
+    });
+
+    it('a link is https on a safe host', () => {
+      for (const column of ['body_page_url', 'contact_url'] as const) {
+        for (const bad of [
+          'http://fixture-county.example.test/board',
+          'ftp://fixture-county.example.test/board',
+          'mailto:clerk@fixture-county.example.test',
+          'tel:+15555550100',
+          'https://localhost/board',
+          'https://10.0.0.1/board',
+          'fixture-county.example.test/board',
+          `https://fixture-county.example.test/${'a'.repeat(2100)}`,
+        ]) {
+          expect(passes('offices', { ...linked, [column]: bad }), `${column} ${bad}`).toBe(false);
+        }
+      }
+    });
+
+    it("a link never holds a person's email address", () => {
+      for (const column of ['body_page_url', 'contact_url'] as const) {
+        for (const bad of [
+          'https://fixture-county.example.test/contact?to=clerk@fixture-county.example.test',
+          'https://fixture-county.example.test/contact/clerk%40fixture-county.example.test',
+          'https://clerk@fixture-county.example.test/contact',
+        ]) {
+          expect(passes('offices', { ...linked, [column]: bad }), `${column} ${bad}`).toBe(false);
+        }
+      }
+    });
+
+    it('a link needs its page URL and link text, and a null link no proof', () => {
+      for (const column of ['body_page_url', 'contact_url'] as const) {
+        const rest = Object.fromEntries(
+          Object.entries(linked.field_meta).filter(([key]) => key !== column),
+        );
+        expect(passes('offices', { ...linked, field_meta: rest }), `${column} unproved`).toBe(
+          false,
+        );
+        const low = { ...pageProof, confidence: 'low' };
+        expect(
+          passes('offices', {
+            ...linked,
+            field_meta: { ...linked.field_meta, [column]: { ...low, quote: null } },
+          }),
+          `${column} with no link text`,
+        ).toBe(false);
+        expect(
+          passes('offices', {
+            ...linked,
+            field_meta: { ...linked.field_meta, [column]: { ...low, source_url: null } },
+          }),
+          `${column} with no page URL`,
+        ).toBe(false);
+        expect(passes('offices', { ...linked, [column]: null }), `${column} null with proof`).toBe(
+          false,
+        );
+      }
+    });
   });
 
   it('a registration row counts no more active than registered voters', () => {

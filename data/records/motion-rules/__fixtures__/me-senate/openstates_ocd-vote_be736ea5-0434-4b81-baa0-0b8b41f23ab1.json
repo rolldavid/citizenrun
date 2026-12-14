@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-05 04:57:31.682572+00",
+      "2024-03-08 00:22:57.227229+00",
+      "{}",
+      "ocd-vote/be736ea5-0434-4b81-baa0-0b8b41f23ab1",
+      "",
+      "ACCEPT REPORT 'B' OUGHT NOT TO PASS",
+      "{passage}",
+      "2023-06-16",
+      "pass",
+      "ocd-bill/12e4e944-8040-452b-b9f9-f9451f77aee0",
+      null,
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "ocd-organization/fe33521e-3c48-445a-adf7-75ff8a7674e4",
+      "0",
+      "https://legislature.maine.gov/LawMakerWeb/rollcall.asp?ID=280086608&chamber=Senate&serialnumber=363"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "0d28316b-52d4-48dd-bed2-55db54d7b3bd",
+        "yes",
+        "22",
+        "ocd-vote/be736ea5-0434-4b81-baa0-0b8b41f23ab1"
+      ],
+      [
+        "34663484-582c-4a24-861a-88e6d0d78092",
+        "no",
+        "12",
+        "ocd-vote/be736ea5-0434-4b81-baa0-0b8b41f23ab1"
+      ],
+      [
+        "61dd1859-7ab8-4419-a201-29ae6fb5a2da",
+        "other",
+        "1",
+        "ocd-vote/be736ea5-0434-4b81-baa0-0b8b41f23ab1"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-21 17:45:40.02619+00",
+      "2024-02-23 03:04:16.931558+00",
+      "{\"ld_number\": \"LD 802\"}",
+      "ocd-bill/12e4e944-8040-452b-b9f9-f9451f77aee0",
+      "LD 802",
+      "An Act To Increase The Maine Exclusion Amount For Estate Tax Exemptions",
+      "{bill}",
+      "{\"ESTATE TAX\",\"EXEMPTION LIMIT\",\"FEDERAL CONFORMITY\"}",
+      "ocd-organization/a26314f0-dc6f-4cfc-99ca-dee4bafc9d4c",
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "2023-02-28",
+      "2023-06-16",
+      "Placed in Legislative Files (DEAD)",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "25539b6b-859b-42b9-803e-59b4a0c74731",
+        "Documents and Disposition",
+        "",
+        "ocd-bill/12e4e944-8040-452b-b9f9-f9451f77aee0",
+        "{}",
+        ""
+      ],
+      [
+        "d4451f6d-5611-4094-b9c0-416dd805d8ce",
+        "Final Disposition",
+        "",
+        "ocd-bill/12e4e944-8040-452b-b9f9-f9451f77aee0",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

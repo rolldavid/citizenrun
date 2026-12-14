@@ -1,0 +1,747 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "991eeda6-a891-4e5c-b2e6-f151dd28d8b2",
+  "prevIds": [
+    "bcb25b34-b182-4901-9cc4-88a0249dd452",
+    "9a54da9e-f3a8-4380-805c-5a85cc665224"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "executive_actions"
+      ],
+      "writes": [
+        "s|tbl|public.executive_actions",
+        "n|tbl|public.executive_actions",
+        "e|tbl|public.executive_actions",
+        "n|rel|public.executive_actions",
+        "n|type|public.executive_actions",
+        "n|rel|public.executive_actions_pkey",
+        "n|rel|public.executive_actions_source_key_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "executive_actions",
+        "executive_actions_person"
+      ],
+      "writes": [
+        "s|idx|public.executive_actions_person",
+        "n|idx|public.executive_actions_person",
+        "e|idx|public.executive_actions_person",
+        "n|rel|public.executive_actions_person"
+      ],
+      "reads": [
+        "n|tbl|public.executive_actions",
+        "n|sch|public",
+        "n|col|public.executive_actions.person_id",
+        "n|col|public.executive_actions.action_date"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "executive_actions",
+        "executive_actions_office"
+      ],
+      "writes": [
+        "s|idx|public.executive_actions_office",
+        "n|idx|public.executive_actions_office",
+        "e|idx|public.executive_actions_office",
+        "n|rel|public.executive_actions_office"
+      ],
+      "reads": [
+        "n|tbl|public.executive_actions",
+        "n|sch|public",
+        "n|col|public.executive_actions.office_id",
+        "n|col|public.executive_actions.action_date"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "executive_actions",
+        "executive_actions_measure"
+      ],
+      "writes": [
+        "s|idx|public.executive_actions_measure",
+        "n|idx|public.executive_actions_measure",
+        "e|idx|public.executive_actions_measure",
+        "n|rel|public.executive_actions_measure"
+      ],
+      "reads": [
+        "n|tbl|public.executive_actions",
+        "n|sch|public",
+        "n|col|public.executive_actions.measure_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "executive_actions"
+      ],
+      "writes": [
+        "s|fk|public.executive_actions.executive_actions_office_id_fkey",
+        "n|fk|public.executive_actions.executive_actions_office_id_fkey",
+        "e|fk|public.executive_actions.executive_actions_office_id_fkey",
+        "n|con|public.executive_actions.executive_actions_office_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.executive_actions",
+        "n|sch|public",
+        "n|tbl|public.offices",
+        "n|sch|public",
+        "n|col|public.executive_actions.office_id",
+        "n|col|public.offices.id",
+        "e|uniqueness|public.offices.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "executive_actions"
+      ],
+      "writes": [
+        "s|fk|public.executive_actions.executive_actions_person_id_fkey",
+        "n|fk|public.executive_actions.executive_actions_person_id_fkey",
+        "e|fk|public.executive_actions.executive_actions_person_id_fkey",
+        "n|con|public.executive_actions.executive_actions_person_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.executive_actions",
+        "n|sch|public",
+        "n|tbl|public.people",
+        "n|sch|public",
+        "n|col|public.executive_actions.person_id",
+        "n|col|public.people.id",
+        "e|uniqueness|public.people.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "executive_actions"
+      ],
+      "writes": [
+        "s|fk|public.executive_actions.executive_actions_measure_id_fkey",
+        "n|fk|public.executive_actions.executive_actions_measure_id_fkey",
+        "e|fk|public.executive_actions.executive_actions_measure_id_fkey",
+        "n|con|public.executive_actions.executive_actions_measure_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.executive_actions",
+        "n|sch|public",
+        "n|tbl|public.measures",
+        "n|sch|public",
+        "n|col|public.executive_actions.measure_id",
+        "n|col|public.measures.id",
+        "e|uniqueness|public.measures.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "executive_actions",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_actions",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_actions",
+        "name": "source_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_actions",
+        "name": "kind",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_actions",
+        "name": "scope",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_actions",
+        "name": "office_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_actions",
+        "name": "person_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_actions",
+        "name": "holder_basis",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_actions",
+        "name": "holder_conflict",
+        "type": "boolean",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_actions",
+        "name": "measure_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_actions",
+        "name": "measure_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_actions",
+        "name": "identifier",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_actions",
+        "name": "title",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_actions",
+        "name": "action_date",
+        "type": "date",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_actions",
+        "name": "action_text",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_actions",
+        "name": "number",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_actions",
+        "name": "agreement_model",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_actions",
+        "name": "source_url",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_actions",
+        "name": "document_url",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_actions",
+        "name": "checked_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_actions",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_actions",
+        "name": "executive_actions_person",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "person_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "action_date",
+            "isExpression": false,
+            "asc": false,
+            "nullsFirst": true,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "person_id is not null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_actions",
+        "name": "executive_actions_office",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "office_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "action_date",
+            "isExpression": false,
+            "asc": false,
+            "nullsFirst": true,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_actions",
+        "name": "executive_actions_measure",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "measure_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "measure_id is not null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_actions",
+        "name": "executive_actions_office_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "office_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "offices",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_actions",
+        "name": "executive_actions_person_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "person_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "people",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_actions",
+        "name": "executive_actions_measure_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "measure_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "measures",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_actions",
+        "name": "executive_actions_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_actions",
+        "name": "executive_actions_source_key_key",
+        "nameExplicit": true,
+        "columns": [
+          "source_key"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_actions",
+        "name": "executive_actions_source_key_check",
+        "value": "source_key ~ '^exec:(US|[A-Z]{2}):[a-z_0-9]+:.+$' and char_length(source_key) <= 300",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_actions",
+        "name": "executive_actions_kind_check",
+        "value": "kind in (\n    'bill_signed', 'bill_vetoed', 'bill_line_item_veto', 'bill_pocket_veto', 'bill_became_law_unsigned',\n    'veto_overridden', 'executive_order', 'tie_breaking_vote', 'agreement_287g', 'matter_vetoed')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_actions",
+        "name": "executive_actions_scope_check",
+        "value": "scope ~ '^(US|[A-Z]{2})$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_actions",
+        "name": "executive_actions_holder_check",
+        "value": "(person_id is null) = (holder_basis is null)\n    and holder_basis in ('term_dates', 'term_dates_and_source')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_actions",
+        "name": "executive_actions_measure_check",
+        "value": "(kind in ('bill_signed', 'bill_vetoed', 'bill_line_item_veto', 'bill_pocket_veto', 'bill_became_law_unsigned',\n              'veto_overridden', 'matter_vetoed')) = (measure_key is not null)\n    and (measure_id is null or measure_key is not null)",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_actions",
+        "name": "executive_actions_model_check",
+        "value": "(kind = 'agreement_287g') = (agreement_model is not null)\n    and (agreement_model is null or agreement_model in ('jail_enforcement', 'task_force', 'warrant_service_officer'))",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_actions",
+        "name": "executive_actions_source_url_check",
+        "value": "source_url like 'https://%'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "executive_actions",
+        "name": "executive_actions_document_url_check",
+        "value": "document_url like 'https://%'",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

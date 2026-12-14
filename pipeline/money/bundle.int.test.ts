@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { join as joinPath } from 'node:path';
-import { BUNDLE_SCHEMA_REVISION } from '@citizenrun/shared';
+import { BUNDLE_SCHEMA_REVISION, STATE_LOBBYING_REVISION } from '@citizenrun/shared';
 import {
   EqualTreatmentSchema,
   KindManifestSchema,
@@ -35,6 +35,13 @@ import {
   writeStageOutput,
 } from './bundle-testing.ts';
 import { rawContext } from './raw-testing.ts';
+import {
+  FIXTURE_ENTITY,
+  conflictsFile,
+  employerYearRow,
+  officialRow,
+  writeLobbyingOutput,
+} from './__fixtures__/lobbying-state-bundle/zz-lobbying.ts';
 
 const VERSION = '20261204T120000Z-money';
 const dirs: string[] = [];
@@ -187,7 +194,7 @@ describe('runMoneyBundle', () => {
     expect(manifest?.checks.map((c) => c.name)).toEqual([
       'topic_lines_queue_open',
       'topic_references',
-      ...Array.from({ length: 14 }, (_, i) => `money_gate_${String(i + 1).padStart(2, '0')}`),
+      ...Array.from({ length: 15 }, (_, i) => `money_gate_${String(i + 1).padStart(2, '0')}`),
       'fec_reader_selftest',
       'personal_data',
     ]);
@@ -305,7 +312,9 @@ describe('runMoneyBundle', () => {
       JSON.parse(Buffer.from((await inner.getBytes(manifestKey)) ?? []).toString('utf8')),
     );
     expect(manifest.schema_revision).toBe(BUNDLE_SCHEMA_REVISION);
-    expect(BUNDLE_SCHEMA_REVISION).toBe(17);
+    expect(BUNDLE_SCHEMA_REVISION).toBe(21);
+    // The money kind's state lobbying file is a revision this build writes and loads (DL-S26).
+    expect(STATE_LOBBYING_REVISION).toBeLessThanOrEqual(BUNDLE_SCHEMA_REVISION);
     const pointer = KindPointerSchema.parse(
       JSON.parse(
         Buffer.from((await inner.getBytes('bundles/index/money.json')) ?? []).toString('utf8'),
@@ -1041,5 +1050,173 @@ describe('the build inputs', () => {
     ).toString('utf8');
     expect(attribution).not.toContain('Senate Office of Public Records cannot vouch');
     expect(attribution).not.toContain('House Clerk lobbying');
+  });
+});
+
+describe('the state lobbying rows', () => {
+  const NEXT = '20261204T120001Z-money';
+
+  it("two states' lobbying outputs give one bundle file with both states' rows", async () => {
+    const { bucket } = await getTestBucket('data');
+    await writeBundleInputs(bucket);
+    const wa = await writeLobbyingOutput(bucket, 'WA', [
+      employerYearRow('WA', 1),
+      officialRow('WA', 2),
+    ]);
+    const ny = await writeLobbyingOutput(bucket, 'NY', [employerYearRow('NY', 3)]);
+    const outcome = await run(bucket);
+    expect(failedNames(outcome)).toEqual([]);
+    expect(outcome.published).toBe(VERSION);
+    const rows = await bundleRows(bucket, VERSION, 'state_lobbying_rows');
+    expect(rows.map((row) => row.source_key)).toEqual([
+      'lobby:NY:zz-fixture-employers:3-2025',
+      'lobby:WA:zz-fixture-employers:1-2025',
+      'lobby:WA:zz-fixture-officials:2',
+    ]);
+    expect(rows[1]).toEqual(employerYearRow('WA', 1));
+    const manifest = await bucket.getJson(
+      bucketKeys.bundleFile(VERSION, 'manifest.json'),
+      KindManifestSchema,
+    );
+    const names = manifest?.files.map((f) => f.name) ?? [];
+    expect(names.indexOf('state_lobbying_rows')).toBe(names.indexOf('issue_money_lists') + 1);
+    expect(names.indexOf('label_changes')).toBe(names.indexOf('state_lobbying_rows') + 1);
+    expect(manifest?.files.find((f) => f.name === 'state_lobbying_rows')?.rows).toBe(3);
+    expect(manifest?.checks.find((c) => c.name === 'money_gate_15')).toEqual({
+      name: 'money_gate_15',
+      passed: true,
+      detail: 'checked 3 rows',
+    });
+    expect(Object.keys(manifest?.datasets ?? {})).toEqual(
+      expect.arrayContaining(['wa-pdc-lobby-employers', 'ny-lobby-bimonthly']),
+    );
+    const attribution = Buffer.from(
+      (await bucket.getBytes(bucketKeys.bundleFile(VERSION, 'ATTRIBUTION.md'))) ?? [],
+    ).toString('utf8');
+    expect(attribution).toContain('https://example.org/zz-lobbying/WA/employers');
+    // Each state's conflicts file is copied beside the funding reports.
+    for (const state of ['WA', 'NY']) {
+      expect(
+        JSON.parse(
+          Buffer.from(
+            (await bucket.getBytes(
+              `reports/funding/${VERSION}/lobbying-conflicts-${state}.json`,
+            )) ?? [],
+          ).toString('utf8'),
+        ),
+      ).toEqual(conflictsFile(state));
+    }
+    // The nothing-new rule counts each state's rows file among the inputs.
+    const last = await bucket.getJson('pipeline-state/funding/last-bundle.json', LastBundleSchema);
+    expect(last?.inputs.lobbying_wa).toBe(wa.files[0]?.sha256);
+    expect(last?.inputs.lobbying_ny).toBe(ny.files[0]?.sha256);
+    const same = await run(bucket);
+    expect(same.published).toBeNull();
+    expect(same.result.checks).toEqual([
+      { name: 'bundle_skipped', passed: true, detail: 'nothing_new' },
+    ]);
+    // A state whose output changed is new, with the s07-funding output unchanged (the daily run).
+    await writeLobbyingOutput(bucket, 'NY', [employerYearRow('NY', 3), employerYearRow('NY', 4)]);
+    const changed = await run(bucket);
+    expect(changed.published).toBe(NEXT);
+    expect(await bundleRows(bucket, NEXT, 'state_lobbying_rows')).toHaveLength(4);
+  });
+
+  it('a state with no output adds nothing and the bundle still publishes', async () => {
+    const { bucket } = await getTestBucket('data');
+    await writeBundleInputs(bucket);
+    await writeLobbyingOutput(bucket, 'WA', [employerYearRow('WA', 1)]);
+    // A failed run of another state leaves only its failure record: no output to read.
+    await bucket.putBytes(
+      'stage-out/s07-lobbying-state/NY/_failed-zz-run.json',
+      Buffer.from('{}', 'utf8'),
+      'application/json',
+    );
+    const outcome = await run(bucket);
+    expect(outcome.published).toBe(VERSION);
+    expect(
+      (await bundleRows(bucket, VERSION, 'state_lobbying_rows')).map((row) => row.scope),
+    ).toEqual(['WA']);
+    expect(await bucket.head(`reports/funding/${VERSION}/lobbying-conflicts-NY.json`)).toBeNull();
+  });
+
+  it('with no lobbying output the bundle lists no lobbying file, until a bundle has listed one', async () => {
+    const { bucket } = await getTestBucket('data');
+    await writeBundleInputs(bucket);
+    expect((await run(bucket)).published).toBe(VERSION);
+    const first = await bucket.getJson(
+      bucketKeys.bundleFile(VERSION, 'manifest.json'),
+      KindManifestSchema,
+    );
+    expect(first?.files.map((f) => f.name)).not.toContain('state_lobbying_rows');
+    expect(first?.checks.find((c) => c.name === 'money_gate_15')).toEqual({
+      name: 'money_gate_15',
+      passed: true,
+      detail: 'checked 0 rows',
+    });
+    // Once listed, a later bundle keeps the file, empty when no state has an output, so the
+    // loader clears the table instead of leaving it as it was.
+    await writeLobbyingOutput(bucket, 'WA', [employerYearRow('WA', 1)]);
+    expect((await run(bucket)).published).toBe(NEXT);
+    await bucket.delete([bucketKeys.stageMeta('s07-lobbying-state', 'WA')]);
+    const third = await run(bucket);
+    expect(third.published).toBe('20261204T120002Z-money');
+    const manifest = await bucket.getJson(
+      bucketKeys.bundleFile('20261204T120002Z-money', 'manifest.json'),
+      KindManifestSchema,
+    );
+    expect(manifest?.files.find((f) => f.name === 'state_lobbying_rows')?.rows).toBe(0);
+  });
+
+  it('gate 15 stops the publish on a fixture row with an unresolved entity key', async () => {
+    const { bucket } = await getTestBucket('data');
+    await writeBundleInputs(bucket);
+    await writeLobbyingOutput(bucket, 'WA', [
+      employerYearRow('WA', 1),
+      employerYearRow('WA', 5, { entity_key: 'fec:C99999999' }),
+    ]);
+    const outcome = await run(bucket);
+    expect(outcome.published).toBeNull();
+    expect(moneyBundleExitCode(outcome)).toBe(1);
+    expect(failedNames(outcome)).toEqual(['money_gate_15']);
+    expect(outcome.result.checks.find((c) => c.name === 'money_gate_15')?.detail).toBe(
+      '1 failing of 2: lobby:WA:zz-fixture-employers:5-2025 (entity_key names no donor_entities row of the bundle)',
+    );
+    expect(await keysOf(bucket, 'bundles/')).toEqual(['bundles/index/loader.json']);
+    expect(FIXTURE_ENTITY).toBe('fec:C99999101');
+  });
+
+  it('gate 15 refuses a duplicate key, a personal string and a row that does not parse', async () => {
+    const { bucket } = await getTestBucket('data');
+    await writeBundleInputs(bucket);
+    await writeLobbyingOutput(bucket, 'WA', [
+      employerYearRow('WA', 1),
+      employerYearRow('WA', 1),
+      officialRow('WA', 2, { amount_text: 'Write to fixture@example.org' }),
+      officialRow('WA', 3, { person_key: null }),
+    ]);
+    const outcome = await run(bucket);
+    expect(outcome.published).toBeNull();
+    expect(failedNames(outcome)).toEqual(['money_gate_15']);
+    const detail = outcome.result.checks.find((c) => c.name === 'money_gate_15')?.detail ?? '';
+    expect(detail).toContain('3 failing of 4');
+    expect(detail).toContain('lobby:WA:zz-fixture-employers:1-2025 (source_key is not unique)');
+    expect(detail).toContain('lobby:WA:zz-fixture-officials:2 (a string field looks personal)');
+    expect(detail).toContain('lobby:WA:zz-fixture-officials:3 (row does not parse)');
+    expect(detail).not.toContain('fixture@example.org');
+  });
+
+  it('a lobbying output whose rows file does not match its _meta.json stops with input:s07-lobbying-state', async () => {
+    const { bucket } = await getTestBucket('data');
+    await writeBundleInputs(bucket);
+    await writeLobbyingOutput(bucket, 'WA', [employerYearRow('WA', 1)]);
+    await bucket.putBytes(
+      'stage-out/s07-lobbying-state/WA/state_lobbying_rows.ndjson.gz',
+      ndjsonGz([employerYearRow('WA', 9)]),
+      'application/gzip',
+    );
+    const outcome = await run(bucket);
+    expect(outcome.published).toBeNull();
+    expect(failedNames(outcome)).toEqual(['input:s07-lobbying-state']);
   });
 });

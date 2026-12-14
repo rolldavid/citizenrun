@@ -1,4 +1,5 @@
-// Claims by the shared rule (PIPE-records-claims): `votes` claims with their evidence lists,
+// Claims by the shared rule (PIPE-records-claims): `votes` claims with their evidence lists, and
+// `prior_office_votes` claims for an earlier office's member row (step 8; PIPE-prior-office),
 // counted only through notCountedReason and countClaim of the shared record logic (INV-71), only for
 // a body at `directed`, and only once every family of the O-43 issues is signed (PC12B-62). The same
 // functions serve the records build, the bundle's recompute after corrections and the audit's
@@ -320,12 +321,15 @@ function memberClaim(
       ? counted.map((vote) => vote.date)
       : items.map((item) => item.rollCall.vote_date);
   const window = { from: dated.reduce(minDate), to: dated.reduce(maxDate) };
-  const counts = countClaim(counted, 'votes');
+  // The kind comes from the member row alone: a row with is_current false exists only for a
+  // reviewed earlier-office link (DATA-records-prior-office), so its claims are an earlier office's.
+  const kind: ClaimRow['kind'] = member.is_current ? 'votes' : 'prior_office_votes';
+  const counts = countClaim(counted, kind);
   return {
     claim: claimRow({
       member,
       family,
-      kind: 'votes',
+      kind,
       counts,
       notVoting: absences,
       window,

@@ -320,7 +320,8 @@ export type DumpTableName =
   | 'opencivicdata_billversion'
   | 'opencivicdata_billsponsorship'
   | 'opencivicdata_billsource'
-  | 'opencivicdata_searchablebill';
+  | 'opencivicdata_searchablebill'
+  | 'opencivicdata_billaction';
 
 export type DumpTableSpec = {
   readonly table: DumpTableName;
@@ -415,11 +416,39 @@ export const DUMP_TABLES: readonly DumpTableSpec[] = [
   },
 ];
 
+/**
+ * The bill actions table, read for executive actions only (PIPE-records-executive). The 2026-11
+ * dump's COPY statement lists its columns as `id, description, date, classification, "order",
+ * bill_id, organization_id`. It is kept apart from DUMP_TABLES, every table of which the votes
+ * ingest requires and reads; a run reads it by name through the same decoder.
+ */
+export const BILL_ACTION_TABLE: DumpTableSpec = {
+  table: 'opencivicdata_billaction',
+  columns: ['id', 'bill_id', 'organization_id', 'description', 'date', 'classification', 'order'],
+  readsRows: true,
+};
+
+/** The dump tables PIPE-records-executive reads beyond those of DUMP_TABLES. */
+export const EXECUTIVE_DUMP_TABLES: readonly DumpTableSpec[] = [BILL_ACTION_TABLE];
+
+/**
+ * The action classifications an executive action may carry; a bill action row holding none of
+ * them is dropped while the table streams.
+ */
+export const EXECUTIVE_ACTION_CLASSIFICATIONS = [
+  'executive-signature',
+  'executive-veto',
+  'executive-veto-line-item',
+  'became-law',
+  'veto-override-passage',
+] as const;
+export type ExecutiveActionClassification = (typeof EXECUTIVE_ACTION_CLASSIFICATIONS)[number];
+
 const SPEC_BY_TABLE: ReadonlyMap<DumpTableName, DumpTableSpec> = new Map(
-  DUMP_TABLES.map((spec) => [spec.table, spec]),
+  [...DUMP_TABLES, ...EXECUTIVE_DUMP_TABLES].map((spec) => [spec.table, spec]),
 );
 
-/** The columns stage 13 decodes from `table`. */
+/** The columns stage 13 decodes from `table` (DUMP_TABLES or EXECUTIVE_DUMP_TABLES). */
 export function dumpTableColumns(table: DumpTableName): readonly string[] {
   return SPEC_BY_TABLE.get(table)?.columns ?? [];
 }
@@ -451,13 +480,14 @@ export function parsePgTextArray(value: string): string[] {
 
 /**
  * One COPY text line split into its fields: only `wanted` are decoded and kept, each from its
- * position in `columns`. `lineNumber` names the line when its field count is wrong.
+ * position in `columns` (the order of the table's COPY statement, `copyColumns`). `lineNumber`
+ * names the line when its field count is wrong.
  */
 export function decodeCopyLine(
   line: string,
   columns: readonly string[],
   wanted: readonly string[],
-  lineNumber: number,
+  lineNumber = 0,
 ): DumpRow {
   const fields = line.split('\t');
   if (fields.length !== columns.length) {
@@ -514,22 +544,31 @@ async function* splitLines(
   }
 }
 
+export type InflateTableOptions = {
+  /** The table data entry's dump id, which the block repeats; absent: read and not checked. */
+  readonly dumpId?: number;
+  /** The archive's int width (`parseToc`); 4 when absent. */
+  readonly intSize?: number;
+};
+
 /**
  * The COPY text lines of a table's data block, inflated as they stream: the block type (data),
- * the dump id, then length-prefixed zlib chunks up to a zero length. Lines come without their
- * newline, up to the `\.` end marker or the end of the data.
+ * the dump id, then length-prefixed zlib chunks up to a zero length. Each line comes exactly as
+ * inflated, without its newline and with no escape decoded, up to the `\.` end marker (not
+ * yielded) or the end of the data. Only the line being read is held.
  */
-export async function* inflateCopyLines(
-  body: Readable,
-  expectDumpId: number,
-  intSize: number = DEFAULT_INT_SIZE,
+export async function* inflateTableLines(
+  range: Readable,
+  opts: InflateTableOptions = {},
 ): AsyncGenerator<string> {
-  const source = new ByteSource(body);
+  const intSize = opts.intSize ?? DEFAULT_INT_SIZE;
+  const source = new ByteSource(range);
   const type = (await source.take(1))[0];
   if (type !== BLOCK_DATA) {
     throw new DumpBlockInvalid(0);
   }
-  if ((await source.int(intSize)) !== expectDumpId) {
+  const dumpId = await source.int(intSize);
+  if (opts.dumpId !== undefined && dumpId !== opts.dumpId) {
     throw new DumpBlockInvalid(1);
   }
 
@@ -582,7 +621,11 @@ export async function* decodeTable(
   const wanted = dumpTableColumns(opts.table);
   requireColumns(opts.table, columns, wanted);
   let lineNumber = 0;
-  for await (const line of inflateCopyLines(range, opts.dumpId, opts.intSize)) {
+  const inflate: InflateTableOptions =
+    opts.intSize === undefined
+      ? { dumpId: opts.dumpId }
+      : { dumpId: opts.dumpId, intSize: opts.intSize };
+  for await (const line of inflateTableLines(range, inflate)) {
     lineNumber += 1;
     const row = decodeCopyLine(line, columns, wanted, lineNumber);
     if (keep(row)) {
@@ -624,4 +667,51 @@ export async function* decodeRestoredTable(
   if (columns === null) {
     throw new DumpTableMissing(table);
   }
+}
+
+// --- The bill actions table, filtered to executive actions ---
+
+/**
+ * The executive classifications a bill action row's `classification` array holds, in the order of
+ * EXECUTIVE_ACTION_CLASSIFICATIONS; empty when it holds none or is not an array literal.
+ */
+export function executiveClassesOf(row: DumpRow): ExecutiveActionClassification[] {
+  const value = row['classification'];
+  if (value === null || value === undefined) return [];
+  let classes: readonly string[];
+  try {
+    classes = parseTextArray(value);
+  } catch {
+    return [];
+  }
+  return EXECUTIVE_ACTION_CLASSIFICATIONS.filter((name) => classes.includes(name));
+}
+
+/** True for a bill action row that holds one of EXECUTIVE_ACTION_CLASSIFICATIONS. */
+export function isExecutiveBillAction(row: DumpRow): boolean {
+  const value = row['classification'];
+  if (value === null || value === undefined) return false;
+  // A cheap test first: most rows name no executive class at all.
+  if (!value.includes('executive-') && !value.includes('became-law') && !value.includes('veto-')) {
+    return false;
+  }
+  return executiveClassesOf(row).length > 0;
+}
+
+/**
+ * The bill actions table's byte range decoded as it streams, yielding only the rows that hold an
+ * executive classification and that `keep` accepts. `columns` is the order of the table's COPY
+ * statement. Nothing else of the table is held in memory or written to disk.
+ */
+export async function* decodeExecutiveBillActions(
+  range: Readable,
+  columns: readonly string[],
+  opts: { readonly dumpId: number; readonly intSize?: number },
+  keep: (row: DumpRow) => boolean = () => true,
+): AsyncGenerator<DumpRow> {
+  yield* decodeTable(range, columns, (row) => isExecutiveBillAction(row) && keep(row), {
+    table: BILL_ACTION_TABLE.table,
+    dumpId: opts.dumpId,
+    ...(opts.intSize === undefined ? {} : { intSize: opts.intSize }),
+  });
 }

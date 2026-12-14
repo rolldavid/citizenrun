@@ -1,16 +1,22 @@
 // Missouri's courts family (D-950): its fragment checked alone and its court offices expanded in
 // process over the saved units of Andrew (29003), Buchanan (29021), Clark (29045) and Platte (29165)
-// counties, with the family's rules part. Every expected value is written by hand from
+// counties, with the family's rules part; then the statute pass's court cases on the merged
+// template with the registered module (D-942). Every expected value is written by hand from
 // data/templates/mo/courts.yaml, the sections it cites and the part.
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { moRules } from '@citizenrun/rules/states/mo';
 import { moCourtsPart } from '@citizenrun/rules/states/mo/courts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { parse as parseYaml } from 'yaml';
 import { FAMILY_OFFICE_TYPES } from '../../templates/families.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import { StateTemplateSchema } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries, validateTemplateText } from '../../templates/validate.ts';
@@ -417,3 +423,261 @@ const EXPECTED_STATE_OFFICES: readonly (readonly unknown[])[] = [
   ],
   ['Circuit Judge, Circuit 6', 'trial-judge', 3, 6, false, 'county_union:MO:court-circuit-6'],
 ];
+
+describe('Missouri statute pass, court', () => {
+  // The merged template (data/templates/mo/) with the registered module, over the family's saved
+  // units. Every expected value is written by hand from the sections the court entries cite.
+  let merged: PilotRun;
+  let template: StateTemplate;
+
+  beforeAll(async () => {
+    const text = await readTemplateFile(join(repoRoot(), 'data', 'templates', 'mo'));
+    template = StateTemplateSchema.parse(parseYaml(text));
+    merged = await runPilotExpansion({
+      templatePath: join(repoRoot(), 'data', 'templates', 'mo'),
+      rules: moRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  const REVISOR = 'https://revisor.mo.gov/main/OneSection.aspx?section=';
+  const ART_V_14 =
+    'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2014&bid=31909&constit=y';
+  const ART_V_25C1 =
+    'https://revisor.mo.gov/main/PageSelect.aspx?section=V%20%20%20%2025(c)(1)&bid=31922&constit=y';
+
+  /** RSMo 565.035.1: the Supreme Court reviews every death sentence, after the trial court. */
+  const DEATH_SENTENCE_REVIEW = {
+    power_id: 'bail-and-sentencing',
+    relevance: 2,
+    quote:
+      'Whenever the death penalty is imposed in any case, and upon the judgment becoming final in the trial court, the sentence shall be reviewed on the record by the supreme court of Missouri.',
+    source_url: `${REVISOR}565.035`,
+  };
+  /** Mo. Const. art. V, sec. 14(a): the circuit court tries every criminal case. */
+  const CIRCUIT_CRIMINAL = {
+    power_id: 'bail-and-sentencing',
+    relevance: 3,
+    quote:
+      'The circuit courts shall have original jurisdiction over all cases and matters, civil and criminal.',
+    source_url: ART_V_14,
+  };
+  /** RSMo 534.060: a circuit judge hears an eviction only when assigned or designated. */
+  const CIRCUIT_EVICTIONS = {
+    power_id: 'housing-court',
+    relevance: 2,
+    quote:
+      'Such cases shall be heard and determined by associate circuit judges unless a circuit judge is transferred or assigned to hear such case or cases or unless the plaintiff pursuant to subsection 2 of section 478.250 has designated the case as one to be heard under the practice and procedure applicable before circuit judges.',
+    source_url: `${REVISOR}534.060`,
+  };
+  /** RSMo 544.455.1: release before an associate circuit judge or a judge, a shared power. */
+  const ASSOCIATE_RELEASE = {
+    power_id: 'bail-and-sentencing',
+    relevance: 2,
+    quote:
+      'Any person charged with a bailable offense, at his or her appearance before an associate circuit judge or judge may be ordered released pending trial, appeal, or other stage of the proceedings against him on his personal recognizance, unless the associate circuit judge or judge determines, in the exercise of his discretion, that such a release will not reasonably assure the appearance of the person as required.',
+    source_url: `${REVISOR}544.455`,
+  };
+  /** RSMo 534.060: the associate circuit judges of the county hear evictions. */
+  const ASSOCIATE_EVICTIONS = {
+    power_id: 'housing-court',
+    relevance: 3,
+    quote:
+      'Forcible entries and detainers, and unlawful detainers, may be heard and determined by any associate circuit judge of the county in which they are committed.',
+    source_url: `${REVISOR}534.060`,
+  };
+
+  const JANUARY_FIRST_AFTER = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+
+  function mergedCourtEntries(): readonly OfficeEntry[] {
+    return templateOfficeEntries(template)
+      .map(({ entry }) => entry)
+      .filter((e) => COURT_TYPES.has(e.office_type));
+  }
+
+  function mergedEntry(key: string): OfficeEntry {
+    return only(mergedCourtEntries().filter((e) => e.key === key));
+  }
+
+  function mergedOffice(unit: string, title: string) {
+    return only(officesOf(merged, unit).filter((o) => o.title === title));
+  }
+
+  function powersOf(unit: string, title: string) {
+    const slug = mergedOffice(unit, title).slug;
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => ({
+        power_id: p.power_id,
+        relevance: p.relevance,
+        quote: p.quote,
+        source_url: p.source_url,
+      }));
+  }
+
+  it('statute powers carry their quotes', () => {
+    expect(powersOf(STATE_KEY, 'Judge, Supreme Court of Missouri')).toEqual([
+      DEATH_SENTENCE_REVIEW,
+    ]);
+    // Circuit judges on the party ballot and under the nonpartisan court plan.
+    for (const title of [
+      'Circuit Judge, Circuit 1',
+      'Circuit Judge, Circuit 5, Division 2',
+      'Circuit Judge, Circuit 6',
+    ]) {
+      expect(powersOf(STATE_KEY, title), title).toEqual([CIRCUIT_CRIMINAL, CIRCUIT_EVICTIONS]);
+    }
+    // An associate circuit judge on the party ballot, those of a two-judge county, and Platte's,
+    // under the plan.
+    for (const [unit, title] of [
+      [ANDREW, 'Associate Circuit Judge, Andrew County'],
+      [BUCHANAN, 'Associate Circuit Judge, Buchanan County'],
+      [PLATTE, 'Associate Circuit Judge, Platte County'],
+    ] as const) {
+      expect(powersOf(unit, title), title).toEqual([ASSOCIATE_RELEASE, ASSOCIATE_EVICTIONS]);
+    }
+    // Every court entry of the merged template carries its kind's list: 81 circuit entries, 27
+    // associate entries (26 of the county type and the City of St. Louis's), the Supreme Court,
+    // and the three districts of the Court of Appeals with none.
+    const lists = new Map<string, number>();
+    for (const entry of mergedCourtEntries()) {
+      const list = entry.powers.map((p) => `${p.power}:${String(p.relevance)}:${p.citation}`);
+      const kind = entry.key.startsWith('circuit-')
+        ? 'circuit'
+        : entry.key.startsWith('associate-circuit-judge')
+          ? 'associate'
+          : entry.key;
+      const label = `${kind} ${list.join(' ')}`;
+      lists.set(label, (lists.get(label) ?? 0) + 1);
+    }
+    expect(Object.fromEntries(lists)).toEqual({
+      'supreme-court-judge bail-and-sentencing:2:RSMo 565.035.1': 1,
+      'court-of-appeals-eastern-district-judge ': 1,
+      'court-of-appeals-southern-district-judge ': 1,
+      'court-of-appeals-western-district-judge ': 1,
+      'circuit bail-and-sentencing:3:Mo. Const. art. V, sec. 14(a) housing-court:2:RSMo 534.060': 81,
+      'associate bail-and-sentencing:2:RSMo 544.455.1 housing-court:3:RSMo 534.060': 27,
+    });
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The appellate type has no default, and no id covers the Court of Appeals' general appellate
+    // jurisdiction (Mo. Const. art. V, sec. 3): no rows.
+    for (const title of [
+      'Judge, Missouri Court of Appeals, Eastern District',
+      'Judge, Missouri Court of Appeals, Western District',
+    ]) {
+      expect(powersOf(STATE_KEY, title), title).toEqual([]);
+    }
+    // No court office of the saved units (nine of the state, one of each county) keeps an
+    // unquoted default.
+    const courtSlugs = new Set(
+      merged.expand.offices.filter((o) => COURT_TYPES.has(o.office_type_id)).map((o) => o.slug),
+    );
+    expect(courtSlugs.size).toBe(13);
+    expect(
+      merged.expand.officePowers.filter((p) => courtSlugs.has(p.office_key) && p.quote === null),
+    ).toEqual([]);
+  });
+
+  it('trial courts sit on their county unions', () => {
+    // Andrew County lies in the Fifth Circuit (RSMo 478.370: "the counties of Buchanan and
+    // Andrew"), whose four divisions are elected separately on the circuit's union.
+    const set = only(template.county_sets.filter((s) => s.id === 'court-circuit-5'));
+    expect([...set.counties].sort()).toEqual(['29003', '29021']);
+    const union = 'county_union:MO:court-circuit-5';
+    expect(merged.expand.districts.some((d) => d.source_key === union)).toBe(true);
+    expect(
+      officesOf(merged, STATE_KEY)
+        .filter((o) => o.district_key === union)
+        .map((o) => [o.title, o.office_type_id, o.seats, o.term_years, o.partisan]),
+    ).toEqual([
+      ['Circuit Judge, Circuit 5, Division 1', 'trial-judge', 1, 6, true],
+      ['Circuit Judge, Circuit 5, Division 2', 'trial-judge', 1, 6, true],
+      ['Circuit Judge, Circuit 5, Division 3', 'trial-judge', 1, 6, true],
+      ['Circuit Judge, Circuit 5, Division 4', 'trial-judge', 1, 6, true],
+    ]);
+    // Platte County is the Sixth Circuit alone, under the plan: three judges standing for retention.
+    const platte = mergedOffice(STATE_KEY, 'Circuit Judge, Circuit 6');
+    expect([platte.seats, platte.partisan, platte.district_key]).toEqual([
+      3,
+      false,
+      'county_union:MO:court-circuit-6',
+    ]);
+  });
+
+  it('courts of one county are county offices', () => {
+    // The associate circuit judges, on each county's own district (RSMo 478.320.1 and .4).
+    for (const [unit, title, seats, partisan, district] of [
+      [ANDREW, 'Associate Circuit Judge, Andrew County', 1, true, 'tiger:county:29003'],
+      [BUCHANAN, 'Associate Circuit Judge, Buchanan County', 2, true, 'tiger:county:29021'],
+      [CLARK, 'Associate Circuit Judge, Clark County', 1, true, 'tiger:county:29045'],
+      [PLATTE, 'Associate Circuit Judge, Platte County', 3, false, 'tiger:county:29165'],
+    ] as const) {
+      const office = mergedOffice(unit, title);
+      expect(
+        [
+          office.office_type_id,
+          office.seats,
+          office.term_years,
+          office.partisan,
+          office.district_key,
+        ],
+        title,
+      ).toEqual(['trial-judge', seats, 4, partisan, district]);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // A judge retained at a general election stays for the full term "after December thirty-first
+    // following such election" (Mo. Const. art. V, sec. 25(c)(1)): every retention entry, the
+    // Supreme Court, the Court of Appeals, the plan circuits and the plan counties' associates.
+    const entries = mergedCourtEntries();
+    const retained = entries.filter((e) => e.schedule === 'mo_court_retention');
+    expect(retained).toHaveLength(24);
+    for (const entry of retained) {
+      expect(entry.term_start?.value, entry.key).toEqual(JANUARY_FIRST_AFTER);
+      expect([entry.term_start?.citation, entry.term_start?.source_url], entry.key).toEqual([
+        'Mo. Const. art. V, sec. 25(c)(1)',
+        ART_V_25C1,
+      ]);
+      expect(entry.term_start?.quote, entry.key).toContain(
+        'remain in office for the number of years after December thirty-first following such election',
+      );
+    }
+    // A circuit judge on the party ballot enters "on the first day in January next following
+    // their election" (RSMo 478.010.1).
+    const partisanCircuits = entries.filter((e) => e.schedule === 'mo_court_circuit');
+    expect(partisanCircuits).toHaveLength(75);
+    for (const entry of partisanCircuits) {
+      expect([entry.term_start?.value, entry.term_start?.citation], entry.key).toEqual([
+        JANUARY_FIRST_AFTER,
+        'RSMo 478.010.1',
+      ]);
+    }
+    // No section read states when an associate circuit judge on the party ballot takes office.
+    const partisanAssociates = entries.filter((e) => e.schedule === 'mo_court_associate');
+    expect(partisanAssociates).toHaveLength(13);
+    for (const entry of partisanAssociates) {
+      expect(entry.term_start, entry.key).toBeNull();
+    }
+    // The expansion's template output carries them as written.
+    const output = (key: string) =>
+      only(
+        templateOfficeEntries(merged.template.template)
+          .map(({ entry }) => entry)
+          .filter((e) => e.key === key),
+      ).term_start;
+    for (const key of [
+      'supreme-court-judge',
+      'circuit-1-judge',
+      'associate-circuit-judge-retention-3',
+    ]) {
+      expect(output(key), key).toEqual(mergedEntry(key).term_start);
+      expect(output(key)?.value, key).toEqual(JANUARY_FIRST_AFTER);
+    }
+    expect(output('associate-circuit-judge-1')).toBeNull();
+  });
+});

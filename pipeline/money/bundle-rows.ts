@@ -1,6 +1,6 @@
 // The rows `money-bundle` works on (PIPE-money-bundle step 2): the newest complete `s07-funding`
-// output, the cited-filing facts, the reports and queues money-build wrote, the raw reader's checks
-// and the last published `money` bundle. The B- files are read as objects and checked by the
+// output, the cited-filing facts, the reports and queues money-build wrote, the raw reader's checks,
+// each state's last good `s07-lobbying-state` output and the last published `money` bundle. The B- files are read as objects and checked by the
 // pipeline-side gates (gate 08 is the strict parse), so a bad row stops the publish with its gate.
 import { gunzipSync } from 'node:zlib';
 import {
@@ -27,7 +27,13 @@ import {
 } from '../lib/runner.ts';
 import type { RunContext, StageMeta } from '../lib/runner.ts';
 import { sha256Hex } from '../bundle/files.ts';
+import { listStageStates } from '../stages/shared/stage-io.ts';
 import { TOPIC_LINKS_FILE, TOPIC_LISTS_FILE, TOPIC_QUEUES_FILE } from './build.ts';
+import {
+  STATE_LOBBYING_CONFLICTS_FILE,
+  STATE_LOBBYING_ROWS_FILE,
+  STATE_LOBBYING_STAGE,
+} from './lobbying-state/run.ts';
 import { TopicQueuesSchema } from './topics.ts';
 import type { BEntityTopicLink, BIssueMoneyList, TopicQueueFile } from './topics.ts';
 import { FilingFactSchema, RawCheckLineSchema } from './types.ts';
@@ -343,4 +349,114 @@ export async function readTopicOutput(ctx: RunContext, meta: StageMeta): Promise
     throw new TopicOutputMissing(TOPIC_QUEUES_FILE);
   }
   return { links, lists, queues };
+}
+
+/** The bundle file of the state lobbying rows (B-state_lobbying_rows, DL-S26). */
+export const LOBBYING_FILE = 'state_lobbying_rows';
+
+/** One state's last good `s07-lobbying-state` output: its `_meta.json`, rows and conflicts file. */
+export type LobbyingStateOutput = {
+  readonly state: string;
+  readonly meta: StageMeta;
+  /** The rows as objects; money_gate_15 parses them. */
+  readonly rows: readonly Record<string, unknown>[];
+  /** `report-lobbying-conflicts.json` as written, or null when the output lists none. */
+  readonly conflicts: unknown;
+};
+
+/** A state's lobbying output that lacks its rows file or whose files do not match `_meta.json`. */
+export class LobbyingOutputInvalid extends Error {
+  override readonly name = 'LobbyingOutputInvalid';
+  readonly state: string;
+
+  constructor(state: string, file: string) {
+    super(`the ${STATE_LOBBYING_STAGE} output of ${state} lacks ${file}`);
+    this.state = state;
+  }
+}
+
+/**
+ * The `_meta.json` of every state with a complete `s07-lobbying-state` output, by state code. The
+ * runner keeps a state's last good output when a run fails, so a failed week still has one.
+ */
+export async function readLobbyingMetas(
+  ctx: RunContext,
+): Promise<readonly { state: string; meta: StageMeta }[]> {
+  const out: { state: string; meta: StageMeta }[] = [];
+  for (const state of await listStageStates(ctx, STATE_LOBBYING_STAGE)) {
+    const meta = await readStageMeta(ctx.bucket, STATE_LOBBYING_STAGE, state);
+    if (meta !== null) {
+      out.push({ state, meta });
+    }
+  }
+  return out;
+}
+
+/** The sha256 of each state's rows file, as `lobbying_<st>`: the bundle inputs of the nothing-new rule. */
+export function lobbyingInputs(
+  metas: readonly { state: string; meta: StageMeta }[],
+): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const { state, meta } of metas) {
+    const entry = meta.files.find((file) => file.name === STATE_LOBBYING_ROWS_FILE);
+    if (entry !== undefined) {
+      out[`lobbying_${state.toLowerCase()}`] = entry.sha256;
+    }
+  }
+  return out;
+}
+
+/**
+ * Each state's rows and conflicts file, read against its `_meta.json`. Throws
+ * LobbyingOutputInvalid naming the state when a file is absent or does not match.
+ */
+export async function readLobbyingOutputs(
+  ctx: RunContext,
+  metas: readonly { state: string; meta: StageMeta }[],
+): Promise<LobbyingStateOutput[]> {
+  const out: LobbyingStateOutput[] = [];
+  for (const { state, meta } of metas) {
+    if (!meta.files.some((file) => file.name === STATE_LOBBYING_ROWS_FILE)) {
+      throw new LobbyingOutputInvalid(state, STATE_LOBBYING_ROWS_FILE);
+    }
+    const rows: Record<string, unknown>[] = [];
+    try {
+      for await (const row of readStageRows(
+        ctx.bucket,
+        STATE_LOBBYING_STAGE,
+        state,
+        STATE_LOBBYING_ROWS_FILE,
+        LooseRowSchema,
+      )) {
+        rows.push(row);
+      }
+    } catch (error) {
+      if (
+        error instanceof StageOutputMismatchError ||
+        error instanceof StageOutputMissingError ||
+        error instanceof NdjsonLineError ||
+        error instanceof z.ZodError
+      ) {
+        throw new LobbyingOutputInvalid(state, STATE_LOBBYING_ROWS_FILE);
+      }
+      throw error;
+    }
+    let conflicts: unknown = null;
+    const entry = meta.files.find((file) => file.name === STATE_LOBBYING_CONFLICTS_FILE);
+    if (entry !== undefined) {
+      const bytes = await ctx.bucket.getBytes(
+        bucketKeys.stageOut(STATE_LOBBYING_STAGE, state, STATE_LOBBYING_CONFLICTS_FILE),
+      );
+      if (bytes === null || sha256Hex(bytes) !== entry.sha256) {
+        throw new LobbyingOutputInvalid(state, STATE_LOBBYING_CONFLICTS_FILE);
+      }
+      try {
+        conflicts = JSON.parse(Buffer.from(bytes).toString('utf8')) as unknown;
+      } catch {
+        throw new LobbyingOutputInvalid(state, STATE_LOBBYING_CONFLICTS_FILE);
+      }
+    }
+    out.push({ state, meta, rows, conflicts });
+  }
+  return out;
 }

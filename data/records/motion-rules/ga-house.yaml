@@ -1,0 +1,63 @@
+# DATA-records-motion-rules
+# Patterns never use named groups.
+body: ga-house
+version: '2026.1'
+rules:
+  - id: ga-house-agree-to-senate-version-as-amended-by-the-house
+    match:
+      {
+        question_pattern: '^Agree to (Senate|S) ?(Sub(stitute)?|Am(end(ment)?)?)( to (House|H) ?Sub(stitute)?)? as (House |H)?Am(end(ed)?)?( by House)?$',
+      }
+    kind: amendment
+  - id: ga-house-numbered-amendment
+    match: { question_pattern: '^AM \d+ \d+$' }
+    kind: amendment
+  - id: ga-house-unnamed-roll-call
+    match: { question_pattern: '^House Vote #\d+ - \d{4}(-\d{4})? (Regular|Special) Session$' }
+    kind: procedure
+  - id: ga-house-table
+    match: { question_pattern: '^Table$' }
+    kind: procedure
+  - id: ga-house-reconsider
+    match:
+      {
+        question_pattern: '^(Reconsider|Recon [HS][BR]s? \d+([,&]? (& )?\d+)*|[HS][BR] ?\d+( & [HS][BR] ?\d+)* Recon)$',
+      }
+    kind: procedure
+  - id: ga-house-previous-local-calendar
+    match: { question_pattern: '^Previous Local Calendar$' }
+    kind: procedure
+  - id: ga-house-remove-from-local-calendar
+    match: { question_pattern: '^Remove from Local Cal(endar)?/Vote Separately$' }
+    kind: procedure
+  - id: ga-house-immediately-transmit
+    match: { question_pattern: '^Immediately Transmit( to (the )?Governor)?$' }
+    kind: procedure
+  - id: ga-house-move-to-another-committee
+    match: { question_pattern: '^Move from \S+ to \S+$' }
+    kind: procedure
+  - id: ga-house-adjournment
+    match: { question_pattern: '^Adjournment$' }
+    kind: procedure
+  - id: ga-house-adopt-conference-report
+    match: { question_pattern: '^Adopt (CCR|Conference Comm(ittee|\.)? Report)$' }
+    kind: passage
+  - id: ga-house-agree-to-senate-version
+    match:
+      {
+        question_pattern: '^Agree to (Senate|S) ?(Sub(stitute)?|Am(end(ment)?)?)( to (House|H) ?(Sub(stitute)?|Am(end(ment)?)?)( to (Senate|S) ?Sub(stitute)?)?)?$',
+      }
+    kind: passage
+  - id: ga-house-local-calendar
+    match:
+      { question_pattern: '^(Supplemental )?Local Calendar( #\d+| Without [HS]Bs? \d+( & \d+)*)?$' }
+    kind: passage
+  - id: ga-house-passage
+    match: { question_pattern: '^(Passage|[HS]Bs \d+(, \d+)*,? & \d+ Passage)$' }
+    kind: passage
+  - id: ga-house-adopt-resolution
+    match:
+      question_pattern: '^(Adopt|Uncontested House Resolutions)$'
+      measure_types: [resolution, joint_resolution, concurrent_resolution]
+    kind: passage
+default: unknown

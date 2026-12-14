@@ -1,0 +1,35 @@
+# A fixture audit file in the shape of data/records/audits/<body key>.yaml for zz-senate: the
+# agent's recall run over every drawn measure, then the passed run whose composition_signed_on is
+# the body's audited_on.
+body: zz-senate
+runs:
+  - run_id: 00000000-0000-4000-8000-000000000901
+    drawn_on: '2026-11-10'
+    rubric_version: '2026.1'
+    recall_by: agent
+    labels: []
+    lines: []
+    recall:
+      - { measure: 'openstates:ocd-bill/00000000-0000-4000-8000-000000000201', belongs_under: climate }
+      - { measure: 'openstates:ocd-bill/00000000-0000-4000-8000-000000000202', belongs_under: climate }
+      - { measure: 'openstates:ocd-bill/00000000-0000-4000-8000-000000000203', belongs_under: climate }
+      - { measure: 'openstates:ocd-bill/00000000-0000-4000-8000-000000000204', belongs_under: climate }
+      - { measure: 'openstates:ocd-bill/00000000-0000-4000-8000-000000000205', belongs_under: climate }
+    composition_signed_on: null
+    result: in_progress
+    monthly: []
+  - run_id: 00000000-0000-4000-8000-000000000902
+    drawn_on: '2026-11-15'
+    rubric_version: '2026.1'
+    recall_by: owner
+    labels:
+      - { label: 'openstates:ocd-bill/00000000-0000-4000-8000-000000000201@tf783909241a7|climate|climate.emission-limits', verdict: correct }
+      - { label: 'openstates:ocd-bill/00000000-0000-4000-8000-000000000202@t5d74828274bf|climate|climate.emission-limits', verdict: correct }
+      - { label: 'openstates:ocd-bill/00000000-0000-4000-8000-000000000203@ta1c4cceca1db|climate|climate.emission-limits', verdict: correct }
+      - { label: 'openstates:ocd-bill/00000000-0000-4000-8000-000000000204@tebf597384cd3|climate|climate.emission-limits', verdict: correct }
+      - { label: 'openstates:ocd-bill/00000000-0000-4000-8000-000000000205@tae442de8330f|climate|climate.emission-limits', verdict: correct }
+    lines: []
+    recall: []
+    composition_signed_on: '2026-11-20'
+    result: passed
+    monthly: []

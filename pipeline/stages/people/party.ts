@@ -2,7 +2,14 @@
 // states a person's party, resolved with PIPE-confidence (`keepSources`). Two items of one
 // publisher family are one source (R1); a disagreement is kept in the proof and as a conflicts row.
 // Pure: no clock, no I/O. Evidence, conflicts and labels carry party keys and ids, never a name.
-import { PartySchema, SafeUrlSchema, nameKey, parseName, text } from '@citizenrun/shared';
+import {
+  PartySchema,
+  SafeUrlSchema,
+  nameKey,
+  nameKeyReadings,
+  parseName,
+  text,
+} from '@citizenrun/shared';
 import type { BFiling, BPerson, BResult, FieldMetaRow } from '@citizenrun/shared';
 import { z } from 'zod';
 import { resolve } from '../../lib/confidence.ts';
@@ -236,9 +243,9 @@ export type PartyEvidenceCounts = {
   result_since_unknown: number;
 };
 
-function candidateKey(name: string): string | null {
-  const parts = parseName(name, 'auto');
-  return nameKey(parts.first, parts.last);
+/** The name keys a candidate's name can be read as: a two-part surname with or without its hyphen. */
+function candidateKeys(name: string): readonly string[] {
+  return nameKeyReadings(parseName(name, 'auto'));
 }
 
 function daysBefore(date: string, days: number): string {
@@ -286,7 +293,7 @@ function resultEvidence(
         }
         winners += 1;
         // Only an exact nameKey counts: a near match is counted and dropped, never guessed.
-        if (personKey === null || candidateKey(candidate.name) !== personKey) {
+        if (personKey === null || !candidateKeys(candidate.name).includes(personKey)) {
           continue;
         }
         matched += 1;

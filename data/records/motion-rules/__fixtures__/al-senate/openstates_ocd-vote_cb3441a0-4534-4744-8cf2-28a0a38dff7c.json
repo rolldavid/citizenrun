@@ -1,0 +1,128 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-25 18:11:20.921892+00",
+      "2024-03-25 18:11:20.921915+00",
+      "{}",
+      "ocd-vote/cb3441a0-4534-4744-8cf2-28a0a38dff7c",
+      "",
+      "Roll of the S for Vote 57 on SR18 (2024 Regular Session)",
+      "{}",
+      "2024-02-20",
+      "fail",
+      "ocd-bill/351fbd86-2515-4509-9b57-243dc01d43f3",
+      null,
+      "c59e2de9-1d2e-4215-9029-a7333e7ac510",
+      "ocd-organization/ddf820b5-5246-46b3-a807-99b5914ad39f",
+      "0",
+      "2024-02-20#Roll of the S for Vote 57 on SR18 (2024 Regular Session)#Waggoner motion to Adopt - Adopted Roll Call 57#upper"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "f4452d77-2989-4b1e-95c0-cf7937e94f98",
+        "yes",
+        "24",
+        "ocd-vote/cb3441a0-4534-4744-8cf2-28a0a38dff7c"
+      ],
+      [
+        "9302bed1-1759-4b43-bf59-e37acd8c7c01",
+        "no",
+        "8",
+        "ocd-vote/cb3441a0-4534-4744-8cf2-28a0a38dff7c"
+      ],
+      [
+        "c81b8d64-93fb-478b-a7ef-af44c5aa2d32",
+        "abstain",
+        "0",
+        "ocd-vote/cb3441a0-4534-4744-8cf2-28a0a38dff7c"
+      ],
+      [
+        "f5ea6ff6-da79-4174-ae16-b60494ec1aba",
+        "not voting",
+        "3",
+        "ocd-vote/cb3441a0-4534-4744-8cf2-28a0a38dff7c"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2024-03-01 00:28:27.034145+00",
+      "2024-05-21 19:59:19.07668+00",
+      "{\"AL_BILL_ID\": \"3613241\"}",
+      "ocd-bill/351fbd86-2515-4509-9b57-243dc01d43f3",
+      "SR 18",
+      "SPECIAL ORDER CALENDAR",
+      "{resolution}",
+      "{\"SPECIAL ORDER CALENDAR\"}",
+      "ocd-organization/ddf820b5-5246-46b3-a807-99b5914ad39f",
+      "c59e2de9-1d2e-4215-9029-a7333e7ac510",
+      "2024-02-20T05:00:00+00:00",
+      "2024-02-20T05:00:00+00:00",
+      "Introduced",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "9f3e75a9-b135-4637-83bf-0a05fcf845bb",
+        "Introduced",
+        "",
+        "ocd-bill/351fbd86-2515-4509-9b57-243dc01d43f3",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

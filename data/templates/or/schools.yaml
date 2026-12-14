@@ -1,0 +1,125 @@
+# Oregon: school and education boards (PIPE-template-schema; a fragment of the folder data/templates/or/).
+schema_version: 1
+state: 'OR'
+calendar_pages:
+  - url: 'https://sos.oregon.gov/elections/Documents/current-elections-calendar.pdf'
+    scope: 'school_district'
+    notes: 'The Secretary of State elections calendar: the first and last days for district candidates, school, education service district and community college board members among them, to file under ORS 255.235.'
+government_types:
+  # School directors are elected at the regular district election, but each board has five or seven
+  # members as the board or the electors choose (ORS 332.011, 332.012), and seven only where the
+  # district has 300,000 people (332.015), which the listing does not give. No count is sourced for
+  # any unit, so each district takes PIPE-expand step 3's placeholder office.
+  - key: 'school-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '01 - ELEMENTARY ONLY'
+      - '02 - SECONDARY ONLY'
+      - '03 - ELEMENTARY AND SECONDARY'
+    elected:
+      value: true
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors332.html'
+      quote: 'at each regular district election described in ORS 255.335, school directors shall be elected for a term of four years to succeed the directors whose terms of office expire on June 30 of that year.'
+      citation: 'ORS 332.138'
+    offices: []
+  - key: 'community-college-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '04 - POST-SECONDARY'
+    elected:
+      value: true
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors341.html'
+      quote: 'At each regular district election, board members shall be elected for a term of four years to succeed the board members whose terms of office expire on June 30 of that year.'
+      citation: 'ORS 341.326(1)'
+    offices:
+      # Zones or positions are each district's own (ORS 341.327, 341.331), so the seven seats are one
+      # body elected in part at each regular district election (D-993 item 1). A community college
+      # service district is a community college district (341.005(5)).
+      - key: 'community-college-board'
+        office_type: 'community-college-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Education'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors341.html'
+            quote: 'The board shall be composed of seven members.'
+            citation: 'ORS 341.275(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors341.html'
+          quote: 'The board shall be composed of seven members.'
+          citation: 'ORS 341.275(1)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors341.html'
+          quote: 'At each regular district election, board members shall be elected for a term of four years to succeed the board members whose terms of office expire on June 30 of that year.'
+          citation: 'ORS 341.326(1)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 7
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors255.html'
+          quote: 'The term of a board member elected at the regular district election shall commence on the first day of July next following the election'
+          citation: 'ORS 255.335(4)'
+        schedule: 'or_school_regular'
+        track_set: 'or_school_district'
+        partisan:
+          value: false
+          source_url: 'https://sos.oregon.gov/elections/Documents/county-city-district-candidates.pdf'
+          quote: 'Municipal Judge, Board Member, Director of a District, all Special District offices'
+          citation: 'Oregon Secretary of State, County, City, and District Candidate Manual (Rev. 11/2025), Nonpartisan Offices'
+        powers: []
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors341.html'
+          quote: 'Members of the board shall receive no compensation for their services, but they shall be allowed the actual and necessary expenses incurred by them in the performance of their duties.'
+          citation: 'ORS 341.283(6)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'elector who resides in the district, and in the zone for a position elected or nominated by zone'
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors341.html'
+            quote: 'A person shall be qualified to be a candidate for election to the board if the person is an elector who resides in the district. If the district is zoned and the position sought is one elected or nominated by zone, the person also must reside in the zone from which the person is nominated.'
+            citation: 'ORS 341.326(2)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'not an employee of the community college district'
+            source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors341.html'
+            quote: 'No person who is an employee of the community college district shall be eligible to serve as a member of the board for the district by which the employee is employed.'
+            citation: 'ORS 341.275(2)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors341.html'
+          quote: 'At each regular district election, board members shall be elected for a term of four years to succeed the board members whose terms of office expire on June 30 of that year.'
+          citation: 'ORS 341.326(1)'
+  # An education service district's board has seven, nine or 11 members as the board resolves
+  # (ORS 334.025(1), (4)), so no count is sourced for any unit: each takes PIPE-expand step 3's
+  # placeholder office. The three pilot districts' boards are chosen by the component school boards
+  # and their own directors (334.105, 334.108); the type cannot set them apart by name.
+  - key: 'education-service-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '05 - SPECIAL OR VOCATIONAL EDUCATION'
+    elected:
+      value: true
+      source_url: 'https://www.oregonlegislature.gov/bills_laws/ors/ors334.html'
+      quote: 'members of the board shall be elected at the time of the regular district election described in ORS 255.335 for the term commencing July 1 as provided in ORS 334.090.'
+      citation: 'ORS 334.045(1)'
+    offices: []

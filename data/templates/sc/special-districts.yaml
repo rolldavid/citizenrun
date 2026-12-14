@@ -117,7 +117,17 @@ special_districts:
           source_url: 'https://www.scstatehouse.gov/code/t48c009.php'
           quote: 'The election must be nonpartisan and must be conducted by the county election commission at the same time as other county officers are elected in the general election.'
           citation: 'S.C. Code § 48-9-1220'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://www.scstatehouse.gov/code/t48c009.php'
+            quote: 'A soil and water conservation district organized under the provisions of this chapter and the commissioners thereof shall have the following powers, in addition to others granted in other sections of this chapter: (1) To conduct surveys, investigations and research relating to the character of soil erosion and floodwater and sediment damages, and to the conservation, development, utilization, and disposal of water, and the preventive and control measures and works of improvement needed, to publish the results of such surveys, investigations or research and to disseminate information concerning such preventive and control measures and works of improvement;'
+            citation: 'S.C. Code § 48-9-1270(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.scstatehouse.gov/code/t48c009.php'
+            quote: 'The commissioners may employ such additional employees and agents, permanent and temporary, as they may require and shall determine their qualifications, duties and compensation.'
+            citation: 'S.C. Code § 48-9-1250'
         pay:
           kind: 'none'
           amount_cents: 0

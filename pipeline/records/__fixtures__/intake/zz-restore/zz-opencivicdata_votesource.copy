@@ -1,0 +1,37 @@
+--
+-- PostgreSQL database dump
+--
+
+SET client_encoding = 'UTF8';
+
+COPY public.opencivicdata_votesource (id, note, url, vote_event_id) FROM stdin;
+zz-vs-100		https://www.zzleg.example/votes/100	ocd-vote/00000000-0000-4000-8000-000000000100
+zz-vs-101		https://www.zzleg.example/votes/101	ocd-vote/00000000-0000-4000-8000-000000000101
+zz-vs-102		https://www.zzleg.example/votes/102	ocd-vote/00000000-0000-4000-8000-000000000102
+zz-vs-103		https://www.zzleg.example/votes/103	ocd-vote/00000000-0000-4000-8000-000000000103
+zz-vs-104		https://www.zzleg.example/votes/104	ocd-vote/00000000-0000-4000-8000-000000000104
+zz-vs-105		https://www.zzleg.example/votes/105	ocd-vote/00000000-0000-4000-8000-000000000105
+zz-vs-106		https://www.zzleg.example/votes/106	ocd-vote/00000000-0000-4000-8000-000000000106
+zz-vs-107		https://www.zzleg.example/votes/107	ocd-vote/00000000-0000-4000-8000-000000000107
+zz-vs-108		https://www.zzleg.example/votes/108	ocd-vote/00000000-0000-4000-8000-000000000108
+zz-vs-109		https://www.zzleg.example/votes/109	ocd-vote/00000000-0000-4000-8000-000000000109
+zz-vs-110		https://www.zzleg.example/votes/110	ocd-vote/00000000-0000-4000-8000-000000000110
+zz-vs-111		https://www.zzleg.example/votes/111	ocd-vote/00000000-0000-4000-8000-000000000111
+zz-vs-112		https://www.zzleg.example/votes/112	ocd-vote/00000000-0000-4000-8000-000000000112
+zz-vs-113		https://www.zzleg.example/votes/113	ocd-vote/00000000-0000-4000-8000-000000000113
+zz-vs-114		https://www.zzleg.example/votes/114	ocd-vote/00000000-0000-4000-8000-000000000114
+zz-vs-115		https://www.zzleg.example/votes/115	ocd-vote/00000000-0000-4000-8000-000000000115
+zz-vs-116		https://www.zzleg.example/votes/116	ocd-vote/00000000-0000-4000-8000-000000000116
+zz-vs-117		https://www.zzleg.example/votes/117	ocd-vote/00000000-0000-4000-8000-000000000117
+zz-vs-118		https://www.zzleg.example/votes/118	ocd-vote/00000000-0000-4000-8000-000000000118
+zz-vs-119		https://www.zzleg.example/votes/119	ocd-vote/00000000-0000-4000-8000-000000000119
+zz-vs-120		https://www.zzleg.example/votes/120	ocd-vote/00000000-0000-4000-8000-000000000120
+zz-vs-121		https://www.zzleg.example/votes/121	ocd-vote/00000000-0000-4000-8000-000000000121
+zz-vs-122		https://www.zzleg.example/votes/122	ocd-vote/00000000-0000-4000-8000-000000000122
+zz-vs-130		https://www.zzleg.example/votes/130	ocd-vote/00000000-0000-4000-8000-000000000130
+zz-vs-190		https://www.zzleg.example/votes/190	ocd-vote/00000000-0000-4000-8000-000000000190
+zz-vs-201		https://Journal.ZZLeg.example/senate/201	ocd-vote/00000000-0000-4000-8000-000000000201
+zz-vs-202		https://Journal.ZZLeg.example/senate/202	ocd-vote/00000000-0000-4000-8000-000000000202
+zz-vs-301		https://www.zyleg.example/votes/301	ocd-vote/00000000-0000-4000-8000-000000000301
+\.
+

@@ -1,0 +1,113 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-02-15 02:03:47.12079+00",
+      "2023-12-07 08:11:53.930273+00",
+      "{}",
+      "ocd-vote/09615cd8-49cd-4b7b-a26a-de5973ea081a",
+      "",
+      "OTP",
+      "{passage}",
+      "2023-02-14T11:19:48-05:00",
+      "fail",
+      "ocd-bill/a297c445-8e43-4a75-9025-479c3b324612",
+      null,
+      "5a852c09-afa9-420d-b9c0-e471d94b5e1d",
+      "ocd-organization/3b857974-4029-4508-94d4-ce3b86c64602",
+      "0",
+      "2023H11"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "27b5c834-6e1e-4987-9d2e-6259f5ae872b",
+        "yes",
+        "183",
+        "ocd-vote/09615cd8-49cd-4b7b-a26a-de5973ea081a"
+      ],
+      [
+        "d1683b28-c907-40ce-8337-1bccd6d45a0b",
+        "no",
+        "185",
+        "ocd-vote/09615cd8-49cd-4b7b-a26a-de5973ea081a"
+      ],
+      [
+        "dd4442b9-9da8-45a4-b9c2-bbcb94779891",
+        "other",
+        "28",
+        "ocd-vote/09615cd8-49cd-4b7b-a26a-de5973ea081a"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-11 02:02:11.839714+00",
+      "2023-11-27 06:02:30.482687+00",
+      "{\"_code\": \"4015\"}",
+      "ocd-bill/a297c445-8e43-4a75-9025-479c3b324612",
+      "HB 418",
+      "relative to eliminating the rebates distributed by the energy efficiency fund.",
+      "{bill}",
+      "{}",
+      "ocd-organization/3b857974-4029-4508-94d4-ce3b86c64602",
+      "5a852c09-afa9-420d-b9c0-e471d94b5e1d",
+      "2023-01-10",
+      "2023-10-27",
+      "Died on Table, Session ended 10/26/2023  HJ 18",
+      "2023-02-14",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": []
+  }
+}

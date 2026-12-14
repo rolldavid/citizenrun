@@ -1,0 +1,176 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-30 23:32:05.462196+00",
+      "2026-10-30 23:32:05.462221+00",
+      "{}",
+      "ocd-vote/3e75bf97-704f-4860-8dd5-abe8f34b3c59",
+      "",
+      "Sells Concur In and Adopt - Adopted Roll Call 272",
+      "{}",
+      "2026-02-03",
+      "pass",
+      "ocd-bill/ddf8d025-e25c-497c-b6d4-2d1748a08261",
+      null,
+      "d7d6cbcd-e95e-4aa9-8fde-87e6ab47dd29",
+      "ocd-organization/74ad748b-f0a1-408f-9aa6-3319a868fd55",
+      "0",
+      "HB140#lower#272"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "c3ee4443-7106-4df8-9dba-373ea596db98",
+        "yes",
+        "103",
+        "ocd-vote/3e75bf97-704f-4860-8dd5-abe8f34b3c59"
+      ],
+      [
+        "92fb676d-c868-412d-9a58-418a03179564",
+        "no",
+        "0",
+        "ocd-vote/3e75bf97-704f-4860-8dd5-abe8f34b3c59"
+      ],
+      [
+        "c1f7629a-f3c2-40b5-b0c1-8795a768d0ce",
+        "abstain",
+        "1",
+        "ocd-vote/3e75bf97-704f-4860-8dd5-abe8f34b3c59"
+      ],
+      [
+        "9c714d32-a29e-4446-a2c0-dd485f79e781",
+        "not voting",
+        "0",
+        "ocd-vote/3e75bf97-704f-4860-8dd5-abe8f34b3c59"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-14 00:48:48.496833+00",
+      "2026-07-09 22:39:34.645321+00",
+      "{\"AL_BILL_ID\": \"22163656\"}",
+      "ocd-bill/ddf8d025-e25c-497c-b6d4-2d1748a08261",
+      "HB 140",
+      "County subdivisions; developer transfers to immediate family members, subdivision regulation exceptions limited to 24 months",
+      "{bill}",
+      "{\"Property & Estates\"}",
+      "ocd-organization/74ad748b-f0a1-408f-9aa6-3319a868fd55",
+      "d7d6cbcd-e95e-4aa9-8fde-87e6ab47dd29",
+      "2026-01-09T05:00:00+00:00",
+      "2026-02-12T05:00:00+00:00",
+      "Enacted",
+      "2026-02-03T05:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "70331bac-0469-44be-a540-59c2c49fd6c9",
+        "Introduced",
+        "",
+        "ocd-bill/ddf8d025-e25c-497c-b6d4-2d1748a08261",
+        "{}",
+        ""
+      ],
+      [
+        "48d28b2d-00e0-49ba-8647-3de7ffd65487",
+        "Engrossed",
+        "",
+        "ocd-bill/ddf8d025-e25c-497c-b6d4-2d1748a08261",
+        "{}",
+        ""
+      ],
+      [
+        "1416c7a9-2975-49d2-92c2-13dac68ecb96",
+        "Enrolled",
+        "",
+        "ocd-bill/ddf8d025-e25c-497c-b6d4-2d1748a08261",
+        "{}",
+        ""
+      ],
+      [
+        "0f169663-8c6d-4bdb-9540-f2a4307d7b38",
+        "Sessions motion to Adopt - Adopted Roll Call 212",
+        "",
+        "ocd-bill/ddf8d025-e25c-497c-b6d4-2d1748a08261",
+        "{}",
+        ""
+      ],
+      [
+        "b456bd14-6c08-4ebe-8df1-1628ebf425de",
+        "Motion to Adopt - Adopted Roll Call 63",
+        "",
+        "ocd-bill/ddf8d025-e25c-497c-b6d4-2d1748a08261",
+        "{}",
+        ""
+      ],
+      [
+        "11517729-200e-41a7-bb21-d54f3a686e76",
+        "Motion to Adopt - Adopted Roll Call 62",
+        "",
+        "ocd-bill/ddf8d025-e25c-497c-b6d4-2d1748a08261",
+        "{}",
+        ""
+      ],
+      [
+        "744b4f63-e549-4bf0-b3a0-6b81ed0bbe06",
+        "Reported Out Committee House of Origin-- Committee Amendment",
+        "",
+        "ocd-bill/ddf8d025-e25c-497c-b6d4-2d1748a08261",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

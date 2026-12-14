@@ -2,6 +2,7 @@
 // manifest of PIPE-ai-label. Collect routes each batch by its manifest's `purpose`.
 import {
   EXTRACT_PROMPT_VERSION,
+  EXTRACT_PROMPT_VERSIONS,
   LABEL_PROMPT_VERSIONS,
   SCREEN_PROMPT_VERSION,
   SECOND_PASS_PROMPT_VERSION,
@@ -9,7 +10,7 @@ import {
 } from '@citizenrun/ai';
 import { IsoInstantSchema } from '@citizenrun/shared';
 import { z } from 'zod';
-import { LabelQueueEntrySchema, Sha256 } from '../records/label-queue-entry.ts';
+import { LABEL_KINDS, LabelQueueEntrySchema, Sha256 } from '../records/label-queue-entry.ts';
 import { QueueEntrySchema, QueueRefSchema } from './queue.ts';
 
 const PageCustomIdSchema = z.string().regex(/^[0-9a-f]{40}[AB]$/);
@@ -24,6 +25,9 @@ export const PageManifestItemSchema = z.strictObject({
   fields: QueueEntrySchema.shape.fields,
   entry: QueueEntrySchema,
   reserved_micro_usd: z.int().min(0),
+  // Pass A: the instruction block its request carried, which collect records on the findings file;
+  // absent in a manifest written before prompt versions followed the page kind (`extract-v1`).
+  prompt_version: z.enum(EXTRACT_PROMPT_VERSIONS).optional(),
 });
 
 export const PageManifestSchema = z.strictObject({
@@ -40,8 +44,8 @@ export const PageManifestSchema = z.strictObject({
 });
 
 export const LabelManifestItemSchema = z.strictObject({
-  custom_id: z.string().regex(/^([LS][0-9a-f]{40}[AB]?|W[0-9a-f]{40})$/),
-  kind: z.enum(['label_a', 'label_b', 'issue_screen', 'own_words']),
+  custom_id: z.string().regex(/^([LS][0-9a-f]{40}[AB]?|[WT][0-9a-f]{40})$/),
+  kind: z.enum(LABEL_KINDS),
   text_sha256: Sha256,
   version_key: z.string().nullable(),
   body: z.string().nullable(),

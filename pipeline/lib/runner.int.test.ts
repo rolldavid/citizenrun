@@ -19,6 +19,15 @@ import {
 import type { RunContext, StageModule, StageResult } from './runner.ts';
 import { documentsStateKey, makeDocumentsStage } from '../records/documents.ts';
 import { fixtureDocumentsDeps } from '../records/__fixtures__/documents/zz-documents.ts';
+import { stateLobbyingModule } from '../cli.ts';
+import { LOBBYING_EDITIONS_KEY } from '../money/lobbying-state/editions.ts';
+import {
+  employerYear,
+  fixturePeople,
+  fixtureReview,
+  scriptedAdapter,
+} from '../money/lobbying-state/testing.ts';
+import type { ScriptedAdapterInput } from '../money/lobbying-state/testing.ts';
 
 const ENV: PipelineEnv = Object.freeze({
   DATA_BUCKET: 'unused',
@@ -294,5 +303,53 @@ describe('runStage', () => {
       'report-documents.json',
       'queue-documents.json',
     ]);
+  });
+
+  it('the state lobbying stage is a stage id of the runner: output and _meta.json, then its editions', async () => {
+    const { ctx, bucket } = await context();
+    const order: string[] = [];
+    const recording: DataBucket = {
+      ...bucket,
+      putJson(key, value, schema) {
+        order.push(key);
+        return bucket.putJson(key, value, schema);
+      },
+    };
+    const lobbying = (input: ScriptedAdapterInput) =>
+      stateLobbyingModule({
+        adapters: [scriptedAdapter({ ...input, state: 'WA' }).entry],
+        review: () => fixtureReview(),
+        people: () => Promise.resolve(fixturePeople()),
+      });
+    const good = { employerYears: [employerYear({ employerId: '11' })] };
+    const result = await runStage(lobbying(good), { ...ctx, bucket: recording }, ['WA'], {
+      dryRun: false,
+    });
+    expect(result.exitCode).toBe(0);
+    const metaKey = bucketKeys.stageMeta('s07-lobbying-state', 'WA');
+    expect(order.indexOf(LOBBYING_EDITIONS_KEY)).toBeGreaterThan(order.indexOf(metaKey));
+    expect(order.indexOf(metaKey)).toBeGreaterThan(-1);
+    expect(await verifyStageOutput(bucket, 's07-lobbying-state', 'WA')).toBe(true);
+    const meta = await readStageMeta(bucket, 's07-lobbying-state', 'WA');
+    expect(meta?.stage).toBe('s07-lobbying-state');
+    expect(meta?.files.map((f) => f.name)).toEqual([
+      'state_lobbying_rows',
+      'report.json',
+      'report-lobbying-conflicts.json',
+    ]);
+    // A failed dataset keeps the last good output and writes _failed-<run id>.json.
+    const failed = await runStage(
+      lobbying({ ...good, failOn: 'officialRecords' }),
+      { ...ctx, runId: 'zz-run-2', bucket },
+      ['WA'],
+      { dryRun: false },
+    );
+    expect(failed.exitCode).toBe(1);
+    expect(await readStageMeta(bucket, 's07-lobbying-state', 'WA')).toEqual(meta);
+    expect(
+      (await keys(bucket)).some((key) =>
+        key.startsWith('stage-out/s07-lobbying-state/WA/_failed-'),
+      ),
+    ).toBe(true);
   });
 });

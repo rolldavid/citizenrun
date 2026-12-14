@@ -1,0 +1,10 @@
+{
+  "url": "https://video.dos.ny.gov/lg/handbook/html/city_government.html",
+  "fetchedAt": "2026-12-14T16:40:00.000Z",
+  "sha256": "88409bd3207bb80a8220d94ff67a31c536275133d9ea57a08af8a834a9ad8d98",
+  "contentType": "text/html",
+  "originalSha256": "bb6c1b53527ac8fd6c7cb9273c511037302386933d8a2af3a7abf95c3ef3e817",
+  "transformations": [
+    "cut to the chapter's table form_of_city_government_table, with the page title"
+  ]
+}

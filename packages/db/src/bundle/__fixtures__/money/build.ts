@@ -3,8 +3,8 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { BUNDLE_SCHEMA_VERSION, ISSUE_IDS, LOADER_SCHEMA_REVISION } from '@citizenrun/shared';
-import { KindManifestSchema, MONEY_FILES_R7 } from '@citizenrun/shared/kinds';
-import type { KindManifest, MoneyFileName, MoneyFileNameR7 } from '@citizenrun/shared/kinds';
+import { KindManifestSchema, MONEY_KIND_FILES } from '@citizenrun/shared/kinds';
+import type { KindManifest, MoneyFileName, MoneyKindFileName } from '@citizenrun/shared/kinds';
 import {
   comparisonKey,
   entityLinkKey,
@@ -28,7 +28,7 @@ import { putTestObject } from '../../../testing/index.ts';
 // C999999nn (giver) or C999998nn (recipient) id, the one candidate is H9ZZ00001, and the people,
 // office and election are the live rows the test inserted. No real person, committee or filing.
 
-export type MoneyFixtureRows = { [F in MoneyFileNameR7]?: Record<string, unknown>[] };
+export type MoneyFixtureRows = { [F in MoneyKindFileName]?: Record<string, unknown>[] };
 /** Live keys the test inserted. */
 export type MoneyFixtureWorld = {
   personA: string;
@@ -618,7 +618,7 @@ export function buildMoneyFixture(rows: MoneyFixtureRows, opts: MoneyFixtureOpti
   const version = opts.version ?? FIXTURE_MONEY_VERSION;
   const files = new Map<string, Uint8Array>();
   const entries: KindManifest['files'] = [];
-  for (const name of MONEY_FILES_R7) {
+  for (const name of MONEY_KIND_FILES) {
     const fileRows = rows[name];
     if (fileRows === undefined) {
       continue;
@@ -666,7 +666,7 @@ export function buildMoneyFixture(rows: MoneyFixtureRows, opts: MoneyFixtureOpti
 }
 
 /** The bundle with one byte of `file` flipped; the manifest keeps the old SHA-256. */
-export function corruptFile(fx: MoneyFixture, file: MoneyFileNameR7): MoneyFixture {
+export function corruptFile(fx: MoneyFixture, file: MoneyKindFileName): MoneyFixture {
   const path = `${file}.ndjson.gz`;
   const bytes = fx.files.get(path);
   if (bytes === undefined) {
@@ -722,7 +722,7 @@ export type MoneyGateCase = {
   readonly build: (w: MoneyFixtureWorld) => {
     rows: MoneyFixtureRows;
     options?: MoneyFixtureOptions;
-    corrupt?: MoneyFileNameR7;
+    corrupt?: MoneyKindFileName;
   };
 };
 

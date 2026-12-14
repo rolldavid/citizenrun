@@ -1,0 +1,379 @@
+schema_version: 1
+state: AL
+calendar_pages:
+  - url: https://www.sos.alabama.gov/alabama-votes/voter/election-information
+    scope: city
+    notes: The Secretary of State's election information pages, one per year, which post the Fair Campaign Practices Act filing calendars of the municipal elections and their runoffs, with separate calendars for municipalities whose elections a local act sets at another time.
+  - url: https://phenixcityal.gov/government/city-clerks-office/elections
+    scope: city
+    notes: The Phenix City clerk's elections page, which posts the city's notice of election, its election calendar and the municipal elections manual the city distributes.
+government_types:
+  - key: municipality
+    kind: city
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/SB93-enr.pdf
+      quote: 'in all cities and towns at the general election to be held at the time provided by law, and quadrennially thereafter, there shall be elected a mayor'
+      citation: 'Code of Ala. 1975, 11-43-2(a)(1)'
+    offices:
+      - key: municipal-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^(?!(Auburn|Birmingham|Dothan|Mobile|Tuscaloosa) city$)'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/SB93-enr.pdf
+            quote: 'in all cities and towns at the general election to be held at the time provided by law, and quadrennially thereafter, there shall be elected a mayor'
+            citation: 'Code of Ala. 1975, 11-43-2(a)(1)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/SB93-enr.pdf
+          quote: 'in all cities and towns at the general election to be held at the time provided by law, and quadrennially thereafter, there shall be elected a mayor'
+          citation: 'Code of Ala. 1975, 11-43-2(a)(1)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 11
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: mon
+            year_offset: 0
+          source_url: https://phenixcityal.gov/wp-content/uploads/2025/03/Elections-Manual-2025.pdf
+          quote: 'Municipal officials elected at regular elections shall assume the duties of their respective offices on the first Monday in November following their election'
+          citation: 'Code of Ala. 1975, 11-46-21(c)'
+        schedule: al_muni_regular
+        track_set: al_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://phenixcityal.gov/wp-content/uploads/2025/03/Elections-Manual-2025.pdf
+          quote: 'It should be noted that the state legislature, in 1971, abolished primary elections of political parties in cities and towns having less than 300,000 inhabitants.'
+          citation: 'Code of Ala. 1975, 11-46-3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: a resident and qualified elector of the city or town when qualifying, residing in it during the term
+            source_url: https://phenixcityal.gov/wp-content/uploads/2025/03/Elections-Manual-2025.pdf
+            quote: 'every mayor, councilmember and officer elected by the whole electorate of the city or town shall be a resident and qualified elector of the city or town at the time they qualify to run for office and shall reside within the limits of the city or town during the term of office.'
+            citation: 'Code of Ala. 1975, 11-43-1'
+          - kind: residency
+            value: a resident of the municipality for at least 90 days before the election
+            source_url: https://phenixcityal.gov/wp-content/uploads/2025/03/Elections-Manual-2025.pdf
+            quote: 'all candidates must have been residents of the municipality for at least 90 days prior to the election and be a qualified elector at the time of filing of the statement of candidacy.'
+            citation: 'Code of Ala. 1975, 11-46-22(b) and 11-46-25'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: municipal-council
+        office_type: city-council
+        applies_to:
+          name_pattern: '^(?!(Auburn|Birmingham|Dothan|Mobile|Tallassee|Tuscaloosa) city$)'
+          population_min: null
+          population_max: 11999
+        title: '{jurisdiction} Council'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/SB93-enr.pdf
+            quote: 'In all cities and towns having a population of less than 12,000 inhabitants according to the last or any subsequent federal census, the legislative functions shall be exercised by the mayor and five aldermen.'
+            citation: 'Code of Ala. 1975, 11-43-2(b)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://phenixcityal.gov/wp-content/uploads/2025/03/Elections-Manual-2025.pdf
+          quote: 'Section 11-46-21(a), Code of Alabama 1975 provides that the regular municipal elections in cities and towns shall be held on the fourth Tuesday in August 2025 and quadrennially thereafter.'
+          citation: 'Code of Ala. 1975, 11-43-2(d) and 11-46-21(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 11
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: mon
+            year_offset: 0
+          source_url: https://phenixcityal.gov/wp-content/uploads/2025/03/Elections-Manual-2025.pdf
+          quote: 'Municipal officials elected at regular elections shall assume the duties of their respective offices on the first Monday in November following their election'
+          citation: 'Code of Ala. 1975, 11-46-21(c)'
+        schedule: al_muni_regular
+        track_set: al_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://phenixcityal.gov/wp-content/uploads/2025/03/Elections-Manual-2025.pdf
+          quote: 'It is further provided that the election of members of municipal governing bodies in cities and towns of less than 300,000 inhabitants shall be by and on a nonpartisan ballot.'
+          citation: 'Code of Ala. 1975, 11-46-3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: a resident and qualified elector of the city or town when qualifying, residing in it during the term
+            source_url: https://phenixcityal.gov/wp-content/uploads/2025/03/Elections-Manual-2025.pdf
+            quote: 'every mayor, councilmember and officer elected by the whole electorate of the city or town shall be a resident and qualified elector of the city or town at the time they qualify to run for office and shall reside within the limits of the city or town during the term of office.'
+            citation: 'Code of Ala. 1975, 11-43-1'
+          - kind: residency
+            value: a resident of the municipality for at least 90 days before the election
+            source_url: https://phenixcityal.gov/wp-content/uploads/2025/03/Elections-Manual-2025.pdf
+            quote: 'all candidates must have been residents of the municipality for at least 90 days prior to the election and be a qualified elector at the time of filing of the statement of candidacy.'
+            citation: 'Code of Ala. 1975, 11-46-22(b) and 11-46-25'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: phenix-city-council-at-large
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Phenix City city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member at Large'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://phenixcityal.gov/?p=30413
+            quote: 'an election for the purpose of electing a Mayor at Large, a Councilmember at Large, and Councilmembers for District One, District Two and District Three to the City Council of the City of Phenix City, Alabama'
+            citation: 'City of Phenix City, Notice of Election of Councilmembers, election of August 26, 2025'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://phenixcityal.gov/wp-content/uploads/2025/03/Elections-Manual-2025.pdf
+          quote: 'Section 11-46-21(a), Code of Alabama 1975 provides that the regular municipal elections in cities and towns shall be held on the fourth Tuesday in August 2025 and quadrennially thereafter.'
+          citation: 'Code of Ala. 1975, 11-46-21(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 11
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: mon
+            year_offset: 0
+          source_url: https://phenixcityal.gov/wp-content/uploads/2025/03/Elections-Manual-2025.pdf
+          quote: 'Municipal officials elected at regular elections shall assume the duties of their respective offices on the first Monday in November following their election'
+          citation: 'Code of Ala. 1975, 11-46-21(c)'
+        schedule: al_muni_regular
+        track_set: al_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://phenixcityal.gov/wp-content/uploads/2025/03/Elections-Manual-2025.pdf
+          quote: 'It is further provided that the election of members of municipal governing bodies in cities and towns of less than 300,000 inhabitants shall be by and on a nonpartisan ballot.'
+          citation: 'Code of Ala. 1975, 11-46-3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: a resident and qualified elector of the city when qualifying, residing in it during the term
+            source_url: https://phenixcityal.gov/wp-content/uploads/2025/03/Elections-Manual-2025.pdf
+            quote: 'every mayor, councilmember and officer elected by the whole electorate of the city or town shall be a resident and qualified elector of the city or town at the time they qualify to run for office and shall reside within the limits of the city or town during the term of office.'
+            citation: 'Code of Ala. 1975, 11-43-1'
+          - kind: residency
+            value: a resident of the municipality for at least 90 days before the election
+            source_url: https://phenixcityal.gov/wp-content/uploads/2025/03/Elections-Manual-2025.pdf
+            quote: 'all candidates must have been residents of the municipality for at least 90 days prior to the election and be a qualified elector at the time of filing of the statement of candidacy.'
+            citation: 'Code of Ala. 1975, 11-46-22(b) and 11-46-25'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: phenix-city-council-district
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Phenix City city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 3
+            source_url: https://phenixcityal.gov/?p=30413
+            quote: 'an election for the purpose of electing a Mayor at Large, a Councilmember at Large, and Councilmembers for District One, District Two and District Three to the City Council of the City of Phenix City, Alabama'
+            citation: 'City of Phenix City, Notice of Election of Councilmembers, election of August 26, 2025'
+          label_pattern: 'District {n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://phenixcityal.gov/wp-content/uploads/2025/03/Elections-Manual-2025.pdf
+          quote: 'Section 11-46-21(a), Code of Alabama 1975 provides that the regular municipal elections in cities and towns shall be held on the fourth Tuesday in August 2025 and quadrennially thereafter.'
+          citation: 'Code of Ala. 1975, 11-46-21(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 11
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: mon
+            year_offset: 0
+          source_url: https://phenixcityal.gov/wp-content/uploads/2025/03/Elections-Manual-2025.pdf
+          quote: 'Municipal officials elected at regular elections shall assume the duties of their respective offices on the first Monday in November following their election'
+          citation: 'Code of Ala. 1975, 11-46-21(c)'
+        schedule: al_muni_regular
+        track_set: al_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://phenixcityal.gov/wp-content/uploads/2025/03/Elections-Manual-2025.pdf
+          quote: 'It is further provided that the election of members of municipal governing bodies in cities and towns of less than 300,000 inhabitants shall be by and on a nonpartisan ballot.'
+          citation: 'Code of Ala. 1975, 11-46-3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: a resident of the ward from which elected, during the term
+            source_url: https://phenixcityal.gov/wp-content/uploads/2025/03/Elections-Manual-2025.pdf
+            quote: 'Councilmembers elected from wards are required to reside within the limits of the wards from which they were elected during their terms of office.'
+            citation: 'Code of Ala. 1975, 11-43-1'
+          - kind: residency
+            value: a resident of the municipality, or of the district for a districted seat, for at least 90 days before the election
+            source_url: https://phenixcityal.gov/?p=30413
+            quote: 'Any qualified elector who will have resided within the municipality, or if the municipality is districted, within the district from which he or she seeks election, for a period of at least 90 days on election day may qualify to run for office'
+            citation: 'Code of Ala. 1975, 11-46-22(b)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: tallassee-council-ward
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Tallassee city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 7
+            source_url: https://www.tallasseeal.gov/?p=1951
+            quote: 'an election for the purpose of electing a Mayor, City Council Members from Ward 1, Ward 2, Ward 3, Ward 4, Ward 5, Ward 6, Ward 7'
+            citation: 'City of Tallassee, Notice of Elections of Municipal Officers, election of August 25, 2020'
+          label_pattern: 'Ward {n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://phenixcityal.gov/wp-content/uploads/2025/03/Elections-Manual-2025.pdf
+          quote: 'Section 11-46-21(a), Code of Alabama 1975 provides that the regular municipal elections in cities and towns shall be held on the fourth Tuesday in August 2025 and quadrennially thereafter.'
+          citation: 'Code of Ala. 1975, 11-46-21(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 11
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: mon
+            year_offset: 0
+          source_url: https://phenixcityal.gov/wp-content/uploads/2025/03/Elections-Manual-2025.pdf
+          quote: 'Municipal officials elected at regular elections shall assume the duties of their respective offices on the first Monday in November following their election'
+          citation: 'Code of Ala. 1975, 11-46-21(c)'
+        schedule: al_muni_regular
+        track_set: al_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://phenixcityal.gov/wp-content/uploads/2025/03/Elections-Manual-2025.pdf
+          quote: 'It is further provided that the election of members of municipal governing bodies in cities and towns of less than 300,000 inhabitants shall be by and on a nonpartisan ballot.'
+          citation: 'Code of Ala. 1975, 11-46-3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: a resident of the ward from which elected, during the term
+            source_url: https://phenixcityal.gov/wp-content/uploads/2025/03/Elections-Manual-2025.pdf
+            quote: 'Councilmembers elected from wards are required to reside within the limits of the wards from which they were elected during their terms of office.'
+            citation: 'Code of Ala. 1975, 11-43-1'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: municipal-council-placeholder
+        office_type: city-council
+        applies_to:
+          name_pattern: '^(?!(Auburn|Birmingham|Dothan|Mobile|Tuscaloosa) city$)'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://phenixcityal.gov/wp-content/uploads/2025/03/Elections-Manual-2025.pdf
+          quote: 'Section 11-46-21(a), Code of Alabama 1975 provides that the regular municipal elections in cities and towns shall be held on the fourth Tuesday in August 2025 and quadrennially thereafter.'
+          citation: 'Code of Ala. 1975, 11-43-2(d) and 11-46-21(a)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 11
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: mon
+            year_offset: 0
+          source_url: https://phenixcityal.gov/wp-content/uploads/2025/03/Elections-Manual-2025.pdf
+          quote: 'Municipal officials elected at regular elections shall assume the duties of their respective offices on the first Monday in November following their election'
+          citation: 'Code of Ala. 1975, 11-46-21(c)'
+        schedule: al_muni_regular
+        track_set: al_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://phenixcityal.gov/wp-content/uploads/2025/03/Elections-Manual-2025.pdf
+          quote: 'It is further provided that the election of members of municipal governing bodies in cities and towns of less than 300,000 inhabitants shall be by and on a nonpartisan ballot.'
+          citation: 'Code of Ala. 1975, 11-46-3'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: a resident of the municipality for at least 90 days before the election
+            source_url: https://phenixcityal.gov/wp-content/uploads/2025/03/Elections-Manual-2025.pdf
+            quote: 'all candidates must have been residents of the municipality for at least 90 days prior to the election and be a qualified elector at the time of filing of the statement of candidacy.'
+            citation: 'Code of Ala. 1975, 11-46-22(b) and 11-46-25'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true

@@ -1,0 +1,120 @@
+# Wisconsin: party offices and precinct seats, one fragment of the state template (PIPE-template-schema, D-950).
+# Each party with a separate partisan primary ballot elects its committeemen and committeewomen, one
+# per election district, and its county committee's officers at a combined meeting of the county
+# committee and the party's members, held between the partisan primary and the next April 1
+# (Wis. Stat. 8.17(1) and (5)(b)). No party office is on a public ballot and no paper for one is
+# filed with an election officer: the selection is a party meeting, and the offices have no
+# election and no filing track (D-318).
+schema_version: 1
+state: WI
+party_committee:
+  selection:
+    value: party_meeting
+    source_url: https://docs.legis.wisconsin.gov/statutes/statutes/8/17
+    quote: At this meeting, the party committeemen or committeewomen and the county committee offices of chairperson, vice chairperson, secretary and treasurer shall be filled by election by the incumbent committeemen, committeewomen and other party members present and voting, each of whom is entitled to one vote.
+    citation: Wis. Stat. 8.17(5)(b)
+  # The statute's unit is the election district: each village, town and city, or an aldermanic
+  # district or ward in the larger municipalities (8.17(1)(b)).
+  unit: district
+  seats_rule:
+    value: one committeeman or committeewoman of each party from each election district (each village, town and city, or each aldermanic district or ward in cities, villages and towns of more than 7,500)
+    source_url: https://docs.legis.wisconsin.gov/statutes/statutes/8/17
+    quote: Each political party shall elect one committeeman or committeewoman from each election district.
+    citation: Wis. Stat. 8.17(1)(b)
+  # The term ends at the meeting after each partisan primary (8.17(4)); no section states it in years.
+  term_years: null
+  # The five parties with a separate ballot at the partisan primary of 11 August 2026, in the
+  # order of the Clark County Clerk's notice of partisan primary and sample ballot; 8.17(1)(a)
+  # applies to every party qualifying for a separate ballot under 5.62(1)(b) or (2).
+  parties:
+    - republican
+    - democratic
+    - constitution
+    - libertarian
+    - wisconsin_green
+  offices:
+    # One office per county party stands for the committeemen and committeewomen of its election
+    # districts, as data/templates/wa.yaml writes precinct committee officers (P5 item 6).
+    - key: committeeman-committeewoman
+      office_type: party-precinct-committee
+      applies_to: null
+      title: '{jurisdiction} Committeeman or Committeewoman'
+      seats:
+        arrangement: at_large
+        count:
+          value: 1
+          source_url: https://docs.legis.wisconsin.gov/statutes/statutes/8/17
+          quote: Each political party shall elect one committeeman or committeewoman from each election district.
+          citation: Wis. Stat. 8.17(1)(b)
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years: null
+      term_limit_terms: null
+      schedule: wi_party_meeting
+      track_set: wi_party_meeting
+      partisan:
+        value: true
+        source_url: https://docs.legis.wisconsin.gov/statutes/statutes/8/17
+        quote: Political parties qualifying for a separate ballot under s. 5.62 (1) (b) or (2) shall elect their party committeemen and committeewomen as provided under sub. (5) (b).
+        citation: Wis. Stat. 8.17(1)(a)
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility:
+        - kind: min_age
+          value: '18'
+          source_url: https://docs.legis.wisconsin.gov/statutes/statutes/8/17
+          quote: To be eligible to serve as its committeeman or committeewoman, an individual shall be, at the time of filing nomination papers or at the time of appointment under this section, a resident of the election district which he or she is chosen to represent and shall be at least 18 years of age.
+          citation: Wis. Stat. 8.17(1)(b)
+        - kind: residency
+          value: resident of the election district he or she is chosen to represent
+          source_url: https://docs.legis.wisconsin.gov/statutes/statutes/8/17
+          quote: To be eligible to serve as its committeeman or committeewoman, an individual shall be, at the time of filing nomination papers or at the time of appointment under this section, a resident of the election district which he or she is chosen to represent and shall be at least 18 years of age.
+          citation: Wis. Stat. 8.17(1)(b)
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+    # The four county committee offices the combined meeting fills (8.17(5)(b)), as one office of
+    # four seats.
+    - key: county-committee-officer
+      office_type: party-committee
+      applies_to: null
+      title: '{jurisdiction} County Committee Officer'
+      seats:
+        arrangement: at_large
+        count:
+          value: 4
+          source_url: https://docs.legis.wisconsin.gov/statutes/statutes/8/17
+          quote: At this meeting, the party committeemen or committeewomen and the county committee offices of chairperson, vice chairperson, secretary and treasurer shall be filled by election by the incumbent committeemen, committeewomen and other party members present and voting, each of whom is entitled to one vote.
+          citation: Wis. Stat. 8.17(5)(b)
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years: null
+      term_limit_terms: null
+      schedule: wi_party_meeting
+      track_set: wi_party_meeting
+      partisan:
+        value: true
+        source_url: https://docs.legis.wisconsin.gov/statutes/statutes/8/17
+        quote: Political parties qualifying for a separate ballot under s. 5.62 (1) (b) or (2) shall elect their party committeemen and committeewomen as provided under sub. (5) (b).
+        citation: Wis. Stat. 8.17(1)(a)
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility:
+        - kind: party_member
+          value: a member in good standing of the party
+          source_url: https://docs.legis.wisconsin.gov/statutes/statutes/8/17
+          quote: They are required to be party members in good standing.
+          citation: Wis. Stat. 8.17(5)(b)
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null

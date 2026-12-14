@@ -980,6 +980,6 @@ describe('loadMoneyBundle', () => {
       fixture: { version: 'sample-20261116T120000Z-money' },
     });
     expect(result.stats.gates.every((gate) => gate.passed)).toBe(true);
-    expect(result.stats.gates).toHaveLength(18);
+    expect(result.stats.gates).toHaveLength(19);
   });
 });

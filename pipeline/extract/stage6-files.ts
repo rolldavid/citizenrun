@@ -67,6 +67,16 @@ export const HolderRowSchema = z.strictObject({
   quote: text(2000),
   evidence_kind: z.enum(['page', 'scanned']),
   checked_at: IsoInstantSchema,
+  // The holder's seat and term end where the same page states them (`holder_seat`,
+  // `holder_term_end`), each with the quote that names the holder; absent when not stated. The
+  // term end is as written: `YYYY-MM-DD`, or `YYYY-MM` when the page gives no day.
+  seat_label: text(60).optional(),
+  seat_quote: text(2000).optional(),
+  term_end: z
+    .string()
+    .regex(/^\d{4}-(?:0[1-9]|1[0-2])(?:-(?:0[1-9]|[12]\d|3[01]))?$/)
+    .optional(),
+  term_end_quote: text(2000).optional(),
 });
 
 export const S06_EXTRACT_FILES = {

@@ -205,4 +205,38 @@ describe('the value must come from the quote', () => {
       true,
     );
   });
+
+  it('a term end states its year: a whole date as a date mention, a month as a month mention', () => {
+    for (const quote of [
+      'Fixture Person, District 3, term ends December 31, 2027',
+      'term expires Dec. 31, 2027',
+      'term expires 31 December 2027',
+      'term expires 12/31/2027',
+      'term expires 2027-12-31',
+    ]) {
+      expect(holds('holder_term_end', '2027-12-31', quote)).toBe(true);
+    }
+    // A day with no year is not a term end: the year anchors the seat's cycle.
+    expect(holds('holder_term_end', '2027-12-31', 'term ends December 31')).toBe(false);
+    expect(holds('holder_term_end', '2027-12-31', 'term ends December 31, 2028')).toBe(false);
+    expect(holds('holder_term_end', '2027-12-31', 'term ends December 2027')).toBe(false);
+    for (const quote of [
+      'Fixture Person, term ends December 2027',
+      'term ends Dec. 2027',
+      'term ends December, 2027',
+      'term ends 12/2027',
+      'term ends 2027-12',
+    ]) {
+      expect(holds('holder_term_end', '2027-12', quote)).toBe(true);
+    }
+    expect(holds('holder_term_end', '2027-12', 'term ends 2027')).toBe(false);
+    expect(holds('holder_term_end', '2027-12', 'term ends December 2028')).toBe(false);
+    expect(holds('holder_term_end', '2027-12', 'term ends 2027-12-31')).toBe(false);
+    expect(holds('holder_term_end', '2027-01', 'term ends 11/2027')).toBe(false);
+  });
+
+  it('a seat label is text the quote holds', () => {
+    expect(holds('holder_seat', 'District 3', 'Fixture Person, district 3')).toBe(true);
+    expect(holds('holder_seat', 'District 3', 'Fixture Person, Ward 3')).toBe(false);
+  });
 });

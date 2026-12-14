@@ -3,6 +3,7 @@ name: pipeline-money
 on:
   schedule:
     - cron: '37 10 * * 1' # weekly: reports-pull, then money-bulk to money-bundle, then promote
+    - cron: '47 10 * * *' # daily: money-lobbying for the states whose sources changed, then money-bundle (D-945)
     - cron: '37 11 * * *' # daily: the spending files while a federal election is within 60 days
     - cron: '41 12 2 1,4,7,10 *' # quarterly: money-conduits, then the weekly steps
   workflow_dispatch:
@@ -22,6 +23,7 @@ on:
             money-build,
             money-bundle,
             money-state,
+            money-lobbying,
           ]
         default: money-conduits
       environment:
@@ -43,7 +45,7 @@ on:
         type: boolean
         default: false
       state:
-        description: A state code, for money-state
+        description: A state code, for money-state; for money-lobbying, all or a comma list of state codes (WA,NY), empty for all
         type: string
         default: ''
 
@@ -126,6 +128,12 @@ jobs:
       - id: state
         name: money-state
         run: pnpm run pipeline money-state --state all
+      # Every state with a reviewed lobbying table, whether or not a source changed (D-945); a
+      # failed money-state does not hold it back.
+      - id: lobbying
+        name: money-lobbying
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: pnpm run pipeline money-lobbying --state all
       - id: bundle
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: pnpm run pipeline money-bundle --exports-dir "$RUNNER_TEMP/money-exports" --artifact-dir "$RUNNER_TEMP/money-artifact"
@@ -201,6 +209,62 @@ jobs:
           retention-days: 1
           if-no-files-found: error
 
+  lobbying:
+    needs: reports-pull
+    # A skipped reports-pull (no production yet) must not skip this job. No container: the state
+    # lobbying readers fetch with the pipeline's fetcher only.
+    if: ${{ !cancelled() && vars.RAILWAY_STAGING_READY == 'true' && github.event.schedule == '47 10 * * *' && needs.reports-pull.result != 'failure' }}
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 180
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      PIPELINE_HOST_DAILY_CAP: '0'
+    outputs:
+      version: ${{ steps.published.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      # The change test (D-945): a state runs only when a dataset's edition or its agency's
+      # download page changed. Standard output also carries the logger's lines; only changed=
+      # reaches the output. A state that fails keeps its last output and fails the job, and the
+      # states that changed are still bundled (the steps below run after a failure, never after a
+      # cancel).
+      - id: lobbying
+        run: |
+          set -o pipefail
+          pnpm -s run pipeline money-lobbying --state all --if-changed | while IFS= read -r line; do printf '%s\n' "$line" >&2; printf '%s\n' "$line"; done | grep -E '^changed=(true|false)$' >> "$GITHUB_OUTPUT"
+      - if: ${{ !cancelled() && steps.lobbying.outputs.changed == 'true' }}
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          name: money-exports
+          path: ${{ runner.temp }}/money-exports
+      - if: ${{ !cancelled() && steps.lobbying.outputs.changed == 'true' }}
+        run: pnpm run pipeline money-bundle --exports-dir "$RUNNER_TEMP/money-exports" --artifact-dir "$RUNNER_TEMP/money-artifact"
+      # Writes version= (empty) when nothing was published, changed=false included.
+      - id: published
+        if: ${{ !cancelled() }}
+        run: |
+          f="$RUNNER_TEMP/money-artifact/promote.json"
+          if [ -f "$f" ]; then
+            echo "version=$(node -e 'process.stdout.write(JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")).version)' "$f")" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=" >> "$GITHUB_OUTPUT"
+          fi
+      - if: ${{ !cancelled() && vars.RAILWAY_PRODUCTION_READY == 'true' && steps.published.outputs.version != '' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: money-${{ steps.published.outputs.version }}
+          path: ${{ runner.temp }}/money-artifact
+          retention-days: 1
+          if-no-files-found: error
+
   dispatch:
     if: ${{ github.event_name == 'workflow_dispatch' && vars.RAILWAY_STAGING_READY == 'true' && inputs.command != 'money-notice-list' }}
     runs-on: ubuntu-24.04
@@ -245,6 +309,10 @@ jobs:
             echo "$COMMITTEE" | grep -Eq '^C[0-9]{8}$' || { echo "committee must be C and 8 digits"; exit 2; }
             one="--committee $COMMITTEE"
           fi
+          states="${STATE:-all}"
+          if [ "$states" != all ]; then
+            echo "$states" | grep -Eq '^[A-Z]{2}(,[A-Z]{2})*$' || { echo "state must be all or state codes"; exit 2; }
+          fi
           out="$RUNNER_TEMP/money.log"
           # Runs one pipeline command, its lines also kept for the done line's counts.
           p() { pnpm run pipeline "$@" $dry 2>&1 | tee -a "$out"; }
@@ -261,6 +329,7 @@ jobs:
                 echo "$STATE" | grep -Eq '^[A-Z]{2}$' || { echo "state must be two capital letters"; exit 2; }
                 [ "$DRY_RUN" = true ] && { echo "money-state has no dry run"; exit 2; }
                 pnpm run pipeline money-state --state "$STATE" 2>&1 | tee -a "$out" ;;
+              'money-lobbying') p money-lobbying --state "$states" ;;
               *) echo "unknown command"; exit 2 ;;
             esac
             exit 0
@@ -314,8 +383,8 @@ jobs:
       - run: pnpm run pipeline money-notice-list
 
   promote:
-    needs: [weekly, daily]
-    if: ${{ !cancelled() && vars.RAILWAY_PRODUCTION_READY == 'true' && (needs.weekly.outputs.version != '' || needs.daily.outputs.version != '') }}
+    needs: [weekly, lobbying, daily]
+    if: ${{ !cancelled() && vars.RAILWAY_PRODUCTION_READY == 'true' && (needs.weekly.outputs.version != '' || needs.lobbying.outputs.version != '' || needs.daily.outputs.version != '') }}
     runs-on: ubuntu-24.04
     environment: production
     timeout-minutes: 30
@@ -327,12 +396,12 @@ jobs:
       DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
       PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
       PIPELINE_HOST_DAILY_CAP: '0'
-      VERSION: ${{ needs.weekly.outputs.version || needs.daily.outputs.version }}
+      VERSION: ${{ needs.weekly.outputs.version || needs.lobbying.outputs.version || needs.daily.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: money-${{ needs.weekly.outputs.version || needs.daily.outputs.version }}
+          name: money-${{ needs.weekly.outputs.version || needs.lobbying.outputs.version || needs.daily.outputs.version }}
           path: ${{ runner.temp }}/money-artifact
       - run: pnpm run pipeline promote --version "$VERSION" --from "$RUNNER_TEMP/money-artifact"

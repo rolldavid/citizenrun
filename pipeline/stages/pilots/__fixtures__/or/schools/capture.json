@@ -1,0 +1,27 @@
+{
+  "state": "OR",
+  "counties": [
+    "41025",
+    "41045",
+    "41047",
+    "41051"
+  ],
+  "captured_at": "2026-12-09T08:49:50.480Z",
+  "stage1_finished_at": "2026-12-06T18:19:40.597Z",
+  "stage2_finished_at": "2026-12-04T11:39:04.499Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 8,
+    "districts": 11,
+    "district_fallbacks": 4,
+    "geometry": 11,
+    "listing": 7,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the rows of the counties 41025, 41045, 41047, 41051 and the state's own jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Cut to 7 units: four school districts, two education service districts and Portland Community College, with the state.",
+    "Kept no stage 2 office ref: the school offices read none."
+  ]
+}

@@ -451,3 +451,47 @@ describe('MD courts rules', () => {
     expect(rules.certificationDate({ office, contest: GENERAL_2026 })).toBeNull();
   });
 });
+
+describe('MD courts statute pass', () => {
+  it('retention contests are retention', () => {
+    // Art. IV, § 5A(c) and (d): the continuance in office of a justice or an appellate judge is
+    // approved or rejected at a general election; § 5A(e): the voters vote yes or no, without
+    // opposition. Election Law § 5-301(f)(2): no certificate of candidacy is filed for it.
+    for (const office of [SUPREME_COURT_JUSTICE, APPELLATE_JUDGE_AT_LARGE]) {
+      const found = rules.contests({ office: fixtureOffice('MD', office, 'hand'), year: 2026 });
+      expect(found.map((c) => [c.date, c.kind, c.party, c.electsOutright])).toEqual([
+        ['2026-11-03', 'retention', null, false],
+      ]);
+      expect(tracksFor(office, { date: '2026-11-03', kind: 'retention', party: null })).toEqual([]);
+    }
+  });
+
+  it('no retention without an anchored year', () => {
+    // Every continuance question is put at a general election (art. IV, § 5A(c), (d)), and art.
+    // XVII, § 2 holds the general elections in even years only: an odd year has no question. Which
+    // even year a seat is up follows its judge's appointment, which no source states (D-923).
+    for (const year of [2025, 2027, 2029]) {
+      expect(contestsOf(SUPREME_COURT_JUSTICE, year), String(year)).toEqual([]);
+      expect(contestsOf(APPELLATE_JUDGE_AT_LARGE, year), String(year)).toEqual([]);
+    }
+  });
+
+  it('judicial contests follow their cycle', () => {
+    // The orphans' courts are elected with the Governor every fourth year (art. XVII, §§ 2, 3):
+    // 2026 and 2030, never 2028. The circuit judges' primary and general election fall in every
+    // even year (art. IV, § 3; Election Law § 8-201), never in an odd one.
+    expect(contestsOf(ORPHANS_COURT_JUDGE, 2026)).toEqual([
+      ['2026-06-23', 'primary', 'democratic'],
+      ['2026-06-23', 'primary', 'republican'],
+      ['2026-11-03', 'general', null],
+    ]);
+    expect(contestsOf(ORPHANS_COURT_JUDGE, 2028)).toEqual([]);
+    expect(contestsOf(ORPHANS_COURT_JUDGE, 2030).map(([date]) => date)).toEqual([
+      '2030-06-25',
+      '2030-06-25',
+      '2030-11-05',
+    ]);
+    expect(contestsOf(CIRCUIT_JUDGE, 2027)).toEqual([]);
+    expect(contestsOf(CIRCUIT_JUDGE, 2028).map(([, kind]) => kind)).toEqual(['primary', 'general']);
+  });
+});

@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-04-15 03:03:31.408302+00",
+      "2023-12-07 08:10:57.381824+00",
+      "{}",
+      "ocd-vote/fc6f63f5-a866-4adf-8c96-08da9a2b66a5",
+      "",
+      "Ought To Pass w/ Amendment - Remainder",
+      "{passage}",
+      "2023-03-30T00:00:00-04:00",
+      "pass",
+      "ocd-bill/f51fcb07-fa1b-496f-87ee-3cb0c221e9ca",
+      null,
+      "5a852c09-afa9-420d-b9c0-e471d94b5e1d",
+      "ocd-organization/c95932a0-2ac1-4f14-a0c4-ade8568daac6",
+      "0",
+      "2023S37"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "ad2e5722-eea0-4898-af36-d34f24f62dbf",
+        "yes",
+        "13",
+        "ocd-vote/fc6f63f5-a866-4adf-8c96-08da9a2b66a5"
+      ],
+      [
+        "e76ac095-d8f6-4878-8825-eb56d0d1ed22",
+        "no",
+        "10",
+        "ocd-vote/fc6f63f5-a866-4adf-8c96-08da9a2b66a5"
+      ],
+      [
+        "849d9b4a-94dd-4a6b-830d-9d5341eea011",
+        "other",
+        "1",
+        "ocd-vote/fc6f63f5-a866-4adf-8c96-08da9a2b66a5"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-25 02:02:21.252571+00",
+      "2023-11-27 06:05:04.967638+00",
+      "{\"_code\": \"4030\"}",
+      "ocd-bill/f51fcb07-fa1b-496f-87ee-3cb0c221e9ca",
+      "SB 238",
+      "relative to prescribing opioids via telehealth medicine.",
+      "{bill}",
+      "{}",
+      "ocd-organization/c95932a0-2ac1-4f14-a0c4-ade8568daac6",
+      "5a852c09-afa9-420d-b9c0-e471d94b5e1d",
+      "2023-01-24",
+      "2023-06-01",
+      "Sen. Birdsell Moved Nonconcur with the House Amendment, MA, VV; 06/01/2023;  SJ 16",
+      "2023-05-18",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "5b7b920a-290a-4947-8d1d-cbb5f769c6a3",
+        "Amendment #2023-1454h",
+        "",
+        "ocd-bill/f51fcb07-fa1b-496f-87ee-3cb0c221e9ca",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

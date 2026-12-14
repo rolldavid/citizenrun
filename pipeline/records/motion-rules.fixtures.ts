@@ -46,6 +46,8 @@ import type { RollCallFacts } from './select.ts';
 import type { IngestRollCall, RollCallRow, VersionRow } from './types.ts';
 import { tieVersions } from './versions.ts';
 import { appendAll } from '../lib/arrays.ts';
+import { loadRecordsFiles } from '../lib/data-files-records.ts';
+import { runLocalActionFixtures } from './local-fixtures.ts';
 
 export function fixturesDir(body: string): string {
   return join(dataDir(), 'records', 'motion-rules', '__fixtures__', body);
@@ -622,10 +624,26 @@ export async function runBodyFixtures(
   return results;
 }
 
+const LOCAL_FOLDER = /^legistar_([a-z0-9]+(?:-[a-z0-9]+)*)$/;
+const LOCAL_BODY = /^legistar:([a-z0-9]+(?:-[a-z0-9]+)*)$/;
+
+/** The clients with a `legistar_<client>` fixture folder, sorted. */
+async function localFixtureClients(repoRoot: string): Promise<string[]> {
+  const dir = join(repoRoot, 'data', 'records', 'motion-rules', '__fixtures__');
+  if (!existsSync(dir)) return [];
+  const clients: string[] = [];
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    const client = entry.isDirectory() ? LOCAL_FOLDER.exec(entry.name)?.[1] : undefined;
+    if (client !== undefined) clients.push(client);
+  }
+  return clients.sort();
+}
+
 /**
  * TEST-records-motion-rules: every `data/records/motion-rules/<body>.yaml` present, its cases
  * under `__fixtures__/<body>/` read with their sources' parsers, each compared with its
- * `expected.yaml` row.
+ * `expected.yaml` row; then every local client's `__fixtures__/legistar_<client>/` cases through
+ * its action table (runLocalActionFixtures).
  */
 export async function runMotionRuleFixtures(repoRoot: string): Promise<FixtureResult[]> {
   const files = loadMotionRulesSync(join(repoRoot, 'data'));
@@ -634,11 +652,24 @@ export async function runMotionRuleFixtures(repoRoot: string): Promise<FixtureRe
     const rules = files.get(body);
     if (rules !== undefined) appendAll(results, await runBodyFixtures(repoRoot, body, rules));
   }
+  for (const client of await localFixtureClients(repoRoot)) {
+    appendAll(results, await runLocalActionFixtures(repoRoot, client));
+  }
   return results;
 }
 
-/** True when the body has a rule file and at least one case, and every case passes. */
+/**
+ * True when the body has at least one case and every case passes: a chamber with its rule file;
+ * a local body (`legistar:<client>`) with its client's `legistar-clients.yaml` entry.
+ */
 export async function motionRulesPass(repoRoot: string, bodyKey: string): Promise<boolean> {
+  const client = LOCAL_BODY.exec(bodyKey)?.[1];
+  if (client !== undefined) {
+    const clients = loadRecordsFiles(repoRoot).legistarClients ?? [];
+    if (!clients.some((entry) => entry.client === client)) return false;
+    const results = await runLocalActionFixtures(repoRoot, client);
+    return results.length > 0 && results.every((result) => result.pass);
+  }
   const rules = loadMotionRulesSync(join(repoRoot, 'data')).get(bodyKey);
   if (rules === undefined) return false;
   const results = await runBodyFixtures(repoRoot, bodyKey, rules);

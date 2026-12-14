@@ -1,0 +1,146 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-04-05 06:55:42.827458+00",
+      "2026-11-19 09:55:08.043691+00",
+      "{}",
+      "ocd-vote/1fd6d63b-ad9f-4fce-968c-86c881989b49",
+      "House Vote #436 - 2025-2026 Regular Session",
+      "SBs 234,  235,  & 336 Passage",
+      "{passage}",
+      "2025-04-04",
+      "pass",
+      "ocd-bill/d60d69c6-f062-4b56-9c98-02ab84fd910e",
+      null,
+      "a1cf08ff-31aa-4da1-ba16-d4192184be05",
+      "ocd-organization/f94ae35f-f161-4599-b603-e7737dc8c93f",
+      "0",
+      "SB 336 in 2025_26#2025-04-04#House Vote #436 - 2025-2026 Regular Session"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "2c2b5ede-5952-4683-9c1c-acd8bd469718",
+        "yes",
+        "147",
+        "ocd-vote/1fd6d63b-ad9f-4fce-968c-86c881989b49"
+      ],
+      [
+        "16f43283-f434-4c2c-8203-15a23016a50f",
+        "no",
+        "2",
+        "ocd-vote/1fd6d63b-ad9f-4fce-968c-86c881989b49"
+      ],
+      [
+        "0b54d266-b0d1-4dde-ad97-647a5ae4250a",
+        "other",
+        "31",
+        "ocd-vote/1fd6d63b-ad9f-4fce-968c-86c881989b49"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-03-14 05:25:45.34851+00",
+      "2026-11-19 08:55:26.934243+00",
+      "{\"guid\": 71343}",
+      "ocd-bill/d60d69c6-f062-4b56-9c98-02ab84fd910e",
+      "SB 336",
+      "Dade County; school district ad valorem taxes; homestead exemption",
+      "{bill}",
+      "{}",
+      "ocd-organization/3b9777f2-c2fb-48e1-83bf-66fc7a17492e",
+      "a1cf08ff-31aa-4da1-ba16-d4192184be05",
+      "2025-03-13",
+      "2025-05-09",
+      "Effective Date",
+      "2025-04-04",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"Act 111\", \"effective\": null, \"publication\": \"Acts of Georgia, 2025\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "f60a1339-c48c-49f9-ba1f-567690848fd0",
+        "SB 336/AP*",
+        "",
+        "ocd-bill/d60d69c6-f062-4b56-9c98-02ab84fd910e",
+        "{\"_version_id\": 6, \"_internal_document_id\": 239556}",
+        ""
+      ],
+      [
+        "9e4ab868-a317-4b3c-959c-c56307aef62b",
+        "As Passed Senate",
+        "",
+        "ocd-bill/d60d69c6-f062-4b56-9c98-02ab84fd910e",
+        "{\"_version_id\": 4, \"_internal_document_id\": 236654}",
+        ""
+      ],
+      [
+        "1f2380e5-42e8-4f0a-bb2c-d2e3294965a4",
+        "As introduced LC 62 0164",
+        "",
+        "ocd-bill/d60d69c6-f062-4b56-9c98-02ab84fd910e",
+        "{\"_version_id\": 3, \"_internal_document_id\": 236022}",
+        ""
+      ],
+      [
+        "e273249d-4b7c-47f4-a58c-3bc60c749147",
+        "SB 336 Local Ad",
+        "",
+        "ocd-bill/d60d69c6-f062-4b56-9c98-02ab84fd910e",
+        "{\"_version_id\": 2, \"_internal_document_id\": 236024}",
+        ""
+      ]
+    ]
+  }
+}

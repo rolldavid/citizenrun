@@ -1,0 +1,72 @@
+[
+ {
+  "form_submission_id": "900100",
+  "reporting_year": "2025",
+  "reporting_period": "Jan/June",
+  "filing_type": "Original",
+  "contractual_client_name": "Fixture Employer 11 Inc",
+  "beneficial_client": "Fixture Employer 11 Inc;",
+  "itemized_expense_details_name": "Fixture Member 9",
+  "itemized_expense_details_title": "State Senator",
+  "itemized_expense_details_amount": "$90",
+  "itemized_expense_purpose": "Social Event – Catering/Meals for Lobby Day",
+  "itemized_expense_date": "2025-03-04T00:00:00.000",
+  "record_id": "900100-1-0-0-0-1-1-0"
+ },
+ {
+  "form_submission_id": "900200",
+  "reporting_year": "2025",
+  "reporting_period": "Jan/June",
+  "filing_type": "Original",
+  "contractual_client_name": "Fixture Employer 11 Inc",
+  "beneficial_client": "Fixture Employer 11 Inc;",
+  "itemized_expense_details_name": "Fixture Member 1",
+  "itemized_expense_details_title": "State Senator",
+  "itemized_expense_details_amount": "$120",
+  "itemized_expense_purpose": "Social Event – Catering/Meals for Lobby Day",
+  "itemized_expense_date": "2025-03-04T00:00:00.000",
+  "record_id": "900200-1-0-0-0-1-1-0"
+ },
+ {
+  "form_submission_id": "900300",
+  "reporting_year": "2025",
+  "reporting_period": "July/Dec",
+  "filing_type": "Original",
+  "contractual_client_name": "Fixture Employer 11 Inc",
+  "beneficial_client": "Fixture Employer 11 Inc;",
+  "itemized_expense_details_name": "Fixture Member 2",
+  "itemized_expense_details_title": "Assembly Member",
+  "itemized_expense_details_amount": "Paid for lodging",
+  "itemized_expense_purpose": "Social Event – Travel Reimbursement (Train, Airfare, Car, Hotel)",
+  "itemized_expense_date": "2024-12-30T00:00:00.000",
+  "record_id": "900300-1-0-0-0-1-2-0"
+ },
+ {
+  "form_submission_id": "900300",
+  "reporting_year": "2025",
+  "reporting_period": "July/Dec",
+  "filing_type": "Original",
+  "contractual_client_name": "Fixture Employer 11 Inc",
+  "beneficial_client": "Fixture Employer 11 Inc;",
+  "itemized_expense_details_name": "Fixture Member 3",
+  "itemized_expense_details_title": "Trustee",
+  "itemized_expense_details_amount": "$75.50",
+  "itemized_expense_purpose": "Advocacy – Expenses related to hiring an outside firm to handle administrative tasks",
+  "itemized_expense_date": "2025-08-01T00:00:00.000",
+  "record_id": "900300-1-0-0-0-1-3-0"
+ },
+ {
+  "form_submission_id": "999999",
+  "reporting_year": "2025",
+  "reporting_period": "July/Dec",
+  "filing_type": "Original",
+  "contractual_client_name": "Fixture Employer 17",
+  "beneficial_client": "Fixture Employer 17;",
+  "itemized_expense_details_name": "Fixture Member 4",
+  "itemized_expense_details_title": "Senator",
+  "itemized_expense_details_amount": "$10",
+  "itemized_expense_purpose": "Social Event – Rental Fees",
+  "itemized_expense_date": "2025-08-01T00:00:00.000",
+  "record_id": "999999-1-0-0-0-1-1-0"
+ }
+]

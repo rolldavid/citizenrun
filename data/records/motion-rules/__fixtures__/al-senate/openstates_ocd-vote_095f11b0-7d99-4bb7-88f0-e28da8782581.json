@@ -1,0 +1,136 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-30 23:38:37.62214+00",
+      "2026-10-30 23:38:37.622158+00",
+      "{}",
+      "ocd-vote/095f11b0-7d99-4bb7-88f0-e28da8782581",
+      "",
+      "Chambliss Local Certification Resolution - Adopted Roll Call 42",
+      "{}",
+      "2026-01-20",
+      "pass",
+      "ocd-bill/4d133f96-c1e8-441b-bd63-ba44383985c2",
+      null,
+      "d7d6cbcd-e95e-4aa9-8fde-87e6ab47dd29",
+      "ocd-organization/ddf820b5-5246-46b3-a807-99b5914ad39f",
+      "0",
+      "SB56#upper#42"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "ff5228af-0053-4dca-9f1b-e456300d86fb",
+        "yes",
+        "30",
+        "ocd-vote/095f11b0-7d99-4bb7-88f0-e28da8782581"
+      ],
+      [
+        "5f711a6a-d528-4510-a266-629f6c2285c0",
+        "no",
+        "0",
+        "ocd-vote/095f11b0-7d99-4bb7-88f0-e28da8782581"
+      ],
+      [
+        "4175675a-039d-4f86-9c26-adc18e9c9e1d",
+        "abstain",
+        "0",
+        "ocd-vote/095f11b0-7d99-4bb7-88f0-e28da8782581"
+      ],
+      [
+        "2b73ce53-9b35-44ff-a56a-bddccd4ecc57",
+        "not voting",
+        "5",
+        "ocd-vote/095f11b0-7d99-4bb7-88f0-e28da8782581"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-14 00:48:39.27586+00",
+      "2026-07-09 22:34:39.543842+00",
+      "{\"AL_BILL_ID\": \"22163700\"}",
+      "ocd-bill/4d133f96-c1e8-441b-bd63-ba44383985c2",
+      "SB 56",
+      "Walker County; senior property tax exemption authorized; constitutional amendment",
+      "{bill}",
+      "{\"Walker County\"}",
+      "ocd-organization/ddf820b5-5246-46b3-a807-99b5914ad39f",
+      "d7d6cbcd-e95e-4aa9-8fde-87e6ab47dd29",
+      "2026-01-13T05:00:00+00:00",
+      "2026-01-29T05:00:00+00:00",
+      "Ready to Enroll",
+      "2026-01-27T05:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "79ae45a8-08f1-4ed1-8f31-5b6ebe07e56b",
+        "Introduced",
+        "",
+        "ocd-bill/4d133f96-c1e8-441b-bd63-ba44383985c2",
+        "{}",
+        ""
+      ],
+      [
+        "dd36bcbf-9f3e-47f4-bc89-68a9f74ba807",
+        "Enrolled",
+        "",
+        "ocd-bill/4d133f96-c1e8-441b-bd63-ba44383985c2",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

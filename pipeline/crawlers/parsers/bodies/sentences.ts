@@ -1,0 +1,383 @@
+// Sentence readers for governing-body pages (T:1031, code first): the regular meeting schedule as
+// `meeting_times` classes, stated pay as `pay_amount`, `pay_period` and, for a stated annual figure,
+// `pay_annual`, regular hours, benefits and the next pay change. Each reading is the value in its
+// findings format (7.2) with the sentence, or the part of it, that states it as its quote; the page
+// parser grounds every one (PIPE-grounding). A sentence that could be read two ways is not read.
+// Never a computed or converted value: a monthly amount gives no annual pay. Pure.
+import { writtenDate } from './terms.ts';
+
+/** The fields the readers give, in the findings formats of 7.2. */
+export type SentenceField =
+  | 'meeting_times'
+  | 'pay_amount'
+  | 'pay_period'
+  | 'pay_annual'
+  | 'benefits'
+  | 'hours_per_week'
+  | 'pay_change_note';
+
+/** Whose fact a sentence states: the body's members, or the mayor alone. */
+export type FindingTarget = 'members' | 'mayor';
+
+export type SentenceReading = {
+  readonly field: SentenceField;
+  /** The value as the findings format writes it (`evenings`, `1250.00`, `month`, `20`). */
+  readonly value: string;
+  readonly quote: string;
+  readonly target: FindingTarget;
+  /** Readings of one stated pay share a group: they are kept or dropped together. */
+  readonly group: number | null;
+};
+
+export type SentenceSkip =
+  | 'meeting_ambiguous'
+  | 'meeting_no_time'
+  | 'pay_ambiguous'
+  | 'pay_no_period'
+  | 'hours_ambiguous'
+  | 'benefits_ambiguous';
+
+/** The comma-separated `meeting_times` classes of a meeting sentence, or why it is not read. */
+export type MeetingClasses =
+  { readonly classes: string } | { readonly skip: 'meeting_ambiguous' | 'meeting_no_time' };
+
+export type SentenceReadings = {
+  readonly readings: readonly SentenceReading[];
+  readonly skipped: Readonly<Partial<Record<SentenceSkip, number>>>;
+};
+
+// ---------------------------------------------------------------------------------------------
+// Sentences
+
+/** A piece ending in one of these is not the end of a sentence. */
+const ABBREVIATION =
+  /\b(?:no|st|dr|mr|mrs|ms|jr|sr|vs|approx|ave|blvd|rd|inc|co|corp|dept|hon|e\.g|i\.e|u\.s|jan|feb|mar|apr|jun|jul|aug|sep|sept|oct|nov|dec|mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun)\.$/i;
+const SENTENCE_BREAK = /(?<=[.!?])\s+(?=["“(]?[A-Z0-9$])/u;
+
+/** The sentences of a page text: its lines, each cut after `.`, `!` or `?` before a capital or digit. */
+export function sentencesOf(text: string): string[] {
+  const out: string[] = [];
+  for (const line of text.split('\n')) {
+    let current = '';
+    for (const part of line.split(SENTENCE_BREAK)) {
+      current = current === '' ? part : `${current} ${part}`;
+      if (!ABBREVIATION.test(current)) {
+        out.push(current.trim());
+        current = '';
+      }
+    }
+    if (current.trim() !== '') out.push(current.trim());
+  }
+  return out.filter((sentence) => sentence !== '');
+}
+
+// ---------------------------------------------------------------------------------------------
+// Words
+
+const MEMBERS =
+  /\b(?:council\s?(?:members?|m[ae]n|wom[ae]n|persons?|lors?|ors?)|councilmembers?|alder(?:m[ae]n|wom[ae]n|persons?)|commissioners?|supervisors?|trustees?|directors?|board\s+members?|members?(?:\s+of\s+the\s+(?:board|council|commission))?|legislators?|selectm[ae]n|selectboard|elected\s+officials)\b/i;
+const MAYOR = /\bmayor(?:'s|s)?\b/i;
+const NOT_THE_MAYOR = /\b(?:vice|deputy)[- ]mayor\b|\bmayor\s+pro[- ]?tem/i;
+/** Officers whose own pay is not a seat's pay. */
+const OFFICERS =
+  /\b(?:president|vice[- ]president|chair(?:man|woman|person)?|vice[- ]chair(?:man|woman|person)?|pro[- ]tem(?:pore)?|vice[- ]mayor|deputy\s+mayor|speaker)\b/i;
+/** People who work for the body, whose pay or hours are not a seat's. */
+const STAFF =
+  /\b(?:manager|administrator|clerk|staff|employees?|personnel|director\s+of|superintendent|attorney|counsel|chief|officers?|deputies|assistants?|workers?|interns?|volunteers?\s+(?:needed|wanted)|positions?\s+(?:available|open)|job\s+openings?|hiring|applicants?)\b/i;
+const EACH = /\b(?:each|both|all)\b/i;
+/** `members of the public`, `staff members`: members of something other than the body. */
+const OTHER_MEMBERS =
+  /\bmembers?\s+of\s+the\s+(?:public|community|press|audience)\b|\b(?:community|staff|family|team|committee|club|association|union)\s+members?\b/gi;
+
+/** The target of a sentence part about pay, hours or benefits; null when it names neither or both ways. */
+function targetOf(part: string, compensationPage: boolean): readonly FindingTarget[] | null {
+  if (STAFF.test(part)) return null;
+  const mayor = MAYOR.test(part.replace(NOT_THE_MAYOR, ' '));
+  const members = MEMBERS.test(part.replace(OTHER_MEMBERS, ' '));
+  if (mayor && members) return EACH.test(part) ? ['members', 'mayor'] : null;
+  if (mayor) return ['mayor'];
+  if (members) return ['members'];
+  if (OFFICERS.test(part)) return null;
+  return compensationPage ? ['members'] : null;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Meetings
+
+const MEETING = /\b(?:meets?|meetings?|sessions?|convenes?)\b/i;
+const REGULAR = /\bregular(?:ly)?\b/i;
+const IRREGULAR =
+  /\b(?:special|emergency|cancel+ed|rescheduled|postponed|retreat|budget\s+hearings?)\b/i;
+/** Another body's or group's meetings, not the governing body's own. */
+const OTHER_BODY =
+  /\b(?:planning|zoning|library|parks?|recreation|historic|preservation|appeals?|adjustment|ethics|advisory|arts?|tree|airport|personnel|civil\s+service|human\s+relations|youth|seniors?|beautification|design|tourism|economic|redevelopment|cemetery|housing|committees?|subcommittees?|task\s+force|foundation|club|association|chamber|league|neighborhood|support\s+group)\b/i;
+const WEEKDAY_NAME = String.raw`(?:mon|tues|wednes|thurs|fri|satur|sun)day`;
+const ORDINAL = String.raw`(?:1st|2nd|3rd|4th|5th|first|second|third|fourth|fifth|last)`;
+const RECURRENCE = new RegExp(
+  String.raw`\b(?:${WEEKDAY_NAME}s\b|every\b|each\s+(?:month|week|${WEEKDAY_NAME})\b|monthly\b|weekly\b|bi-?weekly\b|twice\s+(?:a|each|per)\s+month\b|${ORDINAL}(?:,?\s+(?:and\s+)?${ORDINAL})*\s+${WEEKDAY_NAME})`,
+  'iu',
+);
+const WEEKEND = /\b(?:saturdays?|sundays?|weekends?)\b/i;
+const WEEKDAY = /\b(?:mon|tues|wednes|thurs|fri)days?\b/i;
+
+// The same time forms the value check of PIPE-grounding reads.
+const MERIDIEM = String.raw`([ap])\.?m\.?(?![a-z])`;
+const HOUR_12 = String.raw`(1[0-2]|[1-9])`;
+const TIME_12_MINUTES = new RegExp(String.raw`(?<![\d:])${HOUR_12}:([0-5]\d)\s?${MERIDIEM}`, 'giu');
+const TIME_12_HOUR = new RegExp(String.raw`(?<![\d:])${HOUR_12}\s?${MERIDIEM}`, 'giu');
+const TIME_24 = new RegExp(
+  String.raw`(?<![\d:])([01]\d|2[0-3]):([0-5]\d)(?![\d:])(?!\s?[ap]\.?m\.?(?![a-z]))`,
+  'giu',
+);
+const NOON = /\bnoon\b/iu;
+
+/** Minutes after midnight of every time the text writes. */
+export function timesOf(text: string): number[] {
+  const out: number[] = [];
+  const to24 = (hour: number, minutes: number, meridiem: string): number =>
+    ((hour % 12) + (meridiem.toLowerCase() === 'p' ? 12 : 0)) * 60 + minutes;
+  for (const m of text.matchAll(TIME_12_MINUTES)) {
+    out.push(to24(Number(m[1]), Number(m[2]), m[3] ?? 'a'));
+  }
+  for (const m of text.matchAll(TIME_12_HOUR)) out.push(to24(Number(m[1]), 0, m[2] ?? 'a'));
+  for (const m of text.matchAll(TIME_24)) out.push(Number(m[1]) * 60 + Number(m[2]));
+  if (NOON.test(text)) out.push(12 * 60);
+  return out;
+}
+
+const DAY_FROM = 7 * 60;
+const EVENING_FROM = 17 * 60;
+
+/**
+ * The `meeting_times` classes a meeting sentence states, comma-separated, or a skip: weekend days
+ * alone give `weekends`; times from 07:00 to 16:59 give `daytime` and from 17:00 `evenings` (the
+ * words morning, afternoon and evening when no time is written). A sentence naming weekend and
+ * weekday meetings is not read: which time belongs to which day is not stated plainly.
+ */
+export function meetingClassesOf(sentence: string): MeetingClasses {
+  const weekend = WEEKEND.test(sentence);
+  const weekday = WEEKDAY.test(sentence);
+  if (weekend && weekday) return { skip: 'meeting_ambiguous' };
+  if (weekend) return { classes: 'weekends' };
+  const classes = new Set<string>();
+  const times = timesOf(sentence);
+  for (const minutes of times) {
+    if (minutes >= EVENING_FROM) classes.add('evenings');
+    else if (minutes >= DAY_FROM) classes.add('daytime');
+  }
+  if (times.length === 0) {
+    if (/\b(?:morning|afternoon)s?\b/i.test(sentence)) classes.add('daytime');
+    if (/\bevenings?\b/i.test(sentence)) classes.add('evenings');
+  }
+  if (classes.size === 0) return { skip: 'meeting_no_time' };
+  return { classes: ['daytime', 'evenings'].filter((name) => classes.has(name)).join(',') };
+}
+
+/** True when a sentence states the body's recurring meetings. */
+export function isMeetingSentence(sentence: string): boolean {
+  if (!MEETING.test(sentence) || !RECURRENCE.test(sentence)) return false;
+  if (OTHER_BODY.test(sentence)) return false;
+  return REGULAR.test(sentence) || !IRREGULAR.test(sentence);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Pay
+
+const PAY_WORDS =
+  /\b(?:salary|salaries|compensation|compensated|stipends?|paid|pay|receives?|earns?|honorarium)\b/i;
+const NOT_PAY =
+  /\b(?:fees?|budget|tax(?:es)?|bonds?|grants?|fines?|million|billion|levy|reimburs\w*|mileage|expenses?|travel|allowance|per\s+diem|deposit|cost|costs|donations?|contributions?|revenue|appropriat\w*)\b/i;
+const AMOUNT = /\$\s?(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{2}))?(?![\d,]\d)/g;
+const YEAR_WORDS = /\b(?:annual(?:ly)?|per\s+year|a\s+year|yearly|per\s+annum)\b/i;
+const MONTH_WORDS = /\bmonth(?:ly)?\b/i;
+const MEETING_WORDS = /\bmeeting\b/i;
+/** A pay statement about what will be, not what is. */
+const FUTURE =
+  /\b(?:will\s+(?:increase|rise|change|decrease|be(?:come)?)|scheduled\s+to|is\s+set\s+to|are\s+set\s+to|next\s+(?:pay|salary)\s+(?:increase|adjustment|change)|effective|beginning|starting)\b/i;
+const CLAUSE_BREAK =
+  /\s*;\s*|,?\s+(?:while|whereas)\s+|,?\s+and\s+(?=(?:the\s+)?(?:mayor|chair|president|vice|council|board|commission|members?|each|supervisors?|trustees?|directors?|commissioners?)\b)/i;
+
+/**
+ * The parts of a pay sentence that each state one pay: cut at `;`, `while`, `whereas` and an `and`
+ * before a new subject, but only when every part then states an amount (`The Mayor and Council
+ * members each receive ...` stays whole).
+ */
+export function payClauses(sentence: string): string[] {
+  const parts = sentence
+    .split(CLAUSE_BREAK)
+    .map((part) => part.trim())
+    .filter((part) => part !== '');
+  return parts.length > 1 && parts.every((part) => /\$\s?\d/.test(part)) ? parts : [sentence];
+}
+
+function periodOf(part: string): 'year' | 'month' | 'meeting' | null | 'several' {
+  const found = [
+    YEAR_WORDS.test(part) ? 'year' : null,
+    MONTH_WORDS.test(part) ? 'month' : null,
+    MEETING_WORDS.test(part) ? 'meeting' : null,
+  ].filter((p): p is 'year' | 'month' | 'meeting' => p !== null);
+  if (found.length > 1) return 'several';
+  return found[0] ?? null;
+}
+
+/** The dates a sentence writes, as precise as written. */
+function datesIn(sentence: string): string[] {
+  const out: string[] = [];
+  const pattern =
+    /\b(?:(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+\d{1,2},?\s+\d{4}|\d{1,2}\/\d{1,2}\/\d{4}|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?,?\s+\d{4})\b/gi;
+  for (const match of sentence.matchAll(pattern)) {
+    const date = writtenDate(match[0]);
+    if (date !== null) out.push(date);
+  }
+  return out;
+}
+
+/** True when a pay sentence speaks of a change still to come on `today`. */
+export function isFuturePay(sentence: string, today: string): boolean {
+  if (!FUTURE.test(sentence)) return false;
+  if (/\bwill\b|scheduled\s+to|set\s+to|\bnext\b/i.test(sentence)) return true;
+  // `Effective January 1, 2025, members receive ...`: future only while that date is ahead.
+  const dates = datesIn(sentence);
+  return dates.length > 0 && dates.every((date) => date > today.slice(0, date.length));
+}
+
+// ---------------------------------------------------------------------------------------------
+// Hours and benefits
+
+const HOURS =
+  /(?<![\d.])(\d{1,2}(?:\.\d)?)\s*(?:hours?|hrs\.?)\s*(?:(?:per|a|each|every)\s+week|weekly)\b/gi;
+const HOURS_RANGE_BEFORE = /\d\s*(?:-|–|to|or|and)\s*$/i;
+const BENEFIT_WORDS = /\bbenefits?\b|\b(?:health|medical|dental|vision|retirement|pension)\b/i;
+const BENEFIT_VERBS =
+  /\b(?:eligible|receives?|offered|provided|entitled|participate|enroll(?:ed)?|covered|qualify|qualifies)\b/i;
+const NO_BENEFITS = /\bno\s+benefits\b|\bnot\s+eligible\s+for\s+benefits\b/i;
+const NEGATION = /\b(?:not|no|neither|nor|without|none)\b/i;
+
+function benefitsOf(sentence: string): string | null {
+  if (NO_BENEFITS.test(sentence)) return 'none';
+  if (NEGATION.test(sentence)) return null;
+  const out: string[] = [];
+  if (/\b(?:health|medical|dental|vision|insurance)\b/i.test(sentence)) out.push('health');
+  if (/\b(?:retirement|pension)\b/i.test(sentence)) out.push('retirement');
+  if (out.length === 0 && /\bbenefits?\b/i.test(sentence)) out.push('other');
+  return out.length === 0 ? null : out.join(',');
+}
+
+// ---------------------------------------------------------------------------------------------
+// One page
+
+const PAY_CHANGE_MAX = 300;
+
+/**
+ * Every reading the page's sentences give. `compensationPage` lets a pay sentence that names no one
+ * stand for the members (the page is the body's compensation page); `today` (`YYYY-MM-DD`) tells a
+ * pay change still to come from pay already in force. The first regular-meeting sentence gives the
+ * meeting times, else the first other meeting sentence.
+ */
+export function readSentences(
+  text: string,
+  opts: { readonly compensationPage: boolean; readonly today: string },
+): SentenceReadings {
+  const readings: SentenceReading[] = [];
+  const skipped: Partial<Record<SentenceSkip, number>> = {};
+  const skip = (reason: SentenceSkip) => {
+    skipped[reason] = (skipped[reason] ?? 0) + 1;
+  };
+  let group = 0;
+  const sentences = sentencesOf(text);
+
+  const meetings = sentences.filter(isMeetingSentence);
+  const chosen = [...meetings.filter((s) => REGULAR.test(s)), ...meetings];
+  for (const sentence of chosen) {
+    const found = meetingClassesOf(sentence);
+    if ('skip' in found) {
+      skip(found.skip);
+      continue;
+    }
+    readings.push({
+      field: 'meeting_times',
+      value: found.classes,
+      quote: sentence,
+      target: 'members',
+      group: null,
+    });
+    break;
+  }
+
+  for (const sentence of sentences) {
+    const amounts = [...sentence.matchAll(AMOUNT)];
+    const payLike = amounts.length > 0 && PAY_WORDS.test(sentence) && !NOT_PAY.test(sentence);
+    if (payLike && isFuturePay(sentence, opts.today)) {
+      const targets = targetOf(sentence, opts.compensationPage);
+      if (targets !== null && sentence.length <= PAY_CHANGE_MAX) {
+        for (const target of targets) {
+          readings.push({
+            field: 'pay_change_note',
+            value: sentence,
+            quote: sentence,
+            target,
+            group: null,
+          });
+        }
+      }
+    } else if (payLike) {
+      for (const clause of payClauses(sentence)) {
+        const clauseAmounts = [...clause.matchAll(AMOUNT)];
+        if (clauseAmounts.length === 0) continue;
+        const targets = targetOf(clause, opts.compensationPage);
+        const period = periodOf(clause);
+        if (clauseAmounts.length > 1 || targets === null || period === 'several') {
+          skip('pay_ambiguous');
+          continue;
+        }
+        if (period === null) {
+          skip('pay_no_period');
+          continue;
+        }
+        const [amount] = clauseAmounts;
+        const value = `${(amount?.[1] ?? '').replace(/,/g, '')}.${amount?.[2] ?? '00'}`;
+        for (const target of targets) {
+          group += 1;
+          const base = { quote: clause, target, group };
+          readings.push({ field: 'pay_amount', value, ...base });
+          readings.push({ field: 'pay_period', value: period, ...base });
+          if (period === 'year') readings.push({ field: 'pay_annual', value, ...base });
+        }
+      }
+    }
+
+    if (BENEFIT_WORDS.test(sentence) && BENEFIT_VERBS.test(sentence)) {
+      const targets = targetOf(sentence, opts.compensationPage);
+      const value = benefitsOf(sentence);
+      if (targets === null || value === null) {
+        if (targets !== null) skip('benefits_ambiguous');
+      } else {
+        for (const target of targets) {
+          readings.push({ field: 'benefits', value, quote: sentence, target, group: null });
+        }
+      }
+    }
+
+    const hours = [...sentence.matchAll(HOURS)];
+    if (hours.length > 0) {
+      const targets = targetOf(sentence, false);
+      const [first] = hours;
+      const before = sentence.slice(0, first?.index ?? 0);
+      if (targets === null) continue;
+      if (hours.length > 1 || HOURS_RANGE_BEFORE.test(before)) {
+        skip('hours_ambiguous');
+        continue;
+      }
+      for (const target of targets) {
+        readings.push({
+          field: 'hours_per_week',
+          value: first?.[1] ?? '',
+          quote: sentence,
+          target,
+          group: null,
+        });
+      }
+    }
+  }
+  return { readings, skipped };
+}

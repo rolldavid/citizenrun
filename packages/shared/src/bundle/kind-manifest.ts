@@ -12,6 +12,7 @@ import {
   BodyKeySchema,
   HostPatternSchema,
   MeasurePartSchema,
+  RecordScopeSchema,
   RubricVersionSchema,
 } from './kinds-common.ts';
 
@@ -29,6 +30,7 @@ export const KindFileNameSchema = z.enum([
   'money_comparisons',
   'entity_topic_links',
   'issue_money_lists',
+  'state_lobbying_rows',
   'record_bodies',
   'issue_families',
   'measures',
@@ -44,6 +46,10 @@ export const KindFileNameSchema = z.enum([
   'override_resolutions',
   'record_report_resolutions',
   'person_documents',
+  'executive_actions',
+  'record_committees',
+  'committee_seats',
+  'member_attendance',
 ]);
 
 /** One fetched text an ethics quote grounds in: its SHA-256 (the rows' quote_text_sha256), the UTF-8 object's path and size. */
@@ -72,7 +78,7 @@ export const KindManifestSchema = z.strictObject({
     .array(
       z.strictObject({
         name: KindFileNameSchema,
-        part: z.union([z.literal(''), MeasurePartSchema, BodyKeySchema]),
+        part: z.union([z.literal(''), MeasurePartSchema, BodyKeySchema, RecordScopeSchema]),
         path: RelPathSchema,
         sha256: Hex64Schema,
         bytes: z.int().min(0),

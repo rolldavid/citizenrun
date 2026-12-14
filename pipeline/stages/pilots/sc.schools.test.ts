@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { scRules } from '@citizenrun/rules/states/sc';
 import { scSchoolsPart } from '@citizenrun/rules/states/sc/schools';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
@@ -255,5 +256,177 @@ describe('SC school and education boards', () => {
     for (const type of ['university-regent', 'community-college-board', 'school-superintendent']) {
       expect(types.has(type), type).toBe(false);
     }
+  });
+});
+
+// The statute pass (D-942): the merged template, data/templates/sc/ composed from every family's
+// fragment, expanded with the registered module over this family's saved units. Every expected
+// value is written by hand from the fragment and the cited sections.
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'sc');
+const TRUSTEES = 'https://www.scstatehouse.gov/code/t59c019.php';
+const SUPERINTENDENT = 'https://www.scstatehouse.gov/code/t59c003.php';
+
+type PowerRow = readonly [string, number, string | null, string | null];
+
+/** A school district board's powers: S.C. Code § 59-19-90(7) and (2). */
+const BOARD_POWERS: readonly PowerRow[] = [
+  [
+    'school-governance',
+    3,
+    TRUSTEES,
+    'Manage and control local educational interests of its district, with the exclusive authority to operate or not to operate any public school or schools',
+  ],
+  [
+    'public-employee-bargaining',
+    2,
+    TRUSTEES,
+    'Employ teachers from those having certificates from the State Board of Education, fix their salaries and discharge them when good and sufficient reasons for so doing present themselves, subject to the supervision of the county board of education.',
+  ],
+];
+
+/** The State Superintendent of Education's power: S.C. Code § 59-3-30(2). */
+const SUPERINTENDENT_POWERS: readonly PowerRow[] = [
+  [
+    'state-education-policy',
+    2,
+    SUPERINTENDENT,
+    'Have general supervision over and management of all public school funds provided by the State and Federal Governments.',
+  ],
+];
+
+/** One office of each of the family's four entries, with the entry's powers. */
+const STATUTE_OFFICES: readonly (readonly [string, string, readonly PowerRow[]])[] = [
+  [
+    'charleston-board-of-trustees',
+    'Charleston County School District Board of Trustees, District 1',
+    BOARD_POWERS,
+  ],
+  [
+    'berkeley-board-of-education',
+    'Berkeley County School District Board of Education, District 1',
+    BOARD_POWERS,
+  ],
+  [
+    'berkeley-board-of-education-at-large',
+    'Berkeley County School District Board of Education, At Large',
+    BOARD_POWERS,
+  ],
+  ['state-superintendent-of-education', 'State Superintendent of Education', SUPERINTENDENT_POWERS],
+];
+
+function byPowerId(a: PowerRow, b: PowerRow): number {
+  return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0;
+}
+
+describe('South Carolina statute pass, school', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: scRules,
+      units,
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function mergedOffice(title: string) {
+    const found = merged.expand.offices.filter((o) => o.title === title);
+    const [office] = found;
+    if (office === undefined || found.length !== 1) {
+      throw new Error(`expected one office ${title}, got ${String(found.length)}`);
+    }
+    return office;
+  }
+
+  function mergedEntry(key: string) {
+    const entry = templateOfficeEntries(merged.template.template).find(
+      (e) => e.entry.key === key,
+    )?.entry;
+    if (entry === undefined) {
+      throw new Error(`no entry ${key}`);
+    }
+    return entry;
+  }
+
+  function powerRows(slug: string): PowerRow[] {
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p): PowerRow => [p.power_id, p.relevance, p.source_url, p.quote])
+      .sort(byPowerId);
+  }
+
+  it('statute powers carry their quotes', () => {
+    for (const [key, title, expected] of STATUTE_OFFICES) {
+      expect(
+        mergedEntry(key).powers.map((p) => [p.power, p.relevance, p.source_url, p.quote]),
+        key,
+      ).toEqual(expected);
+      expect(powerRows(mergedOffice(title).slug), title).toEqual([...expected].sort(byPowerId));
+    }
+    // Every seat of a by-district board carries its entry's powers.
+    expect(
+      powerRows(
+        mergedOffice('Charleston County School District Board of Trustees, District 9').slug,
+      ),
+    ).toEqual([...BOARD_POWERS].sort(byPowerId));
+  });
+
+  it('a unit placeholder takes none of the statute powers', () => {
+    // Greenville County School District's board has no entry (the unit placeholder).
+    expect(powerRows(mergedOffice('Greenville County School District').slug)).toEqual([]);
+  });
+
+  it('no term start where the law ties it to the certification', () => {
+    // § 59-19-315 and Act 182 of 2020 start a trustee's term one week after the certification,
+    // Act 251 of 2022 at the board's first meeting after it, and art. VI, § 7 the
+    // superintendent's with the Governor's (art. IV, § 4: the first Wednesday following the second
+    // Tuesday in January). No term-start rule states these days, so none is written.
+    expect([...OWN_KEYS].sort().map((key) => [key, mergedEntry(key).term_start])).toEqual([
+      ['berkeley-board-of-education', null],
+      ['berkeley-board-of-education-at-large', null],
+      ['charleston-board-of-trustees', null],
+      ['state-superintendent-of-education', null],
+    ]);
+  });
+
+  it('no school pay or ceiling without a statute', () => {
+    // No section or act read fixes or caps a trustee's pay: the offices carry none.
+    for (const [key, title] of STATUTE_OFFICES) {
+      expect(mergedEntry(key).pay, key).toBeNull();
+      const office = mergedOffice(title);
+      expect(
+        [
+          office.pay_kind,
+          office.pay_amount_cents,
+          office.pay_annual_cents,
+          office.pay_max_cents,
+          office.pay_max_period,
+        ],
+        title,
+      ).toEqual([null, null, null, null, null]);
+    }
+  });
+
+  it('no elected superintendent of schools, regent or college board', () => {
+    // County superintendents are appointed where an act was read (Act 251 of 2022); university
+    // trustees are elected by the General Assembly (§ 59-117-10 and the other boards' chapters);
+    // technical college commissions are appointed (§ 59-53-10).
+    for (const key of [STATE, CHARLESTON, BERKELEY, GREENVILLE]) {
+      expect(
+        officesOf(merged, key)
+          .map((o) => o.office_type_id)
+          .filter((type) =>
+            ['school-superintendent', 'university-regent', 'community-college-board'].includes(
+              type,
+            ),
+          ),
+        key,
+      ).toEqual([]);
+    }
+    expect(mergedOffice('State Superintendent of Education').office_type_id).toBe(
+      'state-education-board',
+    );
   });
 });

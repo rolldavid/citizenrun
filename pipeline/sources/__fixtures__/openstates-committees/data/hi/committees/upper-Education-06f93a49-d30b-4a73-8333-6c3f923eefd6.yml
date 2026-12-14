@@ -1,0 +1,36 @@
+id: ocd-organization/06f93a49-d30b-4a73-8333-6c3f923eefd6
+jurisdiction: ocd-jurisdiction/country:us/state:hi/government
+classification: committee
+name: Education
+chamber: upper
+sources:
+- url: https://www.capitol.hawaii.gov/comminfolist.aspx
+  note: Committee list page
+- url: https://www.capitol.hawaii.gov/legislature/committeepage.aspx?comm=EDU
+- url: https://www.capitol.hawaii.gov/legislature/committeepage.aspx?comm=EDU&year=2023
+  note: Committee member list
+- url: https://www.capitol.hawaii.gov/legislature/committeepage.aspx?comm=EDU&year=2024
+links:
+- url: https://www.capitol.hawaii.gov/legislature/committeepage.aspx?comm=EDU
+- url: https://www.capitol.hawaii.gov/legislature/committeepage.aspx?comm=EDU&year=2023
+  note: homepage
+- url: https://www.capitol.hawaii.gov/legislature/committeepage.aspx?comm=EDU&year=2024
+members:
+- name: Donna Kim
+  role: chair
+  person_id: ocd-person/f196e943-c8d6-4a35-96c2-252171c6529a
+- name: Mike Gabbard
+  role: vice chair
+  person_id: ocd-person/9f87e7d6-a307-45ab-b384-96a8599dab56
+- name: Samantha DeCorte
+  role: member
+  person_id: ocd-person/8a60db8b-b07f-45da-8169-46ddd043ce02
+- name: Tricia Nakamatsu
+  role: member
+- name: Troy Hashimoto
+  role: member
+  person_id: ocd-person/3b99a717-698f-4bcf-a630-183bb63e623e
+other_names:
+- name: Senate Committee on Education
+- name: Senate Education
+- name: Senate Education Committee

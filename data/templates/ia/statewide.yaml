@@ -47,7 +47,42 @@ statewide:
       source_url: 'https://www.legis.iowa.gov/docs/code/43.65.pdf'
       quote: 'The candidate of each political party for nomination for each office to be filled by the voters of the entire state, and for each seat in the United States house of representatives, the Iowa house of representatives and each seat in the Iowa senate which is to be filled, who receives the highest number of votes cast by the voters of that party for that nomination shall be the candidate of that party for that office in the general election.'
       citation: 'Iowa Code 43.65'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.legis.iowa.gov/docs/publications/ICP/1518288.pdf'
+        quote: 'Every bill which shall have passed the general assembly, shall, before it becomes a law, be presented to the governor. If he approve, he shall sign it; but if not, he shall return it with his objections, to the house in which it originated'
+        citation: 'Iowa Const. art. III, sec. 16'
+      - power: 'utility-rates'
+        relevance: 1
+        source_url: 'https://www.legis.iowa.gov/docs/code/474.1.pdf'
+        quote: 'A utilities commission is created. The commission shall consist of three members appointed by the governor and subject to confirmation by the senate'
+        citation: 'Iowa Code 474.1(1)'
+      - power: 'insurance-rate-review'
+        relevance: 1
+        source_url: 'https://www.legis.iowa.gov/docs/code/505.2.pdf'
+        quote: 'The governor shall appoint subject to confirmation by the senate, a commissioner of insurance'
+        citation: 'Iowa Code 505.2(1)'
+      - power: 'labor-law-enforcement'
+        relevance: 1
+        source_url: 'https://www.legis.iowa.gov/docs/code/10A.203.pdf'
+        quote: 'The governor shall appoint, subject to confirmation by the senate, a labor commissioner who shall serve at the pleasure of the governor.'
+        citation: 'Iowa Code 10A.203'
+      - power: 'election-rules-enforcement'
+        relevance: 1
+        source_url: 'https://www.legis.iowa.gov/docs/code/68B.32.pdf'
+        quote: 'The board shall administer and set standards for, investigate complaints relating to, and monitor the campaign finance practices of candidates for public office. The board shall administer and establish standards for, investigate complaints relating to, and monitor the reporting of gifts and bequests under section 68B.22A. The board shall consist of six members and shall be balanced as to political affiliation as provided in section 4A.12. The members shall be appointed by the governor, subject to confirmation by the senate.'
+        citation: 'Iowa Code 68B.32(1)'
+      - power: 'state-education-policy'
+        relevance: 1
+        source_url: 'https://www.legis.iowa.gov/docs/code/256.3.pdf'
+        quote: 'The state board of education is established for the department. The state board consists of nine members: seven voting members, one nonvoting student member, and the director of the department of workforce development, who shall serve as a nonvoting member. The voting members shall be appointed by the governor subject to senate confirmation.'
+        citation: 'Iowa Code 256.3(1)'
+      - power: 'pension-investment'
+        relevance: 1
+        source_url: 'https://www.legis.iowa.gov/docs/code/97B.8A.pdf'
+        quote: '(a) Three public members, appointed by the governor, who are not members of the retirement system and who each have substantial institutional investment experience or substantial institutional financial experience.'
+        citation: 'Iowa Code 97B.8A(4)(a)(1)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -160,6 +195,15 @@ statewide:
       quote: 'A secretary of state, an auditor of state and a treasurer of state shall be elected by the qualified electors at the same time that the governor is elected and for a four-year term commencing on the first day of January next after their election, and they shall perform such duties as may be provided by law.'
       citation: 'Iowa Const. art. IV, sec. 22'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.legis.iowa.gov/docs/publications/ICP/1518288.pdf'
+      quote: 'A secretary of state, an auditor of state and a treasurer of state shall be elected by the qualified electors at the same time that the governor is elected and for a four-year term commencing on the first day of January next after their election'
+      citation: 'Iowa Const. art. IV, sec. 22'
     schedule: 'ia_primary'
     track_set: 'ia_partisan'
     partisan:
@@ -167,7 +211,17 @@ statewide:
       source_url: 'https://www.legis.iowa.gov/docs/code/43.65.pdf'
       quote: 'The candidate of each political party for nomination for each office to be filled by the voters of the entire state, and for each seat in the United States house of representatives, the Iowa house of representatives and each seat in the Iowa senate which is to be filled, who receives the highest number of votes cast by the voters of that party for that nomination shall be the candidate of that party for that office in the general election.'
       citation: 'Iowa Code 43.65'
-    powers: []
+    powers:
+      - power: 'election-administration'
+        relevance: 2
+        source_url: 'https://www.legis.iowa.gov/docs/code/47.1.pdf'
+        quote: 'The secretary of state is designated as the state commissioner of elections and shall supervise the activities of the county commissioners of elections.'
+        citation: 'Iowa Code 47.1(1)'
+      - power: 'election-rules-enforcement'
+        relevance: 2
+        source_url: 'https://www.legis.iowa.gov/docs/code/47.1.pdf'
+        quote: 'The state commissioner of elections shall prescribe uniform election practices and procedures, shall prescribe the necessary forms required for the conduct of elections, shall assign a number to each proposed constitutional amendment and statewide public measure for identification purposes, and shall adopt rules pursuant to chapter 17A to carry out this section.'
+        citation: 'Iowa Code 47.1(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -205,6 +259,15 @@ statewide:
       quote: 'A secretary of state, an auditor of state and a treasurer of state shall be elected by the qualified electors at the same time that the governor is elected and for a four-year term commencing on the first day of January next after their election, and they shall perform such duties as may be provided by law.'
       citation: 'Iowa Const. art. IV, sec. 22'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.legis.iowa.gov/docs/publications/ICP/1518288.pdf'
+      quote: 'A secretary of state, an auditor of state and a treasurer of state shall be elected by the qualified electors at the same time that the governor is elected and for a four-year term commencing on the first day of January next after their election'
+      citation: 'Iowa Const. art. IV, sec. 22'
     schedule: 'ia_primary'
     track_set: 'ia_partisan'
     partisan:
@@ -250,6 +313,15 @@ statewide:
       quote: 'A secretary of state, an auditor of state and a treasurer of state shall be elected by the qualified electors at the same time that the governor is elected and for a four-year term commencing on the first day of January next after their election, and they shall perform such duties as may be provided by law.'
       citation: 'Iowa Const. art. IV, sec. 22'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.legis.iowa.gov/docs/publications/ICP/1518288.pdf'
+      quote: 'A secretary of state, an auditor of state and a treasurer of state shall be elected by the qualified electors at the same time that the governor is elected and for a four-year term commencing on the first day of January next after their election'
+      citation: 'Iowa Const. art. IV, sec. 22'
     schedule: 'ia_primary'
     track_set: 'ia_partisan'
     partisan:
@@ -257,7 +329,17 @@ statewide:
       source_url: 'https://www.legis.iowa.gov/docs/code/43.65.pdf'
       quote: 'The candidate of each political party for nomination for each office to be filled by the voters of the entire state, and for each seat in the United States house of representatives, the Iowa house of representatives and each seat in the Iowa senate which is to be filled, who receives the highest number of votes cast by the voters of that party for that nomination shall be the candidate of that party for that office in the general election.'
       citation: 'Iowa Code 43.65'
-    powers: []
+    powers:
+      - power: 'public-fund-investment'
+        relevance: 3
+        source_url: 'https://www.legis.iowa.gov/docs/code/12.8.pdf'
+        quote: 'The treasurer of state shall invest or deposit, subject to chapters 12F, 12H, 12J, and 12K and as provided by law, any of the public funds not currently needed for operating expenses'
+        citation: 'Iowa Code 12.8(1)'
+      - power: 'pension-investment'
+        relevance: 2
+        source_url: 'https://www.legis.iowa.gov/docs/code/12.8.pdf'
+        quote: 'The treasurer of state, with the approval of the investment board of the Iowa public employees’ retirement system, may conduct a program of lending securities in the Iowa public employees’ retirement system portfolio.'
+        citation: 'Iowa Code 12.8(3)'
     pay: null
     pay_range: null
     benefits: null
@@ -302,7 +384,12 @@ statewide:
       source_url: 'https://www.legis.iowa.gov/docs/code/43.65.pdf'
       quote: 'The candidate of each political party for nomination for each office to be filled by the voters of the entire state, and for each seat in the United States house of representatives, the Iowa house of representatives and each seat in the Iowa senate which is to be filled, who receives the highest number of votes cast by the voters of that party for that nomination shall be the candidate of that party for that office in the general election.'
       citation: 'Iowa Code 43.65'
-    powers: []
+    powers:
+      - power: 'soil-water-conservation'
+        relevance: 1
+        source_url: 'https://www.legis.iowa.gov/docs/code/161A.4.pdf'
+        quote: 'To render financial aid and assistance to soil and water conservation districts for the purpose of carrying out the policy stated in this chapter.'
+        citation: 'Iowa Code 161A.4(2)(f)'
     pay: null
     pay_range: null
     benefits: null
@@ -347,7 +434,17 @@ statewide:
       source_url: 'https://www.legis.iowa.gov/docs/code/43.65.pdf'
       quote: 'The candidate of each political party for nomination for each office to be filled by the voters of the entire state, and for each seat in the United States house of representatives, the Iowa house of representatives and each seat in the Iowa senate which is to be filled, who receives the highest number of votes cast by the voters of that party for that nomination shall be the candidate of that party for that office in the general election.'
       citation: 'Iowa Code 43.65'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 2
+        source_url: 'https://www.legis.iowa.gov/docs/code/13.2.pdf'
+        quote: 'The attorney general may prosecute a criminal proceeding on behalf of the state even if a county attorney does not request the attorney general to act as a county attorney in a proceeding under section 331.754, subsection 7.'
+        citation: 'Iowa Code 13.2(1)(b)'
+      - power: 'labor-law-enforcement'
+        relevance: 2
+        source_url: 'https://www.legis.iowa.gov/docs/code/91A.pdf'
+        quote: 'the director shall request the attorney general to recover the assessed penalties in a civil action.'
+        citation: 'Iowa Code 91A.12(5)'
     pay: null
     pay_range: null
     benefits: null
@@ -380,7 +477,12 @@ statewide:
     schedule: 'ia_pension_board'
     track_set: 'ia_pension_trustee'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://www.legis.iowa.gov/docs/code/97A.7.pdf'
+        quote: 'The board of trustees shall be the trustees of the retirement fund created by this chapter as provided in section 97A.8 and shall have full power to invest and reinvest funds'
+        citation: 'Iowa Code 97A.7(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -418,7 +520,12 @@ statewide:
     schedule: 'ia_pension_board'
     track_set: 'ia_pension_trustee'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://www.legis.iowa.gov/docs/code/97A.7.pdf'
+        quote: 'The board of trustees shall be the trustees of the retirement fund created by this chapter as provided in section 97A.8 and shall have full power to invest and reinvest funds'
+        citation: 'Iowa Code 97A.7(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -482,7 +589,17 @@ legislature:
         source_url: 'https://www.legis.iowa.gov/docs/publications/ICP/1518288.pdf'
         quote: 'No person shall be a member of the house of representatives who shall not have attained the age of twenty-one years, be a citizen of the United States, and shall have been an inhabitant of this state one year next preceding his election, and at the time of his election shall have had an actual residence of sixty days in the county, or district he may have been chosen to represent.'
         citation: 'Iowa Const. art. III, sec. 4 and 5'
-    job_restrictions: []
+      - kind: 'other'
+        value: 'a collector or holder of public money must first account for and pay into the treasury every sum for which the person is liable'
+        source_url: 'https://www.legis.iowa.gov/docs/publications/ICP/1518288.pdf'
+        quote: 'No person who may hereafter be a collector or holder of public monies, shall have a seat in either house of the general assembly, or be eligible to hold any office of trust or profit in this state, until he shall have accounted for and paid into the treasury all sums for which he may be liable.'
+        citation: 'Iowa Const. art. III, sec. 23'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not hold a lucrative office under the United States, Iowa or any other power'
+        source_url: 'https://www.legis.iowa.gov/docs/publications/ICP/1518288.pdf'
+        quote: 'No person holding any lucrative office under the United States, or this state, or any other power, shall be eligible to hold a seat in the general assembly'
+        citation: 'Iowa Const. art. III, sec. 22'
   - office_type: 'state-house'
     title: 'Iowa State Representative, District {label}'
     seats_per_district: null
@@ -497,6 +614,15 @@ legislature:
       quote: 'and their term of office shall commence on the first day of January next after their election, and continue two years, and until their successors are elected and qualified.'
       citation: 'Iowa Const. art. III, sec. 3'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://www.legis.iowa.gov/docs/publications/ICP/1518288.pdf'
+      quote: 'and their term of office shall commence on the first day of January next after their election, and continue two years, and until their successors are elected and qualified.'
+      citation: 'Iowa Const. art. III, sec. 3'
     partisan:
       value: true
       source_url: 'https://www.legis.iowa.gov/docs/code/43.65.pdf'
@@ -528,7 +654,17 @@ legislature:
         source_url: 'https://www.legis.iowa.gov/docs/publications/ICP/1518288.pdf'
         quote: 'No person shall be a member of the house of representatives who shall not have attained the age of twenty-one years, be a citizen of the United States, and shall have been an inhabitant of this state one year next preceding his election, and at the time of his election shall have had an actual residence of sixty days in the county, or district he may have been chosen to represent.'
         citation: 'Iowa Const. art. III, sec. 4'
-    job_restrictions: []
+      - kind: 'other'
+        value: 'a collector or holder of public money must first account for and pay into the treasury every sum for which the person is liable'
+        source_url: 'https://www.legis.iowa.gov/docs/publications/ICP/1518288.pdf'
+        quote: 'No person who may hereafter be a collector or holder of public monies, shall have a seat in either house of the general assembly, or be eligible to hold any office of trust or profit in this state, until he shall have accounted for and paid into the treasury all sums for which he may be liable.'
+        citation: 'Iowa Const. art. III, sec. 23'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not hold a lucrative office under the United States, Iowa or any other power'
+        source_url: 'https://www.legis.iowa.gov/docs/publications/ICP/1518288.pdf'
+        quote: 'No person holding any lucrative office under the United States, or this state, or any other power, shall be eligible to hold a seat in the general assembly'
+        citation: 'Iowa Const. art. III, sec. 22'
 federal:
   us_house:
     partisan:
