@@ -71,11 +71,12 @@ import {
   putTestObject,
   resetStorage,
 } from '@citizenrun/db/testing';
+import type { ServiceInputTypes, ServiceOutputTypes } from '@aws-sdk/client-s3';
 import { BUNDLE_SCHEMA_VERSION, BundleManifestSchema, newId } from '@citizenrun/shared';
 import { FakeClock, marker } from '@citizenrun/shared/testing';
 import { eq, sql } from 'drizzle-orm';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { deleteKeys } from '../../lib/bucket-ops.ts';
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
+import { deleteKeys, listKeys } from '../../lib/bucket-ops.ts';
 import { peekQueue, runJob } from '../../testing/job.ts';
 import { RETENTION_RULES, cleanupRetention } from './retention.ts';
 import type { RetentionRuleId } from './retention.ts';
@@ -124,6 +125,7 @@ const RULE_CASES: Record<RetentionRuleId, string> = {
   N25: 'N25 feed log partitions after 180 days',
   N26: 'N26 seen items after 30 days',
   N27: 'N27 old model files',
+  N29: 'N29 preview images after 30 days',
   N31: 'N31 record reports a year after the decision',
   N32: 'N32 record holds a year after their release',
   N33: 'N33 record overrides a year after their retirement',
@@ -568,6 +570,58 @@ function unknownPrefixWarnings(): unknown[] {
   return captureLogs()
     .lines.filter((line) => line.parsed.event === 'retention.unknown_prefix')
     .map((line) => ({ level: line.parsed.level, prefix: line.parsed.prefix }));
+}
+
+// Calls `after` with each media bucket call's input and output until the returned function removes
+// it. The test media bucket's client is shared by the whole file, so every caller removes it.
+async function watchMedia(
+  name: string,
+  after: (input: ServiceInputTypes, output: ServiceOutputTypes) => void,
+): Promise<() => void> {
+  const media = await getTestBucket('media');
+  media.client.middlewareStack.add(
+    (next) => async (args) => {
+      const result = await next(args);
+      after(args.input, result.output);
+      return result;
+    },
+    { step: 'initialize', name },
+  );
+  return () => {
+    media.client.middlewareStack.remove(name);
+  };
+}
+
+// The store's own write time of a media object.
+async function lastModified(key: string): Promise<Date> {
+  const media = await getTestBucket('media');
+  for await (const item of listKeys(media, key)) {
+    if (item.key === key) {
+      return item.lastModified;
+    }
+  }
+  throw new Error('fixture object not found');
+}
+
+// The keys of each DeleteObjects call on the media bucket that named a key under `prefix`.
+function deleteBatches(prefix: string, calls: ServiceInputTypes[]): number[] {
+  return calls.flatMap((input) =>
+    'Delete' in input && input.Delete?.Objects?.some((item) => item.Key?.startsWith(prefix))
+      ? [input.Delete.Objects.length]
+      : [],
+  );
+}
+
+async function putPreviews(count: number): Promise<string[]> {
+  const keys = Array.from(
+    { length: count },
+    (_, index) => `og/office/${newId()}/share-light-en-${String(index)}.png`,
+  );
+  const chunk = 50;
+  for (let start = 0; start < keys.length; start += chunk) {
+    await Promise.all(keys.slice(start, start + chunk).map((key) => putObject(key)));
+  }
+  return keys;
 }
 
 async function objectExists(key: string): Promise<boolean> {
@@ -1661,6 +1715,80 @@ describe('J-cleanup.retention', () => {
     expect(ruleRows()['N27']).toBe(1);
   });
 
+  it(RULE_CASES.N29, async () => {
+    const preview = `og/office/${newId()}/share-light-en.png`;
+    const post = `posts/${newId()}/photo.jpg`;
+    await putObject(preview);
+    await putObject(post);
+    const written = await lastModified(preview);
+    const clock = new FakeClock(shift(written, 30 * DAY_MS - MINUTE_MS));
+
+    await runScope('nightly', clock);
+    expect(await objectExists(preview)).toBe(true);
+    expect(ruleRows()['N29']).toBe(0);
+
+    // The hourly scope never lists og/, whatever the age.
+    captureLogs().clear();
+    clock.set(shift(written, 30 * DAY_MS + MINUTE_MS));
+    await runScope('hourly', clock);
+    expect(await objectExists(preview)).toBe(true);
+    expect(ruleRows()['N29']).toBeUndefined();
+
+    await runScope('nightly', clock);
+    expect(await objectExists(preview)).toBe(false);
+    expect(await objectExists(post)).toBe(true);
+    expect(ruleRows()['N29']).toBe(1);
+    // The log lines carry the rule and the count, never a key.
+    expect(captureLogs().lines.some((line) => line.raw.includes(preview))).toBe(false);
+  });
+
+  it('N29 pages through the listing', { timeout: 120_000 }, async () => {
+    const keys = await putPreviews(1001);
+    const clock = new FakeClock(shift(new Date(), 31 * DAY_MS));
+    const calls: ServiceInputTypes[] = [];
+    const listings: string[] = [];
+    const stop = await watchMedia('fixture-n29-pages', (input) => {
+      calls.push(input);
+      if ('Prefix' in input && input.Prefix === 'og/') {
+        listings.push(input.Prefix);
+      }
+    });
+    try {
+      await runScope('nightly', clock);
+    } finally {
+      stop();
+    }
+    expect(deleteBatches('og/', calls)).toEqual([1000, 1]);
+    expect(listings.length).toBeGreaterThanOrEqual(2);
+    expect(await listTestKeys('media', 'og/')).toEqual([]);
+    expect(ruleRows()['N29']).toBe(keys.length);
+  });
+
+  it('N29 stops when the signal aborts', { timeout: 120_000 }, async () => {
+    await putPreviews(1001);
+    const clock = new FakeClock(shift(new Date(), 31 * DAY_MS));
+    const abort = new AbortController();
+    const calls: ServiceInputTypes[] = [];
+    // The shutdown signal arrives once N29's first batch is deleted.
+    const stop = await watchMedia('fixture-n29-abort', (input) => {
+      calls.push(input);
+      if (deleteBatches('og/', [input]).length > 0) {
+        abort.abort();
+      }
+    });
+    let outcome: string;
+    try {
+      outcome = (
+        await runJob(cleanupRetention, { scope: 'nightly' }, { clock, signal: abort.signal })
+      ).outcome;
+    } finally {
+      stop();
+    }
+    expect(outcome).toBe('failed');
+    expect(deleteBatches('og/', calls)).toEqual([1000]);
+    expect(await listTestKeys('media', 'og/')).toHaveLength(1);
+  });
+
   it(RULE_CASES.N16, async () => {
     const clock = new FakeClock();
     const now = clock.now();
@@ -2280,6 +2408,21 @@ describe('J-cleanup.retention', () => {
       retiredAt: now,
     });
 
+    // A preview image the store lists as 31 days old, and one just written.
+    const oldPreview = `og/office/${newId()}/share-light-en.png`;
+    await putObject(oldPreview);
+    await putObject(`og/office/${newId()}/share-dark-en.png`);
+    const stopAging = await watchMedia('fixture-aged-preview', (_input, output) => {
+      if ('Contents' in output) {
+        for (const item of output.Contents ?? []) {
+          if (item.Key === oldPreview && item.LastModified !== undefined) {
+            item.LastModified = shift(item.LastModified, -31 * DAY_MS);
+          }
+        }
+      }
+    });
+    onTestFinished(stopAging);
+
     const tables = Object.keys(RETENTION_CLASSIFICATION).filter(
       (table) => table !== 'spatial_ref_sys',
     );
@@ -2356,6 +2499,7 @@ describe('J-cleanup.retention', () => {
       'N25',
       'N26',
       'N27',
+      'N29',
       'N31',
       'N32',
       'N33',

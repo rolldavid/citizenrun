@@ -334,6 +334,27 @@ describe('renderOpsAlert', () => {
     expect(tenths.text.split('\n')[0]).toBe('The database is 15.3 GB, 31% of the volume.');
   });
 
+  it('renders the logging-paused alert', () => {
+    const rendered = renderOpsAlert(
+      {
+        kind: 'db_logging_paused',
+        values: { flag: 'feed_features_on', pct: '70%' },
+        env: 'staging',
+      },
+      t,
+    );
+    expect(rendered.subject).toBe(
+      `[${BRAND.displayName} staging] Feed logging paused: feed_features_on`,
+    );
+    expect(rendered.text.split('\n')[0]).toBe(
+      'The database reached 70% of the volume, so feed_features_on was turned off. Turn it back on in the admin app-flags screen once space is freed.',
+    );
+    for (const part of [rendered.subject, rendered.text, rendered.html]) {
+      expect(part).not.toContain('{{');
+      expect(part).not.toContain('opsAlert');
+    }
+  });
+
   it('renders the partition alert', () => {
     const rendered = renderOpsAlert(
       { kind: 'partition_missing', values: { table: 'feed_events' }, env: 'staging' },

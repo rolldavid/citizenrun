@@ -94,6 +94,8 @@ export const FEED_LOG_KEEP_DAYS = 180; // J-cleanup.retention N25
 export const FEED_SEEN_KEEP_DAYS = 30; // J-cleanup.retention N26
 /** A retired model version keeps its model file ninety days after it was retired. */
 export const RETIRED_MODEL_KEEP_DAYS = 90; // J-cleanup.retention N27
+/** A preview image is kept thirty days after it was written. */
+export const PREVIEW_KEEP_DAYS = 30; // J-cleanup.retention N29
 /** An expired legal hold's alert repeats at most once in this many seconds, per hold. */
 export const LEGAL_HOLD_ALERT_THROTTLE_SECONDS = 604_800; // J-ops.alert legal_hold_expiring
 /** A record report is kept a year after its decision. */
@@ -129,6 +131,8 @@ const BUNDLE_VERSION =
 const EARLIER_GEOMETRY_PATH = /^\.\.\/(\d{8}T\d{6}Z-geometry)\/geometry\/[A-Z]{2}\.ndjson\.gz$/;
 const EXPORT_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 const TILES_PREFIX = 'tiles/';
+// The preview images in `media` (N29); no other prefix is a candidate.
+const PREVIEW_PREFIX = 'og/';
 // A tile version's name (T-tile_versions); a prefix with any other name is never deleted.
 const TILE_VERSION = /^[a-z0-9]{6,24}$/;
 const SECOND_MS = 1000;
@@ -170,6 +174,7 @@ export type RetentionRuleId =
   | 'N25'
   | 'N26'
   | 'N27'
+  | 'N29'
   | 'N31'
   | 'N32'
   | 'N33'
@@ -1371,6 +1376,42 @@ const N33: RetentionRule = {
     ),
 };
 
+// J-cleanup.retention N29: preview images under og/ more than 30 days after they were written. The
+// listing is read page by page (at most 1,000 keys a page) and old keys are deleted as they are
+// found, at most 1,000 to a DeleteObjects call; the rule stops when the signal aborts.
+const N29: RetentionRule = {
+  id: 'N29',
+  scope: 'nightly',
+  tables: [],
+  run: async (ctx, now) => {
+    const cutoff = now.getTime() - PREVIEW_KEEP_DAYS * DAY_MS;
+    let deleted = 0;
+    let pending: string[] = [];
+    const flush = async (): Promise<void> => {
+      if (ctx.signal.aborted) {
+        throw new RetryableJobError('shutdown');
+      }
+      deleted += await deleteKeys(ctx.storage.media, pending, {
+        signal: ctx.signal,
+        afterBatch: () => ctx.touch(),
+      });
+      pending = [];
+    };
+    for await (const item of listKeys(ctx.storage.media, PREVIEW_PREFIX, ctx.signal)) {
+      if (item.lastModified.getTime() < cutoff) {
+        pending.push(item.key);
+        if (pending.length >= DELETE_BATCH_MAX) {
+          await flush();
+        }
+      }
+    }
+    if (pending.length > 0) {
+      await flush();
+    }
+    return deleted;
+  },
+};
+
 // J-cleanup.retention N34, with N11's helper.
 const N34: RetentionRule = {
   id: 'N34',
@@ -1537,6 +1578,7 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
   N25,
   N26,
   N27,
+  N29,
   N31,
   N32,
   N33,

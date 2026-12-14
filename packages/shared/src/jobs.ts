@@ -132,6 +132,7 @@ export const OpsAlertKindSchema = z.enum([
   'dump_stale',
   'connections_high',
   'db_size_high',
+  'db_logging_paused',
   'partition_missing',
   'bundle_stale',
   'bundle_rejected',
