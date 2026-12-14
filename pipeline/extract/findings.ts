@@ -1,11 +1,12 @@
 // The findings a parsed answer keeps (PIPE-grounding, PIPE-plausibility, PIPE-second-pass): each one
 // grounded against the text that was sent, its value found in its quote, then checked for
 // plausibility. A finding that fails a step is dropped and counted under its reason.
-import { EXTRACTION_FIELDS } from '@citizenrun/ai';
+import { EXTRACTION_FIELDS, HOLDER_DETAIL_FIELDS } from '@citizenrun/ai';
 import type { ExtractionField, ExtractionParse, SecondPassParse } from '@citizenrun/ai';
 import {
   checkAgainstTemplate,
   checkDateInRange,
+  checkElectionDateInRange,
   checkFee,
   checkHours,
   checkPay,
@@ -20,6 +21,7 @@ import type { CanonicalValue } from './canonical.ts';
 import type { Finding } from './findings-file.ts';
 import { groundFinding, textKeys, valueInQuote } from './grounding.ts';
 import type { TextKeys } from './grounding.ts';
+import { namedHolder } from './holder-details.ts';
 import type { QueueRef } from './queue.ts';
 
 export type PlausibilityContext = {
@@ -102,6 +104,17 @@ function plausibility(
   if (FIELD_FORMAT[finding.field] === 'date') {
     return typeof value === 'string' ? checkDateInRange(value, ctx.today) : null;
   }
+  if (finding.field === 'holder_term_end') {
+    // A term end lies as far ahead as the office's next election may (PIPE-plausibility); a year
+    // and month is checked at its first day.
+    return typeof value === 'string'
+      ? checkElectionDateInRange(
+          value.length === 7 ? `${value}-01` : value,
+          ctx.today,
+          office?.term_years ?? null,
+        )
+      : null;
+  }
   if (typeof value !== 'number') {
     return null;
   }
@@ -158,6 +171,7 @@ function plausibility(
     case 'pay_change_note':
     case 'holder_name':
     case 'vacant_seats':
+    case 'holder_seat':
       return null;
   }
 }
@@ -192,14 +206,38 @@ function vacancyValue(
   return Math.min(finding.value, 1);
 }
 
+/** The holder names each ref's grounded pass A findings state on this page. */
+function holderNames(grounded: readonly Grounded[]): ReadonlyMap<string, readonly string[]> {
+  const names = new Map<string, string[]>();
+  for (const finding of grounded) {
+    if (finding.field !== 'holder_name' || typeof finding.value !== 'string') continue;
+    const list = names.get(finding.ref);
+    if (list === undefined) names.set(finding.ref, [finding.value]);
+    else list.push(finding.value);
+  }
+  return names;
+}
+
 function finish(
   grounded: readonly Grounded[],
   ctx: PlausibilityContext,
   dropped: Record<string, number>,
+  pass: 'A' | 'B',
 ): Finding[] {
   const periods = payPeriods(grounded);
+  const names = holderNames(grounded);
   const findings: Finding[] = [];
   for (const finding of grounded) {
+    // Pass A: a holder's seat or term end is kept only when its quote names one of the page's
+    // holders of that ref; pass B's are tied to pass A's names when the facts are built.
+    if (
+      pass === 'A' &&
+      HOLDER_DETAIL_FIELDS.has(finding.field) &&
+      namedHolder(names.get(finding.ref) ?? [], finding.quote) === null
+    ) {
+      count(dropped, 'holder_not_named');
+      continue;
+    }
     const failure = plausibility(finding, ctx, periods.get(finding.ref) ?? null);
     if (failure !== null) {
       count(dropped, `implausible:${failure.check}`);
@@ -310,5 +348,5 @@ export function keptFindings(
   } else if (pass === 'B' && parsed.kind === 'lines') {
     grounded = passB(parsed, keys, dropped);
   }
-  return { findings: finish(grounded, ctx, dropped), dropped };
+  return { findings: finish(grounded, ctx, dropped, pass), dropped };
 }

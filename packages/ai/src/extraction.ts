@@ -8,11 +8,13 @@ import { EXTRACTION_MAX_TOKENS, NATIVE_PDF_TOKENS_PER_PAGE } from './config.ts';
 import { parseJsonOutput } from './messages.ts';
 import { EXTRACT_PROMPT_VERSION, EXTRACT_V1_INSTRUCTIONS } from './prompts/extract-v1.ts';
 import { EXTRACT_V2_INSTRUCTIONS, EXTRACT_V2_PROMPT_VERSION } from './prompts/extract-v2.ts';
+import { EXTRACT_V3_INSTRUCTIONS, EXTRACT_V3_PROMPT_VERSION } from './prompts/extract-v3.ts';
 import { SECOND_PASS_V1_INSTRUCTIONS } from './prompts/second-pass-v1.ts';
 import { assertWithinLimit, estimateTokens } from './tokens.ts';
 import type { AiContentBlock, AiOutcome, AiRequest } from './types.ts';
 
 export { EXTRACT_V2_INSTRUCTIONS, EXTRACT_V2_PROMPT_VERSION } from './prompts/extract-v2.ts';
+export { EXTRACT_V3_INSTRUCTIONS, EXTRACT_V3_PROMPT_VERSION } from './prompts/extract-v3.ts';
 
 export const EXTRACTION_FIELDS = [
   'pay_amount',
@@ -35,6 +37,8 @@ export const EXTRACTION_FIELDS = [
   'pay_change_note',
   'holder_name',
   'vacant_seats',
+  'holder_seat',
+  'holder_term_end',
 ] as const;
 export type ExtractionField = (typeof EXTRACTION_FIELDS)[number];
 
@@ -50,6 +54,18 @@ export const ACT_ON_FIELDS: ReadonlySet<ExtractionField> = new Set<ExtractionFie
   'filing_fee',
   'signatures',
   'where_to_file',
+]);
+
+/** A current holder's seat and term end: one value per holder, each tied to the holder its quote names. */
+export const HOLDER_DETAIL_FIELDS: ReadonlySet<ExtractionField> = new Set<ExtractionField>([
+  'holder_seat',
+  'holder_term_end',
+]);
+
+/** The fields pass B re-reads (7.2's starred fields): the act-on fields and a holder's seat and term end. */
+export const SECOND_PASS_FIELDS: ReadonlySet<ExtractionField> = new Set<ExtractionField>([
+  ...ACT_ON_FIELDS,
+  ...HOLDER_DETAIL_FIELDS,
 ]);
 
 /** The only fields a contest ref takes. */
@@ -82,32 +98,60 @@ export const FIELD_FORMATS: Readonly<Record<ExtractionField, string>> = {
   pay_change_note: 'the sentence about the next raise or pay vote, at most 300 characters',
   holder_name: "a current officeholder's full name",
   vacant_seats: 'integer: seats the page says are vacant now',
+  holder_seat:
+    'the seat, district or position label the page gives one current holder, at most 60 characters; the quote names the holder',
+  holder_term_end:
+    "YYYY-MM-DD, or YYYY-MM when the page gives no day: the end of one current holder's term as written; the quote names the holder and the year",
 };
 
 /** The kinds of page the crawl keeps (PIPE-page-selection). */
 export type ExtractionPageKind = 'site' | 'notice' | 'calendar' | 'roster';
 
-/** The instruction blocks of pass A (PIPE-ai-runner prompt versions). */
-export type ExtractPromptVersion = typeof EXTRACT_PROMPT_VERSION | typeof EXTRACT_V2_PROMPT_VERSION;
+/** The instruction blocks of pass A (PIPE-ai-runner prompt versions), oldest first. */
+export const EXTRACT_PROMPT_VERSIONS = [
+  EXTRACT_PROMPT_VERSION,
+  EXTRACT_V2_PROMPT_VERSION,
+  EXTRACT_V3_PROMPT_VERSION,
+] as const;
+export type ExtractPromptVersion = (typeof EXTRACT_PROMPT_VERSIONS)[number];
 
-/** The fields only `extract-v2` asks for: `vacant_seats`, on notice and roster pages. */
+/** The fields `extract-v2` added: `vacant_seats`, on notice and roster pages. */
 export const EXTRACT_V2_FIELDS: ReadonlySet<ExtractionField> = new Set<ExtractionField>([
   'vacant_seats',
 ]);
 
-const EXTRACT_V2_PAGE_KINDS: ReadonlySet<ExtractionPageKind> = new Set<ExtractionPageKind>([
+/** The fields `extract-v3` added: a current holder's seat and term end, on notice and roster pages. */
+export const EXTRACT_V3_FIELDS: ReadonlySet<ExtractionField> = HOLDER_DETAIL_FIELDS;
+
+/** The fields each version does not ask: those a later version added. */
+const NOT_ASKED: Readonly<Record<ExtractPromptVersion, ReadonlySet<ExtractionField>>> = {
+  [EXTRACT_PROMPT_VERSION]: new Set([...EXTRACT_V2_FIELDS, ...EXTRACT_V3_FIELDS]),
+  [EXTRACT_V2_PROMPT_VERSION]: EXTRACT_V3_FIELDS,
+  [EXTRACT_V3_PROMPT_VERSION]: new Set(),
+};
+
+const INSTRUCTIONS: Readonly<Record<ExtractPromptVersion, string>> = {
+  [EXTRACT_PROMPT_VERSION]: EXTRACT_V1_INSTRUCTIONS,
+  [EXTRACT_V2_PROMPT_VERSION]: EXTRACT_V2_INSTRUCTIONS,
+  [EXTRACT_V3_PROMPT_VERSION]: EXTRACT_V3_INSTRUCTIONS,
+};
+
+const LATEST_PAGE_KINDS: ReadonlySet<ExtractionPageKind> = new Set<ExtractionPageKind>([
   'notice',
   'roster',
 ]);
 
-/** Notice and roster pages are asked with `extract-v2`; every other kind keeps `extract-v1`. */
+/**
+ * Notice and roster pages are asked with `extract-v3` (it replaced `extract-v2` there); every
+ * other kind keeps `extract-v1`.
+ */
 export function extractPromptVersionFor(kind: ExtractionPageKind): ExtractPromptVersion {
-  return EXTRACT_V2_PAGE_KINDS.has(kind) ? EXTRACT_V2_PROMPT_VERSION : EXTRACT_PROMPT_VERSION;
+  return LATEST_PAGE_KINDS.has(kind) ? EXTRACT_V3_PROMPT_VERSION : EXTRACT_PROMPT_VERSION;
 }
 
 /** The fixed instruction block of a pass A prompt version. */
 export function extractInstructions(version: ExtractPromptVersion): string {
-  return version === EXTRACT_V2_PROMPT_VERSION ? EXTRACT_V2_INSTRUCTIONS : EXTRACT_V1_INSTRUCTIONS;
+  return INSTRUCTIONS[version];
 }
 
 export type ExtractionRef = {
@@ -125,7 +169,7 @@ export type ExtractionPage = {
     | { readonly kind: 'pdf'; readonly base64: string; readonly pages: number };
   readonly refs: readonly ExtractionRef[];
   readonly fields: readonly ExtractionField[];
-  /** Pass A's instruction block; absent means `extract-v1`, which never asks the v2 fields. */
+  /** Pass A's instruction block; absent means `extract-v1`, which never asks the later fields. */
   readonly promptVersion?: ExtractPromptVersion;
 };
 
@@ -134,12 +178,10 @@ export function promptVersionOf(page: ExtractionPage): ExtractPromptVersion {
   return page.promptVersion ?? EXTRACT_PROMPT_VERSION;
 }
 
-/** The fields pass A asks of a page: its fields, less the v2 fields under `extract-v1`. */
+/** The fields pass A asks of a page: its fields, less those a later version than the page's added. */
 export function askedFields(page: ExtractionPage): readonly ExtractionField[] {
-  if (promptVersionOf(page) === EXTRACT_V2_PROMPT_VERSION) {
-    return page.fields;
-  }
-  return page.fields.filter((field) => !EXTRACT_V2_FIELDS.has(field));
+  const notAsked = NOT_ASKED[promptVersionOf(page)];
+  return notAsked.size === 0 ? page.fields : page.fields.filter((field) => !notAsked.has(field));
 }
 
 export type Finding = { field: string; value: string; quote: string };

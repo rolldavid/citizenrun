@@ -21,6 +21,7 @@ import { z } from 'zod';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 import { encodeNdjsonGz, readNdjsonGz } from '../lib/ndjson.ts';
+import { holderFindingsStale } from './unit-versions.ts';
 
 export const QueueRefSchema = z.strictObject({
   ref: z.string().regex(/^[oc]\d{1,3}$/),
@@ -325,13 +326,21 @@ export async function writeIncoming(
   }
 }
 
-/** True when the text and pass already have a findings file (D-285 rule 2). */
+/**
+ * True when the text and pass already have a current findings file (D-285 rule 2). A pass A file
+ * that kept a holder name under a prompt version before `extract-v3`, for a text now asked with
+ * `extract-v3`, is not current: the text is extracted once more (D-1017).
+ */
 export async function findingsExist(
   bucket: DataBucket,
   textSha256: string,
   pass: 'A' | 'B',
 ): Promise<boolean> {
-  return (await bucket.head(bucketKeys.findings(textSha256, pass))) !== null;
+  if (pass === 'B') {
+    return (await bucket.head(bucketKeys.findings(textSha256, pass))) !== null;
+  }
+  const file = await bucket.getJson(bucketKeys.findings(textSha256, pass), z.unknown());
+  return file !== null && !(await holderFindingsStale(bucket, file));
 }
 
 export type MergeCounts = {
