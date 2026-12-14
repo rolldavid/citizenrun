@@ -256,6 +256,35 @@ describe('AL statewide part', () => {
     expect(dates(office({ schedule: AL_PSC, templateKey: 'x' }), 2026)).toEqual([]);
   });
 
+  it('district commissioners follow the phase-in', () => {
+    const district = (n: number) => (y: number) =>
+      dates(
+        office({ ...PSC_PLACE_1, templateKey: `public-service-commission-district-${String(n)}` }),
+        y,
+      );
+    // § 37-1-3(b)(3)b.: the Seventh District first in November 2028, a presidential year (primary
+    // 7 March, runoff 4 April, general 7 November); then every six years (§ 37-1-3(c)): 2034, with
+    // the primary on the Tuesday before Memorial Day (29 May), 23 May, the runoff 20 June and the
+    // general 7 November.
+    const seventh = district(7);
+    expect(seventh(2026)).toEqual([]);
+    expect(seventh(2028)).toEqual(year('2028-03-07', '2028-04-04', '2028-11-07'));
+    expect([2030, 2032].map(seventh)).toEqual([[], []]);
+    expect(seventh(2034)).toEqual(year('2034-05-23', '2034-06-20', '2034-11-07'));
+    // § 37-1-3(b)(3)c.: the Second District first in November 2030 (Memorial Day 27 May: primary
+    // 21 May, runoff 18 June, general 5 November), then 2036.
+    const second = district(2);
+    expect([2026, 2028].map(second)).toEqual([[], []]);
+    expect(second(2030)).toEqual(year('2030-05-21', '2030-06-18', '2030-11-05'));
+    expect([2032, 2034].map(second)).toEqual([[], []]);
+    // The Act names no year for the other five districts, so they have no contest yet.
+    for (const n of [1, 3, 4, 5, 6]) {
+      for (const y of [2026, 2028, 2030, 2032, 2034]) {
+        expect(district(n)(y), `district ${String(n)} ${String(y)}`).toEqual([]);
+      }
+    }
+  });
+
   it('pension trustees have no contest', () => {
     // The Board of Control of each system conducts its trustees' ballot by its own rules
     // (§ 16-25-19(b)(4), (c); § 36-27-23(b)(6) to (8)), so no date and no filing is given.
