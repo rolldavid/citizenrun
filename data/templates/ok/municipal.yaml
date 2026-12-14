@@ -1,0 +1,680 @@
+schema_version: 1
+state: OK
+calendar_pages:
+  - url: https://oklahoma.gov/elections/elections-results/next-election/2027-statutory-election-dates-deadlines.html
+    scope: city
+    notes: The State Election Board's statutory dates for 2027, with the statutory municipal general election of April 6 and its filing period of February 1 to 3.
+  - url: https://oklahoma.gov/elections/candidates/candidate-filing.html
+    scope: city
+    notes: The State Election Board's candidate filing page, with the municipal and the charter municipality filing packets.
+  - url: https://www.normanok.gov/election
+    scope: city
+    notes: The City of Norman's election page, with the wards on the ballot of its next municipal election.
+government_types:
+  - key: municipality
+    kind: city
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+      quote: General municipal elections shall be held in cities and towns on the first Tuesday in April in each odd-numbered year.
+      citation: 11 O.S. § 16-103
+    offices:
+      - key: okc-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Oklahoma City city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.okc.gov/government/city-council
+            quote: The voters in each Ward elect a Council member to represent them, and all City voters elect the Mayor.
+            citation: City of Oklahoma City, City Council
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.okc.gov/government/city-council
+          quote: The Mayor and Council members are elected to four-year terms and serve part-time at the head of the City's Council-Manager form of government
+          citation: City of Oklahoma City, City Council
+        term_limit_terms: null
+        schedule: ok_muni_local
+        track_set: ok_muni_local_filing
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: okc-council
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Oklahoma City city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 8
+            source_url: https://www.okc.gov/government/city-council
+            quote: Oklahoma City is divided into eight geographical areas called Wards. The voters in each Ward elect a Council member to represent them
+            citation: City of Oklahoma City, City Council
+          label_pattern: Ward {n}
+        body_size:
+          value: 9
+          source_url: https://www.okc.gov/government/city-council
+          quote: The eight Council members and the Mayor form the nine-member Oklahoma City Council.
+          citation: City of Oklahoma City, City Council
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.okc.gov/government/city-council
+          quote: The Mayor and Council members are elected to four-year terms and serve part-time at the head of the City's Council-Manager form of government
+          citation: City of Oklahoma City, City Council
+        term_limit_terms: null
+        schedule: ok_muni_local
+        track_set: ok_muni_local_filing
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: tulsa-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Tulsa city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.tulsacouncil.org/
+            quote: The mayor is elected by the entire population and each of the 9 Councilors are elected from districts based on population.
+            citation: Tulsa City Council, City Council
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.tulsacouncil.org/faqs
+          quote: The mayor holds a four-year term, and City Councilors and the City Auditor hold two-year terms.
+          citation: Tulsa City Council, Frequently asked questions
+        term_limit_terms: null
+        schedule: ok_muni_local
+        track_set: ok_muni_local_filing
+        partisan:
+          value: false
+          source_url: https://www.tulsacouncil.org/about
+          quote: 'Note: on November 8, 2011, voters amended the Charter to make the election of City officers non-partisan.'
+          citation: Tulsa City Council, City Council History
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: tulsa-council
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Tulsa city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 9
+            source_url: https://www.tulsacouncil.org/
+            quote: The mayor is elected by the entire population and each of the 9 Councilors are elected from districts based on population.
+            citation: Tulsa City Council, City Council
+          label_pattern: District {n}
+        body_size:
+          value: 9
+          source_url: https://www.tulsacouncil.org/faqs
+          quote: There are nine Council Districts in Tulsa and each is home to about 44,000 citizens.
+          citation: Tulsa City Council, Frequently asked questions
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.tulsacouncil.org/faqs
+          quote: The mayor holds a four-year term, and City Councilors and the City Auditor hold two-year terms.
+          citation: Tulsa City Council, Frequently asked questions
+        term_limit_terms: null
+        schedule: ok_muni_local
+        track_set: ok_muni_local_filing
+        partisan:
+          value: false
+          source_url: https://www.tulsacouncil.org/about
+          quote: 'Note: on November 8, 2011, voters amended the Charter to make the election of City officers non-partisan.'
+          citation: Tulsa City Council, City Council History
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: lived in the council district for 365 days before the election
+            source_url: https://www.tulsacouncil.org/faqs
+            quote: To run for office in a Council District, a citizen must reside in that District for 365 days prior to the election.
+            citation: Tulsa City Council, Frequently asked questions
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: tulsa-auditor
+        office_type: city-officer
+        applies_to:
+          name_pattern: '^Tulsa city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} City Auditor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.tulsacouncil.org/about
+            quote: CITY AUDITOR Elected by the whole city
+            citation: Tulsa City Council, Tulsa's City Government Branches Overview
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.tulsacouncil.org/faqs
+          quote: The mayor holds a four-year term, and City Councilors and the City Auditor hold two-year terms.
+          citation: Tulsa City Council, Frequently asked questions
+        term_limit_terms: null
+        schedule: ok_muni_local
+        track_set: ok_muni_local_filing
+        partisan:
+          value: false
+          source_url: https://www.tulsacouncil.org/about
+          quote: 'Note: on November 8, 2011, voters amended the Charter to make the election of City officers non-partisan.'
+          citation: Tulsa City Council, City Council History
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: norman-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Norman city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.normanok.gov/your-government/city-council
+            quote: The voters in each Ward elect a Council member to represent them, and all City voters elect the Mayor
+            citation: City of Norman, City Council
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ok_muni_local
+        track_set: ok_muni_local_filing
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: norman-council
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Norman city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 8
+            source_url: https://www.normanok.gov/your-government/city-council
+            quote: City of Norman is divided into eight geographical areas called Wards. The voters in each Ward elect a Council member to represent them
+            citation: City of Norman, City Council
+          label_pattern: Ward {n}
+        body_size:
+          value: 9
+          source_url: https://www.normanok.gov/your-government/city-council
+          quote: The eight Council members and the Mayor form the nine-member Norman City Council
+          citation: City of Norman, City Council
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ok_muni_local
+        track_set: ok_muni_local_filing
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: lawton-council
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Lawton city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 8
+            source_url: https://www.lawtonok.gov/178
+            quote: Eight council members are elected officials and serve 3-year terms within the City of Lawton.
+            citation: City of Lawton, City Council
+          label_pattern: Ward {n}
+        body_size: null
+        stagger: []
+        term_years:
+          value: 3
+          source_url: https://www.lawtonok.gov/178
+          quote: Eight council members are elected officials and serve 3-year terms within the City of Lawton.
+          citation: City of Lawton, City Council
+        term_limit_terms: null
+        schedule: ok_muni_local
+        track_set: ok_muni_local_filing
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: ok-muni-city-council
+        office_type: city-council
+        applies_to:
+          name_pattern: ' city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} City Council'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ok_muni_local
+        track_set: ok_muni_local_filing
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: resident of the city, and of the ward for a ward seat
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: A municipal elected official shall be a resident and a registered voter of the municipality in which he serves, and all councilmembers or trustees from wards shall be actual residents of their respective wards.
+            citation: 11 O.S. § 8-101
+          - kind: registered_voter
+            value: registered voter of the city
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: A municipal elected official shall be a resident and a registered voter of the municipality in which he serves, and all councilmembers or trustees from wards shall be actual residents of their respective wards.
+            citation: 11 O.S. § 8-101
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: ok-muni-town-trustees
+        office_type: city-council
+        applies_to:
+          name_pattern: ' town$'
+          population_min: 2000
+          population_max: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+          quote: 'In a statutory town, the terms of the elected officers shall be staggered so that at any one general municipal election, the following officers are to be elected for four-year terms: 1. Trustees from odd-numbered wards; and 2. The clerk.'
+          citation: 11 O.S. § 16-205
+        term_limit_terms: null
+        schedule: ok_muni_general
+        track_set: ok_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+          quote: Municipal elections shall be nonpartisan and all candidates shall file as independent candidates unless, prior to the date for notifying the county election board of the call for the election, the municipality has in effect an ordinance providing for a partisan primary election
+          citation: 11 O.S. § 16-105.1
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: registered voter at an address in the town, or in the ward for a ward seat, for at least six months before filing
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: A candidate must also be a registered voter at an address within the municipality, or of the ward where the office is from a ward for at least six (6) months prior to filing a declaration of candidacy.
+            citation: 11 O.S. § 16-110
+          - kind: residency
+            value: resident of the town, and of the ward for a ward seat
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: A municipal elected official shall be a resident and a registered voter of the municipality in which he serves, and all councilmembers or trustees from wards shall be actual residents of their respective wards.
+            citation: 11 O.S. § 8-101
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: ok-muni-town-clerk
+        office_type: city-officer
+        applies_to:
+          name_pattern: ' town$'
+          population_min: 2000
+          population_max: null
+        title: '{jurisdiction} Town Clerk'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: The town clerk shall be an officer of the town.
+            citation: 11 O.S. § 12-109
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+          quote: 'In a statutory town, the terms of the elected officers shall be staggered so that at any one general municipal election, the following officers are to be elected for four-year terms: 1. Trustees from odd-numbered wards; and 2. The clerk.'
+          citation: 11 O.S. § 16-205
+        term_limit_terms: null
+        schedule: ok_muni_cycle
+        track_set: ok_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+          quote: Municipal elections shall be nonpartisan and all candidates shall file as independent candidates unless, prior to the date for notifying the county election board of the call for the election, the municipality has in effect an ordinance providing for a partisan primary election
+          citation: 11 O.S. § 16-105.1
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: registered voter at an address in the town for at least six months before filing
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: A candidate must also be a registered voter at an address within the municipality, or of the ward where the office is from a ward for at least six (6) months prior to filing a declaration of candidacy.
+            citation: 11 O.S. § 16-110
+          - kind: residency
+            value: resident of the town
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: A municipal elected official shall be a resident and a registered voter of the municipality in which he serves, and all councilmembers or trustees from wards shall be actual residents of their respective wards.
+            citation: 11 O.S. § 8-101
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: ok-muni-town-treasurer
+        office_type: city-officer
+        applies_to:
+          name_pattern: ' town$'
+          population_min: 2000
+          population_max: null
+        title: '{jurisdiction} Town Treasurer'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: The town treasurer shall be an officer of the town.
+            citation: 11 O.S. § 12-110
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+          quote: 'At the next general municipal election, the following officers are to be elected for four-year terms: 1. Trustees from even-numbered wards; and 2. The treasurer.'
+          citation: 11 O.S. § 16-205
+        term_limit_terms: null
+        schedule: ok_muni_cycle
+        track_set: ok_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+          quote: Municipal elections shall be nonpartisan and all candidates shall file as independent candidates unless, prior to the date for notifying the county election board of the call for the election, the municipality has in effect an ordinance providing for a partisan primary election
+          citation: 11 O.S. § 16-105.1
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: registered voter at an address in the town for at least six months before filing
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: A candidate must also be a registered voter at an address within the municipality, or of the ward where the office is from a ward for at least six (6) months prior to filing a declaration of candidacy.
+            citation: 11 O.S. § 16-110
+          - kind: residency
+            value: resident of the town
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: A municipal elected official shall be a resident and a registered voter of the municipality in which he serves, and all councilmembers or trustees from wards shall be actual residents of their respective wards.
+            citation: 11 O.S. § 8-101
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: ok-muni-meeting-trustees
+        office_type: city-council
+        applies_to:
+          name_pattern: ' town$'
+          population_min: null
+          population_max: 1999
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+          quote: 'In a statutory town, the terms of the elected officers shall be staggered so that at any one general municipal election, the following officers are to be elected for four-year terms: 1. Trustees from odd-numbered wards; and 2. The clerk.'
+          citation: 11 O.S. § 16-205
+        term_limit_terms: null
+        schedule: ok_muni_meeting
+        track_set: ok_muni_floor
+        partisan:
+          value: false
+          source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+          quote: Officials elected at town meetings shall be nominated and elected at large by the registered voters present from nominations taken from the floor.
+          citation: 11 O.S. § 16-306(C)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: registered voter at an address in the town for at least six months before the town meeting
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: Only a registered voter who has been a registered voter at an address within the municipality for at least six (6) months prior to the date of the town meeting at which the elections are held shall be qualified for nomination for office.
+            citation: 11 O.S. § 16-306(C)
+          - kind: residency
+            value: resident of the town, and of the ward for a ward seat
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: A municipal elected official shall be a resident and a registered voter of the municipality in which he serves, and all councilmembers or trustees from wards shall be actual residents of their respective wards.
+            citation: 11 O.S. § 8-101
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: ok-muni-meeting-clerk
+        office_type: city-officer
+        applies_to:
+          name_pattern: ' town$'
+          population_min: null
+          population_max: 1999
+        title: '{jurisdiction} Town Clerk'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: The town clerk shall be an officer of the town.
+            citation: 11 O.S. § 12-109
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+          quote: 'In a statutory town, the terms of the elected officers shall be staggered so that at any one general municipal election, the following officers are to be elected for four-year terms: 1. Trustees from odd-numbered wards; and 2. The clerk.'
+          citation: 11 O.S. § 16-205
+        term_limit_terms: null
+        schedule: ok_muni_meeting_cycle
+        track_set: ok_muni_floor
+        partisan:
+          value: false
+          source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+          quote: Officials elected at town meetings shall be nominated and elected at large by the registered voters present from nominations taken from the floor.
+          citation: 11 O.S. § 16-306(C)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: registered voter at an address in the town for at least six months before the town meeting
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: Only a registered voter who has been a registered voter at an address within the municipality for at least six (6) months prior to the date of the town meeting at which the elections are held shall be qualified for nomination for office.
+            citation: 11 O.S. § 16-306(C)
+          - kind: residency
+            value: resident of the town
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: A municipal elected official shall be a resident and a registered voter of the municipality in which he serves, and all councilmembers or trustees from wards shall be actual residents of their respective wards.
+            citation: 11 O.S. § 8-101
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: ok-muni-meeting-treasurer
+        office_type: city-officer
+        applies_to:
+          name_pattern: ' town$'
+          population_min: null
+          population_max: 1999
+        title: '{jurisdiction} Town Treasurer'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: The town treasurer shall be an officer of the town.
+            citation: 11 O.S. § 12-110
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+          quote: 'At the next general municipal election, the following officers are to be elected for four-year terms: 1. Trustees from even-numbered wards; and 2. The treasurer.'
+          citation: 11 O.S. § 16-205
+        term_limit_terms: null
+        schedule: ok_muni_meeting_cycle
+        track_set: ok_muni_floor
+        partisan:
+          value: false
+          source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+          quote: Officials elected at town meetings shall be nominated and elected at large by the registered voters present from nominations taken from the floor.
+          citation: 11 O.S. § 16-306(C)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: registered voter at an address in the town for at least six months before the town meeting
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: Only a registered voter who has been a registered voter at an address within the municipality for at least six (6) months prior to the date of the town meeting at which the elections are held shall be qualified for nomination for office.
+            citation: 11 O.S. § 16-306(C)
+          - kind: residency
+            value: resident of the town
+            source_url: https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os11.pdf
+            quote: A municipal elected official shall be a resident and a registered voter of the municipality in which he serves, and all councilmembers or trustees from wards shall be actual residents of their respective wards.
+            citation: 11 O.S. § 8-101
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
