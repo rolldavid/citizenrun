@@ -30,6 +30,8 @@ import {
 } from '../lib/runner.ts';
 import type { RunContext, StageId, StageMeta, StageResult } from '../lib/runner.ts';
 import type { RecallPoolRow } from './audit-draws.ts';
+import { PriorOfficeQueueSchema } from './prior-office.ts';
+import { PersonMatchProposalRowSchema } from './rows.ts';
 import type {
   CoalitionPair,
   CompositionReport,
@@ -71,6 +73,23 @@ export type ScopeRows = {
   readonly recallPool: readonly RecallPoolRow[];
 };
 
+/** One local body's person-match queue: the unlinked names of its members with their candidates. */
+export const PersonMatchQueueSchema = z.strictObject({
+  body_key: BodyKeySchema,
+  proposals: z.array(PersonMatchProposalRowSchema),
+});
+export type PersonMatchQueue = z.infer<typeof PersonMatchQueueSchema>;
+export type PriorOfficeQueue = z.infer<typeof PriorOfficeQueueSchema>;
+
+/**
+ * The review queues of a scope (PIPE-records-reports "Review queues"): reports, never bundle rows.
+ * `readScopeOutput` always sets them; an output written before them reads as none.
+ */
+export type ScopeQueues = {
+  readonly personMatches: readonly PersonMatchQueue[];
+  readonly priorOffice: PriorOfficeQueue | null;
+};
+
 /** The report objects for the scope's bodies, each written as one `report-<name>.json`. */
 export type ScopeReports = {
   readonly composition: { bodies: { body_key: string; report: CompositionReport }[] };
@@ -79,7 +98,11 @@ export type ScopeReports = {
   readonly motionClasses: { bodies: MotionClassReport[] };
   readonly recallPool: RecallPoolReport;
   readonly stability: StabilityReport | null;
+  readonly queues?: ScopeQueues;
 };
+
+/** The members of ScopeReports written as `report-<name>.json` (the queues have their own files). */
+export type ScopeReportMember = Exclude<keyof ScopeReports, 'queues'>;
 
 export type CheckLine = StageResult['checks'][number];
 export type DatasetsBlock = StageResult['datasets'];
@@ -92,7 +115,17 @@ export const SCOPE_REPORT_FILES = {
   motionClasses: 'report-motion-classes.json',
   recallPool: 'report-recall-pool.json',
   stability: 'report-stability.json',
-} as const satisfies Record<keyof ScopeReports, string>;
+} as const satisfies Record<ScopeReportMember, string>;
+
+/** The file of the scope's earlier-office queue. */
+export const PRIOR_OFFICE_QUEUE_FILE = 'queue-prior-office.json';
+
+const PERSON_MATCH_QUEUE_PREFIX = 'queue-person-matches-';
+
+/** `queue-person-matches-<body key with : as _>.json`: one local body's person-match queue. */
+export function personMatchQueueFile(bodyKey: string): string {
+  return `${PERSON_MATCH_QUEUE_PREFIX}${bodyKey.replaceAll(':', '_')}.json`;
+}
 
 const Count = z.int().min(0);
 const Key = z.string().min(1).max(600);
@@ -180,7 +213,7 @@ const ReportSchemas = {
       status: z.literal('not_run'),
     })
     .nullable(),
-} as const satisfies Record<keyof ScopeReports, z.ZodType>;
+} as const satisfies Record<ScopeReportMember, z.ZodType>;
 
 /** A row of the scope that fails its schema: a defect of the build. Names the file and key only. */
 export class ScopeRowInvalid extends Error {
@@ -252,7 +285,7 @@ type Prepared = {
 
 /**
  * Writes one scope's output: the nine row files and the recall pool (each row parsed with its
- * schema first), the six reports, then `_meta.json` last with the checks and datasets. A failed
+ * schema first), the six reports and the review queues, then `_meta.json` last with the checks and datasets. A failed
  * check is a blocking one (`audit_file:<body>`): nothing is written but `_failed-<run id>.json`,
  * and the scope's last good output stays.
  */
@@ -307,7 +340,7 @@ export async function writeScopeOutput(
     contentType: 'application/gzip',
   });
   for (const [member, file] of Object.entries(SCOPE_REPORT_FILES) as [
-    keyof ScopeReports,
+    ScopeReportMember,
     string,
   ][]) {
     const value: unknown = ReportSchemas[member].parse(reports[member]);
@@ -316,6 +349,33 @@ export async function writeScopeOutput(
       object: file,
       bytes: Buffer.from(JSON.stringify(value), 'utf8'),
       rows: 1,
+      contentType: 'application/json',
+    });
+  }
+  // The review queues: reports beside the others, each validated; never bundle rows.
+  const queues = reports.queues ?? { personMatches: [], priorOffice: null };
+  const queueFiles = new Set<string>();
+  for (const queue of queues.personMatches) {
+    const file = personMatchQueueFile(queue.body_key);
+    if (queueFiles.has(file)) {
+      throw new ScopeRowInvalid('queue', queue.body_key);
+    }
+    queueFiles.add(file);
+    prepared.push({
+      name: file,
+      object: file,
+      bytes: Buffer.from(JSON.stringify(PersonMatchQueueSchema.parse(queue)), 'utf8'),
+      rows: queue.proposals.length,
+      contentType: 'application/json',
+    });
+  }
+  if (queues.priorOffice !== null) {
+    const queue = PriorOfficeQueueSchema.parse(queues.priorOffice);
+    prepared.push({
+      name: PRIOR_OFFICE_QUEUE_FILE,
+      object: PRIOR_OFFICE_QUEUE_FILE,
+      bytes: Buffer.from(JSON.stringify(queue), 'utf8'),
+      rows: queue.proposals.length,
       contentType: 'application/json',
     });
   }
@@ -356,6 +416,20 @@ export async function writeScopeOutput(
 
 const LooseRowSchema = z.record(z.string(), z.unknown());
 
+/** One JSON file of the scope output parsed with `schema`; undefined when it is absent. */
+async function readJsonFile<T>(
+  ctx: RunContext,
+  scope: string,
+  file: string,
+  schema: z.ZodType<T>,
+): Promise<T | undefined> {
+  const bytes = await ctx.bucket.getBytes(bucketKeys.stageOut(RECORDS_STAGE, scope, file));
+  if (bytes === null) {
+    return undefined;
+  }
+  return schema.parse(JSON.parse(Buffer.from(bytes).toString('utf8')) as unknown);
+}
+
 async function allRows(ctx: RunContext, scope: string, name: string): Promise<unknown[]> {
   const out: unknown[] = [];
   for await (const row of readStageRows(ctx.bucket, RECORDS_STAGE, scope, name, LooseRowSchema)) {
@@ -367,7 +441,8 @@ async function allRows(ctx: RunContext, scope: string, name: string): Promise<un
 /**
  * The newest complete output of one scope, or null when it has none: no `_meta.json`, a file it
  * lists that is missing or whose SHA-256 differs, or a file of the layout it does not list. Rows
- * are read as they were written; the bundle parses each with its schema before its gates.
+ * are read as they were written; the bundle parses each with its schema before its gates. The
+ * review queues are the queue files the meta lists (none for an output written before them).
  */
 export async function readScopeOutput(
   ctx: RunContext,
@@ -397,17 +472,30 @@ export async function readScopeOutput(
     }
     const reports: Record<string, unknown> = {};
     for (const [member, file] of Object.entries(SCOPE_REPORT_FILES) as [
-      keyof ScopeReports,
+      ScopeReportMember,
       string,
     ][]) {
-      const bytes = await ctx.bucket.getBytes(bucketKeys.stageOut(RECORDS_STAGE, scope, file));
-      if (bytes === null) {
+      const schema: z.ZodType = ReportSchemas[member];
+      const parsed = await readJsonFile(ctx, scope, file, schema);
+      if (parsed === undefined) {
         return null;
       }
-      reports[member] = ReportSchemas[member].parse(
-        JSON.parse(Buffer.from(bytes).toString('utf8')) as unknown,
-      );
+      reports[member] = parsed;
     }
+    const personMatches: PersonMatchQueue[] = [];
+    let priorOffice: PriorOfficeQueue | null = null;
+    for (const name of [...listed].sort(byteOrder)) {
+      if (name.startsWith(PERSON_MATCH_QUEUE_PREFIX)) {
+        const queue = await readJsonFile(ctx, scope, name, PersonMatchQueueSchema);
+        if (queue === undefined) return null;
+        personMatches.push(queue);
+      } else if (name === PRIOR_OFFICE_QUEUE_FILE) {
+        const queue = await readJsonFile(ctx, scope, name, PriorOfficeQueueSchema);
+        if (queue === undefined) return null;
+        priorOffice = queue;
+      }
+    }
+    reports.queues = { personMatches, priorOffice } satisfies ScopeQueues;
     const { [RECALL_POOL_FILE]: recallPool, ...tables } = read;
     const rows = { ...tables, recallPool: recallPool ?? [] } as unknown as ScopeRows;
     return {
