@@ -9,8 +9,8 @@
 // Monday in November of the year before to the first Friday after the first Monday in January; no
 // section moves either day, and neither can meet a weekend. Independent candidates file a statement of
 // candidacy by April 1, moved to the next business day when the office is closed, and a petition of
-// nomination by the first Tuesday after the first Monday in June. Every last day ends at 4 p.m. local
-// time, as each section states. Four county officers are paid from the statutory schedule the
+// nomination by the first Tuesday after the first Monday in June, moved past a legal holiday by KRS
+// 446.030(1)(a). Every last day ends at 4 p.m. local time, as each section states. Four county officers are paid from the statutory schedule the
 // Department for Local Government fixes each year by population group and step (KRS 64.535,
 // 64.5275); an office reference carries neither, so countyPay gives no amount (D-317).
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
@@ -60,6 +60,7 @@ const KRS_118_255 = `${KRS}43797`;
 const KRS_118_365 = `${KRS}52140`;
 const KRS_118_367 = `${KRS}57004`;
 const KRS_118_425 = `${KRS}56461`;
+const KRS_446_030 = `${KRS}19391`;
 const ACT_2022_CH_1 = 'https://apps.legislature.ky.gov/law/acts/22RS/documents/0001.pdf';
 const CALENDAR_2026 =
   'https://elect.ky.gov/Resources/Documents/2026%20Election%20Calendar%20Final%20Version%2010_6_2025.pdf';
@@ -164,6 +165,12 @@ const PETITION_WINDOW = cite(
   'KRS 118.365(5)',
   KRS_118_365,
   'petitions of nomination shall be filed as required with the Secretary of State or county clerk not earlier than the first Wednesday after the first Monday in November of the year preceding the year in which the offices will appear on the ballot and not later than the first Tuesday after the first Monday in June preceding the day fixed by law for the holding of regular elections for the offices sought.',
+  SERVED_FROM,
+);
+const LAST_DAY_MOVES = cite(
+  'KRS 446.030(1)(a)',
+  KRS_446_030,
+  'The last day of the period so computed is to be included, unless it is a Saturday, a Sunday, a legal holiday, or a day on which the public office in which a document is required to be filed is actually and legally closed, in which event the period runs until the end of the next day which is not one (1) of the days just mentioned.',
   SERVED_FROM,
 );
 /** April 1 of the election year (KRS 118.367(1)). */
@@ -299,6 +306,17 @@ function partyPrimaryTrack(office: OfficeRef, year: number): TrackOut {
  * November of the year before. The petition's signature count and its filing fee are not given: no
  * section read states them for these offices.
  */
+/**
+ * The first Tuesday after the first Monday in June (KRS 118.365(5)); when that day is a legal
+ * holiday, the next day the office is open (KRS 446.030(1)(a)). No day of the federal list falls
+ * from June 2 to 8; the state's own list may.
+ */
+function petitionDue(year: number, holidays: StateHolidays): Computed<IsoDate> {
+  const due = firstWeekdayAfter(nthWeekdayOfMonth(year, 6, MONDAY, 1), TUESDAY);
+  const moved = roll(due, 'next_business_day', holidays(year));
+  return moved === due ? computed(due, PETITION_WINDOW) : computed(moved, LAST_DAY_MOVES);
+}
+
 function independentTrack(office: OfficeRef, year: number, holidays: StateHolidays): TrackOut {
   const opens = windowOpens(year);
   return {
@@ -311,10 +329,7 @@ function independentTrack(office: OfficeRef, year: number, holidays: StateHolida
     ),
     closesTime: computed('16:00', STATEMENT_HOUR),
     petitionOpens: computed(opens, PETITION_WINDOW),
-    petitionDue: computed(
-      firstWeekdayAfter(nthWeekdayOfMonth(year, 6, MONDAY, 1), TUESDAY),
-      PETITION_WINDOW,
-    ),
+    petitionDue: petitionDue(year, holidays),
     fee: null,
     whereToFile: isCommonwealthsAttorney(office)
       ? computed('The Secretary of State', PETITION_WINDOW)

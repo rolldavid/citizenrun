@@ -316,6 +316,35 @@ describe('Kentucky counties family rules', () => {
     ]).toEqual(['2033-11-09', '2034-04-03', '2033-11-09', '2034-06-06', null, null]);
   });
 
+  it('a petition due on a legal holiday moves to the next day', () => {
+    // Worked by hand: June 2, 2036 is a Monday, so the first Tuesday after the first Monday in
+    // June is June 3; on a calendar holding June 3 as a legal holiday (as KRS 2.110(1) may), KRS
+    // 446.030(1)(a) runs the period to Wednesday June 4, 2036. On the federal list it stays.
+    const juneThird = (year: number) => {
+      const federalList = rules.holidays(year);
+      const [first] = federalList.holidays;
+      if (year !== 2036 || first === undefined) {
+        return federalList;
+      }
+      const extra = {
+        date: '2036-06-03',
+        name: 'a holiday for this case',
+        citation: first.citation,
+      };
+      return { ...federalList, holidays: [...federalList.holidays, extra] };
+    };
+    const sheriff = office(ADAIR_SHERIFF, 'holiday');
+    const contest = { date: '2036-11-04', kind: 'general', party: null } as const;
+    const federalOnly = kyCountiesPart.filingTracks({ office: sheriff, contest }, (year) =>
+      rules.holidays(year),
+    );
+    expect(federalOnly[0]?.petitionDue?.value).toBe('2036-06-03');
+    expect(federalOnly[0]?.petitionDue?.citation.citation).toBe('KRS 118.365(5)');
+    const moved = kyCountiesPart.filingTracks({ office: sheriff, contest }, juneThird);
+    expect(moved[0]?.petitionDue?.value).toBe('2036-06-04');
+    expect(moved[0]?.petitionDue?.citation.citation).toBe('KRS 446.030(1)(a)');
+  });
+
   it('no closing hour without a source', () => {
     for (const fixture of KY_COUNTIES_FIXTURES) {
       for (const fixtureCase of fixture.cases) {
