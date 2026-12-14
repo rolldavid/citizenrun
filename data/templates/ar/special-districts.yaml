@@ -127,6 +127,37 @@ special_districts:
         wikidata_position: null
         roster_url: null
   # Then every other kind, largest unit count first; each board is appointed.
+  # Property owners' and municipal property owners' improvement districts (1983 and 1987 laws) and
+  # municipal improvement districts, by the words of their names.
+  - key: 'property-owners-improvement-district'
+    enabling_statute:
+      value: "Property owners' improvement districts (1983 law) and municipal property owners' improvement districts (1987 law)"
+      source_url: 'https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf'
+      quote: 'Under the 1983 law, districts are created upon landowner petition by the county court or, if the district includes multiple counties, by the circuit court.'
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas'
+    elected:
+      value: false
+      source_url: 'https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf'
+      quote: 'Each district is governed by a board of commissioners appointed by the creating court or governing body.'
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas'
+    classifier:
+      function_names:
+        - '24 - LOCAL FIRE PROTECTION'
+        - '44 - HIGHWAYS'
+        - '60 - PARKING FACILITIES'
+        - '61 - PARKS AND RECREATION'
+        - '64 - IRRIGATION'
+        - '80 - SEWERAGE'
+        - '89 - OTHER SINGLE FUNCTION DISTRICTS'
+        - '91 - WATER SUPPLY UTILITY'
+        - '96 - FIRE PROTECTION AND WATER SUPPLY'
+        - '98 - SEWERAGE AND WATER SUPPLY'
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+      name_patterns:
+        - '^(?!.*\b(levee|watershed|drainage|suburban)\b)(?!.*\broad (improvement|imp|district)\b).*\b(imp|improv|imrpov|improvement|improvementdistrict)\b'
+        - '^(?!.*\b(levee|watershed|drainage|suburban)\b)(?!.*\broad (improvement|imp|district)\b).*(\bmulti-? ?purp|\bprop(erty|\.)? own|\bp/o\b)'
+    offices: []
+  # Housing authorities.
   - key: 'housing-authority'
     enabling_statute:
       value: 'Municipal, county, consolidated and regional housing authorities created by resolution'
@@ -166,77 +197,6 @@ special_districts:
       name_patterns:
         - '^(?!.*\b(levee|watershed)\b).*\bdrainage\b'
     offices: []
-  # Property owners' and municipal property owners' improvement districts (1983 and 1987 laws) and
-  # municipal improvement districts, by the words of their names.
-  - key: 'property-owners-improvement-district'
-    enabling_statute:
-      value: "Property owners' improvement districts (1983 law) and municipal property owners' improvement districts (1987 law)"
-      source_url: 'https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf'
-      quote: 'Under the 1983 law, districts are created upon landowner petition by the county court or, if the district includes multiple counties, by the circuit court.'
-      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas'
-    elected:
-      value: false
-      source_url: 'https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf'
-      quote: 'Each district is governed by a board of commissioners appointed by the creating court or governing body.'
-      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas'
-    classifier:
-      function_names:
-        - '24 - LOCAL FIRE PROTECTION'
-        - '44 - HIGHWAYS'
-        - '60 - PARKING FACILITIES'
-        - '61 - PARKS AND RECREATION'
-        - '64 - IRRIGATION'
-        - '80 - SEWERAGE'
-        - '89 - OTHER SINGLE FUNCTION DISTRICTS'
-        - '91 - WATER SUPPLY UTILITY'
-        - '98 - SEWERAGE AND WATER SUPPLY'
-        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
-      name_patterns:
-        - '^(?!.*\b(levee|watershed|drainage|road|suburban)\b).*\b(imp|improv|imrpov|improvement|improvementdistrict)\b'
-        - '^(?!.*\b(levee|watershed|drainage|road|suburban)\b).*(\bmulti-? ?purp|\bprop(erty|\.)? own|\bp/o\b)'
-    offices: []
-  # Suburban improvement districts, created by the county court.
-  - key: 'suburban-improvement-district'
-    enabling_statute:
-      value: 'Suburban improvement districts created by the county court on petition of landowners'
-      source_url: 'https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf'
-      quote: 'The county court may create such districts on petition of landowners.'
-      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas'
-    elected:
-      value: false
-      source_url: 'https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf'
-      quote: 'A board of commissioners appointed by the county court governs each district.'
-      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas'
-    classifier:
-      function_names:
-        - '24 - LOCAL FIRE PROTECTION'
-        - '44 - HIGHWAYS'
-        - '61 - PARKS AND RECREATION'
-        - '80 - SEWERAGE'
-        - '89 - OTHER SINGLE FUNCTION DISTRICTS'
-        - '91 - WATER SUPPLY UTILITY'
-        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
-      name_patterns:
-        - '\bsuburban\b'
-    offices: []
-  # Regional solid waste management districts.
-  - key: 'regional-solid-waste-management-district'
-    enabling_statute:
-      value: 'Regional solid waste management districts designated by the Arkansas Pollution Control and Ecology Commission'
-      source_url: 'https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf'
-      quote: 'New districts may be created by designation of the Arkansas Pollution Control and Ecology Commission.'
-      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas'
-    elected:
-      value: false
-      source_url: 'https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf'
-      quote: 'Each district is governed by a board consisting of representatives of the participating counties, all first-class cities, all cities with a population of more than 2,000, and the largest city in each county.'
-      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas'
-    classifier:
-      function_names:
-        - '81 - SOLID WASTE MANAGEMENT'
-      name_patterns:
-        - '\bdist(rict)?\b'
-    offices: []
   # Irrigation, drainage and watershed improvement districts (1949 law); the regional irrigation
   # water distribution districts are left out (no block).
   - key: 'watershed-improvement-district'
@@ -256,8 +216,27 @@ special_districts:
         - '59 - OTHER NATURAL RESOURCES'
         - '63 - FLOOD CONTROL'
         - '64 - IRRIGATION'
+        - '88 - SOIL AND WATER CONSERVATION'
       name_patterns:
         - '^(?!.*\b(levee|regional)\b).*\b(watershed|irrigation)\b'
+    offices: []
+  # Regional solid waste management districts.
+  - key: 'regional-solid-waste-management-district'
+    enabling_statute:
+      value: 'Regional solid waste management districts designated by the Arkansas Pollution Control and Ecology Commission'
+      source_url: 'https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf'
+      quote: 'New districts may be created by designation of the Arkansas Pollution Control and Ecology Commission.'
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas'
+    elected:
+      value: false
+      source_url: 'https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf'
+      quote: 'Each district is governed by a board consisting of representatives of the participating counties, all first-class cities, all cities with a population of more than 2,000, and the largest city in each county.'
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas'
+    classifier:
+      function_names:
+        - '81 - SOLID WASTE MANAGEMENT'
+      name_patterns:
+        - '\bdist(rict)?\b'
     offices: []
   # Regional library systems.
   - key: 'regional-library-system'
@@ -293,6 +272,31 @@ special_districts:
         - '44 - HIGHWAYS'
       name_patterns:
         - '\broad\b'
+    offices: []
+  # Suburban improvement districts, created by the county court.
+  - key: 'suburban-improvement-district'
+    enabling_statute:
+      value: 'Suburban improvement districts created by the county court on petition of landowners'
+      source_url: 'https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf'
+      quote: 'The county court may create such districts on petition of landowners.'
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas'
+    elected:
+      value: false
+      source_url: 'https://www.census.gov/content/dam/Census/library/publications/2024/econ/2022ISD.pdf'
+      quote: 'A board of commissioners appointed by the county court governs each district.'
+      citation: 'U.S. Census Bureau, Individual State Descriptions: 2022, Arkansas'
+    classifier:
+      function_names:
+        - '24 - LOCAL FIRE PROTECTION'
+        - '44 - HIGHWAYS'
+        - '51 - DRAINAGE'
+        - '61 - PARKS AND RECREATION'
+        - '80 - SEWERAGE'
+        - '89 - OTHER SINGLE FUNCTION DISTRICTS'
+        - '91 - WATER SUPPLY UTILITY'
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+      name_patterns:
+        - '\bsuburban\b'
     offices: []
   # Regional airport authorities.
   - key: 'regional-airport-authority'
