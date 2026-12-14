@@ -1,0 +1,689 @@
+// Every committed state funding and LD-203 fixture is a redacted copy that names no individual and
+// records its transformations and original hash (TEST-pipeline-parsers rules 2 and 3; D-592).
+// One `it` per file and rule, so a failure names the file; a message names the file, the rule and
+// the column or pattern, never the matched value.
+import { createHash } from 'node:crypto';
+import {
+  copyFileSync,
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
+import { basename, join, relative, sep } from 'node:path';
+import { EMAIL, PHONE, PO_BOX, STREET_ADDRESS } from '@citizenrun/shared';
+import { parse as parseCsv } from 'csv-parse/sync';
+import { afterAll, describe, expect, it } from 'vitest';
+
+const PIPELINE = join(import.meta.dirname, '..', '..');
+const STATE_ROOT = join(import.meta.dirname, '__fixtures__');
+const ROOTS = [
+  STATE_ROOT,
+  join(PIPELINE, 'sources', '__fixtures__', 'house-lda'),
+  join(PIPELINE, 'money', '__fixtures__', 'lobbying'),
+];
+const FAKE = join(STATE_ROOT, 'fake');
+const SIDECAR = '.meta.json';
+const MADE_UP = 'zz-';
+
+const FIXTURE_VALUES: ReadonlySet<string> = new Set([
+  'Fixture Person',
+  'Fixture',
+  'Person',
+  'Fixture Organisation',
+  '123 Fixture St',
+  'Testville',
+  'ZZ',
+  '00000',
+  '555-0100',
+  '919-555-0100',
+  'fixture@example.test',
+  '',
+]);
+const TRANSACTION_ID = /^FIXTURE-\d+$/;
+const HEX64 = /^[0-9a-f]{64}$/;
+
+function filesUnder(dir: string): string[] {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir, { withFileTypes: true })
+    .flatMap((entry) => {
+      const path = join(dir, entry.name);
+      return entry.isDirectory() ? filesUnder(path) : [path];
+    })
+    .sort();
+}
+
+/** Every file under the roots that is not a sidecar. */
+const DATA_FILES = ROOTS.flatMap(filesUnder).filter((path) => !path.endsWith(SIDECAR));
+
+function label(path: string): string {
+  return relative(PIPELINE, path).split(sep).join('/');
+}
+
+function isMadeUp(path: string): boolean {
+  return basename(path).startsWith(MADE_UP);
+}
+
+function inFake(path: string): boolean {
+  return path === FAKE || path.startsWith(`${FAKE}${sep}`);
+}
+
+/** The path below the state fixture root with a leading `zz-` of the file name removed. */
+function stateName(path: string): string | null {
+  const rel = relative(STATE_ROOT, path);
+  if (rel.startsWith('..')) return null;
+  const parts = rel.split(sep);
+  const last = parts.pop() ?? '';
+  return [...parts, last.startsWith(MADE_UP) ? last.slice(MADE_UP.length) : last].join('/');
+}
+
+function readJson(path: string): unknown {
+  return JSON.parse(readFileSync(path, 'utf8')) as unknown;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Rules 1 and 2: sidecars
+
+const SIDECAR_KEYS = ['url', 'fetchedAt', 'sha256', 'contentType'];
+const REDACTION_KEYS = ['originalSha256', 'transformations'];
+
+function sidecarFindings(path: string): string[] {
+  const name = label(path);
+  const sidecar = `${path}${SIDECAR}`;
+  if (isMadeUp(path)) {
+    return existsSync(sidecar) ? [`${name}: rule 1: a made-up fixture has a sidecar`] : [];
+  }
+  if (inFake(path)) return [];
+  if (!existsSync(sidecar)) return [`${name}: rule 1: no sidecar`];
+  const meta = readJson(sidecar);
+  if (!isRecord(meta)) return [`${name}: rule 1: the sidecar is not an object`];
+  const findings: string[] = [];
+  for (const key of Object.keys(meta)) {
+    if (!SIDECAR_KEYS.includes(key) && !REDACTION_KEYS.includes(key)) {
+      findings.push(`${name}: rule 1: the sidecar has the key ${key}`);
+    }
+  }
+  for (const key of SIDECAR_KEYS) {
+    if (typeof meta[key] !== 'string') findings.push(`${name}: rule 1: the sidecar has no ${key}`);
+  }
+  if (typeof meta.url !== 'string' || !meta.url.startsWith('https://')) {
+    findings.push(`${name}: rule 1: the sidecar url is not https`);
+  }
+  if ('originalSha256' in meta !== 'transformations' in meta) {
+    findings.push(`${name}: rule 1: originalSha256 and transformations are not together`);
+  }
+  const sha = createHash('sha256').update(readFileSync(path)).digest('hex');
+  if (meta.sha256 !== sha) findings.push(`${name}: rule 1: sha256 is not the file's`);
+  return findings;
+}
+
+function redactionFindings(path: string): string[] {
+  const name = label(path);
+  const sidecar = `${path}${SIDECAR}`;
+  if (!existsSync(sidecar)) return [];
+  const meta = readJson(sidecar);
+  if (!isRecord(meta) || !('originalSha256' in meta)) return [];
+  const findings: string[] = [];
+  const original = meta.originalSha256;
+  if (typeof original !== 'string' || !HEX64.test(original)) {
+    findings.push(`${name}: rule 2: originalSha256 is not 64 lower-case hex characters`);
+  } else if (original === meta.sha256) {
+    findings.push(`${name}: rule 2: originalSha256 equals sha256`);
+  }
+  const list = meta.transformations;
+  if (!Array.isArray(list) || list.length < 1 || list.length > 10) {
+    findings.push(`${name}: rule 2: transformations is not an array of 1 to 10 entries`);
+  } else {
+    list.forEach((entry, i) => {
+      if (typeof entry !== 'string' || entry.length > 200) {
+        findings.push(
+          `${name}: rule 2: transformations[${String(i)}] is not a string of at most 200 characters`,
+        );
+      }
+    });
+  }
+  return findings;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Rule 3: the files that name individuals
+
+const NAMES_INDIVIDUALS = [
+  /^wa\/contributions-full\.json$/,
+  /^wa\/ie-full\.json$/,
+  /^tx\/contribs\.csv$/,
+  /^tx\/filers\.csv$/,
+  /^va\/[^/]+\/ScheduleA\.csv$/,
+  /^va\/[^/]+\/Report\.csv$/,
+  /^nc\/export-[^/]*\.csv$/,
+  /^la\/contributions\.csv$/,
+];
+const LDA_XML = /^ld2(03)?-[^/]*\.xml$/;
+const HOUSE_LDA = join(PIPELINE, 'sources', '__fixtures__', 'house-lda');
+
+function transformations(path: string): string[] | null {
+  const sidecar = `${path}${SIDECAR}`;
+  if (!existsSync(sidecar)) return null;
+  const meta = readJson(sidecar);
+  if (!isRecord(meta) || typeof meta.originalSha256 !== 'string') return null;
+  return Array.isArray(meta.transformations)
+    ? meta.transformations.filter((entry): entry is string => typeof entry === 'string')
+    : null;
+}
+
+const RULE3_FILES = DATA_FILES.filter((path) => {
+  const state = stateName(path);
+  if (state !== null && !inFake(path))
+    return NAMES_INDIVIDUALS.some((pattern) => pattern.test(state));
+  return (
+    relative(HOUSE_LDA, path) === basename(path) && LDA_XML.test(basename(path).replace(/^zz-/, ''))
+  );
+});
+
+function individualsFindings(path: string): string[] {
+  if (isMadeUp(path)) return [];
+  const name = label(path);
+  const list = transformations(path);
+  const lda = stateName(path) === null;
+  const prefix = lda ? 'cut to ' : 'redacted: ';
+  if (list === null || !list.some((entry) => entry.startsWith(prefix))) {
+    return [
+      `${name}: rule 3: no originalSha256 with a transformations entry beginning "${prefix}"`,
+    ];
+  }
+  return [];
+}
+
+// ---------------------------------------------------------------------------------------------
+// Rule 4: the personal-data patterns
+
+type Format = 'csv' | 'json' | 'xml' | 'yaml' | 'text';
+
+function formatOf(path: string): Format {
+  if (path.endsWith('.csv')) return 'csv';
+  if (path.endsWith('.json')) return 'json';
+  if (path.endsWith('.xml') || path.endsWith('.html')) return 'xml';
+  if (path.endsWith('.yaml') || path.endsWith('.yml')) return 'yaml';
+  return 'text';
+}
+
+function global(pattern: RegExp): RegExp {
+  return new RegExp(
+    pattern.source,
+    pattern.flags.includes('g') ? pattern.flags : `${pattern.flags}g`,
+  );
+}
+
+/** A ten-digit identifier that is the whole of a CSV field, a JSON string or number, or an XML element's text. */
+function wholeIdentifier(text: string, index: number, match: string, format: Format): boolean {
+  if (!/^\d{10}$/.test(match)) return false;
+  const before = text.slice(0, index);
+  const after = text.slice(index + match.length);
+  switch (format) {
+    case 'csv':
+      return (
+        /(^|[,\n])"?$/.test(before) &&
+        /^"?(\r?\n|,|$)/.test(after) &&
+        before.endsWith('"') === after.startsWith('"')
+      );
+    case 'json':
+      return (
+        (before.endsWith('"') && after.startsWith('"')) ||
+        (/[:[,]\s*$/.test(before) && /^\s*[,\]}]/.test(after))
+      );
+    case 'xml':
+      return before.endsWith('>') && after.startsWith('<');
+    case 'yaml':
+      return (
+        /:\s*["']?$/.test(before.slice(before.lastIndexOf('\n') + 1)) &&
+        /^["']?\s*(\r?\n|$)/.test(after)
+      );
+    case 'text':
+      return false;
+    default:
+      return false;
+  }
+}
+
+/** The rule 4 findings of one file's text: each names the pattern and never the matched value. */
+function patternFindings(name: string, text: string, format: Format): string[] {
+  const findings: string[] = [];
+  for (const match of text.matchAll(global(STREET_ADDRESS))) {
+    if (!match[0].includes('Fixture'))
+      findings.push(`${name}: rule 4: STREET_ADDRESS at offset ${String(match.index)}`);
+  }
+  for (const match of text.matchAll(global(EMAIL))) {
+    if (!match[0].endsWith('@example.test'))
+      findings.push(`${name}: rule 4: EMAIL at offset ${String(match.index)}`);
+  }
+  for (const match of text.matchAll(global(PHONE))) {
+    if (match[0] === '919-555-0100') continue;
+    if (wholeIdentifier(text, match.index, match[0], format)) continue;
+    findings.push(`${name}: rule 4: PHONE at offset ${String(match.index)}`);
+  }
+  for (const match of text.matchAll(global(PO_BOX))) {
+    findings.push(`${name}: rule 4: PO_BOX at offset ${String(match.index)}`);
+  }
+  return findings;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Rule 5: individual rows and contact columns
+
+type Row = Readonly<Record<string, unknown>>;
+
+function isFixtureValue(value: unknown): boolean {
+  return (
+    value === undefined ||
+    value === null ||
+    (typeof value === 'string' && FIXTURE_VALUES.has(value))
+  );
+}
+
+/** The CSV's records as strings, the header first. */
+function csvRecords(text: string): string[][] {
+  const records: unknown[] = parseCsv(text, { bom: true, relax_quotes: true });
+  return records.map((record) =>
+    Array.isArray(record) ? record.map((value) => (typeof value === 'string' ? value : '')) : [],
+  );
+}
+
+function csvRows(text: string): { header: string[]; rows: Row[] } {
+  const records = csvRecords(text);
+  const header = records[0] ?? [];
+  const rows = records
+    .slice(1)
+    .map((record) => Object.fromEntries(header.map((column, i) => [column, record[i] ?? ''])));
+  return { header, rows };
+}
+
+/** A column and whether a value it holds is allowed. */
+type Check = readonly [string, (value: unknown) => boolean];
+
+function check(column: string, allowed: (value: unknown) => boolean): Check {
+  return [column, allowed];
+}
+
+type TableRule = {
+  /** The rows of the file. */
+  rows(text: string): { columns: string[]; rows: Row[] };
+  /** Columns the rule reads by name; a file without one fails. */
+  required: readonly string[];
+  isIndividual(row: Row): boolean;
+  /** On an individual row: the columns and whether each holds an allowed value. */
+  onIndividual(columns: readonly string[]): readonly Check[];
+  /** On every row. */
+  onEvery(columns: readonly string[]): readonly Check[];
+};
+
+const holds = (words: readonly string[]) => (column: string) =>
+  words.some((word) => column.includes(word));
+const exactly =
+  (...allowed: string[]) =>
+  (value: unknown) =>
+    value === undefined || value === null || (typeof value === 'string' && allowed.includes(value));
+const transactionId = (value: unknown) => typeof value === 'string' && TRANSACTION_ID.test(value);
+
+function csvTable(text: string): { columns: string[]; rows: Row[] } {
+  const { header, rows } = csvRows(text);
+  return { columns: header, rows };
+}
+
+function jsonTable(text: string): { columns: string[]; rows: Row[] } {
+  const value = JSON.parse(text) as unknown;
+  const rows = Array.isArray(value) ? value.filter(isRecord) : [];
+  const columns = [...new Set(rows.flatMap((row) => Object.keys(row)))];
+  return { columns, rows };
+}
+
+const WA_CONTRIBUTOR = [
+  'contributor_address',
+  'contributor_city',
+  'contributor_state',
+  'contributor_zip',
+  'contributor_occupation',
+  'contributor_employer_name',
+  'contributor_employer_city',
+  'contributor_employer_state',
+];
+const WA_SPONSOR = [
+  'sponsor_address',
+  'sponsor_city',
+  'sponsor_state',
+  'sponsor_zip',
+  'sponsor_email',
+  'sponsor_phone',
+];
+
+/** The column the North Carolina export names its transaction type by (the board spells it `Transction Type`). */
+function ncTypeColumn(columns: readonly string[]): string {
+  return (
+    columns.find((column) => column === 'Transaction Type' || column === 'Transction Type') ??
+    'Transaction Type'
+  );
+}
+
+const NC_NOT_INDIVIDUAL = ['Party Comm', 'Non-Party Comm', 'Outside Source', 'Nonprofit'];
+
+const TABLE: readonly [RegExp, (columns: readonly string[]) => TableRule][] = [
+  [
+    /^wa\/contributions-full\.json$/,
+    () => ({
+      rows: jsonTable,
+      required: [],
+      isIndividual: (row) => row.contributor_category === 'Individual',
+      onIndividual: () => [check('contributor_name', exactly('Fixture Person'))],
+      onEvery: () => [
+        ...WA_CONTRIBUTOR.map((c) => check(c, isFixtureValue)),
+        check('id', transactionId),
+      ],
+    }),
+  ],
+  [
+    /^wa\/ie-full\.json$/,
+    () => ({
+      rows: jsonTable,
+      required: [],
+      isIndividual: () => false,
+      onIndividual: () => [],
+      onEvery: (columns) => [
+        ...WA_SPONSOR.map((c) => check(c, isFixtureValue)),
+        ...columns
+          .filter((c) => /vendor|funder/.test(c) && /name|address|city|state|zip/.test(c))
+          .map((c) => check(c, isFixtureValue)),
+        check('id', transactionId),
+      ],
+    }),
+  ],
+  [
+    /^tx\/contribs\.csv$/,
+    () => ({
+      rows: csvTable,
+      required: ['contributorPersentTypeCd', 'contributionInfoId'],
+      isIndividual: (row) => row.contributorPersentTypeCd === 'INDIVIDUAL',
+      onIndividual: (columns) =>
+        columns
+          .filter((c) => c.startsWith('contributorName') && c !== 'contributorNameOrganization')
+          .map((c) => check(c, exactly('Fixture', 'Person', ''))),
+      onEvery: (columns) => [
+        ...columns
+          .filter(
+            (c) =>
+              c.startsWith('contributor') &&
+              holds([
+                'Street',
+                'City',
+                'StateCd',
+                'PostalCode',
+                'Employer',
+                'Occupation',
+                'JobTitle',
+              ])(c),
+          )
+          .map((c) => check(c, isFixtureValue)),
+        check('contributionInfoId', transactionId),
+      ],
+    }),
+  ],
+  [
+    /^tx\/filers\.csv$/,
+    () => ({
+      rows: csvTable,
+      required: [],
+      isIndividual: () => false,
+      onIndividual: () => [],
+      onEvery: (columns) =>
+        columns
+          .filter(holds(['Phone', 'Email', 'StreetAddr', 'PostalCode']))
+          .map((c) => check(c, isFixtureValue)),
+    }),
+  ],
+  [
+    /^va\/[^/]+\/ScheduleA\.csv$/,
+    () => ({
+      rows: csvTable,
+      required: ['IsIndividual', 'LastOrCompanyName', 'ScheduleAId'],
+      isIndividual: (row) => row.IsIndividual === 'True',
+      onIndividual: (columns) => [
+        check('LastOrCompanyName', exactly('Person')),
+        ...columns
+          .filter((c) => c !== 'LastOrCompanyName' && c.includes('Name'))
+          .map((c) => check(c, exactly('Fixture', ''))),
+      ],
+      onEvery: (columns) => [
+        ...columns
+          .filter(holds(['Address', 'City', 'Zip', 'Employer', 'Occupation', 'Employment']))
+          .map((c) => check(c, isFixtureValue)),
+        check('ScheduleAId', transactionId),
+      ],
+    }),
+  ],
+  [
+    /^va\/[^/]+\/Report\.csv$/,
+    () => ({
+      rows: csvTable,
+      required: [],
+      isIndividual: () => false,
+      onIndividual: () => [],
+      onEvery: (columns) =>
+        columns
+          .filter(holds(['Phone', 'Email', 'Address', 'Street']))
+          .map((c) => check(c, isFixtureValue)),
+    }),
+  ],
+  [
+    /^nc\/export-[^/]*\.csv$/,
+    (columns) => {
+      const type = ncTypeColumn(columns);
+      return {
+        rows: csvTable,
+        required: [type, 'Name'],
+        isIndividual: (row) =>
+          !NC_NOT_INDIVIDUAL.includes(typeof row[type] === 'string' ? row[type] : ''),
+        onIndividual: () => [check('Name', exactly('Fixture Person'))],
+        onEvery: (all) =>
+          all
+            .filter(holds(['Street', 'City', 'Zip', 'Profession', 'Employer', 'Purpose']))
+            .map((c) => check(c, isFixtureValue)),
+      };
+    },
+  ],
+  [
+    /^la\/contributions\.csv$/,
+    () => ({
+      rows: csvTable,
+      required: ['ContributorTypeCode', 'ContributorName', 'FilerLastName'],
+      isIndividual: (row) => row.ContributorTypeCode === 'IND' || row.ContributorTypeCode === 'CAN',
+      onIndividual: () => [check('ContributorName', exactly('Fixture Person'))],
+      onEvery: (columns) => [
+        ...columns
+          .filter(holds(['Addr', 'City', 'Zip', 'Employer', 'Occupation', 'Description']))
+          .map((c) => check(c, isFixtureValue)),
+        check(
+          'FilerLastName',
+          (value: unknown) => typeof value === 'string' && value.startsWith('Fixture'),
+        ),
+      ],
+    }),
+  ],
+];
+
+/** The table row of a state fixture, by its path below the state root with `zz-` removed. */
+function tableRuleFor(state: string): ((columns: readonly string[]) => TableRule) | null {
+  return TABLE.find(([pattern]) => pattern.test(state))?.[1] ?? null;
+}
+
+/** The rule 5 findings of one state fixture's text; each names the row and column, never the value. */
+function rowFindings(name: string, state: string, text: string): string[] {
+  const make = tableRuleFor(state);
+  if (make === null) return [];
+  const first = make([]);
+  const { columns, rows } = first.rows(text);
+  const rule = make(columns);
+  const findings: string[] = [];
+  for (const column of rule.required) {
+    if (!columns.includes(column)) findings.push(`${name}: rule 5: no column ${column}`);
+  }
+  if (findings.length > 0) return findings;
+  const every = rule.onEvery(columns);
+  const individual = rule.onIndividual(columns);
+  rows.forEach((row, i) => {
+    const checks = rule.isIndividual(row) ? [...individual, ...every] : every;
+    for (const [column, allowed] of checks) {
+      if (!allowed(row[column])) {
+        findings.push(
+          `${name}: rule 5: row ${String(i + 1)} column ${column} is not a fixture value`,
+        );
+      }
+    }
+  });
+  return findings;
+}
+
+// The house-lda and lobbying XML: no personal element, or in a made-up file only fixture text.
+const PERSONAL_ELEMENT =
+  /lobbyist|contact|phone|email|address|street|city|zip|employer|occupation/i;
+
+function xmlFindings(name: string, text: string, madeUp: boolean): string[] {
+  const findings: string[] = [];
+  for (const match of text.matchAll(/<([A-Za-z_][\w.-]*:)?([A-Za-z_][\w.-]*)(\s[^>]*)?>/g)) {
+    const local = match[2] ?? '';
+    if (!PERSONAL_ELEMENT.test(local)) continue;
+    if (!madeUp) {
+      findings.push(`${name}: rule 5: element ${local}`);
+      continue;
+    }
+    const rest = text.slice(match.index + match[0].length);
+    const leaf = /^([^<]*)<\//.exec(rest);
+    if (leaf === null) continue;
+    const value = (leaf[1] ?? '').trim();
+    if (!FIXTURE_VALUES.has(value) && !value.startsWith('Fixture')) {
+      findings.push(`${name}: rule 5: element ${local} is not a fixture value`);
+    }
+  }
+  return findings;
+}
+
+function rule5Findings(path: string): string[] {
+  const name = label(path);
+  const text = readFileSync(path, 'utf8');
+  const state = stateName(path);
+  if (state !== null) return inFake(path) ? [] : rowFindings(name, state, text);
+  return path.endsWith('.xml') ? xmlFindings(name, text, isMadeUp(path)) : [];
+}
+
+const RULE5_FILES = DATA_FILES.filter((path) => {
+  const state = stateName(path);
+  return state === null ? path.endsWith('.xml') : !inFake(path) && tableRuleFor(state) !== null;
+});
+
+// ---------------------------------------------------------------------------------------------
+
+describe('state and LD-203 fixtures', () => {
+  it('the roots hold data files', () => {
+    expect(DATA_FILES.length).toBeGreaterThan(0);
+    expect(RULE3_FILES.length).toBeGreaterThan(0);
+    expect(RULE5_FILES.length).toBeGreaterThan(0);
+  });
+
+  describe('rule 1: every data file has its sidecar of url, fetchedAt, sha256 and contentType, with originalSha256 and transformations together or not at all; a zz- file has none', () => {
+    for (const path of DATA_FILES) {
+      it(label(path), () => {
+        expect(sidecarFindings(path)).toEqual([]);
+      });
+    }
+  });
+
+  describe('rule 2: a cut or redacted copy records a 64-character original hash and 1 to 10 transformations', () => {
+    for (const path of DATA_FILES) {
+      it(label(path), () => {
+        expect(redactionFindings(path)).toEqual([]);
+      });
+    }
+  });
+
+  describe('rule 3: a file that can name individuals is made up or a redacted (LD-203 and LD-2: cut) copy', () => {
+    for (const path of RULE3_FILES) {
+      it(label(path), () => {
+        expect(individualsFindings(path)).toEqual([]);
+      });
+    }
+  });
+
+  describe('rule 4: every street address, email and phone pattern is a fixture value or an identifier', () => {
+    for (const path of DATA_FILES) {
+      it(label(path), () => {
+        expect(patternFindings(label(path), readFileSync(path, 'utf8'), formatOf(path))).toEqual(
+          [],
+        );
+      });
+    }
+  });
+
+  describe('rule 5: individual rows and contact columns hold fixture values', () => {
+    for (const path of RULE5_FILES) {
+      it(label(path), () => {
+        expect(rule5Findings(path)).toEqual([]);
+      });
+    }
+  });
+});
+
+describe('the checker', () => {
+  const dirs: string[] = [];
+  afterAll(() => {
+    for (const dir of dirs) rmSync(dir, { recursive: true, force: true });
+  });
+
+  it('the test finds a planted address', () => {
+    const folder = join(STATE_ROOT, 'la');
+    const source = ['contributions.csv', 'zz-contributions.csv']
+      .map((file) => join(folder, file))
+      .find((path) => existsSync(path));
+    expect(source).toBeDefined();
+    if (source === undefined) return;
+    const dir = mkdtempSync(join(tmpdir(), 'redaction-planted-'));
+    dirs.push(dir);
+    const copy = join(dir, 'contributions.csv');
+    copyFileSync(source, copy);
+    const text = readFileSync(copy, 'utf8');
+    expect(patternFindings('copy', text, 'csv')).toEqual([]);
+    expect(rowFindings('copy', 'la/contributions.csv', text)).toEqual([]);
+
+    const records = csvRecords(text);
+    const header = records[0] ?? [];
+    const nameAt = header.indexOf('ContributorName');
+    const typeAt = header.indexOf('ContributorTypeCode');
+    const addressAt = header.indexOf('ContributorAddr1');
+    const row = records.findIndex((record, i) => i > 0 && record[typeAt] === 'IND');
+    expect(row).toBeGreaterThan(0);
+    const planted = records.map((record, i) =>
+      i === row
+        ? record.map((value, j) =>
+            j === nameAt ? 'Real Name' : j === addressAt ? '12 Main St' : value,
+          )
+        : record,
+    );
+    const quote = (value: string) =>
+      /[",\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value;
+    writeFileSync(copy, `${planted.map((record) => record.map(quote).join(',')).join('\n')}\n`);
+    const leaked = readFileSync(copy, 'utf8');
+
+    const patterns = patternFindings('copy', leaked, 'csv');
+    const rows = rowFindings('copy', 'la/contributions.csv', leaked);
+    expect(patterns.some((finding) => finding.includes('rule 4: STREET_ADDRESS'))).toBe(true);
+    expect(rows.some((finding) => finding.includes('column ContributorName'))).toBe(true);
+    expect(rows.some((finding) => finding.includes('column ContributorAddr1'))).toBe(true);
+    for (const finding of [...patterns, ...rows]) {
+      expect(finding).not.toContain('Real Name');
+      expect(finding).not.toContain('12 Main St');
+    }
+  });
+});

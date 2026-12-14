@@ -5,6 +5,7 @@ import { parse } from 'yaml';
 import { repoRoot } from './lib/repo-root.ts';
 
 const MONEY = '.github/workflows/pipeline-money.yml';
+const FILINGS = '.github/workflows/pipeline-filings.yml';
 const STAGING_READY = "vars.RAILWAY_STAGING_READY == 'true'";
 const PRODUCTION_READY = "vars.RAILWAY_PRODUCTION_READY == 'true'";
 
@@ -271,6 +272,20 @@ describe('pipeline-money workflow', () => {
     expect(condition(job('promote'))).toBe(
       `\${{ !cancelled() && ${PRODUCTION_READY} && (needs.weekly.outputs.version != '' || needs.daily.outputs.version != '') }}`,
     );
+  });
+
+  it('the weekly and dispatch jobs run in the Playwright image pipeline-filings.yml uses, and the daily, reports-pull, promote and notice-list jobs declare no container', () => {
+    const filings = asMap(
+      parse(readFileSync(join(repoRoot(), FILINGS), 'utf8')) as unknown,
+      FILINGS,
+    );
+    const image = asMap(asMap(filings.jobs, 'jobs').filings, 'job filings').container;
+    expect(image).toMatch(/^mcr\.microsoft\.com\/playwright:v\d+\.\d+\.\d+-noble$/);
+    expect(job('weekly').container).toBe(image);
+    expect(job('dispatch').container).toBe(image);
+    for (const id of ['daily', 'reports-pull', 'promote', 'notice-list']) {
+      expect(job(id).container, id).toBeUndefined();
+    }
   });
 
   it('no run script interpolates an input', () => {
