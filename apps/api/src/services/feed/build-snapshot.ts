@@ -17,8 +17,9 @@ import { gatherFeedCandidates, loadViewerContext } from './sources.ts';
 
 // L-feed-snapshot-store: builds one snapshot from the candidates of L-feed-sources with buildFeed
 // and stores the items exactly as built (D-424). Snapshot ages are the caller's, in deps.clock
-// time; the windows of feed_seen and of the sources are compared in SQL with now(). Nothing here
-// is logged: no key, position or arm leaves this file.
+// time, so created_at is stamped with the caller's now; the windows of feed_seen and of the
+// sources are compared in SQL with now(). Nothing here is logged: no key, position or arm leaves
+// this file.
 
 const HOUR_MS = 60 * 60 * 1000;
 
@@ -229,9 +230,9 @@ export async function buildSnapshot(
     return null;
   }
   const [inserted] = await tx.execute<{ created_ms: number | string }>(
-    sql`insert into feed_snapshots (id, user_id, arm, model_version, log_features, items)
+    sql`insert into feed_snapshots (id, user_id, arm, model_version, log_features, items, created_at)
         values (${id}::uuid, ${viewer.id}::uuid, ${arm}, ${modelVersion}, ${logFeatures},
-                ${JSON.stringify(built)}::jsonb)
+                ${JSON.stringify(built)}::jsonb, ${now.toISOString()}::timestamptz)
         returning (extract(epoch from created_at) * 1000)::float8 as created_ms`,
     'objects',
   );
