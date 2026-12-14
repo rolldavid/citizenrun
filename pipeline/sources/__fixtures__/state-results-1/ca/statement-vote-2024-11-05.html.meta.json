@@ -1,0 +1,11 @@
+{
+  "url": "https://www.sos.ca.gov/elections/prior-elections/statewide-election-results/general-election-nov-5-2024/statement-vote",
+  "fetchedAt": "2026-12-14T15:03:15.000Z",
+  "sha256": "19b80b91a60df7fb93f75bc2852206a51d437e0eeaf108a7f3952f02016842d6",
+  "contentType": "text/html",
+  "originalSha256": "cee1c9eb26b01e2c2739e6cbf2172d59404e373b5d7682d7d30ba6db3039543c",
+  "transformations": [
+    "kept only the page's 145 links, each its href and text as written, one per line",
+    "dropped 2 mail, telephone and script links"
+  ]
+}
