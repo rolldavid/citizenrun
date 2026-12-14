@@ -1,0 +1,247 @@
+# Wisconsin: school and education boards (PIPE-template-schema; a fragment of the folder data/templates/wi/).
+schema_version: 1
+state: 'WI'
+calendar_pages:
+  - url: 'https://cedarburg.k12.wi.us/school-board/school-board-election.cfm'
+    scope: 'school_district'
+    notes: "The School District of Cedarburg's school board election page: the circulation start, the 5 p.m. filing deadline of the first Tuesday in January and the spring election date."
+  - url: 'https://www.nicolet.k12.wi.us/o/nhs/page/elections'
+    scope: 'school_district'
+    notes: "Nicolet Union High School District's election notice: the declaration of candidacy and campaign registration deadline, nomination papers where required and the spring election date."
+government_types:
+  # Common, union high and unified school districts (ch. 120) and the Milwaukee Public Schools
+  # (ch. 119). A common or union high school board has 3 or 5 members (120.01(1)) or 3 to 9
+  # (120.01(2)), a unified board 5, 7 or 9 (120.41(1)): each district sets its own, so the board is a
+  # placeholder entry. Milwaukee's board of school directors is fixed by 119.08(1)(a).
+  - key: 'school-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '01 - ELEMENTARY ONLY'
+      - '02 - SECONDARY ONLY'
+      - '03 - ELEMENTARY AND SECONDARY'
+    elected:
+      value: true
+      source_url: 'https://docs.legis.wisconsin.gov/document/statutes/120.06'
+      quote: 'The school board shall be elected at the spring election.'
+      citation: 'Wis. Stat. 120.06(1)'
+    offices:
+      - key: 'milwaukee-board-of-school-directors-at-large'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Milwaukee School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of School Directors, At Large'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/119.08'
+            quote: 'The board shall consist of one member elected at-large and 8 members elected from numbered election districts determined by the board.'
+            citation: 'Wis. Stat. 119.08(1)(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/119.08'
+          quote: 'The board shall consist of one member elected at-large and 8 members elected from numbered election districts determined by the board.'
+          citation: 'Wis. Stat. 119.08(1)(a)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/119.08'
+          quote: 'The regular terms of board members shall be 4 years.'
+          citation: 'Wis. Stat. 119.08(3)'
+        term_limit_terms: null
+        schedule: 'wi_school_spring'
+        track_set: 'wi_school_spring'
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'elector of the city'
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/119.08'
+            quote: 'Board members shall be electors of the city and shall be elected at the spring election.'
+            citation: 'Wis. Stat. 119.08(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'milwaukee-board-of-school-directors-districts'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Milwaukee School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of School Directors, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 8
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/119.08'
+            quote: 'The board shall consist of one member elected at-large and 8 members elected from numbered election districts determined by the board.'
+            citation: 'Wis. Stat. 119.08(1)(a)'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 9
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/119.08'
+          quote: 'The board shall consist of one member elected at-large and 8 members elected from numbered election districts determined by the board.'
+          citation: 'Wis. Stat. 119.08(1)(a)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/119.08'
+          quote: 'The regular terms of board members shall be 4 years.'
+          citation: 'Wis. Stat. 119.08(3)'
+        term_limit_terms: null
+        schedule: 'wi_school_spring'
+        track_set: 'wi_school_spring'
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the election district'
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/119.08'
+            quote: 'The electors of each election district shall elect one member residing within the election district to represent the election district.'
+            citation: 'Wis. Stat. 119.08(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'school-board'
+        office_type: 'school-board'
+        applies_to: null
+        title: '{jurisdiction} School Board'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 3
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/120.06'
+          quote: 'The regular terms of school board members shall be 3 years, except as otherwise provided under s. 17.26.'
+          citation: 'Wis. Stat. 120.06(3)'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 4
+            day: null
+            nth_weekday:
+              n: 4
+              weekday: 'mon'
+            year_offset: 0
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/120.06'
+          quote: 'School board members elected for regular or unexpired terms shall take office, provided they have taken and filed the official oath, on the 4th Monday in April.'
+          citation: 'Wis. Stat. 120.06(4)'
+        schedule: 'wi_school_spring'
+        track_set: 'wi_school_spring'
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the school district'
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/120.05'
+            quote: 'A school district officer shall be a resident of the school district in which the officer serves.'
+            citation: 'Wis. Stat. 120.05(1)(d)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+  # Technical college districts: the district board is appointed (38.10).
+  - key: 'technical-college-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '04 - POST-SECONDARY'
+    elected:
+      value: false
+      source_url: 'https://docs.legis.wisconsin.gov/document/statutes/38.10'
+      quote: 'District board members shall be appointed by an appointment committee constituted as follows:'
+      citation: 'Wis. Stat. 38.10(1)'
+    offices: []
+  # County children with disabilities education boards: chosen by the county board or its
+  # chairperson (115.817(3)(a)).
+  - key: 'children-with-disabilities-education-board'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '05 - SPECIAL OR VOCATIONAL EDUCATION'
+    elected:
+      value: false
+      source_url: 'https://docs.legis.wisconsin.gov/document/statutes/115.817'
+      quote: 'The board shall consist of 3 or more persons, as determined by the county board of supervisors, elected by the county board or appointed by the chairperson of the county board, as the rules of the county board direct.'
+      citation: 'Wis. Stat. 115.817(3)(a)'
+    offices: []
+statewide:
+  # The State Superintendent of Public Instruction, elected at the spring election of 1917 and every
+  # fourth year after it (8.25(4)(a)). The University of Wisconsin regents are appointed (15.91).
+  - key: 'state-superintendent-of-public-instruction'
+    office_type: 'state-education-board'
+    applies_to: null
+    title: 'State Superintendent of Public Instruction'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://docs.legis.wisconsin.gov/document/wisconsinconstitution/X,1'
+        quote: 'The supervision of public instruction shall be vested in a state superintendent and such other officers as the legislature shall direct;'
+        citation: 'Wis. Const. art. X, sec. 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://docs.legis.wisconsin.gov/document/wisconsinconstitution/X,1'
+      quote: 'The supervision of public instruction shall be vested in a state superintendent and such other officers as the legislature shall direct;'
+      citation: 'Wis. Const. art. X, sec. 1'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://docs.legis.wisconsin.gov/document/wisconsinconstitution/X,1'
+      quote: 'The state superintendent shall be chosen by the qualified electors of the state at the same time and in the same manner as members of the supreme court, and shall hold office for 4 years from the succeeding first Monday in July.'
+      citation: 'Wis. Const. art. X, sec. 1'
+    term_limit_terms: null
+    term_start:
+      value:
+        month: 7
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 0
+      source_url: 'https://docs.legis.wisconsin.gov/document/statutes/8.25'
+      quote: 'The regular full term of office of the state superintendent commences on the first Monday of July, next succeeding the superintendent’s election.'
+      citation: 'Wis. Stat. 8.25(4)(b)1.'
+    schedule: 'wi_school_superintendent'
+    track_set: 'wi_school_spring'
+    partisan:
+      value: false
+      source_url: 'https://docs.legis.wisconsin.gov/document/statutes/5.60'
+      quote: 'The names of candidates for the same office shall be placed in the same column. No party designation may appear on the official ballot.'
+      citation: 'Wis. Stat. 5.60(1)(ar)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: 'Q7643467'
+    roster_url: 'https://dpi.wi.gov/about-dpi'
