@@ -233,6 +233,7 @@ import { MONEY_BULK_DATASETS } from './money/bulk.ts';
 import { moneyBundleExitCode, runMoneyBundle } from './money/bundle.ts';
 import { pullMoneyExports } from './money/exports-pull.ts';
 import { moneyWindowCommand } from './money/window-check.ts';
+import { moneyStateCommand } from './money/state/run.ts';
 import {
   moneyBuildCommand,
   moneyBulkCommand,
@@ -3973,6 +3974,7 @@ const MONEY_BUILD_USAGE = 'money-build [--spending-only] [--dry-run]';
 const MONEY_BUNDLE_USAGE = 'money-bundle [--exports-dir <dir>] [--artifact-dir <dir>] [--dry-run]';
 const MONEY_WINDOW_USAGE = 'money-window --days <n>';
 const MONEY_EXPORTS_USAGE = 'money-exports pull --out <dir>';
+const MONEY_STATE_USAGE = 'money-state --state <ST|all>';
 /** The largest `--days` of `money-window`. */
 const MONEY_WINDOW_MAX_DAYS = 366;
 
@@ -4039,6 +4041,18 @@ function folderFlag(args: ParsedArgs, name: string): string | null | undefined {
   return isAbsolute(value) ? value : resolve(repoRoot(), value);
 }
 
+/** The `--state` of `money-state`: `all` or one two-letter code; undefined when absent or not valid. */
+function moneyStateScope(args: ParsedArgs): string | undefined {
+  if (args.states === 'all') {
+    return 'all';
+  }
+  if (args.states === null || args.states.length !== 1) {
+    return undefined;
+  }
+  const [state] = args.states;
+  return state !== undefined && /^[A-Z]{2}$/.test(state) ? state : undefined;
+}
+
 /** The `--days` of `money-window`: an integer from 0 to 366; undefined when absent or not valid. */
 function moneyWindowDays(args: ParsedArgs): number | undefined {
   const value = args.flags.get('days');
@@ -4049,7 +4063,7 @@ function moneyWindowDays(args: ParsedArgs): number | undefined {
   return days <= MONEY_WINDOW_MAX_DAYS ? days : undefined;
 }
 
-/** The money commands: the five that write stage outputs, the bundle, the window test and the exports pull. */
+/** The money commands: the six that write stage outputs, the bundle, the window test and the exports pull. */
 function moneyCommands(): Command[] {
   return [
     {
@@ -4146,6 +4160,18 @@ function moneyCommands(): Command[] {
         moneyUsage(args, MONEY_WINDOW_USAGE, ['days'], () => moneyWindowDays(args) !== undefined),
       // One line, `near=true` or `near=false`, on standard output; never through the logger.
       run: (ctx, args) => moneyWindowCommand(ctx, moneyWindowDays(args) ?? 0),
+    },
+    {
+      name: 'money-state',
+      usage: MONEY_STATE_USAGE,
+      description: "build one state's funding scope, or every state whose donor table is reviewed",
+      // A state's adapter reads its agency's datasets through the fetcher (PIPE-fetch).
+      needsFetcher: () => true,
+      beforeEnv: (args) =>
+        args.dryRun || args.flags.size > 0 || moneyStateScope(args) === undefined
+          ? usageExit(MONEY_STATE_USAGE)
+          : Promise.resolve(null),
+      run: (ctx, args) => moneyStateCommand(ctx, { state: moneyStateScope(args) ?? 'all' }),
     },
     {
       name: 'money-exports pull',

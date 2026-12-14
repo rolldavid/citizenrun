@@ -264,6 +264,7 @@ describe('the command line', () => {
         'money-bundle',
         'money-window',
         'money-exports pull',
+        'money-state',
         'promote',
         'coverage',
         'coverage-diff',

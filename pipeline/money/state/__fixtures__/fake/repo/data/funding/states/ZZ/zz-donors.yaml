@@ -1,0 +1,20 @@
+# DATA-funding-state-donors (fixture)
+state: ZZ
+reviewed_on: 2026-05-01
+donors:
+  - key: state:ZZ:fixture-builders-association
+    name: Fixture Builders Association
+    spellings: [FIXTURE BUILDERS ASSOCIATION, FIXTURE BUILDERS ASSN]
+    decided_on: 2026-05-01
+  - key: state:ZZ:fixture-teachers-union
+    name: Fixture Teachers Union
+    spellings: [FIXTURE TEACHERS UNION]
+    decided_on: 2026-05-01
+  - key: state:ZZ:fixture-party-caucus
+    name: Fixture Party Caucus
+    spellings: [FIXTURE PARTY CAUCUS]
+    decided_on: 2026-05-01
+  - key: state:ZZ:fixture-unused-donor
+    name: Fixture Unused Donor
+    spellings: [FIXTURE UNUSED DONOR]
+    decided_on: 2026-05-01

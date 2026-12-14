@@ -1,6 +1,12 @@
-// The windows of a state funding run (PIPE-money-state step 3). Pure: no clock, bucket or request.
+// The windows of a state funding run (PIPE-money-state step 3), and its person cycles with the
+// race rule, finance links and scope row (steps 5 and 7). Pure: no clock, bucket or request.
+import { financeLinkKey, moneyScopeKey, personCycleKey } from '@citizenrun/shared/funding';
+import { cycleOfYear } from '../period.ts';
+import type { BFinanceFilerLink, BMoneyPersonCycle, BMoneyScope } from '../types.ts';
+import type { StatePerson } from './inputs.ts';
 import type { UsedLink } from './join.ts';
-import type { Chamber, StateWindow, StateWindowRule } from './types.ts';
+import type { PersonTotals } from './rows.ts';
+import type { Chamber, StateScopeEntry, StateWindow, StateWindowRule } from './types.ts';
 
 /** A profile whose window rule needs facts it does not give (`termYears` for the rule by chamber). */
 export class ProfileInvalidError extends Error {
@@ -94,4 +100,270 @@ export function windowsFor(input: {
       chamber: group.chamber,
       filerIds: [...group.filers].sort(byteOrder),
     }));
+}
+
+// ---------------------------------------------------------------------------------------------
+// Person cycles, the race rule, finance links and the scope row
+
+/**
+ * The cycle a filed candidate's race is held in: its election year, or under `two_year_dated` the
+ * even year that ends the two-year period holding it (that rule's cycles are even).
+ */
+export function raceCycle(rule: StateWindowRule, electionYear: number): number {
+  return rule === 'two_year_dated' ? cycleOfYear(electionYear) : electionYear;
+}
+
+function personWindow(
+  rule: StateWindowRule,
+  cycle: number,
+  person: StatePerson,
+  termYears: Readonly<Record<Chamber, number>> | null,
+): { from: string; to: string } {
+  return windowDates(
+    rule,
+    cycle,
+    rule === 'election_cycle_by_chamber' ? person.chamber : null,
+    termYears,
+  );
+}
+
+/**
+ * One person cycle per person and cycle of the used links, then the race rule (L-42): when a filed
+ * candidate of a race has no used link for the race's cycle, every candidate of the race gets a
+ * `race_pending` person cycle of that cycle. A person with no used link and no pending race gets
+ * none. `type_breakdown` holds the party and caucus share only when the state files a party or
+ * caucus class (`partyClassFiled`), and is null whenever the totals are.
+ */
+export function buildStatePersonCycles(input: {
+  state: string;
+  rule: StateWindowRule;
+  persons: readonly StatePerson[];
+  links: readonly UsedLink[];
+  termYears: Readonly<Record<Chamber, number>> | null;
+  totalsOf: (personKey: string, cycle: number) => PersonTotals;
+  partyClassFiled: boolean;
+  now: string;
+}): { personCycles: BMoneyPersonCycle[]; racesPending: string[] } {
+  const { state, rule, termYears, now } = input;
+  const persons = new Map(input.persons.map((person) => [person.personKey, person]));
+  const filersOf = new Map<string, Set<string>>();
+  for (const link of input.links) {
+    if (!persons.has(link.personKey)) {
+      continue;
+    }
+    const key = JSON.stringify([link.personKey, link.cycle]);
+    const filers = filersOf.get(key) ?? new Set<string>();
+    filers.add(link.filerId);
+    filersOf.set(key, filers);
+  }
+
+  const electionKeyOf = (person: StatePerson, cycle: number): string | null =>
+    person.electionYear !== null && raceCycle(rule, person.electionYear) === cycle
+      ? person.electionKey
+      : null;
+
+  const cycles = new Map<string, BMoneyPersonCycle>();
+  for (const [key, filers] of filersOf) {
+    const [personKey, cycle] = JSON.parse(key) as [string, number];
+    const person = persons.get(personKey);
+    if (person === undefined) {
+      continue;
+    }
+    const totals = input.totalsOf(personKey, cycle);
+    const known = totals.totalCents !== null;
+    const dated = personWindow(rule, cycle, person, termYears);
+    const window =
+      rule === 'latest_campaign' && totals.firstDate !== null && totals.lastDate !== null
+        ? { from: totals.firstDate, to: totals.lastDate }
+        : dated;
+    const sourceKey = personCycleKey({ personKey, scope: state, cycle });
+    cycles.set(sourceKey, {
+      source_key: sourceKey,
+      person_key: personKey,
+      scope: state,
+      cycle,
+      office_key: person.officeKey,
+      election_key: electionKeyOf(person, cycle),
+      role: person.role,
+      seat_class: null,
+      seat_up_in_cycle: null,
+      next_election_year: null,
+      window_first_cycle: cycle,
+      window_from: window.from,
+      window_to: window.to,
+      linked_committees: [...filers]
+        .sort(byteOrder)
+        .map((filerId) => ({ filer_id: filerId, link_kind: 'campaign' as const })),
+      candidate_ids: [],
+      candidate_ids_checked: true,
+      campaign_report_filed: totals.rows > 0,
+      elections_in_cycle: null,
+      total_receipts_cents: totals.totalCents,
+      committee_money_cents:
+        known && totals.organisationCents !== null && totals.partyCaucusCents !== null
+          ? totals.organisationCents + totals.partyCaucusCents
+          : null,
+      type_breakdown:
+        !known || !input.partyClassFiled
+          ? null
+          : [{ fec_kind: 'party', cents: totals.partyCaucusCents ?? 0 }],
+      lobbyist_pac_cents: null,
+      individual_itemised_cents: totals.individualCents,
+      individual_unitemised_cents: null,
+      form3l_lobbyist_count: null,
+      form3l_lobbyist_cents: null,
+      platform_totals: [],
+      coverage: 'covered',
+      through: totals.lastDate,
+      checked_at: now,
+    });
+  }
+
+  // The race rule over the filed candidates, by race.
+  const races = new Map<string, StatePerson[]>();
+  for (const person of input.persons) {
+    if (person.raceKey === null || person.electionYear === null) {
+      continue;
+    }
+    const list = races.get(person.raceKey) ?? [];
+    list.push(person);
+    races.set(person.raceKey, list);
+  }
+  const racesPending: string[] = [];
+  for (const [raceKey, candidates] of races) {
+    const linked = candidates.every((person) =>
+      filersOf.has(JSON.stringify([person.personKey, raceCycle(rule, person.electionYear ?? 0)])),
+    );
+    if (linked) {
+      continue;
+    }
+    racesPending.push(raceKey);
+    for (const person of candidates) {
+      const cycle = raceCycle(rule, person.electionYear ?? 0);
+      const sourceKey = personCycleKey({ personKey: person.personKey, scope: state, cycle });
+      const existing = cycles.get(sourceKey);
+      if (existing !== undefined) {
+        cycles.set(sourceKey, { ...existing, coverage: 'race_pending' });
+        continue;
+      }
+      const dated = personWindow(rule, cycle, person, termYears);
+      cycles.set(sourceKey, {
+        source_key: sourceKey,
+        person_key: person.personKey,
+        scope: state,
+        cycle,
+        office_key: person.officeKey,
+        election_key: electionKeyOf(person, cycle),
+        role: person.role,
+        seat_class: null,
+        seat_up_in_cycle: null,
+        next_election_year: null,
+        window_first_cycle: cycle,
+        window_from: dated.from,
+        window_to: dated.to,
+        linked_committees: [],
+        candidate_ids: [],
+        candidate_ids_checked: true,
+        campaign_report_filed: false,
+        elections_in_cycle: null,
+        total_receipts_cents: null,
+        committee_money_cents: null,
+        type_breakdown: null,
+        lobbyist_pac_cents: null,
+        individual_itemised_cents: null,
+        individual_unitemised_cents: null,
+        form3l_lobbyist_count: null,
+        form3l_lobbyist_cents: null,
+        platform_totals: [],
+        coverage: 'race_pending',
+        through: null,
+        checked_at: now,
+      });
+    }
+  }
+  return {
+    personCycles: [...cycles.values()].sort((a, b) => byteOrder(a.source_key, b.source_key)),
+    racesPending: racesPending.sort(byteOrder),
+  };
+}
+
+/** One `state_filer` finance link per used link. */
+export function stateFinanceLinks(
+  state: string,
+  links: readonly UsedLink[],
+  now: string,
+): BFinanceFilerLink[] {
+  return links
+    .map((link): BFinanceFilerLink => ({
+      source_key: financeLinkKey({
+        personKey: link.personKey,
+        filerId: `${state}:${link.filerId}`,
+        cycle: link.cycle,
+      }),
+      person_key: link.personKey,
+      scope: state,
+      cycle: link.cycle,
+      filer_kind: 'state_filer',
+      fec_candidate_id: null,
+      fec_committee_id: null,
+      state_filer_id: link.filerId,
+      committee_name: link.committeeName,
+      fec_committee_type: null,
+      fec_designation: null,
+      link_kind: 'campaign',
+      campaign_group: null,
+      method: link.method,
+      reviewed_on: link.reviewedOn,
+      checked_at: now,
+    }))
+    .sort((a, b) => byteOrder(a.source_key, b.source_key));
+}
+
+/**
+ * The state's `money_scopes` row, or null when no person cycle exists. Hosts, the search page,
+ * `totals_as_filed` and the topic fields are copied from the state's `scopes.yaml` entry: the run
+ * never sets `topic_lines_live`.
+ */
+export function stateScopeRow(input: {
+  state: string;
+  entry: StateScopeEntry;
+  personCycles: readonly BMoneyPersonCycle[];
+  periods: ReadonlyMap<number, { summaryThrough: string | null; spendingThrough: string | null }>;
+  now: string;
+}): BMoneyScope | null {
+  if (input.personCycles.length === 0) {
+    return null;
+  }
+  const cycles = [...new Set(input.personCycles.map((row) => row.cycle))].sort((a, b) => a - b);
+  const periods = cycles.map((cycle) => {
+    const period = input.periods.get(cycle);
+    return {
+      cycle,
+      summary_through: period?.summaryThrough ?? null,
+      spending_through: period?.spendingThrough ?? null,
+    };
+  });
+  let through: string | null = null;
+  for (const period of periods) {
+    if (period.summary_through !== null && (through === null || period.summary_through > through)) {
+      through = period.summary_through;
+    }
+  }
+  const { entry } = input;
+  return {
+    source_key: moneyScopeKey(input.state),
+    scope: input.state,
+    topic_lines_live: entry.topic_lines_live,
+    topics_matched_on: entry.topics_matched_on,
+    cycles,
+    current_cycle: cycles[cycles.length - 1] ?? 0,
+    through,
+    periods,
+    window_rule: entry.window_rule,
+    rule_m: null,
+    official_hosts: [...entry.official_hosts],
+    totals_as_filed: entry.totals_as_filed,
+    state_site_url: entry.state_site_url,
+    checked_at: input.now,
+  };
 }

@@ -1,0 +1,62 @@
+[
+  {
+    "source_key": "openstates:ocd-person/zz-fixture-0001",
+    "slug": "andrew-fixture-00000001",
+    "name": "Andrew Fixture",
+    "first_name": "Andrew",
+    "middle_name": null,
+    "last_name": "Fixture",
+    "suffix": null,
+    "party": null,
+    "photo": null,
+    "website": null,
+    "roster_only": false,
+    "origin": {
+      "created_by": "bundle",
+      "key": "openstates:ocd-person/zz-fixture-0001",
+      "datasets": [
+        "openstates"
+      ]
+    }
+  },
+  {
+    "source_key": "openstates:ocd-person/zz-fixture-0002",
+    "slug": "beth-fixturson-00000002",
+    "name": "Beth Fixturson",
+    "first_name": "Beth",
+    "middle_name": null,
+    "last_name": "Fixturson",
+    "suffix": null,
+    "party": null,
+    "photo": null,
+    "website": null,
+    "roster_only": false,
+    "origin": {
+      "created_by": "bundle",
+      "key": "openstates:ocd-person/zz-fixture-0002",
+      "datasets": [
+        "openstates"
+      ]
+    }
+  },
+  {
+    "source_key": "openstates:ocd-person/zz-fixture-0003",
+    "slug": "carl-fixtureman-00000003",
+    "name": "Carl Fixtureman",
+    "first_name": "Carl",
+    "middle_name": null,
+    "last_name": "Fixtureman",
+    "suffix": null,
+    "party": null,
+    "photo": null,
+    "website": null,
+    "roster_only": false,
+    "origin": {
+      "created_by": "bundle",
+      "key": "openstates:ocd-person/zz-fixture-0003",
+      "datasets": [
+        "openstates"
+      ]
+    }
+  }
+]
