@@ -485,13 +485,14 @@ describe('statuteApplies', () => {
 /**
  * The pilots' offices as stage 4 wrote them before the pay join existed: the SHA-256 of the
  * canonical JSON of each pilot's offices, captured from the code of the previous commit with the
- * same inputs, today and now.
+ * same inputs, today and now. Texas's was captured again from its family folder once its office
+ * families were added and its party primaries came to elect outright.
  */
 const PILOT_DIGESTS: Readonly<Record<string, readonly [StateRules, number, string]>> = {
   la: [laRules, 82, '60a1c7a7f0f9877dc49c104abae3e71941f0164b31f4e6875349b48bbba42cfe'],
   va: [vaRules, 46, 'dec391c8291d10cb2ca385e55221dc8554134284c2058f4d535cc99fdc204afa'],
   nc: [ncRules, 35, '63b602e3db6a29bc1ea30fc2bdff9c3cc353ff7a69c1a0890a1389456fbf698f'],
-  tx: [txRules, 273, '16cbbecb0868dbcea3bad89fdda1d3f7869f0c37ce34c4d8e0f76f67faa46191'],
+  tx: [txRules, 317, 'e4d2182ed702867407a2f5ed6d0da3644259d48927f21c1498391b4f2d39efe4'],
   wa: [waRules, 146, '7e7c5073912b3ba7eb0556ebfe8f9bc626254aa9a368daca9ebdd02ee074f364'],
 };
 
@@ -502,7 +503,12 @@ describe('the pilots', () => {
         join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', state),
       );
       const out = await runPilotExpansion({
-        templatePath: join(repoRoot(), 'data', 'templates', `${state}.yaml`),
+        templatePath: join(
+          repoRoot(),
+          'data',
+          'templates',
+          state === 'tx' ? 'tx' : `${state}.yaml`,
+        ),
         rules,
         units,
         today: '2026-11-16',
