@@ -184,8 +184,9 @@ describe('censusState', () => {
       link_rate_with_aliases: 72 / 81,
       artefacts_by_word: { present: 1, absent: 2 },
     });
+    // A former member has a row only through a reviewed earlier-office link, which the census has none of.
     expect(c.members).toEqual({
-      count: 5,
+      count: 4,
       serving: 4,
       complete_serving: 2,
       more_than_half: false,
@@ -222,7 +223,7 @@ describe('censusState', () => {
     expect(c.member_votes.link_rate_with_aliases).toBe(74 / 81);
     expect(c.members.complete_serving).toBe(2);
     expect(c.members.with_aliases).toEqual({
-      count: 5,
+      count: 4,
       serving: 4,
       complete_serving: 3,
       more_than_half: true,
