@@ -215,6 +215,139 @@
           "payload"
         ]
       },
+      "AttendancePeriod": {
+        "type": "object",
+        "properties": {
+          "bodyKey": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "bodyName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "period": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "congress"
+                    ]
+                  },
+                  "congress": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 999
+                  }
+                },
+                "required": [
+                  "kind",
+                  "congress"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "session"
+                    ]
+                  },
+                  "session": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60
+                  }
+                },
+                "required": [
+                  "kind",
+                  "session"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "term"
+                    ]
+                  }
+                },
+                "required": [
+                  "kind"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "rollCallsHeld": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "recorded": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "present": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "missed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "excused": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "complete": {
+            "type": "boolean"
+          },
+          "sourceUrl": {
+            "type": "string"
+          },
+          "asOf": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "bodyKey",
+          "bodyName",
+          "period",
+          "from",
+          "to",
+          "rollCallsHeld",
+          "recorded",
+          "present",
+          "missed",
+          "excused",
+          "complete",
+          "sourceUrl",
+          "asOf"
+        ],
+        "additionalProperties": false
+      },
       "BallotLine": {
         "type": [
           "string",
@@ -1144,6 +1277,146 @@
           "changes",
           "itemUrl"
         ]
+      },
+      "CommitteeSeatView": {
+        "type": "object",
+        "properties": {
+          "committeeKey": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "scope": {
+            "type": "string",
+            "pattern": "^(US|[A-Z]{2})$"
+          },
+          "chamber": {
+            "type": "string",
+            "enum": [
+              "house",
+              "senate",
+              "joint",
+              "lower",
+              "upper",
+              "legislature"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "parent": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "committeeKey": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "committeeKey",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "chair",
+              "vice_chair",
+              "ranking_member",
+              "member",
+              "ex_officio",
+              "other"
+            ]
+          },
+          "roleAsWritten": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "side": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "majority",
+              "minority",
+              null
+            ]
+          },
+          "rank": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "sourceId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60
+                },
+                "url": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "sourceId",
+                "url"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "conflict": {
+            "type": "boolean"
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "committeeKey",
+          "scope",
+          "chamber",
+          "name",
+          "parent",
+          "role",
+          "roleAsWritten",
+          "side",
+          "rank",
+          "url",
+          "sources",
+          "conflict",
+          "checkedAt"
+        ],
+        "additionalProperties": false
       },
       "Confidence": {
         "type": "string",
@@ -9926,6 +10199,33 @@
           "text",
           "updatedAt"
         ]
+      },
+      "PersonService": {
+        "type": "object",
+        "properties": {
+          "personId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "committees": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CommitteeSeatView"
+            }
+          },
+          "attendance": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AttendancePeriod"
+            }
+          }
+        },
+        "required": [
+          "personId",
+          "committees",
+          "attendance"
+        ],
+        "additionalProperties": false
       },
       "PersonSummary": {
         "type": [
@@ -22080,6 +22380,98 @@
           },
           "404": {
             "description": "The person does not resolve.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/people/{id}/service": {
+      "get": {
+        "operationId": "getPersonService",
+        "tags": [
+          "records"
+        ],
+        "x-route": {
+          "auth": "optional",
+          "rateLimit": "record.read",
+          "public": true
+        },
+        "x-errors": [
+          "invalid_request",
+          "client_header_required",
+          "not_found",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          },
+          {}
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The person's committee seats in the current bodies' scopes and attendance per body and period.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonService"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such person, or the Record section does not show for the person.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
             "content": {
               "application/json": {
                 "schema": {
