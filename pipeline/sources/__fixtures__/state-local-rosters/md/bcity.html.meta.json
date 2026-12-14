@@ -1,0 +1,11 @@
+{
+  "url": "https://msa.maryland.gov/msa/mdmanual/36loc/bcity/html/bcity.html",
+  "fetchedAt": "2026-12-14T15:29:30.000Z",
+  "sha256": "b7a4b5bcea8c55e2ba1f1cb9cf2e3dc1b5032842f7d353a1a8e9216004c453b6",
+  "contentType": "text/html",
+  "originalSha256": "064870e6704f28b4a1d8cbead6ea519378e277b47c971dcf5424e98c4697f274",
+  "transformations": [
+    "email addresses replaced with office@example.test and phone numbers with 555 numbers",
+    "line endings changed from CRLF to LF"
+  ]
+}

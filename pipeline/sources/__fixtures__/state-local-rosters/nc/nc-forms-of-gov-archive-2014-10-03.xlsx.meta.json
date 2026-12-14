@@ -1,0 +1,11 @@
+{
+  "url": "https://www.sog.unc.edu/sites/default/files/general_media/nc-forms-of-gov-archive-2014-10-03.xlsx",
+  "fetchedAt": "2026-12-14T15:10:00.000Z",
+  "sha256": "404475b46fca7d092163e4324e0b30a15e7cbef3fce94c767b30ea3fa1fd4dee",
+  "contentType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "originalSha256": "c07093e59613c4e5d8bf1202a6f59ab08ed64a76010604b1661c676019ae981d",
+  "transformations": [
+    "the Cities sheet only, its title and header rows and the rows of 36 cities, cell values unchanged",
+    "written as a new workbook, so no document properties of the original are kept"
+  ]
+}
