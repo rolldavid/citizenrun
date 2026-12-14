@@ -9,12 +9,16 @@ on:
       command:
         description: Job to run
         type: choice
-        options: [all, results, money, spike-fec-selftest]
+        options: [all, results, money, history, spike-fec-selftest]
         default: all
       states:
         description: State codes separated by commas, or all
         type: string
         default: all
+      from_year:
+        description: First year the history command reads, from 1 January
+        type: string
+        default: '2018'
 
 permissions:
   contents: read
@@ -43,6 +47,7 @@ jobs:
     outputs:
       run_results: ${{ steps.plan.outputs.run_results }}
       run_money: ${{ steps.plan.outputs.run_money }}
+      run_history: ${{ steps.plan.outputs.run_history }}
       matrix: ${{ steps.plan.outputs.matrix }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -51,10 +56,22 @@ jobs:
         env:
           EVENT: ${{ github.event_name }}
           COMMAND: ${{ inputs.command }}
+          FROM_YEAR: ${{ inputs.from_year || '2018' }}
         run: |
           # The plan names each state's mode for this hour (D-945): election_night, canvass or
           # weekly; a state with none is skipped. The FEC file is read on the Monday run at 11 UTC
-          # (D-324: FEC weekly). A dispatch reads the states it names in full and picks its jobs.
+          # (D-324: FEC weekly). A dispatch reads the states it names in full and picks its jobs;
+          # history runs by dispatch only, never on the schedule.
+          run_history=false
+          if [ "$EVENT" != "schedule" ] && [ "$COMMAND" = "history" ]; then
+            case "$FROM_YEAR" in
+              19[0-9][0-9] | 20[0-9][0-9]) ;;
+              *)
+                echo "from_year is not a year" >&2
+                exit 2
+                ;;
+            esac
+          fi
           pnpm run pipeline results --state "$STATES" --plan-out "$RUNNER_TEMP/plan.json"
           if [ "$EVENT" = "schedule" ]; then
             matrix=$(jq -c '[.modes[] | {state, mode}]' "$RUNNER_TEMP/plan.json")
@@ -66,14 +83,16 @@ jobs:
               all) run_results=true; run_money=true ;;
               results) run_results=true; run_money=false ;;
               money) run_results=false; run_money=true ;;
+              history) run_results=false; run_money=false; run_history=true ;;
               spike-fec-selftest) run_results=false; run_money=false ;;
               *) run_results=false; run_money=false ;;
             esac
-            if [ "$matrix" = "[]" ]; then run_results=false; fi
+            if [ "$matrix" = "[]" ]; then run_results=false; run_history=false; fi
           fi
           {
             echo "run_results=$run_results"
             echo "run_money=$run_money"
+            echo "run_history=$run_history"
             echo "matrix=$matrix"
           } >> "$GITHUB_OUTPUT"
 
@@ -132,6 +151,55 @@ jobs:
           # Election night: a second read, at the host's 30-minute pace (D-945).
           sleep 1800
           pnpm run pipeline results --state "$STATE" --part state
+
+  # History (D-1017): every archived election of each named state from 1 January of
+  # from_year on, the contest inventory first and then every results part, by dispatch only. The
+  # states run one at a time: several states share results hosts (Clarity, Enhanced Voting,
+  # ElectionStats, the MEDSL files), and the fetcher keeps its two seconds between requests to a
+  # host only within one runner. A state that stops at the timeout is dispatched again on its own.
+  history:
+    needs: plan
+    if: vars.RAILWAY_STAGING_READY == 'true' && github.event_name == 'workflow_dispatch' && inputs.command == 'history' && needs.plan.outputs.run_history == 'true'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 360
+    strategy:
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
+      max-parallel: 1
+      fail-fast: false
+    # The district overlap runs in a scratch database on this PostGIS server.
+    services:
+      postgres:
+        image: postgis/postgis:17-3.7@sha256:d09654ba11d2a091e220e561c32b17ad00b0858045bc29741e7bcedcd9c4ee60
+        env: { POSTGRES_DB: citizenrun, POSTGRES_USER: citizenrun, POSTGRES_PASSWORD: citizenrun }
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U citizenrun -d citizenrun" --health-interval 10s
+          --health-timeout 5s --health-retries 10 --shm-size 512m
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      PIPELINE_HOST_DAILY_CAP: '0'
+      STATES: ${{ inputs.states || 'all' }}
+      STATE: ${{ matrix.state }}
+      FROM_YEAR: ${{ inputs.from_year || '2018' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      # The PostgreSQL 17 client, so psql matches the server.
+      - run: sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+      - run: sudo apt-get install -y --no-install-recommends postgresql-client-17
+      - run: echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"
+      - name: Contest inventory from the year
+        if: matrix.state != 'US'
+        run: pnpm run pipeline contests --state "$STATE" --from "$FROM_YEAR"
+      - name: Results from the year
+        run: pnpm run pipeline results --state "$STATE" --part all --from "$FROM_YEAR"
 
   money:
     needs: plan

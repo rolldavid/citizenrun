@@ -1684,6 +1684,7 @@ function runResultsPlan(
   states: string,
   date: string,
   modes = '[]',
+  fromYear = '2018',
 ) {
   const dir = mkdtempSync(join(tmpdir(), 'results-plan-'));
   const bin = resultsPlanBin();
@@ -1700,6 +1701,7 @@ function runResultsPlan(
       EVENT: event,
       COMMAND: command,
       STATES: states,
+      FROM_YEAR: fromYear,
       RUNNER_TEMP: dir,
       GITHUB_OUTPUT: output,
       STUB_CALLS: calls,
@@ -1730,18 +1732,26 @@ describe('pipeline-results.yml', () => {
       '# hourly: election night, daily through the canvass, Mondays otherwise (D-945)',
     );
     expect(Object.keys(results.on).sort()).toEqual(['schedule', 'workflow_dispatch']);
-    expect(Object.keys(results.jobs)).toEqual(['plan', 'results', 'money', 'spike-fec-selftest']);
+    expect(Object.keys(results.jobs)).toEqual([
+      'plan',
+      'results',
+      'history',
+      'money',
+      'spike-fec-selftest',
+    ]);
   });
 
-  it('the dispatch command input offers all, results, money and spike-fec-selftest', () => {
+  it('the dispatch command input offers all, results, money, history and spike-fec-selftest, with from_year', () => {
     expect(results.on.workflow_dispatch.inputs).toEqual({
       command: {
         description: expect.any(String),
         type: 'choice',
-        options: ['all', 'results', 'money', 'spike-fec-selftest'],
+        options: ['all', 'results', 'money', 'history', 'spike-fec-selftest'],
         default: 'all',
       },
       states: { description: expect.any(String), type: 'string', default: 'all' },
+      // History reads from 1 January of this year (D-1016 ruling 2, D-1017).
+      from_year: { description: expect.any(String), type: 'string', default: '2018' },
     });
   });
 
@@ -1755,12 +1765,14 @@ describe('pipeline-results.yml', () => {
     }
     expect(job(results, 'plan')['timeout-minutes']).toBe(15);
     expect(job(results, 'results')['timeout-minutes']).toBe(360);
+    expect(job(results, 'history')['timeout-minutes']).toBe(360);
     expect(job(results, 'money')['timeout-minutes']).toBe(60);
     expect(job(results, 'spike-fec-selftest')['timeout-minutes']).toBe(300);
     expect(job(results, 'plan').if).toBe(READY);
     expect(job(results, 'results').if).toBe(`${READY} && needs.plan.outputs.run_results == 'true'`);
     expect(job(results, 'money').if).toBe(`${READY} && needs.plan.outputs.run_money == 'true'`);
     expect(job(results, 'results').needs).toBe('plan');
+    expect(job(results, 'history').needs).toBe('plan');
     expect(job(results, 'money').needs).toBe('plan');
   });
 
@@ -1791,6 +1803,7 @@ describe('pipeline-results.yml', () => {
     expect(services?.postgres).toEqual(job(base, 'base').services?.postgres);
     expect(job(results, 'plan').services).toBeUndefined();
     expect(job(results, 'money').services).toBeUndefined();
+    expect(job(results, 'history').services).toEqual(services);
     expect(runs(results, 'results').slice(0, 3)).toEqual([
       'sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y',
       'sudo apt-get install -y --no-install-recommends postgresql-client-17',
@@ -1895,7 +1908,7 @@ describe('pipeline-results.yml', () => {
     const lines = text('pipeline-results.yml')
       .split('\n')
       .filter((row) => /uses: (?!\.\/)/.test(row));
-    expect(lines).toHaveLength(4);
+    expect(lines).toHaveLength(5);
     for (const line of lines) {
       expect(line).toMatch(
         /uses: [A-Za-z0-9_.-]+\/[A-Za-z0-9_./-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+$/,
@@ -1915,11 +1928,13 @@ describe('pipeline-results.yml', () => {
     expect(job(results, 'plan').outputs).toEqual({
       run_results: '${{ steps.plan.outputs.run_results }}',
       run_money: '${{ steps.plan.outputs.run_money }}',
+      run_history: '${{ steps.plan.outputs.run_history }}',
       matrix: '${{ steps.plan.outputs.matrix }}',
     });
     expect(job(results, 'plan').steps[2]?.env).toEqual({
       EVENT: '${{ github.event_name }}',
       COMMAND: '${{ inputs.command }}',
+      FROM_YEAR: "${{ inputs.from_year || '2018' }}",
     });
     const planned = '[{"state":"NC","mode":"canvass"}]';
     const monday = runResultsPlan('schedule', '', 'all', '1-11', planned);
@@ -1933,23 +1948,25 @@ describe('pipeline-results.yml', () => {
       join(monday.dir, 'plan.json'),
     ]);
     expect(monday.filters).toEqual(['[.modes[] | {state, mode}]']);
-    expect(monday.output).toBe(`run_results=true\nrun_money=true\nmatrix=${planned}\n`);
+    expect(monday.output).toBe(
+      `run_results=true\nrun_money=true\nrun_history=false\nmatrix=${planned}\n`,
+    );
     // Another hour: the planned states only, and no money.
     expect(runResultsPlan('schedule', '', 'all', '3-04', planned).output).toBe(
-      `run_results=true\nrun_money=false\nmatrix=${planned}\n`,
+      `run_results=true\nrun_money=false\nrun_history=false\nmatrix=${planned}\n`,
     );
     expect(runResultsPlan('schedule', '', 'all', '1-12', planned).output).toMatch(
       /^run_results=true\nrun_money=false\n/,
     );
     // An hour that plans no state runs no results job.
     expect(runResultsPlan('schedule', '', 'all', '3-04').output).toBe(
-      'run_results=false\nrun_money=false\nmatrix=[]\n',
+      'run_results=false\nrun_money=false\nrun_history=false\nmatrix=[]\n',
     );
     // A dispatch runs on any day, each named state in full.
     const all = runResultsPlan('workflow_dispatch', 'all', 'NC', '3-04');
     expect(all.filters).toEqual(['[.states[] | {state: ., mode: "weekly"}]']);
     expect(all.output).toBe(
-      'run_results=true\nrun_money=true\nmatrix=[{"state":"NC","mode":"weekly"},{"state":"WA","mode":"weekly"}]\n',
+      'run_results=true\nrun_money=true\nrun_history=false\nmatrix=[{"state":"NC","mode":"weekly"},{"state":"WA","mode":"weekly"}]\n',
     );
     expect(runResultsPlan('workflow_dispatch', 'results', 'NC', '1-11').output).toMatch(
       /^run_results=true\nrun_money=false\n/,
@@ -2009,9 +2026,214 @@ describe('pipeline-results.yml', () => {
   });
 
   it('every job keeps the RAILWAY_STAGING_READY condition', () => {
-    expect(Object.keys(results.jobs)).toHaveLength(4);
+    expect(Object.keys(results.jobs)).toHaveLength(5);
     for (const [id, entry] of Object.entries(results.jobs)) {
       expect(entry.if.startsWith(READY), id).toBe(true);
+    }
+  });
+});
+
+/** A step of the history job by its name. */
+function historyStep(name: string) {
+  const found = job(results, 'history').steps.find((step) => step['name'] === name);
+  if (found === undefined) throw new Error(`no step ${name}`);
+  return found;
+}
+
+/**
+ * Runs the results plan step's script as `runResultsPlan` does, but returns its exit status and
+ * stderr instead of throwing, for the inputs the plan refuses.
+ */
+function tryResultsPlan(event: string, command: string, fromYear: string) {
+  const dir = mkdtempSync(join(tmpdir(), 'results-plan-try-'));
+  const calls = join(dir, 'calls.txt');
+  const step = job(results, 'plan').steps.find((entry) => entry.id === 'plan');
+  const done = spawnSync(
+    'bash',
+    ['--noprofile', '--norc', '-eo', 'pipefail', '-c', step?.run ?? ''],
+    {
+      env: {
+        PATH: `${resultsPlanBin()}:/usr/bin:/bin`,
+        EVENT: event,
+        COMMAND: command,
+        STATES: 'NC',
+        FROM_YEAR: fromYear,
+        RUNNER_TEMP: dir,
+        GITHUB_OUTPUT: join(dir, 'github-output.txt'),
+        STUB_CALLS: calls,
+        STUB_JQ: join(dir, 'jq.txt'),
+        STUB_DATE: '3-04',
+        STUB_MODES: '[]',
+      },
+      encoding: 'utf8',
+    },
+  );
+  return {
+    dir,
+    status: done.status,
+    stderr: done.stderr,
+    called: existsSync(calls),
+    output: existsSync(join(dir, 'github-output.txt'))
+      ? readFileSync(join(dir, 'github-output.txt'), 'utf8')
+      : '',
+  };
+}
+
+describe('the history command of pipeline-results.yml (D-1017)', () => {
+  it('runs by dispatch only, after the plan, once the plan asks for it', () => {
+    const history = job(results, 'history');
+    expect(history.if).toBe(
+      `${READY} && github.event_name == 'workflow_dispatch' && inputs.command == 'history' && needs.plan.outputs.run_history == 'true'`,
+    );
+    expect(history.needs).toBe('plan');
+    expect(history['runs-on']).toBe('ubuntu-24.04');
+    expect(history.environment).toBe('staging');
+    // The largest state's history fits the longest job a hosted runner allows (11.2: at most 360).
+    expect(history['timeout-minutes']).toBe(360);
+    // Never on the schedule: the condition admits no cron, and no source names the job.
+    for (const cron of results.on.schedule.map((entry) => entry.cron)) {
+      expect(admits(history.if, cron), cron).toBe(false);
+    }
+  });
+
+  it('is a matrix of the planned states, one at a time, that does not stop at a failed state', () => {
+    expect(job(results, 'history').strategy).toEqual({
+      matrix: { include: '${{ fromJSON(needs.plan.outputs.matrix) }}' },
+      // States share results hosts across runners, and the fetcher spaces requests to a host
+      // only within one runner, so one state runs at a time.
+      'max-parallel': 1,
+      'fail-fast': false,
+    });
+    expect(job(results, 'history').env).toEqual({
+      ...DATA_ENV,
+      STATES: "${{ inputs.states || 'all' }}",
+      STATE: '${{ matrix.state }}',
+      FROM_YEAR: "${{ inputs.from_year || '2018' }}",
+    });
+    expect(JSON.stringify(job(results, 'history'))).not.toMatch(/FEC_API_KEY|ANTHROPIC|artifact/);
+  });
+
+  it('builds the contest inventory from the year, then reads every results part from the year', () => {
+    const steps = job(results, 'history').steps;
+    expect(steps.slice(0, 5).map((step) => step.uses ?? step.run?.trim())).toEqual([
+      CHECKOUT,
+      './.github/actions/setup',
+      'sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y',
+      'sudo apt-get install -y --no-install-recommends postgresql-client-17',
+      'echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"',
+    ]);
+    expect(steps.slice(5).map((step) => step['name'])).toEqual([
+      'Contest inventory from the year',
+      'Results from the year',
+    ]);
+    const inventory = historyStep('Contest inventory from the year');
+    // The national run has no contest inventory (contests refuses US).
+    expect(inventory['if']).toBe("matrix.state != 'US'");
+    expect(inventory.run).toBe('pnpm run pipeline contests --state "$STATE" --from "$FROM_YEAR"');
+    const read = historyStep('Results from the year');
+    expect(read['if']).toBeUndefined();
+    expect(read.run).toBe(
+      'pnpm run pipeline results --state "$STATE" --part all --from "$FROM_YEAR"',
+    );
+    for (const step of steps) {
+      expect(step.run ?? '').not.toContain('${{');
+    }
+  });
+
+  it('runs contests --from then results --from for a state, and results alone for US', () => {
+    const run = (state: string, fromYear: string): string[] => {
+      const dir = mkdtempSync(join(tmpdir(), 'results-history-'));
+      const calls = join(dir, 'calls.txt');
+      const bin = join(dir, 'bin');
+      mkdirSync(bin);
+      writeFileSync(
+        join(bin, 'pnpm'),
+        ['#!/usr/bin/env bash', 'printf "%s\\n" "$*" >> "$STUB_CALLS"', ''].join('\n'),
+      );
+      chmodSync(join(bin, 'pnpm'), 0o755);
+      const steps = [
+        ...(state === 'US' ? [] : [historyStep('Contest inventory from the year')]),
+        historyStep('Results from the year'),
+      ];
+      for (const step of steps) {
+        execFileSync('bash', ['--noprofile', '--norc', '-eo', 'pipefail', '-c', step.run ?? ''], {
+          env: {
+            PATH: `${bin}:/usr/bin:/bin`,
+            STATE: state,
+            FROM_YEAR: fromYear,
+            STUB_CALLS: calls,
+          },
+        });
+      }
+      return readFileSync(calls, 'utf8').split('\n').slice(0, -1);
+    };
+    expect(run('NC', '2018')).toEqual([
+      'run pipeline contests --state NC --from 2018',
+      'run pipeline results --state NC --part all --from 2018',
+    ]);
+    expect(run('CA', '2022')).toEqual([
+      'run pipeline contests --state CA --from 2022',
+      'run pipeline results --state CA --part all --from 2022',
+    ]);
+    expect(run('US', '2018')).toEqual(['run pipeline results --state US --part all --from 2018']);
+  });
+
+  it('a history dispatch plans the named states for the history job alone', () => {
+    const planned = runResultsPlan('workflow_dispatch', 'history', 'NC', '1-11', '[]', '2018');
+    expect(planned.args.slice(0, 5)).toEqual(['run', 'pipeline', 'results', '--state', 'NC']);
+    expect(planned.filters).toEqual(['[.states[] | {state: ., mode: "weekly"}]']);
+    expect(planned.output).toBe(
+      'run_results=false\nrun_money=false\nrun_history=true\nmatrix=[{"state":"NC","mode":"weekly"},{"state":"WA","mode":"weekly"}]\n',
+    );
+    // Even on the Monday hour, history reads no money.
+    expect(runResultsPlan('workflow_dispatch', 'history', 'NC', '1-11').output).toMatch(
+      /^run_results=false\nrun_money=false\nrun_history=true\n/,
+    );
+    // Every other command leaves the history job off.
+    for (const command of ['all', 'results', 'money', 'spike-fec-selftest']) {
+      expect(runResultsPlan('workflow_dispatch', command, 'NC', '3-04').output, command).toMatch(
+        /\nrun_history=false\n/,
+      );
+    }
+  });
+
+  it('a scheduled run never plans history, whatever its inputs', () => {
+    const planned = '[{"state":"NC","mode":"weekly"}]';
+    expect(runResultsPlan('schedule', '', 'all', '1-11', planned).output).toMatch(
+      /\nrun_history=false\n/,
+    );
+    expect(runResultsPlan('schedule', 'history', 'all', '1-11', planned).output).toMatch(
+      /^run_results=true\nrun_money=true\nrun_history=false\n/,
+    );
+    // The scheduled results job never passes --from.
+    for (const step of job(results, 'results').steps) {
+      expect(step.run ?? '').not.toContain('--from');
+    }
+  });
+
+  it('a from_year that is not a year stops the plan before any command, and stays one argument', () => {
+    for (const value of ['', '18', '20188', 'abcd', '2018; touch "$RUNNER_TEMP/ran"', '$(id)']) {
+      const tried = tryResultsPlan('workflow_dispatch', 'history', value);
+      expect(tried.status, value).toBe(2);
+      expect(tried.stderr, value).toContain('from_year is not a year');
+      expect(tried.called, value).toBe(false);
+      expect(tried.output, value).toBe('');
+      expect(existsSync(join(tried.dir, 'ran')), value).toBe(false);
+    }
+    // Another command ignores from_year.
+    expect(tryResultsPlan('workflow_dispatch', 'results', 'abcd').status).toBe(0);
+    // Any four-digit year the CLI takes passes the plan; the CLI reads it again.
+    for (const value of ['2018', '2022', '1999']) {
+      expect(tryResultsPlan('workflow_dispatch', 'history', value).status, value).toBe(0);
+    }
+  });
+
+  it('no source of data/sources.yaml is scheduled on the history job', async () => {
+    for (const entry of await loadSources()) {
+      const schedule = entry.schedule;
+      if (schedule === undefined || !('workflow' in schedule)) continue;
+      if (schedule.workflow !== 'pipeline-results.yml') continue;
+      expect(schedule.job, entry.id).not.toBe('history');
     }
   });
 });
