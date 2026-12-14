@@ -10,8 +10,10 @@ import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
 import { moPartyPart } from '@citizenrun/rules/states/mo/party';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { moRules } from '@citizenrun/rules/states/mo';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
 import type { PartyCommittee } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
@@ -173,10 +175,10 @@ describe('Missouri party family', () => {
         true,
       ],
     ]);
-    expect(committee.offices.map((o) => o.eligibility.map((e) => [e.kind, e.citation]))).toEqual([
-      [['residency', 'RSMo 115.607.1']],
-      [['residency', 'RSMo 115.607.1']],
-    ]);
+    // The family's residency row leads; the statute pass appends its registered-voter row (D-942).
+    expect(
+      committee.offices.map((o) => o.eligibility.slice(0, 1).map((e) => [e.kind, e.citation])),
+    ).toEqual([[['residency', 'RSMo 115.607.1']], [['residency', 'RSMo 115.607.1']]]);
   });
 
   it('each saved unit expands to its offices', () => {
@@ -281,5 +283,99 @@ describe('Missouri party family', () => {
       ['party_primary', '2028-02-29', '2028-03-28', '17:00', 'County or city election authority'],
       ['write_in', null, '2028-07-28', '17:00', 'County or city election authority'],
     ]);
+  });
+});
+
+// The statute pass (D-941, D-942) on the merged folder data/templates/mo, expanded with the state's
+// module over the family's saved counties. RSMo 115.607 to 115.621 fix no day on which a committee
+// member's term begins (115.609 states only that members serve until their successors are elected and
+// qualified); the qualifications they state are 115.607.1's. The harness grounds nothing, so every
+// template quote reaches an office as low (PIPE-templates step 5).
+describe('Missouri statute pass, party', () => {
+  const TEMPLATE = join(repoRoot(), 'data', 'templates', 'mo');
+  const SECTION_607 = 'https://revisor.mo.gov/main/OneSection.aspx?section=115.607';
+  const QUOTE_607 =
+    "No person shall be elected or shall serve as a member of a county or city committee who is not, for one year next before the person's election, both a registered voter of and a resident of the county or city not within a county and the committee district from which the person is elected if such district shall have been so long established, and if not, then of the district or districts from which the same shall have been taken.";
+  /** The two rows of each entry, written by hand from the fragment: kind, value, citation. */
+  const ROWS: Record<string, readonly (readonly [string, string, string])[]> = {
+    [ST_LOUIS_KEY]: [
+      [
+        'residency',
+        'a registered voter and resident of the county or city and of the committee district for one year before the election',
+        'RSMo 115.607.1',
+      ],
+      [
+        'registered_voter',
+        'a registered voter of the county or city and of the committee district for one year before the election',
+        'RSMo 115.607.1',
+      ],
+    ],
+    [COUNTY_KEY]: [
+      [
+        'residency',
+        'a registered voter and resident of the county and of the committee district for one year before the election',
+        'RSMo 115.607.1',
+      ],
+      [
+        'registered_voter',
+        'a registered voter of the county and of the committee district for one year before the election',
+        'RSMo 115.607.1',
+      ],
+    ],
+  };
+  let merged: PilotRun;
+  let mergedCommittee: PartyCommittee;
+
+  beforeAll(async () => {
+    const text = await readTemplateFile(TEMPLATE);
+    mergedCommittee = (parseYaml(text, 'mo') as { party_committee: PartyCommittee })
+      .party_committee;
+    merged = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: moRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  it('party offices carry their statute fields', () => {
+    // The merged folder holds the fragment's block unchanged.
+    expect(mergedCommittee).toEqual(committee);
+    // O-D: no term start on either entry; the St. Louis entry keeps its four years.
+    const normalised = merged.template.template.party_committee;
+    expect(
+      normalised.offices.map((o) => [o.key, o.term_start, o.term_years?.value ?? null]),
+    ).toEqual([
+      [ST_LOUIS_KEY, null, 4],
+      [COUNTY_KEY, null, null],
+    ]);
+    // The fragment: each entry's rows, each quoted from RSMo 115.607.1's page.
+    for (const office of normalised.offices) {
+      expect(
+        office.eligibility.map((e) => [e.kind, e.value, e.citation]),
+        office.key,
+      ).toEqual(ROWS[office.key]);
+      for (const row of office.eligibility) {
+        expect([row.source_url, row.quote]).toEqual([SECTION_607, QUOTE_607]);
+      }
+    }
+    // Each saved county and party: the office carries its entry's rows, in the expansion's kind order.
+    let seen = 0;
+    for (const [geoid] of COUNTIES) {
+      for (const [party] of PARTIES) {
+        const key = ST_LOUIS.has(geoid) ? ST_LOUIS_KEY : COUNTY_KEY;
+        for (const office of officesOf(merged, `party:MO:${geoid}:${party}`)) {
+          const rows = (office.eligibility ?? []).filter((e) => e.source_url === SECTION_607);
+          expect(
+            rows.map((e) => [e.kind, e.value, e.quote, e.confidence]),
+            `${geoid} ${party}`,
+          ).toEqual((ROWS[key] ?? []).map(([kind, value]) => [kind, value, QUOTE_607, 'low']));
+          expect(office.office_type_id).toBe('party-precinct-committee');
+          seen += 1;
+        }
+      }
+    }
+    expect(seen).toBe(COUNTIES.length * PARTIES.length);
   });
 });

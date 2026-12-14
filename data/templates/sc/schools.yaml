@@ -52,7 +52,17 @@ government_types:
           source_url: 'https://www.scstatehouse.gov/sess123_2019-2020/bills/5034.htm'
           quote: 'The results of the elections must be determined by the nonpartisan plurality method contained in Section 5-15-61.'
           citation: 'Act 340 of 1967, § 2(C), as amended by Act 182 of 2020'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.scstatehouse.gov/code/t59c019.php'
+            quote: 'Manage and control local educational interests of its district, with the exclusive authority to operate or not to operate any public school or schools'
+            citation: 'S.C. Code § 59-19-90(7)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.scstatehouse.gov/code/t59c019.php'
+            quote: 'Employ teachers from those having certificates from the State Board of Education, fix their salaries and discharge them when good and sufficient reasons for so doing present themselves, subject to the supervision of the county board of education.'
+            citation: 'S.C. Code § 59-19-90(2)'
         pay: null
         pay_range: null
         benefits: null
@@ -101,7 +111,17 @@ government_types:
           source_url: 'https://www.scstatehouse.gov/sess124_2021-2022/bills/910.htm'
           quote: 'the members of the board must be elected in a nonpartisan election to be held at the same time as the general election for terms of four years.'
           citation: 'Act 518 of 1982, § 2(A)(1), as amended by Act 251 of 2022'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.scstatehouse.gov/code/t59c019.php'
+            quote: 'Manage and control local educational interests of its district, with the exclusive authority to operate or not to operate any public school or schools'
+            citation: 'S.C. Code § 59-19-90(7), as § 59-19-100 gives a countywide board the powers of trustees'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.scstatehouse.gov/code/t59c019.php'
+            quote: 'Employ teachers from those having certificates from the State Board of Education, fix their salaries and discharge them when good and sufficient reasons for so doing present themselves, subject to the supervision of the county board of education.'
+            citation: 'S.C. Code § 59-19-90(2), as § 59-19-100 gives a countywide board the powers of trustees'
         pay: null
         pay_range: null
         benefits: null
@@ -154,7 +174,17 @@ government_types:
           source_url: 'https://www.scstatehouse.gov/sess124_2021-2022/bills/910.htm'
           quote: 'the members of the board must be elected in a nonpartisan election to be held at the same time as the general election for terms of four years.'
           citation: 'Act 518 of 1982, § 2(A)(1), as amended by Act 251 of 2022'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.scstatehouse.gov/code/t59c019.php'
+            quote: 'Manage and control local educational interests of its district, with the exclusive authority to operate or not to operate any public school or schools'
+            citation: 'S.C. Code § 59-19-90(7), as § 59-19-100 gives a countywide board the powers of trustees'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.scstatehouse.gov/code/t59c019.php'
+            quote: 'Employ teachers from those having certificates from the State Board of Education, fix their salaries and discharge them when good and sufficient reasons for so doing present themselves, subject to the supervision of the county board of education.'
+            citation: 'S.C. Code § 59-19-90(2), as § 59-19-100 gives a countywide board the powers of trustees'
         pay: null
         pay_range: null
         benefits: null
@@ -200,7 +230,12 @@ statewide:
       source_url: 'https://electionhistory.scvotes.gov/contest/3154'
       quote: '2022 Jun 14 • Republican Primary • State Superintendent of Public Education • State of South Carolina'
       citation: 'S.C. State Election Commission, election history: 2022 Republican Primary (S.C. Code § 7-13-40)'
-    powers: []
+    powers:
+      - power: 'state-education-policy'
+        relevance: 2
+        source_url: 'https://www.scstatehouse.gov/code/t59c003.php'
+        quote: 'Have general supervision over and management of all public school funds provided by the State and Federal Governments.'
+        citation: 'S.C. Code § 59-3-30(2)'
     pay: null
     pay_range: null
     benefits: null

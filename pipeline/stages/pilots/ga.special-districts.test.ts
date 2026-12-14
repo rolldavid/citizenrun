@@ -9,9 +9,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { gaRules } from '@citizenrun/rules/states/ga';
 import { gaSpecialDistrictsPart } from '@citizenrun/rules/states/ga/special-districts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
@@ -243,5 +245,132 @@ describe('Georgia special districts', () => {
     expect(
       tracks.map((t) => [t.track, t.closes_on, t.closes_time, t.petition_due, t.signatures]),
     ).toEqual([['nonpartisan', '2026-03-06', '12:00', '2026-03-06', 25]]);
+  });
+});
+
+// D-942: the statute pass on the merged template (the folder data/templates/ga), expanded with the
+// registered Georgia module over this family's saved units. The Code is read in the Legislative
+// Counsel's copy of Titles 1 to 3 that Public.Resource.Org publishes; every expected value is
+// written by hand from the fragment's cited sections.
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'ga');
+const OCGA_V3 = 'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt';
+
+// An office's power rows, compared sorted by power id.
+type PowerRow = [string, number, string | null, string | null];
+
+const SUPERVISOR_POWERS: readonly PowerRow[] = [
+  [
+    'public-employee-bargaining',
+    2,
+    'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.',
+    OCGA_V3,
+  ],
+  [
+    'soil-water-conservation',
+    2,
+    'To develop comprehensive plans for the conservation of soil resources and for the control and prevention of soil erosion within the district',
+    OCGA_V3,
+  ],
+];
+
+type PayRow = [string | null, number | null, string | null, number | null, string | null];
+
+describe('Georgia statute pass, special-district', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: gaRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function powersOf(jurisdictionKey: string): PowerRow[][] {
+    return officesOf(merged, jurisdictionKey).map((office) =>
+      merged.expand.officePowers
+        .filter((p) => p.office_key === office.slug)
+        .map((p): PowerRow => [p.power_id, p.relevance, p.quote, p.source_url])
+        .sort((x, y) => (x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : 0)),
+    );
+  }
+
+  function payOf(jurisdictionKey: string): PayRow[] {
+    return officesOf(merged, jurisdictionKey).map((office): PayRow => [
+      office.pay_kind,
+      office.pay_amount_cents,
+      office.pay_period,
+      office.pay_max_cents,
+      office.pay_max_period,
+    ]);
+  }
+
+  function supervisorEntries() {
+    return merged.template.template.special_districts
+      .flatMap((b) => b.offices)
+      .filter((o) => o.office_type === 'soil-water-conservation-board');
+  }
+
+  it('statute powers carry their quotes', () => {
+    // 2-6-33(8) and 2-6-32(a): the supervisors' list replaces the type's default, which it carries
+    // (soil-water-conservation) with its quote. Every power of 2-6-33 waits for the commission's
+    // written approval of the district's program, and hiring for its approval, so both are shared
+    // (2). Altamaha serves five counties, Flint River nine.
+    expect(powersOf(ALTAMAHA)).toEqual(ALTAMAHA_COUNTIES.map(() => SUPERVISOR_POWERS));
+    expect(powersOf(FLINT_RIVER)).toEqual(FLINT_RIVER_COUNTIES.map(() => SUPERVISOR_POWERS));
+    // A placeholder office (special-district-other, a type with no default) gets no power row.
+    expect(powersOf(DEKALB_SWCD)).toEqual([[]]);
+    expect(powersOf(DEKALB_HOSPITAL)).toEqual([[]]);
+    // Every supervisor entry of the fragment carries the same two powers.
+    const entries = supervisorEntries();
+    expect(entries).toHaveLength(139);
+    for (const entry of entries) {
+      expect(
+        entry.powers.map((p) => [p.power, p.relevance, p.citation]),
+        entry.key,
+      ).toEqual([
+        ['soil-water-conservation', 2, 'O.C.G.A. § 2-6-33(8)'],
+        ['public-employee-bargaining', 2, 'O.C.G.A. § 2-6-32(a)'],
+      ]);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // 2-6-31(b)(1): elected at the general election before the terms expire, the successors "take
+    // office the first day of January immediately following that election".
+    const entries = supervisorEntries();
+    expect(entries).toHaveLength(139);
+    for (const entry of entries) {
+      expect(entry.term_start, entry.key).toEqual({
+        value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 },
+        source_url: OCGA_V3,
+        quote:
+          'Successors to elected supervisors shall be elected at the general election immediately preceding the expiration of terms and shall take office the first day of January immediately following that election.',
+        citation: 'O.C.G.A. § 2-6-31(b)(1)',
+      });
+    }
+    const rule = entries[0]?.term_start?.value;
+    expect(rule).toBeDefined();
+    if (rule) {
+      expect(termStartDate(rule, 2026)).toBe('2027-01-01');
+      expect(termStartDate(rule, 2028)).toBe('2029-01-01');
+    }
+  });
+
+  it('school and district pay and ceilings', () => {
+    // 2-6-31(e): "The commission is authorized to fix a per diem payment for supervisors", while
+    // the commission's own notices call them unpaid: two official sources disagree, so the pay is
+    // not written (D-944) and reads "not known yet"; no statute states a maximum.
+    expect(payOf(ALTAMAHA)).toEqual(
+      ALTAMAHA_COUNTIES.map((): PayRow => [null, null, null, null, null]),
+    );
+    expect(payOf(FLINT_RIVER)).toEqual(
+      FLINT_RIVER_COUNTIES.map((): PayRow => [null, null, null, null, null]),
+    );
+    for (const entry of supervisorEntries()) {
+      expect(entry.pay, entry.key).toBeNull();
+    }
   });
 });

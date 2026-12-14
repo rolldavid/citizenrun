@@ -10,11 +10,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { nmRules } from '@citizenrun/rules/states/nm';
 import { nmSpecialDistrictsPart } from '@citizenrun/rules/states/nm/special-districts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
 import { SidecarSchema } from '../../testing/saved-sample.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { templateOfficeEntries } from '../../templates/validate.ts';
 import { matchUnit } from '../expand/match.ts';
@@ -449,3 +451,168 @@ const EXPECTED_COUNTS: Readonly<Record<string, number>> = {
   'special-hospital-district active': 5,
   'water-and-sanitation-district active': 20,
 };
+
+describe('New Mexico statute pass, special-district', () => {
+  // The merged template with the registered module, over the family's saved units (D-942, A1).
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: join(repoRoot(), 'data', 'templates', 'nm'),
+      rules: nmRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  function entry(key: string): OfficeEntry {
+    const found = merged.template.template.special_districts
+      .flatMap((block) => block.offices)
+      .find((office) => office.key === key);
+    if (found === undefined) {
+      throw new Error(`no entry ${key}`);
+    }
+    return found;
+  }
+
+  type PowerRow = [string, number, string | null, string | null];
+
+  function powerRows(slug: string): PowerRow[] {
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p): PowerRow => [p.power_id, p.relevance, p.quote, p.source_url]);
+  }
+
+  it('statute powers carry their quotes', () => {
+    // Each board's entry names the powers its enabling act grants, with the granting passage; the
+    // expansion writes exactly those rows, in power-id order, in place of the national defaults.
+    const cases: [string, string, [string, number, string][]][] = [
+      [
+        WATER_SANITATION,
+        'water-and-sanitation-district-directors',
+        [
+          ['water-supply-rates', 3, 'NMSA 1978, § 73-21-16(L)'],
+          ['property-tax-levy', 3, 'NMSA 1978, § 73-21-17'],
+        ],
+      ],
+      [
+        HOSPITAL,
+        'special-hospital-district-trustees',
+        [
+          ['public-hospital-governance', 3, 'NMSA 1978, § 4-48A-9(A)'],
+          ['public-employee-bargaining', 3, 'NMSA 1978, § 4-48A-9(G)'],
+          // The voters authorize the tax and the county commission levies the certified amount.
+          ['property-tax-levy', 2, 'NMSA 1978, § 4-48A-16(B)'],
+        ],
+      ],
+      [
+        CONSERVATION,
+        'soil-and-water-conservation-district-supervisors',
+        [
+          ['soil-water-conservation', 3, 'NMSA 1978, § 73-20-44(F)'],
+          ['public-employee-bargaining', 3, 'NMSA 1978, § 73-20-41(A)'],
+          // A referendum and the commission's written approval stand before any levy.
+          ['property-tax-levy', 2, 'NMSA 1978, § 73-20-46(A)'],
+        ],
+      ],
+      [
+        AMAFCA,
+        'amafca-directors',
+        [
+          ['property-tax-levy', 3, 'NMSA 1978, § 72-16-23'],
+          ['public-employee-bargaining', 3, 'NMSA 1978, § 72-16-14(D)'],
+        ],
+      ],
+      [
+        SSCAFCA,
+        'sscafca-directors',
+        [
+          ['property-tax-levy', 3, 'NMSA 1978, § 72-19-23'],
+          ['public-employee-bargaining', 3, 'NMSA 1978, § 72-19-14(D)'],
+        ],
+      ],
+    ];
+    for (const [unit, key, expected] of cases) {
+      const powers = entry(key).powers;
+      expect(
+        powers.map((p) => [p.power, p.relevance, p.citation]),
+        key,
+      ).toEqual(expected);
+      for (const p of powers) {
+        expect(p.source_url, key).toMatch(/^https:\/\/nmonesource\.com\/nmos\/nmsa-unanno\/en\//);
+        expect(p.quote.length, key).toBeGreaterThan(40);
+      }
+      const want = powers
+        .map((p): PowerRow => [p.power, p.relevance, p.quote, p.source_url])
+        .sort((a, b) => a[0].localeCompare(b[0]));
+      const offices = officesOf(merged, unit);
+      expect(offices.length, key).toBeGreaterThan(0);
+      // Every office of the district, each of AMAFCA's five seats included, carries the rows.
+      for (const office of offices) {
+        expect(office.placeholder, office.title).toBe(false);
+        expect(powerRows(office.slug), office.title).toEqual(want);
+      }
+    }
+    expect(officesOf(merged, AMAFCA)).toHaveLength(5);
+    // The defaults of the three typed boards are carried, now quoted; no default is dropped.
+    const defaults: [string, string][] = [
+      [WATER_SANITATION, 'water-supply-rates'],
+      [HOSPITAL, 'public-hospital-governance'],
+      [CONSERVATION, 'soil-water-conservation'],
+    ];
+    for (const [unit, id] of defaults) {
+      const [office] = officesOf(merged, unit);
+      const row = powerRows(office?.slug ?? '').find((r) => r[0] === id);
+      expect(row?.[1], unit).toBe(3);
+      expect(row?.[2], unit).not.toBeNull();
+    }
+    // A district no block classifies keeps its placeholder, with no powers.
+    for (const unit of [IMPROVEMENT, ESCAFCA, SOLID_WASTE]) {
+      const [office] = officesOf(merged, unit);
+      expect(office?.placeholder, unit).toBe(true);
+      expect(powerRows(office?.slug ?? ''), unit).toEqual([]);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // 1-22-18: a term won at a regular local election begins on January 1 after the election.
+    const rule = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+    for (const key of [
+      'water-and-sanitation-district-directors',
+      'special-hospital-district-trustees',
+      'soil-and-water-conservation-district-supervisors',
+      'amafca-directors',
+      'sscafca-directors',
+    ]) {
+      const start = entry(key).term_start;
+      expect(start?.value, key).toEqual(rule);
+      expect(start?.citation, key).toBe('NMSA 1978, § 1-22-18');
+      expect(start === null ? null : termStartDate(start.value, 2025), key).toBe('2026-01-01');
+      expect(start === null ? null : termStartDate(start.value, 2027), key).toBe('2028-01-01');
+    }
+  });
+
+  it('school and district pay and ceilings', () => {
+    type PayRow = [string | null, number | null, string | null, number | null, number | null];
+    function pay(unit: string): PayRow[] {
+      return officesOf(merged, unit).map((o): PayRow => [
+        o.pay_kind,
+        o.pay_amount_cents,
+        o.pay_period,
+        o.pay_annual_cents,
+        o.pay_max_cents,
+      ]);
+    }
+    const unpaid: PayRow = ['none', 0, 'year', 0, null];
+    // 4-48A-8(B), 73-20-40, 72-16-17 and 72-19-17: unpaid boards; no statute sets a maximum.
+    expect(pay(HOSPITAL)).toEqual([unpaid]);
+    expect(pay(CONSERVATION)).toEqual([unpaid]);
+    expect(pay(AMAFCA)).toEqual([unpaid, unpaid, unpaid, unpaid, unpaid]);
+    expect(pay(SSCAFCA)).toEqual([unpaid]);
+    // 73-21-12: "without compensation unless otherwise provided by the petition and order creating
+    // the district", so the pay is each district's own: left to the body, no figure and no cap.
+    expect(entry('water-and-sanitation-district-directors').pay).toEqual({ local: true });
+    expect(pay(WATER_SANITATION)).toEqual([[null, null, null, null, null]]);
+  });
+});

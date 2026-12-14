@@ -55,7 +55,22 @@ government_types:
         schedule: mo_muni_stl_mayor
         track_set: mo_muni_stl
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://www.stlouis-mo.gov/government/city-laws/charter/upload/city-charter-stlouis-print.pdf
+            quote: If he returns it to said board, with his disapproval endorsed thereon, within said twenty days and before said board shall have finally adjourned, said board shall reconsider it.
+            citation: St. Louis City Charter, art. IV, § 17
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.stlouis-mo.gov/government/city-laws/charter/upload/city-charter-stlouis-print.pdf
+            quote: The Board of Estimate and Apportionment shall submit to the Board of Aldermen on or before sixty (60) days prior to the start of each Fiscal Year for the City of St. Louis a statement showing the estimated receipts and an operating budget for the General Fund and all other operating funds.
+            citation: St. Louis City Charter, art. XVI, §§ 1, 3
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://www.stlouis-mo.gov/government/city-laws/charter/upload/city-charter-stlouis-print.pdf
+            quote: The Board of Estimate and Apportionment shall also annually and on or before sixty (60) days prior to the start of each Fiscal Year submit and recommend to the Board of Aldermen a proposed ordinance appropriating the amounts deemed necessary for the Table of Organization, as well as the personnel, supplies, maintenance, repairs, services, and contractual requirements for the use of each department, board, and office for that Fiscal Year and a proposed ordinance establishing the City tax rates for said Fiscal Year
+            citation: St. Louis City Charter, art. XVI, §§ 1, 3
         pay:
           local: true
         pay_range: null
@@ -92,7 +107,17 @@ government_types:
         schedule: mo_muni_stl_mayor
         track_set: mo_muni_stl
         partisan: null
-        powers: []
+        powers:
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.stlouis-mo.gov/government/city-laws/charter/upload/city-charter-stlouis-print.pdf
+            quote: The Board of Estimate and Apportionment shall submit to the Board of Aldermen on or before sixty (60) days prior to the start of each Fiscal Year for the City of St. Louis a statement showing the estimated receipts and an operating budget for the General Fund and all other operating funds.
+            citation: St. Louis City Charter, art. XVI, §§ 1, 3
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://www.stlouis-mo.gov/government/city-laws/charter/upload/city-charter-stlouis-print.pdf
+            quote: The Board of Estimate and Apportionment shall also annually and on or before sixty (60) days prior to the start of each Fiscal Year submit and recommend to the Board of Aldermen a proposed ordinance appropriating the amounts deemed necessary for the Table of Organization, as well as the personnel, supplies, maintenance, repairs, services, and contractual requirements for the use of each department, board, and office for that Fiscal Year and a proposed ordinance establishing the City tax rates for said Fiscal Year
+            citation: St. Louis City Charter, art. XVI, §§ 1, 3
         pay:
           local: true
         pay_range: null
@@ -130,7 +155,27 @@ government_types:
         schedule: mo_muni_stl_president
         track_set: mo_muni_stl
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=89.020
+            quote: For the purpose of promoting health, safety, morals or the general welfare of the community, the legislative body of all cities, towns, and villages is hereby empowered to regulate and restrict the height, number of stories, and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts, and other open spaces, the density of population, the preservation of features of historical significance, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.
+            citation: RSMo 89.020.1
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=353.110
+            quote: 'No tax abatement or exemption authorized by this section shall become effective unless and until the governing body of the city:'
+            citation: RSMo 353.110.3
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.stlouis-mo.gov/government/city-laws/charter/upload/city-charter-stlouis-print.pdf
+            quote: The Board of Estimate and Apportionment shall submit to the Board of Aldermen on or before sixty (60) days prior to the start of each Fiscal Year for the City of St. Louis a statement showing the estimated receipts and an operating budget for the General Fund and all other operating funds.
+            citation: St. Louis City Charter, art. XVI, §§ 1, 3
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://www.stlouis-mo.gov/government/city-laws/charter/upload/city-charter-stlouis-print.pdf
+            quote: The Board of Estimate and Apportionment shall also annually and on or before sixty (60) days prior to the start of each Fiscal Year submit and recommend to the Board of Aldermen a proposed ordinance appropriating the amounts deemed necessary for the Table of Organization, as well as the personnel, supplies, maintenance, repairs, services, and contractual requirements for the use of each department, board, and office for that Fiscal Year and a proposed ordinance establishing the City tax rates for said Fiscal Year
+            citation: St. Louis City Charter, art. XVI, §§ 1, 3
         pay:
           local: true
         pay_range: null
@@ -171,7 +216,27 @@ government_types:
         schedule: mo_muni_stl_mayor
         track_set: mo_muni_stl
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=89.020
+            quote: For the purpose of promoting health, safety, morals or the general welfare of the community, the legislative body of all cities, towns, and villages is hereby empowered to regulate and restrict the height, number of stories, and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts, and other open spaces, the density of population, the preservation of features of historical significance, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.
+            citation: RSMo 89.020.1
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=353.110
+            quote: 'No tax abatement or exemption authorized by this section shall become effective unless and until the governing body of the city:'
+            citation: RSMo 353.110.3
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.stlouis-mo.gov/government/city-laws/charter/upload/city-charter-stlouis-print.pdf
+            quote: The Board of Aldermen may reduce the amount of any item in the appropriating proposed ordinance, except amounts fixed by statute or for the payment of principal or interest of the City debt or for meeting any ordinance obligations, but it may not increase such amount nor insert new items unless specifically approved by the Board of Estimate and Apportionment, or unless the Board of Estimate and Apportionment has failed to recommend the appropriating, City tax rate, and salary compensation proposed ordinance or ordinances on or before sixty (60) days prior to the start of that Fiscal Year.
+            citation: St. Louis City Charter, art. XVI, § 3
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://www.stlouis-mo.gov/government/city-laws/charter/upload/city-charter-stlouis-print.pdf
+            quote: The Board of Aldermen may reduce the amount of any item in the appropriating proposed ordinance, except amounts fixed by statute or for the payment of principal or interest of the City debt or for meeting any ordinance obligations, but it may not increase such amount nor insert new items unless specifically approved by the Board of Estimate and Apportionment, or unless the Board of Estimate and Apportionment has failed to recommend the appropriating, City tax rate, and salary compensation proposed ordinance or ordinances on or before sixty (60) days prior to the start of that Fiscal Year.
+            citation: St. Louis City Charter, art. XVI, § 3
         pay:
           local: true
         pay_range: null
@@ -208,7 +273,27 @@ government_types:
         schedule: mo_muni_stl_president
         track_set: mo_muni_stl
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=89.020
+            quote: For the purpose of promoting health, safety, morals or the general welfare of the community, the legislative body of all cities, towns, and villages is hereby empowered to regulate and restrict the height, number of stories, and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts, and other open spaces, the density of population, the preservation of features of historical significance, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.
+            citation: RSMo 89.020.1
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=353.110
+            quote: 'No tax abatement or exemption authorized by this section shall become effective unless and until the governing body of the city:'
+            citation: RSMo 353.110.3
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.stlouis-mo.gov/government/city-laws/charter/upload/city-charter-stlouis-print.pdf
+            quote: The Board of Aldermen may reduce the amount of any item in the appropriating proposed ordinance, except amounts fixed by statute or for the payment of principal or interest of the City debt or for meeting any ordinance obligations, but it may not increase such amount nor insert new items unless specifically approved by the Board of Estimate and Apportionment, or unless the Board of Estimate and Apportionment has failed to recommend the appropriating, City tax rate, and salary compensation proposed ordinance or ordinances on or before sixty (60) days prior to the start of that Fiscal Year.
+            citation: St. Louis City Charter, art. XVI, § 3
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://www.stlouis-mo.gov/government/city-laws/charter/upload/city-charter-stlouis-print.pdf
+            quote: The Board of Aldermen may reduce the amount of any item in the appropriating proposed ordinance, except amounts fixed by statute or for the payment of principal or interest of the City debt or for meeting any ordinance obligations, but it may not increase such amount nor insert new items unless specifically approved by the Board of Estimate and Apportionment, or unless the Board of Estimate and Apportionment has failed to recommend the appropriating, City tax rate, and salary compensation proposed ordinance or ordinances on or before sixty (60) days prior to the start of that Fiscal Year.
+            citation: St. Louis City Charter, art. XVI, § 3
         pay:
           local: true
         pay_range: null
@@ -245,7 +330,27 @@ government_types:
         schedule: mo_muni_stl_mayor
         track_set: mo_muni_stl
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=89.020
+            quote: For the purpose of promoting health, safety, morals or the general welfare of the community, the legislative body of all cities, towns, and villages is hereby empowered to regulate and restrict the height, number of stories, and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts, and other open spaces, the density of population, the preservation of features of historical significance, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.
+            citation: RSMo 89.020.1
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=353.110
+            quote: 'No tax abatement or exemption authorized by this section shall become effective unless and until the governing body of the city:'
+            citation: RSMo 353.110.3
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.stlouis-mo.gov/government/city-laws/charter/upload/city-charter-stlouis-print.pdf
+            quote: The Board of Aldermen may reduce the amount of any item in the appropriating proposed ordinance, except amounts fixed by statute or for the payment of principal or interest of the City debt or for meeting any ordinance obligations, but it may not increase such amount nor insert new items unless specifically approved by the Board of Estimate and Apportionment, or unless the Board of Estimate and Apportionment has failed to recommend the appropriating, City tax rate, and salary compensation proposed ordinance or ordinances on or before sixty (60) days prior to the start of that Fiscal Year.
+            citation: St. Louis City Charter, art. XVI, § 3
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://www.stlouis-mo.gov/government/city-laws/charter/upload/city-charter-stlouis-print.pdf
+            quote: The Board of Aldermen may reduce the amount of any item in the appropriating proposed ordinance, except amounts fixed by statute or for the payment of principal or interest of the City debt or for meeting any ordinance obligations, but it may not increase such amount nor insert new items unless specifically approved by the Board of Estimate and Apportionment, or unless the Board of Estimate and Apportionment has failed to recommend the appropriating, City tax rate, and salary compensation proposed ordinance or ordinances on or before sixty (60) days prior to the start of that Fiscal Year.
+            citation: St. Louis City Charter, art. XVI, § 3
         pay:
           local: true
         pay_range: null
@@ -282,7 +387,27 @@ government_types:
         schedule: mo_muni_stl_president
         track_set: mo_muni_stl
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=89.020
+            quote: For the purpose of promoting health, safety, morals or the general welfare of the community, the legislative body of all cities, towns, and villages is hereby empowered to regulate and restrict the height, number of stories, and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts, and other open spaces, the density of population, the preservation of features of historical significance, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.
+            citation: RSMo 89.020.1
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=353.110
+            quote: 'No tax abatement or exemption authorized by this section shall become effective unless and until the governing body of the city:'
+            citation: RSMo 353.110.3
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.stlouis-mo.gov/government/city-laws/charter/upload/city-charter-stlouis-print.pdf
+            quote: The Board of Aldermen may reduce the amount of any item in the appropriating proposed ordinance, except amounts fixed by statute or for the payment of principal or interest of the City debt or for meeting any ordinance obligations, but it may not increase such amount nor insert new items unless specifically approved by the Board of Estimate and Apportionment, or unless the Board of Estimate and Apportionment has failed to recommend the appropriating, City tax rate, and salary compensation proposed ordinance or ordinances on or before sixty (60) days prior to the start of that Fiscal Year.
+            citation: St. Louis City Charter, art. XVI, § 3
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://www.stlouis-mo.gov/government/city-laws/charter/upload/city-charter-stlouis-print.pdf
+            quote: The Board of Aldermen may reduce the amount of any item in the appropriating proposed ordinance, except amounts fixed by statute or for the payment of principal or interest of the City debt or for meeting any ordinance obligations, but it may not increase such amount nor insert new items unless specifically approved by the Board of Estimate and Apportionment, or unless the Board of Estimate and Apportionment has failed to recommend the appropriating, City tax rate, and salary compensation proposed ordinance or ordinances on or before sixty (60) days prior to the start of that Fiscal Year.
+            citation: St. Louis City Charter, art. XVI, § 3
         pay:
           local: true
         pay_range: null
@@ -319,7 +444,27 @@ government_types:
         schedule: mo_muni_stl_mayor
         track_set: mo_muni_stl
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=89.020
+            quote: For the purpose of promoting health, safety, morals or the general welfare of the community, the legislative body of all cities, towns, and villages is hereby empowered to regulate and restrict the height, number of stories, and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts, and other open spaces, the density of population, the preservation of features of historical significance, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.
+            citation: RSMo 89.020.1
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=353.110
+            quote: 'No tax abatement or exemption authorized by this section shall become effective unless and until the governing body of the city:'
+            citation: RSMo 353.110.3
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.stlouis-mo.gov/government/city-laws/charter/upload/city-charter-stlouis-print.pdf
+            quote: The Board of Aldermen may reduce the amount of any item in the appropriating proposed ordinance, except amounts fixed by statute or for the payment of principal or interest of the City debt or for meeting any ordinance obligations, but it may not increase such amount nor insert new items unless specifically approved by the Board of Estimate and Apportionment, or unless the Board of Estimate and Apportionment has failed to recommend the appropriating, City tax rate, and salary compensation proposed ordinance or ordinances on or before sixty (60) days prior to the start of that Fiscal Year.
+            citation: St. Louis City Charter, art. XVI, § 3
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://www.stlouis-mo.gov/government/city-laws/charter/upload/city-charter-stlouis-print.pdf
+            quote: The Board of Aldermen may reduce the amount of any item in the appropriating proposed ordinance, except amounts fixed by statute or for the payment of principal or interest of the City debt or for meeting any ordinance obligations, but it may not increase such amount nor insert new items unless specifically approved by the Board of Estimate and Apportionment, or unless the Board of Estimate and Apportionment has failed to recommend the appropriating, City tax rate, and salary compensation proposed ordinance or ordinances on or before sixty (60) days prior to the start of that Fiscal Year.
+            citation: St. Louis City Charter, art. XVI, § 3
         pay:
           local: true
         pay_range: null
@@ -356,7 +501,27 @@ government_types:
         schedule: mo_muni_stl_president
         track_set: mo_muni_stl
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=89.020
+            quote: For the purpose of promoting health, safety, morals or the general welfare of the community, the legislative body of all cities, towns, and villages is hereby empowered to regulate and restrict the height, number of stories, and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts, and other open spaces, the density of population, the preservation of features of historical significance, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.
+            citation: RSMo 89.020.1
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=353.110
+            quote: 'No tax abatement or exemption authorized by this section shall become effective unless and until the governing body of the city:'
+            citation: RSMo 353.110.3
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.stlouis-mo.gov/government/city-laws/charter/upload/city-charter-stlouis-print.pdf
+            quote: The Board of Aldermen may reduce the amount of any item in the appropriating proposed ordinance, except amounts fixed by statute or for the payment of principal or interest of the City debt or for meeting any ordinance obligations, but it may not increase such amount nor insert new items unless specifically approved by the Board of Estimate and Apportionment, or unless the Board of Estimate and Apportionment has failed to recommend the appropriating, City tax rate, and salary compensation proposed ordinance or ordinances on or before sixty (60) days prior to the start of that Fiscal Year.
+            citation: St. Louis City Charter, art. XVI, § 3
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://www.stlouis-mo.gov/government/city-laws/charter/upload/city-charter-stlouis-print.pdf
+            quote: The Board of Aldermen may reduce the amount of any item in the appropriating proposed ordinance, except amounts fixed by statute or for the payment of principal or interest of the City debt or for meeting any ordinance obligations, but it may not increase such amount nor insert new items unless specifically approved by the Board of Estimate and Apportionment, or unless the Board of Estimate and Apportionment has failed to recommend the appropriating, City tax rate, and salary compensation proposed ordinance or ordinances on or before sixty (60) days prior to the start of that Fiscal Year.
+            citation: St. Louis City Charter, art. XVI, § 3
         pay:
           local: true
         pay_range: null
@@ -393,7 +558,27 @@ government_types:
         schedule: mo_muni_stl_mayor
         track_set: mo_muni_stl
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=89.020
+            quote: For the purpose of promoting health, safety, morals or the general welfare of the community, the legislative body of all cities, towns, and villages is hereby empowered to regulate and restrict the height, number of stories, and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts, and other open spaces, the density of population, the preservation of features of historical significance, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.
+            citation: RSMo 89.020.1
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=353.110
+            quote: 'No tax abatement or exemption authorized by this section shall become effective unless and until the governing body of the city:'
+            citation: RSMo 353.110.3
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.stlouis-mo.gov/government/city-laws/charter/upload/city-charter-stlouis-print.pdf
+            quote: The Board of Aldermen may reduce the amount of any item in the appropriating proposed ordinance, except amounts fixed by statute or for the payment of principal or interest of the City debt or for meeting any ordinance obligations, but it may not increase such amount nor insert new items unless specifically approved by the Board of Estimate and Apportionment, or unless the Board of Estimate and Apportionment has failed to recommend the appropriating, City tax rate, and salary compensation proposed ordinance or ordinances on or before sixty (60) days prior to the start of that Fiscal Year.
+            citation: St. Louis City Charter, art. XVI, § 3
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://www.stlouis-mo.gov/government/city-laws/charter/upload/city-charter-stlouis-print.pdf
+            quote: The Board of Aldermen may reduce the amount of any item in the appropriating proposed ordinance, except amounts fixed by statute or for the payment of principal or interest of the City debt or for meeting any ordinance obligations, but it may not increase such amount nor insert new items unless specifically approved by the Board of Estimate and Apportionment, or unless the Board of Estimate and Apportionment has failed to recommend the appropriating, City tax rate, and salary compensation proposed ordinance or ordinances on or before sixty (60) days prior to the start of that Fiscal Year.
+            citation: St. Louis City Charter, art. XVI, § 3
         pay:
           local: true
         pay_range: null
@@ -430,7 +615,27 @@ government_types:
         schedule: mo_muni_stl_president
         track_set: mo_muni_stl
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=89.020
+            quote: For the purpose of promoting health, safety, morals or the general welfare of the community, the legislative body of all cities, towns, and villages is hereby empowered to regulate and restrict the height, number of stories, and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts, and other open spaces, the density of population, the preservation of features of historical significance, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.
+            citation: RSMo 89.020.1
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=353.110
+            quote: 'No tax abatement or exemption authorized by this section shall become effective unless and until the governing body of the city:'
+            citation: RSMo 353.110.3
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.stlouis-mo.gov/government/city-laws/charter/upload/city-charter-stlouis-print.pdf
+            quote: The Board of Aldermen may reduce the amount of any item in the appropriating proposed ordinance, except amounts fixed by statute or for the payment of principal or interest of the City debt or for meeting any ordinance obligations, but it may not increase such amount nor insert new items unless specifically approved by the Board of Estimate and Apportionment, or unless the Board of Estimate and Apportionment has failed to recommend the appropriating, City tax rate, and salary compensation proposed ordinance or ordinances on or before sixty (60) days prior to the start of that Fiscal Year.
+            citation: St. Louis City Charter, art. XVI, § 3
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://www.stlouis-mo.gov/government/city-laws/charter/upload/city-charter-stlouis-print.pdf
+            quote: The Board of Aldermen may reduce the amount of any item in the appropriating proposed ordinance, except amounts fixed by statute or for the payment of principal or interest of the City debt or for meeting any ordinance obligations, but it may not increase such amount nor insert new items unless specifically approved by the Board of Estimate and Apportionment, or unless the Board of Estimate and Apportionment has failed to recommend the appropriating, City tax rate, and salary compensation proposed ordinance or ordinances on or before sixty (60) days prior to the start of that Fiscal Year.
+            citation: St. Louis City Charter, art. XVI, § 3
         pay:
           local: true
         pay_range: null
@@ -467,7 +672,27 @@ government_types:
         schedule: mo_muni_stl_mayor
         track_set: mo_muni_stl
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=89.020
+            quote: For the purpose of promoting health, safety, morals or the general welfare of the community, the legislative body of all cities, towns, and villages is hereby empowered to regulate and restrict the height, number of stories, and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts, and other open spaces, the density of population, the preservation of features of historical significance, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.
+            citation: RSMo 89.020.1
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=353.110
+            quote: 'No tax abatement or exemption authorized by this section shall become effective unless and until the governing body of the city:'
+            citation: RSMo 353.110.3
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.stlouis-mo.gov/government/city-laws/charter/upload/city-charter-stlouis-print.pdf
+            quote: The Board of Aldermen may reduce the amount of any item in the appropriating proposed ordinance, except amounts fixed by statute or for the payment of principal or interest of the City debt or for meeting any ordinance obligations, but it may not increase such amount nor insert new items unless specifically approved by the Board of Estimate and Apportionment, or unless the Board of Estimate and Apportionment has failed to recommend the appropriating, City tax rate, and salary compensation proposed ordinance or ordinances on or before sixty (60) days prior to the start of that Fiscal Year.
+            citation: St. Louis City Charter, art. XVI, § 3
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://www.stlouis-mo.gov/government/city-laws/charter/upload/city-charter-stlouis-print.pdf
+            quote: The Board of Aldermen may reduce the amount of any item in the appropriating proposed ordinance, except amounts fixed by statute or for the payment of principal or interest of the City debt or for meeting any ordinance obligations, but it may not increase such amount nor insert new items unless specifically approved by the Board of Estimate and Apportionment, or unless the Board of Estimate and Apportionment has failed to recommend the appropriating, City tax rate, and salary compensation proposed ordinance or ordinances on or before sixty (60) days prior to the start of that Fiscal Year.
+            citation: St. Louis City Charter, art. XVI, § 3
         pay:
           local: true
         pay_range: null
@@ -504,7 +729,27 @@ government_types:
         schedule: mo_muni_stl_president
         track_set: mo_muni_stl
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=89.020
+            quote: For the purpose of promoting health, safety, morals or the general welfare of the community, the legislative body of all cities, towns, and villages is hereby empowered to regulate and restrict the height, number of stories, and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts, and other open spaces, the density of population, the preservation of features of historical significance, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.
+            citation: RSMo 89.020.1
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=353.110
+            quote: 'No tax abatement or exemption authorized by this section shall become effective unless and until the governing body of the city:'
+            citation: RSMo 353.110.3
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.stlouis-mo.gov/government/city-laws/charter/upload/city-charter-stlouis-print.pdf
+            quote: The Board of Aldermen may reduce the amount of any item in the appropriating proposed ordinance, except amounts fixed by statute or for the payment of principal or interest of the City debt or for meeting any ordinance obligations, but it may not increase such amount nor insert new items unless specifically approved by the Board of Estimate and Apportionment, or unless the Board of Estimate and Apportionment has failed to recommend the appropriating, City tax rate, and salary compensation proposed ordinance or ordinances on or before sixty (60) days prior to the start of that Fiscal Year.
+            citation: St. Louis City Charter, art. XVI, § 3
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://www.stlouis-mo.gov/government/city-laws/charter/upload/city-charter-stlouis-print.pdf
+            quote: The Board of Aldermen may reduce the amount of any item in the appropriating proposed ordinance, except amounts fixed by statute or for the payment of principal or interest of the City debt or for meeting any ordinance obligations, but it may not increase such amount nor insert new items unless specifically approved by the Board of Estimate and Apportionment, or unless the Board of Estimate and Apportionment has failed to recommend the appropriating, City tax rate, and salary compensation proposed ordinance or ordinances on or before sixty (60) days prior to the start of that Fiscal Year.
+            citation: St. Louis City Charter, art. XVI, § 3
         pay:
           local: true
         pay_range: null
@@ -541,7 +786,27 @@ government_types:
         schedule: mo_muni_stl_mayor
         track_set: mo_muni_stl
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=89.020
+            quote: For the purpose of promoting health, safety, morals or the general welfare of the community, the legislative body of all cities, towns, and villages is hereby empowered to regulate and restrict the height, number of stories, and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts, and other open spaces, the density of population, the preservation of features of historical significance, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.
+            citation: RSMo 89.020.1
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=353.110
+            quote: 'No tax abatement or exemption authorized by this section shall become effective unless and until the governing body of the city:'
+            citation: RSMo 353.110.3
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.stlouis-mo.gov/government/city-laws/charter/upload/city-charter-stlouis-print.pdf
+            quote: The Board of Aldermen may reduce the amount of any item in the appropriating proposed ordinance, except amounts fixed by statute or for the payment of principal or interest of the City debt or for meeting any ordinance obligations, but it may not increase such amount nor insert new items unless specifically approved by the Board of Estimate and Apportionment, or unless the Board of Estimate and Apportionment has failed to recommend the appropriating, City tax rate, and salary compensation proposed ordinance or ordinances on or before sixty (60) days prior to the start of that Fiscal Year.
+            citation: St. Louis City Charter, art. XVI, § 3
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://www.stlouis-mo.gov/government/city-laws/charter/upload/city-charter-stlouis-print.pdf
+            quote: The Board of Aldermen may reduce the amount of any item in the appropriating proposed ordinance, except amounts fixed by statute or for the payment of principal or interest of the City debt or for meeting any ordinance obligations, but it may not increase such amount nor insert new items unless specifically approved by the Board of Estimate and Apportionment, or unless the Board of Estimate and Apportionment has failed to recommend the appropriating, City tax rate, and salary compensation proposed ordinance or ordinances on or before sixty (60) days prior to the start of that Fiscal Year.
+            citation: St. Louis City Charter, art. XVI, § 3
         pay:
           local: true
         pay_range: null
@@ -578,7 +843,27 @@ government_types:
         schedule: mo_muni_stl_president
         track_set: mo_muni_stl
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=89.020
+            quote: For the purpose of promoting health, safety, morals or the general welfare of the community, the legislative body of all cities, towns, and villages is hereby empowered to regulate and restrict the height, number of stories, and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts, and other open spaces, the density of population, the preservation of features of historical significance, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.
+            citation: RSMo 89.020.1
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=353.110
+            quote: 'No tax abatement or exemption authorized by this section shall become effective unless and until the governing body of the city:'
+            citation: RSMo 353.110.3
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.stlouis-mo.gov/government/city-laws/charter/upload/city-charter-stlouis-print.pdf
+            quote: The Board of Aldermen may reduce the amount of any item in the appropriating proposed ordinance, except amounts fixed by statute or for the payment of principal or interest of the City debt or for meeting any ordinance obligations, but it may not increase such amount nor insert new items unless specifically approved by the Board of Estimate and Apportionment, or unless the Board of Estimate and Apportionment has failed to recommend the appropriating, City tax rate, and salary compensation proposed ordinance or ordinances on or before sixty (60) days prior to the start of that Fiscal Year.
+            citation: St. Louis City Charter, art. XVI, § 3
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://www.stlouis-mo.gov/government/city-laws/charter/upload/city-charter-stlouis-print.pdf
+            quote: The Board of Aldermen may reduce the amount of any item in the appropriating proposed ordinance, except amounts fixed by statute or for the payment of principal or interest of the City debt or for meeting any ordinance obligations, but it may not increase such amount nor insert new items unless specifically approved by the Board of Estimate and Apportionment, or unless the Board of Estimate and Apportionment has failed to recommend the appropriating, City tax rate, and salary compensation proposed ordinance or ordinances on or before sixty (60) days prior to the start of that Fiscal Year.
+            citation: St. Louis City Charter, art. XVI, § 3
         pay:
           local: true
         pay_range: null
@@ -615,7 +900,27 @@ government_types:
         schedule: mo_muni_stl_mayor
         track_set: mo_muni_stl
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=89.020
+            quote: For the purpose of promoting health, safety, morals or the general welfare of the community, the legislative body of all cities, towns, and villages is hereby empowered to regulate and restrict the height, number of stories, and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts, and other open spaces, the density of population, the preservation of features of historical significance, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.
+            citation: RSMo 89.020.1
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=353.110
+            quote: 'No tax abatement or exemption authorized by this section shall become effective unless and until the governing body of the city:'
+            citation: RSMo 353.110.3
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.stlouis-mo.gov/government/city-laws/charter/upload/city-charter-stlouis-print.pdf
+            quote: The Board of Aldermen may reduce the amount of any item in the appropriating proposed ordinance, except amounts fixed by statute or for the payment of principal or interest of the City debt or for meeting any ordinance obligations, but it may not increase such amount nor insert new items unless specifically approved by the Board of Estimate and Apportionment, or unless the Board of Estimate and Apportionment has failed to recommend the appropriating, City tax rate, and salary compensation proposed ordinance or ordinances on or before sixty (60) days prior to the start of that Fiscal Year.
+            citation: St. Louis City Charter, art. XVI, § 3
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://www.stlouis-mo.gov/government/city-laws/charter/upload/city-charter-stlouis-print.pdf
+            quote: The Board of Aldermen may reduce the amount of any item in the appropriating proposed ordinance, except amounts fixed by statute or for the payment of principal or interest of the City debt or for meeting any ordinance obligations, but it may not increase such amount nor insert new items unless specifically approved by the Board of Estimate and Apportionment, or unless the Board of Estimate and Apportionment has failed to recommend the appropriating, City tax rate, and salary compensation proposed ordinance or ordinances on or before sixty (60) days prior to the start of that Fiscal Year.
+            citation: St. Louis City Charter, art. XVI, § 3
         pay:
           local: true
         pay_range: null
@@ -652,7 +957,27 @@ government_types:
         schedule: mo_muni_stl_president
         track_set: mo_muni_stl
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=89.020
+            quote: For the purpose of promoting health, safety, morals or the general welfare of the community, the legislative body of all cities, towns, and villages is hereby empowered to regulate and restrict the height, number of stories, and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts, and other open spaces, the density of population, the preservation of features of historical significance, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.
+            citation: RSMo 89.020.1
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=353.110
+            quote: 'No tax abatement or exemption authorized by this section shall become effective unless and until the governing body of the city:'
+            citation: RSMo 353.110.3
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.stlouis-mo.gov/government/city-laws/charter/upload/city-charter-stlouis-print.pdf
+            quote: The Board of Aldermen may reduce the amount of any item in the appropriating proposed ordinance, except amounts fixed by statute or for the payment of principal or interest of the City debt or for meeting any ordinance obligations, but it may not increase such amount nor insert new items unless specifically approved by the Board of Estimate and Apportionment, or unless the Board of Estimate and Apportionment has failed to recommend the appropriating, City tax rate, and salary compensation proposed ordinance or ordinances on or before sixty (60) days prior to the start of that Fiscal Year.
+            citation: St. Louis City Charter, art. XVI, § 3
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://www.stlouis-mo.gov/government/city-laws/charter/upload/city-charter-stlouis-print.pdf
+            quote: The Board of Aldermen may reduce the amount of any item in the appropriating proposed ordinance, except amounts fixed by statute or for the payment of principal or interest of the City debt or for meeting any ordinance obligations, but it may not increase such amount nor insert new items unless specifically approved by the Board of Estimate and Apportionment, or unless the Board of Estimate and Apportionment has failed to recommend the appropriating, City tax rate, and salary compensation proposed ordinance or ordinances on or before sixty (60) days prior to the start of that Fiscal Year.
+            citation: St. Louis City Charter, art. XVI, § 3
         pay:
           local: true
         pay_range: null
@@ -695,7 +1020,42 @@ government_types:
         schedule: mo_muni_april
         track_set: mo_muni_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=89.020
+            quote: For the purpose of promoting health, safety, morals or the general welfare of the community, the legislative body of all cities, towns, and villages is hereby empowered to regulate and restrict the height, number of stories, and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts, and other open spaces, the density of population, the preservation of features of historical significance, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.
+            citation: RSMo 89.020.1
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=80.090
+            quote: To levy and collect taxes upon property and the licenses herein provided for;
+            citation: RSMo 80.090(27)
+          - power: police-jail-budget
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=80.090
+            quote: To establish night watches and patrols;
+            citation: RSMo 80.090(8)
+          - power: local-transport-funding
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=80.090
+            quote: Also to open, clear, regulate, grade, pave or improve the streets and alleys of such town;
+            citation: RSMo 80.090(34)
+          - power: public-employee-bargaining
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=80.240
+            quote: Such board of trustees shall have power to appoint an assessor, collector, marshal, treasurer, and such other officers, servants and agents as may be necessary, remove them from office, prescribe their duties and fix their compensation.
+            citation: RSMo 80.240
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=80.470
+            quote: 'In addition to the levy for general municipal purposes, all towns and villages in this state may levy annually not to exceed the following rates of taxation on all property subject to its taxing powers for the following special purposes: For library purposes in the manner and at the rate authorized under the provisions of sections 182.140 to 182.280; for hospital, public health and museum purposes, twenty cents on the one hundred dollars assessed valuation; and for recreation grounds in the manner and at the rate authorized under the provisions of sections 90.500 to 90.570.'
+            citation: RSMo 80.470
+          - power: public-power-governance
+            relevance: 2
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=91.450
+            quote: Any city of the third or fourth class, and any town or village, and any city now organized or which may hereafter be organized and having a special charter, and which now has or may hereafter have less than thirty thousand inhabitants, shall have power to erect or to acquire, by purchase or otherwise, maintain and operate, waterworks, gas works, electric light and power plant, steam heating plant, or any other device or plant for furnishing light, power or heat, telephone plant or exchange, street railway or any other public transportation, conduit system, public auditorium or convention hall, which are hereby declared public utilities
+            citation: RSMo 91.450
         pay:
           local: true
         pay_range: null
@@ -751,7 +1111,42 @@ government_types:
         schedule: mo_muni_april
         track_set: mo_muni_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=89.020
+            quote: For the purpose of promoting health, safety, morals or the general welfare of the community, the legislative body of all cities, towns, and villages is hereby empowered to regulate and restrict the height, number of stories, and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts, and other open spaces, the density of population, the preservation of features of historical significance, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.
+            citation: RSMo 89.020.1
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=80.090
+            quote: To levy and collect taxes upon property and the licenses herein provided for;
+            citation: RSMo 80.090(27)
+          - power: police-jail-budget
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=80.090
+            quote: To establish night watches and patrols;
+            citation: RSMo 80.090(8)
+          - power: local-transport-funding
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=80.090
+            quote: Also to open, clear, regulate, grade, pave or improve the streets and alleys of such town;
+            citation: RSMo 80.090(34)
+          - power: public-employee-bargaining
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=80.240
+            quote: Such board of trustees shall have power to appoint an assessor, collector, marshal, treasurer, and such other officers, servants and agents as may be necessary, remove them from office, prescribe their duties and fix their compensation.
+            citation: RSMo 80.240
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=80.470
+            quote: 'In addition to the levy for general municipal purposes, all towns and villages in this state may levy annually not to exceed the following rates of taxation on all property subject to its taxing powers for the following special purposes: For library purposes in the manner and at the rate authorized under the provisions of sections 182.140 to 182.280; for hospital, public health and museum purposes, twenty cents on the one hundred dollars assessed valuation; and for recreation grounds in the manner and at the rate authorized under the provisions of sections 90.500 to 90.570.'
+            citation: RSMo 80.470
+          - power: public-power-governance
+            relevance: 2
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=91.450
+            quote: Any city of the third or fourth class, and any town or village, and any city now organized or which may hereafter be organized and having a special charter, and which now has or may hereafter have less than thirty thousand inhabitants, shall have power to erect or to acquire, by purchase or otherwise, maintain and operate, waterworks, gas works, electric light and power plant, steam heating plant, or any other device or plant for furnishing light, power or heat, telephone plant or exchange, street railway or any other public transportation, conduit system, public auditorium or convention hall, which are hereby declared public utilities
+            citation: RSMo 91.450
         pay:
           local: true
         pay_range: null
@@ -807,7 +1202,42 @@ government_types:
         schedule: mo_muni_april
         track_set: mo_muni_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=89.020
+            quote: For the purpose of promoting health, safety, morals or the general welfare of the community, the legislative body of all cities, towns, and villages is hereby empowered to regulate and restrict the height, number of stories, and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts, and other open spaces, the density of population, the preservation of features of historical significance, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.
+            citation: RSMo 89.020.1
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=80.090
+            quote: To levy and collect taxes upon property and the licenses herein provided for;
+            citation: RSMo 80.090(27)
+          - power: police-jail-budget
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=80.090
+            quote: To establish night watches and patrols;
+            citation: RSMo 80.090(8)
+          - power: local-transport-funding
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=80.090
+            quote: Also to open, clear, regulate, grade, pave or improve the streets and alleys of such town;
+            citation: RSMo 80.090(34)
+          - power: public-employee-bargaining
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=80.240
+            quote: Such board of trustees shall have power to appoint an assessor, collector, marshal, treasurer, and such other officers, servants and agents as may be necessary, remove them from office, prescribe their duties and fix their compensation.
+            citation: RSMo 80.240
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=80.470
+            quote: 'In addition to the levy for general municipal purposes, all towns and villages in this state may levy annually not to exceed the following rates of taxation on all property subject to its taxing powers for the following special purposes: For library purposes in the manner and at the rate authorized under the provisions of sections 182.140 to 182.280; for hospital, public health and museum purposes, twenty cents on the one hundred dollars assessed valuation; and for recreation grounds in the manner and at the rate authorized under the provisions of sections 90.500 to 90.570.'
+            citation: RSMo 80.470
+          - power: public-power-governance
+            relevance: 2
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=91.450
+            quote: Any city of the third or fourth class, and any town or village, and any city now organized or which may hereafter be organized and having a special charter, and which now has or may hereafter have less than thirty thousand inhabitants, shall have power to erect or to acquire, by purchase or otherwise, maintain and operate, waterworks, gas works, electric light and power plant, steam heating plant, or any other device or plant for furnishing light, power or heat, telephone plant or exchange, street railway or any other public transportation, conduit system, public auditorium or convention hall, which are hereby declared public utilities
+            citation: RSMo 91.450
         pay:
           local: true
         pay_range: null
@@ -863,7 +1293,42 @@ government_types:
         schedule: mo_muni_april
         track_set: mo_muni_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=89.020
+            quote: For the purpose of promoting health, safety, morals or the general welfare of the community, the legislative body of all cities, towns, and villages is hereby empowered to regulate and restrict the height, number of stories, and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts, and other open spaces, the density of population, the preservation of features of historical significance, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.
+            citation: RSMo 89.020.1
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=80.090
+            quote: To levy and collect taxes upon property and the licenses herein provided for;
+            citation: RSMo 80.090(27)
+          - power: police-jail-budget
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=80.090
+            quote: To establish night watches and patrols;
+            citation: RSMo 80.090(8)
+          - power: local-transport-funding
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=80.090
+            quote: Also to open, clear, regulate, grade, pave or improve the streets and alleys of such town;
+            citation: RSMo 80.090(34)
+          - power: public-employee-bargaining
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=80.240
+            quote: Such board of trustees shall have power to appoint an assessor, collector, marshal, treasurer, and such other officers, servants and agents as may be necessary, remove them from office, prescribe their duties and fix their compensation.
+            citation: RSMo 80.240
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=80.470
+            quote: 'In addition to the levy for general municipal purposes, all towns and villages in this state may levy annually not to exceed the following rates of taxation on all property subject to its taxing powers for the following special purposes: For library purposes in the manner and at the rate authorized under the provisions of sections 182.140 to 182.280; for hospital, public health and museum purposes, twenty cents on the one hundred dollars assessed valuation; and for recreation grounds in the manner and at the rate authorized under the provisions of sections 90.500 to 90.570.'
+            citation: RSMo 80.470
+          - power: public-power-governance
+            relevance: 2
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=91.450
+            quote: Any city of the third or fourth class, and any town or village, and any city now organized or which may hereafter be organized and having a special charter, and which now has or may hereafter have less than thirty thousand inhabitants, shall have power to erect or to acquire, by purchase or otherwise, maintain and operate, waterworks, gas works, electric light and power plant, steam heating plant, or any other device or plant for furnishing light, power or heat, telephone plant or exchange, street railway or any other public transportation, conduit system, public auditorium or convention hall, which are hereby declared public utilities
+            citation: RSMo 91.450
         pay:
           local: true
         pay_range: null
@@ -1272,7 +1737,22 @@ government_types:
         schedule: mo_muni_township
         track_set: mo_muni_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=65.290
+            quote: 'In each township in this state, organized under the provisions of this chapter, there shall be a board of directors, composed of the township trustee and members of the township board, whose duty it shall be: (1) To audit all accounts of township officers for services rendered as such officers; (2) To audit all other accounts or demands legally presented to them against the township; (3) To levy all taxes for township, road and bridge purposes, and all other duties provided by this chapter for the township board of directors to perform.'
+            citation: RSMo 65.290
+          - power: local-transport-funding
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=65.290
+            quote: 'In each township in this state, organized under the provisions of this chapter, there shall be a board of directors, composed of the township trustee and members of the township board, whose duty it shall be: (1) To audit all accounts of township officers for services rendered as such officers; (2) To audit all other accounts or demands legally presented to them against the township; (3) To levy all taxes for township, road and bridge purposes, and all other duties provided by this chapter for the township board of directors to perform.'
+            citation: RSMo 65.290
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=65.470
+            quote: The township trustee and ex officio treasurer of each township shall receive and pay over all moneys raised therein for defraying township expenses;
+            citation: RSMo 65.470
         pay: null
         pay_range: null
         benefits: null
@@ -1351,7 +1831,22 @@ government_types:
         schedule: mo_muni_township
         track_set: mo_muni_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=65.290
+            quote: 'In each township in this state, organized under the provisions of this chapter, there shall be a board of directors, composed of the township trustee and members of the township board, whose duty it shall be: (1) To audit all accounts of township officers for services rendered as such officers; (2) To audit all other accounts or demands legally presented to them against the township; (3) To levy all taxes for township, road and bridge purposes, and all other duties provided by this chapter for the township board of directors to perform.'
+            citation: RSMo 65.290
+          - power: local-transport-funding
+            relevance: 3
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=65.290
+            quote: 'In each township in this state, organized under the provisions of this chapter, there shall be a board of directors, composed of the township trustee and members of the township board, whose duty it shall be: (1) To audit all accounts of township officers for services rendered as such officers; (2) To audit all other accounts or demands legally presented to them against the township; (3) To levy all taxes for township, road and bridge purposes, and all other duties provided by this chapter for the township board of directors to perform.'
+            citation: RSMo 65.290
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://revisor.mo.gov/main/OneSection.aspx?section=65.677
+            quote: the township board of any township to which the provisions of sections 65.650 to 65.700 are applicable shall have power after approval by vote of the people to regulate and restrict, by order of record, in the unincorporated portions of the township, the height, number of stories, and size of buildings, the percentage of lots that may be occupied, the size of yards, courts and other open spaces, the density of population, the location and use of buildings, structures and land for trade, industry, residence or other purposes, including areas for agriculture, forestry, and recreation.
+            citation: RSMo 65.677
         pay: null
         pay_range: null
         benefits: null

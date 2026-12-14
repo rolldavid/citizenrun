@@ -52,7 +52,12 @@ government_types:
           source_url: 'https://rockdalecountyga.gov/wp-content/uploads/2024/01/ROCKDALE-QUALIFYING-INFORMATION-2024-rev-12_7_23.pdf'
           quote: 'PARTISAN OFFICES County Commission Chairman and County Commissioner Post 1 Chief Magistrate Judge and Judge of Probate Court Clerk of Superior Court; Tax Commissioner; Sheriff and Coroner'
           citation: 'Rockdale County Board of Elections, 2024 qualifying information: partisan offices'
-        powers: []
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 3
+            source_url: 'https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.42.html'
+            quote: 'It shall be the duty of the sheriff: To take from the outgoing sheriff custody of the jail and the bodies of such persons as are confined therein, along with the warrant or cause of commitment;'
+            citation: 'O.C.G.A. § 42-4-4(a)(1) (release 86, 2022)'
         pay:
           local: true
         pay_range: null
@@ -284,7 +289,11 @@ government_types:
             seats: 1
             every: 4
             first: 2024
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.45.html'
+          quote: 'Coroners are elected, commissioned, and removed as are clerks of the superior courts; and coroners shall hold their offices for four years.'
+          citation: 'O.C.G.A. § 45-16-1(a) (release 86, 2022)'
         term_limit_terms: null
         schedule: 'ga_county_partisan'
         track_set: 'ga_county_partisan'
@@ -337,7 +346,47 @@ government_types:
         schedule: 'ga_county_partisan'
         track_set: 'ga_county_partisan'
         partisan: null
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'The governing authority of each county and of each municipality may adopt plans and may exercise the power of zoning.'
+            citation: 'Ga. Const. art. IX, § II, ¶ IV'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.36.html'
+            quote: 'The governing authority of each county has original and exclusive jurisdiction over the following subject matters: The directing and controlling of all the property of the county, according to law, as the governing authority deems expedient; The levying of a general tax for general county purposes and a special tax for particular county purposes;'
+            citation: 'O.C.G.A. § 36-5-22.1(a)(2) (release 86, 2022)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof. (5) Parks, recreational areas, programs, and facilities. (6) Storm water and sewage collection and disposal systems. (7) Development, storage, treatment, purification, and distribution of water. (8) Public housing. (9) Public transportation.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(4), (9)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.36.html'
+            quote: 'It is the duty of the county governing authorities to erect or repair, when necessary, their respective courthouses and jails and all other necessary county buildings and to furnish each with all the furniture necessary for the different rooms, offices, or cells.'
+            citation: 'O.C.G.A. § 36-9-5(a) (release 86, 2022)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(3)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof. (5) Parks, recreational areas, programs, and facilities. (6) Storm water and sewage collection and disposal systems. (7) Development, storage, treatment, purification, and distribution of water. (8) Public housing. (9) Public transportation. (10) Libraries, archives, and arts and sciences programs and facilities. (11) Terminal and dock facilities and parking facilities. (12) Codes, including building, housing, plumbing, and electrical codes.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(12)'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.36.html'
+            quote: 'The governing body of a municipality, county, school district, or other local governmental unit or political subdivision, in addition to all other legal investments, may invest and reinvest money subject to its control and jurisdiction in:'
+            citation: 'O.C.G.A. § 36-80-3(a) (release 86, 2022)'
+          - power: 'property-assessment'
+            relevance: 1
+            source_url: 'https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.48.html'
+            quote: 'Except as provided in Code Section 48-5-309 with respect to the election of board members, each county board of tax assessors shall consist of not less than three nor more than five members to be appointed by the county governing authority.'
+            citation: 'O.C.G.A. § 48-5-290(b) (release 86, 2022)'
         pay: null
         pay_range: null
         benefits: null
@@ -387,7 +436,47 @@ government_types:
         schedule: 'ga_county_partisan'
         track_set: 'ga_county_partisan'
         partisan: null
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'The governing authority of each county and of each municipality may adopt plans and may exercise the power of zoning.'
+            citation: 'Ga. Const. art. IX, § II, ¶ IV'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.36.html'
+            quote: 'The governing authority of each county has original and exclusive jurisdiction over the following subject matters: The directing and controlling of all the property of the county, according to law, as the governing authority deems expedient; The levying of a general tax for general county purposes and a special tax for particular county purposes;'
+            citation: 'O.C.G.A. § 36-5-22.1(a)(2) (release 86, 2022)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof. (5) Parks, recreational areas, programs, and facilities. (6) Storm water and sewage collection and disposal systems. (7) Development, storage, treatment, purification, and distribution of water. (8) Public housing. (9) Public transportation.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(4), (9)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.36.html'
+            quote: 'It is the duty of the county governing authorities to erect or repair, when necessary, their respective courthouses and jails and all other necessary county buildings and to furnish each with all the furniture necessary for the different rooms, offices, or cells.'
+            citation: 'O.C.G.A. § 36-9-5(a) (release 86, 2022)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(3)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof. (5) Parks, recreational areas, programs, and facilities. (6) Storm water and sewage collection and disposal systems. (7) Development, storage, treatment, purification, and distribution of water. (8) Public housing. (9) Public transportation. (10) Libraries, archives, and arts and sciences programs and facilities. (11) Terminal and dock facilities and parking facilities. (12) Codes, including building, housing, plumbing, and electrical codes.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(12)'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.36.html'
+            quote: 'The governing body of a municipality, county, school district, or other local governmental unit or political subdivision, in addition to all other legal investments, may invest and reinvest money subject to its control and jurisdiction in:'
+            citation: 'O.C.G.A. § 36-80-3(a) (release 86, 2022)'
+          - power: 'property-assessment'
+            relevance: 1
+            source_url: 'https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.48.html'
+            quote: 'Except as provided in Code Section 48-5-309 with respect to the election of board members, each county board of tax assessors shall consist of not less than three nor more than five members to be appointed by the county governing authority.'
+            citation: 'O.C.G.A. § 48-5-290(b) (release 86, 2022)'
         pay: null
         pay_range: null
         benefits: null
@@ -422,7 +511,47 @@ government_types:
         schedule: 'ga_county_partisan'
         track_set: 'ga_county_partisan'
         partisan: null
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'The governing authority of each county and of each municipality may adopt plans and may exercise the power of zoning.'
+            citation: 'Ga. Const. art. IX, § II, ¶ IV'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.36.html'
+            quote: 'The governing authority of each county has original and exclusive jurisdiction over the following subject matters: The directing and controlling of all the property of the county, according to law, as the governing authority deems expedient; The levying of a general tax for general county purposes and a special tax for particular county purposes;'
+            citation: 'O.C.G.A. § 36-5-22.1(a)(2) (release 86, 2022)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof. (5) Parks, recreational areas, programs, and facilities. (6) Storm water and sewage collection and disposal systems. (7) Development, storage, treatment, purification, and distribution of water. (8) Public housing. (9) Public transportation.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(4), (9)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.36.html'
+            quote: 'It is the duty of the county governing authorities to erect or repair, when necessary, their respective courthouses and jails and all other necessary county buildings and to furnish each with all the furniture necessary for the different rooms, offices, or cells.'
+            citation: 'O.C.G.A. § 36-9-5(a) (release 86, 2022)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(3)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0'
+            quote: 'In addition to and supplementary of all powers possessed by or conferred upon any county, municipality, or any combination thereof, any county, municipality, or any combination thereof may exercise the following powers and provide the following services: (1) Police and fire protection. (2) Garbage and solid waste collection and disposal. (3) Public health facilities and services, including hospitals, ambulance and emergency rescue services, and animal control. (4) Street and road construction and maintenance, including curbs, sidewalks, street lights, and devices to control the flow of traffic on streets and roads constructed by counties and municipalities or any combination thereof. (5) Parks, recreational areas, programs, and facilities. (6) Storm water and sewage collection and disposal systems. (7) Development, storage, treatment, purification, and distribution of water. (8) Public housing. (9) Public transportation. (10) Libraries, archives, and arts and sciences programs and facilities. (11) Terminal and dock facilities and parking facilities. (12) Codes, including building, housing, plumbing, and electrical codes.'
+            citation: 'Ga. Const. art. IX, § II, ¶ III(a)(12)'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.36.html'
+            quote: 'The governing body of a municipality, county, school district, or other local governmental unit or political subdivision, in addition to all other legal investments, may invest and reinvest money subject to its control and jurisdiction in:'
+            citation: 'O.C.G.A. § 36-80-3(a) (release 86, 2022)'
+          - power: 'property-assessment'
+            relevance: 1
+            source_url: 'https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.48.html'
+            quote: 'Except as provided in Code Section 48-5-309 with respect to the election of board members, each county board of tax assessors shall consist of not less than three nor more than five members to be appointed by the county governing authority.'
+            citation: 'O.C.G.A. § 48-5-290(b) (release 86, 2022)'
         pay: null
         pay_range: null
         benefits: null
@@ -460,6 +589,11 @@ government_types:
           quote: 'The voters of the county at large elect the CEO to a four-year term of office.'
           citation: 'Op. Att’y Gen. 2000-3, citing 1981 Ga. Laws 4304, sec. 5'
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://law.georgia.gov/opinions/2000-3'
+          quote: 'The terms of office of these officers generally begin on January 1 following their election and run until December 31 four years later.'
+          citation: 'Op. Att’y Gen. 2000-3, citing 1981 Ga. Laws 4304, secs. 3 and 5'
         schedule: 'ga_county_partisan'
         track_set: 'ga_county_partisan'
         partisan: null
@@ -498,7 +632,11 @@ government_types:
             seats: 1
             every: 4
             first: 2024
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.15.html'
+          quote: 'Except as otherwise provided in this article, there shall be a solicitor-general of each state court who shall be elected for a four-year term and commissioned by the Governor as provided by law.'
+          citation: 'O.C.G.A. § 15-18-60(a)(1) (release 86, 2022)'
         term_limit_terms: null
         schedule: 'ga_county_clec'
         track_set: 'ga_county_clec'
@@ -507,7 +645,12 @@ government_types:
           source_url: 'https://www.claytoncountyga.gov/wp-content/uploads/2024/01/QUALIFYING-INFORMATION-2024.pdf'
           quote: 'PARTISAN OFFICES SOUGHT Judge, Probate Court Clerk of Superior Court Sheriff Tax Commissioner Chief Magistrate Judge Solicitor General County Commission, Chair County Commission, District 2 & 3 Board of Education, District 2, 3, 5, 6 & 7 Surveyor'
           citation: 'Clayton County Board of Elections & Registration, 2024 Qualifying Information Guide: partisan offices sought'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.15.html'
+            quote: 'The duties of the solicitors-general within their respective counties are: To attend each session of the state court when criminal cases are to be heard unless excused by the judge thereof and to remain until the business of the state is disposed of; To administer the oaths required by law to the bailiffs or other officers of the court and otherwise to aid the presiding judge in organizing the court as may be necessary; To file accusations on such criminal cases deemed prosecutable and, subject to paragraph (10) of subsection (b) of this Code section, to prosecute all accused offenses;'
+            citation: 'O.C.G.A. § 15-18-66(a)(3) (release 86, 2022)'
         pay: null
         pay_range: null
         benefits: null
@@ -542,7 +685,11 @@ government_types:
             seats: 1
             every: 4
             first: 2026
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.15.html'
+          quote: 'Except as otherwise provided in this article, there shall be a solicitor-general of each state court who shall be elected for a four-year term and commissioned by the Governor as provided by law.'
+          citation: 'O.C.G.A. § 15-18-60(a)(1) (release 86, 2022)'
         term_limit_terms: null
         schedule: 'ga_county_partisan'
         track_set: 'ga_county_partisan'
@@ -551,7 +698,12 @@ government_types:
           source_url: 'https://assets.cobbcounty.gov/files/2026-02/Qualifying%20Notice_Final.pdf'
           quote: 'Candidates for the following PARTISAN offices must qualify with their county political party and pay the set qualifying fee.'
           citation: 'Cobb County Board of Elections and Registration, qualifying notice of February 6, 2026'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.15.html'
+            quote: 'The duties of the solicitors-general within their respective counties are: To attend each session of the state court when criminal cases are to be heard unless excused by the judge thereof and to remain until the business of the state is disposed of; To administer the oaths required by law to the bailiffs or other officers of the court and otherwise to aid the presiding judge in organizing the court as may be necessary; To file accusations on such criminal cases deemed prosecutable and, subject to paragraph (10) of subsection (b) of this Code section, to prosecute all accused offenses;'
+            citation: 'O.C.G.A. § 15-18-66(a)(3) (release 86, 2022)'
         pay: null
         pay_range: null
         benefits: null
@@ -586,7 +738,11 @@ government_types:
             seats: 1
             every: 4
             first: 2024
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.36.html'
+          quote: 'County surveyors shall be elected, commissioned, qualified, and removed as are clerks of the superior courts and shall hold their offices for four years.'
+          citation: 'O.C.G.A. § 36-7-2(a) (release 86, 2022)'
         term_limit_terms: null
         schedule: 'ga_county_clec'
         track_set: 'ga_county_clec'
@@ -630,7 +786,11 @@ government_types:
             seats: 1
             every: 4
             first: 2026
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.36.html'
+          quote: 'County surveyors shall be elected, commissioned, qualified, and removed as are clerks of the superior courts and shall hold their offices for four years.'
+          citation: 'O.C.G.A. § 36-7-2(a) (release 86, 2022)'
         term_limit_terms: null
         schedule: 'ga_county_partisan'
         track_set: 'ga_county_partisan'
@@ -689,7 +849,12 @@ government_types:
           source_url: 'https://rockdalecountyga.gov/wp-content/uploads/2024/01/ROCKDALE-QUALIFYING-INFORMATION-2024-rev-12_7_23.pdf'
           quote: 'PARTISAN OFFICES County Commission Chairman and County Commissioner Post 1 Chief Magistrate Judge and Judge of Probate Court Clerk of Superior Court; Tax Commissioner; Sheriff and Coroner'
           citation: 'Rockdale County Board of Elections, 2024 qualifying information: partisan offices'
-        powers: []
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 3
+            source_url: 'https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.42.html'
+            quote: 'It shall be the duty of the sheriff: To take from the outgoing sheriff custody of the jail and the bodies of such persons as are confined therein, along with the warrant or cause of commitment;'
+            citation: 'O.C.G.A. § 42-4-4(a)(1) (release 86, 2022)'
         pay:
           local: true
         pay_range: null

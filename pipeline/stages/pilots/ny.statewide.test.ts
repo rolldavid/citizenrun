@@ -8,12 +8,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { nyRules } from '@citizenrun/rules/states/ny';
 import { nyHolidays } from '@citizenrun/rules/states/ny/holidays';
 import { nyStatewidePart } from '@citizenrun/rules/states/ny/statewide';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
 import { StateTemplateSchema } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { chamberEligibility } from '../expand/eligibility.ts';
@@ -251,9 +253,10 @@ describe('NY statewide family', () => {
   });
 
   it('legislative offices take their chamber eligibility', () => {
-    // Art. III, § 7, and Public Officers Law § 3's age.
-    const residency =
-      'a resident of New York for five years and of the district for the twelve months before the election';
+    // Art. III, § 7, and Public Officers Law § 3's age. The state and the district residency are
+    // one row each since the statute pass.
+    const district =
+      'a resident of the district for the twelve months before the election, or, at the first election after the districts are redrawn, of the county that contains the district';
     const ban =
       'a member elected to Congress or appointed to a civil or military office of the United States, New York or a city vacates the seat, except a member of the national guard, the naval militia or the reserve forces';
     for (const chamber of ['state-senate', 'state-house'] as const) {
@@ -265,7 +268,8 @@ describe('NY statewide family', () => {
         chamber,
       ).toEqual([
         ['min_age', '18'],
-        ['residency', residency],
+        ['residency', 'a resident of New York for the five years before the election'],
+        ['residency', district],
         ['outside_employment_ban', ban],
         ['other', 'a citizen of the United States'],
       ]);
@@ -316,5 +320,201 @@ describe('NY statewide family', () => {
     expect(
       tracksOf(run, general?.source_key ?? '').map((t) => [t.track, t.opens_on, t.closes_on]),
     ).toEqual([['independent', '2026-05-19', '2026-05-26']]);
+  });
+});
+
+// The statute pass (D-941, D-942) on the merged template, the folder data/templates/ny/, with the
+// registered module, over the same saved state unit. Every expected value is written by hand from
+// the cited sections. The expansion writes an office's power rows in power id order.
+const MERGED = join(repoRoot(), 'data', 'templates', 'ny');
+const LAWS = 'https://legislation.nysenate.gov/pdf/laws/';
+const law = (id: string): string => `${LAWS}${id}/`;
+
+describe('New York statute pass, statewide', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: nyRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function mergedOffice(title: string) {
+    const found = officesOf(merged, STATE).filter((o) => o.title === title);
+    expect(found, title).toHaveLength(1);
+    const [only] = found;
+    if (only === undefined) {
+      throw new Error(`no office ${title}`);
+    }
+    return only;
+  }
+
+  function powersOf(title: string) {
+    const slug = mergedOffice(title).slug;
+    return merged.expand.officePowers.filter((p) => p.office_key === slug);
+  }
+
+  function summary(title: string) {
+    return powersOf(title).map((p) => [p.power_id, p.relevance, p.source_url]);
+  }
+
+  function mergedEntry(key: string) {
+    const found = merged.template.template.statewide.filter((e) => e.key === key);
+    expect(found, key).toHaveLength(1);
+    const [only] = found;
+    if (only === undefined) {
+      throw new Error(`no entry ${key}`);
+    }
+    return only;
+  }
+
+  it('statute powers carry their quotes', () => {
+    // Art. IV, § 7 (the veto); the Governor appoints the Public Service Commission (Public Service
+    // Law § 4(1)), the Superintendent of Financial Services (Financial Services Law § 202(a)), the
+    // Commissioner of Labor (Labor Law § 10) and the Commissioner of Environmental Conservation
+    // (Environmental Conservation Law § 3-0103).
+    expect(summary(GOVERNOR)).toEqual([
+      ['insurance-rate-review', 1, law('FIS202')],
+      ['labor-law-enforcement', 1, law('LAB10')],
+      ['oil-gas-permits', 1, law('ENV3-0103')],
+      ['state-legislation', 2, law('CNSA4S7')],
+      ['utility-rates', 1, law('PBS4')],
+    ]);
+    const governor = powersOf(GOVERNOR);
+    expect(governor.find((p) => p.power_id === 'state-legislation')?.quote).toBe(
+      'Every bill which shall have passed the senate and assembly shall, before it becomes a law, be presented to the governor; if the governor approve, he or she shall sign it; but if not, he or she shall return it with his or her objections to the house in which it shall have originated',
+    );
+    expect(governor.find((p) => p.power_id === 'utility-rates')?.quote).toBe(
+      'The commission shall consist of five members, to be appointed by the governor, by and with the advice and consent of the senate.',
+    );
+    // Executive Law § 63(2) (criminal actions the Governor names, in the district attorney's place)
+    // and Labor Law § 214 (offences against the Labor Law); the district attorneys charge the rest.
+    expect(summary(ATTORNEY_GENERAL)).toEqual([
+      ['charging-decisions', 2, law('EXC63')],
+      ['labor-law-enforcement', 2, law('LAB214')],
+    ]);
+    expect(
+      powersOf(ATTORNEY_GENERAL).find((p) => p.power_id === 'labor-law-enforcement')?.quote,
+    ).toBe(
+      'The attorney-general may prosecute every person charged with the commission of a criminal offense in violation of this chapter',
+    );
+    // State Finance Law § 98 (the state's funds) and Retirement and Social Security Law § 13(b) (the
+    // sole trustee of the retirement system's funds).
+    expect(summary(COMPTROLLER)).toEqual([
+      ['pension-investment', 3, law('RSS13')],
+      ['public-fund-investment', 3, law('STF98')],
+    ]);
+    expect(powersOf(COMPTROLLER).find((p) => p.power_id === 'pension-investment')?.quote).toMatch(
+      /^The comptroller shall be trustee of the several funds of the retirement system\./,
+    );
+    // Education Law § 508(1): the retirement board's members are the trustees of its funds.
+    for (const title of [TEACHER_MEMBERS, RETIRED_MEMBER]) {
+      const rows = powersOf(title);
+      expect(
+        rows.map((p) => [p.power_id, p.relevance, p.source_url]),
+        title,
+      ).toEqual([['pension-investment', 3, law('EDN508')]]);
+      expect(rows[0]?.quote, title).toBe(
+        'The members of the retirement board shall be the trustees of the several funds created by this article, and shall determine from time to time what part of the moneys belonging to the retirement system shall be invested.',
+      );
+    }
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The Lieutenant Governor presides over the Senate with a casting vote (art. IV, § 6), which no
+    // power names, and the type has no default.
+    expect(powersOf(LIEUTENANT_GOVERNOR)).toEqual([]);
+  });
+
+  it("legislators carry the constitution's qualifications", () => {
+    // Art. III, § 7: a citizen, five years a resident of the state and twelve months of the district
+    // (of the county at the first election after the districts are redrawn); the seat is vacated by
+    // another office. Public Officers Law § 3(1)'s age of eighteen is the common item.
+    const items = [
+      ['min_age', '18', law('PBO3')],
+      [
+        'residency',
+        'a resident of New York for the five years before the election',
+        law('CNSA3S7'),
+      ],
+      [
+        'residency',
+        'a resident of the district for the twelve months before the election, or, at the first election after the districts are redrawn, of the county that contains the district',
+        law('CNSA3S7'),
+      ],
+      [
+        'outside_employment_ban',
+        'a member elected to Congress or appointed to a civil or military office of the United States, New York or a city vacates the seat, except a member of the national guard, the naval militia or the reserve forces',
+        law('CNSA3S7'),
+      ],
+      ['other', 'a citizen of the United States', law('CNSA3S7')],
+    ];
+    for (const chamber of ['state-senate', 'state-house'] as const) {
+      expect(
+        chamberEligibility(merged.template, chamber, `state:NY|${chamber}`)?.map((e) => [
+          e.kind,
+          e.value,
+          e.source_url,
+        ]),
+        chamber,
+      ).toEqual(items);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // Art. XIII, § 4: "The political year and legislative term shall begin on the first day of
+    // January"; the members elected in November 2026 take their seats on 1 January 2027.
+    for (const chamber of merged.template.template.legislature) {
+      expect(chamber.term_start?.value, chamber.office_type).toEqual({
+        month: 1,
+        day: 1,
+        nth_weekday: null,
+        year_offset: 1,
+      });
+      expect(chamber.term_start?.source_url, chamber.office_type).toBe(law('CNSA13S4'));
+      const rule = chamber.term_start ?? null;
+      expect(rule === null ? null : termStartDate(rule.value, 2026), chamber.office_type).toBe(
+        '2027-01-01',
+      );
+    }
+    // Education Law § 505(9): the members the convention elects (in October or November, § 505(1))
+    // serve from the first day of February after the election; § 505-a(1): the retired member,
+    // elected in October, from the first day of January after it.
+    const teachers = mergedEntry('nystrs-teacher-members').term_start ?? null;
+    expect(teachers?.citation).toBe('N.Y. Education Law § 505(9)');
+    expect(teachers === null ? null : termStartDate(teachers.value, 2026)).toBe('2027-02-01');
+    const retired = mergedEntry('nystrs-retired-member').term_start ?? null;
+    expect(retired?.citation).toBe('N.Y. Education Law § 505-a(1)');
+    expect(retired === null ? null : termStartDate(retired.value, 2026)).toBe('2027-01-01');
+    // No section read fixes the day the four executive officers' terms begin.
+    for (const key of ['governor', 'lieutenant-governor', 'attorney-general', 'comptroller']) {
+      expect(mergedEntry(key).term_start ?? null, key).toBeNull();
+    }
+  });
+
+  it("the family's quotes cite the Legislature's own statute pages", () => {
+    // Every quote of the family's entries and chambers is on legislation.nysenate.gov.
+    const { template } = merged.template;
+    const urls = new Set<string>();
+    for (const entry of template.statewide.filter(
+      (e) =>
+        ['governor', 'lieutenant-governor', 'attorney-general', 'comptroller'].includes(e.key) ||
+        e.key.startsWith('nystrs-'),
+    )) {
+      for (const cited of [entry.seats.count, entry.body_size, entry.term_years, entry.partisan]) {
+        if (cited !== null) urls.add(cited.source_url);
+      }
+      for (const row of [...entry.powers, ...entry.eligibility]) urls.add(row.source_url);
+    }
+    for (const chamber of template.legislature) {
+      for (const row of [...chamber.eligibility, ...chamber.job_restrictions]) {
+        urls.add(row.source_url);
+      }
+    }
+    expect([...urls].filter((url) => !url.startsWith(LAWS))).toEqual([]);
   });
 });

@@ -53,6 +53,16 @@ special_districts:
           quote: 'Except as provided in subsection 2 of this section, the term of office of a member of the board shall be three years.'
           citation: 'RSMo 247.060.1'
         term_limit_terms: null
+        # O-D: the statute's own day, the first Tuesday in April of the election year.
+        term_start:
+          value:
+            month: 4
+            day: null
+            nth_weekday: { n: 1, weekday: 'tue' }
+            year_offset: 0
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=247.060'
+          quote: 'All directors elected thereafter shall serve from the first Tuesday in April until the first Tuesday in April of the third year following the year of their election.'
+          citation: 'RSMo 247.060.4'
         schedule: 'mo_district_april'
         track_set: 'mo_district_nonpartisan'
         partisan:
@@ -60,7 +70,23 @@ special_districts:
           source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.124'
           quote: 'Notwithstanding any other law to the contrary, in a nonpartisan election in any political subdivision or special district'
           citation: 'RSMo 115.124.1'
-        powers: []
+        # D-942 A1: the enabling act's grants; the type's default (water rates) is carried.
+        powers:
+          - power: 'water-supply-rates'
+            relevance: 3
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=247.110'
+            quote: 'the fixing of rates or charges for water or water service furnished by a district incorporated under sections 247.010 to 247.220 is hereby vested in its board of directors.'
+            citation: 'RSMo 247.110.1'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=247.120'
+            quote: 'the board of directors of any district organized hereunder shall, on or before the tenth day of May of each year, make estimates of the amount of taxes required to be levied to provide for the purposes of the district as specified in section 247.050.'
+            citation: 'RSMo 247.120.1'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=247.080'
+            quote: 'The board shall have power and it shall be its duty to employ necessary help and to contract for such professional service as the demands of the district require in creating and operating a waterworks system contemplated in this law, and shall pay out of the funds of the district available for such purposes reasonable compensation for the service rendered.'
+            citation: 'RSMo 247.080.2'
         # 247.060.5: an attendance fee of at most one hundred dollars a meeting, set by the board.
         pay:
           local: true
@@ -141,7 +167,19 @@ special_districts:
           source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.124'
           quote: 'Notwithstanding any other law to the contrary, in a nonpartisan election in any political subdivision or special district'
           citation: 'RSMo 115.124.1'
-        powers: []
+        # D-942 A1: the type's default (hospital governance) is carried; the levy is the voters'
+        # cap and the board's rate.
+        powers:
+          - power: 'public-hospital-governance'
+            relevance: 3
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=206.110'
+            quote: 'The use of any hospital or hospital facility of a district shall be subject to the reasonable regulation and control of the district and upon such reasonable terms and conditions as shall be established by its board of directors.'
+            citation: 'RSMo 206.110.2'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=206.060'
+            quote: 'The notice shall further state that any district upon its establishment shall have the powers, objects and purposes provided by this chapter, and shall have the power to levy a property tax not to exceed one dollar on the one hundred dollars valuation.'
+            citation: 'RSMo 206.060.1'
         pay:
           kind: 'none'
           amount_cents: 0
@@ -240,7 +278,21 @@ special_districts:
           source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=233.040'
           quote: 'The nominations and elections shall be governed by the provisions of law relating to the nomination and election of persons on a nonpartisan basis at such elections.'
           citation: 'RSMo 233.040.1'
-        powers: []
+        # D-942 A1: the same grants are in 233.070.1 and 233.340.3 for the other two kinds of
+        # special road district.
+        powers:
+          - power: 'local-transport-funding'
+            relevance: 3
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=233.190'
+            quote: 'the commissioners shall have sole, exclusive and entire control and jurisdiction over all public highways, bridges and culverts, other than roads controlled by the highways and transportation commission, within the district, to construct, improve and repair such highways, bridges and culverts'
+            citation: 'RSMo 233.190.2'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=233.190'
+            quote: 'for such purpose may employ competent people and road equipment at such compensation as they shall agree upon'
+            citation: 'RSMo 233.190.2'
+        # The three kinds pay differently (233.060: none; 233.280.3: up to one hundred dollars a
+        # month; 233.420.3: none) and the listing cannot tell them apart: not known yet.
         pay: null
         pay_range: null
         benefits: null
@@ -323,7 +375,18 @@ special_districts:
           source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.124'
           quote: 'Notwithstanding any other law to the contrary, in a nonpartisan election in any political subdivision or special district'
           citation: 'RSMo 115.124.1'
-        powers: []
+        # D-942 A1: benefits of the district's own staff, and the pension levy the voters approve.
+        powers:
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=190.060'
+            quote: 'The type and amount of such benefits shall be determined by the board of directors of the ambulance district within the level of available revenue of the pension program and other available revenue of the district.'
+            citation: 'RSMo 190.060.1(8)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=190.074'
+            quote: 'If a majority of the qualified voters casting votes thereon be in favor of the question, the board of directors shall accordingly levy a tax in accordance with the provisions of this section'
+            citation: 'RSMo 190.074'
         # 190.055.4: an attendance fee of at most one hundred dollars a meeting, set by the board.
         pay:
           local: true
@@ -457,8 +520,13 @@ special_districts:
           quote: 'Divide the district into six election districts as equal in population as possible, and shall by lot number the districts from one to six, inclusive.'
           citation: 'RSMo 198.280.1(1)'
         stagger: []
-        # 198.280 states no term and no cycle of regular elections: the years read "not known yet".
-        term_years: null
+        # 198.280.1 gives three-year terms but no day or cycle of regular elections: the years
+        # read "not known yet".
+        term_years:
+          value: 3
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=198.280'
+          quote: 'After August 28, 1994, directors shall be elected for a term of three years.'
+          citation: 'RSMo 198.280.1'
         term_limit_terms: null
         schedule: 'mo_district_years_unstated'
         track_set: 'mo_district_nonpartisan'
@@ -467,7 +535,13 @@ special_districts:
           source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.124'
           quote: 'Notwithstanding any other law to the contrary, in a nonpartisan election in any political subdivision or special district'
           citation: 'RSMo 115.124.1'
-        powers: []
+        # D-942 A1: the levy the voters approve; running the home has no power id (D-319).
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=198.263'
+            quote: 'If a majority of the qualified voters casting votes thereon are in favor of the increase, the board of directors of the district shall levy the annual rate of tax approved'
+            citation: 'RSMo 198.263'
         pay:
           kind: 'none'
           amount_cents: 0

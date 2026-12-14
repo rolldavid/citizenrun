@@ -60,7 +60,47 @@ government_types:
           source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
           quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
           citation: 'S.C. Code § 7-11-10(A)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.scstatehouse.gov/code/t06c029.php'
+            quote: 'the governing body of a municipality or county may adopt a zoning ordinance to help implement the comprehensive plan.'
+            citation: 'S.C. Code § 6-29-720(A)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.scstatehouse.gov/code/t06c009.php'
+            quote: 'All municipalities, as defined by Section 5-1-20, and counties in this State shall enforce building, energy, electrical, plumbing, mechanical, gas, and fire codes'
+            citation: 'S.C. Code § 6-9-10(A)'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://www.scstatehouse.gov/code/t12c044.php'
+            quote: 'To obtain the benefits provided by this chapter, the sponsor and the county must enter into a fee agreement requiring the payment of the fee described in Section 12-44-50. The county must adopt an ordinance approving the fee agreement with the sponsor.'
+            citation: 'S.C. Code § 12-44-40(A)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+            quote: 'make appropriations for functions and operations of the county, including, but not limited to, appropriations for general public works, including roads, drainage, street lighting, and other public works; water treatment and distribution; sewage collection and treatment; courts and criminal justice administration; correctional institutions;'
+            citation: 'S.C. Code § 4-9-30(5)(a)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+            quote: 'make appropriations for functions and operations of the county, including, but not limited to, appropriations for general public works, including roads, drainage, street lighting, and other public works; water treatment and distribution; sewage collection and treatment; courts and criminal justice administration; correctional institutions; public health;'
+            citation: 'S.C. Code § 4-9-30(5)(a)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+            quote: 'make appropriations for functions and operations of the county, including, but not limited to, appropriations for general public works, including roads, drainage, street lighting, and other public works;'
+            citation: 'S.C. Code § 4-9-30(5)(a)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+            quote: 'to assess property and levy ad valorem property taxes and uniform service charges'
+            citation: 'S.C. Code § 4-9-30(5)(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+            quote: 'to develop personnel system policies and procedures for county employees by which all county employees are regulated except those elected directly by the people'
+            citation: 'S.C. Code § 4-9-30(7)'
         pay:
           local: true
         pay_range: null
@@ -108,6 +148,15 @@ government_types:
           quote: "Council's nine members serve four-year staggered terms and are elected from single member districts."
           citation: 'Charleston County, County Council'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+          quote: 'Council members shall be elected in the general election for terms of two or four years commencing on the first of January next following their election.'
+          citation: 'S.C. Code § 4-9-610'
         schedule: 'sc_county_partisan'
         track_set: 'sc_county_partisan'
         partisan:
@@ -115,7 +164,47 @@ government_types:
           source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
           quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
           citation: 'S.C. Code § 7-11-10(A)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.scstatehouse.gov/code/t06c029.php'
+            quote: 'the governing body of a municipality or county may adopt a zoning ordinance to help implement the comprehensive plan.'
+            citation: 'S.C. Code § 6-29-720(A)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.scstatehouse.gov/code/t06c009.php'
+            quote: 'All municipalities, as defined by Section 5-1-20, and counties in this State shall enforce building, energy, electrical, plumbing, mechanical, gas, and fire codes'
+            citation: 'S.C. Code § 6-9-10(A)'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://www.scstatehouse.gov/code/t12c044.php'
+            quote: 'To obtain the benefits provided by this chapter, the sponsor and the county must enter into a fee agreement requiring the payment of the fee described in Section 12-44-50. The county must adopt an ordinance approving the fee agreement with the sponsor.'
+            citation: 'S.C. Code § 12-44-40(A)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+            quote: 'make appropriations for functions and operations of the county, including, but not limited to, appropriations for general public works, including roads, drainage, street lighting, and other public works; water treatment and distribution; sewage collection and treatment; courts and criminal justice administration; correctional institutions;'
+            citation: 'S.C. Code § 4-9-30(5)(a)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+            quote: 'make appropriations for functions and operations of the county, including, but not limited to, appropriations for general public works, including roads, drainage, street lighting, and other public works; water treatment and distribution; sewage collection and treatment; courts and criminal justice administration; correctional institutions; public health;'
+            citation: 'S.C. Code § 4-9-30(5)(a)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+            quote: 'make appropriations for functions and operations of the county, including, but not limited to, appropriations for general public works, including roads, drainage, street lighting, and other public works;'
+            citation: 'S.C. Code § 4-9-30(5)(a)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+            quote: 'to assess property and levy ad valorem property taxes and uniform service charges'
+            citation: 'S.C. Code § 4-9-30(5)(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+            quote: 'to develop personnel system policies and procedures for county employees by which all county employees are regulated except those elected directly by the people'
+            citation: 'S.C. Code § 4-9-30(7)'
         pay:
           kind: 'salary'
           amount_cents: 2073800
@@ -153,19 +242,19 @@ government_types:
           district_count:
             value: 11
             source_url: 'https://www.richlandcountysc.gov/Government/Elected-Offices/County-Council'
-            quote: 'County Council consists of 11 members who are elected in the November general elections from single member districts for four-year terms beginning Jan. 1 of the year following their election.'
+            quote: 'Richland County Council is made up of 11 members. Each one is elected from a different part of the County (called a district) during the November general election.'
             citation: 'Richland County, County Council'
           label_pattern: 'District {n}'
         body_size:
           value: 11
           source_url: 'https://www.richlandcountysc.gov/Government/Elected-Offices/County-Council'
-          quote: 'County Council consists of 11 members who are elected in the November general elections from single member districts for four-year terms beginning Jan. 1 of the year following their election.'
+          quote: 'Richland County Council is made up of 11 members. Each one is elected from a different part of the County (called a district) during the November general election.'
           citation: 'Richland County, County Council'
         stagger: []
         term_years:
           value: 4
           source_url: 'https://www.richlandcountysc.gov/Government/Elected-Offices/County-Council'
-          quote: 'County Council consists of 11 members who are elected in the November general elections from single member districts for four-year terms beginning Jan. 1 of the year following their election.'
+          quote: 'Council members serve four-year terms that start on January 1 after the election.'
           citation: 'Richland County, County Council'
         term_limit_terms: null
         term_start:
@@ -175,7 +264,7 @@ government_types:
             nth_weekday: null
             year_offset: 1
           source_url: 'https://www.richlandcountysc.gov/Government/Elected-Offices/County-Council'
-          quote: 'County Council consists of 11 members who are elected in the November general elections from single member districts for four-year terms beginning Jan. 1 of the year following their election.'
+          quote: 'Council members serve four-year terms that start on January 1 after the election.'
           citation: 'Richland County, County Council'
         schedule: 'sc_county_partisan'
         track_set: 'sc_county_partisan'
@@ -184,7 +273,47 @@ government_types:
           source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
           quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
           citation: 'S.C. Code § 7-11-10(A)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.scstatehouse.gov/code/t06c029.php'
+            quote: 'the governing body of a municipality or county may adopt a zoning ordinance to help implement the comprehensive plan.'
+            citation: 'S.C. Code § 6-29-720(A)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.scstatehouse.gov/code/t06c009.php'
+            quote: 'All municipalities, as defined by Section 5-1-20, and counties in this State shall enforce building, energy, electrical, plumbing, mechanical, gas, and fire codes'
+            citation: 'S.C. Code § 6-9-10(A)'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://www.scstatehouse.gov/code/t12c044.php'
+            quote: 'To obtain the benefits provided by this chapter, the sponsor and the county must enter into a fee agreement requiring the payment of the fee described in Section 12-44-50. The county must adopt an ordinance approving the fee agreement with the sponsor.'
+            citation: 'S.C. Code § 12-44-40(A)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+            quote: 'make appropriations for functions and operations of the county, including, but not limited to, appropriations for general public works, including roads, drainage, street lighting, and other public works; water treatment and distribution; sewage collection and treatment; courts and criminal justice administration; correctional institutions;'
+            citation: 'S.C. Code § 4-9-30(5)(a)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+            quote: 'make appropriations for functions and operations of the county, including, but not limited to, appropriations for general public works, including roads, drainage, street lighting, and other public works; water treatment and distribution; sewage collection and treatment; courts and criminal justice administration; correctional institutions; public health;'
+            citation: 'S.C. Code § 4-9-30(5)(a)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+            quote: 'make appropriations for functions and operations of the county, including, but not limited to, appropriations for general public works, including roads, drainage, street lighting, and other public works;'
+            citation: 'S.C. Code § 4-9-30(5)(a)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+            quote: 'to assess property and levy ad valorem property taxes and uniform service charges'
+            citation: 'S.C. Code § 4-9-30(5)(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+            quote: 'to develop personnel system policies and procedures for county employees by which all county employees are regulated except those elected directly by the people'
+            citation: 'S.C. Code § 4-9-30(7)'
         pay:
           local: true
         pay_range: null
@@ -239,7 +368,47 @@ government_types:
           source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
           quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
           citation: 'S.C. Code § 7-11-10(A)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.scstatehouse.gov/code/t06c029.php'
+            quote: 'the governing body of a municipality or county may adopt a zoning ordinance to help implement the comprehensive plan.'
+            citation: 'S.C. Code § 6-29-720(A)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.scstatehouse.gov/code/t06c009.php'
+            quote: 'All municipalities, as defined by Section 5-1-20, and counties in this State shall enforce building, energy, electrical, plumbing, mechanical, gas, and fire codes'
+            citation: 'S.C. Code § 6-9-10(A)'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://www.scstatehouse.gov/code/t12c044.php'
+            quote: 'To obtain the benefits provided by this chapter, the sponsor and the county must enter into a fee agreement requiring the payment of the fee described in Section 12-44-50. The county must adopt an ordinance approving the fee agreement with the sponsor.'
+            citation: 'S.C. Code § 12-44-40(A)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+            quote: 'make appropriations for functions and operations of the county, including, but not limited to, appropriations for general public works, including roads, drainage, street lighting, and other public works; water treatment and distribution; sewage collection and treatment; courts and criminal justice administration; correctional institutions;'
+            citation: 'S.C. Code § 4-9-30(5)(a)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+            quote: 'make appropriations for functions and operations of the county, including, but not limited to, appropriations for general public works, including roads, drainage, street lighting, and other public works; water treatment and distribution; sewage collection and treatment; courts and criminal justice administration; correctional institutions; public health;'
+            citation: 'S.C. Code § 4-9-30(5)(a)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+            quote: 'make appropriations for functions and operations of the county, including, but not limited to, appropriations for general public works, including roads, drainage, street lighting, and other public works;'
+            citation: 'S.C. Code § 4-9-30(5)(a)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+            quote: 'to assess property and levy ad valorem property taxes and uniform service charges'
+            citation: 'S.C. Code § 4-9-30(5)(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+            quote: 'to develop personnel system policies and procedures for county employees by which all county employees are regulated except those elected directly by the people'
+            citation: 'S.C. Code § 4-9-30(7)'
         pay:
           local: true
         pay_range: null
@@ -294,7 +463,47 @@ government_types:
           source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
           quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
           citation: 'S.C. Code § 7-11-10(A)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.scstatehouse.gov/code/t06c029.php'
+            quote: 'the governing body of a municipality or county may adopt a zoning ordinance to help implement the comprehensive plan.'
+            citation: 'S.C. Code § 6-29-720(A)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.scstatehouse.gov/code/t06c009.php'
+            quote: 'All municipalities, as defined by Section 5-1-20, and counties in this State shall enforce building, energy, electrical, plumbing, mechanical, gas, and fire codes'
+            citation: 'S.C. Code § 6-9-10(A)'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://www.scstatehouse.gov/code/t12c044.php'
+            quote: 'To obtain the benefits provided by this chapter, the sponsor and the county must enter into a fee agreement requiring the payment of the fee described in Section 12-44-50. The county must adopt an ordinance approving the fee agreement with the sponsor.'
+            citation: 'S.C. Code § 12-44-40(A)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+            quote: 'make appropriations for functions and operations of the county, including, but not limited to, appropriations for general public works, including roads, drainage, street lighting, and other public works; water treatment and distribution; sewage collection and treatment; courts and criminal justice administration; correctional institutions;'
+            citation: 'S.C. Code § 4-9-30(5)(a)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+            quote: 'make appropriations for functions and operations of the county, including, but not limited to, appropriations for general public works, including roads, drainage, street lighting, and other public works; water treatment and distribution; sewage collection and treatment; courts and criminal justice administration; correctional institutions; public health;'
+            citation: 'S.C. Code § 4-9-30(5)(a)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+            quote: 'make appropriations for functions and operations of the county, including, but not limited to, appropriations for general public works, including roads, drainage, street lighting, and other public works;'
+            citation: 'S.C. Code § 4-9-30(5)(a)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+            quote: 'to assess property and levy ad valorem property taxes and uniform service charges'
+            citation: 'S.C. Code § 4-9-30(5)(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+            quote: 'to develop personnel system policies and procedures for county employees by which all county employees are regulated except those elected directly by the people'
+            citation: 'S.C. Code § 4-9-30(7)'
         pay:
           local: true
         pay_range: null
@@ -349,7 +558,47 @@ government_types:
           source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
           quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
           citation: 'S.C. Code § 7-11-10(A)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.scstatehouse.gov/code/t06c029.php'
+            quote: 'the governing body of a municipality or county may adopt a zoning ordinance to help implement the comprehensive plan.'
+            citation: 'S.C. Code § 6-29-720(A)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.scstatehouse.gov/code/t06c009.php'
+            quote: 'All municipalities, as defined by Section 5-1-20, and counties in this State shall enforce building, energy, electrical, plumbing, mechanical, gas, and fire codes'
+            citation: 'S.C. Code § 6-9-10(A)'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://www.scstatehouse.gov/code/t12c044.php'
+            quote: 'To obtain the benefits provided by this chapter, the sponsor and the county must enter into a fee agreement requiring the payment of the fee described in Section 12-44-50. The county must adopt an ordinance approving the fee agreement with the sponsor.'
+            citation: 'S.C. Code § 12-44-40(A)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+            quote: 'make appropriations for functions and operations of the county, including, but not limited to, appropriations for general public works, including roads, drainage, street lighting, and other public works; water treatment and distribution; sewage collection and treatment; courts and criminal justice administration; correctional institutions;'
+            citation: 'S.C. Code § 4-9-30(5)(a)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+            quote: 'make appropriations for functions and operations of the county, including, but not limited to, appropriations for general public works, including roads, drainage, street lighting, and other public works; water treatment and distribution; sewage collection and treatment; courts and criminal justice administration; correctional institutions; public health;'
+            citation: 'S.C. Code § 4-9-30(5)(a)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+            quote: 'make appropriations for functions and operations of the county, including, but not limited to, appropriations for general public works, including roads, drainage, street lighting, and other public works;'
+            citation: 'S.C. Code § 4-9-30(5)(a)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+            quote: 'to assess property and levy ad valorem property taxes and uniform service charges'
+            citation: 'S.C. Code § 4-9-30(5)(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+            quote: 'to develop personnel system policies and procedures for county employees by which all county employees are regulated except those elected directly by the people'
+            citation: 'S.C. Code § 4-9-30(7)'
         pay:
           local: true
         pay_range: null
@@ -438,7 +687,47 @@ government_types:
           source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
           quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
           citation: 'S.C. Code § 7-11-10(A)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://www.scstatehouse.gov/code/t06c029.php'
+            quote: 'the governing body of a municipality or county may adopt a zoning ordinance to help implement the comprehensive plan.'
+            citation: 'S.C. Code § 6-29-720(A)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://www.scstatehouse.gov/code/t06c009.php'
+            quote: 'All municipalities, as defined by Section 5-1-20, and counties in this State shall enforce building, energy, electrical, plumbing, mechanical, gas, and fire codes'
+            citation: 'S.C. Code § 6-9-10(A)'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://www.scstatehouse.gov/code/t12c044.php'
+            quote: 'To obtain the benefits provided by this chapter, the sponsor and the county must enter into a fee agreement requiring the payment of the fee described in Section 12-44-50. The county must adopt an ordinance approving the fee agreement with the sponsor.'
+            citation: 'S.C. Code § 12-44-40(A)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+            quote: 'make appropriations for functions and operations of the county, including, but not limited to, appropriations for general public works, including roads, drainage, street lighting, and other public works; water treatment and distribution; sewage collection and treatment; courts and criminal justice administration; correctional institutions;'
+            citation: 'S.C. Code § 4-9-30(5)(a)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+            quote: 'make appropriations for functions and operations of the county, including, but not limited to, appropriations for general public works, including roads, drainage, street lighting, and other public works; water treatment and distribution; sewage collection and treatment; courts and criminal justice administration; correctional institutions; public health;'
+            citation: 'S.C. Code § 4-9-30(5)(a)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+            quote: 'make appropriations for functions and operations of the county, including, but not limited to, appropriations for general public works, including roads, drainage, street lighting, and other public works;'
+            citation: 'S.C. Code § 4-9-30(5)(a)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+            quote: 'to assess property and levy ad valorem property taxes and uniform service charges'
+            citation: 'S.C. Code § 4-9-30(5)(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+            quote: 'to develop personnel system policies and procedures for county employees by which all county employees are regulated except those elected directly by the people'
+            citation: 'S.C. Code § 4-9-30(7)'
         pay:
           local: true
         pay_range: null
@@ -492,7 +781,12 @@ government_types:
           source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
           quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
           citation: 'S.C. Code § 7-11-10(A)'
-        powers: []
+        powers:
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.scstatehouse.gov/code/t04c009.php'
+            quote: 'to be responsible for the administration of county personnel policies approved by the council including salary and classification plans'
+            citation: 'S.C. Code § 4-9-420(11)'
         pay:
           local: true
         pay_range: null
@@ -543,7 +837,12 @@ government_types:
           source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
           quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
           citation: 'S.C. Code § 7-11-10(A)'
-        powers: []
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 3
+            source_url: 'https://www.scstatehouse.gov/code/t23c013.php'
+            quote: 'The deputy sheriffs shall patrol the entire county at least twice a week by sections assigned to each by the sheriff, remaining on duty at night when occasion or circumstances suggest the propriety thereof to prevent or detect crime or to make an arrest.'
+            citation: 'S.C. Code § 23-13-70'
         pay:
           local: true
         pay_range: null
@@ -731,7 +1030,12 @@ government_types:
           source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
           quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
           citation: 'S.C. Code § 7-11-10(A)'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://www.scstatehouse.gov/code/t12c045.php'
+            quote: 'A county treasurer may invest or reinvest any sum of money not necessary for current expenses'
+            citation: 'S.C. Code § 12-45-220(A)'
         pay:
           local: true
         pay_range: null
@@ -769,7 +1073,12 @@ government_types:
           source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
           quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
           citation: 'S.C. Code § 7-11-10(A)'
-        powers: []
+        powers:
+          - power: 'property-assessment'
+            relevance: 2
+            source_url: 'https://www.scstatehouse.gov/code/t12c039.php'
+            quote: 'The county auditor shall receive the returns and make the assessments provided for in this chapter within the time prescribed by law'
+            citation: 'S.C. Code § 12-39-60'
         pay:
           local: true
         pay_range: null
@@ -857,7 +1166,12 @@ statewide:
       source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
       quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
       citation: 'S.C. Code § 7-11-10(A)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+        quote: 'Preparation of the dockets for general sessions courts shall be exclusively vested in the circuit solicitor and the solicitor shall determine the order in which cases on the docket are called for trial.'
+        citation: 'S.C. Code § 1-7-330'
     pay: null
     pay_range: null
     benefits: null
@@ -908,7 +1222,12 @@ statewide:
       source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
       quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
       citation: 'S.C. Code § 7-11-10(A)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+        quote: 'Preparation of the dockets for general sessions courts shall be exclusively vested in the circuit solicitor and the solicitor shall determine the order in which cases on the docket are called for trial.'
+        citation: 'S.C. Code § 1-7-330'
     pay: null
     pay_range: null
     benefits: null
@@ -959,7 +1278,12 @@ statewide:
       source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
       quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
       citation: 'S.C. Code § 7-11-10(A)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+        quote: 'Preparation of the dockets for general sessions courts shall be exclusively vested in the circuit solicitor and the solicitor shall determine the order in which cases on the docket are called for trial.'
+        citation: 'S.C. Code § 1-7-330'
     pay: null
     pay_range: null
     benefits: null
@@ -1010,7 +1334,12 @@ statewide:
       source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
       quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
       citation: 'S.C. Code § 7-11-10(A)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+        quote: 'Preparation of the dockets for general sessions courts shall be exclusively vested in the circuit solicitor and the solicitor shall determine the order in which cases on the docket are called for trial.'
+        citation: 'S.C. Code § 1-7-330'
     pay: null
     pay_range: null
     benefits: null
@@ -1061,7 +1390,12 @@ statewide:
       source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
       quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
       citation: 'S.C. Code § 7-11-10(A)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+        quote: 'Preparation of the dockets for general sessions courts shall be exclusively vested in the circuit solicitor and the solicitor shall determine the order in which cases on the docket are called for trial.'
+        citation: 'S.C. Code § 1-7-330'
     pay: null
     pay_range: null
     benefits: null
@@ -1112,7 +1446,12 @@ statewide:
       source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
       quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
       citation: 'S.C. Code § 7-11-10(A)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+        quote: 'Preparation of the dockets for general sessions courts shall be exclusively vested in the circuit solicitor and the solicitor shall determine the order in which cases on the docket are called for trial.'
+        citation: 'S.C. Code § 1-7-330'
     pay: null
     pay_range: null
     benefits: null
@@ -1163,7 +1502,12 @@ statewide:
       source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
       quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
       citation: 'S.C. Code § 7-11-10(A)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+        quote: 'Preparation of the dockets for general sessions courts shall be exclusively vested in the circuit solicitor and the solicitor shall determine the order in which cases on the docket are called for trial.'
+        citation: 'S.C. Code § 1-7-330'
     pay: null
     pay_range: null
     benefits: null
@@ -1214,7 +1558,12 @@ statewide:
       source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
       quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
       citation: 'S.C. Code § 7-11-10(A)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+        quote: 'Preparation of the dockets for general sessions courts shall be exclusively vested in the circuit solicitor and the solicitor shall determine the order in which cases on the docket are called for trial.'
+        citation: 'S.C. Code § 1-7-330'
     pay: null
     pay_range: null
     benefits: null
@@ -1265,7 +1614,12 @@ statewide:
       source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
       quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
       citation: 'S.C. Code § 7-11-10(A)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+        quote: 'Preparation of the dockets for general sessions courts shall be exclusively vested in the circuit solicitor and the solicitor shall determine the order in which cases on the docket are called for trial.'
+        citation: 'S.C. Code § 1-7-330'
     pay: null
     pay_range: null
     benefits: null
@@ -1316,7 +1670,12 @@ statewide:
       source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
       quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
       citation: 'S.C. Code § 7-11-10(A)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+        quote: 'Preparation of the dockets for general sessions courts shall be exclusively vested in the circuit solicitor and the solicitor shall determine the order in which cases on the docket are called for trial.'
+        citation: 'S.C. Code § 1-7-330'
     pay: null
     pay_range: null
     benefits: null
@@ -1367,7 +1726,12 @@ statewide:
       source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
       quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
       citation: 'S.C. Code § 7-11-10(A)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+        quote: 'Preparation of the dockets for general sessions courts shall be exclusively vested in the circuit solicitor and the solicitor shall determine the order in which cases on the docket are called for trial.'
+        citation: 'S.C. Code § 1-7-330'
     pay: null
     pay_range: null
     benefits: null
@@ -1418,7 +1782,12 @@ statewide:
       source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
       quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
       citation: 'S.C. Code § 7-11-10(A)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+        quote: 'Preparation of the dockets for general sessions courts shall be exclusively vested in the circuit solicitor and the solicitor shall determine the order in which cases on the docket are called for trial.'
+        citation: 'S.C. Code § 1-7-330'
     pay: null
     pay_range: null
     benefits: null
@@ -1469,7 +1838,12 @@ statewide:
       source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
       quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
       citation: 'S.C. Code § 7-11-10(A)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+        quote: 'Preparation of the dockets for general sessions courts shall be exclusively vested in the circuit solicitor and the solicitor shall determine the order in which cases on the docket are called for trial.'
+        citation: 'S.C. Code § 1-7-330'
     pay: null
     pay_range: null
     benefits: null
@@ -1520,7 +1894,12 @@ statewide:
       source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
       quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
       citation: 'S.C. Code § 7-11-10(A)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+        quote: 'Preparation of the dockets for general sessions courts shall be exclusively vested in the circuit solicitor and the solicitor shall determine the order in which cases on the docket are called for trial.'
+        citation: 'S.C. Code § 1-7-330'
     pay: null
     pay_range: null
     benefits: null
@@ -1571,7 +1950,12 @@ statewide:
       source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
       quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
       citation: 'S.C. Code § 7-11-10(A)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+        quote: 'Preparation of the dockets for general sessions courts shall be exclusively vested in the circuit solicitor and the solicitor shall determine the order in which cases on the docket are called for trial.'
+        citation: 'S.C. Code § 1-7-330'
     pay: null
     pay_range: null
     benefits: null
@@ -1622,7 +2006,12 @@ statewide:
       source_url: 'https://www.scstatehouse.gov/code/t07c011.php'
       quote: 'Nominations for candidates for the offices to be voted on in a general or special election may be by political party primary, by political party convention, or by petition'
       citation: 'S.C. Code § 7-11-10(A)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+        quote: 'Preparation of the dockets for general sessions courts shall be exclusively vested in the circuit solicitor and the solicitor shall determine the order in which cases on the docket are called for trial.'
+        citation: 'S.C. Code § 1-7-330'
     pay: null
     pay_range: null
     benefits: null

@@ -1,6 +1,7 @@
 // New York's courts (D-950): the justices of the Supreme Court by judicial district, the judges of
 // the county courts, the separately elected surrogates, the Family Court of Orange County, the
-// surrogates of New York and Kings counties, and the town justices. A Supreme Court justice is
+// surrogates of New York and Kings counties, the town justices and the elected city court judges
+// outside New York City (Uniform City Court Act § 2104). A Supreme Court justice is
 // nominated by the party's judicial district convention (Election Law § 6-106), so the office has
 // no primary; every other judge here is nominated at the June primary by designating petition
 // (§ 6-110). Every judge may also be nominated by independent petition (§§ 6-138, 6-142). The
@@ -150,6 +151,15 @@ const FIVE_PM: LocalTime = '17:00';
 
 /** Westchester County's board takes petitions until midnight on the last day (§ 1-106(1)). */
 const WESTCHESTER = '36119';
+/**
+ * The entries of the city type that New York City's voters elect (Judiciary Law § 179); every other
+ * city-type court is a city court outside New York City (Uniform City Court Act § 2104), whose
+ * papers go to its county's board (§ 6-144).
+ */
+const NEW_YORK_CITY_KEYS: ReadonlySet<string> = new Set([
+  'surrogate-new-york-county',
+  'surrogate-kings-county',
+]);
 /** The judicial districts each made of one county of New York City (Judiciary Law § 140). */
 const CITY_DISTRICTS: ReadonlySet<string> = new Set([
   'supreme-court-jd-1',
@@ -165,7 +175,9 @@ function placeOf(office: OfficeRef): Place {
   if (office.jurisdictionKind === 'state') {
     return CITY_DISTRICTS.has(office.templateKey) ? 'city' : 'state';
   }
-  return office.jurisdictionKind === 'city' ? 'city' : 'county';
+  return office.jurisdictionKind === 'city' && NEW_YORK_CITY_KEYS.has(office.templateKey)
+    ? 'city'
+    : 'county';
 }
 
 function whereToFile(office: OfficeRef): Computed<string> {
@@ -244,14 +256,18 @@ const DESIGNATING_SMALL_COUNTY = eln(
 /**
  * The designating petition's signers, "the lesser of" five per cent of the party's enrolled voters
  * and the stated number, written as the stated number (§ 6-136(2)). A county office's number
- * follows the county's population; a town office's is capped by its county's (§ 6-136(2)(j)),
- * which the office does not carry, so it is not known yet.
+ * follows the county's population and a city court's outside New York City the city's ((d) to (f)
+ * name "cities or counties"); a town office's is capped by its county's (§ 6-136(2)(j)), which the
+ * office does not carry, so it is not known yet.
  */
 function designatingSigners(office: OfficeRef): Computed<SignatureRule> | null {
-  if (office.jurisdictionKind === 'city') {
+  if (placeOf(office) === 'city') {
     return fixed(4000, DESIGNATING_CITY_COUNTY);
   }
-  if (office.jurisdictionKind !== 'county' || office.population === null) {
+  if (
+    (office.jurisdictionKind !== 'county' && office.jurisdictionKind !== 'city') ||
+    office.population === null
+  ) {
     return null;
   }
   if (office.population > 250_000) {
@@ -316,9 +332,9 @@ const INDEPENDENT_CITY_COUNTY = eln(
 
 /**
  * The independent petition's signers, "the lesser of" five per cent of the unit's vote for governor
- * and the stated number, written as the stated number (§ 6-142(2)): a county or town office outside
- * the city 1,500; a county or borough of the city 4,000; a judicial district of several counties
- * outside the city 3,500.
+ * and the stated number, written as the stated number (§ 6-142(2)): a county, city or town office
+ * outside the city of New York 1,500 ("any county or portion thereof"); a county or borough of the
+ * city 4,000; a judicial district of several counties outside the city 3,500.
  */
 function independentSigners(office: OfficeRef): Computed<SignatureRule> {
   if (placeOf(office) === 'city') {

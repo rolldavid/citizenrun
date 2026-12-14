@@ -4,6 +4,8 @@
 # council are set by the form it adopted and its own ordinances (§§ 5-5-10, 5-9-20, 5-11-20,
 # 5-13-20), so the council has entries only for the municipalities whose own publications were
 # read, and one `placeholder: true` entry for every other municipality (08 section 5.6 rule 2).
+# Powers (D-942) are quoted from the general law that holds under every form (§ 5-7-10): the council
+# holds them, and the mayor votes on the council in every form, so the mayor's are shared ones.
 schema_version: 1
 state: SC
 government_types:
@@ -38,7 +40,17 @@ government_types:
         schedule: sc_muni_local_date
         track_set: sc_muni_local_filing
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://www.scstatehouse.gov/code/t06c029.php
+            quote: 'the governing body of a municipality or county may adopt a zoning ordinance to help implement the comprehensive plan.'
+            citation: 'S.C. Code § 6-29-720(A); the mayor votes as a member of the council in every form (§§ 5-9-30(3), 5-11-30, 5-13-30)'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://www.scstatehouse.gov/code/t05c007.php
+            quote: 'including the authority to levy and collect taxes on real and personal property'
+            citation: 'S.C. Code § 5-7-30; the mayor votes as a member of the council in every form (§§ 5-9-30(3), 5-11-30, 5-13-30)'
         pay:
           local: true
         pay_range: null
@@ -84,7 +96,37 @@ government_types:
           source_url: https://berkeleycountysc.gov/wp-content/uploads/docs/City_of_Charleston_Election_Notice_2023-1.pdf
           quote: No party affiliation shall be placed on the ballot.
           citation: City of Charleston Municipal Election Commission, Notice of General Election, November 7, 2023
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.scstatehouse.gov/code/t06c029.php
+            quote: 'the governing body of a municipality or county may adopt a zoning ordinance to help implement the comprehensive plan.'
+            citation: 'S.C. Code § 6-29-720(A)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://www.scstatehouse.gov/code/t05c007.php
+            quote: 'Adopt budgets, levy taxes, except as otherwise provided with respect to the property tax levied by adoption of a budget, pursuant to public notice;'
+            citation: 'S.C. Code § 5-7-260(3)'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://www.scstatehouse.gov/code/t05c021.php
+            quote: 'The powers and authorities conferred upon county governing bodies by Section 4-9-195 are also conferred upon municipal governing bodies, mutatis mutandi.'
+            citation: 'S.C. Code § 5-21-140 (the special property tax assessments of § 4-9-195 for rehabilitated historic and low and moderate income rental property)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://www.scstatehouse.gov/code/t05c007.php
+            quote: 'The council may adopt any standard code or technical regulations authorized under SECTION 6-9-60 by reference thereto in the adopting ordinance'
+            citation: 'S.C. Code § 5-7-280'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.scstatehouse.gov/code/t05c007.php
+            quote: 'Any municipality may appoint or elect as many police officers, regular or special, as may be necessary for the proper law enforcement in such municipality and fix their salaries and prescribe their duties.'
+            citation: 'S.C. Code § 5-7-110'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://www.scstatehouse.gov/code/t05c027.php
+            quote: 'The city or town council of any city or town of over one thousand inhabitants shall keep in good repair all the streets, ways and bridges within the limits of the city or town'
+            citation: 'S.C. Code § 5-27-120'
         pay:
           local: true
         pay_range: null
@@ -135,7 +177,12 @@ government_types:
           source_url: https://berkeleycountysc.gov/wp-content/uploads/docs/City_of_Charleston_Election_Notice_2023-1.pdf
           quote: No party affiliation shall be placed on the ballot.
           citation: City of Charleston Municipal Election Commission, Notice of General Election, November 7, 2023
-        powers: []
+        powers:
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://www.scstatehouse.gov/code/t05c031.php
+            quote: 'It may supply and furnish water to citizens of the city or town and also electric, gas or other light and may require payment of such rates, tolls and charges as it may establish for the use of water and light.'
+            citation: 'S.C. Code § 5-31-250'
         pay:
           kind: none
           amount_cents: 0
@@ -190,7 +237,37 @@ government_types:
           source_url: https://northcharleston.org/government/city_council/election.php
           quote: This is a nonpartisan, municipal election and no party affiliation shall be placed on the ballot.
           citation: City of North Charleston, Election Information
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.scstatehouse.gov/code/t06c029.php
+            quote: 'the governing body of a municipality or county may adopt a zoning ordinance to help implement the comprehensive plan.'
+            citation: 'S.C. Code § 6-29-720(A)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://www.scstatehouse.gov/code/t05c007.php
+            quote: 'Adopt budgets, levy taxes, except as otherwise provided with respect to the property tax levied by adoption of a budget, pursuant to public notice;'
+            citation: 'S.C. Code § 5-7-260(3)'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://www.scstatehouse.gov/code/t05c021.php
+            quote: 'The powers and authorities conferred upon county governing bodies by Section 4-9-195 are also conferred upon municipal governing bodies, mutatis mutandi.'
+            citation: 'S.C. Code § 5-21-140 (the special property tax assessments of § 4-9-195 for rehabilitated historic and low and moderate income rental property)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://www.scstatehouse.gov/code/t05c007.php
+            quote: 'The council may adopt any standard code or technical regulations authorized under SECTION 6-9-60 by reference thereto in the adopting ordinance'
+            citation: 'S.C. Code § 5-7-280'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.scstatehouse.gov/code/t05c007.php
+            quote: 'Any municipality may appoint or elect as many police officers, regular or special, as may be necessary for the proper law enforcement in such municipality and fix their salaries and prescribe their duties.'
+            citation: 'S.C. Code § 5-7-110'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://www.scstatehouse.gov/code/t05c027.php
+            quote: 'The city or town council of any city or town of over one thousand inhabitants shall keep in good repair all the streets, ways and bridges within the limits of the city or town'
+            citation: 'S.C. Code § 5-27-120'
         pay:
           local: true
         pay_range: null
@@ -237,7 +314,37 @@ government_types:
         schedule: sc_muni_local_date
         track_set: sc_muni_local_filing
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.scstatehouse.gov/code/t06c029.php
+            quote: 'the governing body of a municipality or county may adopt a zoning ordinance to help implement the comprehensive plan.'
+            citation: 'S.C. Code § 6-29-720(A)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://www.scstatehouse.gov/code/t05c007.php
+            quote: 'Adopt budgets, levy taxes, except as otherwise provided with respect to the property tax levied by adoption of a budget, pursuant to public notice;'
+            citation: 'S.C. Code § 5-7-260(3)'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://www.scstatehouse.gov/code/t05c021.php
+            quote: 'The powers and authorities conferred upon county governing bodies by Section 4-9-195 are also conferred upon municipal governing bodies, mutatis mutandi.'
+            citation: 'S.C. Code § 5-21-140 (the special property tax assessments of § 4-9-195 for rehabilitated historic and low and moderate income rental property)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://www.scstatehouse.gov/code/t05c007.php
+            quote: 'The council may adopt any standard code or technical regulations authorized under SECTION 6-9-60 by reference thereto in the adopting ordinance'
+            citation: 'S.C. Code § 5-7-280'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.scstatehouse.gov/code/t05c007.php
+            quote: 'Any municipality may appoint or elect as many police officers, regular or special, as may be necessary for the proper law enforcement in such municipality and fix their salaries and prescribe their duties.'
+            citation: 'S.C. Code § 5-7-110'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://www.scstatehouse.gov/code/t05c027.php
+            quote: 'The city or town council of any city or town of over one thousand inhabitants shall keep in good repair all the streets, ways and bridges within the limits of the city or town'
+            citation: 'S.C. Code § 5-27-120'
         pay:
           local: true
         pay_range: null
@@ -284,7 +391,37 @@ government_types:
         schedule: sc_muni_local_date
         track_set: sc_muni_local_filing
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.scstatehouse.gov/code/t06c029.php
+            quote: 'the governing body of a municipality or county may adopt a zoning ordinance to help implement the comprehensive plan.'
+            citation: 'S.C. Code § 6-29-720(A)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://www.scstatehouse.gov/code/t05c007.php
+            quote: 'Adopt budgets, levy taxes, except as otherwise provided with respect to the property tax levied by adoption of a budget, pursuant to public notice;'
+            citation: 'S.C. Code § 5-7-260(3)'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://www.scstatehouse.gov/code/t05c021.php
+            quote: 'The powers and authorities conferred upon county governing bodies by Section 4-9-195 are also conferred upon municipal governing bodies, mutatis mutandi.'
+            citation: 'S.C. Code § 5-21-140 (the special property tax assessments of § 4-9-195 for rehabilitated historic and low and moderate income rental property)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://www.scstatehouse.gov/code/t05c007.php
+            quote: 'The council may adopt any standard code or technical regulations authorized under SECTION 6-9-60 by reference thereto in the adopting ordinance'
+            citation: 'S.C. Code § 5-7-280'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.scstatehouse.gov/code/t05c007.php
+            quote: 'Any municipality may appoint or elect as many police officers, regular or special, as may be necessary for the proper law enforcement in such municipality and fix their salaries and prescribe their duties.'
+            citation: 'S.C. Code § 5-7-110'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://www.scstatehouse.gov/code/t05c027.php
+            quote: 'The city or town council of any city or town of over one thousand inhabitants shall keep in good repair all the streets, ways and bridges within the limits of the city or town'
+            citation: 'S.C. Code § 5-27-120'
         pay:
           local: true
         pay_range: null
@@ -315,7 +452,37 @@ government_types:
         schedule: sc_muni_local_date
         track_set: sc_muni_local_filing
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.scstatehouse.gov/code/t06c029.php
+            quote: 'the governing body of a municipality or county may adopt a zoning ordinance to help implement the comprehensive plan.'
+            citation: 'S.C. Code § 6-29-720(A)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://www.scstatehouse.gov/code/t05c007.php
+            quote: 'Adopt budgets, levy taxes, except as otherwise provided with respect to the property tax levied by adoption of a budget, pursuant to public notice;'
+            citation: 'S.C. Code § 5-7-260(3)'
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://www.scstatehouse.gov/code/t05c021.php
+            quote: 'The powers and authorities conferred upon county governing bodies by Section 4-9-195 are also conferred upon municipal governing bodies, mutatis mutandi.'
+            citation: 'S.C. Code § 5-21-140 (the special property tax assessments of § 4-9-195 for rehabilitated historic and low and moderate income rental property)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://www.scstatehouse.gov/code/t05c007.php
+            quote: 'The council may adopt any standard code or technical regulations authorized under SECTION 6-9-60 by reference thereto in the adopting ordinance'
+            citation: 'S.C. Code § 5-7-280'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://www.scstatehouse.gov/code/t05c007.php
+            quote: 'Any municipality may appoint or elect as many police officers, regular or special, as may be necessary for the proper law enforcement in such municipality and fix their salaries and prescribe their duties.'
+            citation: 'S.C. Code § 5-7-110'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://www.scstatehouse.gov/code/t05c007.php
+            quote: 'including the exercise of powers in relation to roads, streets, markets, law enforcement, health, and order in the municipality'
+            citation: 'S.C. Code § 5-7-30'
         pay: null
         pay_range: null
         benefits: null

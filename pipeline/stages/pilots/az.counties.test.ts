@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { azRules } from '@citizenrun/rules/states/az';
 import {
   AZ_COUNTY_CLERK,
   AZ_COUNTY_PARTISAN,
@@ -304,5 +305,214 @@ describe('Arizona counties fragment', () => {
         }
       }
     }
+  });
+});
+
+// The statute pass (D-941, D-942): the merged template data/templates/az, expanded with the
+// registered module over the same saved county units. Each expected power, relevance and URL is
+// written by hand from the cited sections; the quotes are compared with the merged entries.
+describe('Arizona statute pass, county', () => {
+  const TEMPLATE = join(repoRoot(), 'data', 'templates', 'az');
+  const ARS = 'https://www.azleg.gov/ars/';
+  const URL = {
+    boardPowers: `${ARS}11/00251.htm`,
+    zoning: `${ARS}11/00811.htm`,
+    codes: `${ARS}11/00861.htm`,
+    minimumWage: `${ARS}23/00364.htm`,
+    health: `${ARS}36/00182.htm`,
+    salaries: `${ARS}11/00409.htm`,
+    electionBoards: `${ARS}16/00531.htm`,
+    equalization: `${ARS}42/16102.htm`,
+    sheriff: `${ARS}11/00441.htm`,
+    prosecutor: `${ARS}11/00532.htm`,
+    precinctRegisters: `${ARS}16/00168.htm`,
+    investment: `${ARS}35/00323.htm`,
+    assessor: `${ARS}42/13051.htm`,
+    boardTerm: `${ARS}11/00211.htm`,
+    officerTerm: 'https://www.azleg.gov/const/12/3.htm',
+    clerkTerm: 'https://www.azleg.gov/const/6/23.htm',
+  };
+  type PowerRow = [string, number, string | null];
+
+  // The board's powers in every county whose board size the statute fixes, by power id.
+  const BOARD: PowerRow[] = [
+    ['building-energy-codes', 3, URL.codes],
+    ['election-administration', 2, URL.boardPowers],
+    ['local-transport-funding', 2, URL.boardPowers],
+    ['local-wage-labor-standards', 2, URL.minimumWage],
+    ['police-jail-budget', 2, URL.boardPowers],
+    ['poll-worker-appointments', 3, URL.electionBoards],
+    ['property-tax-levy', 3, URL.boardPowers],
+    ['public-employee-bargaining', 2, URL.salaries],
+    ['public-health-programs', 3, URL.health],
+    ['public-hospital-governance', 3, URL.boardPowers],
+    ['zoning-land-use', 3, URL.zoning],
+  ];
+
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: azRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  function countyEntry(key: string) {
+    const entry = merged.template.template.government_types
+      .filter((t) => t.kind === 'county')
+      .flatMap((t) => t.offices)
+      .find((o) => o.key === key);
+    if (entry === undefined) {
+      throw new Error(`no county entry ${key}`);
+    }
+    return entry;
+  }
+
+  function mergedOffice(jurisdiction: string, title: string) {
+    const found = officesOf(merged, jurisdiction).filter((o) => o.title === title);
+    if (found.length !== 1 || found[0] === undefined) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    return found[0];
+  }
+
+  function powersOf(jurisdiction: string, title: string) {
+    const office = mergedOffice(jurisdiction, title);
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === office.slug)
+      .slice()
+      .sort((a, b) => (a.power_id < b.power_id ? -1 : a.power_id > b.power_id ? 1 : 0));
+  }
+
+  function rowsOf(jurisdiction: string, title: string): PowerRow[] {
+    return powersOf(jurisdiction, title).map((p): PowerRow => [
+      p.power_id,
+      p.relevance,
+      p.source_url,
+    ]);
+  }
+
+  it('statute powers carry their quotes', () => {
+    const cases: [string, string, string, PowerRow[]][] = [
+      [
+        MARICOPA_COUNTY,
+        'Maricopa County Board of Supervisors, District 1',
+        'board-of-supervisors-five',
+        BOARD,
+      ],
+      [
+        GREENLEE_COUNTY,
+        'Greenlee County Board of Supervisors, District 2',
+        'board-of-supervisors-three',
+        // 42-16102(A): the board of a county under 500,000 persons is its board of equalization.
+        [['assessment-appeals', 2, URL.equalization], ...BOARD],
+      ],
+      [PINAL_COUNTY, 'Pinal County Sheriff', 'sheriff', [['jail-and-patrol', 3, URL.sheriff]]],
+      [
+        GREENLEE_COUNTY,
+        'Greenlee County Attorney',
+        'county-attorney',
+        [['charging-decisions', 3, URL.prosecutor]],
+      ],
+      [
+        MARICOPA_COUNTY,
+        'Maricopa County Recorder',
+        'county-recorder',
+        [['election-administration', 2, URL.precinctRegisters]],
+      ],
+      [
+        COCHISE_COUNTY,
+        'Cochise County Treasurer',
+        'county-treasurer',
+        [['public-fund-investment', 2, URL.investment]],
+      ],
+      [
+        MARICOPA_COUNTY,
+        'Maricopa County Assessor',
+        'county-assessor',
+        [['property-assessment', 3, URL.assessor]],
+      ],
+    ];
+    for (const [jurisdiction, title, key, expected] of cases) {
+      expect(rowsOf(jurisdiction, title), title).toEqual(expected);
+      const entry = countyEntry(key);
+      for (const row of powersOf(jurisdiction, title)) {
+        const cited = entry.powers.find((p) => p.power === row.power_id);
+        expect(row.quote, `${title} ${row.power_id}`).not.toBeNull();
+        expect(row.quote, `${title} ${row.power_id}`).toBe(cited?.quote);
+      }
+    }
+    // The sheriff's quote is the jail clause of 11-441(A)(5).
+    expect(powersOf(PINAL_COUNTY, 'Pinal County Sheriff')[0]?.quote).toBe(
+      'Take charge of and keep the county jail, including a county jail under the jurisdiction of a county jail district, and the prisoners in the county jail.',
+    );
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The board's national default that no Arizona section quoted is not carried.
+    for (const [key, title] of [
+      [MARICOPA_COUNTY, 'Maricopa County Board of Supervisors, District 4'],
+      [GREENLEE_COUNTY, 'Greenlee County Board of Supervisors, District 1'],
+    ] as const) {
+      expect(
+        rowsOf(key, title).map(([id]) => id),
+        title,
+      ).not.toContain('tax-abatements');
+    }
+    // A county of 500,000 persons or more has no county board of equalization (42-16102(B)), so
+    // the five-member entry, which spans that line, carries no assessment appeals.
+    expect(
+      rowsOf(MARICOPA_COUNTY, 'Maricopa County Board of Supervisors, District 1').map(([id]) => id),
+    ).not.toContain('assessment-appeals');
+    // The default kept its id and relevance with its statute: the assessor's valuation.
+    expect(rowsOf(GREENLEE_COUNTY, 'Greenlee County Assessor')).toEqual([
+      ['property-assessment', 3, URL.assessor],
+    ]);
+    // The clerk of the superior court is a county-row-other office with no national default and
+    // no statute power of the list: no rows.
+    expect(powersOf(MARICOPA_COUNTY, 'Maricopa County Clerk of the Superior Court')).toEqual([]);
+    // A placeholder board has no powers until its size is read (PIPE-expand step 2).
+    expect(powersOf(COCHISE_COUNTY, 'Cochise County Board of Supervisors')).toEqual([]);
+  });
+
+  it('terms start as the law says', () => {
+    const januaryFirst = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+    // 11-211(A): supervisors enter on their duties on January 1 after their election, whatever the
+    // board's size.
+    for (const key of [
+      'board-of-supervisors-five',
+      'board-of-supervisors-three',
+      'county-commission-placeholder',
+    ]) {
+      const entry = countyEntry(key);
+      expect(entry.term_start?.value, key).toEqual(januaryFirst);
+      expect(entry.term_start?.source_url, key).toBe(URL.boardTerm);
+      expect(entry.term_start?.citation, key).toBe('A.R.S. § 11-211(A)');
+    }
+    // Art. XII, § 3: the officers' terms begin on the first of January next after the election.
+    for (const key of [
+      'sheriff',
+      'county-attorney',
+      'county-recorder',
+      'county-treasurer',
+      'county-assessor',
+    ]) {
+      const entry = countyEntry(key);
+      expect(entry.term_start?.value, key).toEqual(januaryFirst);
+      expect(entry.term_start?.source_url, key).toBe(URL.officerTerm);
+    }
+    // Art. VI, § 23: the clerk's term runs from the first Monday in January after the election.
+    const clerk = countyEntry('clerk-of-superior-court');
+    expect(clerk.term_start?.value).toEqual({
+      month: 1,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'mon' },
+      year_offset: 1,
+    });
+    expect(clerk.term_start?.source_url).toBe(URL.clerkTerm);
   });
 });
