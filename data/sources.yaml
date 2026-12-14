@@ -13535,7 +13535,7 @@
       FinancialDisclosure/Member/FilingDate,
       FinancialDisclosure/Member/DocID,
     ]
-  notes: "Read through the fetcher on 2026-12-09. The Financial Disclosure page loads its download view from /FinancialDisclosure/ViewReport, which links <YYYY>FD.zip for 2008 to 2026. 2026FD.zip (67,645 bytes; ETag and Last-Modified sent) holds 2026FD.xml and 2026FD.txt, the same rows tab-delimited with the header Prefix, Last, First, Suffix, FilingType, StateDst, Year, FilingDate, DocID. fields are the XML element paths; Prefix and Suffix are often empty and StateDst and FilingDate are empty on some rows. FilingType codes in the 2026 index: A, C, D, H, P, T, W, X. Only the index is read; the filed PDFs are linked, never fetched (D-942). The file linked from the Clerk's pages as member_info/Terms_of_Service.pdf is the list of Members' terms of service in office, not terms of use; the use restriction is stated on the search page given as terms_url. robots.txt answered 404 (absent)."
+  notes: "Read through the fetcher on 2026-12-09. The Financial Disclosure page loads its download view from /FinancialDisclosure/ViewReport, which links <YYYY>FD.zip for 2008 to 2026. 2026FD.zip (67,645 bytes; ETag and Last-Modified sent) holds 2026FD.xml and 2026FD.txt, the same rows tab-delimited with the header Prefix, Last, First, Suffix, FilingType, StateDst, Year, FilingDate, DocID. fields are the XML element paths; Prefix and Suffix are often empty and StateDst and FilingDate are empty on some rows. FilingType codes in the 2026 index: A, C, D, H, P, T, W, X. Each code as the Clerk's search results name it (the Financial Disclosure Reports Database's Filing column, read against the DocIDs of the 2021 to 2026 indexes on 2026-12-13): A FD Amendment, B Blind Trust, C Candidate/Misc, D FEC Non-Filer, E Term. Exemption, G Gift Waiver, H New Filer, O FD Original, P PTR Original, T Termination, W Withdrawal, X Extension. Only the index is read; the filed PDFs are linked, never fetched (D-942). The file linked from the Clerk's pages as member_info/Terms_of_Service.pdf is the list of Members' terms of service in office, not terms of use; the use restriction is stated on the search page given as terms_url. robots.txt answered 404 (absent)."
   fetch_class: dataset
   cadence: on_publication
   publication:
@@ -13780,10 +13780,7 @@
   notes: "Read through the fetcher on 2026-12-09 (200, no challenge). One table of 336 enforcement actions under the Public Officers Law and the Lobbying Act, newest first, on one page with no pager; each Name links a page on ethics.ny.gov that holds the action's documents (settlement agreements, decisions and orders, substantial basis investigation reports, the Legislative Ethics Commission's dispositions). Status values on 2026-12-09: Settled, Decision and Order, Decision, Decision and Civil Assessment, Civil Assessment, Legislative Ethics Commission's Disposition and Notice of Civil Assessment, Substantial Basis Investigation Report, Closed, FDS Filed; the status names the stage a matter reached, and a reader shows only a published final disposition. Most respondents are state employees and lobbyists; Members of the Legislature and statewide officers appear among them and are matched by name and office. Settlement Amount/ Civil Penalty is never read. The Closed Matters table (https://ethics.ny.gov/closed-matters) names no person and is not read. robots.txt (the Drupal default) allows the page; it sends Last-Modified and no ETag, so the text hash decides whether it changed."
   fetch_class: crawl
   cadence: daily
-  schedule:
-    {
-      none: 'No reader yet; the daily documents job reads this listing once a New York reader is registered.',
-    }
+  schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
   credit: false
 
 - id: ny-ethics-fds
@@ -13811,10 +13808,7 @@
   notes: 'Read through the fetcher on 2026-12-09 (200, no challenge). A listing of 3,017 statements of statewide elected officials, Senators and Members of the Assembly for 2012 to 2025, ten per page (?page=<n>), filterable by office (Statewide Elected Officials, Senate, Assembly) and year; each item prints the office group and year, the filer''s name and year ("2025, Senate <Last>, <First> FDS (2025)"; statewide officers by office and name) and links an item page (/<name>-fds-<year>) that redirects to the redacted statement under ethics.ny.gov/system/files/. Only the listing is read; the item page and the statement are linked, never fetched (D-942). Statewide officers file by May 15; Members of the Legislature file first with the Legislative Ethics Commission, which turns the statements over by June 30. robots.txt (the Drupal default) allows the page; it sends Last-Modified and no ETag.'
   fetch_class: crawl
   cadence: daily
-  schedule:
-    {
-      none: 'No reader yet; the daily documents job reads this listing once a New York reader is registered.',
-    }
+  schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
   credit: false
 
 - id: wv-ethics-decisions
@@ -13849,10 +13843,7 @@
   notes: 'Read through the fetcher on 2026-12-09 (200, no challenge). The page lists, per case (VCRB <year>-<n>, CIC <year>-<n>), the respondent with the title and body as printed ("member, Jefferson County Board of Education") and links the case''s documents (Statement of Charges, Notice of Hearing, Probable Cause Order, Conciliation Agreement, final decision) at ethics.wv.gov/media/<id>/download; an archive section holds 2009 to 2025. A case with only a statement of charges, a probable cause order or a notice of hearing is open and is not shown; a conciliation agreement or final decision is its published disposition. Conciliation agreements since 2008 are also listed by year on https://ethics.wv.gov/complaints/conciliation-agreements. Respondents are mostly county and municipal officials; Members of the Legislature and candidates are matched by name and office. robots.txt (the Drupal default) allows both pages; both send ETag and Last-Modified.'
   fetch_class: crawl
   cadence: daily
-  schedule:
-    {
-      none: 'No reader yet; the daily documents job reads this listing once a West Virginia reader is registered.',
-    }
+  schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
   credit: false
 
 - id: wv-ethics-fds
@@ -13881,10 +13872,7 @@
   notes: "Read through the fetcher on 2026-12-09 (200, no challenge). A listing of the financial disclosure statements of Members of the Legislature, the elected executive officers and the justices, report years from 2019, twenty rows per page (?page=<n>), filtered by GET on first and last name, county, office (House of Delegates, State Senate, Supreme Court Justice, Governor, Secretary of State, Attorney General, Treasurer, Auditor, Agriculture Commissioner, State Superintendent of Schools) and year; each row prints the filer's name, county, office name and year and links the statement at ethics.wv.gov/media/<id>/download. Only the listing is read; the statements are linked, never fetched (D-942), and the county is not kept. The filing system (apps.wv.gov/Ethics/FinancialDisclosure) is a sign-in and is never requested. robots.txt allows the page; it sends ETag and Last-Modified."
   fetch_class: crawl
   cadence: daily
-  schedule:
-    {
-      none: 'No reader yet; the daily documents job reads this listing once a West Virginia reader is registered.',
-    }
+  schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
   credit: false
 
 # --- browser collection: sources and pages registered with their collection mode (D-1005) ---
