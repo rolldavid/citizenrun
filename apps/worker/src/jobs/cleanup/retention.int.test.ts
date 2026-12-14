@@ -200,6 +200,7 @@ const RETENTION_CLASSIFICATION: Readonly<Record<string, Classification>> = {
   money_filings: { none: 'replaced by each money bundle load' },
   finance_filer_links: { none: 'replaced by each money bundle load' },
   money_receipts: { none: 'replaced by each money bundle load' },
+  state_lobbying_rows: { none: 'replaced by each money bundle load' },
   money_person_cycles: { none: 'replaced by each money bundle load' },
   money_comparisons: { none: 'replaced by each money bundle load' },
   entity_topic_links: { none: 'replaced by each money bundle load' },
