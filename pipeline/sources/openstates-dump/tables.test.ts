@@ -1,20 +1,30 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import { deflateSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import {
+  BILL_ACTION_TABLE,
+  DUMP_TABLES,
   DumpBlockInvalid,
   DumpColumnMissing,
   DumpRowInvalid,
+  EXECUTIVE_ACTION_CLASSIFICATIONS,
+  EXECUTIVE_DUMP_TABLES,
   decodeCopyField,
+  decodeExecutiveBillActions,
   decodeRestoredTable,
   decodeTable,
   decodeTableData,
+  dumpTableColumns,
+  executiveClassesOf,
+  isExecutiveBillAction,
   parsePgTextArray,
   parseTextArray,
 } from './tables.ts';
 import type { DumpRow, DumpTableName } from './tables.ts';
 import { buildDataBlock, buildDataBlockFromText, copyText } from './testing-dump.ts';
-import { DumpTableMissing } from './toc.ts';
+import { DumpTableMissing, copyColumns, parseToc, tableDataEntries } from './toc.ts';
 import type { FixtureRow } from './testing-dump.ts';
 
 const COLUMNS = ['id', 'name', 'note', 'search_vector'];
@@ -308,5 +318,153 @@ describe('table data decoding', () => {
       );
       await expect(noCopy.next()).rejects.toThrow(DumpTableMissing);
     });
+  });
+});
+
+describe('the bill actions table', () => {
+  const FIXTURE = join(
+    import.meta.dirname,
+    '..',
+    '__fixtures__',
+    'openstates-billaction',
+    'opencivicdata_billaction.copy',
+  );
+  const HEADER = join(
+    import.meta.dirname,
+    '..',
+    '__fixtures__',
+    'openstates-dump',
+    '2026-11-public.pgdump.bytes-0-65535.bin',
+  );
+
+  /** The synthetic fixture: its COPY statement's columns and its rows as COPY text. */
+  function fixture(): { columns: readonly string[]; text: string } {
+    const [copyStmt = '', ...rest] = readFileSync(FIXTURE, 'utf8').split('\n');
+    return { columns: copyColumns(copyStmt), text: rest.join('\n') };
+  }
+
+  async function executiveRows(keep?: (row: DumpRow) => boolean): Promise<DumpRow[]> {
+    const { columns, text } = fixture();
+    const rows: DumpRow[] = [];
+    for await (const row of decodeExecutiveBillActions(
+      body(buildDataBlockFromText(6325, text, 23), 11),
+      columns,
+      { dumpId: 6325 },
+      keep,
+    )) {
+      rows.push(row);
+    }
+    return rows;
+  }
+
+  it('reads the columns of the 2026-11 dump COPY statement', () => {
+    const entry = tableDataEntries(parseToc(new Uint8Array(readFileSync(HEADER)))).get(
+      'opencivicdata_billaction',
+    );
+    const columns = copyColumns(entry?.copyStmt ?? '');
+    expect(columns).toEqual([
+      'id',
+      'description',
+      'date',
+      'classification',
+      'order',
+      'bill_id',
+      'organization_id',
+    ]);
+    expect([...BILL_ACTION_TABLE.columns].sort()).toEqual([...columns].sort());
+    expect(dumpTableColumns('opencivicdata_billaction')).toEqual(BILL_ACTION_TABLE.columns);
+    // The fixture is laid out as the dump lays the table out.
+    expect(fixture().columns).toEqual(columns);
+  });
+
+  it('stays out of the tables the votes ingest requires', () => {
+    expect(DUMP_TABLES.some((spec) => spec.table === 'opencivicdata_billaction')).toBe(false);
+    expect(EXECUTIVE_DUMP_TABLES.map((spec) => spec.table)).toEqual(['opencivicdata_billaction']);
+  });
+
+  it('the billaction decoder reads the fixture', async () => {
+    const rows = await executiveRows();
+    expect(rows).toHaveLength(11);
+    expect(rows[0]).toEqual({
+      id: '00000000-0000-4000-8000-000000000104',
+      bill_id: 'ocd-bill/00000000-0000-4000-8000-0000000000a1',
+      organization_id: 'ocd-organization/00000000-0000-4000-8000-0000000000e1',
+      description: 'Signed by Gov. 6/30/2025',
+      date: '2025-06-30',
+      classification: '{executive-signature}',
+      order: '10',
+    });
+    // COPY escapes decode as written.
+    expect(rows.find((row) => row['id']?.endsWith('106'))?.['description']).toBe(
+      'Vetoed 7/3/2025\nObjections filed',
+    );
+  });
+
+  it('drops unlisted classifications while streaming', async () => {
+    const rows = await executiveRows();
+    const ids = rows.map((row) => (row['id'] ?? '').slice(-3));
+    // Filing, passage, executive receipt and an empty array are dropped; so is a quoted
+    // `executive-receipt`, which only looks like an executive class.
+    expect(ids).toEqual([
+      '104',
+      '105',
+      '106',
+      '107',
+      '108',
+      '109',
+      '110',
+      '111',
+      '113',
+      '114',
+      '115',
+    ]);
+    expect(rows.flatMap((row) => executiveClassesOf(row))).toEqual([
+      'executive-signature',
+      'became-law',
+      'executive-veto',
+      'veto-override-passage',
+      'veto-override-passage',
+      'became-law',
+      'veto-override-passage',
+      'executive-veto-line-item',
+      'became-law',
+      'executive-signature',
+      'executive-signature',
+    ]);
+    const narrowed = await executiveRows((row) => row['date'] === '2025-07-29');
+    expect(narrowed.map((row) => row['id'])).toEqual(['00000000-0000-4000-8000-000000000108']);
+  });
+
+  it('classifies rows by their array, never by a substring', () => {
+    const row = (classification: string | null): DumpRow => ({ classification });
+    expect(isExecutiveBillAction(row('{executive-signature,became-law}'))).toBe(true);
+    expect(executiveClassesOf(row('{became-law,executive-signature}'))).toEqual([
+      'executive-signature',
+      'became-law',
+    ]);
+    expect(isExecutiveBillAction(row('{executive-receipt}'))).toBe(false);
+    expect(isExecutiveBillAction(row('{veto-override-failure}'))).toBe(false);
+    expect(isExecutiveBillAction(row('{passage}'))).toBe(false);
+    expect(isExecutiveBillAction(row(null))).toBe(false);
+    expect(isExecutiveBillAction(row('executive-veto'))).toBe(false);
+    expect(EXECUTIVE_ACTION_CLASSIFICATIONS).toEqual([
+      'executive-signature',
+      'executive-veto',
+      'executive-veto-line-item',
+      'became-law',
+      'veto-override-passage',
+    ]);
+  });
+
+  it('a restored table decodes the same rows', async () => {
+    const rows: DumpRow[] = [];
+    for await (const row of decodeRestoredTable(
+      Readable.from([readFileSync(FIXTURE)]),
+      'opencivicdata_billaction',
+      isExecutiveBillAction,
+    )) {
+      rows.push(row);
+    }
+    expect(rows).toEqual(await executiveRows());
   });
 });

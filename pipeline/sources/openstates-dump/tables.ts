@@ -320,7 +320,8 @@ export type DumpTableName =
   | 'opencivicdata_billversion'
   | 'opencivicdata_billsponsorship'
   | 'opencivicdata_billsource'
-  | 'opencivicdata_searchablebill';
+  | 'opencivicdata_searchablebill'
+  | 'opencivicdata_billaction';
 
 export type DumpTableSpec = {
   readonly table: DumpTableName;
@@ -415,11 +416,39 @@ export const DUMP_TABLES: readonly DumpTableSpec[] = [
   },
 ];
 
+/**
+ * The bill actions table, read for executive actions only (PIPE-records-executive). The 2026-11
+ * dump's COPY statement lists its columns as `id, description, date, classification, "order",
+ * bill_id, organization_id`. It is kept apart from DUMP_TABLES, every table of which the votes
+ * ingest requires and reads; a run reads it by name through the same decoder.
+ */
+export const BILL_ACTION_TABLE: DumpTableSpec = {
+  table: 'opencivicdata_billaction',
+  columns: ['id', 'bill_id', 'organization_id', 'description', 'date', 'classification', 'order'],
+  readsRows: true,
+};
+
+/** The dump tables PIPE-records-executive reads beyond those of DUMP_TABLES. */
+export const EXECUTIVE_DUMP_TABLES: readonly DumpTableSpec[] = [BILL_ACTION_TABLE];
+
+/**
+ * The action classifications an executive action may carry; a bill action row holding none of
+ * them is dropped while the table streams.
+ */
+export const EXECUTIVE_ACTION_CLASSIFICATIONS = [
+  'executive-signature',
+  'executive-veto',
+  'executive-veto-line-item',
+  'became-law',
+  'veto-override-passage',
+] as const;
+export type ExecutiveActionClassification = (typeof EXECUTIVE_ACTION_CLASSIFICATIONS)[number];
+
 const SPEC_BY_TABLE: ReadonlyMap<DumpTableName, DumpTableSpec> = new Map(
-  DUMP_TABLES.map((spec) => [spec.table, spec]),
+  [...DUMP_TABLES, ...EXECUTIVE_DUMP_TABLES].map((spec) => [spec.table, spec]),
 );
 
-/** The columns stage 13 decodes from `table`. */
+/** The columns stage 13 decodes from `table` (DUMP_TABLES or EXECUTIVE_DUMP_TABLES). */
 export function dumpTableColumns(table: DumpTableName): readonly string[] {
   return SPEC_BY_TABLE.get(table)?.columns ?? [];
 }
@@ -624,4 +653,51 @@ export async function* decodeRestoredTable(
   if (columns === null) {
     throw new DumpTableMissing(table);
   }
+}
+
+// --- The bill actions table, filtered to executive actions ---
+
+/**
+ * The executive classifications a bill action row's `classification` array holds, in the order of
+ * EXECUTIVE_ACTION_CLASSIFICATIONS; empty when it holds none or is not an array literal.
+ */
+export function executiveClassesOf(row: DumpRow): ExecutiveActionClassification[] {
+  const value = row['classification'];
+  if (value === null || value === undefined) return [];
+  let classes: readonly string[];
+  try {
+    classes = parseTextArray(value);
+  } catch {
+    return [];
+  }
+  return EXECUTIVE_ACTION_CLASSIFICATIONS.filter((name) => classes.includes(name));
+}
+
+/** True for a bill action row that holds one of EXECUTIVE_ACTION_CLASSIFICATIONS. */
+export function isExecutiveBillAction(row: DumpRow): boolean {
+  const value = row['classification'];
+  if (value === null || value === undefined) return false;
+  // A cheap test first: most rows name no executive class at all.
+  if (!value.includes('executive-') && !value.includes('became-law') && !value.includes('veto-')) {
+    return false;
+  }
+  return executiveClassesOf(row).length > 0;
+}
+
+/**
+ * The bill actions table's byte range decoded as it streams, yielding only the rows that hold an
+ * executive classification and that `keep` accepts. `columns` is the order of the table's COPY
+ * statement. Nothing else of the table is held in memory or written to disk.
+ */
+export async function* decodeExecutiveBillActions(
+  range: Readable,
+  columns: readonly string[],
+  opts: { readonly dumpId: number; readonly intSize?: number },
+  keep: (row: DumpRow) => boolean = () => true,
+): AsyncGenerator<DumpRow> {
+  yield* decodeTable(range, columns, (row) => isExecutiveBillAction(row) && keep(row), {
+    table: BILL_ACTION_TABLE.table,
+    dumpId: opts.dumpId,
+    ...(opts.intSize === undefined ? {} : { intSize: opts.intSize }),
+  });
 }
