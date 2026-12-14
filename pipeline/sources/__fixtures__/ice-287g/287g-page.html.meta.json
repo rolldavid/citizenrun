@@ -1,0 +1,10 @@
+{
+  "url": "https://www.ice.gov/287g",
+  "fetchedAt": "2026-12-14T05:13:44.000Z",
+  "sha256": "7f1fd16f7464cd079ef3a76448cf9c2e715a507a5c0248a21ae177209e3ac36f",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "ab032e4935915e7d9907687a24f4736a7c82165979c8f8d800c10790d6b7454e",
+  "transformations": [
+    "cut to the part from 'Available agreements' to the 'Monthly Encounter Reports' heading, which holds the participating agencies link"
+  ]
+}

@@ -13,6 +13,7 @@ import { BDistrictSchema, BGeometrySchema, BJurisdictionSchema } from '@citizenr
 import { z } from 'zod';
 import { validateWebsite, websiteOutcome } from '../crawlers/website-validate.ts';
 import { bucketKeys } from '../lib/bucket.ts';
+import { resolve } from '../lib/confidence.ts';
 import { loadBoundarySources, loadUnitOverrides } from '../lib/data-files.ts';
 import type { BoundarySource, UnitOverride } from '../lib/data-files.ts';
 import { readStageMeta, readStageRows } from '../lib/runner.ts';
@@ -50,7 +51,7 @@ import {
   openDatasetFile,
   readEditionRecord,
 } from '../sources/dataset.ts';
-import { readGovFinance } from '../sources/gov-finance.ts';
+import { UNIT_FILE_LAYOUT, readGovFinance, totalThousands } from '../sources/gov-finance.ts';
 import type { GovFinanceInputs } from '../sources/gov-finance.ts';
 import {
   PL_DATASET,
@@ -83,6 +84,7 @@ import type { BlockSum } from './base/block-sums.ts';
 import { BUDGET_COUNTER, stateBudgets, writeBudgetConflicts } from './base/budgets.ts';
 import type { Budget, StateBudgets } from './base/budgets.ts';
 import { Coverage, CoverageRowSchema } from './base/coverage.ts';
+import { TOTAL_EXPENDITURE_CITATION } from './base/finance-items.ts';
 import {
   NAME_ONLY_LAYERS,
   STATE_WIDE_LAYERS,
@@ -887,7 +889,8 @@ export async function runState(
     schoolBudgets: await readSchoolBudgets(ctx),
     now: ctx.now,
   });
-  recordBudgets(ctx, state, budgeted, coverage, checks);
+  const stateBudget = stateGovernmentBudget(finance, fips, ctx.now);
+  recordBudgets(ctx, state, budgeted, stateBudget, coverage, checks);
   let parentUnmatched = 0;
   const jurisdictions: BJurisdiction[] = [];
   for (const unit of units) {
@@ -920,17 +923,20 @@ export async function runState(
   const statePopulation =
     acs.fileUrl === null ? null : acsPopulation(index, 'state', fips, acs.fileUrl, checkedAt);
   jurisdictions.push(
-    stateJurisdictionRow({
-      state,
-      name: nameOf(stateDistrict) ?? stateByCode(state).name,
-      population:
-        statePopulation === null
-          ? null
-          : { value: statePopulation.population, meta: statePopulation.meta },
-      register,
-      label: labelOf(stateDistrict),
-      checkedAt,
-    }),
+    withBudget(
+      stateJurisdictionRow({
+        state,
+        name: nameOf(stateDistrict) ?? stateByCode(state).name,
+        population:
+          statePopulation === null
+            ? null
+            : { value: statePopulation.population, meta: statePopulation.meta },
+        register,
+        label: labelOf(stateDistrict),
+        checkedAt,
+      }),
+      stateBudget,
+    ),
   );
 
   for (const id of needsSeed) {
@@ -963,15 +969,68 @@ export async function runState(
   return { files, checks, datasets: datasetEntries(ctx, used) };
 }
 
+/** The coverage counter of the state government's budget: 1 when the state row carries one. */
+export const STATE_GOVERNMENT_BUDGET_COUNTER = 'budgets:state_government';
+
+/** The Census Bureau's type code of a state government in the unit files. */
+const STATE_GOVERNMENT_TYPE = 0;
+
+/**
+ * The state government's budget: its total expenditure (direct plus intergovernmental) computed
+ * from its type 0 lines in the Individual Unit Files, by the same item codes as a local unit's,
+ * from the newest file whose state government states an expenditure line. Null when an item code
+ * is not classified, when a file holds more than one state government for the state, when none
+ * states expenditure, or when its net total is negative. Pure: reads no clock and writes nothing.
+ */
+export function stateGovernmentBudget(
+  finance: GovFinanceInputs,
+  fips: string,
+  now: Date,
+): Budget | null {
+  if (finance.unknownCodes.length > 0) return null;
+  for (const file of finance.unitFiles) {
+    const governments = [...(file.sums.units.get(fips)?.values() ?? [])].filter(
+      (unit) => unit.type === STATE_GOVERNMENT_TYPE,
+    );
+    if (governments.length > 1) return null;
+    const [unit] = governments;
+    if (unit === undefined || unit.expenditureItems === 0) continue;
+    const thousands = totalThousands(unit);
+    // Expenditure is net of recoveries; a net negative total is no budget.
+    if (thousands < 0) return null;
+    const resolved = resolve(
+      'budget_cents',
+      [
+        {
+          kind: 'computed',
+          value: thousands * UNIT_FILE_LAYOUT.centsPerUnit,
+          source_url: file.spec.url,
+          quote: `PID6 ${unit.pid6}: total expenditure ${String(thousands)} (${String(unit.year)})`,
+          rule_citation: TOTAL_EXPENDITURE_CITATION,
+          checked_at: file.checkedAt,
+        },
+      ],
+      now,
+      { keepSources: true },
+    );
+    return typeof resolved.value === 'number' && resolved.meta !== null
+      ? { cents: resolved.value, year: unit.year, meta: resolved.meta }
+      : null;
+  }
+  return null;
+}
+
 /** The budget step's checks and counters, added to the state's; the outcome is logged. */
 function recordBudgets(
   ctx: RunContext,
   state: string,
   budgeted: StateBudgets,
+  stateBudget: Budget | null,
   coverage: Coverage,
   checks: Check[],
 ): void {
   for (const [name, value] of budgeted.counters) coverage.set(name, value);
+  coverage.set(STATE_GOVERNMENT_BUDGET_COUNTER, stateBudget === null ? 0 : 1);
   checks.push(...budgeted.checks);
   ctx.log.info('budgets.state', {
     state,
@@ -983,6 +1042,7 @@ function recordBudgets(
     computed: budgeted.counters.get('budgets:computed') ?? 0,
     schoolFile: budgeted.counters.get('budgets:school_file') ?? 0,
     conflicts: budgeted.conflicts.length,
+    stateGovernment: stateBudget !== null,
   });
 }
 
@@ -1080,7 +1140,8 @@ export async function refreshBudgets(
     if (!BUDGET_COUNTER.test(row.name)) coverage.set(row.name, row.value);
   }
   const checks: Check[] = meta.checks.filter((check) => !check.name.startsWith('finance_'));
-  recordBudgets(ctx, state, budgeted, coverage, checks);
+  const stateBudget = stateGovernmentBudget(finance, fips, ctx.now);
+  recordBudgets(ctx, state, budgeted, stateBudget, coverage, checks);
 
   const files: StageResult['files'][number][] = [];
   for (const file of meta.files) {
@@ -1088,11 +1149,14 @@ export async function refreshBudgets(
       files.push(
         await opts.out.writeRows(
           file.name,
-          rows.map((row) =>
-            row.census_id === null || !unitKinds.has(row.kind)
+          rows.map((row) => {
+            if (row.kind === 'state' && row.source_key === stateKey(state)) {
+              return withBudget(row, stateBudget);
+            }
+            return row.census_id === null || !unitKinds.has(row.kind)
               ? row
-              : withBudget(row, budgeted.budgets.get(row.census_id) ?? null),
-          ),
+              : withBudget(row, budgeted.budgets.get(row.census_id) ?? null);
+          }),
         ),
       );
     } else if (file.name === 'coverage') {

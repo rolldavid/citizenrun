@@ -1,0 +1,18 @@
+[
+  {
+    "filerId": "ZX-F-1",
+    "sponsor": "FIXTURE VOTERS PAC",
+    "position": "support",
+    "amountCents": 200000,
+    "reportId": "ZX-S-1",
+    "date": "2026-04-01"
+  },
+  {
+    "filerId": "ZX-F-1",
+    "sponsor": "Fixture Voters PAC",
+    "position": "oppose",
+    "amountCents": 50000,
+    "reportId": "ZX-S-2",
+    "date": "2026-04-02"
+  }
+]

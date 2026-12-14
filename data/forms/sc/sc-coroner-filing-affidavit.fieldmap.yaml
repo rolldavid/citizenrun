@@ -1,0 +1,18 @@
+form_id: sc-coroner-filing-affidavit
+sha256: 862661a5415129f3a469d6f0a38801bb0e75bcf66eee69f077992a066446c752
+flatten: true
+rows_per_sheet: null
+# The candidate's and the notary's signatures are printed lines, not fields. The qualification
+# boxes, dates, years and counties are the candidate's own sworn statements and are left for the
+# candidate.
+never_fill: []
+fields:
+  - { pdf_name: Name, type: text, source: name, option_value: null, max_length: null, note: null }
+  - {
+      pdf_name: Address,
+      type: text,
+      source: address,
+      option_value: null,
+      max_length: null,
+      note: "The candidate's address, beside the signature.",
+    }

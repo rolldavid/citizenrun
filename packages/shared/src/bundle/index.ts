@@ -26,6 +26,7 @@ export type {
   BMemberAttendance,
   BRecordCommittee,
 } from './records-service-schemas.ts';
+export * from './records-executive-schemas.ts';
 export * from './filing-key.ts';
 export * from './fits-day-job.ts';
 export * from './completeness.ts';

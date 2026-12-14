@@ -1,0 +1,50 @@
+[
+  {
+    "EventItemId": 51001,
+    "EventItemEventId": 4102,
+    "EventItemAgendaNumber": "1",
+    "EventItemVersion": "1",
+    "EventItemAgendaNote": null,
+    "EventItemMinutesNote": null,
+    "EventItemActionName": "Adopted",
+    "EventItemPassedFlag": 1,
+    "EventItemPassedFlagName": "Pass",
+    "EventItemTitle": "Fixture matter 1",
+    "EventItemLastModifiedUtc": "2025-12-10T10:00:00.5",
+    "EventItemMatterId": 7001,
+    "EventItemMatterFile": "Fixture 7001",
+    "EventItemMatterName": "Fixture matter 1"
+  },
+  {
+    "EventItemId": 51002,
+    "EventItemEventId": 4102,
+    "EventItemAgendaNumber": "2",
+    "EventItemVersion": "1",
+    "EventItemAgendaNote": null,
+    "EventItemMinutesNote": null,
+    "EventItemActionName": "Continued",
+    "EventItemPassedFlag": null,
+    "EventItemPassedFlagName": null,
+    "EventItemTitle": "Fixture matter 2",
+    "EventItemLastModifiedUtc": "2025-12-10T10:00:00.5",
+    "EventItemMatterId": 7002,
+    "EventItemMatterFile": "Fixture 7002",
+    "EventItemMatterName": "Fixture matter 2"
+  },
+  {
+    "EventItemId": 51003,
+    "EventItemEventId": 4102,
+    "EventItemAgendaNumber": "3",
+    "EventItemVersion": null,
+    "EventItemAgendaNote": null,
+    "EventItemMinutesNote": null,
+    "EventItemActionName": null,
+    "EventItemPassedFlag": null,
+    "EventItemPassedFlagName": null,
+    "EventItemTitle": "Fixture matter 3",
+    "EventItemLastModifiedUtc": "2025-12-10T10:00:00.5",
+    "EventItemMatterId": null,
+    "EventItemMatterFile": null,
+    "EventItemMatterName": null
+  }
+]

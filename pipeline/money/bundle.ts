@@ -3,6 +3,8 @@
 // active override, the label changes, the cited filings, the reports, the pipeline-side gates, the
 // byte-stable files, the owner's private equal-treatment copy, ATTRIBUTION.md, the manifest, the
 // pointer, and with an artifact folder the promotion artifact; `last-bundle.json` is written last.
+// Every state scope whose newest `s07-money-state` output stands on its reviewed donor table
+// travels with the federal scope through the same overrides, gates, reports and manifest.
 // The topic tables of rule P travel in the bundle with their published aggregates; the
 // per-committee figures go only to `funding-private/` (INV-86). The pipeline never writes
 // a database and never places or releases a hold (INV-82).
@@ -54,6 +56,14 @@ import {
 } from './bundle-rows.ts';
 import type { BuildReport, MoneyRows, PreviousBundle, TopicOutput } from './bundle-rows.ts';
 import {
+  readStateInputs,
+  stateDonorDecisions,
+  stateInputHashes,
+  stateReportPaths,
+  withStateRows,
+} from './bundle-state.ts';
+import type { StateInput } from './bundle-state.ts';
+import {
   citedFileNumbers,
   moneyFilingsFrom,
   readSourcesFile,
@@ -90,8 +100,12 @@ export type { MoneyRows, PreviousBundle } from './bundle-rows.ts';
 /** `pipeline-state/funding/last-bundle.json`: the inputs of the last bundle this pipeline published. */
 export const LastBundleSchema = z.strictObject({
   version: z.string().regex(/^\d{8}T\d{6}Z-money$/),
-  // A stage file's name: an NDJSON file's `[a-z0-9_]` name, or a JSON file's (`topic-queues.json`).
-  inputs: z.record(z.string().regex(/^(?:[a-z0-9_]+|[a-z0-9][a-z0-9_-]*\.json)$/), Hex64Schema),
+  // A stage file's name: an NDJSON file's `[a-z0-9_]` name, or a JSON file's (`topic-queues.json`);
+  // a state run's file is named `s07-money-state/<ST>/<file>`.
+  inputs: z.record(
+    z.string().regex(/^(?:s07-money-state\/[A-Z]{2}\/)?(?:[a-z0-9_]+|[a-z0-9][a-z0-9_-]*\.json)$/),
+    Hex64Schema,
+  ),
   published_at: IsoInstantSchema,
 });
 export type LastBundle = z.infer<typeof LastBundleSchema>;
@@ -107,6 +121,8 @@ export type MoneyBundleOptions = {
   readonly topicFiles?: TopicStepInput['files'];
   /** The manifest's `rubric_version`; the greatest family version of `data/rubric/` when absent. */
   readonly rubricVersion?: string | null;
+  /** The root the state donor tables are read from; the repository root when absent. */
+  readonly repoRoot?: string;
 };
 
 export type MoneyBundleOutcome = { result: StageResult; published: string | null };
@@ -154,8 +170,20 @@ async function freeVersion(ctx: RunContext): Promise<string> {
   }
 }
 
+/** The inputs a bundle is built from: the funding output's files and each carried state's files. */
+function bundleInputs(funding: StageMeta, states: readonly StateInput[]): Record<string, string> {
+  return {
+    ...Object.fromEntries(funding.files.map((file) => [file.name, file.sha256])),
+    ...stateInputHashes(states),
+  };
+}
+
 /** Item 2: the reason to publish nothing, or null. */
-async function nothingNew(ctx: RunContext, funding: StageMeta): Promise<string | null> {
+async function nothingNew(
+  ctx: RunContext,
+  funding: StageMeta,
+  inputs: Readonly<Record<string, string>>,
+): Promise<string | null> {
   const outage = await newestFailure(ctx, BULK_STAGE_ID, MONEY_SCOPE);
   if (
     outage !== null &&
@@ -169,7 +197,6 @@ async function nothingNew(ctx: RunContext, funding: StageMeta): Promise<string |
     LastBundleSchema,
   );
   if (last !== null) {
-    const inputs = Object.fromEntries(funding.files.map((file) => [file.name, file.sha256]));
     const same =
       Object.keys(inputs).length === Object.keys(last.inputs).length &&
       Object.entries(inputs).every(([name, sha]) => last.inputs[name] === sha);
@@ -282,6 +309,30 @@ async function copyReports(
   return written;
 }
 
+/** Each carried state's link queue and run report, as the run wrote them (PIPE-money-reports). */
+async function copyStateReports(
+  ctx: RunContext,
+  version: string,
+  states: readonly StateInput[],
+): Promise<number> {
+  let written = 0;
+  for (const state of states) {
+    const paths = stateReportPaths(state.state);
+    for (const [path, bytes] of [
+      [paths.queue, state.queue],
+      [paths.report, state.report],
+    ] as const) {
+      await ctx.bucket.putBytes(
+        bucketKeys.fundingReportKey(version, path),
+        bytes,
+        'application/json',
+      );
+      written += 1;
+    }
+  }
+  return written;
+}
+
 type Encoded = { name: MoneyFileNameR7; bytes: Uint8Array; sha256: string; rows: number };
 
 function encodeAll(rows: MoneyRows): Encoded[] {
@@ -365,6 +416,7 @@ async function prepare(
   topicFiles: TopicStepInput['files'],
   exportsDir: string | null,
   holders: GateContext['currentOfficeholders'],
+  stateDonors: ReturnType<typeof stateDonorDecisions>,
 ): Promise<Prepared> {
   const now = ctx.now.toISOString();
   const build: MoneyRows = {
@@ -423,7 +475,12 @@ async function prepare(
     ...labelChanges(
       previous,
       rows,
-      changeCauses({ previous, overrides: loop.overrides.map((o) => o.override), files }),
+      changeCauses({
+        previous,
+        overrides: loop.overrides.map((o) => o.override),
+        files,
+        stateDonors,
+      }),
       ctx.today,
     ),
     ...topicLabelChanges(
@@ -518,6 +575,7 @@ export async function runMoneyBundle(
 ): Promise<MoneyBundleOutcome> {
   const files = opts.files ?? loadFundingFiles(repoRoot());
   const topicFiles = opts.topicFiles ?? loadTopicFiles(repoRoot());
+  const stateRoot = opts.repoRoot ?? repoRoot();
 
   // 1. The deployed loader's revision (PIPE-bundle-writer).
   const loader = await readLoader(ctx, BUNDLE_SCHEMA_REVISION);
@@ -533,7 +591,10 @@ export async function runMoneyBundle(
   if (fundingMeta === null) {
     return refused(ctx, `input:${FUNDING_STAGE}`, 'no complete output');
   }
-  const skip = await nothingNew(ctx, fundingMeta);
+  // The state scopes: each state's newest complete output built from its reviewed table.
+  const states = await readStateInputs(ctx, stateRoot);
+  const inputs = bundleInputs(fundingMeta, states);
+  const skip = await nothingNew(ctx, fundingMeta, inputs);
   if (skip !== null) {
     ctx.log.info('money.bundle_skipped', { reason: skip });
     return outcome([{ name: 'bundle_skipped', passed: true, detail: skip }], null);
@@ -568,10 +629,11 @@ export async function runMoneyBundle(
   const holders = await officeholders(ctx);
   const version = await freeVersion(ctx);
 
-  // 4 to 7: the dispute loop, the overrides, the label changes, the cited filings and the checks.
+  // 4 to 7: the dispute loop, the overrides, the label changes, the cited filings and the checks,
+  // over the federal rows with each carried state's rows after them.
   const prepared = await prepare(
     ctx,
-    funding,
+    { rows: withStateRows(funding.rows, states), facts: funding.facts },
     topics,
     previous,
     raw.lines,
@@ -579,6 +641,7 @@ export async function runMoneyBundle(
     topicFiles,
     opts.exportsDir,
     holders,
+    stateDonorDecisions(states),
   );
 
   // 8. The reports and the topic queues, before the gates decide, so a refused bundle still
@@ -590,7 +653,8 @@ export async function runMoneyBundle(
     topics.queues,
     prepared.disputeCounts,
   );
-  ctx.log.info('money.reports_copied', { version, files: reports });
+  const stateReports = await copyStateReports(ctx, version, states);
+  ctx.log.info('money.reports_copied', { version, files: reports + stateReports });
 
   const failed = prepared.checks.filter(blocking);
   if (failed.length > 0) {
@@ -607,7 +671,13 @@ export async function runMoneyBundle(
   let attribution: string;
   try {
     encoded = encodeAll(prepared.rows);
-    const datasets = await moneyDatasets(ctx, fundingMeta, raw.meta, funding.facts, prepared.rows);
+    const datasets = {
+      ...(await moneyDatasets(ctx, fundingMeta, raw.meta, funding.facts, prepared.rows)),
+    };
+    // Every state dataset used, with its edition and download date (CTL-81).
+    for (const state of states) {
+      Object.assign(datasets, state.meta.datasets);
+    }
     manifest = KindManifestSchema.parse({
       format: 'citizenrun-bundle',
       kind: 'money',
@@ -616,7 +686,7 @@ export async function runMoneyBundle(
       schema_revision: BUNDLE_SCHEMA_REVISION,
       created_at: ctx.now.toISOString(),
       git_sha: gitSha,
-      scopes: ['federal'],
+      scopes: ['federal', ...states.map((state) => state.state)],
       bodies: [],
       rule_version: null,
       rubric_version:
@@ -723,7 +793,7 @@ export async function runMoneyBundle(
     bucketKeys.fundingStateKey('last-bundle.json'),
     {
       version,
-      inputs: Object.fromEntries(fundingMeta.files.map((file) => [file.name, file.sha256])),
+      inputs,
       published_at: ctx.now.toISOString(),
     },
     LastBundleSchema,

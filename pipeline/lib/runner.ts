@@ -32,6 +32,7 @@ export type StageId =
   | 's07-money-conduits'
   | 's07-money-raw'
   | 's07-funding'
+  | 's07-money-state'
   | 's07-registration'
   | 's08-filings'
   | 's08-campaign-links'
@@ -43,9 +44,11 @@ export type StageId =
   | 's10-bundle'
   | 's13-records-congress'
   | 's13-records-openstates'
+  | 's13-records-local'
   | 's13-records'
   | 's13-own-words'
   | 's13-records-documents'
+  | 's13-records-executive'
   | 's13-records-committees';
 
 /** A two-letter state code, validated with StateCodeSchema; `US` is the code of the national steps. */
@@ -156,6 +159,7 @@ const StageIdSchema = z.enum([
   's07-money-conduits',
   's07-money-raw',
   's07-funding',
+  's07-money-state',
   's07-registration',
   's08-filings',
   's08-campaign-links',
@@ -167,9 +171,11 @@ const StageIdSchema = z.enum([
   's10-bundle',
   's13-records-congress',
   's13-records-openstates',
+  's13-records-local',
   's13-records',
   's13-own-words',
   's13-records-documents',
+  's13-records-executive',
   's13-records-committees',
 ]);
 

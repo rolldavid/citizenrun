@@ -187,6 +187,7 @@ async function writeServiceScopes(
       fixtureReports(scope),
       fixtureChecks(scope),
       fixtureDatasets(scope),
+      null,
       services[scope],
     );
   }

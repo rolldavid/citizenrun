@@ -880,3 +880,72 @@ describe('the person service shapes', () => {
     expect(names.has('committeeKey')).toBe(true);
   });
 });
+
+describe('the executive action row (E-REC-12, E-REC-13)', () => {
+  const ROW = {
+    key: 'exec:US:executive_order:99001',
+    kind: 'executive_order',
+    scope: 'US',
+    office: { id: '00000000-0000-7000-8000-000000000001', title: 'Fixture Chief Executive' },
+    person: { id: '00000000-0000-7000-8000-000000000002', name: 'Fixture Person' },
+    holderBasis: 'term_dates_and_source',
+    holderConflict: false,
+    date: '2025-02-03',
+    actionText: 'Signed',
+    identifier: 'E.O. 99001',
+    title: 'Fixture order',
+    number: '99001',
+    agreementModel: null,
+    measure: null,
+    links: [
+      { kind: 'source', url: 'https://fixture.example.gov/d/x', host: 'fixture.example.gov' },
+    ],
+    checkedAt: '2026-12-01T12:00:00.000Z',
+  } as const;
+
+  it('a row parses, with the holder unknown and with a measure', () => {
+    const { ExecutiveActionRowSchema } = record;
+    expect(ExecutiveActionRowSchema.parse(ROW)).toEqual(ROW);
+    const unknownHolder = { ...ROW, person: null, holderBasis: null, holderConflict: true };
+    expect(ExecutiveActionRowSchema.parse(unknownHolder)).toEqual(unknownHolder);
+    const bill = {
+      ...ROW,
+      kind: 'bill_signed',
+      measure: { key: 'congress:119:hr:9001', slug: 'fixture-measure' },
+    };
+    expect(ExecutiveActionRowSchema.parse(bill)).toEqual(bill);
+  });
+
+  it('an unknown kind, model, basis or link kind is refused', () => {
+    const { ExecutiveActionRowSchema } = record;
+    expect(ExecutiveActionRowSchema.safeParse({ ...ROW, kind: 'pardon' }).success).toBe(false);
+    expect(ExecutiveActionRowSchema.safeParse({ ...ROW, agreementModel: 'patrol' }).success).toBe(
+      false,
+    );
+    expect(ExecutiveActionRowSchema.safeParse({ ...ROW, holderBasis: 'name' }).success).toBe(false);
+    expect(
+      ExecutiveActionRowSchema.safeParse({
+        ...ROW,
+        links: [{ kind: 'scorecard', url: 'https://example.org/', host: 'example.org' }],
+      }).success,
+    ).toBe(false);
+  });
+
+  it('a row with a missing key is refused', () => {
+    const { ExecutiveActionRowSchema } = record;
+    const rest: Record<string, unknown> = { ...ROW };
+    delete rest['checkedAt'];
+    expect(ExecutiveActionRowSchema.safeParse(rest).success).toBe(false);
+  });
+
+  it('the query takes one kind, defaults limit to 20 and refuses limit 51', () => {
+    const { ExecutiveActionsQuerySchema } = record;
+    expect(ExecutiveActionsQuerySchema.parse({})).toEqual({ limit: 20 });
+    expect(ExecutiveActionsQuerySchema.parse({ kind: 'bill_vetoed', limit: '5' })).toEqual({
+      kind: 'bill_vetoed',
+      limit: 5,
+    });
+    expect(ExecutiveActionsQuerySchema.safeParse({ limit: '51' }).success).toBe(false);
+    expect(ExecutiveActionsQuerySchema.safeParse({ kind: 'proclamation' }).success).toBe(false);
+  });
+});

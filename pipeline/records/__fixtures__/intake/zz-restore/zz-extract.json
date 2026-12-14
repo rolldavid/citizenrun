@@ -1,0 +1,85 @@
+{
+  "month": "2026-11",
+  "url": "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump",
+  "last_modified": "Sun, 01 Nov 2026 01:37:31 GMT",
+  "fetched_at": "2026-11-02T00:00:00.000Z",
+  "source": "fetch",
+  "from": "2022-11-01",
+  "with_text": true,
+  "states": [
+    "ZY",
+    "ZZ"
+  ],
+  "person_columns": [
+    "id",
+    "name",
+    "given_name",
+    "family_name"
+  ],
+  "tables": {
+    "opencivicdata_jurisdiction": {
+      "rows_kept": 2,
+      "original_sha256": "89fc27316d916dd30efd7c0a7772bd6293c0b2df6da147b90ba8686caff290a1"
+    },
+    "opencivicdata_legislativesession": {
+      "rows_kept": 5,
+      "original_sha256": "11d2a4b3f8a77ca2c37be667f38e8389f90f40591f0eb229989ca9cabf1b6113"
+    },
+    "opencivicdata_organization": {
+      "rows_kept": 6,
+      "original_sha256": "8ab6033819d5319d564b1016225d1c1ecd2dc5ead232528cae3500da6163a646"
+    },
+    "opencivicdata_voteevent": {
+      "rows_kept": 28,
+      "original_sha256": "156f70b56996d9cd3a762d188c2e0443f50bfd02d878d654ea5a0b6d374a04da"
+    },
+    "opencivicdata_votecount": {
+      "rows_kept": 55,
+      "original_sha256": "ac146bc6b298045f3b59f527a1aaed38a6d9adeb7351832805d56ff989f31024"
+    },
+    "opencivicdata_personvote": {
+      "rows_kept": 88,
+      "original_sha256": "45eacf16fa69c2cfbd5d34519fa316e78559cc23cb940885b272f21726c5a6f7"
+    },
+    "opencivicdata_person": {
+      "rows_kept": 9,
+      "original_sha256": "e88201fe9a35f7ce66ac568ddd6d50135f02e8bf6c5f93c26524792051dd4d2a"
+    },
+    "opencivicdata_personidentifier": {
+      "rows_kept": 1,
+      "original_sha256": "95eccf37ab2520d360ad9635046e33949fc3ba52121a17b4a0e7b67b52894317"
+    },
+    "opencivicdata_membership": {
+      "rows_kept": 13,
+      "original_sha256": "55d40cf59916c18d1b688650843bee1d458341cf2eda62a5cec50d173976c5f1"
+    },
+    "opencivicdata_votesource": {
+      "rows_kept": 28,
+      "original_sha256": "ef5ac8c67e7587f1b310c4d4ad69e453d248ffc9cab600c95cf278e7a32c8f59"
+    },
+    "opencivicdata_bill": {
+      "rows_kept": 8,
+      "original_sha256": "dacb1b87f1b19556c64d57239efaa919ffa609656e2a1e7b922e415dcda65afa"
+    },
+    "opencivicdata_billabstract": {
+      "rows_kept": 3,
+      "original_sha256": "cb7ffe553a5d607146c836fb430563845c338c29f962213df217580c19c528db"
+    },
+    "opencivicdata_billversion": {
+      "rows_kept": 4,
+      "original_sha256": "b96d03a2f5bbcd3b4317ce72ccba6506ab523abd1045ece8c9b1e4bddf8b49dc"
+    },
+    "opencivicdata_billsponsorship": {
+      "rows_kept": 4,
+      "original_sha256": "da53a3e045ac6917ac26bd0516bf6a21ca9f394b7a1fa109104ca8648dbda21e"
+    },
+    "opencivicdata_billsource": {
+      "rows_kept": 6,
+      "original_sha256": "891ca612c3b9dade92b49c285a336a6ae3507c287d79e70e4a049fdebe585e06"
+    },
+    "opencivicdata_searchablebill": {
+      "rows_kept": 3,
+      "original_sha256": "87442fd80cf7999f1f3f69ecc352f80c2c0afeab333d1089caa1fb0c80893575"
+    }
+  }
+}

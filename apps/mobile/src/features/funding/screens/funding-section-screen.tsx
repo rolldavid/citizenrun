@@ -15,7 +15,12 @@ import { Screen } from '@/ui/components/screen';
 import { SectionHeader } from '@/ui/components/section-header';
 import { Skeleton } from '@/ui/components/skeleton';
 import { presentFundingPeriod, presentMoneyRowDetail } from '@/ui/present/present-funding';
-import type { FundingT, ReportControl, ShowAllState } from '@/ui/present/present-funding';
+import type {
+  FundingT,
+  ReportControl,
+  ShowAllState,
+  TopicRowsGroupState,
+} from '@/ui/present/present-funding';
 import { presentLine } from '@/ui/present/present-line';
 import { reportControl } from '@/ui/present/present-report-sheet';
 import { size, space } from '@/ui/tokens';
@@ -112,7 +117,7 @@ function worded(line: RenderedLine | null, t: FundingT): { text: string | null; 
   return { text, dropped: text === null ? 1 : 0 };
 }
 
-/** The row with this key among the rows the section holds: a short list, or a group's loaded pages. */
+/** The row with this key among the rows the section holds: a short list, a group's loaded pages, or named topic rows. */
 function findRow(data: FundingSectionData, key: string): MoneyRow | null {
   for (const period of data.money.periods) {
     for (const group of period.groups) {
@@ -123,6 +128,12 @@ function findRow(data: FundingSectionData, key: string): MoneyRow | null {
   for (const entry of Object.values(data.all)) {
     const row = entry.rows.find((each) => each.key === key);
     if (row !== undefined) return row;
+  }
+  if (data.committees !== null) {
+    for (const entry of Object.values(data.committees.rows)) {
+      const row = entry.rows.find((each) => each.key === key);
+      if (row !== undefined) return row;
+    }
   }
   return null;
 }
@@ -138,7 +149,7 @@ function focusedRow(data: FundingSectionData): MoneyRow | null {
 
 /** A report control that closes the row's detail before it opens the sheet: one overlay at a time. */
 function afterClosing(control: ReportControl, close: () => void): ReportControl {
-  if (control === null || 'href' in control) {
+  if (control === null || 'href' in control || 'disabled' in control) {
     return control;
   }
   return {
@@ -150,11 +161,13 @@ function afterClosing(control: ReportControl, close: () => void): ReportControl 
   };
 }
 
+const nothing = (): void => undefined;
+
 /**
  * The section with its answer: every line as the server sent it, in its order. The screen holds
  * what is visual only: which groups stand open and which row's detail is shown.
  */
-function FundingReady({ data }: { data: FundingSectionData }): JSX.Element {
+function FundingReady({ data, stale }: { data: FundingSectionData; stale: boolean }): JSX.Element {
   const { t, funding, report: reportT, ctx } = useFundingWords();
   const { money, selectedCycle, focus } = data;
 
@@ -198,9 +211,34 @@ function FundingReady({ data }: { data: FundingSectionData }): JSX.Element {
       showAll[group] = data.all[key];
       if (expanded.has(key)) open.add(group);
     }
+    let topicRows: Partial<Record<'campaign' | 'earmarked', TopicRowsGroupState<MoneyRow>>> | null =
+      null;
+    let firstTopicRowKey: string | null = null;
+    if (data.committees !== null) {
+      const campaign = data.committees.rows[allKey(cycle, 'campaign')];
+      const earmarked = data.committees.rows[allKey(cycle, 'earmarked')];
+      topicRows = {
+        ...(campaign === undefined ? {} : { campaign }),
+        ...(earmarked === undefined ? {} : { earmarked }),
+      };
+      if (focus?.param === 'committees') {
+        const first =
+          campaign?.status === 'ready' && campaign.rows.length > 0
+            ? campaign.rows[0]
+            : earmarked?.status === 'ready' && earmarked.rows.length > 0
+              ? earmarked.rows[0]
+              : undefined;
+        firstTopicRowKey = first?.key ?? null;
+      }
+    }
     const presented = presentFundingPeriod<MoneyRow, MoneyGroupName>(period, funding, ctx, {
       testID: FUNDING_TEST_IDS.sectionPeriod,
-      focusedRowKey: focus?.param === 'row' ? focus.value : null,
+      focusedRowKey:
+        focus?.param === 'row'
+          ? focus.value
+          : focus?.param === 'committees'
+            ? firstTopicRowKey
+            : null,
       onOpenRow: (row) => {
         setDetail({ key: row.key, open: true });
       },
@@ -217,7 +255,9 @@ function FundingReady({ data }: { data: FundingSectionData }): JSX.Element {
         setExpanded((current) => new Set([...current].filter((each) => each !== key)));
       },
       noneReport: (which) =>
-        reportControl(data.report, period.noneReportTargets[which], money.name, reportT),
+        reportControl(data.report, period.noneReportTargets[which], money.name, reportT, stale),
+      topicRows,
+      onClearTopicRows: data.committees?.onClear ?? nothing,
     });
     periodDropped = presented.dropped;
     periodProps = presented.props;
@@ -244,7 +284,7 @@ function FundingReady({ data }: { data: FundingSectionData }): JSX.Element {
           onClose: closeDetail,
           onOpenLink: data.onOpenLink,
           report: afterClosing(
-            reportControl(data.report, row.reportTarget, row.committee.name, reportT),
+            reportControl(data.report, row.reportTarget, row.committee.name, reportT, stale),
             closeDetail,
           ),
           // No share control: the app has no share menu to offer the row's link from.
@@ -295,7 +335,7 @@ export function FundingSectionBlock({ model }: { model: FundingSectionModel }): 
     case 'error':
       return <FundingFailed code={model.code} onRetry={model.onRetry} />;
     case 'ready':
-      return <FundingReady data={model.data} />;
+      return <FundingReady data={model.data} stale={model.stale} />;
     default:
       return assertNever(model);
   }

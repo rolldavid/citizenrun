@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-05-11 21:02:53.886072+00",
+      "2024-05-11 21:02:53.886096+00",
+      "{}",
+      "ocd-vote/014fed2a-0c92-452f-ba69-6ca13182fef9",
+      "",
+      "FINAL PASSAGE",
+      "{passage}",
+      "2024-05-10",
+      "pass",
+      "ocd-bill/b19983e2-a0c4-4a40-9616-b0a75a70ed8c",
+      null,
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "ocd-organization/fe33521e-3c48-445a-adf7-75ff8a7674e4",
+      "0",
+      "https://legislature.maine.gov/LawMakerWeb/rollcall.asp?ID=280088788&chamber=Senate&serialnumber=804"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "8723a0e0-b907-47d9-8ccf-5889b5187e5c",
+        "yes",
+        "20",
+        "ocd-vote/014fed2a-0c92-452f-ba69-6ca13182fef9"
+      ],
+      [
+        "b69a82aa-0ad6-4e01-9e76-ecace956f3af",
+        "no",
+        "11",
+        "ocd-vote/014fed2a-0c92-452f-ba69-6ca13182fef9"
+      ],
+      [
+        "39762410-3c12-4965-b94f-04921251a97c",
+        "other",
+        "4",
+        "ocd-vote/014fed2a-0c92-452f-ba69-6ca13182fef9"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-04-15 05:17:34.250949+00",
+      "2024-11-20 16:22:22.718267+00",
+      "{\"ld_number\": \"LD 1710\"}",
+      "ocd-bill/b19983e2-a0c4-4a40-9616-b0a75a70ed8c",
+      "LD 1710",
+      "An Act To Establish The Maine Rental Assistance And Guarantee Program And Amend The Laws Regarding Tenants And The Municipal General Assistance Program",
+      "{bill}",
+      "{\"ASSISTANCE PROGRAM\",HOUSING,RENTAL}",
+      "ocd-organization/a26314f0-dc6f-4cfc-99ca-dee4bafc9d4c",
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "2023-04-18",
+      "2024-11-20",
+      "Died in Possession of the Governor Upon Conclusion of the 131st Legislature and PLACED IN THE LEGISLATIVE FILES. (DEAD)",
+      "2024-05-10",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "de498167-7b50-406f-bd36-9143c349218d",
+        "Documents and Disposition",
+        "",
+        "ocd-bill/b19983e2-a0c4-4a40-9616-b0a75a70ed8c",
+        "{}",
+        ""
+      ],
+      [
+        "34aa4ebb-c8cb-4451-b698-fd4ee3c9bd8a",
+        "Adopted Amendments",
+        "",
+        "ocd-bill/b19983e2-a0c4-4a40-9616-b0a75a70ed8c",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

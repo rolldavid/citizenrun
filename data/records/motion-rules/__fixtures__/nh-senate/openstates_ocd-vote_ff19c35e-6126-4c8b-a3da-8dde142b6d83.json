@@ -1,0 +1,116 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-03-18 02:03:59.759014+00",
+      "2023-12-07 08:10:39.530889+00",
+      "{}",
+      "ocd-vote/ff19c35e-6126-4c8b-a3da-8dde142b6d83",
+      "",
+      "Laid on Table",
+      "{passage}",
+      "2023-03-16T00:00:00-04:00",
+      "fail",
+      "ocd-bill/58c94366-01c4-496a-ae55-816205055336",
+      null,
+      "5a852c09-afa9-420d-b9c0-e471d94b5e1d",
+      "ocd-organization/c95932a0-2ac1-4f14-a0c4-ade8568daac6",
+      "0",
+      "2023S26"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "7e0e132c-1ca5-43c9-88b6-991c14c92311",
+        "yes",
+        "12",
+        "ocd-vote/ff19c35e-6126-4c8b-a3da-8dde142b6d83"
+      ],
+      [
+        "be6d65e2-d284-45d0-a0b5-863d5133cc2a",
+        "no",
+        "12",
+        "ocd-vote/ff19c35e-6126-4c8b-a3da-8dde142b6d83"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-25 02:02:30.955198+00",
+      "2023-11-27 06:04:48.927614+00",
+      "{\"_code\": \"\"}",
+      "ocd-bill/58c94366-01c4-496a-ae55-816205055336",
+      "SB 203",
+      "relative to the board of manufactured housing.",
+      "{bill}",
+      "{}",
+      "ocd-organization/c95932a0-2ac1-4f14-a0c4-ade8568daac6",
+      "5a852c09-afa9-420d-b9c0-e471d94b5e1d",
+      "2023-01-24",
+      "2023-06-15",
+      "House Refuses to Accede to Senate Request for CofC (Rep. C. McGuire): MA VV 06/15/2023  HJ 16  P. 11",
+      "2023-05-04",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "9f089504-a0f6-479d-b7a3-2f20c4f36f1d",
+        "Amendment #2023-1365h",
+        "",
+        "ocd-bill/58c94366-01c4-496a-ae55-816205055336",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

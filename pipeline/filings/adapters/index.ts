@@ -20,10 +20,12 @@ import { mtSos } from './mt-sos/adapter.ts';
 import { ncSbe } from './nc-sbe/adapter.ts';
 import { neSos } from './ne-sos/adapter.ts';
 import { nhSos } from './nh-sos/adapter.ts';
+import { njSos } from './nj-sos/adapter.ts';
 import { nmSos } from './nm-sos/adapter.ts';
 import { makeTableAdapter } from './table/adapter.ts';
 import { loadTableAdapterConfigs } from './table/config.ts';
 import type { TableAdapterConfig } from './table/config.ts';
+import { scEc } from './sc-ec/adapter.ts';
 import { tnSos } from './tn-sos/adapter.ts';
 import { txFinance } from './tx-finance/adapter.ts';
 import { txSos } from './tx-sos/adapter.ts';
@@ -51,7 +53,9 @@ export const FILING_ADAPTERS: readonly FilingAdapter[] = [
   ncSbe,
   neSos,
   nhSos,
+  njSos,
   nmSos,
+  scEc,
   tnSos,
   txFinance,
   txSos,

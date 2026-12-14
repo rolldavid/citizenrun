@@ -10,7 +10,7 @@ import { dirname, join } from 'node:path';
 import {
   KindManifestSchema,
   KindPointerSchema,
-  RECORDS_FILES_R18,
+  RECORDS_FILES_R19,
   RECORDS_FILES_R7,
   RECORDS_FILE_PART,
   RECORDS_ROW_SCHEMAS,
@@ -81,8 +81,9 @@ const TMP_DIR = '.records-tmp';
 /** The per-body checks of a records manifest, `<prefix>:<body key>`. */
 const PER_BODY_PREFIXES = ['motion_rules', 'recall', 'people_missing'] as const;
 
-const isRecordsFile = (name: string): name is (typeof RECORDS_FILES_R18)[number] =>
-  (RECORDS_FILES_R18 as readonly string[]).includes(name);
+/** The files the pipeline's records writer composes: every revision 19 file but the executive actions. */
+const isRecordsFile = (name: string): name is RecordsBundleFileName =>
+  name !== 'executive_actions' && (RECORDS_FILES_R19 as readonly string[]).includes(name);
 
 /** The committee and attendance files: checked like every file, and kept by no sample. */
 const SERVICE_FILES: ReadonlySet<string> = new Set([

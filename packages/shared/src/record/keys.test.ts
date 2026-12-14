@@ -11,6 +11,7 @@ import {
   claimKey,
   congressMeasureKey,
   congressMeasureTypeOf,
+  executiveActionKey,
   familyKey,
   measureLabelKey,
   measureSlug,
@@ -25,6 +26,7 @@ import {
   parseClaimKey,
   parseCommitteeKey,
   parseCommitteeSeatKey,
+  parseExecutiveActionKey,
   parseFamilyKey,
   parseMeasureKey,
   parseMeasureLabelKey,
@@ -589,5 +591,109 @@ describe('committee and attendance keys', () => {
     expect(parseAttendanceKey('us-house||term')).toBeNull();
     expect(parseAttendanceKey('us-house|bioguide:X000001|c007')).toBeNull();
     expect(parseAttendanceKey('xx-house|bioguide:X000001|term')).toBeNull();
+  });
+});
+
+describe('executive action keys', () => {
+  const ROUND_TRIPS: [Parameters<typeof executiveActionKey>[0], string][] = [
+    [
+      { scope: 'US', kind: 'bill_signed', ref: 'congress:119:hr:2102' },
+      'exec:US:bill_signed:congress:119:hr:2102',
+    ],
+    [
+      { scope: 'US', kind: 'bill_vetoed', ref: 'congress:118:sjres:9' },
+      'exec:US:bill_vetoed:congress:118:sjres:9',
+    ],
+    [
+      { scope: 'ZZ', kind: 'bill_line_item_veto', ref: `openstates:${BILL}` },
+      `exec:ZZ:bill_line_item_veto:openstates:${BILL}`,
+    ],
+    [
+      { scope: 'US', kind: 'bill_pocket_veto', ref: 'congress:118:hr:7' },
+      'exec:US:bill_pocket_veto:congress:118:hr:7',
+    ],
+    [
+      { scope: 'ZZ', kind: 'bill_became_law_unsigned', ref: `openstates:${BILL}` },
+      `exec:ZZ:bill_became_law_unsigned:openstates:${BILL}`,
+    ],
+    [
+      { scope: 'ZZ', kind: 'veto_overridden', ref: `openstates:${BILL}@2025-04-02` },
+      `exec:ZZ:veto_overridden:openstates:${BILL}@2025-04-02`,
+    ],
+    [{ scope: 'US', kind: 'executive_order', ref: '14148' }, 'exec:US:executive_order:14148'],
+    [
+      { scope: 'US', kind: 'tie_breaking_vote', ref: 'senate:119:1:72' },
+      'exec:US:tie_breaking_vote:senate:119:1:72',
+    ],
+    [
+      { scope: 'ZZ', kind: 'agreement_287g', ref: 'fixture-county-sheriff@2025-02-20' },
+      'exec:ZZ:agreement_287g:fixture-county-sheriff@2025-02-20',
+    ],
+    [
+      { scope: 'ZZ', kind: 'matter_vetoed', ref: 'legistar:fixture-city:4410@2025-06-11' },
+      'exec:ZZ:matter_vetoed:legistar:fixture-city:4410@2025-06-11',
+    ],
+  ];
+
+  it.each(ROUND_TRIPS.map(([parts, key]) => [parts.kind, parts, key] as const))(
+    '%s round-trips',
+    (_kind, parts, key) => {
+      expect(executiveActionKey(parts)).toBe(key);
+      expect(parseExecutiveActionKey(key)).toEqual(parts);
+    },
+  );
+
+  it('covers every kind', () => {
+    expect(new Set(ROUND_TRIPS.map(([parts]) => parts.kind)).size).toBe(10);
+  });
+
+  it('a key over 300 characters is refused by the builder and the parser', () => {
+    const ref = '9'.repeat(300 - 'exec:US:executive_order:'.length);
+    expect(executiveActionKey({ scope: 'US', kind: 'executive_order', ref })).toHaveLength(300);
+    expect(() =>
+      executiveActionKey({ scope: 'US', kind: 'executive_order', ref: `${ref}9` }),
+    ).toThrow(RangeError);
+    expect(parseExecutiveActionKey(`exec:US:executive_order:${ref}9`)).toBeNull();
+  });
+
+  it('a reference of the wrong form for its kind is refused', () => {
+    expect(() =>
+      executiveActionKey({ scope: 'US', kind: 'bill_signed', ref: 'senate:119:1:72' }),
+    ).toThrow(RangeError);
+    expect(() =>
+      executiveActionKey({ scope: 'US', kind: 'veto_overridden', ref: 'congress:118:hr:7' }),
+    ).toThrow(RangeError);
+    expect(() =>
+      executiveActionKey({
+        scope: 'ZZ',
+        kind: 'agreement_287g',
+        ref: 'Fixture Sheriff@2025-02-20',
+      }),
+    ).toThrow(RangeError);
+    expect(() =>
+      executiveActionKey({
+        scope: 'ZZ',
+        kind: 'matter_vetoed',
+        ref: 'legistar:fixture-city:4410@2025-02-30',
+      }),
+    ).toThrow(RangeError);
+    expect(() =>
+      executiveActionKey({ scope: 'US', kind: 'tie_breaking_vote', ref: 'congress:119:hr:2102' }),
+    ).toThrow(RangeError);
+    expect(() => executiveActionKey({ scope: 'US', kind: 'executive_order', ref: '' })).toThrow(
+      RangeError,
+    );
+    expect(() => executiveActionKey({ scope: 'us', kind: 'executive_order', ref: '1' })).toThrow(
+      RangeError,
+    );
+  });
+
+  it('the parser returns null for anything that is not exactly the form', () => {
+    expect(parseExecutiveActionKey('exec:US:proclamation:10886')).toBeNull();
+    expect(parseExecutiveActionKey('exec:USA:executive_order:14148')).toBeNull();
+    expect(parseExecutiveActionKey('exec:US:executive_order:')).toBeNull();
+    expect(parseExecutiveActionKey('exec:US:bill_signed:congress:119:hr')).toBeNull();
+    expect(parseExecutiveActionKey('US:executive_order:14148')).toBeNull();
+    expect(parseExecutiveActionKey('exec:US:executive_order:14 148')).toBeNull();
   });
 });

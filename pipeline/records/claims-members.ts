@@ -1,6 +1,7 @@
 // Body members and the completeness check (PIPE-records-claims steps 1 and 6; PC12B-44): one
-// `record_body_members` row per person with a linked row in the window, measured against the
-// member's own service, with tally-only roll calls left out. Pure.
+// `record_body_members` row per current member with a linked row in the window, and an earlier
+// member's row only through a reviewed earlier-office link (DATA-records-prior-office), measured
+// against the member's own service, with tally-only roll calls left out. Pure.
 import {
   BRecordBodyMemberSchema,
   type BMemberVote,
@@ -36,6 +37,16 @@ export type MembersInput = {
   readonly service: readonly ServiceWindow[];
   /** Person key -> office key: the body's current officeholders. */
   readonly current: ReadonlyMap<string, string>;
+  /** Person key -> reviewed window in this body (applyPriorOfficeLinks().windows); absent reads as none. */
+  readonly priorOffice?: ReadonlyMap<string, { readonly from: string; readonly to: string }>;
+};
+
+export type BodyMembersResult = {
+  readonly members: MemberRow[];
+  readonly counts: {
+    /** A reviewed link to the body the person sits in now: the person is current. */
+    readonly prior_office_current: number;
+  };
 };
 
 /** The options that are a recorded vote cast (the summary's T). */
@@ -68,6 +79,17 @@ export function serviceFromVotes(
 }
 
 export function buildBodyMembers(i: MembersInput): MemberRow[] {
+  return buildBodyMembersCounted(i).members;
+}
+
+/**
+ * The body's member rows with their counts. A current officeholder gets the current row (a
+ * reviewed link to the same body changes nothing). A person who is not current gets a row only
+ * through a reviewed earlier-office link: `is_current` false, no office key, the days clipped to
+ * the link's window and the body's window, the counts taken over those days. Every other former
+ * member gets no row (DATA-records-prior-office).
+ */
+export function buildBodyMembersCounted(i: MembersInput): BodyMembersResult {
   const inWindow = i.chamberRollCalls.filter((rollCall) => rollCall.date >= i.body.windowFrom);
   const dateOf = new Map(inWindow.map((rollCall) => [rollCall.key, rollCall.date] as const));
   const rowsOf = new Map<string, Map<string, MemberVoteRow['option']>>();
@@ -80,25 +102,37 @@ export function buildBodyMembers(i: MembersInput): MemberRow[] {
     rowsOf.set(vote.personKey, rows);
   }
   const serviceOf = new Map(i.service.map((window) => [window.personKey, window] as const));
+  const priorOffice = i.priorOffice ?? new Map<string, { from: string; to: string }>();
   const withVotes = inWindow.filter((rollCall) => rollCall.hasMemberVotes);
   const members: MemberRow[] = [];
+  let priorOfficeCurrent = 0;
   for (const [personKey, rows] of rowsOf) {
-    const linkedDates = [...rows.keys()].flatMap((key) => {
-      const date = dateOf.get(key);
-      return date === undefined ? [] : [date];
-    });
-    const firstLinked = linkedDates.reduce(minDate);
-    const lastLinked = linkedDates.reduce(maxDate);
-    const service = serviceOf.get(personKey);
-    const firstDay = maxDate(service?.firstDay ?? firstLinked, i.body.windowFrom);
     const office = i.current.get(personKey);
+    const link = priorOffice.get(personKey);
+    const service = serviceOf.get(personKey);
+    let firstDay: string;
     let lastDay: string | null = null;
-    if (office === undefined) {
-      const end = service?.lastDay ?? lastLinked;
-      lastDay = end < firstDay ? firstDay : end;
+    if (office !== undefined) {
+      if (link !== undefined) {
+        priorOfficeCurrent += 1; // a link to the body the person sits in now is no earlier office
+      }
+      const linkedDates = [...rows.keys()].flatMap((key) => {
+        const date = dateOf.get(key);
+        return date === undefined ? [] : [date];
+      });
+      firstDay = maxDate(service?.firstDay ?? linkedDates.reduce(minDate), i.body.windowFrom);
+    } else if (link !== undefined) {
+      firstDay = maxDate(maxDate(service?.firstDay ?? link.from, link.from), i.body.windowFrom);
+      lastDay = minDate(service?.lastDay ?? link.to, link.to);
+      if (lastDay < firstDay) {
+        continue; // the reviewed service lies wholly before the body's window
+      }
+    } else {
+      continue; // a former member with no reviewed link has no row
     }
+    const end = lastDay;
     const served = withVotes.filter(
-      (rollCall) => rollCall.date >= firstDay && (lastDay === null || rollCall.date <= lastDay),
+      (rollCall) => rollCall.date >= firstDay && (end === null || rollCall.date <= end),
     );
     let linked = 0;
     let cast = 0;
@@ -132,7 +166,8 @@ export function buildBodyMembers(i: MembersInput): MemberRow[] {
     }
     members.push(row.data);
   }
-  return members.sort((a, b) => byteOrder(a.source_key, b.source_key));
+  members.sort((a, b) => byteOrder(a.source_key, b.source_key));
+  return { members, counts: { prior_office_current: priorOfficeCurrent } };
 }
 
 /** PC12B-34: more than half of the body's current members complete (all members when none is current). */

@@ -1,0 +1,11 @@
+{
+  "url": "https://www.nj.gov/state/elections/election-information-2026.shtml",
+  "fetchedAt": "2026-11-29T17:44:29.811Z",
+  "sha256": "b4f38c2b42cab97588c4a58e07f508b263d917d0b2e22f70771d98661218eae0",
+  "contentType": "text/plain",
+  "originalSha256": "478acb7afbfcda0b0a44e49e257a73f56c744fb340818b7fc733b94adbe4dcc2",
+  "transformations": [
+    "the cut file nj-sos-2026-11-29.txt, with every transformation its sidecar lists",
+    "the first part header's marker #PART renamed #SECTION"
+  ]
+}

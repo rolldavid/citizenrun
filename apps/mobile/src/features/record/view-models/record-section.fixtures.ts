@@ -1,0 +1,597 @@
+import type { PersonRecord, RecordTopic } from '@citizenrun/shared';
+import type { RenderedLine } from '@citizenrun/shared/record';
+
+import { noop } from '@/lib/view-models/__fixtures__/common';
+
+import type { ShareMenuViewModel } from '../data/share';
+
+import { RECORD_COVERAGE_HREF, RECORD_METHOD_HREF, topicListHref } from './constants';
+import {
+  COMMITTEE_A,
+  COMMITTEE_B,
+  COMMITTEE_C,
+  COMMITTEE_D,
+  DANA,
+  FIXTURE_THROUGH,
+  HOUSE,
+  LEE,
+  NEWER_LINE,
+  SENATE,
+  TOPIC_A,
+  TOPIC_A_LONG,
+  TOPIC_B,
+  TOPIC_C,
+  TOPIC_D,
+  asOf,
+  body,
+  family,
+  line,
+  moneyLine,
+  quote,
+  record,
+  reply,
+  topic,
+} from './record-fixture-builders';
+import type { FixturePerson, FixtureTopic } from './record-fixture-builders';
+import { fundingTopicHref } from './record-section.build';
+import type {
+  RecordSectionData,
+  RecordSectionModel,
+  ReplyEditorState,
+} from './record-section.types';
+import { reportIdleSignedIn, reportOpenClaim } from './report-flow-states';
+import type { SectionState } from './shared.types';
+
+// The Record section's states (RecordSectionModel). Every person, body, topic, measure and committee
+// is invented; the lines are the server's templates with their values, so each screenshot shows the
+// catalog's words.
+
+const SHARE_MENU_CLOSED: ShareMenuViewModel = {
+  open: false,
+  items: [],
+  notice: null,
+  onSelect: noop,
+  onClose: noop,
+};
+
+const HISTORY_CLOSED: RecordSectionData['quoteHistory'] = {
+  issueId: null,
+  quotes: { items: [], status: 'loading', onEndReached: noop, onRetryMore: noop },
+  onOpen: noop,
+  onClose: noop,
+};
+
+function data(
+  answer: PersonRecord,
+  over: Partial<RecordSectionData> & { person?: FixturePerson } = {},
+): RecordSectionData {
+  const { person = DANA, ...rest } = over;
+  return {
+    record: answer,
+    personName: person.name,
+    fundingHref: (input) => fundingTopicHref(person.slug, input),
+    topicListHref,
+    quoteHistory: HISTORY_CLOSED,
+    reply: null,
+    focus: null,
+    report: reportIdleSignedIn,
+    share: { onShare: noop },
+    shareMenu: SHARE_MENU_CLOSED,
+    onOpenLink: noop,
+    methodHref: RECORD_METHOD_HREF,
+    coverageHref: RECORD_COVERAGE_HREF,
+    ...rest,
+  };
+}
+
+function ready(
+  answer: PersonRecord,
+  over: Partial<RecordSectionData> & { person?: FixturePerson } = {},
+  state: { stale?: boolean } = {},
+): SectionState<RecordSectionData> {
+  return {
+    status: 'ready',
+    data: data(answer, over),
+    refreshing: false,
+    stale: state.stale ?? false,
+  };
+}
+
+/** The owner's editor, closed unless stated. */
+function editor(over: Partial<ReplyEditorState> = {}): ReplyEditorState {
+  return {
+    issueId: null,
+    text: '',
+    status: 'idle',
+    errorCode: null,
+    otherTopics: [
+      { issueId: TOPIC_C.issueId, topicName: TOPIC_C.name },
+      { issueId: TOPIC_D.issueId, topicName: TOPIC_D.name },
+    ],
+    onOpen: noop,
+    onSave: noop,
+    onRemove: noop,
+    onClose: noop,
+    ...over,
+  };
+}
+
+const SENATE_NAME = SENATE.name;
+
+/** A directed family's direction line, for or against the measures that would `phrase`. */
+function directionLine(x: number, count: number, phrase: string): RenderedLine {
+  return line('record.direction_line', {
+    x,
+    count,
+    phrase,
+    firstYear: 2023,
+    lastYear: 2025,
+    body: SENATE_NAME,
+  });
+}
+
+// Topic A of the senator: nine votes, every one a vote for a measure that would end the program,
+// each decided on a motion to bring it to a vote, none passed by the body.
+const NINE_REVERSES = family({
+  topic: TOPIC_A,
+  reverses: { for: 9, of: 9 },
+  kSide: 0,
+  mCounted: 9,
+  fastTrack: { advances: 0, reverses: 9 },
+  category: 'mostly_against',
+  lines: [
+    line('record.all_for', {
+      count: 9,
+      phrase: TOPIC_A.reverse,
+      firstYear: 2023,
+      lastYear: 2025,
+      body: SENATE_NAME,
+    }),
+    line('record.fast_track_note', { count: 9 }),
+    line('record.body_line', { body: SENATE_NAME, j: 0, count: 9 }),
+    line('record.side_line', { k: 0, count: 9, outcome: TOPIC_A.outcome }),
+    line('record.category_against', { outcome: TOPIC_A.outcome }),
+  ],
+  sideRule: line('record.side_rule', { effect: TOPIC_A.effect, reverse: TOPIC_A.reverse }),
+});
+
+const TOPIC_A_VOTES: RecordTopic = topic({
+  topic: TOPIC_A,
+  listedCount: 9,
+  families: [NINE_REVERSES],
+});
+
+const TOPIC_B_THIN: RecordTopic = topic({
+  topic: TOPIC_B,
+  listedCount: 3,
+  families: [
+    family({
+      topic: TOPIC_B,
+      advances: { for: 2, of: 3 },
+      mCounted: 3,
+      lines: [directionLine(2, 3, TOPIC_B.effect), line('record.too_few')],
+    }),
+  ],
+});
+
+const DIRECTED_BODY = body({
+  body: SENATE,
+  summary: [
+    line('record.summary_lead', { count: 12, recorded: 640, sinceYear: 2023, body: SENATE_NAME }),
+    line('record.summary_topic', {
+      topic: TOPIC_A.name,
+      k: 0,
+      count: 9,
+      outcome: TOPIC_A.outcome,
+    }),
+    line('record.summary_more', { count: 2 }),
+  ],
+  composition: [
+    line('record.composition', {
+      count: 40,
+      body: SENATE_NAME,
+      sinceYear: 2023,
+      a: 18,
+      b: 15,
+      c: 7,
+    }),
+    line('record.composition_procedural', { count: 5 }),
+  ],
+});
+
+const DIRECTED: PersonRecord = record({
+  bodies: [DIRECTED_BODY],
+  topics: [TOPIC_A_VOTES, TOPIC_B_THIN],
+});
+
+/** The directed record with topic A's families replaced. */
+function directedWith(topicA: RecordTopic, topics: readonly RecordTopic[] = []): PersonRecord {
+  return record({ bodies: [DIRECTED_BODY], topics: [topicA, ...topics] });
+}
+
+/** Topic A of the directed record holding one family with these lines. */
+function topicAWith(lines: readonly RenderedLine[], extra: Partial<RecordTopic> = {}): RecordTopic {
+  return topic({
+    topic: TOPIC_A,
+    listedCount: 9,
+    families: [family({ topic: TOPIC_A, lines })],
+    ...extra,
+  });
+}
+
+const OWN_WORDS = quote({ topic: TOPIC_A });
+
+/** Topic A with its votes and the given topic line, alone on the directed record. */
+function topicLineRecord(money: RecordTopic['moneyLine']): PersonRecord {
+  return directedWith(
+    topic({ topic: TOPIC_A, listedCount: 9, families: [NINE_REVERSES], moneyLine: money }),
+  );
+}
+
+const NONE_UNCHECKED = moneyLine('none', {
+  checked: 14,
+  unchecked: 4,
+  through: FIXTURE_THROUGH,
+  uncheckedCommittees: [COMMITTEE_A, COMMITTEE_B, COMMITTEE_C, COMMITTEE_D],
+});
+
+/** A topic of a candidate that holds a quote only. */
+function quoteOnly(person: FixturePerson, t: FixtureTopic): RecordTopic {
+  return topic({ person, topic: t, ownWords: quote({ person, topic: t }) });
+}
+
+const REPLY = reply({ topic: TOPIC_A });
+const WITH_REPLY: PersonRecord = directedWith({ ...TOPIC_A_VOTES, reply: REPLY }, [TOPIC_B_THIN]);
+
+export const recordLoading: RecordSectionModel = { status: 'loading' };
+
+// A senator in a directed body: the as-of line, the summary, the composition line and two topics.
+export const recordDirected: RecordSectionModel = ready(DIRECTED);
+
+// A legislator in a listed body: topics with their votes link only.
+export const recordListed: RecordSectionModel = ready(
+  record({
+    bodies: [body({ body: HOUSE, stage: 'listed' })],
+    topics: [topic({ topic: TOPIC_A, listedCount: 4 }), topic({ topic: TOPIC_B, listedCount: 2 })],
+  }),
+);
+
+export const recordTooFew: RecordSectionModel = ready(
+  directedWith(
+    topicAWith([
+      directionLine(2, 3, TOPIC_A.effect),
+      directionLine(1, 3, TOPIC_A.reverse),
+      line('record.too_few'),
+    ]),
+  ),
+);
+
+export const recordOneOrTwo: RecordSectionModel = ready(
+  directedWith(topicAWith([line('record.one_or_two', { count: 2 })], { listedCount: 2 })),
+);
+
+export const recordListedOnly: RecordSectionModel = ready(
+  directedWith(topicAWith([line('record.listed_only', { count: 3 })], { listedCount: 3 })),
+);
+
+// Advances and reverses in one family: two direction lines, the body lines, the side line with its
+// rule behind a tap, and no category.
+export const recordBothDirections: RecordSectionModel = ready(
+  directedWith(
+    topic({
+      topic: TOPIC_A,
+      listedCount: 9,
+      families: [
+        family({
+          topic: TOPIC_A,
+          advances: { for: 4, of: 5 },
+          reverses: { for: 1, of: 4 },
+          kSide: 7,
+          mCounted: 9,
+          lines: [
+            directionLine(4, 5, TOPIC_A.effect),
+            directionLine(1, 4, TOPIC_A.reverse),
+            line('record.body_line', { body: SENATE_NAME, j: 3, count: 5 }),
+            line('record.body_line', { body: SENATE_NAME, j: 2, count: 4 }),
+            line('record.side_line', { k: 7, count: 9, outcome: TOPIC_A.outcome }),
+          ],
+          sideRule: line('record.side_rule', { effect: TOPIC_A.effect, reverse: TOPIC_A.reverse }),
+        }),
+      ],
+    }),
+  ),
+);
+
+export const recordLargerBills: RecordSectionModel = ready(
+  directedWith(
+    topic({
+      topic: TOPIC_A,
+      listedCount: 2,
+      largerCount: 2,
+      lines: [line('record.larger_bills', { count: 2 })],
+    }),
+  ),
+);
+
+export const recordAbsences: RecordSectionModel = ready(
+  directedWith(
+    topicAWith([
+      directionLine(3, 4, TOPIC_A.effect),
+      directionLine(1, 3, TOPIC_A.reverse),
+      line('record.absences', { count: 3 }),
+    ]),
+  ),
+);
+
+export const recordSponsored: RecordSectionModel = ready(
+  directedWith(
+    topic({
+      topic: TOPIC_B,
+      listedCount: 0,
+      families: [
+        family({
+          topic: TOPIC_B,
+          kind: 'sponsorship',
+          lines: [line('record.sponsored', { count: 5, phrase: TOPIC_B.effect })],
+        }),
+      ],
+    }),
+  ),
+);
+
+// A quote beside votes.
+export const recordOwnWords: RecordSectionModel = ready(
+  directedWith({ ...TOPIC_A_VOTES, ownWords: OWN_WORDS }, [TOPIC_B_THIN]),
+);
+
+// A candidate with no covered office: the fixed line, and two topics that hold a quote only.
+export const recordOwnWordsOnly: RecordSectionModel = ready(
+  record({
+    person: LEE,
+    coverage: 'no_covered_office',
+    coverageLine: line('record.no_covered_office'),
+    bodies: [],
+    footers: [],
+    topics: [quoteOnly(LEE, TOPIC_A), quoteOnly(LEE, TOPIC_B)],
+  }),
+  { person: LEE },
+);
+
+export const recordReply: RecordSectionModel = ready(WITH_REPLY);
+
+// The claimed owner's view: "Edit reply", and two topics a reply may still be started on.
+export const recordReplyOwner: RecordSectionModel = ready(WITH_REPLY, { reply: editor() });
+
+// A topic that holds only a reply.
+export const recordReplyOnly: RecordSectionModel = ready(
+  record({
+    bodies: [body({ body: SENATE, stage: 'listed' })],
+    topics: [topic({ topic: TOPIC_C, reply: reply({ topic: TOPIC_C }) })],
+  }),
+);
+
+// Each status of the topic line, on topic A with its votes link.
+export const recordTopicLineNames: RecordSectionModel = ready(
+  topicLineRecord(moneyLine('names', { committees: [COMMITTEE_A, COMMITTEE_B] })),
+);
+
+export const recordTopicLineNone: RecordSectionModel = ready(
+  topicLineRecord(moneyLine('none', { checked: 14, unchecked: 0, through: FIXTURE_THROUGH })),
+);
+
+export const recordTopicLineNoneUnchecked: RecordSectionModel = ready(
+  topicLineRecord(NONE_UNCHECKED),
+);
+
+export const recordTopicLineUnderReview: RecordSectionModel = ready(
+  topicLineRecord(moneyLine('under_review')),
+);
+
+export const recordTopicLineNoLink: RecordSectionModel = ready(
+  topicLineRecord(moneyLine('no_link')),
+);
+
+export const recordTopicLineWindowGap: RecordSectionModel = ready(
+  topicLineRecord(moneyLine('window_gap')),
+);
+
+export const recordTopicLineRacePending: RecordSectionModel = ready(
+  topicLineRecord(moneyLine('race_pending')),
+);
+
+// The unchecked line tapped: its capture opens the detail, which is the component's own state.
+export const recordTopicLineUncheckedOpen: RecordSectionModel = ready(
+  topicLineRecord(NONE_UNCHECKED),
+);
+
+// Topic lines off: every topic not live.
+export const recordTopicLineNotLive: RecordSectionModel = ready(DIRECTED);
+
+// A filed candidate with no votes, topic lines live: every listed topic holds only its line.
+export const recordCandidateTopicLines: RecordSectionModel = ready(
+  record({
+    person: LEE,
+    coverage: 'no_covered_office',
+    coverageLine: line('record.no_covered_office'),
+    bodies: [],
+    footers: [],
+    topics: [
+      topic({
+        person: LEE,
+        topic: TOPIC_A,
+        moneyLine: moneyLine('names', { committees: [COMMITTEE_A, COMMITTEE_B] }),
+      }),
+      topic({
+        person: LEE,
+        topic: TOPIC_B,
+        moneyLine: moneyLine('names', { committees: [COMMITTEE_C] }),
+      }),
+      topic({
+        person: LEE,
+        topic: TOPIC_C,
+        moneyLine: moneyLine('names', { committees: [COMMITTEE_D] }),
+      }),
+    ],
+  }),
+  { person: LEE },
+);
+
+export const recordNoVotesYet: RecordSectionModel = ready(
+  record({
+    coverage: 'no_votes_yet',
+    coverageLine: line('record.no_votes_yet'),
+    bodies: [body({ stage: 'listed', memberCoverage: 'no_votes_yet', years: null })],
+  }),
+);
+
+export const recordMemberIncomplete: RecordSectionModel = ready(
+  record({
+    coverage: 'incomplete',
+    coverageLine: line('record.member_incomplete'),
+    bodies: [
+      body({
+        stage: 'listed',
+        memberCoverage: 'incomplete',
+        lines: [asOf(SENATE), line('record.member_incomplete')],
+      }),
+    ],
+    topics: [topic({ topic: TOPIC_A, listedCount: 3 })],
+  }),
+);
+
+export const recordNoVoteData: RecordSectionModel = ready(
+  record({
+    coverage: 'no_vote_data',
+    coverageLine: line('record.no_vote_data', {
+      reason: 'The body publishes no roll calls online',
+    }),
+  }),
+);
+
+export const recordNoCoveredOffice: RecordSectionModel = ready(
+  record({
+    person: LEE,
+    coverage: 'no_covered_office',
+    coverageLine: line('record.no_covered_office'),
+  }),
+  { person: LEE },
+);
+
+// A held family: Under review in its place.
+export const recordFamilyUnderReview: RecordSectionModel = ready(
+  directedWith(topicAWith([line('record.under_review')]), [TOPIC_B_THIN]),
+);
+
+// A held quote.
+export const recordQuoteUnderReview: RecordSectionModel = ready(
+  directedWith({ ...TOPIC_A_VOTES, ownWords: quote({ topic: TOPIC_A, underReview: true }) }),
+);
+
+// One family line from a newer server: left out, with the note at the foot.
+export const recordNewerLines: RecordSectionModel = ready(
+  directedWith(
+    topic({
+      topic: TOPIC_A,
+      listedCount: 9,
+      families: [{ ...NINE_REVERSES, lines: [...NINE_REVERSES.lines, NEWER_LINE] }],
+    }),
+  ),
+);
+
+// A neutral topic name and rubric phrases of 120 characters.
+export const recordLongPhrases: RecordSectionModel = ready(
+  directedWith(
+    topic({
+      topic: TOPIC_A_LONG,
+      listedCount: 9,
+      families: [
+        family({
+          topic: TOPIC_A_LONG,
+          reverses: { for: 9, of: 9 },
+          mCounted: 9,
+          category: 'mostly_against',
+          lines: [
+            line('record.all_for', {
+              count: 9,
+              phrase: TOPIC_A_LONG.reverse,
+              firstYear: 2023,
+              lastYear: 2025,
+              body: SENATE_NAME,
+            }),
+            line('record.side_line', { k: 0, count: 9, outcome: TOPIC_A_LONG.outcome }),
+            line('record.category_against', { outcome: TOPIC_A_LONG.outcome }),
+          ],
+          sideRule: line('record.side_rule', {
+            effect: TOPIC_A_LONG.effect,
+            reverse: TOPIC_A_LONG.reverse,
+          }),
+        }),
+      ],
+    }),
+  ),
+);
+
+// The directed record, captured at 130% text at 360 wide.
+export const recordTextScale: RecordSectionModel = ready(DIRECTED);
+
+// A covered listed body with no years, one topic whose every nullable value is null.
+export const recordAllUnknown: RecordSectionModel = ready(
+  record({
+    bodies: [body({ stage: 'listed', years: null })],
+    topics: [topic({ topic: TOPIC_A, listedCount: 1 })],
+  }),
+);
+
+// The owner's editor open on topic A with the saved reply.
+export const recordReplyEditing: RecordSectionModel = ready(WITH_REPLY, {
+  reply: editor({ issueId: TOPIC_A.issueId, text: REPLY.text }),
+});
+
+export const recordReplyRefused: RecordSectionModel = ready(WITH_REPLY, {
+  reply: editor({
+    issueId: TOPIC_A.issueId,
+    text: REPLY.text,
+    status: 'error',
+    errorCode: 'text_not_allowed',
+  }),
+});
+
+// Topic A's quote history open: the current quote first, then an earlier one.
+export const recordQuoteHistoryOpen: RecordSectionModel = ready(
+  directedWith({ ...TOPIC_A_VOTES, ownWords: OWN_WORDS }, [TOPIC_B_THIN]),
+  {
+    quoteHistory: {
+      issueId: TOPIC_A.issueId,
+      quotes: {
+        items: [
+          OWN_WORDS,
+          quote({
+            topic: TOPIC_A,
+            id: '01890000-0000-7000-8000-0000000000a2',
+            quote: 'Fixture program A needs a second look.',
+            sourceDomain: 'campaign.example.org',
+            sourceKind: 'campaign_site',
+            pageDate: '2024-03-12',
+            current: false,
+            reportTarget: {
+              targetType: 'person_quote',
+              targetKey: `${DANA.key}|${TOPIC_A.issueId}|fedcba9876543210`,
+            },
+          }),
+        ],
+        status: 'end',
+        onEndReached: noop,
+        onRetryMore: noop,
+      },
+      onOpen: noop,
+      onClose: noop,
+    },
+  },
+);
+
+// "Report a problem" open on a family's lines.
+export const recordReportClaim: RecordSectionModel = ready(DIRECTED, { report: reportOpenClaim });
+
+export const recordError: RecordSectionModel = { status: 'error', code: 'internal', onRetry: noop };
+
+export const recordStale: RecordSectionModel = ready(DIRECTED, {}, { stale: true });

@@ -2979,6 +2979,153 @@ describe('the person documents migration', () => {
   });
 });
 
+describe('the executive actions migration', () => {
+  async function violation(attempt: Promise<unknown>): Promise<unknown> {
+    const caught = await attempt.then(
+      () => null,
+      (error: unknown) => error,
+    );
+    const found = databaseError(caught);
+    return found === null ? null : { code: found.code, constraint: found.constraint };
+  }
+
+  it('creates the table with its indexes, keys and checks', async () => {
+    expect(
+      await namesOf(sql`select indexname as name from pg_indexes
+        where schemaname = 'public' and tablename = 'executive_actions'`),
+    ).toEqual([
+      'executive_actions_measure',
+      'executive_actions_office',
+      'executive_actions_person',
+      'executive_actions_pkey',
+      'executive_actions_source_key_key',
+    ]);
+    expect(
+      await namesOf(sql`select conname as name from pg_constraint
+        where conrelid = 'public.executive_actions'::regclass and contype in ('c', 'f')`),
+    ).toEqual([
+      'executive_actions_document_url_check',
+      'executive_actions_holder_check',
+      'executive_actions_kind_check',
+      'executive_actions_measure_check',
+      'executive_actions_measure_id_fkey',
+      'executive_actions_model_check',
+      'executive_actions_office_id_fkey',
+      'executive_actions_person_id_fkey',
+      'executive_actions_scope_check',
+      'executive_actions_source_key_check',
+      'executive_actions_source_url_check',
+    ]);
+  });
+
+  it('each check rejects a bad row', async () => {
+    const db = getTestDb();
+    const office = await insertOffice(db);
+    const person = await insertPerson(db);
+    const measureId = newId();
+    await db.execute(
+      sql`insert into measures (id, source_key, slug, scope, session, identifier, measure_type, title, source_url)
+          values (${measureId}::uuid, 'congress:119:hr:9001', 'us-119-h-r-9001-fixture', 'US', '119',
+                  'H.R. 9001', 'bill', 'Fixture bill', 'https://fixture.example.test/hr9001')`,
+    );
+    type ActionValues = {
+      source_key: string;
+      kind: string;
+      scope: string;
+      person_id: string | null;
+      holder_basis: string | null;
+      measure_key: string | null;
+      measure_id: string | null;
+      agreement_model: string | null;
+      source_url: string;
+      document_url: string | null;
+    };
+    let n = 0;
+    const insert = (values: Partial<ActionValues>): Promise<unknown> => {
+      n += 1;
+      const row: ActionValues = {
+        source_key: `exec:US:executive_order:${String(n)}`,
+        kind: 'executive_order',
+        scope: 'US',
+        person_id: person.id,
+        holder_basis: 'term_dates',
+        measure_key: null,
+        measure_id: null,
+        agreement_model: null,
+        source_url: 'https://fixture.example.test/orders/',
+        document_url: null,
+        ...values,
+      };
+      return db.execute(
+        sql`insert into executive_actions (id, source_key, kind, scope, office_id, person_id, holder_basis,
+                                           holder_conflict, measure_key, measure_id, title, action_date,
+                                           action_text, agreement_model, source_url, document_url, checked_at)
+            values (${newId()}::uuid, ${row.source_key}, ${row.kind}, ${row.scope}, ${office.id}::uuid,
+                    ${row.person_id}::uuid, ${row.holder_basis}, false, ${row.measure_key},
+                    ${row.measure_id}::uuid, 'Fixture act', '2025-03-14', 'Fixture words',
+                    ${row.agreement_model}, ${row.source_url}, ${row.document_url}, now())`,
+      );
+    };
+    await insert({ source_key: 'exec:US:executive_order:9000' });
+    await insert({
+      source_key: 'exec:US:bill_signed:congress:119:hr:9001',
+      kind: 'bill_signed',
+      measure_key: 'congress:119:hr:9001',
+      measure_id: measureId,
+    });
+    await insert({
+      source_key: 'exec:ZZ:agreement_287g:fixture-office@2025-03-14',
+      kind: 'agreement_287g',
+      scope: 'ZZ',
+      person_id: null,
+      holder_basis: null,
+      agreement_model: 'task_force',
+      document_url: 'https://fixture.example.test/agreements/1.pdf',
+    });
+    expect(
+      await rows<{ n: number }>(sql`select count(*)::int as n from executive_actions`),
+    ).toEqual([{ n: 3 }]);
+    const cases: [Partial<ActionValues>, string][] = [
+      [{ source_key: 'exec:US:executive_order:9000' }, 'executive_actions_source_key_key'],
+      [{ source_key: 'exec:us:executive_order:1' }, 'executive_actions_source_key_check'],
+      [
+        { source_key: `exec:US:executive_order:${'9'.repeat(280)}` },
+        'executive_actions_source_key_check',
+      ],
+      [
+        { source_key: 'exec:US:proclamation:1', kind: 'proclamation' },
+        'executive_actions_kind_check',
+      ],
+      [{ scope: 'USA' }, 'executive_actions_scope_check'],
+      [{ holder_basis: null }, 'executive_actions_holder_check'],
+      [{ person_id: null }, 'executive_actions_holder_check'],
+      [{ holder_basis: 'name' }, 'executive_actions_holder_check'],
+      [{ kind: 'bill_signed' }, 'executive_actions_measure_check'],
+      [{ measure_key: 'congress:119:hr:9001' }, 'executive_actions_measure_check'],
+      [{ measure_id: measureId }, 'executive_actions_measure_check'],
+      [{ kind: 'agreement_287g' }, 'executive_actions_model_check'],
+      [{ agreement_model: 'task_force' }, 'executive_actions_model_check'],
+      [{ kind: 'agreement_287g', agreement_model: 'patrol' }, 'executive_actions_model_check'],
+      [{ source_url: 'http://fixture.example.test/orders/' }, 'executive_actions_source_url_check'],
+      [
+        { document_url: 'http://fixture.example.test/1.txt' },
+        'executive_actions_document_url_check',
+      ],
+    ];
+    for (const [values, constraint] of cases) {
+      const found = await violation(insert(values));
+      expect(found, constraint).toEqual({
+        code: constraint.endsWith('_key') ? UNIQUE_VIOLATION : CHECK_VIOLATION,
+        constraint,
+      });
+    }
+    expect(await violation(insert({ person_id: newId() }))).toEqual({
+      code: '23503',
+      constraint: 'executive_actions_person_id_fkey',
+    });
+  });
+});
+
 // T-record_committees, T-committee_seats, T-member_attendance: the tables the committees and
 // attendance migration adds, their names and their checks.
 describe('the committees and attendance migration', () => {

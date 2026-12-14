@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-01-19 06:10:45.461704+00",
+      "2023-01-19 06:10:45.461766+00",
+      "{\"_vote_id\": 8}",
+      "ocd-vote/54ac63c3-55b8-4341-880a-e24416c90411",
+      "8",
+      "Senate Comm - Favorable Recommendation",
+      "{passage}",
+      "2023-01-18",
+      "pass",
+      "ocd-bill/d296bc8a-7e66-4800-9b24-5bb96c54391f",
+      null,
+      "ac859f40-840f-4d9e-a27e-56b652fa14c0",
+      "ocd-organization/98cb21d7-f3ae-416b-93e7-df3da962aff9",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "2cb4a544-d27b-4974-a5a2-b93e2355adb6",
+        "yes",
+        "5",
+        "ocd-vote/54ac63c3-55b8-4341-880a-e24416c90411"
+      ],
+      [
+        "90749622-a223-4b2c-b827-3db535320301",
+        "no",
+        "2",
+        "ocd-vote/54ac63c3-55b8-4341-880a-e24416c90411"
+      ],
+      [
+        "ceaadf74-00e6-4481-9ada-c8d9514cf392",
+        "other",
+        "0",
+        "ocd-vote/54ac63c3-55b8-4341-880a-e24416c90411"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-18 08:08:25.968207+00",
+      "2023-04-04 10:44:06.994518+00",
+      "{}",
+      "ocd-bill/d296bc8a-7e66-4800-9b24-5bb96c54391f",
+      "SB 100",
+      "S.B. 100 School Gender Identity Policies",
+      "{bill}",
+      "{\"Charter Schools\",Education,\"K-12 Education\",\"School Accountability\",\"School Districts\",\"Student Health and Safety\",\"Student Privacy\"}",
+      "ocd-organization/98cb21d7-f3ae-416b-93e7-df3da962aff9",
+      "ac859f40-840f-4d9e-a27e-56b652fa14c0",
+      "2023-01-17",
+      "2023-02-16",
+      "Governor Signed",
+      "2023-02-06",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "7ad126d9-46c6-4173-9b48-97d28c1f0923",
+        "Introduced",
+        "",
+        "ocd-bill/d296bc8a-7e66-4800-9b24-5bb96c54391f",
+        "{}",
+        ""
+      ],
+      [
+        "7dfa95ee-95a8-495e-a664-1dab45473ba4",
+        "Enrolled",
+        "",
+        "ocd-bill/d296bc8a-7e66-4800-9b24-5bb96c54391f",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

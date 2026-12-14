@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-05-17 03:11:19.935072+00",
+      "2025-12-05 10:13:23.106044+00",
+      "{}",
+      "ocd-vote/01e45838-714c-488e-9837-b722a592f328",
+      "",
+      "Concur",
+      "{passage}",
+      "2025-05-15T00:00:00-04:00",
+      "pass",
+      "ocd-bill/d961a0a9-55a2-449e-a446-a747341694af",
+      null,
+      "646c1839-7bde-4c66-8204-e281b45a42e0",
+      "ocd-organization/c95932a0-2ac1-4f14-a0c4-ade8568daac6",
+      "0",
+      "2025S63"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "06dc65bf-4815-46cc-9ed9-b05ec10e47f2",
+        "yes",
+        "15",
+        "ocd-vote/01e45838-714c-488e-9837-b722a592f328"
+      ],
+      [
+        "6a1b9229-ae4a-4efa-afaf-9b382714fe20",
+        "no",
+        "8",
+        "ocd-vote/01e45838-714c-488e-9837-b722a592f328"
+      ],
+      [
+        "1241b961-9f85-4431-9681-c9e9409bba4f",
+        "other",
+        "1",
+        "ocd-vote/01e45838-714c-488e-9837-b722a592f328"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-23 03:03:53.30057+00",
+      "2025-11-29 10:08:14.098437+00",
+      "{\"_code\": \"\"}",
+      "ocd-bill/d961a0a9-55a2-449e-a446-a747341694af",
+      "SB 138",
+      "relative to record requests by health care providers.",
+      "{bill}",
+      "{}",
+      "ocd-organization/c95932a0-2ac1-4f14-a0c4-ade8568daac6",
+      "646c1839-7bde-4c66-8204-e281b45a42e0",
+      "2025-01-22",
+      "2025-07-22",
+      "Signed by the Governor on 07/15/2025; Chapter 0233; Effective 09/13/2025",
+      "2025-05-08",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "041c5e5b-c501-4145-9987-6e079116cf74",
+        "Amendment #2025-1764h",
+        "",
+        "ocd-bill/d961a0a9-55a2-449e-a446-a747341694af",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

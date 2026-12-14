@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-29 04:11:50.873566+00",
+      "2024-12-13 08:18:36.817171+00",
+      "{}",
+      "ocd-vote/088dcbba-0cac-447c-9b3c-afcea66b5c05",
+      "",
+      "Section 5 OTPA",
+      "{passage}",
+      "2024-03-28T15:58:14-04:00",
+      "fail",
+      "ocd-bill/bd777cd6-f995-4239-8f6f-2d7dc1f98ead",
+      null,
+      "dec5c589-8650-496f-ae5e-303eab2e202a",
+      "ocd-organization/3b857974-4029-4508-94d4-ce3b86c64602",
+      "0",
+      "2024H190"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "fae3dbc2-1760-4e0c-b6af-1f325641fd95",
+        "yes",
+        "185",
+        "ocd-vote/088dcbba-0cac-447c-9b3c-afcea66b5c05"
+      ],
+      [
+        "6cda297b-b791-4255-8030-9e6cb823aeb8",
+        "no",
+        "188",
+        "ocd-vote/088dcbba-0cac-447c-9b3c-afcea66b5c05"
+      ],
+      [
+        "79aedcc8-b9b4-4cae-8793-3b23bbfd70e1",
+        "other",
+        "23",
+        "ocd-vote/088dcbba-0cac-447c-9b3c-afcea66b5c05"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-12-16 04:04:08.670635+00",
+      "2024-12-04 06:05:29.503104+00",
+      "{\"_code\": \"3106\"}",
+      "ocd-bill/bd777cd6-f995-4239-8f6f-2d7dc1f98ead",
+      "HB 1607",
+      "relative to expanded safe haven protections.",
+      "{bill}",
+      "{}",
+      "ocd-organization/3b857974-4029-4508-94d4-ce3b86c64602",
+      "dec5c589-8650-496f-ae5e-303eab2e202a",
+      "2023-12-15",
+      "2024-07-30",
+      "Signed by Governor Sununu 07/26/2024; Chapter 272; eff. 09/24/2024",
+      "2024-05-22",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "bf0c9894-f386-4aa4-a872-7c2029ccc245",
+        "latest version",
+        "",
+        "ocd-bill/bd777cd6-f995-4239-8f6f-2d7dc1f98ead",
+        "{}",
+        ""
+      ],
+      [
+        "9ea0e57c-dabd-4ffd-b52c-96d75fb6c795",
+        "Amendment #2024-1965s",
+        "",
+        "ocd-bill/bd777cd6-f995-4239-8f6f-2d7dc1f98ead",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

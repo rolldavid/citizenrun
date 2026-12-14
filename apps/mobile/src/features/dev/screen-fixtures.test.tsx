@@ -9,7 +9,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { SCREEN_FIXTURES } from '@/features/dev/screen-fixtures';
 import { loadExploreMapParts } from '@/features/explore';
 import { loadOfficeFundingPointer } from '@/features/office';
-import { loadPersonFunding } from '@/features/profile';
+import { loadPersonFunding, loadPersonRecord } from '@/features/profile';
 import { renderWithProviders, setViewport } from '@/test/render';
 import { avatarInitials } from '@/ui/components/avatar';
 import { loadGestureParts } from '@/ui/components/gesture-parts-loader';
@@ -306,6 +306,10 @@ function fixtureData(screen: string, fixture: string): Set<string> {
       if (domain !== null) {
         data.add(domain);
       }
+      // A text of several lines drawn line by line, as a reply is: each line is a text of its own.
+      for (const line of value.split('\n')) {
+        data.add(line.trim());
+      }
       // A caption or a bio drawn with its links: each run of words and each link is a text of its own.
       for (const segment of linkify(value)) {
         data.add(segment.value.trim());
@@ -400,8 +404,10 @@ beforeAll(async () => {
   // first screen asks for them, so no load is still running when the file ends.
   await loadGestureParts();
   await loadExploreMapParts();
-  // The person page's Funding block and the office page's funding lines load on demand too.
+  // The person page's Funding and Record blocks and the office page's funding lines load on demand
+  // too.
   await loadPersonFunding();
+  await loadPersonRecord();
   await loadOfficeFundingPointer();
 });
 

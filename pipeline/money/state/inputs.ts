@@ -1,0 +1,387 @@
+// The inputs of a state funding run (PIPE-money-state): the state's covered persons, the nickname
+// pairs and the state's donor table. Read-only; every rule over the rows read is
+// `buildStatePersons`', which is pure. Names stay in memory and are never logged.
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import {
+  BElectionSchema,
+  BFilingSchema,
+  BGivenNameAliasSchema,
+  BOfficeSchema,
+  BOfficeholderSchema,
+  BPersonSchema,
+  BundlePointerSchema,
+  StateCodeSchema,
+  nameKey,
+  parseName,
+} from '@citizenrun/shared';
+import type { BElection, BFiling, BOffice, BOfficeholder, BPerson } from '@citizenrun/shared';
+import type { z } from 'zod';
+import { bucketKeys } from '../../lib/bucket.ts';
+import { StateDonorsFileSchema } from '../../lib/data-files.ts';
+import { parseDataFile } from '../../lib/data-files-yaml.ts';
+import { readNdjsonGz } from '../../lib/ndjson.ts';
+import {
+  StageOutputMismatchError,
+  StageOutputMissingError,
+  readStageMeta,
+} from '../../lib/runner.ts';
+import type { RunContext, StageId } from '../../lib/runner.ts';
+import { DataFileError } from '../../lib/yaml.ts';
+import { metaFileName } from '../../filings/state-files.ts';
+import { nameTokens, readStageRows } from '../inputs.ts';
+import { nicknameHit } from './join.ts';
+import type { Chamber } from './types.ts';
+
+export type StatePerson = {
+  /** openstates:<id> for an officeholder; filing:<filing key> for a filed candidate (F9). */
+  readonly personKey: string;
+  readonly role: 'officeholder' | 'candidate' | 'both';
+  /** B-people name or the filing's raw name; read for the draft only. */
+  readonly name: string;
+  readonly firstName: string | null;
+  readonly lastName: string | null;
+  readonly officeKey: string;
+  readonly chamber: Chamber;
+  readonly district: number | null;
+  /** '<office slug>|<election date>|<election kind>' for a filed candidate. */
+  readonly raceKey: string | null;
+  /** The matching B-elections source_key, null when none or several match. */
+  readonly electionKey: string | null;
+  /** The filing's election year. */
+  readonly electionYear: number | null;
+};
+
+type StageInput = 's02-known' | 's04-expand' | 's08-filings';
+
+// ---------------------------------------------------------------------------------------------
+// The pure rules
+
+/** The chamber of each office type a state scope covers (the state legislature). */
+const COVERED_TYPES: Readonly<Record<string, Chamber>> = {
+  'state-house': 'house',
+  'state-senate': 'senate',
+};
+
+/** A state legislative district's GEOID: the state FIPS code and the label padded to three characters. */
+const DISTRICT_KEY = /^tiger:sld[lu]:\d{2}(\d{3})$/u;
+
+const NOT_RUNNING: ReadonlySet<string> = new Set(['withdrawn', 'disqualified']);
+
+type CoveredOffice = { readonly chamber: Chamber; readonly district: number | null };
+
+function byteOrder(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+function sameTokens(a: readonly string[], b: readonly string[]): boolean {
+  return a.length > 0 && a.length === b.length && a.every((token, i) => token === b[i]);
+}
+
+/** A filing's names agree with an officeholder's: every family-name token equal, and the given names by name key or a nickname. */
+function namesAgree(
+  holder: { firstName: string | null; lastName: string | null },
+  filing: BFiling,
+  pairs: ReadonlySet<string>,
+): boolean {
+  if (!sameTokens(nameTokens(holder.lastName ?? ''), nameTokens(filing.raw.last_name ?? ''))) {
+    return false;
+  }
+  const a = holder.firstName === null ? null : nameKey(holder.firstName, null);
+  const b = filing.raw.first_name === null ? null : nameKey(filing.raw.first_name, null);
+  if (a !== null && a === b) {
+    return true;
+  }
+  const filingNickname = parseName(filing.raw.name).nickname;
+  return nicknameHit(holder.firstName, filing.raw.first_name, null, filingNickname, pairs);
+}
+
+/** The state's covered persons from rows already read; sorted by person key. */
+export function buildStatePersons(input: {
+  state: string;
+  today: string;
+  offices: readonly BOffice[];
+  officeholders: readonly BOfficeholder[];
+  people: readonly BPerson[];
+  filings: readonly BFiling[];
+  elections: readonly BElection[];
+  pairs: ReadonlySet<string>;
+}): StatePerson[] {
+  const jurisdiction = `state:${input.state}`;
+  const covered = new Map<string, CoveredOffice>();
+  for (const office of input.offices) {
+    const chamber = COVERED_TYPES[office.office_type_id];
+    if (chamber === undefined || office.jurisdiction_key !== jurisdiction) {
+      continue;
+    }
+    const digits = DISTRICT_KEY.exec(office.district_key)?.[1];
+    covered.set(office.slug, {
+      chamber,
+      district: digits === undefined ? null : Number(digits),
+    });
+  }
+  const people = new Map(input.people.map((person) => [person.source_key, person]));
+
+  // Officeholders: the current holders of a covered office who have a people row.
+  const holders = new Map<string, StatePerson>();
+  for (const row of [...input.officeholders].sort((a, b) =>
+    byteOrder(a.source_key, b.source_key),
+  )) {
+    const office = covered.get(row.office_key);
+    const person = people.get(row.person_key);
+    if (row.until !== null || office === undefined || person === undefined) {
+      continue;
+    }
+    if (holders.has(row.person_key)) {
+      continue;
+    }
+    holders.set(row.person_key, {
+      personKey: row.person_key,
+      role: 'officeholder',
+      name: person.name,
+      firstName: person.first_name,
+      lastName: person.last_name,
+      officeKey: row.office_key,
+      chamber: office.chamber,
+      district: office.district,
+      raceKey: null,
+      electionKey: null,
+      electionYear: null,
+    });
+  }
+
+  // Filed candidates: running, for a covered office, in an election on or after today. The
+  // earliest election first, so an officeholder who filed twice takes the nearest race.
+  const filings = input.filings
+    .filter(
+      (f) =>
+        f.office_hint !== null &&
+        covered.has(f.office_hint) &&
+        !NOT_RUNNING.has(f.raw.status) &&
+        f.raw.election_date >= input.today,
+    )
+    .sort(
+      (a, b) =>
+        byteOrder(a.raw.election_date, b.raw.election_date) ||
+        byteOrder(a.filing_key, b.filing_key),
+    );
+  const persons = new Map<string, StatePerson>(holders);
+  const merged = new Set<string>();
+  for (const filing of filings) {
+    const officeKey = filing.office_hint ?? '';
+    const office = covered.get(officeKey);
+    if (office === undefined) {
+      continue;
+    }
+    const date = filing.raw.election_date;
+    const matches = input.elections.filter(
+      (e) =>
+        e.office_key === officeKey &&
+        e.election_date === date &&
+        e.kind === filing.election_kind &&
+        (e.party === null || e.party === filing.raw.party),
+    );
+    const race = {
+      raceKey: `${officeKey}|${date}|${filing.election_kind}`,
+      electionKey: matches.length === 1 ? (matches[0]?.source_key ?? null) : null,
+      electionYear: Number(date.slice(0, 4)),
+    };
+    const holder = [...holders.values()].find(
+      (h) => h.officeKey === officeKey && namesAgree(h, filing, input.pairs),
+    );
+    if (holder !== undefined) {
+      if (!merged.has(holder.personKey)) {
+        merged.add(holder.personKey);
+        persons.set(holder.personKey, { ...holder, role: 'both', ...race });
+      }
+      continue;
+    }
+    const personKey = `filing:${filing.filing_key}`;
+    persons.set(personKey, {
+      personKey,
+      role: 'candidate',
+      name: filing.raw.name,
+      firstName: filing.raw.first_name,
+      lastName: filing.raw.last_name,
+      officeKey,
+      chamber: office.chamber,
+      district: office.district,
+      ...race,
+    });
+  }
+  return [...persons.values()].sort((a, b) => byteOrder(a.personKey, b.personKey));
+}
+
+// ---------------------------------------------------------------------------------------------
+// Reading
+
+/** Every row of one complete stage file, or null when the output is missing or does not match. */
+async function stageFile<T>(
+  ctx: RunContext,
+  stage: StageId,
+  state: string,
+  file: string,
+  schema: z.ZodType<T>,
+): Promise<T[] | null> {
+  const rows: T[] = [];
+  try {
+    for await (const row of readStageRows(ctx, stage, state, file, schema)) {
+      rows.push(row);
+    }
+  } catch (error) {
+    if (error instanceof StageOutputMismatchError || error instanceof StageOutputMissingError) {
+      return null;
+    }
+    throw error;
+  }
+  return rows;
+}
+
+/** The files of one stage's complete output, all or nothing. */
+async function stageFiles<T extends Record<string, unknown[]>>(
+  ctx: RunContext,
+  stage: StageId,
+  state: string,
+  read: () => Promise<{ [K in keyof T]: T[K] | null }>,
+): Promise<T | null> {
+  if ((await readStageMeta(ctx.bucket, stage, state)) === null) {
+    return null;
+  }
+  const files = await read();
+  return Object.values(files).some((rows) => rows === null) ? null : (files as T);
+}
+
+/** The state's covered persons from stages 2, 4 and 8; a stage with no complete output is listed in `missing`. */
+export async function loadStatePersons(
+  ctx: RunContext,
+  state: string,
+): Promise<{ persons: StatePerson[]; missing: readonly StageInput[] }> {
+  const missing: StageInput[] = [];
+  const known = await stageFiles<{
+    offices: BOffice[];
+    officeholders: BOfficeholder[];
+    people: BPerson[];
+  }>(ctx, 's02-known', state, async () => ({
+    offices: await stageFile(ctx, 's02-known', state, 'offices', BOfficeSchema),
+    officeholders: await stageFile(ctx, 's02-known', state, 'officeholders', BOfficeholderSchema),
+    people: await stageFile(ctx, 's02-known', state, 'people', BPersonSchema),
+  }));
+  if (known === null) {
+    missing.push('s02-known');
+  }
+  const expand = await stageFiles<{ elections: BElection[] }>(
+    ctx,
+    's04-expand',
+    state,
+    async () => ({
+      elections: await stageFile(ctx, 's04-expand', state, 'elections', BElectionSchema),
+    }),
+  );
+  if (expand === null) {
+    missing.push('s04-expand');
+  }
+  const filings = await loadStateFilings(ctx, state);
+  if (filings === null) {
+    missing.push('s08-filings');
+  }
+  const { pairs } = await loadNicknamePairs(ctx);
+  return {
+    persons: buildStatePersons({
+      state,
+      today: ctx.today,
+      offices: known?.offices ?? [],
+      officeholders: known?.officeholders ?? [],
+      people: known?.people ?? [],
+      filings: filings ?? [],
+      elections: expand?.elections ?? [],
+      pairs,
+    }),
+    missing,
+  };
+}
+
+/** Every per-source rows file of the state's stage 8 output, in source order; never a facts file. */
+async function loadStateFilings(ctx: RunContext, state: string): Promise<BFiling[] | null> {
+  const meta = await readStageMeta(ctx.bucket, 's08-filings', state);
+  if (meta === null) {
+    return null;
+  }
+  // A source's rows file is named by the source id alone; its facts and snapshot files carry a suffix.
+  const files = meta.files
+    .map((file) => file.name)
+    .filter((name) => !name.endsWith('_facts') && !name.endsWith('_snapshot'))
+    .filter(
+      (name) =>
+        /^[a-z0-9_]+$/u.test(name) && metaFileName(name.replaceAll('_', '-'), 'rows') === name,
+    );
+  const out: BFiling[] = [];
+  for (const file of files) {
+    const rows = await stageFile(ctx, 's08-filings', state, file, BFilingSchema);
+    if (rows === null) {
+      return null;
+    }
+    out.push(...rows);
+  }
+  return out;
+}
+
+const ALIASES_FILE = 'given_name_aliases.ndjson.gz';
+
+/** `<canonical>|<alias>` of the newest published full bundle's given-name aliases (L-nickname-hit). */
+export async function loadNicknamePairs(
+  ctx: RunContext,
+): Promise<{ pairs: ReadonlySet<string>; found: boolean }> {
+  const pointer = await ctx.bucket.readIndexFile(bucketKeys.pointer('full'), BundlePointerSchema);
+  if (pointer === null) {
+    return { pairs: new Set(), found: false };
+  }
+  const found = await ctx.bucket.getStream(bucketKeys.bundleFile(pointer.version, ALIASES_FILE));
+  if (found === null) {
+    return { pairs: new Set(), found: false };
+  }
+  const pairs = new Set<string>();
+  for await (const row of readNdjsonGz(found.body, BGivenNameAliasSchema)) {
+    pairs.add(`${row.canonical}|${row.alias}`);
+  }
+  return { pairs, found: true };
+}
+
+export type StateDonorTable = {
+  readonly state: string;
+  readonly reviewedOn: string | null;
+  readonly sha256: string;
+  readonly donors: readonly {
+    readonly key: string;
+    readonly name: string;
+    readonly spellings: readonly string[];
+    readonly decidedOn: string | null;
+  }[];
+};
+
+/** `data/funding/states/<ST>/donors.yaml` (DATA-funding-state-donors), or null when the file does not exist. */
+export function loadStateDonorTable(repoRoot: string, state: string): StateDonorTable | null {
+  const code = StateCodeSchema.parse(state);
+  const path = join(repoRoot, 'data', 'funding', 'states', code, 'donors.yaml');
+  if (!existsSync(path)) {
+    return null;
+  }
+  const bytes = readFileSync(path);
+  const file = parseDataFile(bytes.toString('utf8'), path, StateDonorsFileSchema);
+  if (file.state !== code) {
+    throw new DataFileError([
+      `data/funding/states/${code}/donors.yaml: state: not the folder's state`,
+    ]);
+  }
+  return {
+    state: file.state,
+    reviewedOn: file.reviewed_on,
+    sha256: createHash('sha256').update(bytes).digest('hex'),
+    donors: file.donors.map((donor) => ({
+      key: donor.key,
+      name: donor.name,
+      spellings: [...donor.spellings],
+      decidedOn: donor.decided_on,
+    })),
+  };
+}

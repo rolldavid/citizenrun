@@ -106,6 +106,7 @@ export const ROUTE_HANDLE_WORDS = [
   'committees',
   'corrections',
   'how_we_count',
+  'measures',
 ] as const;
 
 /** Role and authority words; one of them followed only by digits is also reserved (L-handle-rules, D-473). */

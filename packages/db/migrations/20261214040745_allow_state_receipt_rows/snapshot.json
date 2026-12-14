@@ -1,0 +1,59 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "0ab9d8f7-7f67-4e3f-862a-88d8e2822bda",
+  "prevIds": [
+    "bcb25b34-b182-4901-9cc4-88a0249dd452",
+    "9a54da9e-f3a8-4380-805c-5a85cc665224"
+  ],
+  "footprints": [
+    {
+      "statementType": "alter_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "money_receipts"
+      ],
+      "writes": [
+        "s|ck|public.money_receipts.money_receipts_small_group_check"
+      ],
+      "reads": [
+        "n|tbl|public.money_receipts",
+        "n|sch|public",
+        "n|col|public.money_receipts.small_group",
+        "n|col|public.money_receipts.channel",
+        "n|col|public.money_receipts.amount_net_cents",
+        "n|col|public.money_receipts.gross_cents",
+        "n|col|public.money_receipts.voids_cents",
+        "n|col|public.money_receipts.refunds_cents",
+        "n|col|public.money_receipts.refund_source",
+        "n|col|public.money_receipts.voids_unloaded_cents",
+        "n|col|public.money_receipts.count",
+        "n|col|public.money_receipts.count_kind",
+        "n|col|public.money_receipts.source_files",
+        "e|col|public.money_receipts.small_group",
+        "e|col|public.money_receipts.channel",
+        "e|col|public.money_receipts.amount_net_cents",
+        "e|col|public.money_receipts.gross_cents",
+        "e|col|public.money_receipts.voids_cents",
+        "e|col|public.money_receipts.refunds_cents",
+        "e|col|public.money_receipts.refund_source",
+        "e|col|public.money_receipts.voids_unloaded_cents",
+        "e|col|public.money_receipts.count",
+        "e|col|public.money_receipts.count_kind",
+        "e|col|public.money_receipts.source_files"
+      ],
+      "sqlHash": "9857f914b3a68d18"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "alter",
+      "key": "checks\u0000[\"public\",\"money_receipts\",\"money_receipts_small_group_check\"]",
+      "set": {
+        "value": "(small_group and channel = 'earmarked_through'\n      and amount_net_cents is null and gross_cents is null and voids_cents is null and refunds_cents is null\n      and refund_source is null and voids_unloaded_cents is null and count is null and count_kind = 'none'\n      and source_files is null)\n    or (not small_group and amount_net_cents is not null and gross_cents is not null\n      and voids_cents is not null and refunds_cents is not null\n      and ((channel not in ('state_direct', 'state_ie') and source_files is not null and cardinality(source_files) > 0)\n        or (channel in ('state_direct', 'state_ie') and source_files is null)))"
+      }
+    }
+  ]
+}

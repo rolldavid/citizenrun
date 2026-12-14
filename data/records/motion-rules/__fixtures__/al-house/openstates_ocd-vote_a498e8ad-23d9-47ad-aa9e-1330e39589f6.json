@@ -1,0 +1,184 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-30 23:30:49.05271+00",
+      "2026-10-30 23:30:49.052733+00",
+      "{}",
+      "ocd-vote/a498e8ad-23d9-47ad-aa9e-1330e39589f6",
+      "",
+      "Brown motion to Previous Question - Adopted Roll Call 446",
+      "{}",
+      "2026-02-17",
+      "pass",
+      "ocd-bill/02b23c0d-de7f-46c6-a407-9417b8aa8d86",
+      null,
+      "d7d6cbcd-e95e-4aa9-8fde-87e6ab47dd29",
+      "ocd-organization/74ad748b-f0a1-408f-9aa6-3319a868fd55",
+      "0",
+      "SB71#lower#446"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "c87bb5a0-77c9-47c7-bcb1-778c75c49b7c",
+        "yes",
+        "72",
+        "ocd-vote/a498e8ad-23d9-47ad-aa9e-1330e39589f6"
+      ],
+      [
+        "3a1c15c5-ee08-44b8-82cf-6586ce1eadb3",
+        "no",
+        "30",
+        "ocd-vote/a498e8ad-23d9-47ad-aa9e-1330e39589f6"
+      ],
+      [
+        "b081fd60-af05-4441-8879-d53dcc57741c",
+        "abstain",
+        "0",
+        "ocd-vote/a498e8ad-23d9-47ad-aa9e-1330e39589f6"
+      ],
+      [
+        "e40743ff-9972-4f70-ac7c-0a6bebddfba3",
+        "not voting",
+        "3",
+        "ocd-vote/a498e8ad-23d9-47ad-aa9e-1330e39589f6"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-14 00:51:04.463372+00",
+      "2026-09-09 22:35:36.686549+00",
+      "{\"AL_BILL_ID\": \"22163720\"}",
+      "ocd-bill/02b23c0d-de7f-46c6-a407-9417b8aa8d86",
+      "SB 71",
+      "Administrative rules; adopting environmental protection criteria stricter than federal requirements prohibited",
+      "{bill}",
+      "{\"Administrative Law and Procedures\"}",
+      "ocd-organization/ddf820b5-5246-46b3-a807-99b5914ad39f",
+      "d7d6cbcd-e95e-4aa9-8fde-87e6ab47dd29",
+      "2026-01-13T05:00:00+00:00",
+      "2026-02-20T05:00:00+00:00",
+      "Enacted",
+      "2026-02-17T05:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "6f829b7e-a5df-49ec-86a5-a94d88a312cd",
+        "Introduced",
+        "",
+        "ocd-bill/02b23c0d-de7f-46c6-a407-9417b8aa8d86",
+        "{}",
+        ""
+      ],
+      [
+        "e151fd15-3cd0-4669-8be1-ec6dd4e11cbb",
+        "Engrossed",
+        "",
+        "ocd-bill/02b23c0d-de7f-46c6-a407-9417b8aa8d86",
+        "{}",
+        ""
+      ],
+      [
+        "bde939cd-8fb4-48fc-9e57-b4ee41ce847c",
+        "Enrolled",
+        "",
+        "ocd-bill/02b23c0d-de7f-46c6-a407-9417b8aa8d86",
+        "{}",
+        ""
+      ],
+      [
+        "7046948b-fe97-4bec-9c1e-df54d61a3a82",
+        "Stubbs motion to Table - Adopted Roll Call 445",
+        "",
+        "ocd-bill/02b23c0d-de7f-46c6-a407-9417b8aa8d86",
+        "{}",
+        ""
+      ],
+      [
+        "e30dd406-1124-4d85-adc4-877cea8e4c53",
+        "Stubbs motion to Table - Adopted Roll Call 444",
+        "",
+        "ocd-bill/02b23c0d-de7f-46c6-a407-9417b8aa8d86",
+        "{}",
+        ""
+      ],
+      [
+        "287dfb79-471f-4ac2-b7fb-827cd4c3a1d9",
+        "Stubbs motion to Table - Adopted Roll Call 443",
+        "",
+        "ocd-bill/02b23c0d-de7f-46c6-a407-9417b8aa8d86",
+        "{}",
+        ""
+      ],
+      [
+        "35d42066-d6c0-4e1f-8014-509d9d2edc6c",
+        "Coleman-Madison motion to Adopt - Lost Roll Call 207",
+        "",
+        "ocd-bill/02b23c0d-de7f-46c6-a407-9417b8aa8d86",
+        "{}",
+        ""
+      ],
+      [
+        "96accada-46b9-42fa-ba13-eb0e74299597",
+        "Chesteen motion to Adopt - Adopted Roll Call 206",
+        "",
+        "ocd-bill/02b23c0d-de7f-46c6-a407-9417b8aa8d86",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

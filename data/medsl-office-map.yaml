@@ -8,6 +8,7 @@
 - { state: AL, office: STATE SENATE, office_type_id: state-senate }
 - { state: AR, office: STATE HOUSE, office_type_id: state-house }
 - { state: AR, office: STATE SENATE, office_type_id: state-senate }
+- { state: AZ, office: CONSTABLE, office_type_id: county-row-other }
 - { state: AZ, office: STATE HOUSE, office_type_id: state-house }
 - { state: AZ, office: STATE SENATE, office_type_id: state-senate }
 - { state: CA, office: ATTORNEY GENERAL, office_type_id: attorney-general }
@@ -28,7 +29,15 @@
 - { state: DE, office: STATE SENATE, office_type_id: state-senate }
 - { state: FL, office: STATE HOUSE, office_type_id: state-house }
 - { state: FL, office: STATE SENATE, office_type_id: state-senate }
+- { state: GA, office: ATTORNEY GENERAL, office_type_id: attorney-general }
+- { state: GA, office: COMMISSIONER OF AGRICULTURE, office_type_id: statewide-executive-other }
+- { state: GA, office: COMMISSIONER OF INSURANCE, office_type_id: insurance-commissioner }
+- { state: GA, office: COMMISSIONER OF LABOR, office_type_id: labor-commissioner }
+- { state: GA, office: GOVERNOR, office_type_id: governor }
+- { state: GA, office: LIEUTENANT GOVERNOR, office_type_id: statewide-executive-other }
+- { state: GA, office: SECRETARY OF STATE, office_type_id: secretary-of-state }
 - { state: GA, office: STATE HOUSE, office_type_id: state-house }
+- { state: GA, office: STATE SCHOOL SUPERINTENDENT, office_type_id: state-education-board }
 - { state: GA, office: STATE SENATE, office_type_id: state-senate }
 - { state: HI, office: GOVERNOR, office_type_id: governor }
 - { state: HI, office: STATE HOUSE, office_type_id: state-house }
@@ -36,6 +45,9 @@
 - { state: HI, office: STATE SENATOR, office_type_id: state-senate }
 - { state: HI, office: US HOUSE, office_type_id: us-house }
 - { state: HI, office: US SENATE, office_type_id: us-senate }
+- { state: IA, office: ATTORNEY GENERAL, office_type_id: attorney-general }
+- { state: IA, office: GOVERNOR, office_type_id: governor }
+- { state: IA, office: SECRETARY OF STATE, office_type_id: secretary-of-state }
 - { state: IA, office: STATE HOUSE, office_type_id: state-house }
 - { state: IA, office: STATE SENATE, office_type_id: state-senate }
 - { state: ID, office: STATE HOUSE, office_type_id: state-house }
@@ -135,8 +147,15 @@
 - { state: NM, office: STATE TREASURER, office_type_id: state-treasurer }
 - { state: NM, office: US HOUSE, office_type_id: us-house }
 - { state: NM, office: US SENATE, office_type_id: us-senate }
+- { state: NV, office: ATTORNEY GENERAL, office_type_id: attorney-general }
+- { state: NV, office: GOVERNOR, office_type_id: governor }
+- { state: NV, office: LIEUTENANT GOVERNOR, office_type_id: statewide-executive-other }
+- { state: NV, office: SECRETARY OF STATE, office_type_id: secretary-of-state }
+- { state: NV, office: STATE CONTROLLER, office_type_id: state-treasurer }
 - { state: NV, office: STATE HOUSE, office_type_id: state-house }
 - { state: NV, office: STATE SENATE, office_type_id: state-senate }
+- { state: NV, office: STATE TREASURER, office_type_id: state-treasurer }
+- { state: NV, office: SUPREME COURT JUSTICE, office_type_id: state-appellate-judge }
 - { state: NY, office: ATTORNEY GENERAL, office_type_id: attorney-general }
 - { state: NY, office: COMPTROLLER, office_type_id: state-treasurer }
 - { state: NY, office: GOVERNOR, office_type_id: governor }
@@ -160,8 +179,13 @@
 - { state: PA, office: STATE TREASURER, office_type_id: state-treasurer }
 - { state: RI, office: STATE HOUSE, office_type_id: state-house }
 - { state: RI, office: STATE SENATE, office_type_id: state-senate }
+- { state: SC, office: BOARD OF EDUCATION, office_type_id: school-board }
+- { state: SC, office: CITY COUNCIL, office_type_id: city-council }
+- { state: SC, office: CLERK OF COURT, office_type_id: county-row-other }
+- { state: SC, office: PROBATE JUDGE, office_type_id: trial-judge }
 - { state: SC, office: STATE HOUSE, office_type_id: state-house }
 - { state: SC, office: STATE SENATE, office_type_id: state-senate }
+- { state: SC, office: US HOUSE, office_type_id: us-house }
 - { state: SD, office: ATTORNEY GENERAL, office_type_id: attorney-general }
 - {
     state: SD,

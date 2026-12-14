@@ -30,6 +30,9 @@ const BUILT_SHAPES: readonly string[] = [
   '/corrections',
   '/c/:slug/funding',
   '/committees/:fecId',
+  '/c/:slug/record',
+  '/c/:slug/record/:issueId',
+  '/measures/:slug',
 ];
 /** The first segments whose routes must keep a frozen shape. */
 const FROZEN_FIRST_SEGMENTS: ReadonlySet<string> = new Set(['office', 'c', 'u', 'p']);
@@ -138,6 +141,10 @@ const BUILT = [
   'corrections.tsx',
   'c/[slug]/funding.tsx',
   'committees/[fecId].tsx',
+  'c/[slug]/record/_layout.tsx',
+  'c/[slug]/record/index.tsx',
+  'c/[slug]/record/[issueId].tsx',
+  'measures/[slug].tsx',
 ];
 
 describe('the URL freeze', () => {
@@ -164,6 +171,21 @@ describe('the URL freeze', () => {
     ]);
     expect(routeClassOf('/c/x/funding')).toBe('record_page');
     expect(routeClassOf('/committees/C00000001')).toBe('record_page');
+    // The person's Record page: one route file under its own stack, no session needed.
+    expect(files).toContain('c/[slug]/record/_layout.tsx');
+    expect(files.filter((file) => routeShape(file) === '/c/:slug/record')).toEqual([
+      'c/[slug]/record/index.tsx',
+    ]);
+    expect(routeClassOf('/c/x/record')).toBe('record_page');
+    // One topic's votes under the Record's stack, and a measure's page: no session needed.
+    expect(files.filter((file) => routeShape(file) === '/c/:slug/record/:issueId')).toEqual([
+      'c/[slug]/record/[issueId].tsx',
+    ]);
+    expect(files.filter((file) => routeShape(file) === '/measures/:slug')).toEqual([
+      'measures/[slug].tsx',
+    ]);
+    expect(routeClassOf('/c/x/record/climate')).toBe('record_page');
+    expect(routeClassOf('/measures/zz-2025-zz-101')).toBe('record_page');
     expect(urlFreezeProblems(files)).toEqual([]);
   });
 
@@ -181,6 +203,28 @@ describe('the URL freeze', () => {
         'committees/[id].tsx',
       ]),
     ).toEqual(['(a) /committees/:fecId is the shape of no route file']);
+  });
+
+  it('the Record page needs its route file', () => {
+    expect(urlFreezeProblems(BUILT.filter((file) => file !== 'c/[slug]/record/index.tsx'))).toEqual(
+      ['(a) /c/:slug/record is the shape of no route file'],
+    );
+  });
+
+  it('the votes screen and the measure page need their route files', () => {
+    expect(
+      urlFreezeProblems(BUILT.filter((file) => file !== 'c/[slug]/record/[issueId].tsx')),
+    ).toEqual(['(a) /c/:slug/record/:issueId is the shape of no route file']);
+    expect(urlFreezeProblems(BUILT.filter((file) => file !== 'measures/[slug].tsx'))).toEqual([
+      '(a) /measures/:slug is the shape of no route file',
+    ]);
+    // A renamed parameter is another shape.
+    expect(
+      urlFreezeProblems([
+        ...BUILT.filter((file) => file !== 'measures/[slug].tsx'),
+        'measures/[id].tsx',
+      ]),
+    ).toEqual(['(a) /measures/:slug is the shape of no route file']);
   });
 
   it('a method page needs its route file', () => {

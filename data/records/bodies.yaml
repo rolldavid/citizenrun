@@ -215,6 +215,42 @@
   minutes_url: null
   official_hosts: [lis.virginia.gov, legacylis.virginia.gov]
   sort: 520
+- key: al-house
+  name: Alabama House of Representatives
+  tier: state
+  scope: AL
+  state: AL
+  office_type_ids: [state-house]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: off
+  clerk_contact_url: null
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2023-03-07
+  minutes_url: null
+  official_hosts: [alison.legislature.state.al.us, alaleg.gov]
+  sort: 530
+- key: al-senate
+  name: Alabama State Senate
+  tier: state
+  scope: AL
+  state: AL
+  office_type_ids: [state-senate]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: off
+  clerk_contact_url: null
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2023-03-07
+  minutes_url: null
+  official_hosts: [alison.legislature.state.al.us, alaleg.gov]
+  sort: 540
 - key: az-house
   name: Arizona House of Representatives
   tier: state
@@ -357,7 +393,7 @@
   stage_target: listed
   window_from: 2023-01-09
   minutes_url: null
-  official_hosts: [www.legis.ga.gov, legis.ga.gov]
+  official_hosts: [www.legis.ga.gov, legis.ga.gov, webservices.legis.ga.gov]
   sort: 1010
 - key: ga-senate
   name: Georgia State Senate
@@ -375,7 +411,7 @@
   stage_target: listed
   window_from: 2023-01-09
   minutes_url: null
-  official_hosts: [www.legis.ga.gov, legis.ga.gov]
+  official_hosts: [www.legis.ga.gov, legis.ga.gov, webservices.legis.ga.gov]
   sort: 1020
 - key: hi-house
   name: Hawaii House of Representatives
@@ -567,7 +603,7 @@
   legistar_client: null
   source: openstates
   screen: off
-  clerk_contact_url: null
+  clerk_contact_url: https://malegislature.gov/ClerksOffice/House
   coverage: votes
   coverage_reason: null
   stage_target: listed
@@ -585,7 +621,7 @@
   legistar_client: null
   source: openstates
   screen: off
-  clerk_contact_url: null
+  clerk_contact_url: https://malegislature.gov/ClerksOffice/Senate
   coverage: votes
   coverage_reason: null
   stage_target: listed
@@ -639,11 +675,11 @@
   legistar_client: null
   source: openstates
   screen: off
-  clerk_contact_url: null
+  clerk_contact_url: https://legislature.maine.gov/house/StaffProfiles/Index/2
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2022-12-07
+  window_from: 2023-01-01
   minutes_url: null
   official_hosts: [legislature.maine.gov, www.mainelegislature.org]
   sort: 1810
@@ -657,11 +693,11 @@
   legistar_client: null
   source: openstates
   screen: off
-  clerk_contact_url: null
+  clerk_contact_url: https://legislature.maine.gov/senate/office-of-the-secretary-of-the-senate/9339
   coverage: votes
   coverage_reason: null
   stage_target: listed
-  window_from: 2022-12-07
+  window_from: 2023-01-01
   minutes_url: null
   official_hosts: [legislature.maine.gov, www.mainelegislature.org]
   sort: 1820
@@ -827,6 +863,42 @@
   minutes_url: null
   official_hosts: [nebraskalegislature.gov]
   sort: 2310
+- key: nh-house
+  name: New Hampshire House of Representatives
+  tier: state
+  scope: NH
+  state: NH
+  office_type_ids: [state-house]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: off
+  clerk_contact_url: https://gc.nh.gov/house/staff/clerksOffice.aspx
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2023-01-01
+  minutes_url: null
+  official_hosts: [gc.nh.gov, www.gencourt.state.nh.us]
+  sort: 2330
+- key: nh-senate
+  name: New Hampshire State Senate
+  tier: state
+  scope: NH
+  state: NH
+  office_type_ids: [state-senate]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: off
+  clerk_contact_url: https://gc.nh.gov/senate/clerk/clerk.aspx
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2023-01-01
+  minutes_url: null
+  official_hosts: [gc.nh.gov, www.gencourt.state.nh.us]
+  sort: 2340
 - key: nj-house
   name: New Jersey General Assembly
   tier: state

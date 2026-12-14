@@ -104,6 +104,7 @@ const RECORDS_SERVER_FILES = [
   'packages/db/src/schema/money.ts',
   'packages/db/src/schema/disputes.ts',
   'packages/db/src/schema/records.ts',
+  'packages/db/src/schema/records-executive.ts',
   'packages/db/src/schema/records-service.ts',
   'packages/db/src/bundle/load-money*.ts',
   'packages/db/src/bundle/money-gates*.ts',
@@ -145,7 +146,8 @@ const RECORDS_SHARED_MESSAGE =
   'Only the records and funding code, the pipeline and tests import this logic; no ranking path does (CTL-109).';
 
 /** A relative path into the feature's schema files from outside their folder. */
-const RECORDS_SCHEMA_PATH = '^\\.{1,2}/(?:.*/)?schema/(?:money|disputes|records)(?:\\.ts)?$';
+const RECORDS_SCHEMA_PATH =
+  '^\\.{1,2}/(?:.*/)?schema/(?:money|disputes|records|records-executive)(?:\\.ts)?$';
 /** A relative path into the feature's SQL files from outside their folder. */
 const RECORDS_SQL_PATH = '^\\.{1,2}/(?:.*/)?sql/(?:records|funding|record-surface)(?:\\.ts)?$';
 
@@ -635,7 +637,7 @@ export const ROWS: readonly RestrictedRow[] = [
     ignores: RECORDS_DB_IMPORTERS,
     patterns: [
       {
-        regex: '^\\./(?:money|disputes|records)(?:\\.ts)?$',
+        regex: '^\\./(?:money|disputes|records|records-executive)(?:\\.ts)?$',
         message: RECORDS_DB_MESSAGE,
       },
     ],

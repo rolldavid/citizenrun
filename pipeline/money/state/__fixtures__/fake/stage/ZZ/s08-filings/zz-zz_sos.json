@@ -1,0 +1,94 @@
+[
+  {
+    "source_key": "zz-sos:andrew-fixture",
+    "filing_key": "zz-sos:andrew-fixture",
+    "source": "zz-sos",
+    "state": "ZZ",
+    "election_kind": "general",
+    "office_hint": "zz-house-district-1",
+    "raw": {
+      "name": "Andrew Fixture",
+      "first_name": "Andrew",
+      "middle_name": null,
+      "last_name": "Fixture",
+      "suffix": null,
+      "office_text": "State Representative",
+      "district_text": "1",
+      "jurisdiction_text": null,
+      "party": null,
+      "filed_on": "2026-05-15",
+      "status": "filed",
+      "election_date": "2026-11-03",
+      "source_url": "https://fixture.example/filings"
+    }
+  },
+  {
+    "source_key": "zz-sos:evan-fixturely",
+    "filing_key": "zz-sos:evan-fixturely",
+    "source": "zz-sos",
+    "state": "ZZ",
+    "election_kind": "general",
+    "office_hint": "zz-house-district-1",
+    "raw": {
+      "name": "Evan Fixturely",
+      "first_name": "Evan",
+      "middle_name": null,
+      "last_name": "Fixturely",
+      "suffix": null,
+      "office_text": "State Representative",
+      "district_text": "1",
+      "jurisdiction_text": null,
+      "party": null,
+      "filed_on": "2026-05-15",
+      "status": "filed",
+      "election_date": "2026-11-03",
+      "source_url": "https://fixture.example/filings"
+    }
+  },
+  {
+    "source_key": "zz-sos:carl-fixtureman",
+    "filing_key": "zz-sos:carl-fixtureman",
+    "source": "zz-sos",
+    "state": "ZZ",
+    "election_kind": "general",
+    "office_hint": "zz-house-district-3",
+    "raw": {
+      "name": "Carl Fixtureman",
+      "first_name": "Carl",
+      "middle_name": null,
+      "last_name": "Fixtureman",
+      "suffix": null,
+      "office_text": "State Representative",
+      "district_text": "3",
+      "jurisdiction_text": null,
+      "party": null,
+      "filed_on": "2026-05-15",
+      "status": "filed",
+      "election_date": "2026-11-03",
+      "source_url": "https://fixture.example/filings"
+    }
+  },
+  {
+    "source_key": "zz-sos:dana-fixturewood",
+    "filing_key": "zz-sos:dana-fixturewood",
+    "source": "zz-sos",
+    "state": "ZZ",
+    "election_kind": "general",
+    "office_hint": "zz-house-district-3",
+    "raw": {
+      "name": "Dana Fixturewood",
+      "first_name": "Dana",
+      "middle_name": null,
+      "last_name": "Fixturewood",
+      "suffix": null,
+      "office_text": "State Representative",
+      "district_text": "3",
+      "jurisdiction_text": null,
+      "party": null,
+      "filed_on": "2026-05-15",
+      "status": "filed",
+      "election_date": "2026-11-03",
+      "source_url": "https://fixture.example/filings"
+    }
+  }
+]

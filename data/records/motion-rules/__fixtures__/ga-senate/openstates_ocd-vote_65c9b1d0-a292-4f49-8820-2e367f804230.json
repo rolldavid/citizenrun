@@ -1,0 +1,162 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-03-29 08:34:57.253529+00",
+      "2026-11-19 09:55:29.488826+00",
+      "{}",
+      "ocd-vote/65c9b1d0-a292-4f49-8820-2e367f804230",
+      "Senate Vote #332 - 2025-2026 Regular Session",
+      "MOTION TO REMOVE FROM THE TABLE",
+      "{}",
+      "2025-03-28",
+      "pass",
+      "ocd-bill/410d8cc4-6e4b-4d75-9eba-ca9f95e83794",
+      null,
+      "a1cf08ff-31aa-4da1-ba16-d4192184be05",
+      "ocd-organization/3b9777f2-c2fb-48e1-83bf-66fc7a17492e",
+      "0",
+      "HB 360 in 2025_26#2025-03-28#Senate Vote #332 - 2025-2026 Regular Session"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "b701a005-13c7-4965-8889-0e167ba79f9f",
+        "yes",
+        "34",
+        "ocd-vote/65c9b1d0-a292-4f49-8820-2e367f804230"
+      ],
+      [
+        "a8fbcdc8-9bea-4342-8413-c180b620c4dd",
+        "no",
+        "17",
+        "ocd-vote/65c9b1d0-a292-4f49-8820-2e367f804230"
+      ],
+      [
+        "cb0f9183-5680-49d7-b9bf-0e42421f8c98",
+        "other",
+        "5",
+        "ocd-vote/65c9b1d0-a292-4f49-8820-2e367f804230"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-11 06:33:28.823735+00",
+      "2026-11-19 08:42:52.178364+00",
+      "{\"guid\": 70122}",
+      "ocd-bill/410d8cc4-6e4b-4d75-9eba-ca9f95e83794",
+      "HB 360",
+      "Revenue and taxation; rehabilitation of historic structures; revise tax credit",
+      "{bill}",
+      "{PROPERTY,\"REVENUE AND TAXATION\"}",
+      "ocd-organization/f94ae35f-f161-4599-b603-e7737dc8c93f",
+      "a1cf08ff-31aa-4da1-ba16-d4192184be05",
+      "2025-02-10",
+      "2025-07-01",
+      "Effective Date",
+      "2025-03-06",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"Act 262\", \"effective\": null, \"publication\": \"Acts of Georgia, 2025\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "70886c24-4743-4100-8bf1-7f42636a8cc0",
+        "HB 360/AP*",
+        "",
+        "ocd-bill/410d8cc4-6e4b-4d75-9eba-ca9f95e83794",
+        "{\"_version_id\": 9, \"_internal_document_id\": 239323}",
+        ""
+      ],
+      [
+        "6d59147b-928b-4f44-b058-3324ff4bec29",
+        "LC 50 1163S/hcs",
+        "",
+        "ocd-bill/410d8cc4-6e4b-4d75-9eba-ca9f95e83794",
+        "{\"_version_id\": 8, \"_internal_document_id\": 235500}",
+        ""
+      ],
+      [
+        "38fdfa13-0009-4cc1-b6b9-8811af96f575",
+        "Sen Floor Amend 2",
+        "",
+        "ocd-bill/410d8cc4-6e4b-4d75-9eba-ca9f95e83794",
+        "{\"_version_id\": 7, \"_internal_document_id\": 239193}",
+        ""
+      ],
+      [
+        "9ab61770-cd2a-43f0-b7f3-a4e1b0071689",
+        "Sen Floor Amend 1 AM 50 0131",
+        "",
+        "ocd-bill/410d8cc4-6e4b-4d75-9eba-ca9f95e83794",
+        "{\"_version_id\": 6, \"_internal_document_id\": 239188}",
+        ""
+      ],
+      [
+        "4c863ad4-201e-45fa-9e41-70d3dc45b387",
+        "LC 50 1163S/hs",
+        "",
+        "ocd-bill/410d8cc4-6e4b-4d75-9eba-ca9f95e83794",
+        "{\"_version_id\": 4, \"_internal_document_id\": 233891}",
+        ""
+      ],
+      [
+        "af42e0d4-02d2-4109-bcf7-5d9869b5e528",
+        "LC 50 1051/a",
+        "",
+        "ocd-bill/410d8cc4-6e4b-4d75-9eba-ca9f95e83794",
+        "{\"_version_id\": 2, \"_internal_document_id\": 231845}",
+        ""
+      ]
+    ]
+  }
+}

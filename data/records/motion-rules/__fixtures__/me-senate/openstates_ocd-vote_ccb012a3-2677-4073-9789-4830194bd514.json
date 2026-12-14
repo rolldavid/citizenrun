@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-07-26 06:15:05.138168+00",
+      "2024-03-08 00:18:09.137631+00",
+      "{}",
+      "ocd-vote/ccb012a3-2677-4073-9789-4830194bd514",
+      "",
+      "ENACTMENT",
+      "{passage}",
+      "2023-07-25",
+      "pass",
+      "ocd-bill/9ad1e3ab-05f1-4082-ae44-baf3713e797b",
+      null,
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "ocd-organization/fe33521e-3c48-445a-adf7-75ff8a7674e4",
+      "0",
+      "https://legislature.maine.gov/LawMakerWeb/rollcall.asp?ID=280085384&chamber=Senate&serialnumber=495"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "460c0d03-79a2-45af-b25e-c4a1552c1e86",
+        "yes",
+        "25",
+        "ocd-vote/ccb012a3-2677-4073-9789-4830194bd514"
+      ],
+      [
+        "651f21ad-f22c-4949-bf4c-8809418624be",
+        "no",
+        "1",
+        "ocd-vote/ccb012a3-2677-4073-9789-4830194bd514"
+      ],
+      [
+        "6f3850ef-525e-43a1-83f3-aff650eb6130",
+        "other",
+        "9",
+        "ocd-vote/ccb012a3-2677-4073-9789-4830194bd514"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-12 04:23:42.178994+00",
+      "2024-02-23 02:27:55.467474+00",
+      "{\"ld_number\": \"LD 165\"}",
+      "ocd-bill/9ad1e3ab-05f1-4082-ae44-baf3713e797b",
+      "LD 165",
+      "An Act To Increase The Governor'S Salary",
+      "{bill}",
+      "{GOVERNOR,SALARY,\"STATE OFFICERS\"}",
+      "ocd-organization/a26314f0-dc6f-4cfc-99ca-dee4bafc9d4c",
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "2023-01-17",
+      "2023-08-09",
+      "HELD BY GOVERNOR",
+      "2023-07-25",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "e7da8a0e-4be3-420c-935e-1540b07bc8d9",
+        "Documents and Disposition",
+        "",
+        "ocd-bill/9ad1e3ab-05f1-4082-ae44-baf3713e797b",
+        "{}",
+        ""
+      ],
+      [
+        "e6116b9f-1a59-4b2d-add6-129d1caff074",
+        "Adopted Amendments",
+        "",
+        "ocd-bill/9ad1e3ab-05f1-4082-ae44-baf3713e797b",
+        "{}",
+        ""
+      ],
+      [
+        "ec25d8fb-57e3-4913-b831-d308e6e8a344",
+        "Final Disposition",
+        "",
+        "ocd-bill/9ad1e3ab-05f1-4082-ae44-baf3713e797b",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

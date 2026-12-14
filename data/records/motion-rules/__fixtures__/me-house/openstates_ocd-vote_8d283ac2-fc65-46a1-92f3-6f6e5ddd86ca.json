@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-05-05 20:02:27.281085+00",
+      "2024-10-03 08:21:26.561842+00",
+      "{}",
+      "ocd-vote/8d283ac2-fc65-46a1-92f3-6f6e5ddd86ca",
+      "",
+      "ACC MIN OUGHT NOT TO PASS REP",
+      "{passage}",
+      "2023-05-04",
+      "pass",
+      "ocd-bill/f2be6046-d74c-46b1-82d1-78b32adc6098",
+      null,
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "ocd-organization/a26314f0-dc6f-4cfc-99ca-dee4bafc9d4c",
+      "0",
+      "https://legislature.maine.gov/LawMakerWeb/rollcall.asp?ID=280086049&chamber=House&serialnumber=51"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "99a790d0-3192-430a-988a-410078c3acdc",
+        "yes",
+        "76",
+        "ocd-vote/8d283ac2-fc65-46a1-92f3-6f6e5ddd86ca"
+      ],
+      [
+        "afc9a498-4a23-45b0-9a8b-1a8f2a32372c",
+        "no",
+        "62",
+        "ocd-vote/8d283ac2-fc65-46a1-92f3-6f6e5ddd86ca"
+      ],
+      [
+        "89c3447d-6a2b-4cdf-bef3-08e6c06dad3c",
+        "other",
+        "12",
+        "ocd-vote/8d283ac2-fc65-46a1-92f3-6f6e5ddd86ca"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-09 13:24:59.533584+00",
+      "2024-01-05 06:42:50.571073+00",
+      "{\"ld_number\": \"LD 541\"}",
+      "ocd-bill/f2be6046-d74c-46b1-82d1-78b32adc6098",
+      "LD 541",
+      "An Act To Create Parity In The Taxation Of Medicine",
+      "{bill}",
+      "{\"EXEMPT ITEMS\",\"MEDICAL MARIJUANA\",\"SALES AND USE TAX\"}",
+      "ocd-organization/a26314f0-dc6f-4cfc-99ca-dee4bafc9d4c",
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "2023-02-09",
+      "2023-07-26",
+      "The Bill was in the possession of the House when the Legislature adjourned Sine Die and was placed in the Legislative Files. (DEAD)",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "c6400717-2c56-4373-9efd-9e5ceb77e8ef",
+        "Documents and Disposition",
+        "",
+        "ocd-bill/f2be6046-d74c-46b1-82d1-78b32adc6098",
+        "{}",
+        ""
+      ],
+      [
+        "87e4ff60-dcf1-469e-9212-3de107fb8bbe",
+        "Final Disposition",
+        "",
+        "ocd-bill/f2be6046-d74c-46b1-82d1-78b32adc6098",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

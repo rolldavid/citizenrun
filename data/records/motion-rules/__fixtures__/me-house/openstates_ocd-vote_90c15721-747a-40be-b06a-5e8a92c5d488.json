@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-04 06:23:55.967813+00",
+      "2024-10-04 09:40:57.126574+00",
+      "{}",
+      "ocd-vote/90c15721-747a-40be-b06a-5e8a92c5d488",
+      "",
+      "Adjourn",
+      "{passage}",
+      "2023-06-08",
+      "fail",
+      "ocd-bill/6b448c63-168c-4a28-99b2-90c58aef4676",
+      null,
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "ocd-organization/a26314f0-dc6f-4cfc-99ca-dee4bafc9d4c",
+      "0",
+      "https://legislature.maine.gov/LawMakerWeb/rollcall.asp?ID=280088568&chamber=House&serialnumber=152"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "d00791fb-904b-4e8a-a950-396ecefa2b69",
+        "yes",
+        "60",
+        "ocd-vote/90c15721-747a-40be-b06a-5e8a92c5d488"
+      ],
+      [
+        "2653a09a-9d7c-48f3-8451-f2fe8ec862e6",
+        "no",
+        "73",
+        "ocd-vote/90c15721-747a-40be-b06a-5e8a92c5d488"
+      ],
+      [
+        "f6e33184-cf61-444e-9622-71085bbce2a0",
+        "other",
+        "17",
+        "ocd-vote/90c15721-747a-40be-b06a-5e8a92c5d488"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-04-07 22:33:07.614315+00",
+      "2023-07-31 15:31:55.711073+00",
+      "{\"ld_number\": \"LD 1588\"}",
+      "ocd-bill/6b448c63-168c-4a28-99b2-90c58aef4676",
+      "LD 1588",
+      "An Act To Provide Public Sector Labor Unions Reasonable Access To Information Regarding Employees",
+      "{bill}",
+      "{\"LABOR ORGANIZATIONS\",\"LABOR RELATIONS\",\"PUBLIC SECTOR WORKERS\"}",
+      "ocd-organization/a26314f0-dc6f-4cfc-99ca-dee4bafc9d4c",
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "2023-04-11",
+      "2023-07-27",
+      "Signed by Governor",
+      "2023-07-25",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "fff5a7ee-4268-4b24-8205-1d8d6dfff1e5",
+        "Documents and Disposition",
+        "",
+        "ocd-bill/6b448c63-168c-4a28-99b2-90c58aef4676",
+        "{}",
+        ""
+      ],
+      [
+        "989fcbfd-c207-466b-8c37-b3230f4043f8",
+        "Adopted Amendments",
+        "",
+        "ocd-bill/6b448c63-168c-4a28-99b2-90c58aef4676",
+        "{}",
+        ""
+      ],
+      [
+        "537e9132-e18d-4390-a63e-e9f5f56b7c41",
+        "Final Disposition",
+        "",
+        "ocd-bill/6b448c63-168c-4a28-99b2-90c58aef4676",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

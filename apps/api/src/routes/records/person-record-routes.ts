@@ -6,6 +6,14 @@ import type { ApiEnv, ApiRoute, RouteContext } from '../../router.ts';
 import { getPersonDocumentsHandler, getPersonDocumentsRoute } from './get-person-documents.ts';
 import { getPersonRecordHandler, getPersonRecordRoute } from './get-person-record.ts';
 import { getPersonServiceHandler, getPersonServiceRoute } from './get-person-service.ts';
+import {
+  listOfficeExecutiveActionsHandler,
+  listOfficeExecutiveActionsRoute,
+} from './list-office-executive-actions.ts';
+import {
+  listPersonExecutiveActionsHandler,
+  listPersonExecutiveActionsRoute,
+} from './list-person-executive-actions.ts';
 import { listPersonQuotesHandler, listPersonQuotesRoute } from './list-person-quotes.ts';
 import {
   listPersonRecordVotesHandler,
@@ -21,13 +29,17 @@ const ROUTES: readonly RecordRouteEntry[] = [
   { route: listPersonRecordVotesRoute, handler: listPersonRecordVotesHandler },
   { route: listPersonQuotesRoute, handler: listPersonQuotesHandler },
   { route: getPersonDocumentsRoute, handler: getPersonDocumentsHandler },
+  { route: listPersonExecutiveActionsRoute, handler: listPersonExecutiveActionsHandler },
+  { route: listOfficeExecutiveActionsRoute, handler: listOfficeExecutiveActionsHandler },
   { route: getPersonServiceRoute, handler: getPersonServiceHandler },
 ];
 
 /**
  * The record sub-router of a person's record, its votes, its quotes and its documents (E-REC-01,
  * E-REC-02, E-REC-08, E-REC-11), built for each app with the one router factory and mounted inside the record
- * routes' no-store middleware. Registration reads nothing from `deps`.
+ * routes' no-store middleware, of a person's and an office's executive actions (E-REC-12,
+ * E-REC-13), which the `/v1` cache rule sends with `no-store`, and of a person's committee seats and
+ * attendance (E-REC-14). Registration reads nothing from `deps`.
  */
 export function personRecordRoutes(deps: Deps, ctx: RouteContext): OpenAPIHono<ApiEnv> {
   const router = createRouter();

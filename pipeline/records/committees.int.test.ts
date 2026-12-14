@@ -97,6 +97,7 @@ function people(): PeopleFacts {
     websiteOf: () => null,
     nameOf: () => null,
     lastNameOf: () => null,
+    currentSince: () => null,
     currentOffices: (body) =>
       body.state === 'NC' && body.officeTypeIds.includes('state-senate')
         ? new Map([

@@ -16,6 +16,7 @@ import {
   RECORDS_FILE_PART,
   RECORDS_FILES_R16,
   RECORDS_FILES_R18,
+  RECORDS_FILES_R19,
   RECORDS_FILES_R7,
   RECORDS_ROW_SCHEMAS,
 } from './records-schemas.ts';
@@ -1178,9 +1179,9 @@ describe('files and parts', () => {
     expect(RECORDS_FILE_PART.person_documents).toBe('none');
   });
 
-  it('RECORDS_FILES_R18 is revision 16 then the committees, their seats and attendance', () => {
-    expect([...RECORDS_FILES_R18]).toEqual([
-      ...RECORDS_FILES_R16,
+  it('RECORDS_FILES_R19 is revision 18 then the committees, their seats and attendance', () => {
+    expect([...RECORDS_FILES_R19]).toEqual([
+      ...RECORDS_FILES_R18,
       'record_committees',
       'committee_seats',
       'member_attendance',
@@ -1191,7 +1192,7 @@ describe('files and parts', () => {
   });
 
   it('every name has a schema', () => {
-    expect(Object.keys(RECORDS_ROW_SCHEMAS)).toEqual([...RECORDS_FILES_R18]);
-    expect(Object.keys(RECORDS_FILE_PART)).toEqual([...RECORDS_FILES_R18]);
+    expect(Object.keys(RECORDS_ROW_SCHEMAS)).toEqual([...RECORDS_FILES_R19]);
+    expect(Object.keys(RECORDS_FILE_PART)).toEqual([...RECORDS_FILES_R19]);
   });
 });

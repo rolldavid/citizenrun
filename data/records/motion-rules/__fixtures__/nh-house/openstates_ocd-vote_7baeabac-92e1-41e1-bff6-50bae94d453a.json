@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-06-27 03:15:11.790078+00",
+      "2025-12-05 10:12:52.121259+00",
+      "{}",
+      "ocd-vote/7baeabac-92e1-41e1-bff6-50bae94d453a",
+      "",
+      "Limit Debate",
+      "{passage}",
+      "2025-06-26T15:41:39-04:00",
+      "pass",
+      "ocd-bill/325abec2-d4f2-48d4-800e-9c72ed84f1c0",
+      null,
+      "646c1839-7bde-4c66-8204-e281b45a42e0",
+      "ocd-organization/3b857974-4029-4508-94d4-ce3b86c64602",
+      "0",
+      "2025H250"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "26d0919b-6fd3-41a7-bf7e-14eea6e5ca24",
+        "yes",
+        "193",
+        "ocd-vote/7baeabac-92e1-41e1-bff6-50bae94d453a"
+      ],
+      [
+        "cceba637-334c-4b76-940c-c6bbac12ded8",
+        "no",
+        "173",
+        "ocd-vote/7baeabac-92e1-41e1-bff6-50bae94d453a"
+      ],
+      [
+        "ceb1c5f2-cb39-4f20-a5c7-5a08e32fc899",
+        "other",
+        "30",
+        "ocd-vote/7baeabac-92e1-41e1-bff6-50bae94d453a"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-03-04 02:05:45.442652+00",
+      "2025-12-03 03:09:34.81895+00",
+      "{\"_code\": \"3089\"}",
+      "ocd-bill/325abec2-d4f2-48d4-800e-9c72ed84f1c0",
+      "HB 2",
+      "relative to state fees, funds, revenues, and expenditures.",
+      "{bill}",
+      "{}",
+      "ocd-organization/3b857974-4029-4508-94d4-ce3b86c64602",
+      "646c1839-7bde-4c66-8204-e281b45a42e0",
+      "2025-03-03",
+      "2025-07-08",
+      "Without Objection, the Clerk is authorized to make technical and administrative corrections which are necessary to reflect the intent of the Senate, MA; 06/05/2025;  SJ 15",
+      "2025-06-05",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "c5ca5c29-53a4-49ec-a0a7-5021c32a790d",
+        "Amendment #2025-2900e",
+        "",
+        "ocd-bill/325abec2-d4f2-48d4-800e-9c72ed84f1c0",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

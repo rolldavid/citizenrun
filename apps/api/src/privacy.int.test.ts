@@ -2031,6 +2031,8 @@ const NO_USER_TEXT: Readonly<Record<string, string>> = {
   getRecordCoverage: 'Codes, keys and cursors only.',
   listPersonQuotes: 'Codes, keys and cursors only.',
   getPersonDocuments: 'Codes, keys and cursors only.',
+  listPersonExecutiveActions: 'Codes, keys and cursors only.',
+  listOfficeExecutiveActions: 'Codes, keys and cursors only.',
   getTopicMoneyList: 'Codes, keys and cursors only.',
   deletePersonReply: 'Codes, keys and cursors only.',
   listUserPosts: 'An opaque cursor the server made.',

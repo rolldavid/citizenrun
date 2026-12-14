@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-05-01 22:11:52.184615+00",
+      "2025-01-14 15:40:07.729699+00",
+      "{}",
+      "ocd-vote/228b1fbc-0d28-4b9c-a0d8-7b9171f53586",
+      "",
+      "House Vote #4 - 2023-2024 Regular Session",
+      "{passage}",
+      "2023-01-11",
+      "pass",
+      "ocd-bill/7c346afb-bfd4-4860-a420-8cbed1360f54",
+      null,
+      "318e6fca-8dce-4f81-b3f2-31ae52340c38",
+      "ocd-organization/f94ae35f-f161-4599-b603-e7737dc8c93f",
+      "0",
+      "HR 4 in 2023_24#2023-01-11#House Vote #4 - 2023-2024 Regular Session"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "fbfbff9e-1d7f-4497-8658-4fe3f8f79ef8",
+        "yes",
+        "94",
+        "ocd-vote/228b1fbc-0d28-4b9c-a0d8-7b9171f53586"
+      ],
+      [
+        "1ee5ec4c-ed5b-4921-8c0b-e3c6547a1140",
+        "no",
+        "77",
+        "ocd-vote/228b1fbc-0d28-4b9c-a0d8-7b9171f53586"
+      ],
+      [
+        "a5d4bd8a-8cb1-47c4-aa03-46514eec39c3",
+        "other",
+        "9",
+        "ocd-vote/228b1fbc-0d28-4b9c-a0d8-7b9171f53586"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-12 09:43:35.027734+00",
+      "2023-05-09 16:16:11.4733+00",
+      "{\"guid\": 63491}",
+      "ocd-bill/7c346afb-bfd4-4860-a420-8cbed1360f54",
+      "HR 4",
+      "House of Representatives; adopt Rules",
+      "{resolution}",
+      "{}",
+      "ocd-organization/f94ae35f-f161-4599-b603-e7737dc8c93f",
+      "318e6fca-8dce-4f81-b3f2-31ae52340c38",
+      "2023-01-11",
+      "2023-01-11",
+      "House Read and Adopted",
+      "2023-01-11",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "ed26bc45-06c9-47bc-81e8-32c34e6c8f79",
+        "LC 28 0549/a",
+        "",
+        "ocd-bill/7c346afb-bfd4-4860-a420-8cbed1360f54",
+        "{\"_version_id\": 2, \"_internal_document_id\": 212404}",
+        ""
+      ]
+    ]
+  }
+}

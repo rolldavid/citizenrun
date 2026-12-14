@@ -1,0 +1,26 @@
+# DATA-funding-scopes (fixture)
+- scope: federal
+  topic_lines_live: false
+  window_rule: fec_period
+  cycles: [2022, 2024, 2026]
+- scope: ZZ
+  topic_lines_live: false
+  window_rule: latest_campaign
+  topics_matched_on: null
+  official_hosts: [fixture.example]
+  totals_as_filed: false
+  state_site_url: https://fixture.example/search
+- scope: LA
+  topic_lines_live: false
+  window_rule: election_cycle_by_chamber
+  topics_matched_on: null
+  official_hosts: [fixture.example]
+  totals_as_filed: true
+  state_site_url: https://fixture.example/la-search
+- scope: ZX
+  topic_lines_live: false
+  window_rule: two_year_dated
+  topics_matched_on: null
+  official_hosts: [fixture.example]
+  totals_as_filed: false
+  state_site_url: https://fixture.example/zx-search

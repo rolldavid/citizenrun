@@ -1,0 +1,34 @@
+# DATA-records-local-salience
+- family: corporate-subsidies.company-incentives
+  patterns:
+    [
+      '\btax abatements?\b',
+      '\babatement agreements?\b',
+      '\btax increment financing\b',
+      '\bTIF\b',
+      '\bpayments? in lieu of taxes\b',
+      '\bPILOT (agreements?|payments?)\b',
+      '\beconomic development (incentives?|agreements?|grants?)\b',
+      '\b(incentive|performance|development) agreements?\b',
+      '\bChapter 38[01]\b',
+      '\benterprise zones?\b',
+      '\bindustrial (development|revenue) bonds?\b',
+    ]
+- family: data-centers-ai.data-center-incentives
+  patterns: ['\bdata ?cent(er|re)s?\b', '\bhyperscale\b', '\bserver farms?\b']
+- family: utility-bills.rate-increases
+  patterns:
+    [
+      '\b(water|sewer|wastewater|electric|electricity|gas|utility|utilities|stormwater|solid waste|power) rates?\b',
+      '\brate (increases?|adjustments?|ordinance|schedules?)\b',
+      '\butility (fees?|charges?)\b',
+    ]
+- family: policing-justice.police-jail-funding
+  patterns:
+    [
+      '\bpolice\b.*\b(budgets?|contracts?|agreements?|collective bargaining|appropriations?)\b',
+      '\b(budgets?|contracts?|agreements?|collective bargaining|appropriations?)\b.*\bpolice\b',
+      '\bpolice (officers|benevolent|patrolmen)\W*s?\W* associations?\b',
+      '\bfraternal order of police\b',
+      '\bsheriff\W*s? (office )?(budgets?|contracts?)\b',
+    ]

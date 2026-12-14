@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-04-06 20:11:20.971647+00",
+      "2026-10-27 00:13:25.274477+00",
+      "{}",
+      "ocd-vote/743846c8-72fe-4f10-9d14-14f57367a83b",
+      "",
+      "H. 5151 as amended On passing to be engrossed",
+      "{passage}",
+      "2026-02-27T03:12:00+00:00",
+      "pass",
+      "ocd-bill/109bed00-dc9c-455e-93c4-5a2a00334061",
+      null,
+      "88ad3f15-bf8e-4ff3-b28b-d75399ee07be",
+      "ocd-organization/ca38ad9c-c3d5-4c4f-bc2f-d885218ed802",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "7fdfaea8-cbc4-4156-b3e8-615fc494f7c2",
+        "yes",
+        "128",
+        "ocd-vote/743846c8-72fe-4f10-9d14-14f57367a83b"
+      ],
+      [
+        "4459a251-8e84-4633-ac36-18fd9707b7be",
+        "no",
+        "27",
+        "ocd-vote/743846c8-72fe-4f10-9d14-14f57367a83b"
+      ],
+      [
+        "d52df20e-3cc7-4ef1-a0d0-88096fcf0c45",
+        "not voting",
+        "3",
+        "ocd-vote/743846c8-72fe-4f10-9d14-14f57367a83b"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-02-24 23:50:45.538669+00",
+      "2026-03-17 23:52:15.560894+00",
+      "{}",
+      "ocd-bill/109bed00-dc9c-455e-93c4-5a2a00334061",
+      "H 5151",
+      "An Act relative to energy affordability, clean power and economic competitiveness",
+      "{bill}",
+      "{}",
+      "ocd-organization/ca38ad9c-c3d5-4c4f-bc2f-d885218ed802",
+      "88ad3f15-bf8e-4ff3-b28b-d75399ee07be",
+      "2026-02-25",
+      "2026-02-26",
+      "Published as amended, see H5175",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "8b81a338-6712-46d5-8cce-3b12a0ac2d19",
+        "Bill Text",
+        "",
+        "ocd-bill/109bed00-dc9c-455e-93c4-5a2a00334061",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

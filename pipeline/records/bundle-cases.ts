@@ -627,7 +627,7 @@ export function recordsBundleCases(make: MakeBucket): void {
         `people_missing:${body}`,
       ]),
       'records_gate_11',
-      'records_gate_12',
+      'records_gate_13',
       'rubric_phrases',
       'personal_data',
     ];

@@ -1,0 +1,113 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-03-10 04:04:00.306763+00",
+      "2023-12-07 08:12:03.594485+00",
+      "{}",
+      "ocd-vote/8dd65f3a-ce86-4af1-aa4e-1d502bce9fec",
+      "",
+      "Adopt Floor Amendment 0747",
+      "{passage}",
+      "2023-03-09T17:00:56-05:00",
+      "fail",
+      "ocd-bill/aaf9157b-6c41-4620-ae65-e77a3eb48b61",
+      null,
+      "5a852c09-afa9-420d-b9c0-e471d94b5e1d",
+      "ocd-organization/3b857974-4029-4508-94d4-ce3b86c64602",
+      "0",
+      "2023H76"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "8d6d10aa-bffe-4b9e-95c1-da3d57f84ff1",
+        "yes",
+        "171",
+        "ocd-vote/8dd65f3a-ce86-4af1-aa4e-1d502bce9fec"
+      ],
+      [
+        "167c7811-051b-4e7c-b28c-c640358dbb84",
+        "no",
+        "194",
+        "ocd-vote/8dd65f3a-ce86-4af1-aa4e-1d502bce9fec"
+      ],
+      [
+        "3af74957-e08d-4600-9e67-bdd9cb712daa",
+        "other",
+        "31",
+        "ocd-vote/8dd65f3a-ce86-4af1-aa4e-1d502bce9fec"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2022-12-25 07:02:50.876838+00",
+      "2023-11-27 06:08:46.805591+00",
+      "{\"_code\": \"4097\"}",
+      "ocd-bill/aaf9157b-6c41-4620-ae65-e77a3eb48b61",
+      "HB 92",
+      "requiring the adoption of innovative vehicle emissions standards pursuant to section 177 of the federal Clean Air Act.",
+      "{bill}",
+      "{}",
+      "ocd-organization/3b857974-4029-4508-94d4-ce3b86c64602",
+      "5a852c09-afa9-420d-b9c0-e471d94b5e1d",
+      "2022-12-23",
+      "2023-03-09",
+      "Inexpedient to Legislate: MA VV 03/09/2023  HJ 8  P. 79",
+      "2023-03-09",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": []
+  }
+}

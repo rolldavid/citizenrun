@@ -12,7 +12,7 @@ import type { PersonResolution } from './load-money-resolve.ts';
 // rows resting only on a pending `filing:` key skipped and counted, and every other key a staged
 // row names checked by an anti-join against the staged rows of this bundle or the live rows of the
 // parts this load leaves alone. Evidence keys are records_gate_01's, and a committee seat's or an
-// attendance row's keys records_gate_12's, not checked here.
+// attendance row's keys records_gate_13's, not checked here.
 
 /** The files whose rows name a person by `person_key`. */
 export const PERSON_FILES: readonly RecordsBundleFileName[] = [

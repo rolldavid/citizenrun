@@ -45,6 +45,7 @@ export const KindFileNameSchema = z.enum([
   'override_resolutions',
   'record_report_resolutions',
   'person_documents',
+  'executive_actions',
   'record_committees',
   'committee_seats',
   'member_attendance',

@@ -1,0 +1,168 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-30 23:27:53.066954+00",
+      "2026-10-30 23:27:53.066976+00",
+      "{}",
+      "ocd-vote/d48a8873-1d5a-482c-9bad-38ec2780938e",
+      "",
+      "Motion to Adopt - Adopted Roll Call 1222",
+      "{}",
+      "2026-04-07",
+      "pass",
+      "ocd-bill/1ca97e73-32f9-488b-b557-800b312100fe",
+      null,
+      "d7d6cbcd-e95e-4aa9-8fde-87e6ab47dd29",
+      "ocd-organization/74ad748b-f0a1-408f-9aa6-3319a868fd55",
+      "0",
+      "SB341#lower#1222"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "c079f7de-3bf2-4340-b86d-72f352b4ac41",
+        "yes",
+        "51",
+        "ocd-vote/d48a8873-1d5a-482c-9bad-38ec2780938e"
+      ],
+      [
+        "63fbbfb4-af5e-4c85-9b19-c9f73994aae8",
+        "no",
+        "41",
+        "ocd-vote/d48a8873-1d5a-482c-9bad-38ec2780938e"
+      ],
+      [
+        "666348ec-b0e6-4c7c-a5ca-a40f56d10cd9",
+        "abstain",
+        "7",
+        "ocd-vote/d48a8873-1d5a-482c-9bad-38ec2780938e"
+      ],
+      [
+        "cc240f2d-9a42-4ad7-a135-e6ad324a2d7f",
+        "not voting",
+        "6",
+        "ocd-vote/d48a8873-1d5a-482c-9bad-38ec2780938e"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-03-05 16:27:43.774952+00",
+      "2026-10-20 22:34:14.563069+00",
+      "{\"AL_BILL_ID\": \"25629607\"}",
+      "ocd-bill/1ca97e73-32f9-488b-b557-800b312100fe",
+      "SB 341",
+      "Alabama Work Zone Safety Act; pilot program to establish photographic speed enforcement system in a work zone on interstate highway, provided; civil penalties for violations, provided",
+      "{bill}",
+      "{\"Motor Vehicles & Traffic\"}",
+      "ocd-organization/ddf820b5-5246-46b3-a807-99b5914ad39f",
+      "d7d6cbcd-e95e-4aa9-8fde-87e6ab47dd29",
+      "2026-03-05T05:00:00+00:00",
+      "2026-04-15T04:00:00+00:00",
+      "Enacted",
+      "2026-04-07T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "7f905f1a-1f6f-43ea-a056-9492a5f0c5e1",
+        "Introduced",
+        "",
+        "ocd-bill/1ca97e73-32f9-488b-b557-800b312100fe",
+        "{}",
+        ""
+      ],
+      [
+        "c38ffd89-19e9-4137-9610-39757cff1a37",
+        "Engrossed",
+        "",
+        "ocd-bill/1ca97e73-32f9-488b-b557-800b312100fe",
+        "{}",
+        ""
+      ],
+      [
+        "5b8ea8b6-a27c-4fd2-83ec-13b44e1142b7",
+        "Enrolled",
+        "",
+        "ocd-bill/1ca97e73-32f9-488b-b557-800b312100fe",
+        "{}",
+        ""
+      ],
+      [
+        "bd7c24f1-8e44-4d96-82f4-708f9a21cd28",
+        "Senate Concurs in Conference Committee Report",
+        "",
+        "ocd-bill/1ca97e73-32f9-488b-b557-800b312100fe",
+        "{}",
+        ""
+      ],
+      [
+        "a5a4d4aa-4cd5-4ae2-9c2f-ceb5c4cfa8f9",
+        "Motion to Adopt - Adopted Roll Call 1222",
+        "",
+        "ocd-bill/1ca97e73-32f9-488b-b557-800b312100fe",
+        "{}",
+        ""
+      ],
+      [
+        "8de87be2-fba0-4990-b092-e2303eeec615",
+        "Carnley motion to Adopt - Adopted Roll Call 908",
+        "",
+        "ocd-bill/1ca97e73-32f9-488b-b557-800b312100fe",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -5,6 +5,11 @@
 // parsed from its fixed parts.
 import { sha256Hex } from '../bundle/sha256.ts';
 import { kebab } from '../bundle/slug.ts';
+import {
+  EXECUTIVE_ACTION_KEY_MAX,
+  EXECUTIVE_ACTION_KINDS,
+} from '../bundle/records-executive-schemas.ts';
+import type { ExecutiveActionKind } from '../bundle/records-executive-schemas.ts';
 import { STATE_CODES } from '../constants/geo.ts';
 import { ISSUE_IDS } from '../design/issues.ts';
 import { CLAIM_KINDS } from './vocab.ts';
@@ -699,6 +704,99 @@ export function parseAttendanceKey(key: string): {
   return parseBodyKey(body) !== null && isPersonKey(personKey) && periodKind !== null
     ? { bodyKey: body, personKey, periodKey, periodKind }
     : null;
+}
+
+// Executive action ---------------------------------------------------------------------------
+
+const EXECUTIVE_SCOPE = /^(US|[A-Z]{2})$/;
+const EXECUTIVE_KEY = /^exec:(US|[A-Z]{2}):([a-z_0-9]+):(.+)$/;
+/** A measure key of any source (measures_source_key_check), local matters included. */
+const ANY_MEASURE_KEY =
+  /^(congress:[0-9]{1,3}:[a-z]+:[0-9]+|openstates:ocd-bill\/[0-9a-f-]{36}|legistar:[a-z0-9]+(-[a-z0-9]+)*:[0-9]+)$/;
+const OFFICE_SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/; // offices_slug_check
+const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
+
+function isExecutiveKind(value: string): value is ExecutiveActionKind {
+  return (EXECUTIVE_ACTION_KINDS as readonly string[]).includes(value);
+}
+/** A calendar date written YYYY-MM-DD that exists. */
+function isIsoDate(text: string): boolean {
+  const match = ISO_DATE.exec(text);
+  if (match === null) {
+    return false;
+  }
+  const date = new Date(`${text}T00:00:00.000Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === text;
+}
+/** `<head>@<YYYY-MM-DD>` whose head passes `head`. */
+function isDated(ref: string, head: (text: string) => boolean): boolean {
+  const at = ref.lastIndexOf('@');
+  return at > 0 && head(ref.slice(0, at)) && isIsoDate(ref.slice(at + 1));
+}
+/** True when `ref` has the form L-record-keys gives the reference of `kind`. */
+function isExecutiveRef(kind: ExecutiveActionKind, ref: string): boolean {
+  if (ref.length === 0 || hasControl(ref)) {
+    return false;
+  }
+  switch (kind) {
+    case 'bill_signed':
+    case 'bill_vetoed':
+    case 'bill_line_item_veto':
+    case 'bill_pocket_veto':
+    case 'bill_became_law_unsigned':
+      return ANY_MEASURE_KEY.test(ref);
+    case 'veto_overridden':
+    case 'matter_vetoed':
+      return isDated(ref, (head) => ANY_MEASURE_KEY.test(head));
+    case 'agreement_287g':
+      return isDated(ref, (head) => head.length <= 120 && OFFICE_SLUG.test(head));
+    case 'tie_breaking_vote':
+      return parseRollCallKey(ref) !== null;
+    case 'executive_order':
+      // The order number as the source writes it.
+      return !/\s/.test(ref);
+  }
+}
+
+/**
+ * `exec:<scope>:<kind>:<ref>`: `<ref>` is the measure key for a bill action, `<measure key>@<date>`
+ * for `veto_overridden` and `matter_vetoed`, the order number for `executive_order`,
+ * `<office key>@<signed date>` for `agreement_287g` and the roll-call key for `tie_breaking_vote`.
+ * At most 300 characters (executive_actions_source_key_check).
+ */
+export function executiveActionKey(p: {
+  scope: string;
+  kind: ExecutiveActionKind;
+  ref: string;
+}): string {
+  if (!EXECUTIVE_SCOPE.test(p.scope)) {
+    fail('a scope is US or a state code');
+  }
+  if (!isExecutiveKind(p.kind)) {
+    fail('unknown executive action kind');
+  }
+  if (!isExecutiveRef(p.kind, p.ref)) {
+    fail('not a reference of this executive action kind');
+  }
+  const key = `exec:${p.scope}:${p.kind}:${p.ref}`;
+  if (key.length > EXECUTIVE_ACTION_KEY_MAX) {
+    fail('an executive action key is at most 300 characters');
+  }
+  return key;
+}
+
+export function parseExecutiveActionKey(
+  key: string,
+): { scope: string; kind: ExecutiveActionKind; ref: string } | null {
+  if (key.length > EXECUTIVE_ACTION_KEY_MAX) {
+    return null;
+  }
+  const match = EXECUTIVE_KEY.exec(key);
+  if (match === null) {
+    return null;
+  }
+  const [, scope = '', kind = '', ref = ''] = match;
+  return isExecutiveKind(kind) && isExecutiveRef(kind, ref) ? { scope, kind, ref } : null;
 }
 
 // Measure slug -------------------------------------------------------------------------------

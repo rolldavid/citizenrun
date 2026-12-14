@@ -524,6 +524,8 @@ export function Screen({
                           style={frame.column}
                           contentContainerStyle={GROW}
                           keyboardShouldPersistTaps="handled"
+                          // A keyboard can reach and scroll the area even when it holds only text (WCAG 2.1.1).
+                          focusable={true}
                           testID={`${testID}-scroll`}
                           onScroll={watchesScroll ? onScroll : undefined}
                           scrollEventThrottle={SCROLL_EVENTS_MS}

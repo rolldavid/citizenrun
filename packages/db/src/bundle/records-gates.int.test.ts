@@ -7,7 +7,13 @@ import { sql } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { Db } from '../client.ts';
 import type { Enqueue } from '../queue/enqueue.ts';
-import { fixtureEnqueue, getTestDb, insertPerson } from '../testing/index.ts';
+import {
+  fixtureEnqueue,
+  getTestDb,
+  insertOffice,
+  insertOfficeholder,
+  insertPerson,
+} from '../testing/index.ts';
 import {
   FIXTURE_COMMITTEE_SCOPE,
   FIXTURE_HOUSE,
@@ -22,6 +28,8 @@ import {
   committeeKeyOf,
   committeeRow,
   dropFile,
+  executiveBillRow,
+  executiveOrderRow,
   familyOf,
   familyRow,
   labelKeyOf,
@@ -58,6 +66,7 @@ import {
   recordsGate08,
   recordsGate09,
   recordsGate12,
+  recordsGate13,
 } from './records-gates.ts';
 import type { RecordsGateResult } from './records-gates.ts';
 
@@ -627,7 +636,7 @@ describe('loadRecordsBundle gates', () => {
       await expectLoaded(rows);
     });
   });
-  describe('records_gate_12', () => {
+  describe('records_gate_13', () => {
     const US_COMMITTEE = committeeKey({ congressThomasId: 'HSZZ' });
 
     /** The base rows with fixture committee 1, its subcommittee 2 and person A's seat on 1. */
@@ -664,7 +673,7 @@ describe('loadRecordsBundle gates', () => {
             });
           }),
         },
-        'records_gate_12',
+        'records_gate_13',
       );
       expect(detail).toBe(`1 failing rows: committee_seats/${FIXTURE_COMMITTEE_SCOPE}:2`);
     });
@@ -679,7 +688,7 @@ describe('loadRecordsBundle gates', () => {
             });
           }),
         },
-        'records_gate_12',
+        'records_gate_13',
       );
       expect(detail).toBe(`1 failing rows: member_attendance/${FIXTURE_SENATE}:1`);
       expect(detail).not.toContain(world.personA);
@@ -695,7 +704,7 @@ describe('loadRecordsBundle gates', () => {
             });
           }),
         },
-        'records_gate_12',
+        'records_gate_13',
       );
       expect(detail).toBe(`1 failing rows: member_attendance/${FIXTURE_HOUSE}:1`);
     });
@@ -718,7 +727,7 @@ describe('loadRecordsBundle gates', () => {
             });
           }),
         },
-        'records_gate_12',
+        'records_gate_13',
       );
       expect(detail).toBe('1 failing rows: committee_seats/US:1');
     });
@@ -733,7 +742,7 @@ describe('loadRecordsBundle gates', () => {
             });
           }),
         },
-        'records_gate_12',
+        'records_gate_13',
       );
       expect(detail).toBe(`1 failing rows: committee_seats/${FIXTURE_COMMITTEE_SCOPE}:2`);
     });
@@ -756,7 +765,7 @@ describe('loadRecordsBundle gates', () => {
             });
           }),
         },
-        'records_gate_12',
+        'records_gate_13',
       );
       expect(detail).toBe(`1 failing rows: record_committees/${FIXTURE_COMMITTEE_SCOPE}:3`);
     });
@@ -775,11 +784,133 @@ describe('loadRecordsBundle gates', () => {
             });
           }),
         },
-        'records_gate_12',
+        'records_gate_13',
       );
       expect(detail).toContain(`committee_seats/${FIXTURE_COMMITTEE_SCOPE}:`);
       expect(detail).not.toContain(survivor.sourceKey);
     });
+  });
+});
+
+describe('records_gate_12', () => {
+  /** Person A holds a fixture office from 2025-01-01 to 2025-06-30. */
+  async function heldOffice(since: string | null = '2025-01-01'): Promise<string> {
+    const office = await insertOffice(db);
+    await insertOfficeholder(db, {
+      officeId: office.id,
+      personId: world.personAId,
+      since,
+      until: '2025-06-30',
+    });
+    return office.slug;
+  }
+
+  const withAction = (row: Record<string, unknown>): RecordsFixtureRows =>
+    withRecordsChange(world, (rows) => {
+      rows.executive_actions = [{ part: FIXTURE_MEASURE_PART, row }];
+    });
+
+  it('an action of the holder inside the term loads', async () => {
+    const officeKey = await heldOffice();
+    await expectLoaded(withAction(executiveOrderRow({ officeKey, personKey: world.personA })));
+  });
+
+  it('refuses an office key that resolves to no office, named by file, part and line', async () => {
+    const detail = await expectRejected(
+      { rows: withAction(executiveOrderRow({ officeKey: 'fixture-office-with-no-row' })) },
+      'records_gate_12',
+    );
+    expect(detail).toBe(`1 failing rows: executive_actions/${FIXTURE_MEASURE_PART}:1`);
+  });
+
+  it('refuses a person whose officeholder row for the office does not cover the date', async () => {
+    const officeKey = await heldOffice();
+    const detail = await expectRejected(
+      {
+        rows: withAction(
+          executiveOrderRow({ officeKey, personKey: world.personA, date: '2025-07-01' }),
+        ),
+      },
+      'records_gate_12',
+    );
+    expect(detail).not.toContain(world.personA);
+  });
+
+  it('refuses a person who holds another office, not the acting one', async () => {
+    await heldOffice();
+    const other = await insertOffice(db);
+    await expectRejected(
+      { rows: withAction(executiveOrderRow({ officeKey: other.slug, personKey: world.personA })) },
+      'records_gate_12',
+    );
+  });
+
+  it('refuses a person whose officeholder row has no since', async () => {
+    const officeKey = await heldOffice(null);
+    await expectRejected(
+      { rows: withAction(executiveOrderRow({ officeKey, personKey: world.personA })) },
+      'records_gate_12',
+    );
+  });
+
+  it('refuses a person key that resolves to no person', async () => {
+    const officeKey = await heldOffice();
+    await expectRejected(
+      {
+        rows: withAction(executiveOrderRow({ officeKey, personKey: 'fixture:unknown-person' })),
+      },
+      'records_gate_12',
+    );
+  });
+
+  it('an action with no person on a known office loads, and a bill kind needs its measure key', async () => {
+    const officeKey = await heldOffice();
+    await expectLoaded(
+      withAction(executiveBillRow({ officeKey, measureKey: measureKeyOf(2), date: '2025-08-01' })),
+    );
+  });
+});
+
+describe('records_gate_12 on rows the schema refuses, staged directly', () => {
+  const bundleId = newId();
+
+  afterEach(async () => {
+    await db.execute(
+      sql`delete from staging.money_records_rows where bundle_id = ${bundleId}::uuid`,
+    );
+  });
+
+  it('refuses a bill kind with no measure key and a person with no holder basis', async () => {
+    const office = await insertOffice(db);
+    await insertOfficeholder(db, {
+      officeId: office.id,
+      personId: world.personAId,
+      since: '2025-01-01',
+      until: null,
+    });
+    const good = executiveOrderRow({ officeKey: office.slug, personKey: world.personA });
+    const passing = await recordsGate12(
+      await stageRecordsDirectly(db, bundleId, {
+        executive_actions: [{ part: FIXTURE_MEASURE_PART, row: good }],
+      }),
+    );
+    expect(passing.passed).toBe(true);
+    const failing = await recordsGate12(
+      await stageRecordsDirectly(db, bundleId, {
+        executive_actions: [
+          { part: FIXTURE_MEASURE_PART, row: { ...good, holder_basis: null } },
+          {
+            part: FIXTURE_MEASURE_PART,
+            row: { ...good, key: 'exec:ZZ:executive_order:2', kind: 'bill_signed', number: '2' },
+          },
+        ],
+      }),
+    );
+    expect(failing.passed).toBe(false);
+    expect(failing.failures).toEqual([
+      { file: 'executive_actions', part: FIXTURE_MEASURE_PART, line: 1 },
+      { file: 'executive_actions', part: FIXTURE_MEASURE_PART, line: 2 },
+    ]);
   });
 });
 
@@ -893,14 +1024,14 @@ describe('the gates on rows the schemas refuse, staged directly', () => {
     });
   });
 
-  it('records_gate_12: attendance whose counts break the table checks', async () => {
+  it('records_gate_13: attendance whose counts break the table checks', async () => {
     const counts = withRecordsChange(world, (r) => {
       r.member_attendance.push({
         part: FIXTURE_HOUSE,
         row: attendanceRow(FIXTURE_HOUSE, world.personA, 's2025', { present: 4 }),
       });
     });
-    await expectGate(recordsGate12, counts, 'member_attendance');
+    await expectGate(recordsGate13, counts, 'member_attendance');
     const complete = withRecordsChange(world, (r) => {
       r.member_attendance.push({
         part: FIXTURE_HOUSE,
@@ -912,7 +1043,7 @@ describe('the gates on rows the schemas refuse, staged directly', () => {
         }),
       });
     });
-    await expectGate(recordsGate12, complete, 'member_attendance');
+    await expectGate(recordsGate13, complete, 'member_attendance');
   });
 
   it('records_gate_02 passes a claim rebuilt over a sixth vote, and fails it unrebuilt', async () => {

@@ -1,0 +1,116 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-27 00:12:03.195111+00",
+      "2026-10-27 00:12:03.195134+00",
+      "{}",
+      "ocd-vote/229b65ae-343f-4774-b6d7-6d668949772e",
+      "141",
+      "Passing the",
+      "{}",
+      "2026-03-19",
+      "pass",
+      "ocd-bill/da7b934a-b53f-47b3-8a42-fea5d3e21916",
+      null,
+      "88ad3f15-bf8e-4ff3-b28b-d75399ee07be",
+      "ocd-organization/1a75ab3a-669b-43fe-ac8d-31a2d6923d9a",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "d2d725de-b6ba-4b92-ad69-6bf073387491",
+        "yes",
+        "38",
+        "ocd-vote/229b65ae-343f-4774-b6d7-6d668949772e"
+      ],
+      [
+        "14dfbf92-7f20-473d-98a4-33d71deabfba",
+        "no",
+        "0",
+        "ocd-vote/229b65ae-343f-4774-b6d7-6d668949772e"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-03-11 06:09:52.590599+00",
+      "2026-07-09 03:51:19.966316+00",
+      "{}",
+      "ocd-bill/da7b934a-b53f-47b3-8a42-fea5d3e21916",
+      "S 2145",
+      "An Act designating October 15 as Pregnancy and Infant Loss Awareness Day",
+      "{bill}",
+      "{}",
+      "ocd-organization/1a75ab3a-669b-43fe-ac8d-31a2d6923d9a",
+      "88ad3f15-bf8e-4ff3-b28b-d75399ee07be",
+      "2025-02-27",
+      "2026-04-21",
+      "Read second and ordered to a third reading",
+      "2026-03-19",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "ebaa3bd6-38a7-4e5f-8c36-22228ff4ef3d",
+        "Bill Text",
+        "",
+        "ocd-bill/da7b934a-b53f-47b3-8a42-fea5d3e21916",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}
