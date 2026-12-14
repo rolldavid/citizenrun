@@ -26,6 +26,7 @@ import {
   parseNationUnion,
 } from './geometry.ts';
 import type { LayerFeature, LayerId, MultiPolygonCoords } from './geometry.ts';
+import { SLIVER_RING, roundedToSevenPlaces, sliverLayer } from './geometry.fixtures.ts';
 import { nationPopulation, nationRows } from '../s01-base.ts';
 import type { PopulationPart } from '../s01-base.ts';
 
@@ -49,6 +50,49 @@ function square(lng: number, lat: number, side: number): [number, number][] {
     [lng, lat + side],
     [lng, lat],
   ];
+}
+
+type Point = readonly [number, number];
+
+/** Which side of the line a to b the point c lies on: 1, -1, or 0 on the line. */
+function side(a: Point, b: Point, c: Point): number {
+  return Math.sign((b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]));
+}
+
+/** Whether c, on the line through a and b, lies within the segment's box. */
+function within(a: Point, b: Point, c: Point): boolean {
+  return (
+    Math.min(a[0], b[0]) <= c[0] &&
+    c[0] <= Math.max(a[0], b[0]) &&
+    Math.min(a[1], b[1]) <= c[1] &&
+    c[1] <= Math.max(a[1], b[1])
+  );
+}
+
+function segmentsMeet(p: Point, q: Point, r: Point, s: Point): boolean {
+  const [d1, d2, d3, d4] = [side(p, q, r), side(p, q, s), side(r, s, p), side(r, s, q)];
+  if (d1 * d2 < 0 && d3 * d4 < 0) return true;
+  return (
+    (d1 === 0 && within(p, q, r)) ||
+    (d2 === 0 && within(p, q, s)) ||
+    (d3 === 0 && within(r, s, p)) ||
+    (d4 === 0 && within(r, s, q))
+  );
+}
+
+/** The pairs of segments of one ring that cross or touch, other than neighbours at their shared vertex. */
+function crossings(coords: MultiPolygonCoords): number {
+  let count = 0;
+  for (const ring of coords.flat()) {
+    const segments = ring.slice(1).map((end, i): [Point, Point] => [ring[i] ?? end, end]);
+    for (const [i, [p, q]] of segments.entries()) {
+      for (const [j, [r, s]] of segments.entries()) {
+        const neighbours = j === i + 1 || (i === 0 && j === segments.length - 1);
+        if (j > i && !neighbours && segmentsMeet(p, q, r, s)) count += 1;
+      }
+    }
+  }
+  return count;
 }
 
 function feature(geoid: string, coords: MultiPolygonCoords): LayerFeature {
@@ -235,6 +279,35 @@ describe('geometry', () => {
     ]);
     expect([...result.rows.keys()]).toEqual(['tiger:county:99004']);
     expect(result.display.get('tiger:county:99003')).toBeNull();
+  });
+
+  it('rounding a cleaned layer never makes a sliver narrower than the rounding step cross itself', async () => {
+    // The fixture is valid, and rounding alone makes it cross itself.
+    expect(crossings([[SLIVER_RING]])).toBe(0);
+    expect(crossings(roundedToSevenPlaces([[SLIVER_RING]]))).toBeGreaterThan(0);
+
+    const read = await readGeoJsonLayer(sliverLayer(), {
+      layer: 'ward',
+      fields: { id: 'GEOID', name: 'NAMELSAD' },
+    });
+    expect(read.invalid).toEqual([]);
+    expect(read.features.map((f) => f.geoid)).toEqual(['99009']);
+    const coords = read.features[0]?.coords ?? [];
+    expect(structureProblem(coords)).toBeNull();
+    expect(crossings(coords)).toBe(0);
+
+    // Only vertices of the sliver keep their unrounded input coordinates; the rest are rounded.
+    const vertices = coords.flat(2);
+    const input = new Set(SLIVER_RING.map(([lng, lat]) => `${String(lng)} ${String(lat)}`));
+    const unrounded = vertices.filter(
+      ([lng, lat]) => Math.round(lng * 1e7) / 1e7 !== lng || Math.round(lat * 1e7) / 1e7 !== lat,
+    );
+    expect(unrounded.length).toBeGreaterThan(0);
+    for (const [lng, lat] of unrounded) {
+      expect(input.has(`${String(lng)} ${String(lat)}`)).toBe(true);
+    }
+    expect(vertices).toContainEqual([-0.7818806, 0.2620942]);
+    expect(vertices).toContainEqual([-0.6, 0.35]);
   });
 
   it('a feature outside the mask keeps an unclipped display geometry', async () => {

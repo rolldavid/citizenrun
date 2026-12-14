@@ -12,6 +12,8 @@ import { multiPolygonToWkb, toHex } from '../../lib/wkb.ts';
 import type { Position } from '../../lib/wkb.ts';
 import { getTestBucket, resetStorage, testRunId, testScratchUrl } from '../../testing/setup.ts';
 import { ScratchNameError, assertScratchName, runBlockSums, scratchServer } from './block-sums.ts';
+import { SLIVER_RING, roundedToSevenPlaces, sliverLayer } from './geometry.fixtures.ts';
+import { readGeoJsonLayer } from './geometry.ts';
 
 const ENV: PipelineEnv = Object.freeze({
   DATA_BUCKET: 'fixture',
@@ -111,6 +113,47 @@ describe('runBlockSums', () => {
       ['zz:cut', { p1: 5, p3: 2, blocks: 1 }],
     ]);
     expect(result.invalid).toEqual(['zz:bowtie']);
+    expect(databaseCount(`pipeline_scratch_${runId}`)).toBe('0');
+  });
+
+  it('finds valid a district read from a layer whose sliver is narrower than the rounding step', async () => {
+    const { bucket } = await getTestBucket('data');
+    const ctx = createRunContext({
+      env: ENV,
+      now: new Date('2026-11-26T12:00:00.000Z'),
+      bucket,
+      fetcher: NO_FETCHER,
+      log: createLogger({ service: 'pipeline', level: 'error', sink: () => undefined }),
+    });
+    const blocksKey = 'datasets/pl94171/2020/blocks-ZZ.ndjson.gz';
+    await bucket.putBytes(
+      blocksKey,
+      encodeNdjsonGz([{ geoid: '990010001001000', p1: 6, p3: 4, lng: -0.65, lat: 0.27 }]),
+      'application/gzip',
+    );
+    const read = await readGeoJsonLayer(sliverLayer(), {
+      layer: 'ward',
+      fields: { id: 'GEOID', name: 'NAMELSAD' },
+    });
+    const coords = read.features[0]?.coords ?? [];
+    const runId = testRunId();
+    const result = await runBlockSums(
+      {
+        runId,
+        blocksKey,
+        districts: [
+          { key: 'zz:read', lookupWkbHex: toHex(multiPolygonToWkb(coords)) },
+          {
+            key: 'zz:rounded',
+            lookupWkbHex: toHex(multiPolygonToWkb(roundedToSevenPlaces([[SLIVER_RING]]))),
+          },
+        ],
+      },
+      ctx,
+    );
+    // PostGIS finds the plainly rounded ring crossing itself, and the ring as read valid.
+    expect(result.invalid).toEqual(['zz:rounded']);
+    expect([...result.sums]).toEqual([['zz:read', { p1: 6, p3: 4, blocks: 1 }]]);
     expect(databaseCount(`pipeline_scratch_${runId}`)).toBe('0');
   });
 
