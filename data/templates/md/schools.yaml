@@ -57,7 +57,17 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-802&enactments=false'
           quote: 'Members of boards of education shall be elected on a nonpartisan basis.'
           citation: 'Md. Code, Elec. Law § 8-802(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=4-108&enactments=false'
+            quote: 'Subject to this article and to the applicable bylaws, rules, and regulations of the State Board, determine, with the advice of the county superintendent, the educational policies of the county school system;'
+            citation: 'Md. Code, Educ. § 4-108(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=6-406&enactments=false'
+            quote: 'On request a public school employer or at least two of its designated representatives shall meet and negotiate with at least two representatives of the employee organization that is designated as the exclusive negotiating agent for the public school employees in a unit of the county on all matters that relate to: (i) Salaries, wages, hours, and other working conditions, including procedures regarding employee transfers and assignments;'
+            citation: 'Md. Code, Educ. § 6-406(c)(1)(i)'
         pay: { local: true }
         pay_range: null
         benefits: null
@@ -126,7 +136,17 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-802&enactments=false'
           quote: 'Members of boards of education shall be elected on a nonpartisan basis.'
           citation: 'Md. Code, Elec. Law § 8-802(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=4-108&enactments=false'
+            quote: 'Subject to this article and to the applicable bylaws, rules, and regulations of the State Board, determine, with the advice of the county superintendent, the educational policies of the county school system;'
+            citation: 'Md. Code, Educ. § 4-108(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=6-406&enactments=false'
+            quote: 'On request a public school employer or at least two of its designated representatives shall meet and negotiate with at least two representatives of the employee organization that is designated as the exclusive negotiating agent for the public school employees in a unit of the county on all matters that relate to: (i) Salaries, wages, hours, and other working conditions, including procedures regarding employee transfers and assignments;'
+            citation: 'Md. Code, Educ. § 6-406(c)(1)(i)'
         pay:
           kind: 'salary'
           amount_cents: 1500000
@@ -195,8 +215,24 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-802&enactments=false'
           quote: 'Members of boards of education shall be elected on a nonpartisan basis.'
           citation: 'Md. Code, Elec. Law § 8-802(a)(1)(i)'
-        powers: []
-        pay: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=4-108&enactments=false'
+            quote: 'Subject to this article and to the applicable bylaws, rules, and regulations of the State Board, determine, with the advice of the county superintendent, the educational policies of the county school system;'
+            citation: 'Md. Code, Educ. § 4-108(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=6-406&enactments=false'
+            quote: 'On request a public school employer or at least two of its designated representatives shall meet and negotiate with at least two representatives of the employee organization that is designated as the exclusive negotiating agent for the public school employees in a unit of the county on all matters that relate to: (i) Salaries, wages, hours, and other working conditions, including procedures regarding employee transfers and assignments;'
+            citation: 'Md. Code, Educ. § 6-406(c)(1)(i)'
+        pay:
+          kind: 'salary'
+          amount_cents: 1650000
+          period: 'year'
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-2B-06&enactments=false'
+          quote: 'Each nonstudent member of the county board who is not the chair of the county board is entitled to receive $16,500 annually as compensation.'
+          citation: 'Md. Code, Educ. § 3-2B-06(a)(1)(i) (as in effect from July 1, 2026, Chapters 357 and 358 of 2024)'
         pay_range: null
         benefits: null
         eligibility:
@@ -251,7 +287,17 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-802&enactments=false'
           quote: 'Members of boards of education shall be elected on a nonpartisan basis.'
           citation: 'Md. Code, Elec. Law § 8-802(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=4-303&enactments=false'
+            quote: 'Notwithstanding any provision of local law governing the Baltimore City Public School System, the board may adopt rules and regulations and prescribe policies and procedures for the management, maintenance, operation, and control of the Baltimore City Public School System.'
+            citation: 'Md. Code, Educ. § 4-303(d)(2)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=6-406&enactments=false'
+            quote: 'On request a public school employer or at least two of its designated representatives shall meet and negotiate with at least two representatives of the employee organization that is designated as the exclusive negotiating agent for the public school employees in a unit of the county on all matters that relate to: (i) Salaries, wages, hours, and other working conditions, including procedures regarding employee transfers and assignments;'
+            citation: 'Md. Code, Educ. § 6-406(c)(1)(i)'
         pay:
           kind: 'none'
           amount_cents: 0
@@ -323,8 +369,24 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-802&enactments=false'
           quote: 'Members of boards of education shall be elected on a nonpartisan basis.'
           citation: 'Md. Code, Elec. Law § 8-802(a)(1)(i)'
-        powers: []
-        pay: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=4-108&enactments=false'
+            quote: 'Subject to this article and to the applicable bylaws, rules, and regulations of the State Board, determine, with the advice of the county superintendent, the educational policies of the county school system;'
+            citation: 'Md. Code, Educ. § 4-108(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=6-406&enactments=false'
+            quote: 'On request a public school employer or at least two of its designated representatives shall meet and negotiate with at least two representatives of the employee organization that is designated as the exclusive negotiating agent for the public school employees in a unit of the county on all matters that relate to: (i) Salaries, wages, hours, and other working conditions, including procedures regarding employee transfers and assignments;'
+            citation: 'Md. Code, Educ. § 6-406(c)(1)(i)'
+        pay:
+          kind: 'salary'
+          amount_cents: 750000
+          period: 'year'
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-303&enactments=false'
+          quote: 'The other members of the county board are entitled to receive: (i) $5,500 as compensation for calendar year 2026; and (ii) $7,500 as compensation for calendar year 2027 and each subsequent calendar year.'
+          citation: 'Md. Code, Educ. § 3-303(b)(2)(ii)'
         pay_range: null
         benefits: null
         eligibility:
@@ -378,7 +440,17 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-802&enactments=false'
           quote: 'Members of boards of education shall be elected on a nonpartisan basis.'
           citation: 'Md. Code, Elec. Law § 8-802(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=4-108&enactments=false'
+            quote: 'Subject to this article and to the applicable bylaws, rules, and regulations of the State Board, determine, with the advice of the county superintendent, the educational policies of the county school system;'
+            citation: 'Md. Code, Educ. § 4-108(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=6-406&enactments=false'
+            quote: 'On request a public school employer or at least two of its designated representatives shall meet and negotiate with at least two representatives of the employee organization that is designated as the exclusive negotiating agent for the public school employees in a unit of the county on all matters that relate to: (i) Salaries, wages, hours, and other working conditions, including procedures regarding employee transfers and assignments;'
+            citation: 'Md. Code, Educ. § 6-406(c)(1)(i)'
         pay:
           kind: 'salary'
           amount_cents: 550000
@@ -451,7 +523,17 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-802&enactments=false'
           quote: 'Members of boards of education shall be elected on a nonpartisan basis.'
           citation: 'Md. Code, Elec. Law § 8-802(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=4-108&enactments=false'
+            quote: 'Subject to this article and to the applicable bylaws, rules, and regulations of the State Board, determine, with the advice of the county superintendent, the educational policies of the county school system;'
+            citation: 'Md. Code, Educ. § 4-108(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=6-406&enactments=false'
+            quote: 'On request a public school employer or at least two of its designated representatives shall meet and negotiate with at least two representatives of the employee organization that is designated as the exclusive negotiating agent for the public school employees in a unit of the county on all matters that relate to: (i) Salaries, wages, hours, and other working conditions, including procedures regarding employee transfers and assignments;'
+            citation: 'Md. Code, Educ. § 6-406(c)(1)(i)'
         pay:
           kind: 'salary'
           amount_cents: 1200000
@@ -519,7 +601,17 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-802&enactments=false'
           quote: 'Members of boards of education shall be elected on a nonpartisan basis.'
           citation: 'Md. Code, Elec. Law § 8-802(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=4-108&enactments=false'
+            quote: 'Subject to this article and to the applicable bylaws, rules, and regulations of the State Board, determine, with the advice of the county superintendent, the educational policies of the county school system;'
+            citation: 'Md. Code, Educ. § 4-108(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=6-406&enactments=false'
+            quote: 'On request a public school employer or at least two of its designated representatives shall meet and negotiate with at least two representatives of the employee organization that is designated as the exclusive negotiating agent for the public school employees in a unit of the county on all matters that relate to: (i) Salaries, wages, hours, and other working conditions, including procedures regarding employee transfers and assignments;'
+            citation: 'Md. Code, Educ. § 6-406(c)(1)(i)'
         pay: { local: true }
         pay_range: null
         benefits: null
@@ -583,8 +675,24 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-802&enactments=false'
           quote: 'Members of boards of education shall be elected on a nonpartisan basis.'
           citation: 'Md. Code, Elec. Law § 8-802(a)(1)(i)'
-        powers: []
-        pay: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=4-108&enactments=false'
+            quote: 'Subject to this article and to the applicable bylaws, rules, and regulations of the State Board, determine, with the advice of the county superintendent, the educational policies of the county school system;'
+            citation: 'Md. Code, Educ. § 4-108(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=6-406&enactments=false'
+            quote: 'On request a public school employer or at least two of its designated representatives shall meet and negotiate with at least two representatives of the employee organization that is designated as the exclusive negotiating agent for the public school employees in a unit of the county on all matters that relate to: (i) Salaries, wages, hours, and other working conditions, including procedures regarding employee transfers and assignments;'
+            citation: 'Md. Code, Educ. § 6-406(c)(1)(i)'
+        pay:
+          kind: 'salary'
+          amount_cents: 600000
+          period: 'year'
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-503&enactments=false'
+          quote: 'The salary of the vice chair and each nonstudent member of the county board is: (i) $4,000 for calendar year 2014; and (ii) $6,000 per year beginning January 1, 2015, and for each subsequent year.'
+          citation: 'Md. Code, Educ. § 3-503(b)(1)(ii)'
         pay_range: null
         benefits: null
         eligibility:
@@ -646,8 +754,24 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-802&enactments=false'
           quote: 'Members of boards of education shall be elected on a nonpartisan basis.'
           citation: 'Md. Code, Elec. Law § 8-802(a)(1)(i)'
-        powers: []
-        pay: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=4-108&enactments=false'
+            quote: 'Subject to this article and to the applicable bylaws, rules, and regulations of the State Board, determine, with the advice of the county superintendent, the educational policies of the county school system;'
+            citation: 'Md. Code, Educ. § 4-108(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=6-406&enactments=false'
+            quote: 'On request a public school employer or at least two of its designated representatives shall meet and negotiate with at least two representatives of the employee organization that is designated as the exclusive negotiating agent for the public school employees in a unit of the county on all matters that relate to: (i) Salaries, wages, hours, and other working conditions, including procedures regarding employee transfers and assignments;'
+            citation: 'Md. Code, Educ. § 6-406(c)(1)(i)'
+        pay:
+          kind: 'salary'
+          amount_cents: 600000
+          period: 'year'
+          source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=3-503&enactments=false'
+          quote: 'The salary of the vice chair and each nonstudent member of the county board is: (i) $4,000 for calendar year 2014; and (ii) $6,000 per year beginning January 1, 2015, and for each subsequent year.'
+          citation: 'Md. Code, Educ. § 3-503(b)(1)(ii)'
         pay_range: null
         benefits: null
         eligibility: []
@@ -700,7 +824,17 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-802&enactments=false'
           quote: 'Members of boards of education shall be elected on a nonpartisan basis.'
           citation: 'Md. Code, Elec. Law § 8-802(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=4-108&enactments=false'
+            quote: 'Subject to this article and to the applicable bylaws, rules, and regulations of the State Board, determine, with the advice of the county superintendent, the educational policies of the county school system;'
+            citation: 'Md. Code, Educ. § 4-108(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=6-406&enactments=false'
+            quote: 'On request a public school employer or at least two of its designated representatives shall meet and negotiate with at least two representatives of the employee organization that is designated as the exclusive negotiating agent for the public school employees in a unit of the county on all matters that relate to: (i) Salaries, wages, hours, and other working conditions, including procedures regarding employee transfers and assignments;'
+            citation: 'Md. Code, Educ. § 6-406(c)(1)(i)'
         pay: { local: true }
         pay_range: null
         benefits: null
@@ -762,7 +896,17 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-802&enactments=false'
           quote: 'Members of boards of education shall be elected on a nonpartisan basis.'
           citation: 'Md. Code, Elec. Law § 8-802(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=4-108&enactments=false'
+            quote: 'Subject to this article and to the applicable bylaws, rules, and regulations of the State Board, determine, with the advice of the county superintendent, the educational policies of the county school system;'
+            citation: 'Md. Code, Educ. § 4-108(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=6-406&enactments=false'
+            quote: 'On request a public school employer or at least two of its designated representatives shall meet and negotiate with at least two representatives of the employee organization that is designated as the exclusive negotiating agent for the public school employees in a unit of the county on all matters that relate to: (i) Salaries, wages, hours, and other working conditions, including procedures regarding employee transfers and assignments;'
+            citation: 'Md. Code, Educ. § 6-406(c)(1)(i)'
         pay:
           kind: 'salary'
           amount_cents: 1400000
@@ -827,7 +971,17 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-802&enactments=false'
           quote: 'Members of boards of education shall be elected on a nonpartisan basis.'
           citation: 'Md. Code, Elec. Law § 8-802(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=4-108&enactments=false'
+            quote: 'Subject to this article and to the applicable bylaws, rules, and regulations of the State Board, determine, with the advice of the county superintendent, the educational policies of the county school system;'
+            citation: 'Md. Code, Educ. § 4-108(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=6-406&enactments=false'
+            quote: 'On request a public school employer or at least two of its designated representatives shall meet and negotiate with at least two representatives of the employee organization that is designated as the exclusive negotiating agent for the public school employees in a unit of the county on all matters that relate to: (i) Salaries, wages, hours, and other working conditions, including procedures regarding employee transfers and assignments;'
+            citation: 'Md. Code, Educ. § 6-406(c)(1)(i)'
         pay: { local: true }
         pay_range: null
         benefits: null
@@ -892,7 +1046,17 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-802&enactments=false'
           quote: 'Members of boards of education shall be elected on a nonpartisan basis.'
           citation: 'Md. Code, Elec. Law § 8-802(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=4-108&enactments=false'
+            quote: 'Subject to this article and to the applicable bylaws, rules, and regulations of the State Board, determine, with the advice of the county superintendent, the educational policies of the county school system;'
+            citation: 'Md. Code, Educ. § 4-108(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=6-406&enactments=false'
+            quote: 'On request a public school employer or at least two of its designated representatives shall meet and negotiate with at least two representatives of the employee organization that is designated as the exclusive negotiating agent for the public school employees in a unit of the county on all matters that relate to: (i) Salaries, wages, hours, and other working conditions, including procedures regarding employee transfers and assignments;'
+            citation: 'Md. Code, Educ. § 6-406(c)(1)(i)'
         pay: null
         pay_range: null
         benefits: null
@@ -951,7 +1115,17 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-802&enactments=false'
           quote: 'Members of boards of education shall be elected on a nonpartisan basis.'
           citation: 'Md. Code, Elec. Law § 8-802(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=4-108&enactments=false'
+            quote: 'Subject to this article and to the applicable bylaws, rules, and regulations of the State Board, determine, with the advice of the county superintendent, the educational policies of the county school system;'
+            citation: 'Md. Code, Educ. § 4-108(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=6-406&enactments=false'
+            quote: 'On request a public school employer or at least two of its designated representatives shall meet and negotiate with at least two representatives of the employee organization that is designated as the exclusive negotiating agent for the public school employees in a unit of the county on all matters that relate to: (i) Salaries, wages, hours, and other working conditions, including procedures regarding employee transfers and assignments;'
+            citation: 'Md. Code, Educ. § 6-406(c)(1)(i)'
         pay:
           kind: 'salary'
           amount_cents: 1600000
@@ -1017,7 +1191,17 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-802&enactments=false'
           quote: 'Members of boards of education shall be elected on a nonpartisan basis.'
           citation: 'Md. Code, Elec. Law § 8-802(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=4-108&enactments=false'
+            quote: 'Subject to this article and to the applicable bylaws, rules, and regulations of the State Board, determine, with the advice of the county superintendent, the educational policies of the county school system;'
+            citation: 'Md. Code, Educ. § 4-108(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=6-406&enactments=false'
+            quote: 'On request a public school employer or at least two of its designated representatives shall meet and negotiate with at least two representatives of the employee organization that is designated as the exclusive negotiating agent for the public school employees in a unit of the county on all matters that relate to: (i) Salaries, wages, hours, and other working conditions, including procedures regarding employee transfers and assignments;'
+            citation: 'Md. Code, Educ. § 6-406(c)(1)(i)'
         pay:
           kind: 'salary'
           amount_cents: 1600000
@@ -1085,7 +1269,17 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-802&enactments=false'
           quote: 'Members of boards of education shall be elected on a nonpartisan basis.'
           citation: 'Md. Code, Elec. Law § 8-802(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=4-108&enactments=false'
+            quote: 'Subject to this article and to the applicable bylaws, rules, and regulations of the State Board, determine, with the advice of the county superintendent, the educational policies of the county school system;'
+            citation: 'Md. Code, Educ. § 4-108(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=6-406&enactments=false'
+            quote: 'On request a public school employer or at least two of its designated representatives shall meet and negotiate with at least two representatives of the employee organization that is designated as the exclusive negotiating agent for the public school employees in a unit of the county on all matters that relate to: (i) Salaries, wages, hours, and other working conditions, including procedures regarding employee transfers and assignments;'
+            citation: 'Md. Code, Educ. § 6-406(c)(1)(i)'
         pay:
           kind: 'salary'
           amount_cents: 200000
@@ -1153,7 +1347,17 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-802&enactments=false'
           quote: 'Members of boards of education shall be elected on a nonpartisan basis.'
           citation: 'Md. Code, Elec. Law § 8-802(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=4-108&enactments=false'
+            quote: 'Subject to this article and to the applicable bylaws, rules, and regulations of the State Board, determine, with the advice of the county superintendent, the educational policies of the county school system;'
+            citation: 'Md. Code, Educ. § 4-108(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=6-406&enactments=false'
+            quote: 'On request a public school employer or at least two of its designated representatives shall meet and negotiate with at least two representatives of the employee organization that is designated as the exclusive negotiating agent for the public school employees in a unit of the county on all matters that relate to: (i) Salaries, wages, hours, and other working conditions, including procedures regarding employee transfers and assignments;'
+            citation: 'Md. Code, Educ. § 6-406(c)(1)(i)'
         pay: null
         pay_range: null
         benefits: null
@@ -1212,7 +1416,17 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-802&enactments=false'
           quote: 'Members of boards of education shall be elected on a nonpartisan basis.'
           citation: 'Md. Code, Elec. Law § 8-802(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=4-108&enactments=false'
+            quote: 'Subject to this article and to the applicable bylaws, rules, and regulations of the State Board, determine, with the advice of the county superintendent, the educational policies of the county school system;'
+            citation: 'Md. Code, Educ. § 4-108(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=6-406&enactments=false'
+            quote: 'On request a public school employer or at least two of its designated representatives shall meet and negotiate with at least two representatives of the employee organization that is designated as the exclusive negotiating agent for the public school employees in a unit of the county on all matters that relate to: (i) Salaries, wages, hours, and other working conditions, including procedures regarding employee transfers and assignments;'
+            citation: 'Md. Code, Educ. § 6-406(c)(1)(i)'
         pay:
           kind: 'salary'
           amount_cents: 2700000
@@ -1275,7 +1489,17 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-802&enactments=false'
           quote: 'Members of boards of education shall be elected on a nonpartisan basis.'
           citation: 'Md. Code, Elec. Law § 8-802(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=4-108&enactments=false'
+            quote: 'Subject to this article and to the applicable bylaws, rules, and regulations of the State Board, determine, with the advice of the county superintendent, the educational policies of the county school system;'
+            citation: 'Md. Code, Educ. § 4-108(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=6-406&enactments=false'
+            quote: 'On request a public school employer or at least two of its designated representatives shall meet and negotiate with at least two representatives of the employee organization that is designated as the exclusive negotiating agent for the public school employees in a unit of the county on all matters that relate to: (i) Salaries, wages, hours, and other working conditions, including procedures regarding employee transfers and assignments;'
+            citation: 'Md. Code, Educ. § 6-406(c)(1)(i)'
         pay: { local: true }
         pay_range: null
         benefits: null
@@ -1337,7 +1561,17 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-802&enactments=false'
           quote: 'Members of boards of education shall be elected on a nonpartisan basis.'
           citation: 'Md. Code, Elec. Law § 8-802(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=4-108&enactments=false'
+            quote: 'Subject to this article and to the applicable bylaws, rules, and regulations of the State Board, determine, with the advice of the county superintendent, the educational policies of the county school system;'
+            citation: 'Md. Code, Educ. § 4-108(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=6-406&enactments=false'
+            quote: 'On request a public school employer or at least two of its designated representatives shall meet and negotiate with at least two representatives of the employee organization that is designated as the exclusive negotiating agent for the public school employees in a unit of the county on all matters that relate to: (i) Salaries, wages, hours, and other working conditions, including procedures regarding employee transfers and assignments;'
+            citation: 'Md. Code, Educ. § 6-406(c)(1)(i)'
         pay: null
         pay_range: null
         benefits: null
@@ -1400,7 +1634,17 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-802&enactments=false'
           quote: 'Members of boards of education shall be elected on a nonpartisan basis.'
           citation: 'Md. Code, Elec. Law § 8-802(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=4-108&enactments=false'
+            quote: 'Subject to this article and to the applicable bylaws, rules, and regulations of the State Board, determine, with the advice of the county superintendent, the educational policies of the county school system;'
+            citation: 'Md. Code, Educ. § 4-108(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=6-406&enactments=false'
+            quote: 'On request a public school employer or at least two of its designated representatives shall meet and negotiate with at least two representatives of the employee organization that is designated as the exclusive negotiating agent for the public school employees in a unit of the county on all matters that relate to: (i) Salaries, wages, hours, and other working conditions, including procedures regarding employee transfers and assignments;'
+            citation: 'Md. Code, Educ. § 6-406(c)(1)(i)'
         pay:
           kind: 'salary'
           amount_cents: 500000
@@ -1468,7 +1712,17 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-802&enactments=false'
           quote: 'Members of boards of education shall be elected on a nonpartisan basis.'
           citation: 'Md. Code, Elec. Law § 8-802(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=4-108&enactments=false'
+            quote: 'Subject to this article and to the applicable bylaws, rules, and regulations of the State Board, determine, with the advice of the county superintendent, the educational policies of the county school system;'
+            citation: 'Md. Code, Educ. § 4-108(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=6-406&enactments=false'
+            quote: 'On request a public school employer or at least two of its designated representatives shall meet and negotiate with at least two representatives of the employee organization that is designated as the exclusive negotiating agent for the public school employees in a unit of the county on all matters that relate to: (i) Salaries, wages, hours, and other working conditions, including procedures regarding employee transfers and assignments;'
+            citation: 'Md. Code, Educ. § 6-406(c)(1)(i)'
         pay: { local: true }
         pay_range: null
         benefits: null
@@ -1527,7 +1781,17 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-802&enactments=false'
           quote: 'Members of boards of education shall be elected on a nonpartisan basis.'
           citation: 'Md. Code, Elec. Law § 8-802(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=4-108&enactments=false'
+            quote: 'Subject to this article and to the applicable bylaws, rules, and regulations of the State Board, determine, with the advice of the county superintendent, the educational policies of the county school system;'
+            citation: 'Md. Code, Educ. § 4-108(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=6-406&enactments=false'
+            quote: 'On request a public school employer or at least two of its designated representatives shall meet and negotiate with at least two representatives of the employee organization that is designated as the exclusive negotiating agent for the public school employees in a unit of the county on all matters that relate to: (i) Salaries, wages, hours, and other working conditions, including procedures regarding employee transfers and assignments;'
+            citation: 'Md. Code, Educ. § 6-406(c)(1)(i)'
         pay: { local: true }
         pay_range: null
         benefits: null
@@ -1592,7 +1856,17 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-802&enactments=false'
           quote: 'Members of boards of education shall be elected on a nonpartisan basis.'
           citation: 'Md. Code, Elec. Law § 8-802(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=4-108&enactments=false'
+            quote: 'Subject to this article and to the applicable bylaws, rules, and regulations of the State Board, determine, with the advice of the county superintendent, the educational policies of the county school system;'
+            citation: 'Md. Code, Educ. § 4-108(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=6-406&enactments=false'
+            quote: 'On request a public school employer or at least two of its designated representatives shall meet and negotiate with at least two representatives of the employee organization that is designated as the exclusive negotiating agent for the public school employees in a unit of the county on all matters that relate to: (i) Salaries, wages, hours, and other working conditions, including procedures regarding employee transfers and assignments;'
+            citation: 'Md. Code, Educ. § 6-406(c)(1)(i)'
         pay: { local: true }
         pay_range: null
         benefits: null
@@ -1654,7 +1928,17 @@ government_types:
           source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=8-802&enactments=false'
           quote: 'Members of boards of education shall be elected on a nonpartisan basis.'
           citation: 'Md. Code, Elec. Law § 8-802(a)(1)(i)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=4-108&enactments=false'
+            quote: 'Subject to this article and to the applicable bylaws, rules, and regulations of the State Board, determine, with the advice of the county superintendent, the educational policies of the county school system;'
+            citation: 'Md. Code, Educ. § 4-108(3)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ged&section=6-406&enactments=false'
+            quote: 'On request a public school employer or at least two of its designated representatives shall meet and negotiate with at least two representatives of the employee organization that is designated as the exclusive negotiating agent for the public school employees in a unit of the county on all matters that relate to: (i) Salaries, wages, hours, and other working conditions, including procedures regarding employee transfers and assignments;'
+            citation: 'Md. Code, Educ. § 6-406(c)(1)(i)'
         pay: { local: true }
         pay_range: null
         benefits: null
