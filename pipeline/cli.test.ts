@@ -281,6 +281,7 @@ describe('the command line', () => {
         'pay-discover',
         'pay',
         'templates-reground',
+        'local-cycles',
         'second-pass',
         'legistar-discover',
         'owner-saves load',

@@ -1,9 +1,11 @@
+import { novemberElectionDay, rulesFor } from '@citizenrun/rules';
+import type { StateRules } from '@citizenrun/rules';
 import { BResultSchema } from '@citizenrun/shared';
 import type { BResult } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
-import { toRulesOfficeRef } from '../shared/office-ref.ts';
-import { derivedCycles, novemberCycle } from './derived-cycle.ts';
+import { OfficeRefRowSchema, toRulesOfficeRef } from '../shared/office-ref.ts';
+import { derivedCycles, hasMajorityWinner, ruleDateCycle } from './derived-cycle.ts';
 
 const SLUG = 'zz-fixture-county-sheriff';
 const URL = 'https://example.test/zz/results/2024-general';
@@ -67,6 +69,11 @@ function ref(extra: Partial<OfficeRefRow> = {}): OfficeRefRow {
   };
 }
 
+/** November's election day is a rule date of every module (A2). */
+function onNovember(date: string): boolean {
+  return date === novemberElectionDay(Number(date.slice(0, 4)));
+}
+
 describe('derivedCycles', () => {
   it('the newest certified general anchors the cycle', () => {
     const cycles = derivedCycles({
@@ -85,7 +92,12 @@ describe('derivedCycles', () => {
       },
       result_key: `${SLUG}|2024-11-05|general|`,
       checked_at: '2026-11-01T00:00:00.000Z',
+      basis: 'result',
     });
+    // The row is a valid office reference cycle.
+    expect(
+      OfficeRefRowSchema.safeParse({ ...ref(), derived_cycle: cycles.get(SLUG) }).success,
+    ).toBe(true);
     // The rules see the cycle without the row's own keys.
     expect(
       toRulesOfficeRef({ ...ref(), derived_cycle: cycles.get(SLUG) }, 'ZZ').derivedCycle,
@@ -96,7 +108,7 @@ describe('derivedCycles', () => {
     });
   });
 
-  it('an uncertified, special or runoff result does not', () => {
+  it('an uncertified, special, partisan or unconfirmed runoff result does not', () => {
     const newer = [
       result('2025-11-04', { certified: false }),
       result('2025-03-11', { kind: 'special' }),
@@ -141,11 +153,12 @@ describe('derivedCycles', () => {
       template_key: null,
     });
     const results = [result('2022-11-08'), result('2024-11-05')];
-    expect(novemberCycle(results)).toEqual({ first: 2024, every: 2 });
+    expect(ruleDateCycle(results, onNovember)).toMatchObject({ first: 2024, every: 2 });
     expect(derivedCycles({ refs: [inventory], results }).get(SLUG)).toMatchObject({
       first: 2024,
       every: 2,
       result_key: `${SLUG}|2024-11-05|general|`,
+      date_schedule: null,
     });
     // A known term must equal the spacing.
     expect(derivedCycles({ refs: [{ ...inventory, term_years: 4 }], results }).size).toBe(0);
@@ -159,7 +172,7 @@ describe('derivedCycles', () => {
       term_years: null,
       template_key: null,
     });
-    expect(novemberCycle([result('2024-11-05')])).toBeNull();
+    expect(ruleDateCycle([result('2024-11-05')], onNovember)).toBeNull();
     expect(derivedCycles({ refs: [inventory], results: [result('2024-11-05')] }).size).toBe(0);
   });
 
@@ -192,6 +205,7 @@ describe('derivedCycles', () => {
       },
       result_key: `${SLUG}|2022-11-08|retention|`,
       checked_at: '2026-11-01T00:00:00.000Z',
+      basis: 'result',
     });
     // A newer question that did not retain its judge anchors nothing, nor does what came before.
     expect(
@@ -200,21 +214,184 @@ describe('derivedCycles', () => {
         results: [question('2022-11-08', true), question('2028-11-07', false)],
       }).size,
     ).toBe(0);
-    // An office with no schedule takes its November cycle from generals only.
+    // An office with no schedule takes its cycle from any anchoring result on a rule date (A2),
+    // retained questions included; a newest question that did not retain anchors nothing.
     const inventory = ref({ schedule: null, track_set: null, term_years: null });
     expect(
       derivedCycles({
         refs: [inventory],
-        results: [question('2020-11-03', true), question('2022-11-08', true)],
+        results: [question('2018-11-06', true), question('2024-11-05', true)],
+      }).get(SLUG),
+    ).toMatchObject({ first: 2024, every: 6, date_schedule: null });
+    expect(
+      derivedCycles({
+        refs: [inventory],
+        results: [question('2018-11-06', true), question('2024-11-05', false)],
       }).size,
     ).toBe(0);
   });
 
-  it('a general off its November election day gives no November cycle', () => {
-    expect(novemberCycle([result('2021-04-06'), result('2025-04-01')])).toBeNull();
-    expect(novemberCycle([result('2021-11-02'), result('2025-11-04')])).toEqual({
+  it('a general on no date the rules give gives no cycle', () => {
+    expect(ruleDateCycle([result('2021-04-06'), result('2025-04-01')], onNovember)).toBeNull();
+    expect(ruleDateCycle([result('2021-11-02'), result('2025-11-04')], onNovember)).toMatchObject({
       first: 2025,
       every: 4,
     });
+    // With no module, an inventory office's April generals give nothing.
+    const inventory = ref({ schedule: null, track_set: null, term_years: null });
+    expect(
+      derivedCycles({
+        refs: [inventory],
+        results: [result('2021-04-06'), result('2025-04-01')],
+      }).size,
+    ).toBe(0);
+  });
+
+  it('a year with two anchoring results counts once, by its newest', () => {
+    const cycle = ruleDateCycle(
+      [
+        result('2020-11-03'),
+        result('2024-11-05'),
+        result('2024-12-03', { kind: 'general_runoff' }),
+      ],
+      (date) => date === '2024-12-03' || onNovember(date),
+    );
+    expect(cycle).toMatchObject({ first: 2024, every: 4 });
+    expect(cycle?.newest.election_date).toBe('2024-12-03');
+  });
+});
+
+describe('derivedCycles with electing primaries and rule dates (D-1016 A2)', () => {
+  const CA = rulesFor('CA');
+  const TX = rulesFor('TX');
+  if (CA === null || TX === null) {
+    throw new Error('the California and Texas modules are registered');
+  }
+  const SUPERVISOR = 'zz-fixture-county-supervisor-district-3';
+  const supervisor = ref({
+    slug: SUPERVISOR,
+    identity: 'census:990001|board-of-supervisors|parent_fallback:census:990001:district-3',
+    template_key: 'board-of-supervisors',
+    office_type_id: 'county-commission',
+    district_key: 'parent_fallback:census:990001:district-3',
+    partisan: false,
+    schedule: 'ca_supervisor',
+    track_set: 'ca_local_nonpartisan',
+  });
+  /** A certified result of the supervisor's seat; the first candidate wins. */
+  const seatResult = (date: string, kind: BResult['kind'], votes: readonly number[]) =>
+    result(date, {
+      source_key: `${SUPERVISOR}|${date}|${kind}|`,
+      office_key: SUPERVISOR,
+      kind,
+      total_votes: votes.reduce((sum, v) => sum + v, 0),
+      winner_votes: votes[0] ?? null,
+      candidates: votes.map((v, i) => ({
+        name: `Fixture Candidate ${String(i + 1)}`,
+        party: null,
+        votes: v,
+        winner: i === 0,
+      })),
+    });
+  const run = (results: readonly BResult[], rules: StateRules | null = CA) =>
+    derivedCycles({ refs: [supervisor], results, rules, state: 'CA' }).get(SUPERVISOR);
+
+  it('a California supervisor seat with a March primary majority win gets a four-year cycle', () => {
+    const primary = seatResult('2024-03-05', 'primary', [6100, 2400, 1500]);
+    expect(hasMajorityWinner(primary)).toBe(true);
+    expect(run([primary])).toEqual({
+      first: 2024,
+      every: 4,
+      citation: {
+        citation: 'Certified results, 2024-03-05 primary',
+        sourceUrl: URL,
+        quote: 'Fixture Candidate 1 6100',
+        validFrom: '2024-03-05',
+        validTo: null,
+      },
+      result_key: `${SUPERVISOR}|2024-03-05|primary|`,
+      checked_at: '2026-11-01T00:00:00.000Z',
+      basis: 'result',
+    });
+    // It is newer than a 2020 general, which no longer anchors the seat.
+    expect(run([seatResult('2020-11-03', 'general', [900, 800]), primary])?.first).toBe(2024);
+  });
+
+  it('a primary without a majority, on another date, or with no module anchors nothing', () => {
+    // A plurality only: the November general decides, and is the anchor when there is one.
+    const plurality = seatResult('2024-03-05', 'primary', [4000, 3500, 2500]);
+    expect(hasMajorityWinner(plurality)).toBe(false);
+    expect(run([plurality])).toBeUndefined();
+    expect(run([plurality, seatResult('2024-11-05', 'general', [5200, 4800])])?.result_key).toBe(
+      `${SUPERVISOR}|2024-11-05|general|`,
+    );
+    // A majority on a date the module gives no primary.
+    expect(run([seatResult('2024-04-09', 'primary', [6100, 2400])])).toBeUndefined();
+    // No module: no primary is confirmed to elect.
+    expect(run([seatResult('2024-03-05', 'primary', [6100, 2400])], null)).toBeUndefined();
+    // The top-two primary of a voter-nominated office never elects.
+    const topTwo = derivedCycles({
+      refs: [{ ...supervisor, schedule: 'ca_statewide_primary', track_set: 'ca_voter_nominated' }],
+      results: [seatResult('2024-03-05', 'primary', [6100, 2400])],
+      rules: CA,
+      state: 'CA',
+    });
+    expect(topTwo.size).toBe(0);
+  });
+
+  it('a seat with only an uncontested general does not', () => {
+    // Declared elected unopposed: the row names no candidate and no vote count.
+    const unopposed = result('2024-11-05', {
+      source_key: `${SUPERVISOR}|2024-11-05|general|`,
+      office_key: SUPERVISOR,
+      total_votes: null,
+      winner_votes: null,
+      margin_votes: null,
+      contested: false,
+      candidates: null,
+    });
+    expect(run([unopposed])).toBeUndefined();
+    // With no schedule, one result is never a cycle either.
+    const inventory = { ...supervisor, schedule: null, track_set: null, term_years: null };
+    expect(
+      derivedCycles({
+        refs: [inventory],
+        results: [seatResult('2024-11-05', 'general', [5000])],
+        rules: CA,
+        state: 'CA',
+      }).size,
+    ).toBe(0);
+  });
+
+  it('a Texas May election gets a cycle from two May results', () => {
+    const COUNCIL = 'zz-fixture-city-council-place-2';
+    const council = ref({
+      slug: COUNCIL,
+      identity: 'census:990002|city-council|tiger:place:9900002',
+      template_key: null,
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:990002',
+      jurisdiction_kind: 'city',
+      district_key: 'tiger:place:9900002',
+      partisan: false,
+      schedule: null,
+      track_set: null,
+      term_years: null,
+    });
+    const may = (date: string) =>
+      result(date, { source_key: `${COUNCIL}|${date}|general|`, office_key: COUNCIL });
+    const cycles = (results: readonly BResult[], term: number | null = null) =>
+      derivedCycles({ refs: [{ ...council, term_years: term }], results, rules: TX, state: 'TX' });
+    expect(cycles([may('2021-05-01'), may('2023-05-06')]).get(COUNCIL)).toMatchObject({
+      first: 2023,
+      every: 2,
+      result_key: `${COUNCIL}|2023-05-06|general|`,
+      basis: 'result',
+      date_schedule: 'tx_uniform_may',
+    });
+    // A Saturday that is not the uniform date is no rule date.
+    expect(cycles([may('2021-05-01'), may('2023-05-13')]).size).toBe(0);
+    // A known term must equal the spacing.
+    expect(cycles([may('2021-05-01'), may('2023-05-06')], 3).size).toBe(0);
   });
 });
