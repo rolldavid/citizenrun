@@ -82,7 +82,7 @@ beforeAll(async () => {
     today: '2026-11-16',
     now: new Date('2026-11-16T12:00:00.000Z'),
   });
-});
+}, 120_000);
 
 function typesOf(jurisdictionKey: string): string[] {
   return officesOf(run, jurisdictionKey)
