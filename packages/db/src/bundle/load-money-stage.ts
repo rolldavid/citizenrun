@@ -1,7 +1,12 @@
 import { LOADER_SCHEMA_REVISION, civicId } from '@citizenrun/shared';
-import { MONEY_FILES_R6, MONEY_FILES_R7, MONEY_ROW_SCHEMAS } from '@citizenrun/shared/kinds';
+import {
+  MONEY_FILES_R6,
+  MONEY_FILE_FIRST_REVISION,
+  MONEY_KIND_FILES,
+  MONEY_KIND_ROW_SCHEMAS,
+} from '@citizenrun/shared/kinds';
 import type { CivicTable } from '@citizenrun/shared';
-import type { KindManifest, MoneyFileNameR7 } from '@citizenrun/shared/kinds';
+import type { KindManifest, MoneyKindFileName } from '@citizenrun/shared/kinds';
 import {
   comparisonKey,
   entityLinkKey,
@@ -33,12 +38,15 @@ export const MONEY_FAILURES_KEPT = 20; // PIPE-money-loader-gates: at most 20 re
 export const MONEY_TOPICS_REVISION = 14;
 
 /** The money files a manifest of `revision` may list, in load order. */
-export function moneyFilesAt(revision: number): readonly MoneyFileNameR7[] {
-  return revision >= MONEY_TOPICS_REVISION ? MONEY_FILES_R7 : MONEY_FILES_R6;
+export function moneyFilesAt(revision: number): readonly MoneyKindFileName[] {
+  if (revision < MONEY_TOPICS_REVISION) {
+    return MONEY_FILES_R6;
+  }
+  return MONEY_KIND_FILES.filter((file) => (MONEY_FILE_FIRST_REVISION[file] ?? 0) <= revision);
 }
 
 /** A staged line a gate or a check names: `<file>:<line>`. */
-export type GateFailure = { readonly file: MoneyFileNameR7; readonly line: number };
+export type GateFailure = { readonly file: MoneyKindFileName; readonly line: number };
 
 /** The target types a money bundle's resolutions may name (B-override_resolutions). */
 export const MONEY_TARGET_TYPES: readonly string[] = [
@@ -52,7 +60,7 @@ export const MONEY_TARGET_TYPES: readonly string[] = [
 ];
 
 /** The files whose rows take `civicId(<file>, source_key)` (F1); the other four have no uuid. */
-const CIVIC_FILES: Readonly<Partial<Record<MoneyFileNameR7, CivicTable>>> = {
+const CIVIC_FILES: Readonly<Partial<Record<MoneyKindFileName, CivicTable>>> = {
   entity_groups: 'entity_groups',
   donor_entities: 'donor_entities',
   entity_links: 'entity_links',
@@ -64,6 +72,7 @@ const CIVIC_FILES: Readonly<Partial<Record<MoneyFileNameR7, CivicTable>>> = {
   money_comparisons: 'money_comparisons',
   entity_topic_links: 'entity_topic_links',
   issue_money_lists: 'issue_money_lists',
+  state_lobbying_rows: 'state_lobbying_rows',
   label_changes: 'label_changes',
 };
 
@@ -124,9 +133,9 @@ export function checkMoneyManifest(manifest: KindManifest): ManifestRejection | 
 
 export type MoneyStageReport = {
   /** Rows staged per file. */
-  rows: Partial<Record<MoneyFileNameR7, number>>;
+  rows: Partial<Record<MoneyKindFileName, number>>;
   /** The files whose bytes or SHA-256 differ from the manifest. */
-  checksumFailures: MoneyFileNameR7[];
+  checksumFailures: MoneyKindFileName[];
   /** The first MONEY_FAILURES_KEPT failing lines. */
   schemaFailures: GateFailure[];
   /** Every failing line. */
@@ -194,7 +203,7 @@ function linkFilerId(row: Row): string {
 }
 
 /** True when the row's source_key is the key L-money-keys builds from its fields; a builder that throws is a mismatch. */
-export function moneyRowKeyMatches(file: MoneyFileNameR7, row: Row): boolean {
+export function moneyRowKeyMatches(file: MoneyKindFileName, row: Row): boolean {
   const key = str(row.source_key);
   try {
     switch (file) {
@@ -265,6 +274,7 @@ export function moneyRowKeyMatches(file: MoneyFileNameR7, row: Row): boolean {
       }
       case 'donor_entity_names':
       case 'money_filings':
+      case 'state_lobbying_rows':
       case 'override_resolutions':
       case 'record_report_resolutions':
         // Their row schemas already tie source_key to the row's own fields.
@@ -276,7 +286,7 @@ export function moneyRowKeyMatches(file: MoneyFileNameR7, row: Row): boolean {
 }
 
 /** The kind check: an override resolution of a money bundle names a money target type, and a label change of it is never a measure label. */
-function kindMatches(file: MoneyFileNameR7, row: Row): boolean {
+function kindMatches(file: MoneyKindFileName, row: Row): boolean {
   if (file === 'override_resolutions') {
     return MONEY_TARGET_TYPES.includes(str(row.target_type));
   }
@@ -284,14 +294,14 @@ function kindMatches(file: MoneyFileNameR7, row: Row): boolean {
 }
 
 /** The parsed row of one line, or null when the line is not JSON, fails its strict schema or its key. */
-function parseMoneyLine(file: MoneyFileNameR7, text: string): Row | null {
+function parseMoneyLine(file: MoneyKindFileName, text: string): Row | null {
   let value: unknown;
   try {
     value = JSON.parse(text);
   } catch {
     return null;
   }
-  const parsed = MONEY_ROW_SCHEMAS[file].safeParse(value);
+  const parsed = MONEY_KIND_ROW_SCHEMAS[file].safeParse(value);
   if (!parsed.success || !isRow(parsed.data) || typeof parsed.data.source_key !== 'string') {
     return null;
   }
@@ -316,7 +326,7 @@ export async function deleteBundleStaging(db: Db, bundleId: string): Promise<voi
 async function insertRows(
   db: Db,
   bundleId: string,
-  file: MoneyFileNameR7,
+  file: MoneyKindFileName,
   rows: readonly StagedRow[],
 ): Promise<void> {
   if (rows.length === 0) {
@@ -333,7 +343,7 @@ async function insertRows(
   );
 }
 
-function recordFailure(report: MoneyStageReport, file: MoneyFileNameR7, line: number): void {
+function recordFailure(report: MoneyStageReport, file: MoneyKindFileName, line: number): void {
   report.schemaFailureTotal += 1;
   if (report.schemaFailures.length < MONEY_FAILURES_KEPT) {
     report.schemaFailures.push({ file, line });
@@ -349,7 +359,7 @@ async function stageMoneyFile(
   db: Db,
   reader: KindBundleReader,
   bundleId: string,
-  file: MoneyFileNameR7,
+  file: MoneyKindFileName,
   entry: { path: string; sha256: string; bytes: number },
   report: MoneyStageReport,
 ): Promise<void> {
@@ -396,7 +406,7 @@ async function stageMoneyFile(
   report.rows[file] = staged;
 }
 
-/** Stages every money file the manifest lists, in MONEY_FILES_R7 order; a file it does not list leaves its table untouched. */
+/** Stages every money file the manifest lists, in MONEY_KIND_FILES order; a file it does not list leaves its table untouched. */
 export async function stageMoneyFiles(
   db: Db,
   reader: KindBundleReader,
@@ -410,7 +420,7 @@ export async function stageMoneyFiles(
     schemaFailures: [],
     schemaFailureTotal: 0,
   };
-  for (const file of MONEY_FILES_R7) {
+  for (const file of MONEY_KIND_FILES) {
     const entry = manifest.files.find((candidate) => candidate.name === file);
     if (entry !== undefined) {
       await stageMoneyFile(db, reader, bundleId, file, entry, report);

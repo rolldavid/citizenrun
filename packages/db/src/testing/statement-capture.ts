@@ -36,6 +36,7 @@ export const FEATURE_TABLES: readonly string[] = [
   'record_body_members',
   'entity_topic_links',
   'issue_money_lists',
+  'state_lobbying_rows',
   'person_quotes',
   'person_replies',
   'record_scope_rules',

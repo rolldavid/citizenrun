@@ -4,8 +4,10 @@ import {
   IsoDateSchema,
   IsoInstantSchema,
   PartySchema,
+  STATE_LOBBYING_REVISION,
   SafeUrlSchema,
   SourceKeySchema,
+  StateCodeSchema,
   text,
 } from './common.ts';
 import {
@@ -1119,6 +1121,62 @@ export const BIssueMoneyListSchema = z
     check(ctx, l.source_key === l.issue_id, 'issue_money_lists_key_check');
   });
 
+/** `lobby:<ST>:<dataset id>:<record id>` (state_lobbying_rows_source_key_check). */
+export const StateLobbyingKeySchema = z
+  .string()
+  .regex(/^lobby:[A-Z]{2}:[a-z0-9-]+:[A-Za-z0-9._-]{1,80}$/);
+
+/**
+ * A state lobbying record, money-side only (D-942): an employer's year, or an official's
+ * employment or benefit. The employer is named only from a reviewed entry; no field holds a
+ * lobbyist's, a firm's or an employee's name (INV-75).
+ */
+export const BStateLobbyingRowSchema = z
+  .strictObject({
+    source_key: StateLobbyingKeySchema,
+    scope: StateCodeSchema,
+    kind: z.enum(['employer_year', 'official_employment', 'official_benefit']),
+    year: z.int().min(2000).max(2100),
+    period_from: IsoDateSchema.nullable(),
+    period_to: IsoDateSchema.nullable(),
+    employer_display_name: text(300),
+    employer_names_as_filed: z.array(text(200)).min(1).max(20),
+    entity_key: EntityKeySchema.nullable(),
+    person_key: PersonKeySchema.nullable(),
+    official_role_text: text(200).nullable(),
+    compensation_cents: NonNegCentsSchema.nullable(),
+    expenses_cents: NonNegCentsSchema.nullable(),
+    amount_cents: NonNegCentsSchema.nullable(),
+    amount_text: text(300).nullable(),
+    benefit_kind: z.enum(['employment', 'entertainment', 'gift', 'travel', 'other']).nullable(),
+    cross_check: z.enum(['agrees', 'conflict', 'single_source']),
+    cross_check_cents: NonNegCentsSchema.nullable(),
+    source_url: SafeUrlSchema,
+    checked_at: IsoInstantSchema,
+  })
+  .superRefine((r, ctx) => {
+    const employerYear = r.kind === 'employer_year';
+    check(ctx, employerYear === (r.person_key === null), 'state_lobbying_rows_person_check');
+    check(
+      ctx,
+      (employerYear &&
+        r.benefit_kind === null &&
+        r.official_role_text === null &&
+        r.amount_cents === null &&
+        r.amount_text === null) ||
+        (!employerYear && r.benefit_kind !== null),
+      'state_lobbying_rows_benefit_check',
+    );
+    check(
+      ctx,
+      (r.cross_check === 'single_source' && r.cross_check_cents === null) ||
+        (r.cross_check !== 'single_source' && r.cross_check_cents !== null && employerYear),
+      'state_lobbying_rows_cross_check',
+    );
+    check(ctx, r.source_url.startsWith('https://'), 'state_lobbying_rows_source_url_check');
+  });
+export type BStateLobbyingRow = z.infer<typeof BStateLobbyingRowSchema>;
+
 /** The files of a revision 6 money bundle, in load order (B-kind-manifest). */
 export const MONEY_FILES_R6 = [
   'entity_groups',
@@ -1175,4 +1233,38 @@ export const MONEY_ROW_SCHEMAS: { readonly [F in MoneyFileNameR7]: z.ZodType } =
   label_changes: BLabelChangeSchema,
   override_resolutions: BOverrideResolutionSchema,
   record_report_resolutions: BRecordReportResolutionSchema,
+};
+
+/**
+ * Every file a money bundle may carry, in load order (B-kind-manifest): revision 7's files and,
+ * from STATE_LOBBYING_REVISION, state_lobbying_rows after the topic lists.
+ */
+export const MONEY_KIND_FILES = [
+  'entity_groups',
+  'donor_entities',
+  'donor_entity_names',
+  'entity_links',
+  'money_scopes',
+  'money_filers',
+  'money_filings',
+  'finance_filer_links',
+  'money_receipts',
+  'money_person_cycles',
+  'money_comparisons',
+  'entity_topic_links',
+  'issue_money_lists',
+  'state_lobbying_rows',
+  'label_changes',
+  'override_resolutions',
+  'record_report_resolutions',
+] as const;
+export type MoneyKindFileName = (typeof MONEY_KIND_FILES)[number];
+/** The schema revision a money file first appears in, for each file later than the topic revision. */
+export const MONEY_FILE_FIRST_REVISION: Readonly<Partial<Record<MoneyKindFileName, number>>> = {
+  state_lobbying_rows: STATE_LOBBYING_REVISION,
+};
+/** The strict row schema of every money file the loader reads. */
+export const MONEY_KIND_ROW_SCHEMAS: { readonly [F in MoneyKindFileName]: z.ZodType } = {
+  ...MONEY_ROW_SCHEMAS,
+  state_lobbying_rows: BStateLobbyingRowSchema,
 };

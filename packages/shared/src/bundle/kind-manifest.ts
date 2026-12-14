@@ -29,6 +29,7 @@ export const KindFileNameSchema = z.enum([
   'money_comparisons',
   'entity_topic_links',
   'issue_money_lists',
+  'state_lobbying_rows',
   'record_bodies',
   'issue_families',
   'measures',

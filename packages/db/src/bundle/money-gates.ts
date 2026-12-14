@@ -1,5 +1,6 @@
-import { looksPersonal } from '@citizenrun/shared';
-import type { KindManifest, MoneyFileNameR7 } from '@citizenrun/shared/kinds';
+import { STATE_CODES, looksPersonal } from '@citizenrun/shared';
+import { BStateLobbyingRowSchema } from '@citizenrun/shared/kinds';
+import type { KindManifest, MoneyKindFileName } from '@citizenrun/shared/kinds';
 import { ROW_FLOOR_CENTS, medianCents } from '@citizenrun/shared/funding';
 import { FEC_HOSTS, hostAllowed } from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';
@@ -45,6 +46,7 @@ export const MONEY_GATE_ORDER: readonly string[] = [
   'money_gate_11',
   'money_gate_12',
   'money_gate_13',
+  'money_gate_15',
   'personal_data',
 ];
 
@@ -103,12 +105,12 @@ async function sqlGate(c: MoneyGateContext, name: string, query: SQL): Promise<M
 /** `('a', 'b')` as a text[] parameter for `= any(...)`. */
 const list = (values: readonly string[]): SQL => sql`${sql.param([...values])}::text[]`;
 
-const rows = (c: MoneyGateContext, file: MoneyFileNameR7): SQL => staged(c.bundleId, file);
+const rows = (c: MoneyGateContext, file: MoneyKindFileName): SQL => staged(c.bundleId, file);
 
 /** The staged lines of a file, one page after `after`, in line order. */
 async function pageOf<T extends Record<string, unknown>>(
   c: MoneyGateContext,
-  file: MoneyFileNameR7,
+  file: MoneyKindFileName,
   columns: SQL,
   after: number,
 ): Promise<(T & { line: number })[]> {
@@ -557,7 +559,7 @@ export async function personalDataGate(c: MoneyGateContext): Promise<MoneyGateRe
   let after: { file: string; line: number } = { file: '', line: 0 };
   for (;;) {
     // index: money_records_rows pkey
-    const page = await c.db.execute<{ file: MoneyFileNameR7; line: number; data: unknown }>(
+    const page = await c.db.execute<{ file: MoneyKindFileName; line: number; data: unknown }>(
       sql`select s.file, s.line, s.data from staging.money_records_rows s
           where s.bundle_id = ${c.bundleId}::uuid and s.part = ''
             and (s.file, s.line) > (${after.file}, ${after.line})
@@ -585,6 +587,95 @@ export async function personalDataGate(c: MoneyGateContext): Promise<MoneyGateRe
   return result('personal_data', { failures, total });
 }
 
+/** The clause of money_gate_15 a staged state lobbying row fails first, or null. */
+function lobbyingClause(
+  data: unknown,
+  persons: ReadonlyMap<string, string>,
+  missingEntities: ReadonlySet<string>,
+): string | null {
+  const parsed = BStateLobbyingRowSchema.safeParse(data);
+  if (!parsed.success) {
+    return 'row does not parse';
+  }
+  const row = parsed.data;
+  if (!(STATE_CODES as readonly string[]).includes(row.scope)) {
+    return 'scope is not a state code';
+  }
+  if ((row.kind === 'employer_year') !== (row.person_key === null)) {
+    return 'person_key set for an employer year or missing on an official row';
+  }
+  if (row.person_key !== null && !persons.has(row.person_key)) {
+    return 'person_key does not resolve';
+  }
+  if (row.entity_key !== null && missingEntities.has(row.entity_key)) {
+    return 'entity_key names no donor_entities row of the bundle';
+  }
+  for (const text of strings(row)) {
+    if (looksPersonal(text)) {
+      return 'a string field looks personal';
+    }
+  }
+  return null;
+}
+
+/**
+ * money_gate_15 `state_lobbying`: every staged state lobbying row parses; its source_key is
+ * unique; person_key is set exactly on the official kinds and resolves (F9); entity_key, when set,
+ * names a staged donor entity; scope is a state code; no string field looks personal. The detail
+ * names the first failing source_key (a lobby: key holds no name) and its clause.
+ */
+export async function moneyGate15(c: MoneyGateContext): Promise<MoneyGateResult> {
+  const missing = await c.db.execute<{ key: string }>(
+    sql`select distinct x.data ->> 'entity_key' as key from ${rows(c, 'state_lobbying_rows')} x
+        where x.data ->> 'entity_key' is not null
+          and not exists (select 1 from ${rows(c, 'donor_entities')} e
+                          where e.source_key = x.data ->> 'entity_key')`,
+    'objects',
+  );
+  const missingEntities = new Set(missing.map((row) => row.key));
+  const seen = new Set<string>();
+  const failures: GateFailure[] = [];
+  let total = 0;
+  let first: string | null = null;
+  let after = 0;
+  for (;;) {
+    const page = await pageOf<{ source_key: string; data: unknown }>(
+      c,
+      'state_lobbying_rows',
+      sql`s.source_key, s.data`,
+      after,
+    );
+    for (const row of page) {
+      const clause = seen.has(row.source_key)
+        ? 'source_key is not unique'
+        : lobbyingClause(row.data, c.persons, missingEntities);
+      seen.add(row.source_key);
+      if (clause === null) {
+        continue;
+      }
+      total += 1;
+      first ??= `${row.source_key}: ${clause}`;
+      if (failures.length < MONEY_FAILURES_KEPT) {
+        failures.push({ file: 'state_lobbying_rows', line: row.line });
+      }
+    }
+    const last = page.at(-1);
+    if (last === undefined || page.length < MONEY_GATE_PAGE_ROWS) {
+      break;
+    }
+    after = last.line;
+  }
+  if (total === 0) {
+    return { name: 'money_gate_15', passed: true, detail: null, failures: [] };
+  }
+  return {
+    name: 'money_gate_15',
+    passed: false,
+    detail: `${failureDetail(total, failures)}; first ${first ?? ''}`.slice(0, 2000),
+    failures,
+  };
+}
+
 const GATES: Readonly<Record<string, (c: MoneyGateContext) => Promise<MoneyGateResult>>> = {
   money_gate_01: moneyGate01,
   money_gate_02: moneyGate02,
@@ -598,6 +689,7 @@ const GATES: Readonly<Record<string, (c: MoneyGateContext) => Promise<MoneyGateR
   money_gate_11: moneyGate11,
   money_gate_12: moneyGate12,
   money_gate_13: moneyGate13,
+  money_gate_15: moneyGate15,
   personal_data: personalDataGate,
 };
 
