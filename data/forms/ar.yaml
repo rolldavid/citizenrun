@@ -1,0 +1,280 @@
+# Arkansas's official candidate forms (PIPE-forms, D-334): the Secretary of State's own files as its
+# "For Candidates" page links them, the State Board of Election Commissioners' candidate forms and
+# sample petitions as its Candidate Information page links them, and the Arkansas Ethics Commission's
+# candidate campaign-finance forms. A party's own paper (the party certificate a party issues to its
+# nominee) is not listed. Arkansas has no candidate committee registration: a candidate reports
+# contributions and expenditures under the candidate's own name, so the exploratory committee
+# registration is the only finance registration form.
+- id: ar-political-practices-pledge
+  kind: declaration
+  title: Political Practices Pledge
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.sos.arkansas.gov/uploads/elections/PolPracPleg_6-2023.pdf
+  field_map: null
+- id: ar-affidavit-of-eligibility
+  kind: other
+  title: Affidavit of Eligibility
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sbec.arkansas.gov/wp-content/uploads/Aff_of_eligibility.pdf
+  field_map: null
+- id: ar-notice-of-candidacy
+  kind: declaration
+  title: Notice of Candidacy
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sbec.arkansas.gov/wp-content/uploads/notice_of_candidacy.pdf
+  field_map: null
+- id: ar-statement-of-candidacy
+  kind: declaration
+  title: Statement of Candidacy Form
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sbec.arkansas.gov/wp-content/uploads/statement_of_candidacy.pdf
+  field_map: null
+- id: ar-independent-candidate-affidavit
+  kind: other
+  title: Independent Candidates Affidavit
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://sbec.arkansas.gov/wp-content/uploads/Independent_Candidate_affidavit.pdf
+  field_map: null
+- id: ar-candidate-information-form
+  kind: other
+  title: Candidate Information Form
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.sos.arkansas.gov/uploads/elections/CandidateInfoForm.pdf
+  field_map: null
+- id: ar-federal-candidate-information-form
+  kind: other
+  title: Candidate Information Form (Federal Candidates)
+  office_types:
+    - us-house
+    - us-senate
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.sos.arkansas.gov/uploads/elections/FederalCandidateInfoForm.pdf
+  field_map: null
+- id: ar-independent-petition-county-township
+  kind: petition
+  title: Independent Candidate County Township and Justice of the Peace
+  office_types:
+    - county-commission
+    - county-executive
+    - county-clerk
+    - county-treasurer
+    - county-assessor
+    - sheriff
+    - county-row-other
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://sbec.arkansas.gov/wp-content/uploads/Independent-Candidate-County-Township-JP.pdf
+  field_map: null
+- id: ar-independent-petition-federal-state-district
+  kind: petition
+  title: Independent Candidate Federal State and District
+  office_types:
+    - us-house
+    - us-senate
+    - governor
+    - statewide-executive-other
+    - attorney-general
+    - secretary-of-state
+    - state-treasurer
+    - oil-gas-land-commission
+    - state-senate
+    - state-house
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://sbec.arkansas.gov/wp-content/uploads/Independent-Candidate-Fed-State-Dist.pdf
+  field_map: null
+- id: ar-petition-prosecuting-attorney
+  kind: petition
+  title: Nonpartisan Candidate for Prosecuting Attorney
+  office_types:
+    - district-attorney
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sbec.arkansas.gov/wp-content/uploads/2026_Prosecuting_Attorney_petition_page_6-9-25.pdf
+  field_map: null
+- id: ar-petition-supreme-court
+  kind: petition
+  title: Nonpartisan Candidate for Justice of the Supreme Court
+  office_types:
+    - state-appellate-judge
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sbec.arkansas.gov/wp-content/uploads/2026_Supreme_Court_petition_page_6-9-25.pdf
+  field_map: null
+- id: ar-petition-court-of-appeals
+  kind: petition
+  title: Nonpartisan Candidate for Court of Appeals
+  office_types:
+    - state-appellate-judge
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sbec.arkansas.gov/wp-content/uploads/2026_Court_of_Appeals_petition_page_6-9-25.pdf
+  field_map: null
+- id: ar-petition-circuit-judge
+  kind: petition
+  title: Nonpartisan Candidate for Circuit Court Judge
+  office_types:
+    - trial-judge
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sbec.arkansas.gov/wp-content/uploads/2026_Circuit_Judge_petition_page_6-9-25.pdf
+  field_map: null
+- id: ar-petition-district-judge
+  kind: petition
+  title: Nonpartisan Candidate for District Court Judge
+  office_types:
+    - trial-judge
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sbec.arkansas.gov/wp-content/uploads/District-Court.pdf
+  field_map: null
+- id: ar-petition-city-administrator-director
+  kind: petition
+  title: City Administrator Form of Government Candidates for Director
+  office_types:
+    - city-council
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sbec.arkansas.gov/wp-content/uploads/City-Admin-form-Govt-Director.pdf
+  field_map: null
+- id: ar-petition-city-administrator-mayor
+  kind: petition
+  title: City Administrator Form of Government Candidates for Mayor
+  office_types:
+    - mayor
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sbec.arkansas.gov/wp-content/uploads/City-Admin-form-Govt-Mayor.pdf
+  field_map: null
+- id: ar-petition-city-manager-director
+  kind: petition
+  title: City Manager Form of Government Candidates for Director
+  office_types:
+    - city-council
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sbec.arkansas.gov/wp-content/uploads/City-Manager-Form-Govt-Director.pdf
+  field_map: null
+- id: ar-petition-city-manager-mayor
+  kind: petition
+  title: City Manager Form of Government Candidates for Mayor
+  office_types:
+    - mayor
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sbec.arkansas.gov/wp-content/uploads/City-Manager-Form-Govt-Mayor.pdf
+  field_map: null
+- id: ar-petition-council-at-large
+  kind: petition
+  title: Mayor Council Form of Government Council Member Candidates elected at Large
+  office_types:
+    - city-council
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sbec.arkansas.gov/wp-content/uploads/Mayor-Council-Form-Govt-elected-at-Large.pdf
+  field_map: null
+- id: ar-petition-council-by-ward
+  kind: petition
+  title: Mayor Council Form of Government Council Member Candidates elected by Ward
+  office_types:
+    - city-council
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sbec.arkansas.gov/wp-content/uploads/Mayor-Council-Form-Govt-elected-by-Ward.pdf
+  field_map: null
+- id: ar-petition-municipal
+  kind: petition
+  title: Municipal Candidates (except Council Member in Cities of the 1st and 2nd Class)
+  office_types:
+    - mayor
+    - city-officer
+    - city-council
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sbec.arkansas.gov/wp-content/uploads/Mayor-Council-Form-Govt-for-Incorp-Towns.pdf
+  field_map: null
+- id: ar-petition-school-board-zone
+  kind: petition
+  title: School Board Candidate by Zone Petition
+  office_types:
+    - school-board
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sbec.arkansas.gov/wp-content/uploads/School-Board-by-Zone.pdf
+  field_map: null
+- id: ar-petition-school-board-at-large
+  kind: petition
+  title: School Board Candidate at Large Petition
+  office_types:
+    - school-board
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sbec.arkansas.gov/wp-content/uploads/School-Board-at-Large.pdf
+  field_map: null
+- id: ar-exploratory-committee-registration
+  kind: finance_registration
+  title: Exploratory Committee Registration Form
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.arkansasethics.com/wp-content/uploads/2025/02/09.2-Exploratory-Committee-Registration-Form-09.pdf
+  field_map: null
+- id: ar-statement-of-financial-interest
+  kind: other
+  title: Statement of Financial Interest
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.arkansasethics.com/wp-content/uploads/2025/04/Fillable-Statement-of-Financial-Interest-FORM-Rev-08-2025-1.pdf
+  field_map: data/forms/ar/ar-statement-of-financial-interest.fieldmap.yaml
+- id: ar-ce-report-state-district
+  kind: other
+  title: 'Campaign Contribution & Expenditure Report: State & District Candidates'
+  office_types:
+    - governor
+    - statewide-executive-other
+    - attorney-general
+    - secretary-of-state
+    - state-treasurer
+    - oil-gas-land-commission
+    - state-senate
+    - state-house
+    - state-appellate-judge
+    - trial-judge
+    - district-attorney
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.arkansasethics.com/wp-content/uploads/2025/08/05-CE-State-Dist-Report-Rev-08-2025.pdf
+  field_map: null
+- id: ar-ce-report-county-municipal-school
+  kind: other
+  title: 'Campaign Contribution & Expenditure Report: County, Municipal, & School Board Candidates'
+  office_types:
+    - county-commission
+    - county-executive
+    - county-clerk
+    - county-treasurer
+    - county-assessor
+    - sheriff
+    - county-row-other
+    - mayor
+    - city-council
+    - city-officer
+    - school-board
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.arkansasethics.com/wp-content/uploads/2025/08/04-CE-Cnty-Mun-Schl-Bd-Report-Rev-08-2025.pdf
+  field_map: null

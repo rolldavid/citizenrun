@@ -1,0 +1,19 @@
+form_id: ar-statement-of-financial-interest
+sha256: 60f5aa0013cab753dada99ab8d0167bf8e52a2742a4c793bea717cf189c62300
+flatten: true
+rows_per_sheet: null
+# The filer's name and address are split into last, first and middle name and street, city, state
+# and zip boxes, which no single value fills, so they are left for the candidate, as are the
+# calendar year, the amendment choice, the reason-for-filing boxes and every disclosure section.
+# The office goes on the "Candidate (office sought)" line; a school board candidate writes the
+# school district on its own line. The signature and the notary's block are never filled.
+never_fill:
+  - Signature
+  - Subscribed and sworn before me this
+  - day of
+  - '20'
+  - undefined_8
+  - Notary Public
+  - Note If faxed notary seal must be legible ie either stamped or raised and inked and the original must follow
+fields:
+  - { pdf_name: Candidate, type: text, source: office, option_value: null, max_length: null, note: null }
