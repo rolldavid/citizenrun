@@ -1,8 +1,29 @@
-import { follows, postTags, posts as postsTable, users } from '@citizenrun/db';
-import { idAt, insertPostTag, insertUpload } from '@citizenrun/db/testing';
-import { ERROR_CODES, OfficeDetailSchema } from '@citizenrun/shared';
-import { and, eq, inArray, or } from 'drizzle-orm';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { follows, offices, postTags, posts as postsTable, users } from '@citizenrun/db';
+import {
+  getTestDb,
+  idAt,
+  insertFollow,
+  insertPost,
+  insertPostTag,
+  insertRepost,
+  insertSuggestion,
+  insertUpload,
+  insertUser,
+  setOfficeIssues,
+  setUserDistricts,
+  setUserIssues,
+} from '@citizenrun/db/testing';
+import {
+  ERROR_CODES,
+  FEED_CONSTANTS,
+  FeedPageSchema,
+  OfficeDetailSchema,
+  SUGGESTIONS_ITEM_KEY,
+  parseFeedCursor,
+} from '@citizenrun/shared';
+import type { FeedPage } from '@citizenrun/shared';
+import { and, eq, inArray, or, sql } from 'drizzle-orm';
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { blockBetween, buildBlockWorld, unblockBetween } from '../../testing/block-world.ts';
@@ -21,6 +42,14 @@ type Direction = (typeof DIRECTIONS)[number];
 type Side = 'a' | 'b';
 
 let testApp: TestApp;
+
+beforeAll(async () => {
+  // GET /v1/feed may write feed_features, which has no default partition; the template's are from
+  // the day it was built.
+  const harness = getTestDb();
+  await harness.execute(sql`select os_ensure_month_partitions('feed_events', 2)`);
+  await harness.execute(sql`select os_ensure_month_partitions('feed_features', 2)`);
+});
 
 beforeEach(async () => {
   testApp = await createTestApp();
@@ -574,6 +603,167 @@ describe('a suspended or deleting author is hidden from everyone', () => {
       expect(
         await db.select({ id: postsTable.id }).from(postsTable).where(eq(postsTable.id, w.posts.a)),
       ).toHaveLength(1);
+    });
+  }
+});
+
+// The feed (milestone 6). A and B live in the world office's district and pick an issue the office
+// has, so each finds the other's post through the issue source once no block stands between them;
+// C reposts B's post, and each of the pair has a suggestion naming the other and one naming D.
+
+const FEED_PAGE = '30';
+const FEED_FILLER_POSTS = 20;
+const NEXT_BUILD_MS = 2 * FEED_CONSTANTS.snapshotMinIntervalSeconds * 1000;
+
+type FeedWorld = { w: BlockWorld; reposted: string; outsider: string };
+
+async function feedWorld(): Promise<FeedWorld> {
+  const { db } = testApp.deps;
+  const w = await buildBlockWorld(testApp, db, { now: testApp.deps.clock.now() });
+  const [office] = await db
+    .select({ districtId: offices.districtId })
+    .from(offices)
+    .where(eq(offices.id, w.officeId));
+  const [issue] = await db.execute<{ id: string }>(
+    sql`select id from issues order by sort limit 1`,
+    'objects',
+  );
+  if (office === undefined || issue === undefined) {
+    throw new Error('The feed world has no office district or issue.');
+  }
+  await setOfficeIssues(db, w.officeId, [{ issueId: issue.id, relevance: 3 }]);
+  for (const side of [w.a, w.b]) {
+    await setUserDistricts(db, side.id, [office.districtId]);
+    await setUserIssues(db, side.id, [{ issueId: issue.id }]);
+  }
+  const repost = await insertRepost(db, {
+    original: w.posts.b,
+    authorId: w.c.id,
+    createdAt: new Date(testApp.deps.clock.now().getTime() - 30 * 60_000),
+  });
+  // Enough posts from an author both follow that the suggested-follows module has its place.
+  const author = await insertUser(db, { handle: 'test_bw_e' });
+  for (const side of [w.a, w.b]) {
+    await insertFollow(db, { followerId: side.id, targetType: 'user', targetId: author.id });
+  }
+  for (let i = 0; i < FEED_FILLER_POSTS; i += 1) {
+    await insertPost(db, {
+      authorId: author.id,
+      createdAt: new Date(testApp.deps.clock.now().getTime() - (90 + i) * 60_000),
+    });
+  }
+  const outsider = await insertUser(db, { handle: 'test_bw_d' });
+  await insertSuggestion(db, { userId: w.a.id, targetType: 'user', targetId: w.b.id, score: 2 });
+  await insertSuggestion(db, { userId: w.b.id, targetType: 'user', targetId: w.a.id, score: 2 });
+  for (const side of [w.a, w.b]) {
+    await insertSuggestion(db, { userId: side.id, targetType: 'user', targetId: outsider.id });
+  }
+  return { w, reposted: repost.id, outsider: outsider.id };
+}
+
+/** Every page of the viewer's current snapshot (one more read without a cursor, or a refresh). */
+async function wholeFeed(
+  viewer: WorldUser,
+  query: Record<string, string> = {},
+): Promise<{ pages: FeedPage[]; body: string }> {
+  const pages: FeedPage[] = [];
+  let response = await get('/v1/feed', viewer.auth, { limit: FEED_PAGE, ...query });
+  for (;;) {
+    expect(response.status, response.body).toBe(200);
+    const current = FeedPageSchema.parse(JSON.parse(response.body));
+    pages.push(current);
+    const [row] = await testApp.deps.db.execute<{ n: number }>(
+      sql`select jsonb_array_length(items)::int as n from feed_snapshots
+          where id = ${current.snapshotId}::uuid`,
+      'objects',
+    );
+    const cursor = current.nextCursor;
+    if (cursor === null || parseFeedCursor(cursor).o >= (row?.n ?? 0)) {
+      break;
+    }
+    response = await get('/v1/feed', viewer.auth, { limit: FEED_PAGE, cursor });
+  }
+  return { pages, body: pages.map((p) => JSON.stringify(p)).join('\n') };
+}
+
+function suggestedIds(pages: readonly FeedPage[]): string[] | null {
+  for (const p of pages) {
+    for (const item of p.items) {
+      if (item.key === SUGGESTIONS_ITEM_KEY && item.type === 'suggested_follows') {
+        return item.suggestions.map((suggestion) => {
+          switch (suggestion.targetType) {
+            case 'user':
+              return suggestion.user.id;
+            case 'person':
+              return suggestion.person.id;
+            case 'office':
+              return suggestion.office.id;
+          }
+        });
+      }
+    }
+  }
+  return null;
+}
+
+describe('feed: a blocked pair sees nothing of each other', () => {
+  for (const direction of DIRECTIONS) {
+    it(direction, async () => {
+      const { w, outsider } = await feedWorld();
+      const [blocker, blocked] = direction === 'A blocks B' ? [w.a, w.b] : [w.b, w.a];
+      await blockBetween(testApp, blocker, blocked);
+      for (const viewer of ['a', 'b'] as const) {
+        const label = `${direction}: ${viewer.toUpperCase()}'s feed`;
+        const { pages, body } = await wholeFeed(w[viewer]);
+        expectNone(body, marksOf(w, other(viewer)), label);
+        // The suggestion naming the other is left out; the module stays for D.
+        expect(suggestedIds(pages), label).toEqual([outsider]);
+      }
+      // C sees both, the original of its own repost included.
+      const byC = await wholeFeed(w.c);
+      expectAll(byC.body, [w.posts.a, w.posts.b], `${direction}: C's feed`);
+    });
+  }
+});
+
+describe('feed: a snapshot built before the block drops on read', () => {
+  for (const direction of DIRECTIONS) {
+    it(direction, async () => {
+      const { w } = await feedWorld();
+      const before = await wholeFeed(w.a);
+      expectAll(before.body, [w.posts.b], `${direction}: before the block`);
+      const [blocker, blocked] = direction === 'A blocks B' ? [w.a, w.b] : [w.b, w.a];
+      await blockBetween(testApp, blocker, blocked);
+      const after = await wholeFeed(w.a);
+      // The same snapshot, still holding the key, is read without it.
+      expect(after.pages[0]?.snapshotId).toBe(before.pages[0]?.snapshotId);
+      const [stored] = await testApp.deps.db.execute<{ items: string }>(
+        sql`select items::text as items from feed_snapshots
+            where id = ${before.pages[0]?.snapshotId ?? ''}::uuid`,
+        'objects',
+      );
+      expect(stored?.items).toContain(w.posts.b);
+      expectNone(after.body, marksOf(w, 'b'), `${direction}: after the block`);
+    });
+  }
+});
+
+describe('feed: after unblocking both see each other again', () => {
+  for (const direction of DIRECTIONS) {
+    it(direction, async () => {
+      const { w } = await feedWorld();
+      const [blocker, blocked] = direction === 'A blocks B' ? [w.a, w.b] : [w.b, w.a];
+      await blockBetween(testApp, blocker, blocked);
+      for (const viewer of ['a', 'b'] as const) {
+        expectNone((await wholeFeed(w[viewer])).body, [w.posts[other(viewer)]], direction);
+      }
+      await unblockBetween(testApp, blocker, blocked);
+      testApp.deps.clock.advance(NEXT_BUILD_MS);
+      for (const viewer of ['a', 'b'] as const) {
+        const label = `${direction} lifted: ${viewer.toUpperCase()}'s feed`;
+        const { body } = await wholeFeed(w[viewer], { refresh: '1' });
+        expectAll(body, [w.posts[other(viewer)]], label);
+      }
     });
   }
 });

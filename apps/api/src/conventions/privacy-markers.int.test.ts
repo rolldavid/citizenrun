@@ -137,6 +137,8 @@ function explicitParameters(
     listReplies: [{ path: { id: target.commentId }, query: {}, reads: 'publicAuthor' }],
     listOfficePosts: [{ path: { id: target.publicOfficeId }, query: {}, reads: 'publicAuthor' }],
     listPersonPosts: [{ path: { id: target.personId }, query: {}, reads: 'publicAuthor' }],
+    // B's own feed: its first page, built from B's follows and places.
+    getFeed: [{ query: {} }],
   };
 }
 

@@ -2041,6 +2041,7 @@ const NO_USER_TEXT: Readonly<Record<string, string>> = {
   listReplies: 'An opaque cursor the server made.',
   listOfficePosts: 'An opaque cursor the server made.',
   listPersonPosts: 'An opaque cursor the server made and an enumerated kind.',
+  getFeed: 'cursor is an opaque server-made token; limit and refresh are not user text',
 };
 
 function setAt(body: Record<string, unknown>, path: string, value: unknown): void {
