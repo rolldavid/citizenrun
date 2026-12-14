@@ -7,6 +7,7 @@
 import { mkdir, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
+import { appendAll } from '../lib/arrays.ts';
 import type { FetchRequest, Fetcher } from '../lib/fetch/types.ts';
 import type { RunContext } from '../lib/runner.ts';
 import {
@@ -194,7 +195,7 @@ async function gatherLegistar(ctx: RunContext, client: string): Promise<Gathered
     .filter((event) => event.bodyId === mainId)
     .sort((a, b) => byteOrder(a.date, b.date) || idOrder(a.id, b.id));
   const items: LocalItem[] = [];
-  for (const event of mainEvents) items.push(...(await legistarEventItems(ctx, client, event)));
+  for (const event of mainEvents) appendAll(items, await legistarEventItems(ctx, client, event));
   const votesRead = new Map<string, readonly LocalVoteRow[]>();
   const acted = items.filter((item) => item.actionName !== null).sort(newestItems);
   for (const item of acted.slice(0, INTAKE_VOTE_ITEMS)) {
