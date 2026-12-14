@@ -4,7 +4,7 @@ special_districts:
   # Fire protection and volunteer fire department districts (KRS chapter 75): four trustees elected
   # by the district's firefighters and property owners at a meeting the district holds, three
   # appointed by the county judge/executive. No trustee is chosen by the registered voters
-  # (M11-S3 gap 3: a landowner-voter kind).
+  # (a landowner-voter kind).
   - key: 'fire-protection-district'
     enabling_statute:
       value: 'KRS 75.010 to 75.080 (fire protection and volunteer fire department districts; the trustees in 75.031)'
@@ -321,8 +321,8 @@ special_districts:
         - '\blevee district$'
     offices: []
   # County boards of drainage commissioners (KRS chapter 267): each drainage district's director is
-  # elected by its taxpayers at a meeting the county judge/executive calls (M11-S3 gap 3: a
-  # landowner-voter kind).
+  # elected by its taxpayers at a meeting the county judge/executive calls (a landowner-voter
+  # kind).
   - key: 'board-of-drainage-commissioners'
     enabling_statute:
       value: 'KRS chapter 267 (the Drainage and Reclamation Act of 1912; drainage directors in 267.090)'
