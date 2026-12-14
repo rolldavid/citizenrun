@@ -1,11 +1,15 @@
 // Alabama's statewide family part (D-950): the Governor, the Lieutenant Governor, the Attorney
 // General, the Secretary of State, the State Treasurer, the State Auditor, the Commissioner of
 // Agriculture and Industries, the Public Service Commission, both houses of the Legislature and the
-// state's seats in Congress.
+// state's seats in Congress, and the member-elected trustees of the Teachers' and Employees'
+// Retirement Systems.
 // The executive officers are elected in 1902 and every fourth year after (Const. § 114), the
 // Legislature in 1906 and every fourth year after (Const. § 46), the seats in Congress every even
 // year (2 U.S.C. 7), the commission's president in 1940 and every fourth year until 2028 and its two
-// associates in 1942 and every fourth year until 2026 (§ 37-1-3(a)(2) as amended in 2026). Each
+// associates in 1942 and every fourth year until 2026 (§ 37-1-3(a)(2) as amended in 2026); from 2028
+// a commissioner for each congressional district serves six years, the Seventh District's elected
+// first in 2028 and the Second's in 2030, the others in years the Act leaves to the Secretary of
+// State and the Governor (§ 37-1-3(b)(3), (c)). Each
 // party nominates at the primary: the first Tuesday in March in a presidential year, otherwise the
 // fourth Tuesday in May, and from Act 2025-283 the Tuesday in May before Memorial Day
 // (§ 17-13-3(a), (b)); the runoff is the fourth Tuesday after it, except in 2024, when Act 2023-501
@@ -39,6 +43,12 @@ export const AL_BIENNIAL = 'al_biennial';
 export const AL_PSC = 'al_psc';
 /** A party's declaration of candidacy and an independent's petition. */
 export const AL_PARTISAN = 'al_partisan';
+/**
+ * The member-elected trustees of the Teachers' and Employees' Retirement Systems: elected by a
+ * ballot of the system's members that its Board of Control conducts by its own rules (§§ 16-25-19,
+ * 36-27-23), so no contest and no filing track.
+ */
+export const AL_PENSION_BOARD = 'al_pension_board';
 
 /** The parties that held the 2026 primary. */
 export const AL_PRIMARY_PARTIES = ['democratic', 'republican'] as const;
@@ -65,6 +75,10 @@ const PSC_PRESIDENT_FIRST = 1940;
 const PSC_PRESIDENT_LAST = 2024;
 const PSC_ASSOCIATES_FIRST = 1942;
 const PSC_ASSOCIATES_LAST = 2026;
+/** A district commissioner elected after 1 June 2026 serves six years (§ 37-1-3(c)). */
+const PSC_DISTRICT_EVERY = 6;
+const PSC_DISTRICT_7_FIRST = 2028;
+const PSC_DISTRICT_2_FIRST = 2030;
 /** The declaration of candidacy is due on the 116th day before the primary. */
 const DECLARATION_DAYS_BEFORE = 116;
 const RUNOFF_DAYS_AFTER = 28;
@@ -167,6 +181,16 @@ const PSC_ASSOCIATES = cite(
   PSC_ACT_2026,
   'and at the general election to be held in the state on the first Tuesday after the first Monday held in November, 1942, and every four years thereafter until the general election held in November 2026, two associates, who, with the president, shall constitute the commission, shall be elected by the qualified electors of the state.',
 );
+const PSC_DISTRICT_7 = cite(
+  'Ala. Code § 37-1-3(b)(3)b., (c), as amended by the Power to the People Act (2026)',
+  PSC_ACT_2026,
+  'b. At the general election held in November 2028, one commissioner shall be elected to replace the commissioner previously known as president of the commission and two commissioners shall be elected to replace the two commissioners who were appointed to serve a two-year term. The commissioners shall be elected by congressional districts, including one commissioner who must represent the Seventh Congressional District.',
+);
+const PSC_DISTRICT_2 = cite(
+  'Ala. Code § 37-1-3(b)(3)c., (c), as amended by the Power to the People Act (2026)',
+  PSC_ACT_2026,
+  'c. At the general election held in November 2030, two commissioners shall be elected to replace the two commissioners who were appointed to serve a four-year term. The commissioners shall be elected by congressional districts, including one commissioner who must represent the Second Congressional District.',
+);
 const DECLARATION = cite(
   'Ala. Code § 17-13-5(a)',
   AL_ADMIN_CALENDAR_2026,
@@ -257,28 +281,74 @@ function cycle(year: number, general: Citation): readonly ContestOut[] {
   ];
 }
 
-/** Each commission seat: its first election year, its last as a seat elected statewide. */
-const PSC_SEATS: ReadonlyMap<
-  string,
-  { readonly first: number; readonly last: number; readonly citation: Citation }
-> = new Map([
+type CommissionSeat = {
+  readonly first: number;
+  readonly every: number;
+  readonly last: number;
+  readonly citation: Citation;
+};
+
+/**
+ * Each commission seat: its first election year, its cycle and its last election year. The
+ * districts other than the Seventh and the Second have no seat years: the Act names only those two
+ * and leaves the rest to the Secretary of State and the Governor, so they have no contest yet.
+ */
+const PSC_SEATS: ReadonlyMap<string, CommissionSeat> = new Map([
   [
     'public-service-commission-president',
-    { first: PSC_PRESIDENT_FIRST, last: PSC_PRESIDENT_LAST, citation: PSC_PRESIDENT },
+    {
+      first: PSC_PRESIDENT_FIRST,
+      every: EVERY_FOURTH,
+      last: PSC_PRESIDENT_LAST,
+      citation: PSC_PRESIDENT,
+    },
   ],
   [
     'public-service-commission-place-1',
-    { first: PSC_ASSOCIATES_FIRST, last: PSC_ASSOCIATES_LAST, citation: PSC_ASSOCIATES },
+    {
+      first: PSC_ASSOCIATES_FIRST,
+      every: EVERY_FOURTH,
+      last: PSC_ASSOCIATES_LAST,
+      citation: PSC_ASSOCIATES,
+    },
   ],
   [
     'public-service-commission-place-2',
-    { first: PSC_ASSOCIATES_FIRST, last: PSC_ASSOCIATES_LAST, citation: PSC_ASSOCIATES },
+    {
+      first: PSC_ASSOCIATES_FIRST,
+      every: EVERY_FOURTH,
+      last: PSC_ASSOCIATES_LAST,
+      citation: PSC_ASSOCIATES,
+    },
+  ],
+  [
+    'public-service-commission-district-7',
+    {
+      first: PSC_DISTRICT_7_FIRST,
+      every: PSC_DISTRICT_EVERY,
+      last: LAST_SERVED_YEAR,
+      citation: PSC_DISTRICT_7,
+    },
+  ],
+  [
+    'public-service-commission-district-2',
+    {
+      first: PSC_DISTRICT_2_FIRST,
+      every: PSC_DISTRICT_EVERY,
+      last: LAST_SERVED_YEAR,
+      citation: PSC_DISTRICT_2,
+    },
   ],
 ]);
 
 function commissionContests(office: OfficeRef, year: number): readonly ContestOut[] {
   const seat = PSC_SEATS.get(office.templateKey);
-  if (seat === undefined || year > seat.last || (year - seat.first) % EVERY_FOURTH !== 0) {
+  if (
+    seat === undefined ||
+    year < seat.first ||
+    year > seat.last ||
+    (year - seat.first) % seat.every !== 0
+  ) {
     return [];
   }
   return cycle(year, seat.citation);
@@ -301,6 +371,9 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
     case AL_PSC:
       assertServed(year);
       return commissionContests(office, year);
+    case AL_PENSION_BOARD:
+      // The system's Board of Control sets each ballot by its own rules.
+      return [];
     default:
       return [];
   }
@@ -445,8 +518,8 @@ function runPlan(
 
 export const alStatewidePart: StateRulesPart = {
   family: 'statewide',
-  schedules: [AL_QUADRENNIAL, AL_BIENNIAL, AL_PSC],
-  trackSets: [AL_PARTISAN],
+  schedules: [AL_QUADRENNIAL, AL_BIENNIAL, AL_PSC, AL_PENSION_BOARD],
+  trackSets: [AL_PARTISAN, AL_PENSION_BOARD],
   runPlanOfficeTypes: [...AL_STATEWIDE_RUN_PLAN_TYPES],
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest: c }) => filingTracks(office, c),

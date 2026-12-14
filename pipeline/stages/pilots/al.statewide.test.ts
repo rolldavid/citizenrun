@@ -204,6 +204,17 @@ describe('AL statewide family', () => {
       'public-service-commission-president',
       'public-service-commission-place-1',
       'public-service-commission-place-2',
+      'public-service-commission-district-1',
+      'public-service-commission-district-2',
+      'public-service-commission-district-3',
+      'public-service-commission-district-4',
+      'public-service-commission-district-5',
+      'public-service-commission-district-6',
+      'public-service-commission-district-7',
+      'trs-board-elected-trustees',
+      'ers-board-state-employee-trustees',
+      'ers-board-retiree-trustees',
+      'ers-board-local-employer-trustees',
     ]);
     expect(fragment.template.legislature.map((chamber) => chamber.office_type)).toEqual([
       'state-senate',
@@ -238,18 +249,77 @@ describe('AL statewide family', () => {
       count('us-house'),
       count('us-senate'),
     ]).toEqual([35, 105, 7, 2]);
-    // No member-elected retirement-system trustee is written (no free source gave the seats).
-    expect(state.filter((o) => o.office_type_id === 'pension-board')).toEqual([]);
+  });
+
+  it('retirement-system trustees have their seats and no election', () => {
+    // § 16-25-19(b)(4): twelve elected trustees of the Teachers' Retirement System; § 36-27-23(b):
+    // two by the state employees, two by the retired beneficiaries and four by the employees of
+    // participating local employers. Each Board of Control holds its own ballot, so no election.
+    const trustees = officesOf(run, STATE)
+      .filter((o) => o.office_type_id === 'pension-board')
+      .map((o) => [o.title, o.seats, o.district_key])
+      .sort((a, b) => (String(a[0]) < String(b[0]) ? -1 : 1));
+    expect(trustees).toEqual([
+      [
+        "Employees' Retirement System Board of Control, trustees elected by the employees of participating local employers",
+        4,
+        STATE_DISTRICT,
+      ],
+      [
+        "Employees' Retirement System Board of Control, trustees elected by the retired beneficiaries",
+        2,
+        STATE_DISTRICT,
+      ],
+      [
+        "Employees' Retirement System Board of Control, trustees elected by the state employees",
+        2,
+        STATE_DISTRICT,
+      ],
+      [
+        "Teachers' Retirement System Board of Control, trustees elected by the members of the system",
+        12,
+        STATE_DISTRICT,
+      ],
+    ]);
+    for (const [title] of trustees) {
+      expect(dates(stateOffice(String(title))), String(title)).toEqual([]);
+    }
   });
 
   it('the Public Service Commission is statewide', () => {
     // A president and two associates, each elected by the qualified electors of the state
     // (§ 37-1-3(a)(2)).
     const seats = officesOf(run, STATE)
-      .filter((o) => o.office_type_id === 'utility-commission')
-      .map((o) => [o.title, o.seats, o.district_key])
-      .sort((a, b) => (String(a[0]) < String(b[0]) ? -1 : 1));
-    expect(seats).toEqual(COMMISSION.map((title) => [title, 1, STATE_DISTRICT]));
+      .filter((o) => (COMMISSION as readonly string[]).includes(o.title))
+      .map((o) => [o.office_type_id, o.title, o.seats, o.district_key])
+      .sort((a, b) => (String(a[1]) < String(b[1]) ? -1 : 1));
+    expect(seats).toEqual(
+      COMMISSION.map((title) => ['utility-commission', title, 1, STATE_DISTRICT]),
+    );
+  });
+
+  it('a commissioner for each congressional district', () => {
+    // § 37-1-3(b)(1) as amended in 2026: each commissioner is elected by the voters of a district
+    // identical to a congressional district, seven in all (§ 37-1-1). Until the district mapper
+    // places them, each district falls back to the state.
+    const districts = officesOf(run, STATE)
+      .filter((o) => o.title.startsWith('Public Service Commissioner, District'))
+      .map((o) => [o.office_type_id, o.title, o.seats, o.district_key])
+      .sort((a, b) => (String(a[1]) < String(b[1]) ? -1 : 1));
+    expect(districts).toEqual(
+      [1, 2, 3, 4, 5, 6, 7].map((n) => [
+        'utility-commission',
+        `Public Service Commissioner, District ${String(n)}`,
+        1,
+        `parent_fallback:${STATE}:district-${String(n)}`,
+      ]),
+    );
+    // The Seventh District elects first in November 2028 (§ 37-1-3(b)(3)b.); the Second in 2030,
+    // after the window; the Act names no year for the others.
+    expect(dates(stateOffice('Public Service Commissioner, District 7'))).toEqual(Y2028);
+    for (const n of [1, 2, 3, 4, 5, 6]) {
+      expect(dates(stateOffice(`Public Service Commissioner, District ${String(n)}`))).toEqual([]);
+    }
   });
 
   it('elections follow the schedules', () => {

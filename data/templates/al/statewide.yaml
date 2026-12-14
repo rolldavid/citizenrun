@@ -552,6 +552,531 @@ statewide:
     district: null
     wikidata_position: null
     roster_url: 'https://psc.alabama.gov/'
+  - key: 'public-service-commission-district-1'
+    office_type: 'utility-commission'
+    applies_to: null
+    title: 'Public Service Commissioner, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+        quote: 'each commissioner shall represent and serve, and be elected by the qualified voters of, a geographical district that shall be identical to a corresponding congressional district, as fixed and established for the 2024 congressional elections.'
+        citation: 'Ala. Code § 37-1-3(b)(1), as amended by Act 2026 (HB475)'
+      label_pattern: 'District 1'
+    body_size:
+      value: 7
+      source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+      quote: 'is established with seven commissioners as provided under Section 37-1-3.'
+      citation: 'Ala. Code § 37-1-1, as amended by Act 2026 (HB475)'
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+      quote: '(c) All commissioners who are elected after June 1, 2026, shall serve terms of six years that begin on the first Monday after the second Tuesday in January following the general election.'
+      citation: 'Ala. Code § 37-1-3(c), as amended by Act 2026 (HB475)'
+    term_limit_terms: null
+    schedule: 'al_psc'
+    track_set: 'al_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+      quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office)'
+      citation: 'Ala. Code § 17-13-5(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'registered_voter'
+        value: 'a qualified elector of Alabama'
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+        quote: 'shall be competent persons and qualified electors of this state,'
+        citation: 'Ala. Code § 37-1-1, as amended by Act 2026 (HB475)'
+      - kind: 'residency'
+        value: 'a resident of Alabama for seven years immediately before taking office'
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+        quote: 'Each commissioner must have been a resident of the state for a period of seven years immediately before taking office and reside in the state while in office.'
+        citation: 'Ala. Code § 37-1-3(b)(1), as amended by Act 2026 (HB475)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://psc.alabama.gov/'
+  - key: 'public-service-commission-district-2'
+    office_type: 'utility-commission'
+    applies_to: null
+    title: 'Public Service Commissioner, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+        quote: 'each commissioner shall represent and serve, and be elected by the qualified voters of, a geographical district that shall be identical to a corresponding congressional district, as fixed and established for the 2024 congressional elections.'
+        citation: 'Ala. Code § 37-1-3(b)(1), as amended by Act 2026 (HB475)'
+      label_pattern: 'District 2'
+    body_size:
+      value: 7
+      source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+      quote: 'is established with seven commissioners as provided under Section 37-1-3.'
+      citation: 'Ala. Code § 37-1-1, as amended by Act 2026 (HB475)'
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+      quote: '(c) All commissioners who are elected after June 1, 2026, shall serve terms of six years that begin on the first Monday after the second Tuesday in January following the general election.'
+      citation: 'Ala. Code § 37-1-3(c), as amended by Act 2026 (HB475)'
+    term_limit_terms: null
+    schedule: 'al_psc'
+    track_set: 'al_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+      quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office)'
+      citation: 'Ala. Code § 17-13-5(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'registered_voter'
+        value: 'a qualified elector of Alabama'
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+        quote: 'shall be competent persons and qualified electors of this state,'
+        citation: 'Ala. Code § 37-1-1, as amended by Act 2026 (HB475)'
+      - kind: 'residency'
+        value: 'a resident of Alabama for seven years immediately before taking office'
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+        quote: 'Each commissioner must have been a resident of the state for a period of seven years immediately before taking office and reside in the state while in office.'
+        citation: 'Ala. Code § 37-1-3(b)(1), as amended by Act 2026 (HB475)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://psc.alabama.gov/'
+  - key: 'public-service-commission-district-3'
+    office_type: 'utility-commission'
+    applies_to: null
+    title: 'Public Service Commissioner, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+        quote: 'each commissioner shall represent and serve, and be elected by the qualified voters of, a geographical district that shall be identical to a corresponding congressional district, as fixed and established for the 2024 congressional elections.'
+        citation: 'Ala. Code § 37-1-3(b)(1), as amended by Act 2026 (HB475)'
+      label_pattern: 'District 3'
+    body_size:
+      value: 7
+      source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+      quote: 'is established with seven commissioners as provided under Section 37-1-3.'
+      citation: 'Ala. Code § 37-1-1, as amended by Act 2026 (HB475)'
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+      quote: '(c) All commissioners who are elected after June 1, 2026, shall serve terms of six years that begin on the first Monday after the second Tuesday in January following the general election.'
+      citation: 'Ala. Code § 37-1-3(c), as amended by Act 2026 (HB475)'
+    term_limit_terms: null
+    schedule: 'al_psc'
+    track_set: 'al_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+      quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office)'
+      citation: 'Ala. Code § 17-13-5(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'registered_voter'
+        value: 'a qualified elector of Alabama'
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+        quote: 'shall be competent persons and qualified electors of this state,'
+        citation: 'Ala. Code § 37-1-1, as amended by Act 2026 (HB475)'
+      - kind: 'residency'
+        value: 'a resident of Alabama for seven years immediately before taking office'
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+        quote: 'Each commissioner must have been a resident of the state for a period of seven years immediately before taking office and reside in the state while in office.'
+        citation: 'Ala. Code § 37-1-3(b)(1), as amended by Act 2026 (HB475)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://psc.alabama.gov/'
+  - key: 'public-service-commission-district-4'
+    office_type: 'utility-commission'
+    applies_to: null
+    title: 'Public Service Commissioner, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+        quote: 'each commissioner shall represent and serve, and be elected by the qualified voters of, a geographical district that shall be identical to a corresponding congressional district, as fixed and established for the 2024 congressional elections.'
+        citation: 'Ala. Code § 37-1-3(b)(1), as amended by Act 2026 (HB475)'
+      label_pattern: 'District 4'
+    body_size:
+      value: 7
+      source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+      quote: 'is established with seven commissioners as provided under Section 37-1-3.'
+      citation: 'Ala. Code § 37-1-1, as amended by Act 2026 (HB475)'
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+      quote: '(c) All commissioners who are elected after June 1, 2026, shall serve terms of six years that begin on the first Monday after the second Tuesday in January following the general election.'
+      citation: 'Ala. Code § 37-1-3(c), as amended by Act 2026 (HB475)'
+    term_limit_terms: null
+    schedule: 'al_psc'
+    track_set: 'al_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+      quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office)'
+      citation: 'Ala. Code § 17-13-5(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'registered_voter'
+        value: 'a qualified elector of Alabama'
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+        quote: 'shall be competent persons and qualified electors of this state,'
+        citation: 'Ala. Code § 37-1-1, as amended by Act 2026 (HB475)'
+      - kind: 'residency'
+        value: 'a resident of Alabama for seven years immediately before taking office'
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+        quote: 'Each commissioner must have been a resident of the state for a period of seven years immediately before taking office and reside in the state while in office.'
+        citation: 'Ala. Code § 37-1-3(b)(1), as amended by Act 2026 (HB475)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://psc.alabama.gov/'
+  - key: 'public-service-commission-district-5'
+    office_type: 'utility-commission'
+    applies_to: null
+    title: 'Public Service Commissioner, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+        quote: 'each commissioner shall represent and serve, and be elected by the qualified voters of, a geographical district that shall be identical to a corresponding congressional district, as fixed and established for the 2024 congressional elections.'
+        citation: 'Ala. Code § 37-1-3(b)(1), as amended by Act 2026 (HB475)'
+      label_pattern: 'District 5'
+    body_size:
+      value: 7
+      source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+      quote: 'is established with seven commissioners as provided under Section 37-1-3.'
+      citation: 'Ala. Code § 37-1-1, as amended by Act 2026 (HB475)'
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+      quote: '(c) All commissioners who are elected after June 1, 2026, shall serve terms of six years that begin on the first Monday after the second Tuesday in January following the general election.'
+      citation: 'Ala. Code § 37-1-3(c), as amended by Act 2026 (HB475)'
+    term_limit_terms: null
+    schedule: 'al_psc'
+    track_set: 'al_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+      quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office)'
+      citation: 'Ala. Code § 17-13-5(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'registered_voter'
+        value: 'a qualified elector of Alabama'
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+        quote: 'shall be competent persons and qualified electors of this state,'
+        citation: 'Ala. Code § 37-1-1, as amended by Act 2026 (HB475)'
+      - kind: 'residency'
+        value: 'a resident of Alabama for seven years immediately before taking office'
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+        quote: 'Each commissioner must have been a resident of the state for a period of seven years immediately before taking office and reside in the state while in office.'
+        citation: 'Ala. Code § 37-1-3(b)(1), as amended by Act 2026 (HB475)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://psc.alabama.gov/'
+  - key: 'public-service-commission-district-6'
+    office_type: 'utility-commission'
+    applies_to: null
+    title: 'Public Service Commissioner, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+        quote: 'each commissioner shall represent and serve, and be elected by the qualified voters of, a geographical district that shall be identical to a corresponding congressional district, as fixed and established for the 2024 congressional elections.'
+        citation: 'Ala. Code § 37-1-3(b)(1), as amended by Act 2026 (HB475)'
+      label_pattern: 'District 6'
+    body_size:
+      value: 7
+      source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+      quote: 'is established with seven commissioners as provided under Section 37-1-3.'
+      citation: 'Ala. Code § 37-1-1, as amended by Act 2026 (HB475)'
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+      quote: '(c) All commissioners who are elected after June 1, 2026, shall serve terms of six years that begin on the first Monday after the second Tuesday in January following the general election.'
+      citation: 'Ala. Code § 37-1-3(c), as amended by Act 2026 (HB475)'
+    term_limit_terms: null
+    schedule: 'al_psc'
+    track_set: 'al_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+      quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office)'
+      citation: 'Ala. Code § 17-13-5(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'registered_voter'
+        value: 'a qualified elector of Alabama'
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+        quote: 'shall be competent persons and qualified electors of this state,'
+        citation: 'Ala. Code § 37-1-1, as amended by Act 2026 (HB475)'
+      - kind: 'residency'
+        value: 'a resident of Alabama for seven years immediately before taking office'
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+        quote: 'Each commissioner must have been a resident of the state for a period of seven years immediately before taking office and reside in the state while in office.'
+        citation: 'Ala. Code § 37-1-3(b)(1), as amended by Act 2026 (HB475)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://psc.alabama.gov/'
+  - key: 'public-service-commission-district-7'
+    office_type: 'utility-commission'
+    applies_to: null
+    title: 'Public Service Commissioner, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 1
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+        quote: 'each commissioner shall represent and serve, and be elected by the qualified voters of, a geographical district that shall be identical to a corresponding congressional district, as fixed and established for the 2024 congressional elections.'
+        citation: 'Ala. Code § 37-1-3(b)(1), as amended by Act 2026 (HB475)'
+      label_pattern: 'District 7'
+    body_size:
+      value: 7
+      source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+      quote: 'is established with seven commissioners as provided under Section 37-1-3.'
+      citation: 'Ala. Code § 37-1-1, as amended by Act 2026 (HB475)'
+    stagger: []
+    term_years:
+      value: 6
+      source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+      quote: '(c) All commissioners who are elected after June 1, 2026, shall serve terms of six years that begin on the first Monday after the second Tuesday in January following the general election.'
+      citation: 'Ala. Code § 37-1-3(c), as amended by Act 2026 (HB475)'
+    term_limit_terms: null
+    schedule: 'al_psc'
+    track_set: 'al_partisan'
+    partisan:
+      value: true
+      source_url: 'https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf'
+      quote: 'Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office)'
+      citation: 'Ala. Code § 17-13-5(a)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'registered_voter'
+        value: 'a qualified elector of Alabama'
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+        quote: 'shall be competent persons and qualified electors of this state,'
+        citation: 'Ala. Code § 37-1-1, as amended by Act 2026 (HB475)'
+      - kind: 'residency'
+        value: 'a resident of Alabama for seven years immediately before taking office'
+        source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+        quote: 'Each commissioner must have been a resident of the state for a period of seven years immediately before taking office and reside in the state while in office.'
+        citation: 'Ala. Code § 37-1-3(b)(1), as amended by Act 2026 (HB475)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://psc.alabama.gov/'
+  - key: 'trs-board-elected-trustees'
+    office_type: 'pension-board'
+    applies_to: null
+    title: "Teachers' Retirement System Board of Control, trustees elected by the members of the system"
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 12
+        source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-25-19'
+        quote: '(4) Twelve elected members of the retirement system.'
+        citation: 'Ala. Code § 16-25-19(b)(4)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 15
+      source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-25-19'
+      quote: '(b) The board shall consist of 15 trustees as follows:'
+      citation: 'Ala. Code § 16-25-19(b)'
+    stagger: []
+    term_years:
+      value: 3
+      source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-25-19'
+      quote: 'Thereafter each member according to place number shall be elected for three-year terms, according to such rules and regulations as the Board of Control shall adopt to govern such elections.'
+      citation: 'Ala. Code § 16-25-19(b)(4)'
+    term_limit_terms: null
+    schedule: 'al_pension_board'
+    track_set: 'al_pension_board'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a member of the Teachers’ Retirement System in the category the place represents, elected by the members of that category'
+        source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-25-19'
+        quote: 'Each of the elected members shall be elected only by members from the same category of the retirement system.'
+        citation: 'Ala. Code § 16-25-19(b)(4)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'ers-board-state-employee-trustees'
+    office_type: 'pension-board'
+    applies_to: null
+    title: "Employees' Retirement System Board of Control, trustees elected by the state employees"
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 2
+        source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=36-27-23'
+        quote: '(6) Two members of the State Employees’ Retirement System who shall be vested in the system and elected by a majority vote of the participating full-time state employees who are members of the system, through the use of a statewide ballot conducted by the Secretary-Treasurer under rules adopted by the Board of Control.'
+        citation: 'Ala. Code § 36-27-23(b)(6)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 15
+      source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=36-27-23'
+      quote: '(b) The board shall consist of 15 trustees as follows:'
+      citation: 'Ala. Code § 36-27-23(b)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=36-27-23'
+      quote: 'Thereafter, their successors each shall serve for a four-year term.'
+      citation: 'Ala. Code § 36-27-23(b)(6)'
+    term_limit_terms: null
+    schedule: 'al_pension_board'
+    track_set: 'al_pension_board'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a member of the State Employees’ Retirement System who is vested in the system'
+        source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=36-27-23'
+        quote: '(6) Two members of the State Employees’ Retirement System who shall be vested in the system and elected by a majority vote of the participating full-time state employees who are members of the system, through the use of a statewide ballot conducted by the Secretary-Treasurer under rules adopted by the Board of Control.'
+        citation: 'Ala. Code § 36-27-23(b)(6)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'ers-board-retiree-trustees'
+    office_type: 'pension-board'
+    applies_to: null
+    title: "Employees' Retirement System Board of Control, trustees elected by the retired beneficiaries"
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 2
+        source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=36-27-23'
+        quote: '(7) One member from the ranks of retired state employees and one member from the ranks of retired employees of a city, a county, or a public agency each of whom is an active beneficiary of the system shall be elected by a majority vote of the participating retired beneficiaries of the system.'
+        citation: 'Ala. Code § 36-27-23(b)(7)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 15
+      source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=36-27-23'
+      quote: '(b) The board shall consist of 15 trustees as follows:'
+      citation: 'Ala. Code § 36-27-23(b)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=36-27-23'
+      quote: 'The retired employee of a city, county, or public agency elected to serve the term beginning on October 1, 2023, and each retired employee of a city, county, or public agency elected thereafter, shall serve a term of four years.'
+      citation: 'Ala. Code § 36-27-23(b)(7)'
+    term_limit_terms: null
+    schedule: 'al_pension_board'
+    track_set: 'al_pension_board'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a retired state employee, or a retired employee of a city, county or public agency, who is an active beneficiary of the system'
+        source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=36-27-23'
+        quote: '(7) One member from the ranks of retired state employees and one member from the ranks of retired employees of a city, a county, or a public agency each of whom is an active beneficiary of the system shall be elected by a majority vote of the participating retired beneficiaries of the system.'
+        citation: 'Ala. Code § 36-27-23(b)(7)'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'ers-board-local-employer-trustees'
+    office_type: 'pension-board'
+    applies_to: null
+    title: "Employees' Retirement System Board of Control, trustees elected by the employees of participating local employers"
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 4
+        source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=36-27-23'
+        quote: '(8)a. Four members of the retirement system who are employed by or retired from an employer participating pursuant to Section 36-27-6, shall be elected by a majority vote of the members of the retirement system who are, as provided in this section, the full-time employees of those employers.'
+        citation: 'Ala. Code § 36-27-23(b)(8)a.'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 15
+      source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=36-27-23'
+      quote: '(b) The board shall consist of 15 trustees as follows:'
+      citation: 'Ala. Code § 36-27-23(b)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=36-27-23'
+      quote: 'The members of the retirement system who are elected and their successors each shall serve for a four-year term, except as provided to achieve staggered terms.'
+      citation: 'Ala. Code § 36-27-23(b)(8)a.'
+    term_limit_terms: null
+    schedule: 'al_pension_board'
+    track_set: 'al_pension_board'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'a member of the system employed by or retired from an employer participating under § 36-27-6'
+        source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=36-27-23'
+        quote: '(8)a. Four members of the retirement system who are employed by or retired from an employer participating pursuant to Section 36-27-6, shall be elected by a majority vote of the members of the retirement system who are, as provided in this section, the full-time employees of those employers.'
+        citation: 'Ala. Code § 36-27-23(b)(8)a.'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
 legislature:
   - office_type: 'state-senate'
     title: 'State Senator, District {label}'
