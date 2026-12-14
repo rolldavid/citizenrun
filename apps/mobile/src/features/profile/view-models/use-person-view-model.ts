@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useMemo } from 'react';
 
-import { useRecordSection } from '@/features/record';
 import { useBlockFlow, useReportFlow } from '@/features/safety';
 import { useMe } from '@/features/system';
 import { publicPageUrl, replaceWith } from '@/lib/navigation';
@@ -12,7 +11,7 @@ import { usePersonPostPages } from '../data/person-posts';
 import { usePerson } from '../data/use-person';
 import { useSeatOffice } from '../data/use-seat-office';
 
-import { buildPerson, personMenu, recordSectionInput } from './person.build';
+import { buildPerson, personMenu } from './person.build';
 import type { PersonReadyData, PersonViewModel } from './person.types';
 import { postCells } from './user-profile.build';
 
@@ -26,8 +25,6 @@ export function usePersonViewModel(slug: string): PersonViewModel {
   // loads, and when it fails, the page is drawn without the party.
   const seatOffice = useSeatOffice(seatSlug);
   const online = useIsOnline();
-  // The Record section inline: asked for while the page shows it, and null otherwise.
-  const recordSection = useRecordSection(recordSectionInput(detail, null));
   const signedIn = useMe().me !== null;
   const posts = usePersonPostPages(detail?.id ?? null);
   const postItems = useMemo(() => postCells(posts.posts), [posts.posts]);
@@ -80,7 +77,6 @@ export function usePersonViewModel(slug: string): PersonViewModel {
                 void links.openExternal(url);
               },
               onRefresh,
-              recordSection,
             }),
             // The posts block never holds the page back: it is drawn once its first page answers.
             posts: postsLoaded

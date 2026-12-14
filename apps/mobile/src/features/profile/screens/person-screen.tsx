@@ -7,6 +7,7 @@ import { View } from 'react-native';
 import type { HostInstance, ViewStyle } from 'react-native';
 
 import { useFundingParts } from '@/features/profile/components/funding-parts';
+import { useRecordParts } from '@/features/profile/components/record-parts';
 import { MenuAnchor } from '@/features/profile/components/menu-anchor';
 import { PostGrid } from '@/features/profile/components/post-grid';
 import {
@@ -17,10 +18,8 @@ import {
 } from '@/features/profile/components/present-person';
 import type { PersonReadyData, PersonViewModel } from '@/features/profile/view-models/person.types';
 import { usePersonViewModel } from '@/features/profile/view-models/use-person-view-model';
-import { RecordSectionBlock } from '@/features/record';
 import { SafetyOverlays, ShareMenu } from '@/features/safety';
 import { goBack } from '@/lib/navigation';
-import { useRecordCatalogs } from '@/lib/record-catalogs';
 import { head } from '@/platform/head';
 import { EmptyState } from '@/ui/components/empty-state';
 import { ListRow } from '@/ui/components/list-row';
@@ -127,14 +126,14 @@ function PersonLoading(): JSX.Element {
  * heading. Where the page asks for help for the person, the section stands on its own screen and
  * one row leads there; the row reads the same for every person, whatever their record holds.
  * Everywhere else the section stands here in full, in the form its own screen draws. Nothing is
- * drawn, and no room is kept, for a person with no Record to show. The block's words load on
- * demand: it is drawn once they have.
+ * drawn, and no room is kept, for a person with no Record to show. The block's code and words load
+ * on demand: it is drawn once they have.
  */
 function PersonRecord({ data }: { data: PersonReadyData }): JSX.Element | null {
   const t = usePageT();
   const { record, soliciting } = data;
-  const worded = useRecordCatalogs(record !== null);
-  if (record === null || !worded) {
+  const parts = useRecordParts(record !== null);
+  if (record === null || parts === null) {
     return null;
   }
   if (soliciting) {
@@ -151,12 +150,17 @@ function PersonRecord({ data }: { data: PersonReadyData }): JSX.Element | null {
       </View>
     );
   }
-  if (record.section === null) {
+  const { section } = record;
+  if (section === null) {
     return null;
   }
   return (
     <View style={SECTION}>
-      <RecordSectionBlock model={record.section} />
+      {'model' in section ? (
+        <parts.RecordSectionBlock model={section.model} />
+      ) : (
+        <parts.RecordSectionForPerson person={section.person} />
+      )}
     </View>
   );
 }

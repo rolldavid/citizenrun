@@ -9,6 +9,7 @@ export type { PublicPageChrome, QrPopoverState } from './view-models/public-page
 export type {
   RecordSectionData,
   RecordSectionModel,
+  RecordSectionPerson,
   ReplyEditorState,
 } from './view-models/record-section.types';
 export type {
@@ -21,7 +22,11 @@ export { useRecordReportFlow } from './view-models/use-record-report-flow';
 export { useRecordSection } from './view-models/use-record-section';
 export { replyTextProblem } from './view-models/record-section.build';
 export { supportHref } from './view-models/support-href';
-export { RecordSectionBlock, RecordSectionScreenView } from './screens/record-section-screen';
+export {
+  RecordSectionBlock,
+  RecordSectionForPerson,
+  RecordSectionScreenView,
+} from './screens/record-section-screen';
 export { PersonRecordScreen, PersonRecordScreenView } from './screens/person-record-screen';
 export { RecordIssueScreen, RecordIssueScreenView } from './screens/record-issue-screen';
 export { MeasureScreen, MeasureScreenView } from './screens/measure-screen';

@@ -6,7 +6,8 @@
     "node_modules/@cantoo/pdf-lib/",
     "packages/shared/src/forms/",
     "apps/mobile/src/ui/components/composer.tsx",
-    "apps/mobile/src/ui/components/cropper.tsx"
+    "apps/mobile/src/ui/components/cropper.tsx",
+    "apps/mobile/src/features/record/"
   ],
   "settled": {
     "(tabs)/index": {
@@ -30,34 +31,34 @@
   },
   "baseline": {
     "(tabs)/index": {
-      "entry": 328773,
-      "common": 750330,
-      "route": 554,
-      "total": 1079657
+      "entry": 322534,
+      "common": 749473,
+      "route": 553,
+      "total": 1072560
     },
     "office/[slug]/index": {
-      "entry": 328773,
-      "common": 706316,
+      "entry": 322534,
+      "common": 705804,
       "route": 568,
-      "total": 1035657
+      "total": 1028906
     },
     "c/[slug]/index": {
-      "entry": 328773,
-      "common": 591287,
-      "route": 567,
-      "total": 920627
+      "entry": 322534,
+      "common": 589952,
+      "route": 568,
+      "total": 913054
     },
     "u/[handle]": {
-      "entry": 328773,
-      "common": 679943,
-      "route": 573,
-      "total": 1009289
+      "entry": 322534,
+      "common": 679076,
+      "route": 574,
+      "total": 1002184
     },
     "p/[id]": {
-      "entry": 328773,
-      "common": 611504,
-      "route": 564,
-      "total": 940841
+      "entry": 322534,
+      "common": 609067,
+      "route": 563,
+      "total": 932164
     }
   }
 }

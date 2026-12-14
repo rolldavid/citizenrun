@@ -159,8 +159,7 @@ describe('buildPerson', () => {
     it('not soliciting gives the section', () => {
       const built = withRecord({});
       expect(built.soliciting).toBe(false);
-      expect(built.record).toEqual({ href: '/c/carol-wynn/record', section: SECTION });
-      expect(built.record?.section).toBe(SECTION);
+      expect(built.record).toEqual({ href: '/c/carol-wynn/record', section: { model: SECTION } });
       const owner = { ...CAROL, record: SHOWN, viewer: { ...CAROL.viewer, isOwner: true } };
       expect(recordSectionInput(owner, null)).toEqual({
         personId: CAROL.id,
@@ -171,6 +170,27 @@ describe('buildPerson', () => {
         isOwner: true,
       });
       expect(recordSectionInput({ ...CAROL, record: SHOWN }, null).isOwner).toBe(false);
+    });
+
+    it("with no section given, the page reads the person's own", () => {
+      const owner = { ...CAROL, record: SHOWN, viewer: { ...CAROL.viewer, isOwner: true } };
+      const built = buildPerson({
+        person: owner,
+        seatPartisan: true,
+        openExternal: noop,
+        onRefresh: noop,
+      });
+      expect(built.record).toEqual({
+        href: '/c/carol-wynn/record',
+        section: {
+          person: {
+            personId: CAROL.id,
+            slug: 'carol-wynn',
+            personName: 'Carol Wynn',
+            isOwner: true,
+          },
+        },
+      });
     });
 
     it('nothing is asked for before the person is known', () => {

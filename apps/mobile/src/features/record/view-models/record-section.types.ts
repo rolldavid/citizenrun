@@ -41,3 +41,11 @@ export type RecordSectionData = {
 
 /** null: PersonDetail.record is null, or E-REC-01 answered 404. */
 export type RecordSectionModel = SectionState<RecordSectionData> | null;
+
+/** The person a page's own Record section is read for. */
+export type RecordSectionPerson = {
+  personId: string;
+  slug: string;
+  personName: string;
+  isOwner: boolean;
+};

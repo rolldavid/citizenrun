@@ -5,6 +5,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { personSectionFixtures as sections } from '@/features/funding';
 import { loadPersonFunding } from '@/features/profile/components/funding-parts';
+import { loadPersonRecord } from '@/features/profile/components/record-parts';
 import * as fixtures from '@/features/profile/view-models/person.fixtures';
 import type { PersonReadyData, PersonViewModel } from '@/features/profile/view-models/person.types';
 import { renderWithProviders, setViewport } from '@/test/render';
@@ -473,6 +474,7 @@ describe('Funding on the person page', () => {
   // The block's code and words load on demand; loaded first, the page draws it on its first render.
   beforeAll(async () => {
     await loadPersonFunding();
+    await loadPersonRecord();
   });
 
   const SECTION_FIXTURES: Readonly<Record<string, PersonViewModel>> = sections;
@@ -656,6 +658,7 @@ describe('The Record on the person page', () => {
   // Funding's code and words load on demand; loaded first, the page draws both blocks at once.
   beforeAll(async () => {
     await loadPersonFunding();
+    await loadPersonRecord();
   });
 
   const ENTRY_TITLE = 'Record';

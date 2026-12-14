@@ -14,7 +14,7 @@ export type BuildPersonInput = {
   onRefresh: () => void;
   /** The "I'll help" control; it joins with the candidate tools, and is null until then. */
   help?: object | null;
-  /** The Record section as useRecordSection answers it for recordSectionInput's input. */
+  /** A Record section given whole (the screen registry's states); else the person's own is read. */
   recordSection?: RecordSectionModel;
 };
 
@@ -92,7 +92,7 @@ export function buildPerson({
   openExternal,
   onRefresh,
   help = null,
-  recordSection = null,
+  recordSection,
 }: BuildPersonInput): Omit<PersonReadyData, PersonSocialKey> {
   const links = {
     website: opener(person.website, openExternal),
@@ -100,6 +100,7 @@ export function buildPerson({
     volunteer: opener(person.volunteerUrl, openExternal),
   };
   const soliciting = showsSolicitingControl({ links, help });
+  const asked = recordSectionInput(person, help);
   return {
     person,
     showParty: person.party !== null && seatPartisan === true,
@@ -108,7 +109,21 @@ export function buildPerson({
     seats: person.seats.map((seat) => ({ seat, officeHref: `/office/${seat.office.slug}` })),
     soliciting,
     record: personHasRecord(person)
-      ? { href: `/c/${person.slug}/record`, section: soliciting ? null : recordSection }
+      ? {
+          href: `/c/${person.slug}/record`,
+          section: soliciting
+            ? null
+            : recordSection === undefined
+              ? {
+                  person: {
+                    personId: person.id,
+                    slug: asked.slug,
+                    personName: asked.personName,
+                    isOwner: asked.isOwner,
+                  },
+                }
+              : { model: recordSection },
+        }
       : null,
     funding: personHasFunding(person)
       ? { href: `/c/${person.slug}/funding`, section: soliciting ? null : { personId: person.id } }

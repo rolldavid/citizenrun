@@ -134,7 +134,7 @@ function withSections(input: {
       soliciting: input.soliciting,
       record: {
         href: `/c/${person.slug}/record`,
-        section: input.soliciting ? null : input.record,
+        section: input.soliciting ? null : { model: input.record },
       },
       funding:
         input.funding === undefined

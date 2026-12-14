@@ -17,7 +17,12 @@ import { size, space } from '@/ui/tokens';
 import { QuoteHistorySheet } from '../components/quote-history-sheet';
 import { ReplyEditorHost } from '../components/reply-editor-host';
 import { ReportSheetHost, errorSentence, useRecordWords } from '../components/report-sheet-host';
-import type { RecordSectionData, RecordSectionModel } from '../view-models/record-section.types';
+import type {
+  RecordSectionData,
+  RecordSectionModel,
+  RecordSectionPerson,
+} from '../view-models/record-section.types';
+import { useRecordSection } from '../view-models/use-record-section';
 
 /** The ids of the section's own states and of the pseudo-screen that draws it alone. */
 const SECTION_RETRY_TEST_ID = 'record.section-retry';
@@ -174,4 +179,17 @@ export function RecordSectionScreenView({ vm }: { vm: RecordSectionModel }): JSX
       </View>
     </Screen>
   );
+}
+
+/**
+ * A person's own Record section inside their page: it reads the section and draws it. The person's
+ * page loads it, with the record catalog, on demand, so the page's first load carries none of it.
+ */
+export function RecordSectionForPerson({
+  person,
+}: {
+  person: RecordSectionPerson;
+}): JSX.Element | null {
+  const model = useRecordSection({ ...person, shown: true, focus: null });
+  return <RecordSectionBlock model={model} />;
 }
