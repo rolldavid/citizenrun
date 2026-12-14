@@ -1,0 +1,11 @@
+{
+  "url": "https://web.sos.ky.gov/CandidateFilings/countyfilings.aspx",
+  "fetchedAt": "2026-11-29T17:46:44.686Z",
+  "sha256": "8eb07ad3c49dd48b82b13f1a1fd361c22e780f7bc653cf866f26a422b56602fa",
+  "contentType": "text/csv",
+  "originalSha256": "1b8e72fae28fd5b52d12f016dc4f71417b46c2dea68afbe4a13aeb734abcdb7f",
+  "transformations": [
+    "the cut file ky-sos-2026-11-29.csv, with every transformation its sidecar lists",
+    "header Office renamed Office Name"
+  ]
+}

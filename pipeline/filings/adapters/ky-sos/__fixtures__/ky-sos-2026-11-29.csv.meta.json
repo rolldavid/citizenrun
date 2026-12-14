@@ -1,0 +1,17 @@
+{
+  "url": "https://web.sos.ky.gov/CandidateFilings/countyfilings.aspx",
+  "fetchedAt": "2026-11-29T17:46:44.686Z",
+  "sha256": "8efa4c8681ff5db6edb591ea2e5e9216cdcebbe6d01f7134607c303ade100fd8",
+  "contentType": "text/csv",
+  "originalSha256": "1b8e72fae28fd5b52d12f016dc4f71417b46c2dea68afbe4a13aeb734abcdb7f",
+  "transformations": [
+    "the archived export raw/filings/KY/2026-11-29/ky-sos/174644Z.bin (a legacy Excel workbook, sha256 288a07233cb2515a44c462784b2dbdd30b465977ee66ea22a8b3974aeb484528) combined by the adapter's combineParts into the combined body (originalSha256), with no part label: the page has no election selector",
+    "kept the header line and data rows 19, 22, 24, 593, 918, 1813, 1843, 2808, 3475, 3583, 3825, 3827, 3886, 4024, 4032, 4724, 4741, 5701, 5911, 6521 of 6796, in file order",
+    "column PO Address overwritten with 123 Fixture St, Testville, ZZ 00000 in every kept row",
+    "column PO City overwritten with 123 Fixture St, Testville, ZZ 00000 in every kept row",
+    "column PO State overwritten with 123 Fixture St, Testville, ZZ 00000 in every kept row",
+    "column PO Zip overwritten with 123 Fixture St, Testville, ZZ 00000 in every kept row",
+    "column EMail overwritten with fixture@example.test in every kept row",
+    "line ends written as LF, the repository's line end for text files"
+  ]
+}
