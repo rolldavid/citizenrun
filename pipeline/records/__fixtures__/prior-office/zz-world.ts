@@ -150,7 +150,7 @@ const ExpectedSchema = z.strictObject({
 });
 
 export function loadPriorOfficeExpected(): z.infer<typeof ExpectedSchema> {
-  return yamlFile('expected.yaml', ExpectedSchema);
+  return yamlFile('zz-expected.yaml', ExpectedSchema);
 }
 
 export function knownPeople(world: PriorOfficeWorld): Set<string> {
