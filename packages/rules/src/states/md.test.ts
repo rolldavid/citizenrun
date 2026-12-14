@@ -15,7 +15,12 @@ import {
   MD_SPECIAL_DISTRICTS_STATE_FIXTURES,
 } from '../__fixtures__/md/index.ts';
 import { CECIL_EXECUTIVE, COUNCIL, SHERIFF } from '../__fixtures__/md/counties/offices.ts';
-import { CIRCUIT_JUDGE, ORPHANS_COURT_JUDGE } from '../__fixtures__/md/courts/offices.ts';
+import {
+  APPELLATE_JUDGE_AT_LARGE,
+  CIRCUIT_JUDGE,
+  ORPHANS_COURT_JUDGE,
+  SUPREME_COURT_JUSTICE,
+} from '../__fixtures__/md/courts/offices.ts';
 import { MUNICIPAL_OFFICES } from '../__fixtures__/md/municipal/offices.ts';
 import { CENTRAL_COMMITTEE_MEMBER } from '../__fixtures__/md/party/offices.ts';
 import { MONTGOMERY_BOARD } from '../__fixtures__/md/schools/offices.ts';
@@ -569,5 +574,59 @@ describe('Maryland composed rules', () => {
       const text = JSON.stringify(fixture);
       expect(text, fixture.source.url).not.toMatch(/2028-\d\d-\d\d/);
     }
+  });
+});
+
+// The courts part's statute pass cases through the composed module: the appellate courts'
+// continuance questions are retention contests with no party and no filing track (art. IV, § 5A(c)
+// to (e); Election Law § 5-301(f)(2)), put only at the even years' general elections (art. XVII,
+// § 2); the orphans' courts are elected with the Governor (art. XVII, § 3).
+describe('Maryland composed rules, statute pass', () => {
+  const justice = fixtureOffice('MD', SUPREME_COURT_JUSTICE, 'supreme court justice');
+  const appellate = fixtureOffice('MD', APPELLATE_JUDGE_AT_LARGE, 'appellate judge at large');
+
+  function contestsOf(office: OfficeRef, year: number) {
+    return mdRules.contests({ office, year }).map((c) => [c.date, c.kind, c.party]);
+  }
+
+  it('retention contests are retention', async () => {
+    await eachZone(() => {
+      for (const office of [justice, appellate]) {
+        expect(
+          mdRules
+            .contests({ office, year: 2026 })
+            .map((c) => [c.date, c.kind, c.party, c.electsOutright]),
+        ).toEqual([['2026-11-03', 'retention', null, false]]);
+        expect(
+          mdRules.filingTracks({
+            office,
+            contest: { date: '2026-11-03', kind: 'retention', party: null },
+          }),
+        ).toEqual([]);
+      }
+    });
+  });
+
+  it('no retention without an anchored year', () => {
+    for (const year of [2025, 2027, 2029]) {
+      expect(contestsOf(justice, year), String(year)).toEqual([]);
+      expect(contestsOf(appellate, year), String(year)).toEqual([]);
+    }
+  });
+
+  it('judicial contests follow their cycle', () => {
+    expect(contestsOf(orphans, 2026)).toEqual([
+      ['2026-06-23', 'primary', 'democratic'],
+      ['2026-06-23', 'primary', 'republican'],
+      ['2026-11-03', 'general', null],
+    ]);
+    expect(contestsOf(orphans, 2028)).toEqual([]);
+    expect(contestsOf(orphans, 2030).map(([date]) => date)).toEqual([
+      '2030-06-25',
+      '2030-06-25',
+      '2030-11-05',
+    ]);
+    expect(contestsOf(circuit, 2027)).toEqual([]);
+    expect(contestsOf(circuit, 2028).map(([, kind]) => kind)).toEqual(['primary', 'general']);
   });
 });
