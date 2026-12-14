@@ -164,8 +164,8 @@ describe('money-state', { timeout: 60_000 }, () => {
       reason: 'no_adapter',
       result: null,
     });
-    // The repository's registry as this package leaves it registers no state.
-    expect((await runMoneyState(ctx, 'WA', { repoRoot: fakeRepo() })).reason).toBe('no_adapter');
+    // The repository's own registry registers no adapter for a state code it does not list.
+    expect((await runMoneyState(ctx, 'ZQ', { repoRoot: fakeRepo() })).reason).toBe('no_adapter');
     expect(events('money_state.refused')).toHaveLength(2);
     expect(await keys(OUT_PREFIX)).toEqual([]);
   });
