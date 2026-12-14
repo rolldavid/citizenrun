@@ -216,19 +216,20 @@ describe('runStateResults', () => {
       history: { fromYear: 2014 },
     });
     expect(first.requests.filter((r) => r.kind === 'fetch')).toHaveLength(1);
+    // The listed archive and the state's own past election (outside the due window) since 2014.
     expect(first.requests.filter((r) => r.kind === 'download').map((r) => r.req.url)).toEqual(
-      history.map(
+      [...history, ELECTION].map(
         (d) =>
           `https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/${d.replaceAll('-', '_')}/results_pct_${d.replaceAll('-', '')}.zip`,
       ),
     );
-    expect(outcome.coverage).toMatchObject({ status: 'loaded', dates: 3 });
+    expect(outcome.coverage).toMatchObject({ status: 'loaded', dates: 4 });
     expect(outcome.datasets).toEqual({
       'nc-enrs': {
-        edition: '2022-11-08',
+        edition: ELECTION,
         downloaded_on: '2026-01-15',
         source_url:
-          'https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2022_11_08/results_pct_20221108.zip',
+          'https://s3.amazonaws.com/dl.ncsbe.gov/ENRS/2025_11_04/results_pct_20251104.zip',
       },
     });
     const second = fakeFetcher(bucket, { listing: listingXml(history) });
