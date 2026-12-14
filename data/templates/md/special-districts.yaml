@@ -102,7 +102,32 @@ special_districts:
         schedule: 'md_district_friendship_heights'
         track_set: 'md_district_special_tax_area'
         partisan: null
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://friendshipheightsmd.gov/wp-content/uploads/2026/04/montgomerycounty-md-1.pdf'
+            quote: 'the rate, not less than four cents ($0.04) nor more than twenty cents ($0.20) on each one hundred dollars ($100.00) of the assessable value of the real property other than operating real property of a public utility and not less than ten cents ($0.10) nor more than fifty cents ($0.50) on each one hundred dollars ($100.00) of the assessable value of personal property and operating real property of a public utility in the villages, which is specified to it on or before June 1 by the village council after public hearing held thereon by the village council'
+            citation: 'Montgomery County Code § 66-2'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://friendshipheightsmd.gov/wp-content/uploads/2026/04/montgomerycounty-md-1.pdf'
+            quote: 'The "Friendship Heights Village Council" may pave, grade, macadamize or otherwise improve the streets, roads, lanes, or sidewalks within the taxable area.'
+            citation: 'Montgomery County Code § 66-9(b)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://friendshipheightsmd.gov/wp-content/uploads/2026/04/montgomerycounty-md-1.pdf'
+            quote: 'The "Friendship Heights Village Council," subject to the approval of the county council, may adopt regulations with respect to dumping of garbage, sanitation, erection of buildings, care of property'
+            citation: 'Montgomery County Code § 66-7'
+          - power: 'poll-worker-appointments'
+            relevance: 3
+            source_url: 'https://friendshipheightsmd.gov/wp-content/uploads/2026/04/montgomerycounty-md-1.pdf'
+            quote: 'the election shall be conducted by at least four (4) judges of election and at least four (4) clerks, and whatever assistant judges and clerks as may be necessary, to be appointed by the village council'
+            citation: 'Montgomery County Code § 66-4(d)'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://friendshipheightsmd.gov/wp-content/uploads/2026/04/montgomerycounty-md-1.pdf'
+            quote: 'shall deposit all funds coming into his hands, as such, in whatever depositary or depositaries as directed by the majority vote of the village council'
+            citation: 'Montgomery County Code § 66-12'
         pay: null
         pay_range: null
         benefits: null
@@ -168,7 +193,32 @@ special_districts:
         schedule: 'md_district_drummond'
         track_set: 'md_district_special_tax_area'
         partisan: null
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://drummondmd.gov/wp-content/uploads/2024/10/montgomerycounty-md-1.pdf'
+            quote: 'the amount of said reduction to be determined by the said committee and specified in the said notification to the county council; and upon receipt of such notification, the board of county council of Montgomery County is authorized, empowered and directed to make a levy less than the said fourteen cents ($0.14) or thirty-five cents ($0.35) in the amount determined and specified by the said committee'
+            citation: 'Montgomery County Code § 65-4'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://drummondmd.gov/wp-content/uploads/2024/10/montgomerycounty-md-1.pdf'
+            quote: "Said Drummond Citizens' Committee is empowered to grade, pave, macadamize or otherwise improve any existing street, road or lane, or any street, road or lane which has been or may be acquired and opened for public use, and to lay sidewalks and curbs thereon"
+            citation: 'Montgomery County Code § 65-6(a)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://drummondmd.gov/wp-content/uploads/2024/10/montgomerycounty-md-1.pdf'
+            quote: 'for enforcing such building, sanitary and other regulations as said committee, subject to the approval of the county council may prescribe for said village, or for any part thereof'
+            citation: 'Montgomery County Code § 65-3'
+          - power: 'poll-worker-appointments'
+            relevance: 3
+            source_url: 'https://drummondmd.gov/wp-content/uploads/2024/10/montgomerycounty-md-1.pdf'
+            quote: 'said elections shall be conducted by three (3) judges of election and two (2) clerks, to be appointed by said committee'
+            citation: 'Montgomery County Code § 65-5'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://drummondmd.gov/wp-content/uploads/2024/10/montgomerycounty-md-1.pdf'
+            quote: 'shall deposit all funds coming into his hands, as such, in depositary or depositaries as may be designated by the majority vote of the said committee'
+            citation: 'Montgomery County Code § 65-11'
         pay: null
         pay_range: null
         benefits: null
