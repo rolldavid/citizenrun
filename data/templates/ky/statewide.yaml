@@ -1,0 +1,640 @@
+schema_version: 1
+state: 'KY'
+calendar_pages:
+  - url: 'https://elect.ky.gov/Resources/Documents/2026%20Election%20Calendar%20Final%20Version%2010_6_2025.pdf'
+    scope: 'state'
+    notes: 'State Board of Elections: the 2026 election calendar, with the filing period, the independent candidate deadlines, the election days and the count'
+  - url: 'https://elect.ky.gov/Resources/Documents/2027%20Election%20Calendar.pdf'
+    scope: 'state'
+    notes: "State Board of Elections: the 2027 election calendar, the constitutional officers' election year"
+  - url: 'https://elect.ky.gov/Resources/Documents/Election%20Schedule%202026-2036.pdf'
+    scope: 'state'
+    notes: 'State Board of Elections: the election schedule 2026 to 2036, with the years of the state officers and of the even and odd Senate districts'
+parties_with_primaries:
+  - 'democratic'
+  - 'republican'
+statewide:
+  - key: 'governor'
+    office_type: 'governor'
+    applies_to: null
+    title: 'Governor of Kentucky'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=78'
+        quote: 'The Governor and Lieutenant Governor shall be elected for the term of four years by the qualified voters of the State.'
+        citation: 'Ky. Const. § 70'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=78'
+      quote: 'The Governor and Lieutenant Governor shall be elected for the term of four years by the qualified voters of the State.'
+      citation: 'Ky. Const. § 70'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2023
+    term_years:
+      value: 4
+      source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=78'
+      quote: 'The Governor and Lieutenant Governor shall be elected for the term of four years by the qualified voters of the State.'
+      citation: 'Ky. Const. § 70'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=79'
+      quote: 'The Governor shall be ineligible for the succeeding four years after the expiration of any second consecutive term for which he shall have been elected.'
+      citation: 'Ky. Const. § 71'
+    schedule: 'ky_statewide'
+    track_set: 'ky_partisan'
+    partisan:
+      value: true
+      source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57000'
+      quote: 'any person who is qualified under the provisions of KRS 116.055 to vote in any primary for the candidates for nomination by the party at whose hands he or she seeks the nomination, shall have his or her name printed on the official ballot of his or her party for an office to which he or she is eligible in that primary, upon filing, with the Secretary of State or county clerk, as appropriate, at the proper time, a notification and declaration.'
+      citation: 'KRS 118.125(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=80'
+        quote: 'The Governor and the Lieutenant Governor shall be at least thirty years of age, and have been citizens and residents of Kentucky for at least six years next preceding their election.'
+        citation: 'Ky. Const. § 72'
+      - kind: 'residency'
+        value: 'citizen and resident of Kentucky for the six years before the election'
+        source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=80'
+        quote: 'The Governor and the Lieutenant Governor shall be at least thirty years of age, and have been citizens and residents of Kentucky for at least six years next preceding their election.'
+        citation: 'Ky. Const. § 72'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'lieutenant-governor'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Lieutenant Governor of Kentucky'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=78'
+        quote: 'The Governor and Lieutenant Governor shall be elected for the term of four years by the qualified voters of the State.'
+        citation: 'Ky. Const. § 70'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=78'
+      quote: 'The Governor and Lieutenant Governor shall be elected for the term of four years by the qualified voters of the State.'
+      citation: 'Ky. Const. § 70'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2023
+    term_years:
+      value: 4
+      source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=78'
+      quote: 'The Governor and Lieutenant Governor shall be elected for the term of four years by the qualified voters of the State.'
+      citation: 'Ky. Const. § 70'
+    term_limit_terms: null
+    schedule: 'ky_statewide'
+    track_set: 'ky_partisan'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=80'
+        quote: 'The Governor and the Lieutenant Governor shall be at least thirty years of age, and have been citizens and residents of Kentucky for at least six years next preceding their election.'
+        citation: 'Ky. Const. § 72'
+      - kind: 'residency'
+        value: 'citizen and resident of Kentucky for the six years before the election'
+        source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=80'
+        quote: 'The Governor and the Lieutenant Governor shall be at least thirty years of age, and have been citizens and residents of Kentucky for at least six years next preceding their election.'
+        citation: 'Ky. Const. § 72'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'attorney-general'
+    office_type: 'attorney-general'
+    applies_to: null
+    title: 'Attorney General of Kentucky'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=99'
+        quote: 'A Treasurer, Auditor of Public Accounts, Commissioner of Agriculture, Labor and Statistics, Secretary of State, and Attorney-General, shall be elected by the qualified voters of the State at the same time the Governor and Lieutenant Governor are elected, for the term of four years, each of whom shall be at least thirty years of age at the time of his election, and shall have been a resident citizen of the State at least two years next before his election.'
+        citation: 'Ky. Const. § 91'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=99'
+      quote: 'A Treasurer, Auditor of Public Accounts, Commissioner of Agriculture, Labor and Statistics, Secretary of State, and Attorney-General, shall be elected by the qualified voters of the State at the same time the Governor and Lieutenant Governor are elected, for the term of four years, each of whom shall be at least thirty years of age at the time of his election, and shall have been a resident citizen of the State at least two years next before his election.'
+      citation: 'Ky. Const. § 91'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2023
+    term_years:
+      value: 4
+      source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=99'
+      quote: 'A Treasurer, Auditor of Public Accounts, Commissioner of Agriculture, Labor and Statistics, Secretary of State, and Attorney-General, shall be elected by the qualified voters of the State at the same time the Governor and Lieutenant Governor are elected, for the term of four years, each of whom shall be at least thirty years of age at the time of his election, and shall have been a resident citizen of the State at least two years next before his election.'
+      citation: 'Ky. Const. § 91'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=101'
+      quote: 'The Treasurer, Auditor of Public Accounts, Secretary of State, Commissioner of Agriculture, Labor and Statistics, and Attorney General shall be ineligible to reelection for the succeeding four years after the expiration of any second consecutive term for which they shall have been elected.'
+      citation: 'Ky. Const. § 93'
+    schedule: 'ky_statewide'
+    track_set: 'ky_partisan'
+    partisan:
+      value: true
+      source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57000'
+      quote: 'any person who is qualified under the provisions of KRS 116.055 to vote in any primary for the candidates for nomination by the party at whose hands he or she seeks the nomination, shall have his or her name printed on the official ballot of his or her party for an office to which he or she is eligible in that primary, upon filing, with the Secretary of State or county clerk, as appropriate, at the proper time, a notification and declaration.'
+      citation: 'KRS 118.125(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=99'
+        quote: 'A Treasurer, Auditor of Public Accounts, Commissioner of Agriculture, Labor and Statistics, Secretary of State, and Attorney-General, shall be elected by the qualified voters of the State at the same time the Governor and Lieutenant Governor are elected, for the term of four years, each of whom shall be at least thirty years of age at the time of his election, and shall have been a resident citizen of the State at least two years next before his election.'
+        citation: 'Ky. Const. § 91'
+      - kind: 'residency'
+        value: 'resident citizen of Kentucky for the two years before the election'
+        source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=99'
+        quote: 'A Treasurer, Auditor of Public Accounts, Commissioner of Agriculture, Labor and Statistics, Secretary of State, and Attorney-General, shall be elected by the qualified voters of the State at the same time the Governor and Lieutenant Governor are elected, for the term of four years, each of whom shall be at least thirty years of age at the time of his election, and shall have been a resident citizen of the State at least two years next before his election.'
+        citation: 'Ky. Const. § 91'
+      - kind: 'other'
+        value: 'a practicing lawyer for eight years before the election'
+        source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=100'
+        quote: 'The Attorney-General shall have been a practicing lawyer eight years before his election.'
+        citation: 'Ky. Const. § 92'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'secretary-of-state'
+    office_type: 'secretary-of-state'
+    applies_to: null
+    title: 'Secretary of State of Kentucky'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=99'
+        quote: 'A Treasurer, Auditor of Public Accounts, Commissioner of Agriculture, Labor and Statistics, Secretary of State, and Attorney-General, shall be elected by the qualified voters of the State at the same time the Governor and Lieutenant Governor are elected, for the term of four years, each of whom shall be at least thirty years of age at the time of his election, and shall have been a resident citizen of the State at least two years next before his election.'
+        citation: 'Ky. Const. § 91'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=99'
+      quote: 'A Treasurer, Auditor of Public Accounts, Commissioner of Agriculture, Labor and Statistics, Secretary of State, and Attorney-General, shall be elected by the qualified voters of the State at the same time the Governor and Lieutenant Governor are elected, for the term of four years, each of whom shall be at least thirty years of age at the time of his election, and shall have been a resident citizen of the State at least two years next before his election.'
+      citation: 'Ky. Const. § 91'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2023
+    term_years:
+      value: 4
+      source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=99'
+      quote: 'A Treasurer, Auditor of Public Accounts, Commissioner of Agriculture, Labor and Statistics, Secretary of State, and Attorney-General, shall be elected by the qualified voters of the State at the same time the Governor and Lieutenant Governor are elected, for the term of four years, each of whom shall be at least thirty years of age at the time of his election, and shall have been a resident citizen of the State at least two years next before his election.'
+      citation: 'Ky. Const. § 91'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=101'
+      quote: 'The Treasurer, Auditor of Public Accounts, Secretary of State, Commissioner of Agriculture, Labor and Statistics, and Attorney General shall be ineligible to reelection for the succeeding four years after the expiration of any second consecutive term for which they shall have been elected.'
+      citation: 'Ky. Const. § 93'
+    schedule: 'ky_statewide'
+    track_set: 'ky_partisan'
+    partisan:
+      value: true
+      source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57000'
+      quote: 'any person who is qualified under the provisions of KRS 116.055 to vote in any primary for the candidates for nomination by the party at whose hands he or she seeks the nomination, shall have his or her name printed on the official ballot of his or her party for an office to which he or she is eligible in that primary, upon filing, with the Secretary of State or county clerk, as appropriate, at the proper time, a notification and declaration.'
+      citation: 'KRS 118.125(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=99'
+        quote: 'A Treasurer, Auditor of Public Accounts, Commissioner of Agriculture, Labor and Statistics, Secretary of State, and Attorney-General, shall be elected by the qualified voters of the State at the same time the Governor and Lieutenant Governor are elected, for the term of four years, each of whom shall be at least thirty years of age at the time of his election, and shall have been a resident citizen of the State at least two years next before his election.'
+        citation: 'Ky. Const. § 91'
+      - kind: 'residency'
+        value: 'resident citizen of Kentucky for the two years before the election'
+        source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=99'
+        quote: 'A Treasurer, Auditor of Public Accounts, Commissioner of Agriculture, Labor and Statistics, Secretary of State, and Attorney-General, shall be elected by the qualified voters of the State at the same time the Governor and Lieutenant Governor are elected, for the term of four years, each of whom shall be at least thirty years of age at the time of his election, and shall have been a resident citizen of the State at least two years next before his election.'
+        citation: 'Ky. Const. § 91'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'state-treasurer'
+    office_type: 'state-treasurer'
+    applies_to: null
+    title: 'State Treasurer of Kentucky'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=99'
+        quote: 'A Treasurer, Auditor of Public Accounts, Commissioner of Agriculture, Labor and Statistics, Secretary of State, and Attorney-General, shall be elected by the qualified voters of the State at the same time the Governor and Lieutenant Governor are elected, for the term of four years, each of whom shall be at least thirty years of age at the time of his election, and shall have been a resident citizen of the State at least two years next before his election.'
+        citation: 'Ky. Const. § 91'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=99'
+      quote: 'A Treasurer, Auditor of Public Accounts, Commissioner of Agriculture, Labor and Statistics, Secretary of State, and Attorney-General, shall be elected by the qualified voters of the State at the same time the Governor and Lieutenant Governor are elected, for the term of four years, each of whom shall be at least thirty years of age at the time of his election, and shall have been a resident citizen of the State at least two years next before his election.'
+      citation: 'Ky. Const. § 91'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2023
+    term_years:
+      value: 4
+      source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=99'
+      quote: 'A Treasurer, Auditor of Public Accounts, Commissioner of Agriculture, Labor and Statistics, Secretary of State, and Attorney-General, shall be elected by the qualified voters of the State at the same time the Governor and Lieutenant Governor are elected, for the term of four years, each of whom shall be at least thirty years of age at the time of his election, and shall have been a resident citizen of the State at least two years next before his election.'
+      citation: 'Ky. Const. § 91'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=101'
+      quote: 'The Treasurer, Auditor of Public Accounts, Secretary of State, Commissioner of Agriculture, Labor and Statistics, and Attorney General shall be ineligible to reelection for the succeeding four years after the expiration of any second consecutive term for which they shall have been elected.'
+      citation: 'Ky. Const. § 93'
+    schedule: 'ky_statewide'
+    track_set: 'ky_partisan'
+    partisan:
+      value: true
+      source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57000'
+      quote: 'any person who is qualified under the provisions of KRS 116.055 to vote in any primary for the candidates for nomination by the party at whose hands he or she seeks the nomination, shall have his or her name printed on the official ballot of his or her party for an office to which he or she is eligible in that primary, upon filing, with the Secretary of State or county clerk, as appropriate, at the proper time, a notification and declaration.'
+      citation: 'KRS 118.125(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=99'
+        quote: 'A Treasurer, Auditor of Public Accounts, Commissioner of Agriculture, Labor and Statistics, Secretary of State, and Attorney-General, shall be elected by the qualified voters of the State at the same time the Governor and Lieutenant Governor are elected, for the term of four years, each of whom shall be at least thirty years of age at the time of his election, and shall have been a resident citizen of the State at least two years next before his election.'
+        citation: 'Ky. Const. § 91'
+      - kind: 'residency'
+        value: 'resident citizen of Kentucky for the two years before the election'
+        source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=99'
+        quote: 'A Treasurer, Auditor of Public Accounts, Commissioner of Agriculture, Labor and Statistics, Secretary of State, and Attorney-General, shall be elected by the qualified voters of the State at the same time the Governor and Lieutenant Governor are elected, for the term of four years, each of whom shall be at least thirty years of age at the time of his election, and shall have been a resident citizen of the State at least two years next before his election.'
+        citation: 'Ky. Const. § 91'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://treasury.ky.gov/about/Pages/biography.aspx'
+  - key: 'auditor-of-public-accounts'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Auditor of Public Accounts of Kentucky'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=99'
+        quote: 'A Treasurer, Auditor of Public Accounts, Commissioner of Agriculture, Labor and Statistics, Secretary of State, and Attorney-General, shall be elected by the qualified voters of the State at the same time the Governor and Lieutenant Governor are elected, for the term of four years, each of whom shall be at least thirty years of age at the time of his election, and shall have been a resident citizen of the State at least two years next before his election.'
+        citation: 'Ky. Const. § 91'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=99'
+      quote: 'A Treasurer, Auditor of Public Accounts, Commissioner of Agriculture, Labor and Statistics, Secretary of State, and Attorney-General, shall be elected by the qualified voters of the State at the same time the Governor and Lieutenant Governor are elected, for the term of four years, each of whom shall be at least thirty years of age at the time of his election, and shall have been a resident citizen of the State at least two years next before his election.'
+      citation: 'Ky. Const. § 91'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2023
+    term_years:
+      value: 4
+      source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=99'
+      quote: 'A Treasurer, Auditor of Public Accounts, Commissioner of Agriculture, Labor and Statistics, Secretary of State, and Attorney-General, shall be elected by the qualified voters of the State at the same time the Governor and Lieutenant Governor are elected, for the term of four years, each of whom shall be at least thirty years of age at the time of his election, and shall have been a resident citizen of the State at least two years next before his election.'
+      citation: 'Ky. Const. § 91'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=101'
+      quote: 'The Treasurer, Auditor of Public Accounts, Secretary of State, Commissioner of Agriculture, Labor and Statistics, and Attorney General shall be ineligible to reelection for the succeeding four years after the expiration of any second consecutive term for which they shall have been elected.'
+      citation: 'Ky. Const. § 93'
+    schedule: 'ky_statewide'
+    track_set: 'ky_partisan'
+    partisan:
+      value: true
+      source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57000'
+      quote: 'any person who is qualified under the provisions of KRS 116.055 to vote in any primary for the candidates for nomination by the party at whose hands he or she seeks the nomination, shall have his or her name printed on the official ballot of his or her party for an office to which he or she is eligible in that primary, upon filing, with the Secretary of State or county clerk, as appropriate, at the proper time, a notification and declaration.'
+      citation: 'KRS 118.125(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=99'
+        quote: 'A Treasurer, Auditor of Public Accounts, Commissioner of Agriculture, Labor and Statistics, Secretary of State, and Attorney-General, shall be elected by the qualified voters of the State at the same time the Governor and Lieutenant Governor are elected, for the term of four years, each of whom shall be at least thirty years of age at the time of his election, and shall have been a resident citizen of the State at least two years next before his election.'
+        citation: 'Ky. Const. § 91'
+      - kind: 'residency'
+        value: 'resident citizen of Kentucky for the two years before the election'
+        source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=99'
+        quote: 'A Treasurer, Auditor of Public Accounts, Commissioner of Agriculture, Labor and Statistics, Secretary of State, and Attorney-General, shall be elected by the qualified voters of the State at the same time the Governor and Lieutenant Governor are elected, for the term of four years, each of whom shall be at least thirty years of age at the time of his election, and shall have been a resident citizen of the State at least two years next before his election.'
+        citation: 'Ky. Const. § 91'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://www.auditor.ky.gov/About/Pages/default.aspx'
+  - key: 'commissioner-of-agriculture'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Commissioner of Agriculture of Kentucky'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=99'
+        quote: 'A Treasurer, Auditor of Public Accounts, Commissioner of Agriculture, Labor and Statistics, Secretary of State, and Attorney-General, shall be elected by the qualified voters of the State at the same time the Governor and Lieutenant Governor are elected, for the term of four years, each of whom shall be at least thirty years of age at the time of his election, and shall have been a resident citizen of the State at least two years next before his election.'
+        citation: 'Ky. Const. § 91'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=99'
+      quote: 'A Treasurer, Auditor of Public Accounts, Commissioner of Agriculture, Labor and Statistics, Secretary of State, and Attorney-General, shall be elected by the qualified voters of the State at the same time the Governor and Lieutenant Governor are elected, for the term of four years, each of whom shall be at least thirty years of age at the time of his election, and shall have been a resident citizen of the State at least two years next before his election.'
+      citation: 'Ky. Const. § 91'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2023
+    term_years:
+      value: 4
+      source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=99'
+      quote: 'A Treasurer, Auditor of Public Accounts, Commissioner of Agriculture, Labor and Statistics, Secretary of State, and Attorney-General, shall be elected by the qualified voters of the State at the same time the Governor and Lieutenant Governor are elected, for the term of four years, each of whom shall be at least thirty years of age at the time of his election, and shall have been a resident citizen of the State at least two years next before his election.'
+      citation: 'Ky. Const. § 91'
+    term_limit_terms:
+      value: 2
+      source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=101'
+      quote: 'The Treasurer, Auditor of Public Accounts, Secretary of State, Commissioner of Agriculture, Labor and Statistics, and Attorney General shall be ineligible to reelection for the succeeding four years after the expiration of any second consecutive term for which they shall have been elected.'
+      citation: 'Ky. Const. § 93'
+    schedule: 'ky_statewide'
+    track_set: 'ky_partisan'
+    partisan:
+      value: true
+      source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57000'
+      quote: 'any person who is qualified under the provisions of KRS 116.055 to vote in any primary for the candidates for nomination by the party at whose hands he or she seeks the nomination, shall have his or her name printed on the official ballot of his or her party for an office to which he or she is eligible in that primary, upon filing, with the Secretary of State or county clerk, as appropriate, at the proper time, a notification and declaration.'
+      citation: 'KRS 118.125(1)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=99'
+        quote: 'A Treasurer, Auditor of Public Accounts, Commissioner of Agriculture, Labor and Statistics, Secretary of State, and Attorney-General, shall be elected by the qualified voters of the State at the same time the Governor and Lieutenant Governor are elected, for the term of four years, each of whom shall be at least thirty years of age at the time of his election, and shall have been a resident citizen of the State at least two years next before his election.'
+        citation: 'Ky. Const. § 91'
+      - kind: 'residency'
+        value: 'resident citizen of Kentucky for the two years before the election'
+        source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=99'
+        quote: 'A Treasurer, Auditor of Public Accounts, Commissioner of Agriculture, Labor and Statistics, Secretary of State, and Attorney-General, shall be elected by the qualified voters of the State at the same time the Governor and Lieutenant Governor are elected, for the term of four years, each of whom shall be at least thirty years of age at the time of his election, and shall have been a resident citizen of the State at least two years next before his election.'
+        citation: 'Ky. Const. § 91'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://www.kyagr.com/commissioner/'
+  - key: 'krs-elected-trustees'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'Kentucky Retirement Systems Board of Trustees, elected members'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=54857'
+        quote: 'The Kentucky Employees Retirement System and State Police Retirement System shall be administered by the board of trustees of the Kentucky Retirement Systems composed of nine (9) members, who shall be selected as follows: (a) One (1) trustee, who shall be a member or retired from the State Police Retirement System, elected by the members and retired members of the State Police Retirement System; (b) Two (2) trustees, who shall be members or retired from the Kentucky Employees Retirement System, elected by the members and retired members of the Kentucky Employees Retirement System; (c) Six (6) trustees, appointed by the Governor of the Commonwealth'
+        citation: 'KRS 61.645(1)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 9
+      source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=54857'
+      quote: 'The Kentucky Employees Retirement System and State Police Retirement System shall be administered by the board of trustees of the Kentucky Retirement Systems composed of nine (9) members, who shall be selected as follows: (a) One (1) trustee, who shall be a member or retired from the State Police Retirement System, elected by the members and retired members of the State Police Retirement System; (b) Two (2) trustees, who shall be members or retired from the Kentucky Employees Retirement System, elected by the members and retired members of the Kentucky Employees Retirement System; (c) Six (6) trustees, appointed by the Governor of the Commonwealth'
+      citation: 'KRS 61.645(1)'
+    stagger: []
+    term_years: null
+    term_limit_terms:
+      value: 3
+      source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=54857'
+      quote: 'An elected trustee or a trustee appointed by the Governor under subsection (1)(c) of this section, shall not serve more than three (3) consecutive four (4) year terms.'
+      citation: 'KRS 61.645(3)(a)'
+    schedule: 'ky_pension_board'
+    track_set: 'ky_pension_trustee'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'cers-elected-trustees'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'County Employees Retirement System Board of Trustees, elected members'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 3
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=54870'
+        quote: 'The County Employees Retirement System shall be administered by the board of trustees composed of nine (9) members, who shall be selected as follows: (a) Three (3) trustees, who shall be members or retired from the County Employees Retirement System, elected by the members and retired members of the County Employees Retirement System, … (b) Six (6) trustees appointed by the Governor'
+        citation: 'KRS 78.782(1)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 9
+      source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=54870'
+      quote: 'The County Employees Retirement System shall be administered by the board of trustees composed of nine (9) members, who shall be selected as follows: (a) Three (3) trustees, who shall be members or retired from the County Employees Retirement System, elected by the members and retired members of the County Employees Retirement System, … (b) Six (6) trustees appointed by the Governor'
+      citation: 'KRS 78.782(1)'
+    stagger: []
+    term_years: null
+    term_limit_terms:
+      value: 3
+      source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=54870'
+      quote: 'An elected or appointed trustee shall not serve more than three (3) consecutive four (4) year terms.'
+      citation: 'KRS 78.782(3)'
+    schedule: 'ky_pension_board'
+    track_set: 'ky_pension_trustee'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'trs-elected-trustees'
+    office_type: 'pension-board'
+    applies_to: null
+    title: "Teachers' Retirement System of the State of Kentucky Board of Trustees, elected members"
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 7
+        source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=56060'
+        quote: 'The board of trustees shall consist of the following: 1. The chief state school officer; 2. The State Treasurer; 3. Two (2) trustees, appointed by the Governor of the Commonwealth, … 4. Seven (7) other trustees elected as provided in KRS 161.260.'
+        citation: 'KRS 161.250(1)(b)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 11
+      source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=56060'
+      quote: 'The board of trustees shall consist of the following: 1. The chief state school officer; 2. The State Treasurer; 3. Two (2) trustees, appointed by the Governor of the Commonwealth, … 4. Seven (7) other trustees elected as provided in KRS 161.260.'
+      citation: 'KRS 161.250(1)(b)'
+    stagger: []
+    term_years: null
+    term_limit_terms:
+      value: 3
+      source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=56060'
+      quote: 'Elective trustees shall not serve more than three (3) consecutive four (4) year terms.'
+      citation: 'KRS 161.250(1)(c)1.'
+    schedule: 'ky_pension_board'
+    track_set: 'ky_pension_trustee'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+legislature:
+  - office_type: 'state-senate'
+    title: 'State Senator, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'even'
+        every: 4
+        first: 2026
+      - group: 'B'
+        districts: 'odd'
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=34'
+      quote: 'Members of the House of Representatives and Senators shall be elected at the general election in even-numbered years for terms of four years for Senators and two years for members of the House of Representatives.'
+      citation: 'Ky. Const. § 30'
+    term_limit_terms: null
+    partisan:
+      value: true
+      source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57000'
+      quote: 'any person who is qualified under the provisions of KRS 116.055 to vote in any primary for the candidates for nomination by the party at whose hands he or she seeks the nomination, shall have his or her name printed on the official ballot of his or her party for an office to which he or she is eligible in that primary, upon filing, with the Secretary of State or county clerk, as appropriate, at the proper time, a notification and declaration.'
+      citation: 'KRS 118.125(1)'
+    pay: null
+    schedule: 'ky_legislature'
+    track_set: 'ky_partisan'
+    powers: []
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=36'
+        quote: 'No person shall be a Senator who, at the time of his election, is not a citizen of Kentucky, has not attained the age of thirty years, and has not resided in this State six years next preceding his election, and the last year thereof in the district for which he may be chosen.'
+        citation: 'Ky. Const. § 32'
+      - kind: 'residency'
+        value: 'resident of Kentucky for the six years before the election, the last year in the district'
+        source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=36'
+        quote: 'No person shall be a Senator who, at the time of his election, is not a citizen of Kentucky, has not attained the age of thirty years, and has not resided in this State six years next preceding his election, and the last year thereof in the district for which he may be chosen.'
+        citation: 'Ky. Const. § 32'
+      - kind: 'other'
+        value: 'citizen of Kentucky'
+        source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=36'
+        quote: 'No person shall be a Senator who, at the time of his election, is not a citizen of Kentucky, has not attained the age of thirty years, and has not resided in this State six years next preceding his election, and the last year thereof in the district for which he may be chosen.'
+        citation: 'Ky. Const. § 32'
+    job_restrictions: []
+  - office_type: 'state-house'
+    title: 'State Representative, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 2
+        first: 2024
+    term_years:
+      value: 2
+      source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=34'
+      quote: 'Members of the House of Representatives and Senators shall be elected at the general election in even-numbered years for terms of four years for Senators and two years for members of the House of Representatives.'
+      citation: 'Ky. Const. § 30'
+    term_limit_terms: null
+    partisan:
+      value: true
+      source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57000'
+      quote: 'any person who is qualified under the provisions of KRS 116.055 to vote in any primary for the candidates for nomination by the party at whose hands he or she seeks the nomination, shall have his or her name printed on the official ballot of his or her party for an office to which he or she is eligible in that primary, upon filing, with the Secretary of State or county clerk, as appropriate, at the proper time, a notification and declaration.'
+      citation: 'KRS 118.125(1)'
+    pay: null
+    schedule: 'ky_legislature'
+    track_set: 'ky_partisan'
+    powers: []
+    eligibility:
+      - kind: 'min_age'
+        value: '24'
+        source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=36'
+        quote: 'No person shall be a Representative who, at the time of his election, is not a citizen of Kentucky, has not attained the age of twenty-four years, and who has not resided in this State two years next preceding his election, and the last year thereof in the county, town or city for which he may be chosen.'
+        citation: 'Ky. Const. § 32'
+      - kind: 'residency'
+        value: 'resident of Kentucky for the two years before the election, the last year in the county, town or city'
+        source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=36'
+        quote: 'No person shall be a Representative who, at the time of his election, is not a citizen of Kentucky, has not attained the age of twenty-four years, and who has not resided in this State two years next preceding his election, and the last year thereof in the county, town or city for which he may be chosen.'
+        citation: 'Ky. Const. § 32'
+      - kind: 'other'
+        value: 'citizen of Kentucky'
+        source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=36'
+        quote: 'No person shall be a Representative who, at the time of his election, is not a citizen of Kentucky, has not attained the age of twenty-four years, and who has not resided in this State two years next preceding his election, and the last year thereof in the county, town or city for which he may be chosen.'
+        citation: 'Ky. Const. § 32'
+    job_restrictions: []
+federal:
+  us_house:
+    partisan:
+      value: true
+      source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57000'
+      quote: 'any person who is qualified under the provisions of KRS 116.055 to vote in any primary for the candidates for nomination by the party at whose hands he or she seeks the nomination, shall have his or her name printed on the official ballot of his or her party for an office to which he or she is eligible in that primary, upon filing, with the Secretary of State or county clerk, as appropriate, at the proper time, a notification and declaration.'
+      citation: 'KRS 118.125(1)'
+    schedule: 'ky_federal'
+    track_set: 'ky_partisan'
+  us_senate:
+    partisan:
+      value: true
+      source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57000'
+      quote: 'any person who is qualified under the provisions of KRS 116.055 to vote in any primary for the candidates for nomination by the party at whose hands he or she seeks the nomination, shall have his or her name printed on the official ballot of his or her party for an office to which he or she is eligible in that primary, upon filing, with the Secretary of State or county clerk, as appropriate, at the proper time, a notification and declaration.'
+      citation: 'KRS 118.125(1)'
+    schedule: 'ky_federal'
+    track_set: 'ky_partisan'
+eligibility_common: []
