@@ -1,0 +1,77 @@
+# DATA-records-motion-rules
+# Patterns never use named groups.
+body: ga-senate
+version: '2026.1'
+rules:
+  - id: ga-senate-adopt-floor-amendment
+    match: { question_pattern: '^Adoption of (the )?Amend(ment)?( #\d+[A-Z]?)? by (the )?Sen(ator)? from the \d+(st|nd|rd|th)( to Amend(ment)? #\d+[A-Z]? by (the )?Sen(ator)? from the \d+(st|nd|rd|th))?( as Amended)?$' }
+    kind: amendment
+  - id: ga-senate-reconsider-amendment
+    match: { question_pattern: '^Motion to Reconsider Amendment #\d+[A-Z]?$' }
+    kind: amendment
+  - id: ga-senate-agree-to-house-version-as-amended-by-the-senate
+    match: { question_pattern: '^Agree to House (Substitute|Amendment to Senate (Substitute|Amendment)) as Amended( by (Amendment|Am) #\d+)?$' }
+    kind: amendment
+  - id: ga-senate-unnamed-roll-call
+    match: { question_pattern: '^Senate Vote #\d+ - \d{4}(-\d{4})? (Regular|Special) Session$' }
+    kind: procedure
+  - id: ga-senate-table-remaining-calendar
+    match: { question_pattern: '^Motion to Table Remaining Legislation on the Rules Calendar$' }
+    kind: procedure
+  - id: ga-senate-table
+    match: { question_pattern: '^Motion to Table$' }
+    kind: procedure
+  - id: ga-senate-remove-from-the-table
+    match: { question_pattern: '^Motion to Remove from the Table$' }
+    kind: procedure
+  - id: ga-senate-engross
+    match: { question_pattern: '^Motion to Engross(: .+)?$' }
+    kind: procedure
+  - id: ga-senate-reconsider
+    match: { question_pattern: '^Motion (for Reconsideration|to Reconsider (the )?(Local Consent Calendar|Motion to Resolve Debate))$' }
+    kind: procedure
+  - id: ga-senate-previous-question
+    match: { question_pattern: '^Motion for the Previous Question$' }
+    kind: procedure
+  - id: ga-senate-resolve-debate
+    match: { question_pattern: '^Motion to Resolve Debate$' }
+    kind: procedure
+  - id: ga-senate-withdraw-and-commit
+    match: { question_pattern: '^Motion to Withdraw and Commit$' }
+    kind: procedure
+  - id: ga-senate-ruling-of-the-chair
+    match: { question_pattern: '^Shall the Ruling of the Chair Be Sustained$' }
+    kind: procedure
+  - id: ga-senate-immediately-transmit
+    match: { question_pattern: '^(Motion to )?Immediately Transmit( to (the )?Governor)?$' }
+    kind: procedure
+  - id: ga-senate-adjourn
+    match: { question_pattern: '^Motion to Adjourn$' }
+    kind: procedure
+  - id: ga-senate-print
+    match: { question_pattern: '^Motion to Print$' }
+    kind: procedure
+  - id: ga-senate-suspend-a-rule
+    match: { question_pattern: '^Motion to Suspend Senate Rule [0-9.()a-z-]+$' }
+    kind: procedure
+  - id: ga-senate-recede-from-amendment
+    match: { question_pattern: '^Recede from Senate Amendment$' }
+    kind: procedure
+  - id: ga-senate-adopt-conference-report
+    match: { question_pattern: '^Adopt Conference Committee Report$' }
+    kind: passage
+  - id: ga-senate-agree-to-house-version
+    match: { question_pattern: '^Agree to House (Substitute|Amendment( to Senate (Substitute|Amendment( to House Substitute)?))?)$' }
+    kind: passage
+  - id: ga-senate-local-consent-calendar
+    match: { question_pattern: '^(Supplemental )?Local Consent Calendar$' }
+    kind: passage
+  - id: ga-senate-passage
+    match: { question_pattern: '^Passage( by Substitute| as Amended)?$' }
+    kind: passage
+  - id: ga-senate-adopt-resolution
+    match:
+      question_pattern: '^(Adoption( by Substitute| of Constitutional Amendment)?|Motion to Adopt by Unanimous Consent|Consent Calendar (for Senate Study Committees|Expressing the Will of the Senate))$'
+      measure_types: [resolution, joint_resolution, concurrent_resolution]
+    kind: passage
+default: unknown

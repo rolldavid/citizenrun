@@ -393,7 +393,7 @@
   stage_target: listed
   window_from: 2023-01-09
   minutes_url: null
-  official_hosts: [www.legis.ga.gov, legis.ga.gov]
+  official_hosts: [www.legis.ga.gov, legis.ga.gov, webservices.legis.ga.gov]
   sort: 1010
 - key: ga-senate
   name: Georgia State Senate
@@ -411,7 +411,7 @@
   stage_target: listed
   window_from: 2023-01-09
   minutes_url: null
-  official_hosts: [www.legis.ga.gov, legis.ga.gov]
+  official_hosts: [www.legis.ga.gov, legis.ga.gov, webservices.legis.ga.gov]
   sort: 1020
 - key: hi-house
   name: Hawaii House of Representatives
