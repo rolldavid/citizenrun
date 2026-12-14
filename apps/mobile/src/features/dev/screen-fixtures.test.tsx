@@ -306,6 +306,10 @@ function fixtureData(screen: string, fixture: string): Set<string> {
       if (domain !== null) {
         data.add(domain);
       }
+      // A text of several lines drawn line by line, as a reply is: each line is a text of its own.
+      for (const line of value.split('\n')) {
+        data.add(line.trim());
+      }
       // A caption or a bio drawn with its links: each run of words and each link is a text of its own.
       for (const segment of linkify(value)) {
         data.add(segment.value.trim());
