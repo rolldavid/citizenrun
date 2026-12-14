@@ -1,0 +1,1224 @@
+schema_version: 1
+state: MI
+calendar_pages:
+  - url: https://www.grandrapidsmi.gov/departments/clerks-office/elections/running-for-elected-office/
+    scope: city
+    notes: "The Grand Rapids City Clerk's page for candidates: the city offices elected in presidential and in gubernatorial cycles."
+government_types:
+  - key: township
+    kind: township
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-341
+      quote: Elective township offices shall consist of a supervisor, township clerk, township treasurer, not to exceed 4 constables, and not to exceed 4 trustees.
+      citation: MCL 168.341
+    offices:
+      - key: mi-muni-township-supervisor
+        office_type: township-board
+        applies_to: null
+        title: "{jurisdiction} Supervisor"
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-358
+            quote: "At the 1980 general November election, there shall be elected by ballot all of the following township officers: (a) A supervisor. (b) A clerk. (c) A treasurer. (d) Two trustees."
+            citation: MCL 168.358(1)
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-362
+          quote: Beginning in 1980 and for all subsequent elections at which township officers are elected, the term of office of all township officers listed in section 358 is 4 years.
+          citation: MCL 168.362(1)
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 12
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-362
+          quote: All terms of township officers elected after December 31, 2024 commence at 12 noon on December 1 following the officer's election.
+          citation: MCL 168.362(1)
+        schedule: mi_muni_township
+        track_set: mi_muni_township_partisan
+        partisan:
+          value: true
+          source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-345
+          quote: A primary of all political parties shall be held in every organized township of this state on the Tuesday succeeding the first Monday in August preceding every general November election, at which time the qualified and registered electors of each political party may vote for party candidates for township offices.
+          citation: MCL 168.345
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: registered and qualified elector of the township by the filing deadline
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-342
+            quote: A person is not eligible to a township office unless the person is a registered and qualified elector of the township in which election is sought by the filing deadline.
+            citation: MCL 168.342
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: mi-muni-township-clerk
+        office_type: township-officer
+        applies_to: null
+        title: "{jurisdiction} Clerk"
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-358
+            quote: "At the 1980 general November election, there shall be elected by ballot all of the following township officers: (a) A supervisor. (b) A clerk. (c) A treasurer. (d) Two trustees."
+            citation: MCL 168.358(1)
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-362
+          quote: Beginning in 1980 and for all subsequent elections at which township officers are elected, the term of office of all township officers listed in section 358 is 4 years.
+          citation: MCL 168.362(1)
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 12
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-362
+          quote: All terms of township officers elected after December 31, 2024 commence at 12 noon on December 1 following the officer's election.
+          citation: MCL 168.362(1)
+        schedule: mi_muni_township
+        track_set: mi_muni_township_partisan
+        partisan:
+          value: true
+          source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-345
+          quote: A primary of all political parties shall be held in every organized township of this state on the Tuesday succeeding the first Monday in August preceding every general November election, at which time the qualified and registered electors of each political party may vote for party candidates for township offices.
+          citation: MCL 168.345
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: registered and qualified elector of the township by the filing deadline
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-342
+            quote: A person is not eligible to a township office unless the person is a registered and qualified elector of the township in which election is sought by the filing deadline.
+            citation: MCL 168.342
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: mi-muni-township-treasurer
+        office_type: township-officer
+        applies_to: null
+        title: "{jurisdiction} Treasurer"
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-358
+            quote: "At the 1980 general November election, there shall be elected by ballot all of the following township officers: (a) A supervisor. (b) A clerk. (c) A treasurer. (d) Two trustees."
+            citation: MCL 168.358(1)
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-362
+          quote: Beginning in 1980 and for all subsequent elections at which township officers are elected, the term of office of all township officers listed in section 358 is 4 years.
+          citation: MCL 168.362(1)
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 12
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-362
+          quote: All terms of township officers elected after December 31, 2024 commence at 12 noon on December 1 following the officer's election.
+          citation: MCL 168.362(1)
+        schedule: mi_muni_township
+        track_set: mi_muni_township_partisan
+        partisan:
+          value: true
+          source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-345
+          quote: A primary of all political parties shall be held in every organized township of this state on the Tuesday succeeding the first Monday in August preceding every general November election, at which time the qualified and registered electors of each political party may vote for party candidates for township offices.
+          citation: MCL 168.345
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: registered and qualified elector of the township by the filing deadline
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-342
+            quote: A person is not eligible to a township office unless the person is a registered and qualified elector of the township in which election is sought by the filing deadline.
+            citation: MCL 168.342
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: mi-muni-township-trustees
+        office_type: township-board
+        applies_to:
+          name_pattern: ^(?!.* charter township$).* township$
+          population_min: null
+          population_max: 4999
+        title: "{jurisdiction} Trustee"
+        seats:
+          arrangement: at_large
+          count:
+            value: 2
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-358
+            quote: In a township having a population of 5,000 or more, or having 3,000 or more qualified and registered electors as shown by the registration records at the close of registration for the last preceding general November election, there may be elected 4 trustees. In other townships there shall be 2 trustees.
+            citation: MCL 168.358(4)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-41-70
+          quote: The supervisor, 2 trustees, the township treasurer, and the township clerk constitute the township board, and any 3 of them constitute a quorum for the transaction of business at a meeting of the township board.
+          citation: MCL 41.70
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-362
+          quote: Beginning in 1980 and for all subsequent elections at which township officers are elected, the term of office of all township officers listed in section 358 is 4 years.
+          citation: MCL 168.362(1)
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 12
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-362
+          quote: All terms of township officers elected after December 31, 2024 commence at 12 noon on December 1 following the officer's election.
+          citation: MCL 168.362(1)
+        schedule: mi_muni_township
+        track_set: mi_muni_township_partisan
+        partisan:
+          value: true
+          source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-345
+          quote: A primary of all political parties shall be held in every organized township of this state on the Tuesday succeeding the first Monday in August preceding every general November election, at which time the qualified and registered electors of each political party may vote for party candidates for township offices.
+          citation: MCL 168.345
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: registered and qualified elector of the township by the filing deadline
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-342
+            quote: A person is not eligible to a township office unless the person is a registered and qualified elector of the township in which election is sought by the filing deadline.
+            citation: MCL 168.342
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: mi-muni-charter-township-trustees
+        office_type: township-board
+        applies_to:
+          name_pattern: " charter township$"
+          population_min: null
+          population_max: null
+        title: "{jurisdiction} Trustee"
+        seats:
+          arrangement: at_large
+          count:
+            value: 4
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-42-5
+            quote: all legislative authority and powers of each charter township shall be vested in and shall be exercised and determined by a township board of 7 members composed of the supervisor, the township clerk, the township treasurer, and 4 trustees who shall be electors in the township.
+            citation: MCL 42.5(1)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-42-5
+          quote: all legislative authority and powers of each charter township shall be vested in and shall be exercised and determined by a township board of 7 members composed of the supervisor, the township clerk, the township treasurer, and 4 trustees who shall be electors in the township.
+          citation: MCL 42.5(1)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-362
+          quote: Beginning in 1980 and for all subsequent elections at which township officers are elected, the term of office of all township officers listed in section 358 is 4 years.
+          citation: MCL 168.362(1)
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 12
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-362
+          quote: All terms of township officers elected after December 31, 2024 commence at 12 noon on December 1 following the officer's election.
+          citation: MCL 168.362(1)
+        schedule: mi_muni_township
+        track_set: mi_muni_township_partisan
+        partisan:
+          value: true
+          source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-345
+          quote: A primary of all political parties shall be held in every organized township of this state on the Tuesday succeeding the first Monday in August preceding every general November election, at which time the qualified and registered electors of each political party may vote for party candidates for township offices.
+          citation: MCL 168.345
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: registered and qualified elector of the township by the filing deadline
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-342
+            quote: A person is not eligible to a township office unless the person is a registered and qualified elector of the township in which election is sought by the filing deadline.
+            citation: MCL 168.342
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: city-village
+    kind: city
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-117-3
+      quote: "Each city charter shall provide for all of the following: (a) The election of a mayor, who shall be the chief executive officer of the city, and of a body vested with legislative power, and for the election or appointment of a clerk, a treasurer, an assessor or board of assessors, a board of review, and other officers considered necessary."
+      citation: MCL 117.3(a)
+    offices:
+      - key: detroit-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: ^Detroit city$
+          population_min: null
+          population_max: null
+        title: "{jurisdiction} Mayor"
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf
+            quote: The elective officers of the city are the Mayor, the nine (9) members comprising the City Council, the City Clerk and seven (7) elected Board of Police Commissioners.
+            citation: Detroit City Charter, sec. 3-107
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf
+          quote: The term of every elective city officer is four (4) years and commences at noon on the first (1st) day of January after the regular city general election.
+          citation: Detroit City Charter, sec. 2-102
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf
+          quote: The term of every elective city officer is four (4) years and commences at noon on the first (1st) day of January after the regular city general election.
+          citation: Detroit City Charter, sec. 2-102
+        schedule: mi_muni_detroit
+        track_set: mi_muni_city_odd_nonpartisan
+        partisan:
+          value: false
+          source_url: https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf
+          quote: A candidate for nomination to an elective city office shall file with the City Clerk a non-partisan nominating petition consisting of one (1) or more petition forms.
+          citation: Detroit City Charter, sec. 3-109
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: resident of the city for one year at the time of filing
+            source_url: https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf
+            quote: A person seeking elective office must be a citizen of the United States, a resident and a qualified and registered voter of the City of Detroit for one (1) year at the time of filing for office, and retain that status throughout their tenure in any such elective office.
+            citation: Detroit City Charter, sec. 2-101
+          - kind: registered_voter
+            value: registered voter of the city for one year at the time of filing
+            source_url: https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf
+            quote: A person seeking elective office must be a citizen of the United States, a resident and a qualified and registered voter of the City of Detroit for one (1) year at the time of filing for office, and retain that status throughout their tenure in any such elective office.
+            citation: Detroit City Charter, sec. 2-101
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: detroit-council-at-large
+        office_type: city-council
+        applies_to:
+          name_pattern: ^Detroit city$
+          population_min: null
+          population_max: null
+        title: "{jurisdiction} Council, At-Large"
+        seats:
+          arrangement: at_large
+          count:
+            value: 2
+            source_url: https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf
+            quote: There shall be seven (7) non at-large districts and one (1) at-large district established in the City and one (1) member shall be elected from each non at-large district and two (2) members shall be elected from the at-large district.
+            citation: Detroit City Charter, sec. 3-108
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf
+          quote: The elective officers of the city are the Mayor, the nine (9) members comprising the City Council, the City Clerk and seven (7) elected Board of Police Commissioners.
+          citation: Detroit City Charter, sec. 3-107
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf
+          quote: The term of every elective city officer is four (4) years and commences at noon on the first (1st) day of January after the regular city general election.
+          citation: Detroit City Charter, sec. 2-102
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf
+          quote: The term of every elective city officer is four (4) years and commences at noon on the first (1st) day of January after the regular city general election.
+          citation: Detroit City Charter, sec. 2-102
+        schedule: mi_muni_detroit
+        track_set: mi_muni_city_odd_nonpartisan
+        partisan:
+          value: false
+          source_url: https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf
+          quote: A candidate for nomination to an elective city office shall file with the City Clerk a non-partisan nominating petition consisting of one (1) or more petition forms.
+          citation: Detroit City Charter, sec. 3-109
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: resident of the city for one year at the time of filing
+            source_url: https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf
+            quote: A person seeking elective office must be a citizen of the United States, a resident and a qualified and registered voter of the City of Detroit for one (1) year at the time of filing for office, and retain that status throughout their tenure in any such elective office.
+            citation: Detroit City Charter, sec. 2-101
+          - kind: registered_voter
+            value: registered voter of the city for one year at the time of filing
+            source_url: https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf
+            quote: A person seeking elective office must be a citizen of the United States, a resident and a qualified and registered voter of the City of Detroit for one (1) year at the time of filing for office, and retain that status throughout their tenure in any such elective office.
+            citation: Detroit City Charter, sec. 2-101
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: detroit-council-district
+        office_type: city-council
+        applies_to:
+          name_pattern: ^Detroit city$
+          population_min: null
+          population_max: null
+        title: "{jurisdiction} Council, {label}"
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 7
+            source_url: https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf
+            quote: There shall be seven (7) non at-large districts and one (1) at-large district established in the City and one (1) member shall be elected from each non at-large district and two (2) members shall be elected from the at-large district.
+            citation: Detroit City Charter, sec. 3-108
+          label_pattern: District {n}
+        body_size:
+          value: 9
+          source_url: https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf
+          quote: The elective officers of the city are the Mayor, the nine (9) members comprising the City Council, the City Clerk and seven (7) elected Board of Police Commissioners.
+          citation: Detroit City Charter, sec. 3-107
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf
+          quote: The term of every elective city officer is four (4) years and commences at noon on the first (1st) day of January after the regular city general election.
+          citation: Detroit City Charter, sec. 2-102
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf
+          quote: The term of every elective city officer is four (4) years and commences at noon on the first (1st) day of January after the regular city general election.
+          citation: Detroit City Charter, sec. 2-102
+        schedule: mi_muni_detroit
+        track_set: mi_muni_city_odd_nonpartisan
+        partisan:
+          value: false
+          source_url: https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf
+          quote: A candidate for nomination to an elective city office shall file with the City Clerk a non-partisan nominating petition consisting of one (1) or more petition forms.
+          citation: Detroit City Charter, sec. 3-109
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: resident of the city for one year at the time of filing
+            source_url: https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf
+            quote: A person seeking elective office must be a citizen of the United States, a resident and a qualified and registered voter of the City of Detroit for one (1) year at the time of filing for office, and retain that status throughout their tenure in any such elective office.
+            citation: Detroit City Charter, sec. 2-101
+          - kind: registered_voter
+            value: registered voter of the city for one year at the time of filing
+            source_url: https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf
+            quote: A person seeking elective office must be a citizen of the United States, a resident and a qualified and registered voter of the City of Detroit for one (1) year at the time of filing for office, and retain that status throughout their tenure in any such elective office.
+            citation: Detroit City Charter, sec. 2-101
+          - kind: residency
+            value: resident of the district for one year before the election
+            source_url: https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf
+            quote: In addition to being a resident for one (1) year, as required above, candidates for City Council and the Board of Police Commissioners shall be bona fide residents of their districts and must maintain their principal residence in their districts for one (1) year immediately preceding election or appointment and throughout their tenure in that office.
+            citation: Detroit City Charter, sec. 3-111(2)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: detroit-clerk
+        office_type: city-officer
+        applies_to:
+          name_pattern: ^Detroit city$
+          population_min: null
+          population_max: null
+        title: "{jurisdiction} Clerk"
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf
+            quote: The elective officers of the city are the Mayor, the nine (9) members comprising the City Council, the City Clerk and seven (7) elected Board of Police Commissioners.
+            citation: Detroit City Charter, sec. 3-107
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf
+          quote: The term of every elective city officer is four (4) years and commences at noon on the first (1st) day of January after the regular city general election.
+          citation: Detroit City Charter, sec. 2-102
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf
+          quote: The term of every elective city officer is four (4) years and commences at noon on the first (1st) day of January after the regular city general election.
+          citation: Detroit City Charter, sec. 2-102
+        schedule: mi_muni_detroit
+        track_set: mi_muni_city_odd_nonpartisan
+        partisan:
+          value: false
+          source_url: https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf
+          quote: A candidate for nomination to an elective city office shall file with the City Clerk a non-partisan nominating petition consisting of one (1) or more petition forms.
+          citation: Detroit City Charter, sec. 3-109
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: resident of the city for one year at the time of filing
+            source_url: https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf
+            quote: A person seeking elective office must be a citizen of the United States, a resident and a qualified and registered voter of the City of Detroit for one (1) year at the time of filing for office, and retain that status throughout their tenure in any such elective office.
+            citation: Detroit City Charter, sec. 2-101
+          - kind: registered_voter
+            value: registered voter of the city for one year at the time of filing
+            source_url: https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf
+            quote: A person seeking elective office must be a citizen of the United States, a resident and a qualified and registered voter of the City of Detroit for one (1) year at the time of filing for office, and retain that status throughout their tenure in any such elective office.
+            citation: Detroit City Charter, sec. 2-101
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: detroit-police-commissioners
+        office_type: city-officer
+        applies_to:
+          name_pattern: ^Detroit city$
+          population_min: null
+          population_max: null
+        title: "{jurisdiction} Board of Police Commissioners, {label}"
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 7
+            source_url: https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf
+            quote: The Board of Police Commissioners is composed of eleven (11) members, seven of whom shall be elected from each non at-large district.
+            citation: Detroit City Charter, sec. 7-802
+          label_pattern: District {n}
+        body_size:
+          value: 11
+          source_url: https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf
+          quote: The Board of Police Commissioners is composed of eleven (11) members, seven of whom shall be elected from each non at-large district.
+          citation: Detroit City Charter, sec. 7-802
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf
+          quote: The term of every elective city officer is four (4) years and commences at noon on the first (1st) day of January after the regular city general election.
+          citation: Detroit City Charter, sec. 2-102
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf
+          quote: The term of every elective city officer is four (4) years and commences at noon on the first (1st) day of January after the regular city general election.
+          citation: Detroit City Charter, sec. 2-102
+        schedule: mi_muni_detroit
+        track_set: mi_muni_city_odd_nonpartisan
+        partisan:
+          value: false
+          source_url: https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf
+          quote: A candidate for nomination to an elective city office shall file with the City Clerk a non-partisan nominating petition consisting of one (1) or more petition forms.
+          citation: Detroit City Charter, sec. 3-109
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: resident of the city for one year at the time of filing
+            source_url: https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf
+            quote: A person seeking elective office must be a citizen of the United States, a resident and a qualified and registered voter of the City of Detroit for one (1) year at the time of filing for office, and retain that status throughout their tenure in any such elective office.
+            citation: Detroit City Charter, sec. 2-101
+          - kind: registered_voter
+            value: registered voter of the city for one year at the time of filing
+            source_url: https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf
+            quote: A person seeking elective office must be a citizen of the United States, a resident and a qualified and registered voter of the City of Detroit for one (1) year at the time of filing for office, and retain that status throughout their tenure in any such elective office.
+            citation: Detroit City Charter, sec. 2-101
+          - kind: residency
+            value: resident of the district for one year before the election
+            source_url: https://devtraining.detroitmi.gov/sites/training.detroitmi/files/2018-05/2_29_2012_CharterDocument_2_1_WITHOUT_COMMENTARY_1.pdf
+            quote: In addition to being a resident for one (1) year, as required above, candidates for City Council and the Board of Police Commissioners shall be bona fide residents of their districts and must maintain their principal residence in their districts for one (1) year immediately preceding election or appointment and throughout their tenure in that office.
+            citation: Detroit City Charter, sec. 3-111(2)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: grand-rapids-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: ^Grand Rapids city$
+          population_min: null
+          population_max: null
+        title: "{jurisdiction} Mayor"
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.grandrapidsmi.gov/government/city-commission/how-the-city-commission-works/
+            quote: The Mayor, elected by all Grand Rapids voters
+            citation: City of Grand Rapids, How the City Commission Works
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        schedule: mi_muni_gr_presidential
+        track_set: mi_muni_city_even_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: grand-rapids-commission-presidential
+        office_type: city-council
+        applies_to:
+          name_pattern: ^Grand Rapids city$
+          population_min: null
+          population_max: null
+        title: "{jurisdiction} City Commissioner, {label} (presidential-year seat)"
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 3
+            source_url: https://www.grandrapidsmi.gov/government/city-commission/how-the-city-commission-works/
+            quote: Two City Commissioners for each of the three wards, elected by the voters in each ward
+            citation: City of Grand Rapids, How the City Commission Works
+          label_pattern: Ward {n}
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        schedule: mi_muni_gr_presidential
+        track_set: mi_muni_city_even_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: grand-rapids-commission-gubernatorial
+        office_type: city-council
+        applies_to:
+          name_pattern: ^Grand Rapids city$
+          population_min: null
+          population_max: null
+        title: "{jurisdiction} City Commissioner, {label} (gubernatorial-year seat)"
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 3
+            source_url: https://www.grandrapidsmi.gov/government/city-commission/how-the-city-commission-works/
+            quote: Two City Commissioners for each of the three wards, elected by the voters in each ward
+            citation: City of Grand Rapids, How the City Commission Works
+          label_pattern: Ward {n}
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        schedule: mi_muni_gr_gubernatorial
+        track_set: mi_muni_city_even_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: grand-rapids-comptroller
+        office_type: city-officer
+        applies_to:
+          name_pattern: ^Grand Rapids city$
+          population_min: null
+          population_max: null
+        title: "{jurisdiction} Comptroller"
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.grandrapidsmi.gov/departments/clerks-office/elections/running-for-elected-office/
+            quote: "Elected Positions that file with the City Clerk's Office: Mayor City Comptroller"
+            citation: City of Grand Rapids, Running for Elected Office
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        schedule: mi_muni_gr_gubernatorial
+        track_set: mi_muni_city_even_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: grand-rapids-library-commission
+        office_type: city-officer
+        applies_to:
+          name_pattern: ^Grand Rapids city$
+          population_min: null
+          population_max: null
+        title: "{jurisdiction} Public Library Commissioner"
+        seats:
+          arrangement: at_large
+          count:
+            value: 7
+            source_url: https://www.grandrapidsmi.gov/departments/clerks-office/elections/running-for-elected-office/
+            quote: Grand Rapids Public Library Commissioners (7 members) (6 year terms)
+            citation: City of Grand Rapids, Running for Elected Office
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: https://www.grandrapidsmi.gov/departments/clerks-office/elections/running-for-elected-office/
+          quote: Grand Rapids Public Library Commissioners (7 members) (6 year terms)
+          citation: City of Grand Rapids, Running for Elected Office
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://www.grandrapidsmi.gov/departments/clerks-office/elections/running-for-elected-office/
+          quote: Grand Rapids Public Library Commissioners (7 members) (6 year terms)
+          citation: City of Grand Rapids, Running for Elected Office
+        term_limit_terms: null
+        term_start: null
+        schedule: mi_muni_gr_biennial
+        track_set: mi_muni_city_even_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://www.grandrapidsmi.gov/departments/clerks-office/elections/running-for-elected-office/
+          quote: "Offices to be elected in a Governor election cycle: Comptroller, City Commissioner (1 per ward), Library Commissioners, GRPS School Board (5)"
+          citation: City of Grand Rapids, Running for Elected Office
+      - key: warren-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: ^Warren city$
+          population_min: null
+          population_max: null
+        title: "{jurisdiction} Mayor"
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://cityofwarren.org/wp-content/uploads/2023/10/2023.11.07_Notice_Election.pdf
+            quote: "PLEASE TAKE NOTICE that the purpose of the election is to vote on candidates for the following offices: MAYOR CLERK TREASURER COUNCIL AT-LARGE COUNCIL DISTRICT 1 COUNCIL DISTRICT 2 COUNCIL DISTRICT 3 COUNCIL DISTRICT 4 COUNCIL DISTRICT 5"
+            citation: City of Warren, Notice of Election, November 7, 2023
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        schedule: mi_muni_warren
+        track_set: mi_muni_city_odd_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: warren-council-at-large
+        office_type: city-council
+        applies_to:
+          name_pattern: ^Warren city$
+          population_min: null
+          population_max: null
+        title: "{jurisdiction} Council, At-Large"
+        seats:
+          arrangement: at_large
+          count:
+            value: 2
+            source_url: https://www.cityofwarren.org/government/city-council/
+            quote: The City Council is elected for a four year term with five council members elected for each of the five districts, and two at large.
+            citation: City of Warren, City Council
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: https://www.cityofwarren.org/government/city-council/
+          quote: The City Council is elected for a four year term with five council members elected for each of the five districts, and two at large.
+          citation: City of Warren, City Council
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.cityofwarren.org/government/city-council/
+          quote: The City Council is elected for a four year term with five council members elected for each of the five districts, and two at large.
+          citation: City of Warren, City Council
+        term_limit_terms: null
+        term_start: null
+        schedule: mi_muni_warren
+        track_set: mi_muni_city_odd_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: warren-council-district
+        office_type: city-council
+        applies_to:
+          name_pattern: ^Warren city$
+          population_min: null
+          population_max: null
+        title: "{jurisdiction} Council, {label}"
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 5
+            source_url: https://www.cityofwarren.org/government/city-council/
+            quote: The City Council is elected for a four year term with five council members elected for each of the five districts, and two at large.
+            citation: City of Warren, City Council
+          label_pattern: District {n}
+        body_size:
+          value: 7
+          source_url: https://www.cityofwarren.org/government/city-council/
+          quote: The City Council is elected for a four year term with five council members elected for each of the five districts, and two at large.
+          citation: City of Warren, City Council
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.cityofwarren.org/government/city-council/
+          quote: The City Council is elected for a four year term with five council members elected for each of the five districts, and two at large.
+          citation: City of Warren, City Council
+        term_limit_terms: null
+        term_start: null
+        schedule: mi_muni_warren
+        track_set: mi_muni_city_odd_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: warren-clerk
+        office_type: city-officer
+        applies_to:
+          name_pattern: ^Warren city$
+          population_min: null
+          population_max: null
+        title: "{jurisdiction} Clerk"
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://cityofwarren.org/wp-content/uploads/2023/10/2023.11.07_Notice_Election.pdf
+            quote: "PLEASE TAKE NOTICE that the purpose of the election is to vote on candidates for the following offices: MAYOR CLERK TREASURER COUNCIL AT-LARGE COUNCIL DISTRICT 1 COUNCIL DISTRICT 2 COUNCIL DISTRICT 3 COUNCIL DISTRICT 4 COUNCIL DISTRICT 5"
+            citation: City of Warren, Notice of Election, November 7, 2023
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        schedule: mi_muni_warren
+        track_set: mi_muni_city_odd_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: warren-treasurer
+        office_type: city-officer
+        applies_to:
+          name_pattern: ^Warren city$
+          population_min: null
+          population_max: null
+        title: "{jurisdiction} Treasurer"
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://cityofwarren.org/wp-content/uploads/2023/10/2023.11.07_Notice_Election.pdf
+            quote: "PLEASE TAKE NOTICE that the purpose of the election is to vote on candidates for the following offices: MAYOR CLERK TREASURER COUNCIL AT-LARGE COUNCIL DISTRICT 1 COUNCIL DISTRICT 2 COUNCIL DISTRICT 3 COUNCIL DISTRICT 4 COUNCIL DISTRICT 5"
+            citation: City of Warren, Notice of Election, November 7, 2023
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        schedule: mi_muni_warren
+        track_set: mi_muni_city_odd_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: mi-muni-village-president
+        office_type: mayor
+        applies_to:
+          name_pattern: " village$"
+          population_min: null
+          population_max: null
+        title: "{jurisdiction} President"
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-62-1
+            quote: "Except as provided in subsections (2) and (3), in each village, the following officers shall be elected: a president, 6 trustees, 1 clerk, and 1 treasurer."
+            citation: MCL 62.1(1)
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-62-4
+          quote: Unless otherwise provided by ordinance, the president, clerk, and treasurer hold their respective offices for the term of 2 years and until their successors are elected and qualified.
+          citation: MCL 62.4
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 12
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-62-4
+          quote: The term of office for a president, clerk, or treasurer elected at the village's regular election begins on December 1 after the officer's election and qualification.
+          citation: MCL 62.4
+        schedule: mi_muni_village
+        track_set: mi_muni_village_nonpartisan
+        partisan:
+          value: false
+          source_url: https://montcalmcountymi.gov/DocumentCenter/View/4411
+          quote: Deadline for candidates for village offices to file an Affidavit of Identity and a nonpartisan nominating petition.
+          citation: Bureau of Elections, August - November 2024 Election Dates (MCL 168.381)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: elector of the village
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-62-7
+            quote: A person shall not be elected to an office unless he or she is an elector of the village.
+            citation: MCL 62.7(1)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: mi-muni-village-trustees
+        office_type: city-council
+        applies_to:
+          name_pattern: " village$"
+          population_min: null
+          population_max: null
+        title: "{jurisdiction} Trustee"
+        seats:
+          arrangement: at_large
+          count:
+            value: 6
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-62-1
+            quote: "Except as provided in subsections (2) and (3), in each village, the following officers shall be elected: a president, 6 trustees, 1 clerk, and 1 treasurer."
+            citation: MCL 62.1(1)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 6
+          source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-62-1
+          quote: "Except as provided in subsections (2) and (3), in each village, the following officers shall be elected: a president, 6 trustees, 1 clerk, and 1 treasurer."
+          citation: MCL 62.1(1)
+        stagger:
+          - group: A
+            seats: 3
+            every: 4
+            first: 2024
+          - group: B
+            seats: 3
+            every: 4
+            first: 2026
+        term_years:
+          value: 4
+          source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-62-5
+          quote: Except as otherwise provided in this section, 3 village trustees must be elected at each biennial village election for the term of 4 years and until their successors are qualified.
+          citation: MCL 62.5
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 12
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-62-5
+          quote: The term of office for a trustee elected at the village's regular election begins on December 1 after the officer's election and qualification.
+          citation: MCL 62.5
+        schedule: mi_muni_village
+        track_set: mi_muni_village_nonpartisan
+        partisan:
+          value: false
+          source_url: https://montcalmcountymi.gov/DocumentCenter/View/4411
+          quote: Deadline for candidates for village offices to file an Affidavit of Identity and a nonpartisan nominating petition.
+          citation: Bureau of Elections, August - November 2024 Election Dates (MCL 168.381)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: elector of the village
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-62-7
+            quote: A person shall not be elected to an office unless he or she is an elector of the village.
+            citation: MCL 62.7(1)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: mi-muni-village-clerk
+        office_type: city-officer
+        applies_to:
+          name_pattern: " village$"
+          population_min: null
+          population_max: null
+        title: "{jurisdiction} Clerk"
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-62-1
+            quote: "Except as provided in subsections (2) and (3), in each village, the following officers shall be elected: a president, 6 trustees, 1 clerk, and 1 treasurer."
+            citation: MCL 62.1(1)
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-62-4
+          quote: Unless otherwise provided by ordinance, the president, clerk, and treasurer hold their respective offices for the term of 2 years and until their successors are elected and qualified.
+          citation: MCL 62.4
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 12
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-62-4
+          quote: The term of office for a president, clerk, or treasurer elected at the village's regular election begins on December 1 after the officer's election and qualification.
+          citation: MCL 62.4
+        schedule: mi_muni_village
+        track_set: mi_muni_village_nonpartisan
+        partisan:
+          value: false
+          source_url: https://montcalmcountymi.gov/DocumentCenter/View/4411
+          quote: Deadline for candidates for village offices to file an Affidavit of Identity and a nonpartisan nominating petition.
+          citation: Bureau of Elections, August - November 2024 Election Dates (MCL 168.381)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: elector of the village
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-62-7
+            quote: A person shall not be elected to an office unless he or she is an elector of the village.
+            citation: MCL 62.7(1)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: mi-muni-village-treasurer
+        office_type: city-officer
+        applies_to:
+          name_pattern: " village$"
+          population_min: null
+          population_max: null
+        title: "{jurisdiction} Treasurer"
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-62-1
+            quote: "Except as provided in subsections (2) and (3), in each village, the following officers shall be elected: a president, 6 trustees, 1 clerk, and 1 treasurer."
+            citation: MCL 62.1(1)
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-62-4
+          quote: Unless otherwise provided by ordinance, the president, clerk, and treasurer hold their respective offices for the term of 2 years and until their successors are elected and qualified.
+          citation: MCL 62.4
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 12
+            day: 1
+            nth_weekday: null
+            year_offset: 0
+          source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-62-4
+          quote: The term of office for a president, clerk, or treasurer elected at the village's regular election begins on December 1 after the officer's election and qualification.
+          citation: MCL 62.4
+        schedule: mi_muni_village
+        track_set: mi_muni_village_nonpartisan
+        partisan:
+          value: false
+          source_url: https://montcalmcountymi.gov/DocumentCenter/View/4411
+          quote: Deadline for candidates for village offices to file an Affidavit of Identity and a nonpartisan nominating petition.
+          citation: Bureau of Elections, August - November 2024 Election Dates (MCL 168.381)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: elector of the village
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-62-7
+            quote: A person shall not be elected to an office unless he or she is an elector of the village.
+            citation: MCL 62.7(1)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
