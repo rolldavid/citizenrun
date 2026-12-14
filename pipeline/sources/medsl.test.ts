@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { PIPELINE_STATES } from '../lib/states.ts';
 import { readSavedSample } from '../testing/saved-sample.ts';
 import { scriptedRun } from './dataset.fixtures.ts';
 import { datasetEntry } from './dataset.ts';
@@ -10,10 +11,13 @@ import {
   DATAVERSE_SEARCH_URL,
   MEDSL_COLUMNS,
   MEDSL_PARTY_DETAILED_FROM,
+  MEDSL_STAGE_ALIASES,
   MedslHeaderError,
+  byStateCoverage,
   isByStateRelease,
   loadMedslYear,
   looksLikeMedslFile,
+  medslStage,
   missingMedslColumns,
   pickDataverseFile,
   readMedslRows,
@@ -297,10 +301,14 @@ describe('picking a file', () => {
     expect(pickDataverseFile([release], 2022, 'NC', codes)).toMatchObject({
       file: { name: 'NC-cleaned-final3.tab' },
     });
-    expect(pickDataverseFile([release], 2022, 'CO', codes)).toEqual({
-      notFound: 'no_file:doi:10.7910/DVN/FIXTURE0',
+    // The state's name spelled out, and a local-named file that is the state's only file.
+    expect(pickDataverseFile([release], 2022, 'CO', codes)).toMatchObject({
+      file: { name: 'colorado_cleaned.tab' },
     });
-    expect(pickDataverseFile([release], 2022, 'WA', codes)).toEqual({
+    expect(pickDataverseFile([release], 2022, 'WA', codes)).toMatchObject({
+      file: { name: '2022-wa-local-precinct-general.tab' },
+    });
+    expect(pickDataverseFile([release], 2022, 'MD', codes)).toEqual({
       notFound: 'no_file:doi:10.7910/DVN/FIXTURE0',
     });
     const zipped = dataset('doi:10.7910/DVN/FIXTURE1', TITLE_2024, [
@@ -640,5 +648,330 @@ describe('loadMedslYear', () => {
       datasetId: 'medsl-precinct-2018',
       detail: 'no_dataset',
     });
+  });
+});
+
+// --- the by-state releases of 2018, 2020 and 2022 as Dataverse lists them ---
+
+const HISTORY = join(import.meta.dirname, '__fixtures__', 'medsl-history');
+const ALL_CODES: ReadonlySet<string> = new Set(PIPELINE_STATES.map((row) => row.code));
+const RELEASE_DOIS = {
+  2018: 'doi:10.7910/DVN/NVQYMG',
+  2020: 'doi:10.7910/DVN/NT66Z3',
+  2022: 'doi:10.7910/DVN/UYQIEP',
+} as const;
+
+type SavedMetadata = {
+  data: {
+    guestbookId?: number | null;
+    latestVersion: {
+      releaseTime: string;
+      versionNumber: number;
+      versionMinorNumber: number;
+      guestbookId?: number | null;
+      files: {
+        dataFile: { id: number; filename: string; originalFileName?: string; md5: string };
+      }[];
+    };
+  };
+};
+
+async function savedText(name: string): Promise<string> {
+  return Buffer.from((await readSavedSample(join(HISTORY, name))).bytes).toString('utf8');
+}
+
+async function savedMetadata(year: keyof typeof RELEASE_DOIS): Promise<SavedMetadata> {
+  return JSON.parse(await savedText(`dataverse-${String(year)}.json`)) as SavedMetadata;
+}
+
+/** The saved search's title of a DOI. */
+async function savedTitle(doi: string): Promise<string> {
+  const search = JSON.parse(await savedText('dataverse-search.json')) as {
+    data: { items: { name: string; global_id: string }[] };
+  };
+  const item = search.data.items.find((entry) => entry.global_id === doi);
+  if (item === undefined) throw new Error(`no search item ${doi}`);
+  return item.name;
+}
+
+/** A saved release as the catalog reads it. */
+async function savedRelease(year: keyof typeof RELEASE_DOIS): Promise<DataverseDataset> {
+  const doi = RELEASE_DOIS[year];
+  const meta = await savedMetadata(year);
+  const version = meta.data.latestVersion;
+  return {
+    doi,
+    title: await savedTitle(doi),
+    releaseDate: version.releaseTime.slice(0, 10),
+    version: `${String(version.versionNumber)}.${String(version.versionMinorNumber)}`,
+    guestbook: (meta.data.guestbookId ?? null) !== null,
+    files: version.files.map(({ dataFile }) => ({
+      id: dataFile.id,
+      name: dataFile.filename,
+      originalName: dataFile.originalFileName ?? null,
+      md5: dataFile.md5,
+    })),
+  };
+}
+
+/** The file 2022's release names for each state, as Dataverse lists it on 2026-12-14. */
+const FILES_2022: Readonly<Record<string, string>> = {
+  AL: 'al22_cleaned.tab',
+  AK: 'ak22_cleaned.tab',
+  AZ: '2022-az-local-precinct-general.tab',
+  AR: '2022-ar-local-precinct-general.zip',
+  CA: 'CA_2022_final.csv',
+  CO: 'colorado_cleaned.tab',
+  CT: 'ct22_cleaned.tab',
+  DE: 'de22_cleaned.tab',
+  DC: 'dc22_cleaned.tab',
+  FL: 'fl22_cleaned.tab',
+  GA: 'ga22_cleaned.tab',
+  HI: 'HI-cleaned.tab',
+  ID: '2022-id-local-precinct-general.tab',
+  IL: 'il22_cleaned.csv',
+  IN: '2022-in-local-precinct-general.tab',
+  IA: 'IA_cleaned.tab',
+  KS: 'ks22_cleaned.tab',
+  KY: 'ky22_cleaned.tab',
+  LA: 'louisiana_20240306.csv',
+  ME: 'me_final.tab',
+  MD: '2022-md-local-precinct-general.tab',
+  MA: 'ma22_cleaned.tab',
+  MI: '2022-mi-local-precinct-general.zip',
+  MN: 'mn22_cleaned.tab',
+  MS: 'ms_cleaned22.tab',
+  MO: 'mo22_cleaned.tab',
+  MT: 'mt22.tab',
+  NE: 'ne22_cleaned.tab',
+  NV: 'NV-cleaned-final.tab',
+  NH: 'nh22_cleaned.tab',
+  NJ: 'nj22_cleaned.tab',
+  NM: 'nm22_cleaned.tab',
+  NY: 'ny22_cleaned.tab',
+  NC: 'NC-cleaned-final3.tab',
+  ND: '2022-nd-local-precinct-general.tab',
+  OH: 'oh22_cleaned.tab',
+  OK: 'ok22_cleaned.tab',
+  OR: 'or22_clean.tab',
+  PA: 'pa22_cleaned.tab',
+  RI: 'RI-cleaned.tab',
+  SC: 'south_carolina_cleaned.tab',
+  SD: 'sd22_cleaned.tab',
+  TN: 'tn22_cleaned.tab',
+  TX: 'TX-cleaned.tab',
+  UT: 'UT-cleaned.tab',
+  VT: 'vt22_cleaned.tab',
+  VA: 'va22_cleaned.tab',
+  WA: '2022-wa-local-precinct-general.tab',
+  WV: 'wv_2022_cleaned.tab',
+  WI: 'wi22_cleaned.tab',
+  WY: 'WY-cleaned.tab',
+};
+
+describe('the saved by-state releases', () => {
+  it('every state of 2022 takes its file whatever its name', async () => {
+    const release = await savedRelease(2022);
+    expect(byStateCoverage(release, ALL_CODES)?.size).toBe(51);
+    expect(Object.keys(FILES_2022).sort()).toEqual([...ALL_CODES].sort());
+    for (const [state, name] of Object.entries(FILES_2022)) {
+      expect(pickDataverseFile([release], 2022, state, ALL_CODES), state).toMatchObject({
+        dataset: { doi: RELEASE_DOIS[2022] },
+        file: { name },
+      });
+    }
+  });
+
+  it('every state of 2018 and 2020 takes its precinct-general file', async () => {
+    for (const year of [2018, 2020] as const) {
+      const release = await savedRelease(year);
+      expect(release.guestbook).toBe(true);
+      expect(byStateCoverage(release, ALL_CODES)?.size).toBe(51);
+      for (const state of ALL_CODES) {
+        const picked = pickDataverseFile([release], year, state, ALL_CODES);
+        if (!('file' in picked)) throw new Error(`${String(year)} ${state}: ${picked.notFound}`);
+        // 2020 names Indiana's file with underscores and keeps a second, sorted copy for NC.
+        expect(picked.file.name, `${String(year)} ${state}`).toMatch(
+          new RegExp(
+            `^${String(year)}[-_]${state.toLowerCase()}[-_]precinct[-_]general\\.(csv|tab)$`,
+          ),
+        );
+      }
+    }
+  });
+});
+
+describe('a state named in its file name', () => {
+  const release = (names: readonly string[]): DataverseDataset => ({
+    doi: 'doi:10.7910/DVN/FIXTURE0',
+    title: 'Precinct-Level Returns 2022 by Individual State',
+    releaseDate: '2026-09-18',
+    version: '5.0',
+    guestbook: false,
+    files: names.map((name, i) => ({ id: i + 1, name, md5: null, originalName: null })),
+  });
+
+  it('a spelled-out name of one or more words in any case is the state', () => {
+    const dataset = release([
+      'south_carolina_cleaned.tab',
+      'louisiana_20240306.csv',
+      'West-Virginia.csv',
+      'virginia_cleaned.tab',
+      'district_of_columbia.csv',
+      'NEW YORK final.csv',
+    ]);
+    expect([...(byStateCoverage(dataset, ALL_CODES) ?? [])].sort()).toEqual([
+      'DC',
+      'LA',
+      'NY',
+      'SC',
+      'VA',
+      'WV',
+    ]);
+    expect(pickDataverseFile([dataset], 2022, 'WV', ALL_CODES)).toMatchObject({
+      file: { name: 'West-Virginia.csv' },
+    });
+    expect(pickDataverseFile([dataset], 2022, 'VA', ALL_CODES)).toMatchObject({
+      file: { name: 'virginia_cleaned.tab' },
+    });
+    expect(pickDataverseFile([dataset], 2022, 'NY', ALL_CODES)).toMatchObject({
+      file: { name: 'NEW YORK final.csv' },
+    });
+    // A word that only starts a state's name, or a name run into another word, is no state.
+    expect(
+      byStateCoverage(release(['carolina_cleaned.csv', 'coloradocleaned.csv']), ALL_CODES),
+    ).toBe(null);
+  });
+
+  it('a file naming two states disqualifies the release, the same state twice does not', () => {
+    expect(byStateCoverage(release(['nc-virginia.csv']), ALL_CODES)).toBe(null);
+    expect([...(byStateCoverage(release(['nc22-north_carolina.csv']), ALL_CODES) ?? [])]).toEqual([
+      'NC',
+    ]);
+  });
+
+  it('a local-named file is the state file only when the state has no other', () => {
+    const dataset = release([
+      '2022-wa-local-precinct-general.tab',
+      '2022-nc-local-precinct-general.tab',
+      'NC-cleaned-final3.tab',
+      '2022-md-local.csv',
+      '2022-md-local-precinct-general.zip',
+    ]);
+    expect(pickDataverseFile([dataset], 2022, 'WA', ALL_CODES)).toMatchObject({
+      file: { name: '2022-wa-local-precinct-general.tab' },
+    });
+    expect(pickDataverseFile([dataset], 2022, 'NC', ALL_CODES)).toMatchObject({
+      file: { name: 'NC-cleaned-final3.tab' },
+    });
+    expect(pickDataverseFile([dataset], 2022, 'MD', ALL_CODES)).toMatchObject({
+      file: { name: '2022-md-local.csv' },
+    });
+  });
+});
+
+describe('loadMedslYear over the saved releases', () => {
+  const RELEASE_TITLES = {
+    2018: 'Precinct-Level Returns 2018 by Individual State',
+    2022: 'Precinct-Level Returns 2022 by Individual State',
+  } as const;
+
+  /** A Dataverse holding one saved release; `file` answers every file request. */
+  function savedDataverse(year: 2018 | 2022, meta: SavedMetadata, file: () => Answer) {
+    const doi = RELEASE_DOIS[year];
+    return (url: string): Answer | undefined => {
+      if (url === DATAVERSE_SEARCH_URL) {
+        return json({
+          status: 'OK',
+          data: { items: [{ name: RELEASE_TITLES[year], global_id: doi }] },
+        });
+      }
+      if (url === `${DATAVERSE}/api/datasets/:persistentId/?persistentId=${doi}`) {
+        return json({ status: 'OK', ...meta });
+      }
+      return url.startsWith(`${DATAVERSE}/api/access/datafile/`) ? file() : undefined;
+    };
+  }
+
+  it("2022's North Dakota file is its local-named table, read in its original format", async () => {
+    const body = await savedText('medsl-2022-ut-local-excerpt.csv');
+    const md5 = createHash('md5').update(body).digest('hex');
+    const meta = await savedMetadata(2022);
+    for (const { dataFile } of meta.data.latestVersion.files) {
+      if (dataFile.filename === '2022-nd-local-precinct-general.tab') dataFile.md5 = md5;
+    }
+    const { ctx, fetcher, bucket } = scriptedRun(
+      savedDataverse(2022, meta, () => ({ kind: 'body', contentType: 'text/csv', body })),
+    );
+    const year = await loadMedslYear(ctx, 2022, 'ND');
+    expect(year).toMatchObject({
+      status: 'ok',
+      datasetId: 'medsl-precinct-2022',
+      edition: '2026-09-18',
+      sourceUrl: 'https://doi.org/10.7910/DVN/UYQIEP',
+    });
+    expect(
+      fetcher.requests
+        .filter((request) => request.mode === 'download')
+        .map((request) => request.url),
+    ).toEqual([`${DATAVERSE}/api/access/datafile/13996910?format=original`]);
+    expect(
+      await bucket.getBytes(
+        'datasets/medsl-precinct-2022/2026-09-18/2022-nd-local-precinct-general.csv',
+      ),
+    ).not.toBeNull();
+    if (year.status !== 'ok') throw new Error('not ok');
+    expect(await linesFrom(year)).toHaveLength(43);
+  });
+
+  it('2018 is needs_seed behind the guestbook, naming the file, DOI and file id to seed', async () => {
+    const meta = await savedMetadata(2018);
+    const refused: Answer = { kind: 'error', status: 400, reason: 'http_status' };
+    const { ctx, fetcher } = scriptedRun(savedDataverse(2018, meta, () => refused));
+    await expect(loadMedslYear(ctx, 2018, 'NC')).resolves.toEqual({
+      status: 'needs_seed',
+      datasetId: 'medsl-precinct-2018',
+      detail: `guestbook;file=2018-nc-precinct-general.csv;doi=doi:10.7910/DVN/NVQYMG;url=${DATAVERSE}/api/access/datafile/6692617`,
+    });
+    await expect(loadMedslYear(ctx, 2018, 'AK')).resolves.toEqual({
+      status: 'needs_seed',
+      datasetId: 'medsl-precinct-2018',
+      detail: `guestbook;file=2018-ak-precinct-general.csv;doi=doi:10.7910/DVN/NVQYMG;url=${DATAVERSE}/api/access/datafile/6692597?format=original`,
+    });
+    expect(fetcher.requests.filter((request) => request.req.method === 'POST')).toEqual([]);
+  });
+});
+
+describe('stages and layouts the history files write', () => {
+  it("Georgia's GEN RUNOFF is a runoff and any other stage is kept as written", async () => {
+    expect(MEDSL_STAGE_ALIASES).toEqual({ 'GEN RUNOFF': 'RUNOFF' });
+    expect(medslStage(' gen  runoff ')).toBe('RUNOFF');
+    expect(medslStage('GEN RECOUNT')).toBe('GEN RECOUNT');
+    const header = MEDSL_COLUMNS.join(',');
+    const line = (stage: string) =>
+      `2022,${stage},FALSE,ZZ,US SENATE,,Fixture Alpha,DEMOCRAT,FALSE,7,1,2022-12-06,SENATE`;
+    const rows = (await collect(
+      [header, line('GEN RUNOFF'), line('GEN'), line('GEN RECOUNT')].join('\n'),
+      'ZZ',
+      2022,
+    )) as MedslRow[];
+    expect(rows.map((row) => row.stage)).toEqual(['RUNOFF', 'GEN', 'GEN RECOUNT']);
+  });
+
+  it("a header with a leading unnamed index column and quoted values (Louisiana's 2022 layout) is read", async () => {
+    const text = [
+      '"","precinct","office","votes","candidate","magnitude","year","state","state_po","state_fips","state_ic","state_cen","dataverse","special","stage","county_name","county_fips","jurisdiction_name","jurisdiction_fips","date","party_simplified","party_detailed","mode","writein","readme_check","district"',
+      '"1","01 01","US SENATE",40,"FIXTURE ALPHA",1,2022,"FIXTURE STATE","ZZ",99,99,99,"SENATE",FALSE,"GEN","FIXTURE",99001,"FIXTURE",99001,"2022-11-08","DEMOCRAT","DEMOCRAT","TOTAL",FALSE,FALSE,""',
+      '"2","01 01","ALDERMAN, CITY OF FIXTURE",29,"FIXTURE ""BRAVO"" CHARLIE",1,2022,"FIXTURE STATE","ZZ",99,99,99,"",FALSE,"GEN","FIXTURE",99001,"FIXTURE",99001,"2022-11-08","OTHER","INDEPENDENT","TOTAL",FALSE,FALSE,"003"',
+    ].join('\n');
+    expect(looksLikeMedslFile(Buffer.from(text))).toBe(true);
+    const rows = (await collect(text, 'ZZ', 2022)) as MedslRow[];
+    expect(
+      rows.map((row) => [row.office, row.candidate, row.votes, row.dataverse, row.district]),
+    ).toEqual([
+      ['US SENATE', 'FIXTURE ALPHA', 40, 'SENATE', ''],
+      ['ALDERMAN, CITY OF FIXTURE', 'FIXTURE "BRAVO" CHARLIE', 29, '', '003'],
+    ]);
+    expect(rows[0]?.precinctKey).toBe('99001|99001|01 01');
   });
 });
