@@ -1100,14 +1100,14 @@ government_types:
           count:
             value: 1
             source_url: 'https://www.charlestoncounty.gov/elected/'
-            quote: 'Elected Officials Auditor Clerk of Court Coroner County Council Probate Judge Register of Deeds Sheriff Solicitor Treasurer'
+            quote: "Elected Officials' Bios Auditor Clerk of Court Coroner Probate Judge Register of Deeds (ROD) Sheriff Solicitor Treasurer"
             citation: 'Charleston County, Elected Officials'
           district_count: null
           label_pattern: null
         body_size:
           value: 1
           source_url: 'https://www.charlestoncounty.gov/elected/'
-          quote: 'Elected Officials Auditor Clerk of Court Coroner County Council Probate Judge Register of Deeds Sheriff Solicitor Treasurer'
+          quote: "Elected Officials' Bios Auditor Clerk of Court Coroner Probate Judge Register of Deeds (ROD) Sheriff Solicitor Treasurer"
           citation: 'Charleston County, Elected Officials'
         stagger: []
         term_years: null
