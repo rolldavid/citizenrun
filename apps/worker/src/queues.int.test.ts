@@ -236,6 +236,9 @@ describe('the queue registry', () => {
       'reports.sla': ['stately', 120, 1800, 300, null],
       'ai.ledger-sync': ['stately', 120, 1800, 300, null],
       'replay.log': ['standard', 60, 1800, 120, null],
+      'suggestions.build': ['stately', 600, 3600, 7200, 60],
+      'affinity.decay': ['stately', 600, 3600, 3600, 60],
+      'partitions.ensure': ['stately', 300, 3600, 300, null],
       'money.poll': ['singleton', 60, 900, 300, null],
       'money.load': ['singleton', 300, 3600, 14400, 60],
       'record-reports.export': ['stately', 300, 3600, 600, null],
@@ -708,6 +711,9 @@ describe('the queue registry', () => {
         ['S-reports.sla.hourly', '10 * * * *', 'skip'],
         ['S-reports.sla.digest', '2 14 * * *', 'once'],
         ['S-ai.ledger-sync', '20 * * * *', 'skip'],
+        ['S-suggestions.build', '20 9 * * *', 'once'],
+        ['S-affinity.decay', '25 10 * * *', 'once'],
+        ['S-partitions.ensure', '35 6 * * *', 'once'],
         ['S-money.poll', '45 * * * *', 'skip'],
         ['S-record-reports.export', '40 5 * * *', 'once'],
         ['S-record-overrides.export', '45 5 * * *', 'once'],
@@ -1005,6 +1011,7 @@ describe('the account job queues and schedules', () => {
         (schedule) => schedule.name !== 'cleanup.retention' && schedule.name !== 'reports.sla',
       );
       expect(others.map((schedule) => schedule.name).sort()).toEqual([
+        'affinity.decay',
         'ai.ledger-sync',
         'backup.check',
         'bundle.poll',
@@ -1018,12 +1025,14 @@ describe('the account job queues and schedules', () => {
         'money.poll',
         'notify.deadlines',
         'ops.heartbeat',
+        'partitions.ensure',
         'record-overrides.export',
         'record-reports.export',
         'record-reports.sla',
         'records.poll',
         'score.issues',
         'score.offices',
+        'suggestions.build',
       ]);
       for (const schedule of others) {
         expect(schedule.key).toBe('');
@@ -1838,6 +1847,127 @@ describe('the moderation queues and schedule', () => {
       expect(SCHEDULE_REGISTRY.find((entry) => entry.queue === 'moderate.sweep')?.id).toBe(
         'S-moderate.sweep',
       );
+    } finally {
+      for (const entry of SCHEDULE_REGISTRY) {
+        await boss.unschedule(entry.queue, entry.key);
+      }
+    }
+  });
+});
+
+describe('the feed job queues and schedules', () => {
+  const FEED_QUEUES = [
+    'suggestions.build',
+    'affinity.decay',
+    'partitions.ensure',
+  ] as const satisfies readonly JobName[];
+
+  it('the milestone 6 queues and schedules', async () => {
+    const registry = QUEUE_REGISTRY.filter((definition) =>
+      (FEED_QUEUES as readonly string[]).includes(definition.name),
+    );
+    // One registry entry each, in JOB_NAMES order.
+    expect(registry.map((definition) => definition.name)).toEqual([...FEED_QUEUES]);
+
+    const boss = await startBoss();
+    for (const name of FEED_QUEUES) {
+      await boss.deleteQueue(name);
+    }
+    const workOptions = new Map<string, unknown>();
+    vi.spyOn(boss, 'work').mockImplementation((name: string, options: unknown) => {
+      workOptions.set(name, options);
+      return Promise.resolve(`fixture-worker-${name}`);
+    });
+    await registerQueues(boss, await runtimeFor(boss), registry);
+
+    // Written out, not read from QUEUE_OPTIONS, so a changed value fails here.
+    const expected = {
+      'suggestions.build': { delay: 600, max: 3600, expire: 7200, heartbeat: 60 },
+      'affinity.decay': { delay: 600, max: 3600, expire: 3600, heartbeat: 60 },
+      'partitions.ensure': { delay: 300, max: 3600, expire: 300, heartbeat: null },
+    } as const;
+    for (const name of FEED_QUEUES) {
+      const queue = await boss.getQueue(name);
+      const row = expected[name];
+      expect({
+        name,
+        policy: queue?.policy,
+        retryLimit: queue?.retryLimit,
+        retryBackoff: queue?.retryBackoff,
+        retryDelay: queue?.retryDelay,
+        retryDelayMax: queue?.retryDelayMax,
+        expireInSeconds: queue?.expireInSeconds,
+        heartbeatSeconds: queue?.heartbeatSeconds ?? null,
+        deleteAfterSeconds: queue?.deleteAfterSeconds,
+        deadLetter: queue?.deadLetter,
+      }).toEqual({
+        name,
+        policy: 'stately',
+        retryLimit: 2,
+        retryBackoff: true,
+        retryDelay: row.delay,
+        retryDelayMax: row.max,
+        expireInSeconds: row.expire,
+        heartbeatSeconds: row.heartbeat,
+        deleteAfterSeconds: 86400,
+        deadLetter: 'ops.dead',
+      });
+      expect(workOptions.get(name)).toEqual({
+        batchSize: 1,
+        includeMetadata: true,
+        localConcurrency: 1,
+        pollingIntervalSeconds: 10,
+      });
+    }
+
+    try {
+      await registerSchedules(boss, testLogger());
+      const found = (await boss.getSchedules())
+        .filter((schedule) => (FEED_QUEUES as readonly string[]).includes(schedule.name))
+        .sort((left, right) => left.name.localeCompare(right.name))
+        .map((schedule) => ({
+          name: schedule.name,
+          cron: schedule.cron,
+          data: schedule.data,
+          key: schedule.key,
+          timezone: schedule.timezone,
+          missed: schedule.options?.missed,
+          singletonKey: schedule.options?.singletonKey,
+        }));
+      expect(found).toEqual([
+        {
+          name: 'affinity.decay',
+          cron: '25 10 * * *',
+          data: {},
+          key: '',
+          timezone: 'UTC',
+          missed: 'once',
+          singletonKey: undefined,
+        },
+        {
+          name: 'partitions.ensure',
+          cron: '35 6 * * *',
+          data: {},
+          key: '',
+          timezone: 'UTC',
+          missed: 'once',
+          singletonKey: undefined,
+        },
+        {
+          name: 'suggestions.build',
+          cron: '20 9 * * *',
+          data: {},
+          key: '',
+          timezone: 'UTC',
+          missed: 'once',
+          singletonKey: undefined,
+        },
+      ]);
+      expect(
+        SCHEDULE_REGISTRY.filter((entry) =>
+          (FEED_QUEUES as readonly string[]).includes(entry.queue),
+        ).map((entry) => entry.id),
+      ).toEqual(['S-suggestions.build', 'S-affinity.decay', 'S-partitions.ensure']);
     } finally {
       for (const entry of SCHEDULE_REGISTRY) {
         await boss.unschedule(entry.queue, entry.key);

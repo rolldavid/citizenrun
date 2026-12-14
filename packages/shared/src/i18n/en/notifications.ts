@@ -201,6 +201,10 @@ export const notifications = {
       subject: '[{{appName}} {{env}}] The database passed 15 GB',
       body: 'The database is {{gb}} GB, {{pct}} of the volume.',
     },
+    partitionMissing: {
+      subject: "[{{appName}} {{env}}] Next month's partition is missing: {{table}}",
+      body: "partitions.ensure could not create next month's partition of {{table}}. Inserts fail at the turn of the month without it.",
+    },
     bundleStale: {
       subject: '[{{appName}} {{env}}] No new data bundle for {{hoursSince}} hours',
       body: 'No full data bundle has loaded for {{hoursSince}} hours. Check the pipeline workflows.',

@@ -334,6 +334,23 @@ describe('renderOpsAlert', () => {
     expect(tenths.text.split('\n')[0]).toBe('The database is 15.3 GB, 31% of the volume.');
   });
 
+  it('renders the partition alert', () => {
+    const rendered = renderOpsAlert(
+      { kind: 'partition_missing', values: { table: 'feed_events' }, env: 'staging' },
+      t,
+    );
+    expect(rendered.subject).toBe(
+      `[${BRAND.displayName} staging] Next month's partition is missing: feed_events`,
+    );
+    expect(rendered.text.split('\n')[0]).toBe(
+      "partitions.ensure could not create next month's partition of feed_events. Inserts fail at the turn of the month without it.",
+    );
+    for (const part of [rendered.subject, rendered.text, rendered.html]) {
+      expect(part).not.toContain('{{');
+      expect(part).not.toContain('opsAlert');
+    }
+  });
+
   it('renders the bundle alerts', () => {
     const bundleId = '0195d2c4-0000-7000-8000-000000000002';
     const version = '20270115T060000Z-full';
