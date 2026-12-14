@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-06-24 08:26:48.76583+00",
+      "2026-10-17 00:26:04.683489+00",
+      "{}",
+      "ocd-vote/5bf0fd2c-ba52-4283-8eac-e21e811a354c",
+      "House Vote #16 - 2026 Special Session",
+      "Previous Local Calendar",
+      "{passage}",
+      "2026-06-23",
+      "pass",
+      "ocd-bill/55132ae6-7390-4a03-bd15-5c148150a6d3",
+      null,
+      "5f2a395b-dc91-4367-93af-189093cd8af4",
+      "ocd-organization/f94ae35f-f161-4599-b603-e7737dc8c93f",
+      "0",
+      "HB 70 in 2026_ss#2026-06-23#House Vote #16 - 2026 Special Session"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "f1d2434a-0ecb-4d0b-876e-c7c010e2ddc0",
+        "yes",
+        "97",
+        "ocd-vote/5bf0fd2c-ba52-4283-8eac-e21e811a354c"
+      ],
+      [
+        "38ad25ae-cd3a-442b-b434-6ac65f87944c",
+        "no",
+        "72",
+        "ocd-vote/5bf0fd2c-ba52-4283-8eac-e21e811a354c"
+      ],
+      [
+        "f014abbb-620e-4dfc-a1d5-872288ddd59f",
+        "other",
+        "10",
+        "ocd-vote/5bf0fd2c-ba52-4283-8eac-e21e811a354c"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-06-18 17:19:30.42256+00",
+      "2026-11-26 00:23:38.580779+00",
+      "{\"guid\": 74838}",
+      "ocd-bill/55132ae6-7390-4a03-bd15-5c148150a6d3",
+      "HB 70",
+      "Toombs County; ad valorem tax; provide homestead exemption",
+      "{bill}",
+      "{}",
+      "ocd-organization/f94ae35f-f161-4599-b603-e7737dc8c93f",
+      "5f2a395b-dc91-4367-93af-189093cd8af4",
+      "2026-06-17",
+      "2026-06-23",
+      "House Lost Reconsidered Bill/Resolution",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "a1144196-87fd-4eed-984b-dae3195f8783",
+        "LC 61 0549/a",
+        "",
+        "ocd-bill/55132ae6-7390-4a03-bd15-5c148150a6d3",
+        "{\"_version_id\": 3, \"_internal_document_id\": 249443}",
+        ""
+      ],
+      [
+        "c479cd51-d65f-41c1-87d1-502372aa6fee",
+        "Local Ad",
+        "",
+        "ocd-bill/55132ae6-7390-4a03-bd15-5c148150a6d3",
+        "{\"_version_id\": 2, \"_internal_document_id\": 249574}",
+        ""
+      ]
+    ]
+  }
+}

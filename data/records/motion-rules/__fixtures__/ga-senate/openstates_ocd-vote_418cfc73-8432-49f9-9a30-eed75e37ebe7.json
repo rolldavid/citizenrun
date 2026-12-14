@@ -1,0 +1,194 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-11-19 10:00:36.931468+00",
+      "2026-11-19 10:00:36.93149+00",
+      "{}",
+      "ocd-vote/418cfc73-8432-49f9-9a30-eed75e37ebe7",
+      "Senate Vote #984 - 2025-2026 Regular Session",
+      "MOTION TO PRINT",
+      "{}",
+      "2026-04-03",
+      "fail",
+      "ocd-bill/243ea22f-7478-4f59-947a-b86add1a8425",
+      null,
+      "a1cf08ff-31aa-4da1-ba16-d4192184be05",
+      "ocd-organization/3b9777f2-c2fb-48e1-83bf-66fc7a17492e",
+      "0",
+      "HB 297 in 2025_26#2026-04-03#Senate Vote #984 - 2025-2026 Regular Session"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "abe1b89d-5b22-4d4b-a07c-7c7ad4102e60",
+        "yes",
+        "21",
+        "ocd-vote/418cfc73-8432-49f9-9a30-eed75e37ebe7"
+      ],
+      [
+        "ca47ee53-c471-4742-a622-f8fb33d4f126",
+        "no",
+        "32",
+        "ocd-vote/418cfc73-8432-49f9-9a30-eed75e37ebe7"
+      ],
+      [
+        "c1b4382d-7a41-42db-8788-29b0a99d4827",
+        "other",
+        "1",
+        "ocd-vote/418cfc73-8432-49f9-9a30-eed75e37ebe7"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-06 06:24:54.592711+00",
+      "2026-11-19 08:58:44.988226+00",
+      "{\"guid\": 69971}",
+      "ocd-bill/243ea22f-7478-4f59-947a-b86add1a8425",
+      "HB 297",
+      "Ad valorem tax; define multipurpose off-highway vehicle; provisions",
+      "{bill}",
+      "{\"CONSERVATION AND NATURAL RESOURCES\",\"HIGHWAYS, BRIDGES, AND FERRIES\",\"LOCAL GOVERNMENT\",\"MOTOR VEHICLES AND TRAFFIC\",\"PUBLIC OFFICERS AND EMPLOYEES\",\"REVENUE AND TAXATION\",\"STATE GOVERNMENT\"}",
+      "ocd-organization/f94ae35f-f161-4599-b603-e7737dc8c93f",
+      "a1cf08ff-31aa-4da1-ba16-d4192184be05",
+      "2025-02-05",
+      "2026-05-12",
+      "Effective Date",
+      "2026-03-31",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"Act 708\", \"effective\": null, \"publication\": \"Acts of Georgia, 2026\", \"citation_type\": \"chapter\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "b752bc3c-b785-4164-acb5-39c8f251fec4",
+        "HB 297/AP*",
+        "",
+        "ocd-bill/243ea22f-7478-4f59-947a-b86add1a8425",
+        "{\"_version_id\": 17, \"_internal_document_id\": 249083}",
+        ""
+      ],
+      [
+        "fe22da28-1aca-4912-9586-d45a7fb11b35",
+        "Floor Amendment AM 39 0549",
+        "",
+        "ocd-bill/243ea22f-7478-4f59-947a-b86add1a8425",
+        "{\"_version_id\": 16, \"_internal_document_id\": 248743}",
+        ""
+      ],
+      [
+        "de776fe2-32e6-45dc-8f0c-1720d13a4dd6",
+        "Sen Floor Amend 2 AM 39 0570",
+        "",
+        "ocd-bill/243ea22f-7478-4f59-947a-b86add1a8425",
+        "{\"_version_id\": 14, \"_internal_document_id\": 249030}",
+        ""
+      ],
+      [
+        "628efd80-b3a3-4f35-b96c-555368d5f626",
+        "Sen Floor Amend 1 AM 39 0565",
+        "",
+        "ocd-bill/243ea22f-7478-4f59-947a-b86add1a8425",
+        "{\"_version_id\": 12, \"_internal_document_id\": 249017}",
+        ""
+      ],
+      [
+        "9c98e003-6bdd-4561-93f8-b08ee8cb6296",
+        "SCSFA to HB 297",
+        "",
+        "ocd-bill/243ea22f-7478-4f59-947a-b86add1a8425",
+        "{\"_version_id\": 10, \"_internal_document_id\": 248574}",
+        ""
+      ],
+      [
+        "95d62db4-3e18-4a85-9f8d-9e3ef33532e2",
+        "Sen Ctee Sub LC 39 5123",
+        "",
+        "ocd-bill/243ea22f-7478-4f59-947a-b86add1a8425",
+        "{\"_version_id\": 9, \"_internal_document_id\": 247373}",
+        ""
+      ],
+      [
+        "4484593f-3eee-4742-9a11-ba633fee83e1",
+        "Sen Floor Amend 3",
+        "",
+        "ocd-bill/243ea22f-7478-4f59-947a-b86add1a8425",
+        "{\"_version_id\": 6, \"_internal_document_id\": 248566}",
+        ""
+      ],
+      [
+        "0b5801fa-c95f-4dc5-9e15-2abeb67946fd",
+        "Sen Floor Amend 2",
+        "",
+        "ocd-bill/243ea22f-7478-4f59-947a-b86add1a8425",
+        "{\"_version_id\": 5, \"_internal_document_id\": 248565}",
+        ""
+      ],
+      [
+        "d6cd34ab-d515-4d82-989c-6b17fc0e5270",
+        "Sen Floor Amend 1 AM 39 0539",
+        "",
+        "ocd-bill/243ea22f-7478-4f59-947a-b86add1a8425",
+        "{\"_version_id\": 4, \"_internal_document_id\": 248518}",
+        ""
+      ],
+      [
+        "4dbf5ea9-1a07-4c11-812f-3a0ac84cab79",
+        "LC 39 4573/a",
+        "",
+        "ocd-bill/243ea22f-7478-4f59-947a-b86add1a8425",
+        "{\"_version_id\": 2, \"_internal_document_id\": 231503}",
+        ""
+      ]
+    ]
+  }
+}

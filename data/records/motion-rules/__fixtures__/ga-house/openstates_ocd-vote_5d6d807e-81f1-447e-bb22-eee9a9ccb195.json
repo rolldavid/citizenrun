@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-01-13 07:54:58.184652+00",
+      "2026-11-19 09:48:30.53025+00",
+      "{}",
+      "ocd-vote/5d6d807e-81f1-447e-bb22-eee9a9ccb195",
+      "House Vote #455 - 2025-2026 Regular Session",
+      "Adjournment",
+      "{}",
+      "2026-01-12",
+      "pass",
+      "ocd-bill/a6355158-15ed-45b0-9055-f1d5130f9119",
+      null,
+      "a1cf08ff-31aa-4da1-ba16-d4192184be05",
+      "ocd-organization/f94ae35f-f161-4599-b603-e7737dc8c93f",
+      "0",
+      "HR 998 in 2025_26#2026-01-12#House Vote #455 - 2025-2026 Regular Session"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "0b38f1a7-c82f-4690-86ce-ccee52bf3787",
+        "yes",
+        "150",
+        "ocd-vote/5d6d807e-81f1-447e-bb22-eee9a9ccb195"
+      ],
+      [
+        "6f6fa5eb-3e25-4c53-8810-dd5d1c5c075e",
+        "no",
+        "27",
+        "ocd-vote/5d6d807e-81f1-447e-bb22-eee9a9ccb195"
+      ],
+      [
+        "918a878c-ec67-43ab-a462-3342dd3135a9",
+        "other",
+        "1",
+        "ocd-vote/5d6d807e-81f1-447e-bb22-eee9a9ccb195"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-13 07:29:24.318267+00",
+      "2026-11-19 09:08:06.483989+00",
+      "{\"guid\": 72128}",
+      "ocd-bill/a6355158-15ed-45b0-9055-f1d5130f9119",
+      "HR 998",
+      "Adjournment; relative to",
+      "{resolution}",
+      "{\"GENERAL ASSEMBLY\"}",
+      "ocd-organization/f94ae35f-f161-4599-b603-e7737dc8c93f",
+      "a1cf08ff-31aa-4da1-ba16-d4192184be05",
+      "2026-01-12",
+      "2026-01-12",
+      "Senate Transmitted House",
+      "2026-01-12",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "56059c75-cd27-4f15-bb8a-386b37a0b5ac",
+        "LC 33 9848/a",
+        "",
+        "ocd-bill/a6355158-15ed-45b0-9055-f1d5130f9119",
+        "{\"_version_id\": 2, \"_internal_document_id\": 239610}",
+        ""
+      ]
+    ]
+  }
+}

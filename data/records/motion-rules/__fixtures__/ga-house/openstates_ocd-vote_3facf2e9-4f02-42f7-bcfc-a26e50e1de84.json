@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-02-28 07:10:28.742672+00",
+      "2026-11-19 09:50:35.014142+00",
+      "{}",
+      "ocd-vote/3facf2e9-4f02-42f7-bcfc-a26e50e1de84",
+      "House Vote #112 - 2025-2026 Regular Session",
+      "Move from P&CH to Hth",
+      "{}",
+      "2025-02-27",
+      "pass",
+      "ocd-bill/d1e91208-3e82-476e-ace6-f53bc537ff8e",
+      null,
+      "a1cf08ff-31aa-4da1-ba16-d4192184be05",
+      "ocd-organization/f94ae35f-f161-4599-b603-e7737dc8c93f",
+      "0",
+      "HB 520 in 2025_26#2025-02-27#House Vote #112 - 2025-2026 Regular Session"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "6fe50f65-e96a-4157-895f-a35bb10fa89d",
+        "yes",
+        "95",
+        "ocd-vote/3facf2e9-4f02-42f7-bcfc-a26e50e1de84"
+      ],
+      [
+        "afad9020-8067-4eeb-a8d1-61c929af446e",
+        "no",
+        "62",
+        "ocd-vote/3facf2e9-4f02-42f7-bcfc-a26e50e1de84"
+      ],
+      [
+        "4a21e3e4-5419-42fe-b9bb-be0302dd2662",
+        "other",
+        "23",
+        "ocd-vote/3facf2e9-4f02-42f7-bcfc-a26e50e1de84"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-20 06:46:55.225626+00",
+      "2026-11-19 08:52:01.05186+00",
+      "{\"guid\": 70500}",
+      "ocd-bill/d1e91208-3e82-476e-ace6-f53bc537ff8e",
+      "HB 520",
+      "Georgia Licensed Midwife Act; enact",
+      "{bill}",
+      "{HEALTH,\"PROFESSIONS AND BUSINESSES\"}",
+      "ocd-organization/f94ae35f-f161-4599-b603-e7737dc8c93f",
+      "a1cf08ff-31aa-4da1-ba16-d4192184be05",
+      "2025-02-19",
+      "2025-02-27",
+      "House Withdrawn, Recommitted",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "8e2dec12-6ec8-47cf-a3e8-0fc169dba29f",
+        "LC 55 0511/a",
+        "",
+        "ocd-bill/d1e91208-3e82-476e-ace6-f53bc537ff8e",
+        "{\"_version_id\": 2, \"_internal_document_id\": 232946}",
+        ""
+      ]
+    ]
+  }
+}
