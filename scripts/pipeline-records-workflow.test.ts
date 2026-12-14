@@ -305,6 +305,7 @@ describe('pipeline-records workflow', () => {
       'money-raw',
       'money-build',
       'money-bundle',
+      'money-state',
     ]);
     expect(Object.keys(dispatchInputs(MONEY))).toEqual([
       'command',
@@ -312,6 +313,7 @@ describe('pipeline-records workflow', () => {
       'from',
       'committee',
       'dry_run',
+      'state',
     ]);
     const dispatch = job(MONEY, 'dispatch');
     expect(condition(dispatch)).toBe(
@@ -328,6 +330,7 @@ describe('pipeline-records workflow', () => {
       'money-raw --backfill',
       'money-build',
       'money-bundle',
+      'money-state',
     ]);
     expect(script).not.toContain('money-notice-list');
   });

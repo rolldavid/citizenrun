@@ -2375,7 +2375,7 @@
   robots_checked_on: 2026-12-10
   ci_status: unknown
   state: WA
-  notes: 'terms conflict: "CONDITION OF RELEASE: This publication constitutes a list of individuals prepared by the Washington State Public Disclosure Commission and may not be used for commercial purposes"; not used until a decision. Read through the fetcher on 2026-12-10: ?$limit=1 answered one record with the keys below; the metadata https://data.wa.gov/api/views/kv7h-kjye.json gives the licence Public Domain and the attribution "Public Disclosure Commission", and its description ends with the condition of release quoted above. data.wa.gov''s footer links Contact Us, User Resources, Privacy, Accessibility and Records and no Terms of Use page, so the dataset page is the terms_url. robots.txt allows the resource path. search_page: https://www.pdc.wa.gov/political-disclosure-reporting-data; hosts: data.wa.gov, www.pdc.wa.gov, my.pdc.wa.gov'
+  notes: 'terms conflict: "CONDITION OF RELEASE: This publication constitutes a list of individuals prepared by the Washington State Public Disclosure Commission and may not be used for commercial purposes"; not used until a decision. Read through the fetcher on 2026-12-10: ?$limit=1 answered one record with the keys below; the metadata https://data.wa.gov/api/views/kv7h-kjye.json gives the licence Public Domain and the attribution "Public Disclosure Commission", and its description ends with the condition of release quoted above. data.wa.gov''s footer links Contact Us, User Resources, Privacy, Accessibility and Records and no Terms of Use page, so the dataset page is the terms_url. robots.txt allows the resource path. search_page: https://www.pdc.wa.gov/political-disclosure-reporting-data; hosts: data.wa.gov, www.pdc.wa.gov, my.pdc.wa.gov. legislative_district was added to fields on 2026-12-13 from the dataset metadata''s column list, which the adapter''s field check reads.'
   hosts: [data.wa.gov]
   fetch_class: api
   fields:
@@ -2391,6 +2391,7 @@
     - jurisdiction
     - jurisdiction_county
     - jurisdiction_type
+    - legislative_district
     - election_year
     - amount
     - cash_or_in_kind
@@ -2424,7 +2425,7 @@
   robots_checked_on: 2026-12-10
   ci_status: unknown
   state: WA
-  notes: 'terms conflict: "CONDITION OF RELEASE: This publication constitutes a list of individuals prepared by the Washington State Public Disclosure Commission and may not be used for commercial purposes"; not used until a decision. Read through the fetcher on 2026-12-10: ?$limit=1 answered one record with the keys below; the metadata https://data.wa.gov/api/views/67cp-h962.json gives the licence Public Domain and the attribution "Washington State Public Disclosure Commission", and its description ends with the condition of release quoted above. data.wa.gov''s footer links Contact Us, User Resources, Privacy, Accessibility and Records and no Terms of Use page, so the dataset page is the terms_url. robots.txt allows the resource path. search_page: https://www.pdc.wa.gov/political-disclosure-reporting-data; hosts: data.wa.gov, www.pdc.wa.gov, my.pdc.wa.gov'
+  notes: 'terms conflict: "CONDITION OF RELEASE: This publication constitutes a list of individuals prepared by the Washington State Public Disclosure Commission and may not be used for commercial purposes"; not used until a decision. Read through the fetcher on 2026-12-10: ?$limit=1 answered one record with the keys below; the metadata https://data.wa.gov/api/views/67cp-h962.json gives the licence Public Domain and the attribution "Washington State Public Disclosure Commission", and its description ends with the condition of release quoted above. data.wa.gov''s footer links Contact Us, User Resources, Privacy, Accessibility and Records and no Terms of Use page, so the dataset page is the terms_url. robots.txt allows the resource path. search_page: https://www.pdc.wa.gov/political-disclosure-reporting-data; hosts: data.wa.gov, www.pdc.wa.gov, my.pdc.wa.gov. candidate_committee_id, candidate_filer_id, candidate_office_type, portion_of_amount and for_or_against were added to fields on 2026-12-13 from the dataset metadata''s column list, which the adapter''s field check reads.'
   hosts: [data.wa.gov]
   fetch_class: api
   fields:
@@ -2446,6 +2447,11 @@
     - total_cycle
     - total_this_report
     - expenditure_amount
+    - candidate_committee_id
+    - candidate_filer_id
+    - candidate_office_type
+    - portion_of_amount
+    - for_or_against
     - expenditure_description
     - date_expense_obligated
     - date_advertising_presented

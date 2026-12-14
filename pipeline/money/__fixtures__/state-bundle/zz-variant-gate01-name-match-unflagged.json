@@ -1,0 +1,9 @@
+{
+  "gate": "money_gate_01",
+  "state": "LA",
+  "file": "money_receipts",
+  "row": "LA:2023:LA-1:state:LA:fixture-energy-council:state_direct",
+  "set": {
+    "matched_by_name": false
+  }
+}

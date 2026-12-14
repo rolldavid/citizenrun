@@ -105,6 +105,7 @@ function originKind(origin: StageId, meta: FieldMetaRow | undefined): EvidenceKi
     case 's07-money-conduits':
     case 's07-money-raw':
     case 's07-funding':
+    case 's07-money-state':
     case 's07-registration':
     case 's08-filings':
     case 's05-finance-reports':

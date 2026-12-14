@@ -1,0 +1,13 @@
+{
+  "url": "https://data.wa.gov/resource/67cp-h962.json?%24select=*&%24where=election_year%3D2024+AND+candidate_office_type%3D%27Legislative%27+AND+%28candidate_committee_id+in%28%2731714%27%2C%2726387%27%2C%2736466%27%29+OR+candidate_filer_id+in%28%27BRAUJ++532%27%2C%27SCHMJ++111%27%29%29&%24order=id&%24limit=2000",
+  "fetchedAt": "2026-12-14T06:14:24.455Z",
+  "sha256": "3b7cf8e5e53ff3a432ca1bf1c3c8ff51412f65af31f601b03d3b69316aa4d109",
+  "contentType": "application/json;charset=utf-8",
+  "originalSha256": "af5e9be73ca3d1024ec908429cb073e2ef27cc3c1d79f762a065aeef7545a1fa",
+  "transformations": [
+    "cut to 5 rows of the ie.json campaigns whose sponsor_name holds an organisation word",
+    "ids replaced by FIXTURE-<n>",
+    "redacted: sponsor_{address,city,state,zip} replaced by fixture values",
+    "vendor and funder names became Fixture Person; a sponsor_name without an organisation word became Fixture Organisation"
+  ]
+}
