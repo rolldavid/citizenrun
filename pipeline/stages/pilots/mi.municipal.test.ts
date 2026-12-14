@@ -201,6 +201,32 @@ describe('Michigan municipal family', () => {
     expect(rows(MACOMB)).toEqual(board('Macomb township', null));
   });
 
+  it('a charter township the listing names but whose name lacks the word takes four trustees', () => {
+    // The Census listing's political code is CHARTER TOWNSHIP for Chesterfield township and twelve
+    // others whose TIGER name is "<name> township"; Caledonia and Homer are left out, since two
+    // townships share each name.
+    const township = fragment.template.government_types.find((t) => t.key === 'township');
+    const pattern = (key: string) =>
+      new RegExp(township?.offices.find((o) => o.key === key)?.applies_to?.name_pattern ?? '$^');
+    const charter = pattern('mi-muni-charter-township-trustees');
+    const generalLaw = pattern('mi-muni-township-trustees');
+    for (const name of [
+      'Clinton charter township',
+      'Chesterfield township',
+      'East China township',
+    ]) {
+      expect([charter.test(name), generalLaw.test(name)], name).toEqual([true, false]);
+    }
+    for (const name of [
+      'Ray township',
+      'Macomb township',
+      'Caledonia township',
+      'Homer township',
+    ]) {
+      expect([charter.test(name), generalLaw.test(name)], name).toEqual([false, true]);
+    }
+  });
+
   it('township officers are elected in 2028, on each party primary', () => {
     for (const [key, name] of [
       [RAY, 'Ray township'],

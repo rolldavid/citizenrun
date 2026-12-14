@@ -174,7 +174,7 @@ government_types:
       - key: mi-muni-township-trustees
         office_type: township-board
         applies_to:
-          name_pattern: ^(?!.* charter township$).* township$
+          name_pattern: ^(?!(.* charter|Gun Plain|Mount Morris|Mundy|Alpine|Raisin|Chesterfield|Frenchtown|Eureka|Vienna|East China|China|Scio|Northville) township$).* township$
           population_min: null
           population_max: 4999
         title: '{jurisdiction} Trustee'
@@ -233,7 +233,7 @@ government_types:
       - key: mi-muni-charter-township-trustees
         office_type: township-board
         applies_to:
-          name_pattern: ' charter township$'
+          name_pattern: ^(.* charter|Gun Plain|Mount Morris|Mundy|Alpine|Raisin|Chesterfield|Frenchtown|Eureka|Vienna|East China|China|Scio|Northville) township$
           population_min: null
           population_max: null
         title: '{jurisdiction} Trustee'
