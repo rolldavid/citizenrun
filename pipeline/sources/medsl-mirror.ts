@@ -203,6 +203,8 @@ export async function loadMirrorFile(
   await readEditionRecord(ctx, request.datasetId, request.edition);
   let member = run.checked.get(result.key);
   if (member === undefined) {
+    // Any failure to read the stored zip counts as another file: it is deleted, so the next run
+    // fetches it whole instead of keeping a broken copy through conditional requests.
     const digest = await memberDigest(ctx, result.key).catch(() => null);
     member = digest !== null && digest.md5 === request.md5.toLowerCase() ? digest.member : null;
     run.checked.set(result.key, member);
