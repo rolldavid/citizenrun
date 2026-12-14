@@ -1,0 +1,333 @@
+schema_version: 1
+state: 'WI'
+special_districts:
+  # Joint fire departments and fire and EMS districts formed by contract between municipalities
+  # (Wis. Stat. 66.0301): the contract provides how the commissioners are selected, so no member is
+  # chosen by the voters. No chapter of the statutes read creates a fire district with an elected
+  # board.
+  - key: 'joint-fire-department'
+    enabling_statute:
+      value: 'Wis. Stat. 66.0301 (intergovernmental cooperation; a commission created by contract)'
+      source_url: 'https://docs.legis.wisconsin.gov/document/statutes/66.0301'
+      quote: 'Subject to s. 59.794 (2), and in addition to the provisions of any other statutes specifically authorizing cooperation between municipalities, unless those statutes specifically exclude action under this section, any municipality may contract with other municipalities and with federally recognized Indian tribes and bands in this state, for the receipt or furnishing of services or the joint exercise of any power or duty required or authorized by law.'
+      citation: 'Wis. Stat. 66.0301(2)'
+    elected:
+      value: false
+      source_url: 'https://docs.legis.wisconsin.gov/document/statutes/66.0301'
+      quote: 'Any contract under sub. (2) may provide a plan for administration of the function or project, which may include but is not limited to provisions as to proration of the expenses involved, deposit and disbursement of funds appropriated, submission and approval of budgets, creation of a commission, selection and removal of commissioners, and formation and letting of contracts.'
+      citation: 'Wis. Stat. 66.0301(3)'
+    classifier:
+      function_names:
+        - '24 - LOCAL FIRE PROTECTION'
+      name_patterns: []
+    offices: []
+  # Joint local water authorities (Wis. Stat. 66.0823): directors appointed by the contracting
+  # local governments.
+  - key: 'water-authority'
+    enabling_statute:
+      value: 'Wis. Stat. 66.0823 (joint local water authorities; the board in 66.0823(4)(c))'
+      source_url: 'https://docs.legis.wisconsin.gov/document/statutes/66.0823'
+      quote: 'Any local governmental unit in this state may contract with one or more local governmental units in this state or federally recognized Indian tribes or bands located in the state to establish a separate governmental entity, to be known as a joint local water authority, to jointly produce, treat, store, transmit, distribute, purchase, sell or exchange water, in whole or in part for the benefit of the contracting parties.'
+      citation: 'Wis. Stat. 66.0823(3)(a)'
+    elected:
+      value: false
+      source_url: 'https://docs.legis.wisconsin.gov/document/statutes/66.0823'
+      quote: 'The contracting parties shall appoint the members of the board of directors.'
+      citation: 'Wis. Stat. 66.0823(4)(c)'
+    classifier:
+      function_names:
+        - '91 - WATER SUPPLY UTILITY'
+      name_patterns:
+        - 'water authority$'
+    offices: []
+  # Town sanitary districts (Wis. Stat. 60.70 to 60.79), the state's water and sewer districts: the
+  # town board appoints the 3 or 5 commissioners, provides for their election at the spring
+  # election, or sits as the commission itself (60.74(1), 60.75(1)). Which districts elect is each
+  # town board's choice, recorded in no statewide list read, so the block has no office entry and
+  # each district takes the placeholder office ("not known yet") of PIPE-expand step 3.
+  - key: 'town-sanitary-district'
+    enabling_statute:
+      value: 'Wis. Stat. 60.70 to 60.79 (town sanitary districts; the commissioners in 60.74 and 60.75)'
+      source_url: 'https://docs.legis.wisconsin.gov/document/statutes/60.71'
+      quote: 'The town board may establish one or more town sanitary districts under this section.'
+      citation: 'Wis. Stat. 60.71(1)(a)'
+    elected:
+      value: true
+      source_url: 'https://docs.legis.wisconsin.gov/document/statutes/60.74'
+      quote: 'After the first commissioners are elected, all subsequent commissioners shall be elected at a regular spring election.'
+      citation: 'Wis. Stat. 60.74(3)(b)'
+    classifier:
+      function_names:
+        - '80 - SEWERAGE'
+        - '98 - SEWERAGE AND WATER SUPPLY'
+        - '91 - WATER SUPPLY UTILITY'
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+        - '59 - OTHER NATURAL RESOURCES'
+      name_patterns:
+        - 'sanitary district'
+    offices: []
+  # Public inland lake protection and rehabilitation districts (Wis. Stat. chapter 33, subchapter
+  # IV): of the board, one member is appointed by the county board and one by the town, village or
+  # city (33.28(2)(a), (b)); three, or five where an annual meeting so decides (33.28(2m)(a)), are
+  # elected by secret ballot by the electors and property owners attending the annual meeting
+  # (33.28(2)(c), 33.30(3)(a)). The electors vote, so the block is elected; the meeting's date is
+  # set by each district between May 22 and September 8 (33.30(1)), so no statewide date exists
+  # and no paper is filed (D-330).
+  - key: 'lake-district'
+    enabling_statute:
+      value: 'Wis. Stat. 33.21 to 33.37 (public inland lake protection and rehabilitation districts; the board in 33.28)'
+      source_url: 'https://docs.legis.wisconsin.gov/document/statutes/33.28'
+      quote: 'Management of the affairs of the district shall be delegated to a board of commissioners.'
+      citation: 'Wis. Stat. 33.28(1)'
+    elected:
+      value: true
+      source_url: 'https://docs.legis.wisconsin.gov/document/statutes/33.28'
+      quote: 'Three electors or owners of property within the district elected by secret ballot by the qualified electors and property owners within the district, for staggered 3-year terms.'
+      citation: 'Wis. Stat. 33.28(2)(c)'
+    classifier:
+      function_names:
+        - '59 - OTHER NATURAL RESOURCES'
+        - '61 - PARKS AND RECREATION'
+        - '63 - FLOOD CONTROL'
+        - '86 - RECLAMATION'
+        - '88 - SOIL AND WATER CONSERVATION'
+        - '97 - NATURAL RESOURCES AND WATER SUPPLY'
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+      name_patterns:
+        - 'lake'
+        - 'rehab'
+        - 'inland'
+        - 'pond'
+        - 'flowage'
+    offices:
+      - key: 'lake-district-commissioners'
+        office_type: 'special-district-other'
+        applies_to: null
+        title: '{jurisdiction} Elected Commissioners'
+        # The statute's three elected seats; a district whose annual meeting made them five
+        # (33.28(2m)(a)) is left to notices (D-330).
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/33.28'
+            quote: 'Three electors or owners of property within the district elected by secret ballot by the qualified electors and property owners within the district, for staggered 3-year terms.'
+            citation: 'Wis. Stat. 33.28(2)(c)'
+          district_count: null
+          label_pattern: null
+        # The board also holds the two appointed members of 33.28(2)(a) and (b) and states no
+        # total: not known yet.
+        body_size: null
+        stagger: []
+        elected_in_part:
+          value: true
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/33.28'
+          quote: 'Three electors or owners of property within the district elected by secret ballot by the qualified electors and property owners within the district, for staggered 3-year terms.'
+          citation: 'Wis. Stat. 33.28(2)(c)'
+        term_years:
+          value: 3
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/33.28'
+          quote: 'Three electors or owners of property within the district elected by secret ballot by the qualified electors and property owners within the district, for staggered 3-year terms.'
+          citation: 'Wis. Stat. 33.28(2)(c)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'wi_district_annual_meeting'
+        track_set: 'wi_district_no_papers'
+        # Elected by secret ballot at the annual meeting, with no party on the ballot read: not
+        # known yet.
+        partisan: null
+        powers: []
+        # 33.28(5): expenses plus such compensation as the annual meeting establishes.
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'an elector or an owner of property within the district'
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/33.28'
+            quote: 'Three electors or owners of property within the district elected by secret ballot by the qualified electors and property owners within the district, for staggered 3-year terms.'
+            citation: 'Wis. Stat. 33.28(2)(c)'
+          - kind: 'residency'
+            value: 'at least one of the elected commissioners resides in the district'
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/33.28'
+            quote: 'At least one of the elected commissioners shall be a resident of the district.'
+            citation: 'Wis. Stat. 33.28(2)(c)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  # City housing authorities (Wis. Stat. 66.1201): commissioners appointed by the mayor with the
+  # council's confirmation.
+  - key: 'housing-authority'
+    enabling_statute:
+      value: 'Wis. Stat. 66.1201 (housing authorities; the commissioners in 66.1201(5))'
+      source_url: 'https://docs.legis.wisconsin.gov/document/statutes/66.1201'
+      quote: 'When a council declares by resolution that there is need for an authority to function in the city, a public body corporate and politic then exists in the city and shall be known as the “housing authority” of the city.'
+      citation: 'Wis. Stat. 66.1201(4)(a)'
+    elected:
+      value: false
+      source_url: 'https://docs.legis.wisconsin.gov/document/statutes/66.1201'
+      quote: 'Upon receiving the notice, the mayor shall, with the confirmation of the council, appoint 5 persons as commissioners of the authority, except that the mayor of a 1st class city that has created a housing authority before May 5, 1994, shall appoint 7 commissioners, at least 2 of whom shall be residents of a housing project acquired or constructed by the authority.'
+      citation: 'Wis. Stat. 66.1201(5)(a)'
+    classifier:
+      function_names:
+        - '50 - HOUSING AND COMMUNITY DEVELOPMENT'
+      name_patterns:
+        - 'housing authority'
+    offices: []
+  # Community development authorities (Wis. Stat. 66.1335): seven commissioners appointed by the
+  # mayor with the council's confirmation.
+  - key: 'community-development-authority'
+    enabling_statute:
+      value: 'Wis. Stat. 66.1335 (housing and community development authorities)'
+      source_url: 'https://docs.legis.wisconsin.gov/document/statutes/66.1335'
+      quote: 'A city may, by a two-thirds vote of the members of the city council present at the meeting, adopt an ordinance or resolution creating a housing and community development authority which shall be known as the “Community Development Authority” of the city.'
+      citation: 'Wis. Stat. 66.1335(1)'
+    elected:
+      value: false
+      source_url: 'https://docs.legis.wisconsin.gov/document/statutes/66.1335'
+      quote: 'Upon receipt of a certified copy of the ordinance or resolution, the mayor shall, with the confirmation of the council, appoint 7 resident persons having sufficient ability and experience in the fields of urban renewal, community development and housing, as commissioners of the community development authority.'
+      citation: 'Wis. Stat. 66.1335(2)'
+    classifier:
+      function_names:
+        - '50 - HOUSING AND COMMUNITY DEVELOPMENT'
+        - '41 - INDUSTRIAL DEVELOPMENT'
+      name_patterns:
+        - 'community development authority'
+    offices: []
+  # County drainage boards (Wis. Stat. chapter 88): three members appointed by the circuit court.
+  - key: 'county-drainage-board'
+    enabling_statute:
+      value: 'Wis. Stat. chapter 88 (drainage districts; the drainage board in 88.17)'
+      source_url: 'https://docs.legis.wisconsin.gov/document/statutes/88.17'
+      quote: 'The court shall appoint a drainage board either upon the filing of a petition for organization of a drainage district under this chapter in a county that does not already have a drainage board or upon the filing of a petition by a landowner in a drainage district or the state drainage engineer for appointment of a drainage board in a county that already has a drainage district.'
+      citation: 'Wis. Stat. 88.17(1)'
+    elected:
+      value: false
+      source_url: 'https://docs.legis.wisconsin.gov/document/statutes/88.17'
+      quote: 'Upon the expiration of the term of office of a board member, the court shall appoint a successor for a 3-year term in the same manner as the original appointment was made.'
+      citation: 'Wis. Stat. 88.17(1)'
+    classifier:
+      function_names:
+        - '51 - DRAINAGE'
+      name_patterns:
+        - 'drainage board$'
+        - 'drainage district$'
+    offices: []
+  # The Milwaukee Metropolitan Sewerage District (Wis. Stat. chapter 200, subchapter II): eleven
+  # commissioners appointed by the mayor of the 1st class city and by an executive council.
+  - key: 'milwaukee-metropolitan-sewerage-district'
+    enabling_statute:
+      value: 'Wis. Stat. chapter 200, subchapter II (the metropolitan sewerage district of a 1st class city; the commission in 200.23)'
+      source_url: 'https://docs.legis.wisconsin.gov/document/statutes/200.23'
+      quote: 'Except as provided in par. (b), a commission is established under this subchapter if the common council of any 1st class city passes a resolution of necessity by a majority vote of the members-elect.'
+      citation: 'Wis. Stat. 200.23(1)(a)'
+    elected:
+      value: false
+      source_url: 'https://docs.legis.wisconsin.gov/document/statutes/200.23'
+      quote: 'The commission is composed of 11 members, who are appointed as follows:'
+      citation: 'Wis. Stat. 200.23(2)'
+    classifier:
+      function_names:
+        - '80 - SEWERAGE'
+      name_patterns:
+        - '^milwaukee metropolitan sewerage district$'
+    offices: []
+  # Metropolitan sewerage districts (Wis. Stat. chapter 200, subchapter I): commissions appointed by the
+  # county boards, or, in a district with a 2nd class city of 200,000 or more, by its mayor and two
+  # executive councils (200.09(1)(b)).
+  - key: 'metropolitan-sewerage-district'
+    enabling_statute:
+      value: 'Wis. Stat. chapter 200, subchapter I (metropolitan sewerage districts; the commission in 200.09)'
+      source_url: 'https://docs.legis.wisconsin.gov/document/statutes/200.09'
+      quote: 'Except as provided in par. (b), a district formed under this subchapter shall be governed by a 5-member commission appointed for staggered 5-year terms.'
+      citation: 'Wis. Stat. 200.09(1)(a)'
+    elected:
+      value: false
+      source_url: 'https://docs.legis.wisconsin.gov/document/statutes/200.09'
+      quote: 'Except as provided in par. (b) and sub. (11), commissioners shall be appointed by the county board of the county in which the district is located.'
+      citation: 'Wis. Stat. 200.09(1)(a)'
+    classifier:
+      function_names:
+        - '80 - SEWERAGE'
+      name_patterns:
+        - 'metro(politan)? sewer(age)? district'
+    offices: []
+  # Municipal electric companies (Wis. Stat. 66.0825): one director appointed by each contracting
+  # municipality.
+  - key: 'municipal-electric-company'
+    enabling_statute:
+      value: 'Wis. Stat. 66.0825 (municipal electric companies; the board in 66.0825(5))'
+      source_url: 'https://docs.legis.wisconsin.gov/document/statutes/66.0825'
+      quote: 'Any combination of municipalities of this state or of this state and other states which operates facilities for the generation, transmission or distribution of electric power and energy may, by contract with each other, establish a separate governmental entity to be known as a municipal electric company to be used by the contracting municipalities to effect joint development of electric energy resources or production, distribution and transmission of electric power and energy in whole or in part for the benefit of the contracting municipalities.'
+      citation: 'Wis. Stat. 66.0825(4)(a)'
+    elected:
+      value: false
+      source_url: 'https://docs.legis.wisconsin.gov/document/statutes/66.0825'
+      quote: 'Each contracting municipality may appoint one member to the board of directors and may remove that member at will.'
+      citation: 'Wis. Stat. 66.0825(5)(c)'
+    classifier:
+      function_names:
+        - '92 - ELECTRIC POWER UTILITY'
+      name_patterns: []
+    offices: []
+  # Local professional baseball park districts (Wis. Stat. chapter 229, subchapter III): a board appointed by
+  # the governor, the senate majority leader, the speaker of the assembly and others (229.66(2)).
+  - key: 'professional-baseball-park-district'
+    enabling_statute:
+      value: 'Wis. Stat. chapter 229, subchapter III (local professional baseball park districts)'
+      source_url: 'https://docs.legis.wisconsin.gov/document/statutes/229.66'
+      quote: 'There is created, for each jurisdiction under s. 229.67, a special district that is a local governmental unit, that is a body corporate and politic, that is separate and distinct from, and independent of, the state, that has the powers under s. 229.68 and the name of which includes “Professional Baseball Park District”.'
+      citation: 'Wis. Stat. 229.66(1)'
+    elected:
+      value: false
+      source_url: 'https://docs.legis.wisconsin.gov/document/statutes/229.66'
+      quote: 'A chairperson and 3 others, all of whom must be state residents, appointed by the governor.'
+      citation: 'Wis. Stat. 229.66(2)(a)'
+    classifier:
+      function_names:
+        - '61 - PARKS AND RECREATION'
+      name_patterns:
+        - 'professional baseball park district$'
+    offices: []
+  # Local professional football stadium districts (Wis. Stat. chapter 229, subchapter IV): a board
+  # appointed by the chief elected officials of the city, the county and a neighbouring
+  # municipality (229.822(2)).
+  - key: 'professional-football-stadium-district'
+    enabling_statute:
+      value: 'Wis. Stat. chapter 229, subchapter IV (local professional football stadium districts)'
+      source_url: 'https://docs.legis.wisconsin.gov/document/statutes/229.823'
+      quote: 'There is created, for each jurisdiction under s. 229.823, a special district that is a local governmental unit, that is a body corporate and politic, that is separate and distinct from, and independent of, the state and the political subdivisions within its jurisdiction, that has the powers under s. 229.824 and the name of which includes “Professional Football Stadium District”.'
+      citation: 'Wis. Stat. 229.822(1)'
+    elected:
+      value: false
+      source_url: 'https://docs.legis.wisconsin.gov/document/statutes/229.823'
+      quote: 'Subject to sub. (3), the district board shall consist of the following members who shall be appointed not later than 30 days after the creation of a district:'
+      citation: 'Wis. Stat. 229.822(2)'
+    classifier:
+      function_names:
+        - '61 - PARKS AND RECREATION'
+      name_patterns:
+        - 'professional football stadium district$'
+    offices: []
+  # Local exposition districts (Wis. Stat. chapter 229, subchapter II), the Wisconsin Center District: a
+  # board of directors appointed by city, county and state officers, with ex officio members.
+  - key: 'exposition-district'
+    enabling_statute:
+      value: 'Wis. Stat. chapter 229, subchapter II (local exposition districts)'
+      source_url: 'https://docs.legis.wisconsin.gov/document/statutes/229.42'
+      quote: 'A sponsoring municipality may create a special purpose district that is a unit of government, that is a body corporate and politic, that is separate and distinct from, and independent of, the state and the sponsoring municipality, and that has the powers under s. 229.44, if the sponsoring municipality does all of the following:'
+      citation: 'Wis. Stat. 229.42(1)'
+    elected:
+      value: false
+      source_url: 'https://docs.legis.wisconsin.gov/document/statutes/229.42'
+      quote: 'Subject to sub. (4e), if the sole sponsoring municipality is a 1st class city, the board of directors shall consist of 17 members, who shall be qualified and appointed, subject to sub. (7) (b), as follows:'
+      citation: 'Wis. Stat. 229.42(4)'
+    classifier:
+      function_names:
+        - '61 - PARKS AND RECREATION'
+      name_patterns:
+        - '^wisconsin center district$'
+    offices: []
