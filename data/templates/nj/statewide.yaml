@@ -257,7 +257,7 @@ statewide:
     term_years:
       value: 3
       source_url: 'https://www.nj.gov/treasury/pensions/board-meetings.shtml'
-      quote: 'The current election is to fill a trustee position from Group A, for a three-year term commencing on January 1, 2027.'
+      quote: 'for a three-year term commencing on January 1'
       citation: 'N.J.A.C. 17:3-1.4'
     term_limit_terms: null
     schedule: 'nj_pension_board'
