@@ -1,0 +1,65 @@
+# DATA-records-motion-rules
+# Patterns never use named groups.
+body: al-house
+version: '2026.1'
+rules:
+  - id: al-house-concur-executive-amendment
+    match: { question_pattern: 'Concur[- ]In and Adopt Executive Amendment' }
+    kind: amendment
+  - id: al-house-motion-to-adopt-on-a-bill
+    match:
+      question_pattern: '^(\S+( \(\w\))? )?motion to Adopt ?- ?(Adopted|Lost) Roll Call \d+$'
+      measure_types: [bill]
+    kind: amendment
+  - id: al-house-budget-isolation-resolution
+    match: { question_pattern: '^BIR (Adopted|Lost) in (House of Origin|Second House)$' }
+    kind: procedure
+  - id: al-house-third-reading-status
+    match: { question_pattern: '^Third Reading in (House of Origin|Second House)$' }
+    kind: procedure
+  - id: al-house-motion-to-table
+    match: { question_pattern: 'motion to Table' }
+    kind: procedure
+  - id: al-house-previous-question
+    match: { question_pattern: 'Previous Question' }
+    kind: procedure
+  - id: al-house-non-concur-and-appoint-conference
+    match: { question_pattern: 'Non-Concur and Appoint Conference Committee' }
+    kind: procedure
+  - id: al-house-in-conference-committee
+    match: { question_pattern: '^In Conference Committee$' }
+    kind: procedure
+  - id: al-house-local-certification-resolution
+    match: { question_pattern: 'Local ?Certification ?Resolution' }
+    kind: procedure
+  - id: al-house-reconsideration
+    match: { question_pattern: '^Reconsideration of ' }
+    kind: procedure
+  - id: al-house-add-cosponsor
+    match: { question_pattern: 'Add Cosponsor' }
+    kind: procedure
+  - id: al-house-numbered-roll-without-question
+    match:
+      {
+        question_pattern: '^Roll of the H for Vote \d+ on [A-Z]+ ?\d+ \(\d{4} [A-Za-z ]+ Session\)$',
+      }
+    kind: procedure
+  - id: al-house-concur-senate-amendment
+    match: { question_pattern: 'Concur[- ]In (and Adopt )?Senate Amendm' }
+    kind: passage
+  - id: al-house-conference-committee-report
+    match: { question_pattern: 'Concur[- ]In and Adopt (in )?Conference Committee' }
+    kind: passage
+  - id: al-house-concur-in-and-adopt
+    match:
+      {
+        question_pattern: '^(\S+( \(\w\))? )?(motion to )?Concur[- ]In and Adopt ?(- ?(Adopted|Lost) )?Roll Call \d+$',
+      }
+    kind: passage
+  - id: al-house-third-reading-and-passage
+    match:
+      {
+        question_pattern: '^(\S+( \(\w\))? )?motion to Read a Third Time and Pass( as Amended)? ?- ?(Adopted|Lost) Roll Call \d+$',
+      }
+    kind: passage
+default: unknown

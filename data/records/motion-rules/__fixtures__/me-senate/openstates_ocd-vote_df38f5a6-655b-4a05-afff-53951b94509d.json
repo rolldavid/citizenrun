@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-06 04:29:58.106337+00",
+      "2024-03-08 00:25:52.020238+00",
+      "{}",
+      "ocd-vote/df38f5a6-655b-4a05-afff-53951b94509d",
+      "",
+      "PASSAGE",
+      "{passage}",
+      "2023-03-30",
+      "pass",
+      "ocd-bill/3eeb192d-099c-4982-a895-831efa2c6d06",
+      null,
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "ocd-organization/fe33521e-3c48-445a-adf7-75ff8a7674e4",
+      "0",
+      "https://legislature.maine.gov/LawMakerWeb/rollcall.asp?ID=280088272&chamber=Senate&serialnumber=66"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "e8e5f021-2bcb-4d8e-878f-2b290f2717a2",
+        "yes",
+        "22",
+        "ocd-vote/df38f5a6-655b-4a05-afff-53951b94509d"
+      ],
+      [
+        "ba66171d-1019-4ca2-932d-ca0b9a711cd3",
+        "no",
+        "9",
+        "ocd-vote/df38f5a6-655b-4a05-afff-53951b94509d"
+      ],
+      [
+        "481fbd45-5aac-450e-9cea-e3b6aec625de",
+        "other",
+        "4",
+        "ocd-vote/df38f5a6-655b-4a05-afff-53951b94509d"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-03-31 03:07:45.780078+00",
+      "2023-11-29 20:28:16.701673+00",
+      "{}",
+      "ocd-bill/3eeb192d-099c-4982-a895-831efa2c6d06",
+      "SP 594",
+      "Joint Order To Carry Over Matters From The First Regular Session Of The 131St Legislature",
+      "{\"joint resolution\"}",
+      "{}",
+      "ocd-organization/fe33521e-3c48-445a-adf7-75ff8a7674e4",
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "2023-03-30",
+      "2023-03-30",
+      "ORDERED SENT FORTHWITH.",
+      "2023-03-30",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "5f2ed273-ffa9-4560-a8f0-fa6215066495",
+        "Documents and Disposition",
+        "",
+        "ocd-bill/3eeb192d-099c-4982-a895-831efa2c6d06",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

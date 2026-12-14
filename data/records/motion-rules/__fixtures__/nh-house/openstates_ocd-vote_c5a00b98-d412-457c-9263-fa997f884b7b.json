@@ -1,0 +1,113 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-02-24 02:04:48.777457+00",
+      "2023-12-07 08:11:10.924481+00",
+      "{}",
+      "ocd-vote/c5a00b98-d412-457c-9263-fa997f884b7b",
+      "",
+      "Reconsider",
+      "{passage}",
+      "2023-02-23T14:51:07-05:00",
+      "pass",
+      "ocd-bill/ff905187-8c51-4183-974b-8d188a54ebba",
+      null,
+      "5a852c09-afa9-420d-b9c0-e471d94b5e1d",
+      "ocd-organization/3b857974-4029-4508-94d4-ce3b86c64602",
+      "0",
+      "2023H47"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "f697ee9d-7a4d-49bd-9645-7c37e92b4f7e",
+        "yes",
+        "178",
+        "ocd-vote/c5a00b98-d412-457c-9263-fa997f884b7b"
+      ],
+      [
+        "69a1e53f-57ee-4505-a5e4-d19526aa9904",
+        "no",
+        "169",
+        "ocd-vote/c5a00b98-d412-457c-9263-fa997f884b7b"
+      ],
+      [
+        "96bd0859-47e2-4d74-822b-c077ceb2292a",
+        "other",
+        "48",
+        "ocd-vote/c5a00b98-d412-457c-9263-fa997f884b7b"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-10 04:02:57.560741+00",
+      "2023-11-27 06:06:03.486244+00",
+      "{\"_code\": \"4018\"}",
+      "ocd-bill/ff905187-8c51-4183-974b-8d188a54ebba",
+      "HB 234",
+      "relative to renewable energy credits.",
+      "{bill}",
+      "{}",
+      "ocd-organization/3b857974-4029-4508-94d4-ce3b86c64602",
+      "5a852c09-afa9-420d-b9c0-e471d94b5e1d",
+      "2023-01-09",
+      "2023-04-06",
+      "Inexpedient to Legislate: MA DV 193-191 04/06/2023  HJ 12  P. 198",
+      "2023-03-27",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": []
+  }
+}

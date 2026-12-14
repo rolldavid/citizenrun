@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-10-28 02:08:29.817009+00",
+      "2023-12-07 08:11:13.59698+00",
+      "{}",
+      "ocd-vote/121e784d-56f7-4bd9-a382-f5b0a52c7725",
+      "",
+      "VETO MESSAGE - Roll Call Required",
+      "{passage}",
+      "2023-10-26T00:00:00-04:00",
+      "fail",
+      "ocd-bill/f0dfc1c1-07ff-4469-a17a-a1b40c8e6472",
+      null,
+      "5a852c09-afa9-420d-b9c0-e471d94b5e1d",
+      "ocd-organization/c95932a0-2ac1-4f14-a0c4-ade8568daac6",
+      "0",
+      "2023S87"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "1d422b17-8f97-41a6-80fb-f24569aa9326",
+        "yes",
+        "9",
+        "ocd-vote/121e784d-56f7-4bd9-a382-f5b0a52c7725"
+      ],
+      [
+        "a939f68d-823f-488b-aa10-dfeb7b5ec8d2",
+        "no",
+        "14",
+        "ocd-vote/121e784d-56f7-4bd9-a382-f5b0a52c7725"
+      ],
+      [
+        "73fc40ca-f0b8-4d1b-9ad4-6df6dbdd6acd",
+        "other",
+        "1",
+        "ocd-vote/121e784d-56f7-4bd9-a382-f5b0a52c7725"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-12 00:02:14.427906+00",
+      "2023-11-27 06:03:41.531873+00",
+      "{\"_code\": \"\"}",
+      "ocd-bill/f0dfc1c1-07ff-4469-a17a-a1b40c8e6472",
+      "SB 42",
+      "relative to overpayment of unemployment compensation.",
+      "{bill}",
+      "{}",
+      "ocd-organization/c95932a0-2ac1-4f14-a0c4-ade8568daac6",
+      "5a852c09-afa9-420d-b9c0-e471d94b5e1d",
+      "2023-01-11",
+      "2023-10-26",
+      "Notwithstanding the Governor's Veto, Shall SB 42 Become Law: RC 9Y-14N, Veto Sustained, lacking the necessary two-thirds vote; 10/26/2023;  SJ 21",
+      "2023-06-08",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "7338aeab-2681-4e13-a3d9-398aa283f217",
+        "Amendment #2023-1799h",
+        "",
+        "ocd-bill/f0dfc1c1-07ff-4469-a17a-a1b40c8e6472",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

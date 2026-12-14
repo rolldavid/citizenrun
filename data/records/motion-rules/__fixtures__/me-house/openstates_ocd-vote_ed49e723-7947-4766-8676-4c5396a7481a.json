@@ -1,0 +1,154 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-04 20:31:27.908902+00",
+      "2024-10-03 21:15:53.226355+00",
+      "{}",
+      "ocd-vote/ed49e723-7947-4766-8676-4c5396a7481a",
+      "",
+      "HAH-634 TO CAH-433",
+      "{passage}",
+      "2023-06-20",
+      "fail",
+      "ocd-bill/b360a3c9-e60a-4e69-9868-f230a5fe10e6",
+      null,
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "ocd-organization/a26314f0-dc6f-4cfc-99ca-dee4bafc9d4c",
+      "0",
+      "https://legislature.maine.gov/LawMakerWeb/rollcall.asp?ID=280086989&chamber=House&serialnumber=279"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "e3ec01d9-d50f-46b5-9ea6-2eb51bc15d99",
+        "yes",
+        "70",
+        "ocd-vote/ed49e723-7947-4766-8676-4c5396a7481a"
+      ],
+      [
+        "94f0ed86-fc91-4b5a-9eab-21381b8a9169",
+        "no",
+        "75",
+        "ocd-vote/ed49e723-7947-4766-8676-4c5396a7481a"
+      ],
+      [
+        "58791fc5-0cc8-419f-a703-6a39438f85f3",
+        "other",
+        "6",
+        "ocd-vote/ed49e723-7947-4766-8676-4c5396a7481a"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-03-03 18:13:08.079551+00",
+      "2024-01-05 07:11:26.815938+00",
+      "{\"ld_number\": \"LD 995\"}",
+      "ocd-bill/b360a3c9-e60a-4e69-9868-f230a5fe10e6",
+      "LD 995",
+      "An Act To Provide Insurance Coverage For A Second Opinion If A Health Care Provider Recommends An Abortion For Health Or Safety Reasons",
+      "{bill}",
+      "{\"2ND OPINION COVERAGE\",\"HEALTH INSURANCE\",INSURANCE}",
+      "ocd-organization/a26314f0-dc6f-4cfc-99ca-dee4bafc9d4c",
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "2023-03-07",
+      "2023-06-28",
+      "Signed by Governor",
+      "2023-06-21",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "e33e97c3-ec09-4a2d-937c-3c9322821cb6",
+        "Documents and Disposition",
+        "",
+        "ocd-bill/b360a3c9-e60a-4e69-9868-f230a5fe10e6",
+        "{}",
+        ""
+      ],
+      [
+        "42c5c3b7-c9c5-4eea-b435-a6f2ed23ee8d",
+        "Adopted Amendments",
+        "",
+        "ocd-bill/b360a3c9-e60a-4e69-9868-f230a5fe10e6",
+        "{}",
+        ""
+      ],
+      [
+        "5c7b2ab9-f287-49cd-9236-d47dfc79298d",
+        "Final Disposition",
+        "",
+        "ocd-bill/b360a3c9-e60a-4e69-9868-f230a5fe10e6",
+        "{}",
+        ""
+      ],
+      [
+        "d196a3ab-4481-43a1-9faf-2c57a6ff4ea8",
+        "Status In Committee",
+        "",
+        "ocd-bill/b360a3c9-e60a-4e69-9868-f230a5fe10e6",
+        "{}",
+        ""
+      ],
+      [
+        "127c1675-fc6d-4206-ba03-1411a4e3aeee",
+        "Divided Reports",
+        "",
+        "ocd-bill/b360a3c9-e60a-4e69-9868-f230a5fe10e6",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

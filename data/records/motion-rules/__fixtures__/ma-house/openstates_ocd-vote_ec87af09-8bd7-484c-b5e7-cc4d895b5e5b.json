@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-03-04 20:08:51.346794+00",
+      "2026-10-27 00:12:28.652976+00",
+      "{}",
+      "ocd-vote/ec87af09-8bd7-484c-b5e7-cc4d895b5e5b",
+      "",
+      "H. 4240 Shall item 0330-0300 (Administrative Staff) s",
+      "{passage}",
+      "2025-10-08T17:26:00+00:00",
+      "pass",
+      "ocd-bill/5436491a-7a10-4dca-99e1-1fb4cf5e8661",
+      null,
+      "88ad3f15-bf8e-4ff3-b28b-d75399ee07be",
+      "ocd-organization/ca38ad9c-c3d5-4c4f-bc2f-d885218ed802",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "821c292c-2832-4871-ba66-22cc928d921f",
+        "yes",
+        "132",
+        "ocd-vote/ec87af09-8bd7-484c-b5e7-cc4d895b5e5b"
+      ],
+      [
+        "adb5eb41-34dc-4cd6-a8f1-ba9b17af8312",
+        "no",
+        "23",
+        "ocd-vote/ec87af09-8bd7-484c-b5e7-cc4d895b5e5b"
+      ],
+      [
+        "efedb009-f7ad-4d89-a29e-c0e50ecc9357",
+        "not voting",
+        "5",
+        "ocd-vote/ec87af09-8bd7-484c-b5e7-cc4d895b5e5b"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-06-30 02:11:42.378401+00",
+      "2026-11-20 21:06:36.234184+00",
+      "{}",
+      "ocd-bill/5436491a-7a10-4dca-99e1-1fb4cf5e8661",
+      "H 4240",
+      "An Act making appropriations for the fiscal year 2026 for the maintenance of the departments, boards, commissions, institutions and certain activities of the Commonwealth, for interest, sinking fund and serial bond requirements, and for certain permanent improvements",
+      "{bill}",
+      "{}",
+      "ocd-organization/ca38ad9c-c3d5-4c4f-bc2f-d885218ed802",
+      "88ad3f15-bf8e-4ff3-b28b-d75399ee07be",
+      "2025-06-30",
+      "2025-10-23",
+      "Item 7077-0023 passed over veto  -see   Roll Call #89 (Yeas 38 to Nays 0)",
+      "2025-06-30",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "eb357aa1-6efd-4008-9e2b-af9eae32d10d",
+        "Bill Text",
+        "",
+        "ocd-bill/5436491a-7a10-4dca-99e1-1fb4cf5e8661",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,226 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-06-17 00:06:53.122231+00",
+      "2026-06-17 00:06:53.122263+00",
+      "{}",
+      "ocd-vote/3c71b084-7292-427e-9fd3-f49488c3ce54",
+      "1572-S",
+      "Senate/ passed 2nd & 3rd readings/ suspension",
+      "{passage}",
+      "2026-03-03T18:30:26+00:00",
+      "pass",
+      "ocd-bill/8adb8aa5-0703-436a-a1cf-882f623ffcd2",
+      null,
+      "b2ef8233-caff-4596-b5d6-e2f6fe538bea",
+      "ocd-organization/98cb21d7-f3ae-416b-93e7-df3da962aff9",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "85a46e69-bb03-4c43-ad7a-4e45b6a1d944",
+        "yes",
+        "23",
+        "ocd-vote/3c71b084-7292-427e-9fd3-f49488c3ce54"
+      ],
+      [
+        "b3ac26bd-19ae-428d-a49d-7e264756e745",
+        "no",
+        "5",
+        "ocd-vote/3c71b084-7292-427e-9fd3-f49488c3ce54"
+      ],
+      [
+        "1de6d010-fc28-48c3-8e77-cfbe0e07237d",
+        "other",
+        "1",
+        "ocd-vote/3c71b084-7292-427e-9fd3-f49488c3ce54"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-23 19:19:37.741765+00",
+      "2026-10-27 13:40:03.238629+00",
+      "{}",
+      "ocd-bill/8adb8aa5-0703-436a-a1cf-882f623ffcd2",
+      "SB 193",
+      "State Legal Holiday Amendments",
+      "{bill}",
+      "{\"Administrative Rulemaking\",\"Administrative Rulemaking and Procedures\",\"Government Operations (State Issues)\",\"State Symbols and Designations\"}",
+      "ocd-organization/98cb21d7-f3ae-416b-93e7-df3da962aff9",
+      "b2ef8233-caff-4596-b5d6-e2f6fe538bea",
+      "2026-01-23T17:29:10+00:00",
+      "2026-03-18T16:11:00+00:00",
+      "Governor Signed",
+      "2026-03-11T19:13:11+00:00",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"63G-1-301\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-1-301\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-1-1101\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-1-1101\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-1-301\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}, {\"url\": null, \"expires\": null, \"citation\": \"63G-1-1101\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "e7ae1db9-e5d0-4212-b33c-491a52da7f88",
+        "Introduced",
+        "",
+        "ocd-bill/8adb8aa5-0703-436a-a1cf-882f623ffcd2",
+        "{}",
+        ""
+      ],
+      [
+        "54611815-7646-4e8a-a498-0130d82fd7ad",
+        "Enrolled",
+        "",
+        "ocd-bill/8adb8aa5-0703-436a-a1cf-882f623ffcd2",
+        "{}",
+        ""
+      ],
+      [
+        "08432be8-437a-4416-86da-6f9f1768fe83",
+        "Amended 3/3/2026 11:03:872",
+        "",
+        "ocd-bill/8adb8aa5-0703-436a-a1cf-882f623ffcd2",
+        "{}",
+        ""
+      ],
+      [
+        "443360fb-0f4b-4dcb-8f38-bd666f17bd2d",
+        "Amended 3/6/2026 20:03:374",
+        "",
+        "ocd-bill/8adb8aa5-0703-436a-a1cf-882f623ffcd2",
+        "{}",
+        ""
+      ],
+      [
+        "c970d413-b08e-4113-8d13-61b9aeb9d328",
+        "Amended Excerpts 3/3/2026 11:03:872",
+        "",
+        "ocd-bill/8adb8aa5-0703-436a-a1cf-882f623ffcd2",
+        "{}",
+        ""
+      ],
+      [
+        "662bcccf-14a5-4144-bf82-1c1159fd4cf3",
+        "Amended Excerpts 3/6/2026 20:03:374",
+        "",
+        "ocd-bill/8adb8aa5-0703-436a-a1cf-882f623ffcd2",
+        "{}",
+        ""
+      ],
+      [
+        "07facee0-c64d-46ea-8979-e76accd30129",
+        "Comparison to Original Bill",
+        "",
+        "ocd-bill/8adb8aa5-0703-436a-a1cf-882f623ffcd2",
+        "{}",
+        ""
+      ],
+      [
+        "705c28d6-91de-4574-b9c8-57f80cc68ec6",
+        "House Amendment 2",
+        "",
+        "ocd-bill/8adb8aa5-0703-436a-a1cf-882f623ffcd2",
+        "{}",
+        ""
+      ],
+      [
+        "9c64be63-9f57-4d66-8aa5-6dd895e3423e",
+        "Senate Amendment 1",
+        "",
+        "ocd-bill/8adb8aa5-0703-436a-a1cf-882f623ffcd2",
+        "{}",
+        ""
+      ],
+      [
+        "a1760dcc-589e-42de-bed8-8de21cdcf16e",
+        "Substitute #1",
+        "",
+        "ocd-bill/8adb8aa5-0703-436a-a1cf-882f623ffcd2",
+        "{}",
+        ""
+      ],
+      [
+        "332f0575-621b-435f-94c0-9abce66fad31",
+        "Comparison to Sub #1",
+        "",
+        "ocd-bill/8adb8aa5-0703-436a-a1cf-882f623ffcd2",
+        "{}",
+        ""
+      ],
+      [
+        "fe1f4a69-18f0-49e3-913a-c3793f9c901b",
+        "Substitute #2",
+        "",
+        "ocd-bill/8adb8aa5-0703-436a-a1cf-882f623ffcd2",
+        "{}",
+        ""
+      ],
+      [
+        "12e1e23c-9af8-407e-98a5-c92d180d861c",
+        "Comparison to Sub #2",
+        "",
+        "ocd-bill/8adb8aa5-0703-436a-a1cf-882f623ffcd2",
+        "{}",
+        ""
+      ],
+      [
+        "8240efde-a8cf-4554-ade1-9c99f4cb6794",
+        "Substitute #3",
+        "",
+        "ocd-bill/8adb8aa5-0703-436a-a1cf-882f623ffcd2",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

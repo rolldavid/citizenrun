@@ -1,0 +1,250 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-03-12 00:54:10.408315+00",
+      "2026-10-17 07:29:37.14325+00",
+      "{}",
+      "ocd-vote/742f6611-5e00-4b22-a0a8-f9754845b149",
+      "H-RC 18",
+      "Enactment - Emer",
+      "{passage}",
+      "2025-03-11",
+      "pass",
+      "ocd-bill/6c70153a-0f63-48d8-9de1-b84dbaacffe1",
+      null,
+      "4e34f525-02ab-4b1b-9763-d6e247bc3674",
+      "ocd-organization/a26314f0-dc6f-4cfc-99ca-dee4bafc9d4c",
+      "0",
+      "https://legislature.maine.gov/LawMakerWeb/rollcall.asp?ID=280095829&chamber=House&serialnumber=18"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "2c0bdf17-b54d-4b7e-ab47-17edf947ffa1",
+        "yes",
+        "113",
+        "ocd-vote/742f6611-5e00-4b22-a0a8-f9754845b149"
+      ],
+      [
+        "d4e91faf-4e8f-4c95-9757-af5097534db0",
+        "no",
+        "27",
+        "ocd-vote/742f6611-5e00-4b22-a0a8-f9754845b149"
+      ],
+      [
+        "0d1e9c0f-7544-4886-adb2-fd48284d2311",
+        "other",
+        "10",
+        "ocd-vote/742f6611-5e00-4b22-a0a8-f9754845b149"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-15 00:46:54.912815+00",
+      "2026-10-17 07:05:19.865714+00",
+      "{\"ld_number\": \"LD 209\"}",
+      "ocd-bill/6c70153a-0f63-48d8-9de1-b84dbaacffe1",
+      "LD 209",
+      "An Act To Make Supplemental Appropriations And Allocations From The General Fund And Other Funds For The Expenditures Of State Government And To Change Certain Provisions Of The Law Necessary To The Proper Operations Of State Government For The Fiscal Year Ending June 30, 2025",
+      "{bill}",
+      "{}",
+      "ocd-organization/a26314f0-dc6f-4cfc-99ca-dee4bafc9d4c",
+      "4e34f525-02ab-4b1b-9763-d6e247bc3674",
+      "2025-01-14",
+      "2025-03-13",
+      "Placed in Legislative Files (DEAD)",
+      "2025-03-11",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "d2d77032-2d2d-44b0-a0b8-f21a2805e62d",
+        "LD 209 HP 131",
+        "",
+        "ocd-bill/6c70153a-0f63-48d8-9de1-b84dbaacffe1",
+        "{}",
+        ""
+      ],
+      [
+        "cb687196-5ee7-449d-b5b4-1dca7d1245e8",
+        "Amendment C-A (H-1)",
+        "",
+        "ocd-bill/6c70153a-0f63-48d8-9de1-b84dbaacffe1",
+        "{}",
+        "amendment"
+      ],
+      [
+        "0b927ba8-48b0-4534-b5bb-231b6ce0e403",
+        "Amendment S-F to C-A (S-6)",
+        "",
+        "ocd-bill/6c70153a-0f63-48d8-9de1-b84dbaacffe1",
+        "{}",
+        "amendment"
+      ],
+      [
+        "cf50a7df-56ba-4d1c-8640-496b92f9b4de",
+        "Amendment H-D to C-A (H-5)",
+        "",
+        "ocd-bill/6c70153a-0f63-48d8-9de1-b84dbaacffe1",
+        "{}",
+        "amendment"
+      ],
+      [
+        "0d1d7c5e-d6fd-4594-9fd5-484b16b3a484",
+        "Amendment H-A to C-A (H-2)",
+        "",
+        "ocd-bill/6c70153a-0f63-48d8-9de1-b84dbaacffe1",
+        "{}",
+        "amendment"
+      ],
+      [
+        "e6c087a1-07ca-453d-99bc-3e46b97c56f3",
+        "Amendment H-H to C-A (H-9)",
+        "",
+        "ocd-bill/6c70153a-0f63-48d8-9de1-b84dbaacffe1",
+        "{}",
+        "amendment"
+      ],
+      [
+        "61b85c5f-f9af-4295-a982-fbc3bc32515b",
+        "Amendment H-I to C-A (H-10)",
+        "",
+        "ocd-bill/6c70153a-0f63-48d8-9de1-b84dbaacffe1",
+        "{}",
+        "amendment"
+      ],
+      [
+        "c5eda64d-90a6-474e-9fbc-021e90258a03",
+        "Amendment H-B to C-A (H-3)",
+        "",
+        "ocd-bill/6c70153a-0f63-48d8-9de1-b84dbaacffe1",
+        "{}",
+        "amendment"
+      ],
+      [
+        "8dc30706-0010-447a-a577-acced66b8ec2",
+        "Amendment S-A to C-A (S-1)",
+        "",
+        "ocd-bill/6c70153a-0f63-48d8-9de1-b84dbaacffe1",
+        "{}",
+        "amendment"
+      ],
+      [
+        "c825c940-1d08-41f0-90c9-4168ce4dbdbb",
+        "Amendment H-C to C-A (H-4)",
+        "",
+        "ocd-bill/6c70153a-0f63-48d8-9de1-b84dbaacffe1",
+        "{}",
+        "amendment"
+      ],
+      [
+        "d25836f5-666e-47ea-b0ca-a455704f2dc4",
+        "Amendment H-F to C-A (H-7)",
+        "",
+        "ocd-bill/6c70153a-0f63-48d8-9de1-b84dbaacffe1",
+        "{}",
+        "amendment"
+      ],
+      [
+        "8597f2e5-7a42-41a8-bd4f-48e0d73227cc",
+        "Amendment H-E to C-A (H-6)",
+        "",
+        "ocd-bill/6c70153a-0f63-48d8-9de1-b84dbaacffe1",
+        "{}",
+        "amendment"
+      ],
+      [
+        "c54453cb-e820-4fae-9e4d-94d49dea96e8",
+        "Amendment H-G to C-A (H-8)",
+        "",
+        "ocd-bill/6c70153a-0f63-48d8-9de1-b84dbaacffe1",
+        "{}",
+        "amendment"
+      ],
+      [
+        "99180efa-5a04-4705-a361-5f9ea753577b",
+        "Amendment S-E to C-A (S-5)",
+        "",
+        "ocd-bill/6c70153a-0f63-48d8-9de1-b84dbaacffe1",
+        "{}",
+        "amendment"
+      ],
+      [
+        "db6298ac-77b6-4728-8231-2009451b0533",
+        "Amendment S-C to C-A (S-3)",
+        "",
+        "ocd-bill/6c70153a-0f63-48d8-9de1-b84dbaacffe1",
+        "{}",
+        "amendment"
+      ],
+      [
+        "5caaf9aa-0204-4303-a899-5a05ebd9511f",
+        "Amendment S-D to C-A (S-4)",
+        "",
+        "ocd-bill/6c70153a-0f63-48d8-9de1-b84dbaacffe1",
+        "{}",
+        "amendment"
+      ],
+      [
+        "5dd26f32-1ac1-4d72-b048-56474f1611c1",
+        "Amendment S-B to C-A (S-2)",
+        "",
+        "ocd-bill/6c70153a-0f63-48d8-9de1-b84dbaacffe1",
+        "{}",
+        "amendment"
+      ]
+    ]
+  }
+}

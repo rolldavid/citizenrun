@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-03-04 20:09:01.657727+00",
+      "2026-10-27 00:13:45.752304+00",
+      "{}",
+      "ocd-vote/0803c1f6-f009-4b28-a0f2-a1f15d34a8ee",
+      "",
+      "H. 2024 On adoption of the order",
+      "{passage}",
+      "2025-02-25T22:14:00+00:00",
+      "pass",
+      "ocd-bill/bb4c9005-88a2-44e0-9881-581db091964f",
+      null,
+      "88ad3f15-bf8e-4ff3-b28b-d75399ee07be",
+      "ocd-organization/ca38ad9c-c3d5-4c4f-bc2f-d885218ed802",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "c499b726-94bc-47b0-876a-7752246cef18",
+        "yes",
+        "128",
+        "ocd-vote/0803c1f6-f009-4b28-a0f2-a1f15d34a8ee"
+      ],
+      [
+        "4f810193-561e-4f32-a450-3e1ac0ff8e75",
+        "no",
+        "23",
+        "ocd-vote/0803c1f6-f009-4b28-a0f2-a1f15d34a8ee"
+      ],
+      [
+        "35bbc549-b69b-46bf-ab07-9f20af280c21",
+        "not voting",
+        "7",
+        "ocd-vote/0803c1f6-f009-4b28-a0f2-a1f15d34a8ee"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-24 20:48:08.882067+00",
+      "2026-07-09 07:51:17.374983+00",
+      "{}",
+      "ocd-bill/bb4c9005-88a2-44e0-9881-581db091964f",
+      "H 2024",
+      "Order relative to the adoption of permanent Rules of the House of Representatives for the 194th General Court governing the 2025-2026 legislative sessions",
+      "{bill}",
+      "{}",
+      "ocd-organization/ca38ad9c-c3d5-4c4f-bc2f-d885218ed802",
+      "88ad3f15-bf8e-4ff3-b28b-d75399ee07be",
+      "2025-02-24",
+      "2025-02-25",
+      "Published as amended, see H2025",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "26507044-6c47-41d5-95ef-2124b14e0c73",
+        "Bill Text",
+        "",
+        "ocd-bill/bb4c9005-88a2-44e0-9881-581db091964f",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-06-16 02:06:28.136848+00",
+      "2023-12-07 08:11:02.256877+00",
+      "{}",
+      "ocd-vote/f4cf690f-e9bd-46db-9c5d-626eb3c89b5f",
+      "",
+      "Req CofC",
+      "{passage}",
+      "2023-06-15T14:08:01-04:00",
+      "fail",
+      "ocd-bill/16c8d297-6f69-4795-bb8f-5703b1ef7b16",
+      null,
+      "5a852c09-afa9-420d-b9c0-e471d94b5e1d",
+      "ocd-organization/3b857974-4029-4508-94d4-ce3b86c64602",
+      "0",
+      "2023H195"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "fb1ab146-24a4-49b3-9362-72aea09ded07",
+        "yes",
+        "161",
+        "ocd-vote/f4cf690f-e9bd-46db-9c5d-626eb3c89b5f"
+      ],
+      [
+        "7f3dd65e-11ff-45be-8674-a6d10cdc79d6",
+        "no",
+        "199",
+        "ocd-vote/f4cf690f-e9bd-46db-9c5d-626eb3c89b5f"
+      ],
+      [
+        "a564ee64-3f15-47fa-b32d-0aedaf75d7c9",
+        "other",
+        "36",
+        "ocd-vote/f4cf690f-e9bd-46db-9c5d-626eb3c89b5f"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-12 00:02:26.339256+00",
+      "2023-11-27 06:03:23.290854+00",
+      "{\"_code\": \"1006\"}",
+      "ocd-bill/16c8d297-6f69-4795-bb8f-5703b1ef7b16",
+      "HB 467",
+      "relative to public playground accessibility.",
+      "{bill}",
+      "{}",
+      "ocd-organization/3b857974-4029-4508-94d4-ce3b86c64602",
+      "5a852c09-afa9-420d-b9c0-e471d94b5e1d",
+      "2023-01-11",
+      "2023-08-09",
+      "Signed by Governor Sununu 08/04/2023; Chapter 196; eff: 10/03/2023  HJ 17",
+      "2023-05-18",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "a00e4771-2be6-4871-9e95-b23f6ac7775e",
+        "Amendment #2023-1874s",
+        "",
+        "ocd-bill/16c8d297-6f69-4795-bb8f-5703b1ef7b16",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

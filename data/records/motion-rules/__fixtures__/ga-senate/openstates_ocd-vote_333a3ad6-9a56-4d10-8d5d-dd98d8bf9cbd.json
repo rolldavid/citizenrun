@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-03-07 09:39:42.413284+00",
+      "2026-11-19 09:50:08.096268+00",
+      "{}",
+      "ocd-vote/333a3ad6-9a56-4d10-8d5d-dd98d8bf9cbd",
+      "Senate Vote #682 - 2025-2026 Regular Session",
+      "ADOPTION OF CONSTITUTIONAL AMENDMENT",
+      "{passage}",
+      "2026-03-06",
+      "fail",
+      "ocd-bill/73108d96-acf9-4c12-b967-b492bc0bb380",
+      null,
+      "a1cf08ff-31aa-4da1-ba16-d4192184be05",
+      "ocd-organization/3b9777f2-c2fb-48e1-83bf-66fc7a17492e",
+      "0",
+      "SR 875 in 2025_26#2026-03-06#Senate Vote #682 - 2025-2026 Regular Session"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "615f74a3-b1eb-4cdc-82ae-b1a2aae4763a",
+        "yes",
+        "28",
+        "ocd-vote/333a3ad6-9a56-4d10-8d5d-dd98d8bf9cbd"
+      ],
+      [
+        "2ff49319-e66f-4f09-9947-55caa4b2e059",
+        "no",
+        "21",
+        "ocd-vote/333a3ad6-9a56-4d10-8d5d-dd98d8bf9cbd"
+      ],
+      [
+        "0b6524cc-006d-468f-8dca-e3d6af51eea8",
+        "other",
+        "6",
+        "ocd-vote/333a3ad6-9a56-4d10-8d5d-dd98d8bf9cbd"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-02-26 08:00:21.402014+00",
+      "2026-11-19 08:51:32.095309+00",
+      "{\"guid\": 73712}",
+      "ocd-bill/73108d96-acf9-4c12-b967-b492bc0bb380",
+      "SR 875",
+      "State-Wide Grand Juries; jurisdiction, powers, and duties; provide -CA",
+      "{resolution}",
+      "{}",
+      "ocd-organization/3b9777f2-c2fb-48e1-83bf-66fc7a17492e",
+      "a1cf08ff-31aa-4da1-ba16-d4192184be05",
+      "2026-02-25",
+      "2026-03-06",
+      "Senate Lost",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "8549ad4c-5ad6-4d39-89ce-9a8893b68314",
+        "As introduced LC 47 4118",
+        "",
+        "ocd-bill/73108d96-acf9-4c12-b967-b492bc0bb380",
+        "{\"_version_id\": 2, \"_internal_document_id\": 244223}",
+        ""
+      ]
+    ]
+  }
+}

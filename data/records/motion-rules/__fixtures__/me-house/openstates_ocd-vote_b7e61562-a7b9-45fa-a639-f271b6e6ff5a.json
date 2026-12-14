@@ -1,0 +1,146 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-06 02:35:07.037899+00",
+      "2024-10-04 07:40:21.650914+00",
+      "{}",
+      "ocd-vote/b7e61562-a7b9-45fa-a639-f271b6e6ff5a",
+      "",
+      "Enactment",
+      "{passage}",
+      "2023-06-13",
+      "pass",
+      "ocd-bill/3db24ae9-cceb-44ab-8fc5-1493aad1a735",
+      null,
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "ocd-organization/a26314f0-dc6f-4cfc-99ca-dee4bafc9d4c",
+      "0",
+      "https://legislature.maine.gov/LawMakerWeb/rollcall.asp?ID=280085229&chamber=House&serialnumber=191"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "0b9f57ab-d5a1-43ab-8c70-9e6cf8650889",
+        "yes",
+        "72",
+        "ocd-vote/b7e61562-a7b9-45fa-a639-f271b6e6ff5a"
+      ],
+      [
+        "6b1611cb-1df1-464f-9892-933af6a0ab61",
+        "no",
+        "70",
+        "ocd-vote/b7e61562-a7b9-45fa-a639-f271b6e6ff5a"
+      ],
+      [
+        "b3e9069d-0920-45ae-8182-33f9ad902b52",
+        "other",
+        "8",
+        "ocd-vote/b7e61562-a7b9-45fa-a639-f271b6e6ff5a"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-06 04:14:28.42746+00",
+      "2024-06-14 14:54:03.151187+00",
+      "{\"ld_number\": \"LD 86\"}",
+      "ocd-bill/3db24ae9-cceb-44ab-8fc5-1493aad1a735",
+      "LD 86",
+      "An Act To Restore The Former State Of Maine Flag",
+      "{bill}",
+      "{\"STATE EMBLEMS\",\"STATE FLAG\",\"STATE GOVERNMENT\"}",
+      "ocd-organization/a26314f0-dc6f-4cfc-99ca-dee4bafc9d4c",
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "2023-01-10",
+      "2023-08-09",
+      "HELD BY GOVERNOR",
+      "2023-07-25",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "25fd0c39-d9c4-44aa-9bc4-5013afa1cf19",
+        "Documents and Disposition",
+        "",
+        "ocd-bill/3db24ae9-cceb-44ab-8fc5-1493aad1a735",
+        "{}",
+        ""
+      ],
+      [
+        "78a35a6a-7145-475d-a73c-039020b613e7",
+        "Adopted Amendments",
+        "",
+        "ocd-bill/3db24ae9-cceb-44ab-8fc5-1493aad1a735",
+        "{}",
+        ""
+      ],
+      [
+        "526d25a9-c134-4f6e-95cd-a6b897685e00",
+        "Final Disposition",
+        "",
+        "ocd-bill/3db24ae9-cceb-44ab-8fc5-1493aad1a735",
+        "{}",
+        ""
+      ],
+      [
+        "d2a5c696-c567-4aef-a5b8-bf07ece2cbd4",
+        "Chaptered Law",
+        "",
+        "ocd-bill/3db24ae9-cceb-44ab-8fc5-1493aad1a735",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

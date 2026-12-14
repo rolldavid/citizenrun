@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-04 20:32:26.774856+00",
+      "2024-03-08 00:24:52.82578+00",
+      "{}",
+      "ocd-vote/2b8ee097-7e12-414a-b83f-84381467d931",
+      "",
+      "ENACTMENT",
+      "{passage}",
+      "2023-06-13",
+      "pass",
+      "ocd-bill/1cf2068c-85b1-4cfe-a2dd-31a4c16c5cd3",
+      null,
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "ocd-organization/fe33521e-3c48-445a-adf7-75ff8a7674e4",
+      "0",
+      "https://legislature.maine.gov/LawMakerWeb/rollcall.asp?ID=280089088&chamber=Senate&serialnumber=321"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "76cc067b-3712-4b4e-bbb9-46bd0fa8b43d",
+        "yes",
+        "22",
+        "ocd-vote/2b8ee097-7e12-414a-b83f-84381467d931"
+      ],
+      [
+        "f8ff0a5c-53d3-4584-b83e-4047e4bec7b4",
+        "no",
+        "11",
+        "ocd-vote/2b8ee097-7e12-414a-b83f-84381467d931"
+      ],
+      [
+        "49fe551a-2dcf-442e-b6b7-08d7a4919d14",
+        "other",
+        "2",
+        "ocd-vote/2b8ee097-7e12-414a-b83f-84381467d931"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-04-27 20:18:48.712943+00",
+      "2023-07-07 01:46:32.282538+00",
+      "{\"ld_number\": \"LD 1847\"}",
+      "ocd-bill/1cf2068c-85b1-4cfe-a2dd-31a4c16c5cd3",
+      "LD 1847",
+      "An Act To Modify The Visual Impact Standards For Offshore Wind Port Development",
+      "{bill}",
+      "{\"ALTERNATIVE ENERGY\",\"OFFSHORE TERMINAL PERMITS\",\"WIND ENERGY\"}",
+      "ocd-organization/fe33521e-3c48-445a-adf7-75ff8a7674e4",
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "2023-04-27",
+      "2023-07-06",
+      "Placed in Legislative Files (DEAD)",
+      "2023-06-13",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "1814d439-ab93-4592-be97-f24187831ce7",
+        "Documents and Disposition",
+        "",
+        "ocd-bill/1cf2068c-85b1-4cfe-a2dd-31a4c16c5cd3",
+        "{}",
+        ""
+      ],
+      [
+        "0c8c9e9b-d8b0-4b78-b266-68606848380d",
+        "Adopted Amendments",
+        "",
+        "ocd-bill/1cf2068c-85b1-4cfe-a2dd-31a4c16c5cd3",
+        "{}",
+        ""
+      ],
+      [
+        "528e4ab5-dfe2-46d9-ab47-5805cb3e733b",
+        "Final Disposition",
+        "",
+        "ocd-bill/1cf2068c-85b1-4cfe-a2dd-31a4c16c5cd3",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

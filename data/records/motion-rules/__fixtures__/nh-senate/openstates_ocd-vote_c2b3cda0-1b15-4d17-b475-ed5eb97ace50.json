@@ -1,0 +1,116 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-06-18 04:13:14.63101+00",
+      "2024-12-13 08:17:26.089786+00",
+      "{}",
+      "ocd-vote/c2b3cda0-1b15-4d17-b475-ed5eb97ace50",
+      "",
+      "Conference Committee Report",
+      "{passage}",
+      "2024-06-13T00:00:00-04:00",
+      "pass",
+      "ocd-bill/3b6418d2-0668-4901-b489-692526d1bdeb",
+      null,
+      "dec5c589-8650-496f-ae5e-303eab2e202a",
+      "ocd-organization/c95932a0-2ac1-4f14-a0c4-ade8568daac6",
+      "0",
+      "2024S107"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "8eed01bf-7390-4c12-95f2-87ca9fea4f58",
+        "yes",
+        "24",
+        "ocd-vote/c2b3cda0-1b15-4d17-b475-ed5eb97ace50"
+      ],
+      [
+        "da9669fc-023e-4ab3-8b33-4bd9da29f5ed",
+        "no",
+        "0",
+        "ocd-vote/c2b3cda0-1b15-4d17-b475-ed5eb97ace50"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-12-09 04:01:55.749202+00",
+      "2024-12-04 06:12:35.518185+00",
+      "{\"_code\": \"3089\"}",
+      "ocd-bill/3b6418d2-0668-4901-b489-692526d1bdeb",
+      "HB 318",
+      "relative to magistrates, bail commissioners, the standards applicable to and the administration of bail, and making appropriations.",
+      "{bill}",
+      "{}",
+      "ocd-organization/3b857974-4029-4508-94d4-ce3b86c64602",
+      "dec5c589-8650-496f-ae5e-303eab2e202a",
+      "2023-01-09",
+      "2024-08-07",
+      "Signed by Governor Sununu 08/01/2024; Chapter 317; I. Sec 2 eff 11/1/24  II  Rem eff 8/2/24  HJ 16",
+      "2024-05-23",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "2fe7ee2b-10b6-4a31-b162-ecf5b84676f2",
+        "Amendment #2024-2178s",
+        "",
+        "ocd-bill/3b6418d2-0668-4901-b489-692526d1bdeb",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

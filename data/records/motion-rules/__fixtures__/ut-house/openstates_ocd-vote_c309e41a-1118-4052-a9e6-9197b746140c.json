@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-01-20 08:11:13.666858+00",
+      "2023-01-20 08:11:13.666873+00",
+      "{\"_vote_id\": 8}",
+      "ocd-vote/c309e41a-1118-4052-a9e6-9197b746140c",
+      "8",
+      "House Comm - Favorable Recommendation",
+      "{passage}",
+      "2023-01-19",
+      "pass",
+      "ocd-bill/e5db1f64-3552-4d4d-a2ce-ac1bf46f3fb8",
+      null,
+      "ac859f40-840f-4d9e-a27e-56b652fa14c0",
+      "ocd-organization/c7625e7e-dc12-49cf-aa73-fa96c5bf4b11",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "9c163637-75b1-41a6-b8f2-4fc06a261faa",
+        "yes",
+        "12",
+        "ocd-vote/c309e41a-1118-4052-a9e6-9197b746140c"
+      ],
+      [
+        "0fc0868a-664b-4637-a29e-fc425ff2c56b",
+        "no",
+        "4",
+        "ocd-vote/c309e41a-1118-4052-a9e6-9197b746140c"
+      ],
+      [
+        "490190c8-ae26-401f-a450-e92da147b68e",
+        "other",
+        "0",
+        "ocd-vote/c309e41a-1118-4052-a9e6-9197b746140c"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-17 08:07:10.464715+00",
+      "2023-02-01 23:22:14.962064+00",
+      "{}",
+      "ocd-bill/e5db1f64-3552-4d4d-a2ce-ac1bf46f3fb8",
+      "HB 215",
+      "H.B. 215 Funding for Teacher Salaries and Optional Education Opportunities",
+      "{bill}",
+      "{\"Charter Schools\",Education,\"Education Grant Programs\",\"K-12 Education\",\"School Personnel\",\"State School Funding Distribution\"}",
+      "ocd-organization/c7625e7e-dc12-49cf-aa73-fa96c5bf4b11",
+      "ac859f40-840f-4d9e-a27e-56b652fa14c0",
+      "2023-01-16",
+      "2023-01-28",
+      "Governor Signed",
+      "2023-01-26",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "a1b20d7b-d222-4073-98ba-56928c437d87",
+        "Introduced",
+        "",
+        "ocd-bill/e5db1f64-3552-4d4d-a2ce-ac1bf46f3fb8",
+        "{}",
+        ""
+      ],
+      [
+        "1b780e1c-89ad-42a1-a3a6-61acfdb5af2e",
+        "Enrolled",
+        "",
+        "ocd-bill/e5db1f64-3552-4d4d-a2ce-ac1bf46f3fb8",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

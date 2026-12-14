@@ -1,0 +1,30 @@
+# DATA-records-motion-rules
+# Patterns never use named groups.
+body: ut-senate
+version: '2026.1'
+rules:
+  - id: ut-senate-committee-action
+    match: { question_pattern: '^(House|Senate) Comm - .+$' }
+    kind: committee
+  - id: ut-senate-failed-without-motion
+    match: { question_pattern: '^(Senate/ )?failed$' }
+    kind: procedure
+  - id: ut-senate-second-reading
+    match: { question_pattern: '^(Senate/ )?passed 2nd reading$' }
+    kind: procedure
+  - id: ut-senate-other-chamber-conference-final-passage
+    match: { question: 'House Conference Committee - Final Passage' }
+    kind: procedure
+  - id: ut-senate-concurs-with-house-amendment
+    match: { question_pattern: '^(Senate/ )?concurs with House amendment$' }
+    kind: passage
+  - id: ut-senate-conference-final-passage
+    match: { question: 'Senate Conference Committee - Final Passage' }
+    kind: passage
+  - id: ut-senate-second-and-third-readings-under-suspension
+    match: { question_pattern: '^(Senate/ )?passed 2nd & 3rd readings/ ?suspension$' }
+    kind: passage
+  - id: ut-senate-third-reading-passage
+    match: { question_pattern: '^(Senate/ )?passed 3rd reading$' }
+    kind: passage
+default: unknown

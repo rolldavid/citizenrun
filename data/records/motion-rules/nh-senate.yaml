@@ -1,0 +1,48 @@
+# DATA-records-motion-rules
+# Patterns never use named groups.
+body: nh-senate
+version: '2026.1'
+rules:
+  - id: nh-senate-floor-or-committee-amendment
+    match: { question_pattern: '^(Floor|Committee) Amendment([ :-].*)?$' }
+    kind: amendment
+  - id: nh-senate-laid-on-the-table
+    match: { question_pattern: '^Laid on Table$' }
+    kind: killing
+  - id: nh-senate-inexpedient-to-legislate-report
+    match: { question_pattern: '^Inexpedient to Legislate$' }
+    kind: killing
+  - id: nh-senate-reconsideration
+    match: { question_pattern: '^Reconsideration$' }
+    kind: procedure
+  - id: nh-senate-remove-from-the-table
+    match: { question_pattern: '^Remove from Table$' }
+    kind: procedure
+  - id: nh-senate-suspension-of-rules
+    match: { question_pattern: '^Suspension of all Rules Necessary$' }
+    kind: procedure
+  - id: nh-senate-decision-of-the-chair
+    match: { question_pattern: '^Shall the Decision of the President Stand$' }
+    kind: procedure
+  - id: nh-senate-interim-study
+    match: { question_pattern: '^Refer to Interim Study$' }
+    kind: procedure
+  - id: nh-senate-rereferred
+    match: { question_pattern: '^Rereferred$' }
+    kind: procedure
+  - id: nh-senate-nonconcur
+    match: { question_pattern: '^Non ?concur$' }
+    kind: procedure
+  - id: nh-senate-ought-to-pass-report
+    match: { question_pattern: '^Ought to Pass( ?w(/|ith) ?Amendment.*)?$' }
+    kind: procedure
+  - id: nh-senate-concur
+    match: { question_pattern: '^Concur$' }
+    kind: passage
+  - id: nh-senate-conference-report
+    match: { question_pattern: '^Conference Committee Report$' }
+    kind: passage
+  - id: nh-senate-veto-message
+    match: { question_pattern: '^VETO MESSAGE - Roll Call Required$' }
+    kind: passage
+default: unknown

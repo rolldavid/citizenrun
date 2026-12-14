@@ -1,0 +1,69 @@
+# DATA-records-motion-rules
+# Patterns never use named groups.
+body: nh-house
+version: '2026.1'
+rules:
+  - id: nh-house-adopt-amendment
+    match: { question_pattern: '^Adopt (Floor )?Amendment( \d+)?$' }
+    kind: amendment
+  - id: nh-house-lay-on-the-table
+    match: { question_pattern: '^Table$' }
+    kind: killing
+  - id: nh-house-indefinitely-postpone
+    match: { question_pattern: '^Indefinitely Postpone$' }
+    kind: killing
+  - id: nh-house-inexpedient-to-legislate-report
+    match: { question_pattern: '^ITL$' }
+    kind: killing
+  - id: nh-house-reconsider
+    match: { question_pattern: '^Reconsider$' }
+    kind: procedure
+  - id: nh-house-remove-from-the-table
+    match: { question_pattern: '^Remover? From Tabl?e$' }
+    kind: procedure
+  - id: nh-house-interim-study
+    match: { question_pattern: '^Interim Study$' }
+    kind: procedure
+  - id: nh-house-special-order
+    match: { question_pattern: '^Special Order$' }
+    kind: procedure
+  - id: nh-house-previous-question
+    match: { question_pattern: '^Previous Quest?i?on$' }
+    kind: procedure
+  - id: nh-house-limit-debate
+    match: { question_pattern: '^Limit Debate$' }
+    kind: procedure
+  - id: nh-house-divide-the-question
+    match: { question_pattern: '^Divide$' }
+    kind: procedure
+  - id: nh-house-withdraw
+    match: { question_pattern: '^Withdraw$' }
+    kind: procedure
+  - id: nh-house-print-remarks
+    match: { question_pattern: '^Print Remarks$' }
+    kind: procedure
+  - id: nh-house-member-continue
+    match: { question_pattern: '^Shall Member Continue$' }
+    kind: procedure
+  - id: nh-house-nonconcur
+    match: { question_pattern: '^Non ?Concur$' }
+    kind: procedure
+  - id: nh-house-request-conference
+    match: { question_pattern: '^Req CofC$' }
+    kind: procedure
+  - id: nh-house-ought-to-pass-report
+    match: { question_pattern: '^OTPA?$' }
+    kind: procedure
+  - id: nh-house-ought-to-pass-report-by-sections
+    match: { question_pattern: '^Sections? \d+( ?- ?\d+)?(( and|,) \d+( ?- ?\d+)?)* OTPA$' }
+    kind: procedure
+  - id: nh-house-concur
+    match: { question_pattern: '^Concur$' }
+    kind: passage
+  - id: nh-house-adopt-conference-report
+    match: { question_pattern: '^Adopt CofC Report$' }
+    kind: passage
+  - id: nh-house-veto-override
+    match: { question_pattern: '^Veto Override$' }
+    kind: passage
+default: unknown

@@ -1,0 +1,158 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-05-21 17:14:14.621944+00",
+      "2026-11-30 17:04:31.451281+00",
+      "{}",
+      "ocd-vote/286897a6-a01c-4b53-b0cd-25e2f90bde19",
+      "283",
+      "Concur",
+      "{passage}",
+      "2026-05-21T10:51:15-04:00",
+      "pass",
+      "ocd-bill/8afe513d-b3a0-4e15-a2d0-19b55bc08da5",
+      null,
+      "12bf1a92-df05-4962-ae48-ae665e0f01ef",
+      "ocd-organization/3b857974-4029-4508-94d4-ce3b86c64602",
+      "0",
+      "2026H283"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "63a7802a-9cda-4946-b687-c8431d232aac",
+        "yes",
+        "186",
+        "ocd-vote/286897a6-a01c-4b53-b0cd-25e2f90bde19"
+      ],
+      [
+        "651d38d8-ce89-4df9-9a7c-69815503c31b",
+        "no",
+        "163",
+        "ocd-vote/286897a6-a01c-4b53-b0cd-25e2f90bde19"
+      ],
+      [
+        "e7d2fc32-ade4-4e29-be23-43d43adff6c3",
+        "not voting",
+        "1",
+        "ocd-vote/286897a6-a01c-4b53-b0cd-25e2f90bde19"
+      ],
+      [
+        "3b8d86a5-b490-430d-9a69-8e5e0c5b0fd1",
+        "absent",
+        "17",
+        "ocd-vote/286897a6-a01c-4b53-b0cd-25e2f90bde19"
+      ],
+      [
+        "37651309-3c41-44ab-87e8-e0f07daf2126",
+        "excused",
+        "26",
+        "ocd-vote/286897a6-a01c-4b53-b0cd-25e2f90bde19"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-12-11 00:21:08.547588+00",
+      "2026-10-31 10:50:47.424313+00",
+      "{\"LSR\": \"2523\", \"_code\": \"1030\"}",
+      "ocd-bill/8afe513d-b3a0-4e15-a2d0-19b55bc08da5",
+      "HB 1610",
+      "allowing school districts to annually retain year-end unassigned general funds.",
+      "{bill}",
+      "{}",
+      "ocd-organization/3b857974-4029-4508-94d4-ce3b86c64602",
+      "12bf1a92-df05-4962-ae48-ae665e0f01ef",
+      "2025-12-10",
+      "2026-08-19",
+      "Veto Sustained 08/19/2026: RC 162-148 Lacking Necessary Two-Thirds Vote  HJ 16  P. 48",
+      "2026-05-07",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "b64eb186-d1b8-41e3-bc69-5487e40ae39c",
+        "Introduced",
+        "",
+        "ocd-bill/8afe513d-b3a0-4e15-a2d0-19b55bc08da5",
+        "{}",
+        ""
+      ],
+      [
+        "44992a22-ef1c-4609-bfcb-64d7d2ed39b7",
+        "As Amended by the House",
+        "",
+        "ocd-bill/8afe513d-b3a0-4e15-a2d0-19b55bc08da5",
+        "{}",
+        ""
+      ],
+      [
+        "a6b99d26-16d2-48f4-b398-bcb54d78c8e8",
+        "As Amended by the Senate",
+        "",
+        "ocd-bill/8afe513d-b3a0-4e15-a2d0-19b55bc08da5",
+        "{}",
+        ""
+      ],
+      [
+        "369181a2-ac4c-41c0-b12a-732d8806f588",
+        "Version adopted by both bodies",
+        "",
+        "ocd-bill/8afe513d-b3a0-4e15-a2d0-19b55bc08da5",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}
