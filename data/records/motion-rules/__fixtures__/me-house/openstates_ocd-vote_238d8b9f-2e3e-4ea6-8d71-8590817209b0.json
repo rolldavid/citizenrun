@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-02-25 05:34:04.125558+00",
+      "2026-10-17 07:26:24.644573+00",
+      "{}",
+      "ocd-vote/238d8b9f-2e3e-4ea6-8d71-8590817209b0",
+      "H-RC 622",
+      "OTP-AM BY CA \"A\"",
+      "{passage}",
+      "2026-02-24",
+      "fail",
+      "ocd-bill/23b5a4ea-c74d-49cd-b78b-f5ba9062eb6a",
+      null,
+      "4e34f525-02ab-4b1b-9763-d6e247bc3674",
+      "ocd-organization/a26314f0-dc6f-4cfc-99ca-dee4bafc9d4c",
+      "0",
+      "https://legislature.maine.gov/LawMakerWeb/rollcall.asp?ID=280098403&chamber=House&serialnumber=622"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "828e3ac8-8062-41b5-bd6c-7ced728afd3c",
+        "yes",
+        "64",
+        "ocd-vote/238d8b9f-2e3e-4ea6-8d71-8590817209b0"
+      ],
+      [
+        "465a7aef-6234-482d-abf8-5bd9382b644b",
+        "no",
+        "65",
+        "ocd-vote/238d8b9f-2e3e-4ea6-8d71-8590817209b0"
+      ],
+      [
+        "4ef5315c-9bf1-41b5-9127-7a21bdcce5cb",
+        "other",
+        "20",
+        "ocd-vote/238d8b9f-2e3e-4ea6-8d71-8590817209b0"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-04-09 19:21:49.206951+00",
+      "2026-10-17 07:09:02.635965+00",
+      "{\"ld_number\": \"LD 1587\"}",
+      "ocd-bill/23b5a4ea-c74d-49cd-b78b-f5ba9062eb6a",
+      "LD 1587",
+      "An Act To Establish Greater Alignment Of Penalties For Certain Labor Law Violations",
+      "{bill}",
+      "{CRIMES,NEW,\"VIOLATION OF LABOR LAWS\"}",
+      "ocd-organization/a26314f0-dc6f-4cfc-99ca-dee4bafc9d4c",
+      "4e34f525-02ab-4b1b-9763-d6e247bc3674",
+      "2025-04-10",
+      "2026-03-19",
+      "Signed by Governor",
+      "2026-03-12",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "53c72ae4-305a-410c-a740-6e6af10bc535",
+        "LD 1587 HP 1045",
+        "",
+        "ocd-bill/23b5a4ea-c74d-49cd-b78b-f5ba9062eb6a",
+        "{}",
+        ""
+      ],
+      [
+        "69d29170-ce5a-484f-8d3b-f3809c3dfaf5",
+        "Amendment C-A (H-808)",
+        "",
+        "ocd-bill/23b5a4ea-c74d-49cd-b78b-f5ba9062eb6a",
+        "{}",
+        "amendment"
+      ],
+      [
+        "1a1e5a33-0d51-44e3-a718-06f7e64e1225",
+        "Chapter 568",
+        "",
+        "ocd-bill/23b5a4ea-c74d-49cd-b78b-f5ba9062eb6a",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

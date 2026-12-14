@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-07-07 01:44:45.492072+00",
+      "2024-03-08 00:20:04.349395+00",
+      "{}",
+      "ocd-vote/252db603-a7e2-46d8-baa1-4e8229f35984",
+      "",
+      "remove from special study table",
+      "{passage}",
+      "2023-07-06",
+      "fail",
+      "ocd-bill/09865df4-f2a5-40e1-ac44-2ac5c670ec5e",
+      null,
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "ocd-organization/fe33521e-3c48-445a-adf7-75ff8a7674e4",
+      "0",
+      "https://legislature.maine.gov/LawMakerWeb/rollcall.asp?ID=280088986&chamber=Senate&serialnumber=472"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "9e647fc1-7957-40fd-9a4b-1a08782735d0",
+        "yes",
+        "11",
+        "ocd-vote/252db603-a7e2-46d8-baa1-4e8229f35984"
+      ],
+      [
+        "b8873768-4ab2-4308-ab38-16a08b728b86",
+        "no",
+        "20",
+        "ocd-vote/252db603-a7e2-46d8-baa1-4e8229f35984"
+      ],
+      [
+        "04e34101-c483-457c-b183-5a4c03a731b8",
+        "other",
+        "4",
+        "ocd-vote/252db603-a7e2-46d8-baa1-4e8229f35984"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-04-24 17:38:29.706224+00",
+      "2023-07-27 17:40:18.093486+00",
+      "{\"ld_number\": \"LD 1801\"}",
+      "ocd-bill/09865df4-f2a5-40e1-ac44-2ac5c670ec5e",
+      "LD 1801",
+      "Resolve, To Increase Transparency And Evaluate Emergency Response Through A Covid-19 Review Commission",
+      "{bill}",
+      "{\"COVID-19 ACTIONS\",\"EXECUTIVE DEPT\",\"STATE GOVERNMENT\"}",
+      "ocd-organization/fe33521e-3c48-445a-adf7-75ff8a7674e4",
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "2023-04-25",
+      "2023-07-26",
+      "In possession of the Senate when the Legislature adjourned Sine Die and was placed in the Legislative Files. (DEAD)",
+      "2023-06-13",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "4e6df15d-8519-45a9-b0c7-5dc1ddd85908",
+        "Documents and Disposition",
+        "",
+        "ocd-bill/09865df4-f2a5-40e1-ac44-2ac5c670ec5e",
+        "{}",
+        ""
+      ],
+      [
+        "fdb0496b-dcb0-4aae-886e-ca1f6e340181",
+        "Adopted Amendments",
+        "",
+        "ocd-bill/09865df4-f2a5-40e1-ac44-2ac5c670ec5e",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}
