@@ -111,6 +111,7 @@
       'public utility commissioner',
       'public utility commission',
       'public utilities commissioner',
+      'corporation commissioner',
     ]
 - id: oil-gas-land-commission
   name: 'Oil and gas regulator or land commissioner'
@@ -148,6 +149,8 @@
       'state school board',
       'state superintendent of public instruction',
       'public education commissioner',
+      'state school superintendent',
+      'state superintendent of education',
     ]
 - id: university-regent
   name: 'Elected university regent, trustee or governor'
@@ -210,7 +213,13 @@
   illustration: district-attorney
   electorate: public
   aliases:
-    ['district attorney', "state's attorney", 'county attorney', 'county prosecuting attorney']
+    [
+      'district attorney',
+      "state's attorney",
+      'county attorney',
+      'county prosecuting attorney',
+      'solicitor',
+    ]
 - id: county-clerk
   name: 'County clerk, auditor or elections official'
   level: county
@@ -295,6 +304,7 @@
       'clerk of the circuit court',
       'register of wills',
       'county coroner',
+      'register of deeds',
     ]
 - id: school-superintendent
   name: 'Elected school superintendent (county or district)'
@@ -361,6 +371,9 @@
       'school committee',
       'school director',
       'board of school directors',
+      'school trustee',
+      'school district trustee',
+      'school board of trustees',
     ]
 - id: community-college-board
   name: 'Community college trustee'
