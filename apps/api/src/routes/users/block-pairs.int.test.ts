@@ -767,3 +767,66 @@ describe('feed: after unblocking both see each other again', () => {
     });
   }
 });
+
+// The suggestions of the desktop right column (milestone 6, E-FEED-04): A and B each have a
+// suggestion naming the other, and C has one naming each. The block-world follows of these targets
+// are lifted, so only the block stands between a suggestion and its reader.
+
+async function suggestionWorld(): Promise<BlockWorld> {
+  const { db } = testApp.deps;
+  const w = await buildBlockWorld(testApp, db, { now: testApp.deps.clock.now() });
+  const pair = [w.a.id, w.b.id];
+  await db
+    .delete(follows)
+    .where(
+      and(
+        inArray(follows.followerId, [w.a.id, w.b.id, w.c.id]),
+        eq(follows.targetType, 'user'),
+        inArray(follows.targetId, pair),
+      ),
+    );
+  await insertSuggestion(db, { userId: w.a.id, targetType: 'user', targetId: w.b.id, score: 2 });
+  await insertSuggestion(db, { userId: w.b.id, targetType: 'user', targetId: w.a.id, score: 2 });
+  for (const target of pair) {
+    await insertSuggestion(db, { userId: w.c.id, targetType: 'user', targetId: target });
+  }
+  return w;
+}
+
+/** What `viewer` is suggested: the full list and the right column's three. */
+async function suggestedTo(viewer: WorldUser): Promise<{ all: string; column: string }> {
+  const all = await get('/v1/suggestions', viewer.auth, { limit: '30' });
+  const column = await get('/v1/suggestions', viewer.auth, { limit: '3' });
+  expect(all.status, all.body).toBe(200);
+  expect(column.status, column.body).toBe(200);
+  return { all: all.body, column: column.body };
+}
+
+describe('suggestions: a blocked pair sees nothing', () => {
+  for (const direction of DIRECTIONS) {
+    it(direction, async () => {
+      const w = await suggestionWorld();
+      const [blocker, blocked] = direction === 'A blocks B' ? [w.a, w.b] : [w.b, w.a];
+      await blockBetween(testApp, blocker, blocked);
+      for (const viewer of ['a', 'b'] as const) {
+        const label = `${direction}: ${viewer.toUpperCase()}'s suggestions`;
+        const { all, column } = await suggestedTo(w[viewer]);
+        const marks = [w[other(viewer)].id, w[other(viewer)].handle];
+        expectNone(all, marks, label);
+        expectNone(column, marks, `${label}, right column`);
+      }
+      // C sees both.
+      const byC = await suggestedTo(w.c);
+      expectAll(byC.all, [w.a.id, w.b.id], `${direction}: C's suggestions`);
+      expectAll(byC.column, [w.a.id, w.b.id], `${direction}: C's right column`);
+      // After the unblock both appear again.
+      await unblockBetween(testApp, blocker, blocked);
+      for (const viewer of ['a', 'b'] as const) {
+        const label = `${direction} lifted: ${viewer.toUpperCase()}'s suggestions`;
+        const { all, column } = await suggestedTo(w[viewer]);
+        expectAll(all, [w[other(viewer)].id], label);
+        expectAll(column, [w[other(viewer)].id], `${label}, right column`);
+      }
+    });
+  }
+});

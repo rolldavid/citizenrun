@@ -516,6 +516,30 @@ describe('GET /v1/me notifications', () => {
     expect(MeSchema.parse(await response.json()).personalize).toBe(false);
   });
 
+  it('personalize is written and returned', async () => {
+    const { user, auth } = await newUser();
+    expect((await readMe(auth)).personalize).toBe(true);
+    const patched = await testApp.request.patch(PATH, { auth, body: { personalize: false } });
+    expect(patched.status).toBe(200);
+    expect(MeSchema.parse(await patched.json()).personalize).toBe(false);
+    expect((await readMe(auth)).personalize).toBe(false);
+    // A body without the key leaves it.
+    const unchanged = await testApp.request.patch(PATH, { auth, body: { tagPolicy: 'none' } });
+    expect(MeSchema.parse(await unchanged.json()).personalize).toBe(false);
+    expect((await readMe(auth)).personalize).toBe(false);
+    // Not a boolean: 400, and the stored value stays.
+    const refused = await testApp.request.patch(PATH, { auth, body: { personalize: 'no' } });
+    await expectEnvelope(refused, 'invalid_request');
+    const [row] = await testApp.deps.db
+      .select({ personalize: users.personalize })
+      .from(users)
+      .where(eq(users.id, user.id));
+    expect(row?.personalize).toBe(false);
+    const back = await testApp.request.patch(PATH, { auth, body: { personalize: true } });
+    expect(MeSchema.parse(await back.json()).personalize).toBe(true);
+    expect((await readMe(auth)).personalize).toBe(true);
+  });
+
   it('a flag turned off shows enabled false with its message', async () => {
     const { auth } = await newUser();
     const on = { enabled: true, message: null };
