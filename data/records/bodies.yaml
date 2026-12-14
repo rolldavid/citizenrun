@@ -603,7 +603,7 @@
   legistar_client: null
   source: openstates
   screen: off
-  clerk_contact_url: null
+  clerk_contact_url: https://malegislature.gov/ClerksOffice/House
   coverage: votes
   coverage_reason: null
   stage_target: listed
@@ -621,7 +621,7 @@
   legistar_client: null
   source: openstates
   screen: off
-  clerk_contact_url: null
+  clerk_contact_url: https://malegislature.gov/ClerksOffice/Senate
   coverage: votes
   coverage_reason: null
   stage_target: listed
