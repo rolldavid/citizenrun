@@ -1,0 +1,4 @@
+Name,Address1,Address2,City,State,Zip,email,phone1,phone2,party,office,status
+Cathy Alley,123 Fixture St,,Testville,ZZ,00000,fixture@example.test,555-0100,,,"Niceville City Council, Group 5",Prefiled
+Douglas Stauffer,123 Fixture St,,Testville,ZZ,00000,fixture@example.test,555-0100,,,"Niceville City Council, Group 3",Prefiled
+Jared Bradley,123 Fixture St,,Testville,ZZ,00000,fixture@example.test,555-0100,,,"Niceville City Council, Group 1",Prefiled

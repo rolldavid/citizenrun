@@ -1,0 +1,5 @@
+Name,Address1,Address2,City,State,Zip,email,phone1,phone2,party,office,status
+Blake Rigsby,123 Fixture St,,Testville,ZZ,00000,fixture@example.test,555-0100,,REP,SHERIFF,Filed
+Brian K Montanari,123 Fixture St,,Testville,ZZ,00000,fixture@example.test,555-0100,,DEM,COUNTY COMMISSION - DIST. 7 - AT LRG,Withdrawn
+Charles Rick Wells,123 Fixture St,,Testville,ZZ,00000,fixture@example.test,555-0100,,REP,SHERIFF,Incumbent
+Robert Quilan,123 Fixture St,,Testville,ZZ,00000,fixture@example.test,555-0100,,REP,SHERIFF,Filed

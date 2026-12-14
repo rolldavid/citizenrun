@@ -1,0 +1,13 @@
+{
+  "url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=hillsborough&election=29",
+  "fetchedAt": "2026-12-14T20:03:41.000Z",
+  "sha256": "0b9a9808f7b87acedd29365b8b0fec2dd24318a0413a44d6c615926743124b96",
+  "contentType": "application/vnd.ms-excel",
+  "originalSha256": "124ded804e6989c0a6caae223c5f94a93616b0e13cd92b72d048825220d7df4e",
+  "transformations": [
+    "columns Address1, City, State and Zip overwritten with 123 Fixture St, Testville, ZZ and 00000 in every kept row; Address2 emptied",
+    "column email overwritten with fixture@example.test in every kept row",
+    "columns phone1 and phone2 overwritten with 555-0100 where the list gave a value, left empty where it gave none",
+    "fields quoted only where needed, and CRLF line ends converted to LF"
+  ]
+}
