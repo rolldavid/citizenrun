@@ -21,6 +21,7 @@ on:
           - records-documents
           - records-bundle
           - records-states
+          - records-committees
         default: records-audit
       body:
         description: Body key (records-audit, records-notice-list)
@@ -617,8 +618,9 @@ jobs:
     # The daily committee files of Congress and of every state with a committee folder (D-945). It
     # waits on no votes job: each records-build reads the newest complete committees output of its
     # scope. A conditional request makes an unchanged file cost one request. A scope whose source
-    # fails keeps its last output and fails the job.
-    if: ${{ vars.RAILWAY_STAGING_READY == 'true' && github.event.schedule == '43 6 * * *' }}
+    # fails keeps its last output and fails the job. A dispatch of records-committees runs it alone;
+    # records-bundle reads a scope's committees output itself while its records output holds none.
+    if: ${{ vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '43 6 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'records-committees')) }}
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 60
@@ -667,7 +669,7 @@ jobs:
         run: pnpm run pipeline promote --version "$VERSION" --from "$RUNNER_TEMP/records-artifact"
 
   dispatch:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.command != 'records-notice-list' && inputs.command != 'records-documents' && inputs.command != 'records-states' && vars.RAILWAY_STAGING_READY == 'true' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.command != 'records-notice-list' && inputs.command != 'records-documents' && inputs.command != 'records-states' && inputs.command != 'records-committees' && vars.RAILWAY_STAGING_READY == 'true' }}
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 360

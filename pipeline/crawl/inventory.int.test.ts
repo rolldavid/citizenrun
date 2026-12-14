@@ -157,6 +157,7 @@ describe('buildInventory', () => {
           party: 0,
           finance_agency: 0,
           other_public: 0,
+          governing_body: 0,
         },
         sites: 3,
         droppedExcluded: 0,
@@ -166,6 +167,7 @@ describe('buildInventory', () => {
         templatePagesScreened: 0,
         templatePagesExcluded: 0,
         templatePagesUnplaced: 0,
+        governingBodies: 0,
       },
       {
         state: 'VA',
@@ -179,6 +181,7 @@ describe('buildInventory', () => {
           party: 0,
           finance_agency: 0,
           other_public: 0,
+          governing_body: 0,
         },
         sites: 2,
         droppedExcluded: 1,
@@ -188,6 +191,7 @@ describe('buildInventory', () => {
         templatePagesScreened: 0,
         templatePagesExcluded: 0,
         templatePagesUnplaced: 0,
+        governingBodies: 0,
       },
       {
         state: 'US',
@@ -201,6 +205,7 @@ describe('buildInventory', () => {
           party: 0,
           finance_agency: 1,
           other_public: 0,
+          governing_body: 0,
         },
         sites: 1,
         droppedExcluded: 0,
@@ -210,6 +215,7 @@ describe('buildInventory', () => {
         templatePagesScreened: 0,
         templatePagesExcluded: 0,
         templatePagesUnplaced: 0,
+        governingBodies: 0,
       },
     ]);
     for (const state of ['NC', 'VA', 'US']) {

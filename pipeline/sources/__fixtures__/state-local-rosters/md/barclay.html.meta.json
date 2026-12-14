@@ -1,0 +1,11 @@
+{
+  "url": "https://msa.maryland.gov/msa/mdmanual/37mun/barclay/html/b.html",
+  "fetchedAt": "2026-12-14T15:29:10.000Z",
+  "sha256": "f195a42849b5275b4278dd7c30c0624106326b349e2afe5e159c06df7e693d37",
+  "contentType": "text/html",
+  "originalSha256": "eeea25b6b835910c11a1b111767af6e07c3c8292598d78c8308e30fa1e20bc2d",
+  "transformations": [
+    "email addresses replaced with office@example.test and phone numbers with 555 numbers",
+    "line endings changed from CRLF to LF"
+  ]
+}

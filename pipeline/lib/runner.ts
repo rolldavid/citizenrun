@@ -8,6 +8,7 @@ import { z } from 'zod';
 import type { PipelineEnv } from '../env.ts';
 import { bucketKeys, storeHttpStatus } from './bucket.ts';
 import type { DataBucket } from './bucket.ts';
+import { errorDetail } from './error-detail.ts';
 import type { Fetcher } from './fetch/types.ts';
 import { NdjsonGzWriter, readNdjsonGz } from './ndjson.ts';
 import { repoRoot } from './paths.ts';
@@ -39,6 +40,7 @@ export type StageId =
   | 's08-campaign-links'
   | 's09-people'
   | 's09-local'
+  | 's09-bodies'
   | 's11-lean'
   | 's12-forms'
   | 's10-derive'
@@ -167,6 +169,7 @@ const StageIdSchema = z.enum([
   's08-campaign-links',
   's09-people',
   's09-local',
+  's09-bodies',
   's11-lean',
   's12-forms',
   's10-derive',
@@ -442,12 +445,14 @@ export async function runStage(
         );
       }
       // A store error's class alone can be `Unknown` (an answer with no error code), so the line
-      // also carries its HTTP status when it has one.
+      // also carries its HTTP status when it has one; and Node's own errors are all `Error`, so it
+      // carries the code and the masked message as well.
       const storeStatus = storeHttpStatus(error);
       ctx.log.error('stage.failed', {
         ...base,
         durationMs,
         errorClass: errorClass(error),
+        ...errorDetail(error),
         ...(storeStatus === null ? {} : { storeStatus }),
       });
       summaries.push({
@@ -553,6 +558,7 @@ export async function runStage(
             ...base,
             durationMs,
             errorClass: errorClass(error),
+            ...errorDetail(error),
             afterCommit: true,
             ...(storeStatus === null ? {} : { storeStatus }),
           });

@@ -5,7 +5,10 @@ import {
   buildExtractionRequest,
   buildSecondPassRequest,
   estimateExtractionTokens,
+  ACT_ON_FIELDS,
   EXTRACTION_FIELDS,
+  HOLDER_DETAIL_FIELDS,
+  SECOND_PASS_FIELDS,
   extractPromptVersionFor,
   extractionUserText,
   findingsJsonSchema,
@@ -16,6 +19,7 @@ import {
 } from './extraction.ts';
 import { EXTRACT_V1_INSTRUCTIONS } from './prompts/extract-v1.ts';
 import { EXTRACT_V2_INSTRUCTIONS } from './prompts/extract-v2.ts';
+import { EXTRACT_V3_INSTRUCTIONS } from './prompts/extract-v3.ts';
 import { SECOND_PASS_V1_INSTRUCTIONS } from './prompts/second-pass-v1.ts';
 import { PromptTooLargeError } from './tokens.ts';
 
@@ -73,16 +77,20 @@ describe('the fixed blocks', () => {
 describe('allowedFieldKeys', () => {
   it('contest refs carry only the date fields', () => {
     const keys = allowedFieldKeys(REFS, EXTRACTION_FIELDS);
-    expect(keys.filter((k) => k.startsWith('o1.'))).toHaveLength(20);
+    expect(keys.filter((k) => k.startsWith('o1.'))).toHaveLength(22);
     expect(keys.filter((k) => k.startsWith('c1.'))).toEqual([
       'c1.election_date',
       'c1.filing_opens',
       'c1.filing_closes',
       'c1.filing_closes_time',
     ]);
-    expect(keys).toHaveLength(24);
+    expect(keys).toHaveLength(26);
     expect(keys).toContain('o1.vacant_seats');
     expect(keys).not.toContain('c1.vacant_seats');
+    expect(keys).toContain('o1.holder_seat');
+    expect(keys).toContain('o1.holder_term_end');
+    expect(keys).not.toContain('c1.holder_seat');
+    expect(keys).not.toContain('c1.holder_term_end');
   });
 
   it('follows ref order, then the field order of the field list', () => {
@@ -202,7 +210,7 @@ describe('prompt versions', () => {
   const OFFICE: ExtractionPage = {
     ...PAGE,
     refs: [REFS[0] as ExtractionRef],
-    fields: ['seats', 'holder_name', 'vacant_seats'],
+    fields: ['seats', 'holder_name', 'vacant_seats', 'holder_seat', 'holder_term_end'],
   };
 
   /** The `<ref>.<field>` keys the request's schema allows. */
@@ -213,23 +221,43 @@ describe('prompt versions', () => {
     return schema.properties.findings.items.properties.field.enum;
   }
 
-  it('notice and roster requests list vacant_seats', () => {
+  it("notice and roster requests are extract-v3's and list vacant_seats and the holder fields", () => {
     for (const kind of ['notice', 'roster'] as const) {
       const page: ExtractionPage = { ...OFFICE, promptVersion: extractPromptVersionFor(kind) };
-      expect(extractPromptVersionFor(kind)).toBe('extract-v2');
+      expect(extractPromptVersionFor(kind)).toBe('extract-v3');
       const request = buildExtractionRequest(page);
-      expect(request.system).toBe(EXTRACT_V2_INSTRUCTIONS);
-      expect(schemaKeys(page)).toEqual(['o1.seats', 'o1.holder_name', 'o1.vacant_seats']);
-      expect(extractionUserText(page)).toContain(
-        '\no1.vacant_seats: integer: seats the page says are vacant now\n',
+      expect(request.system).toBe(EXTRACT_V3_INSTRUCTIONS);
+      expect(schemaKeys(page)).toEqual([
+        'o1.seats',
+        'o1.holder_name',
+        'o1.vacant_seats',
+        'o1.holder_seat',
+        'o1.holder_term_end',
+      ]);
+      const text = extractionUserText(page);
+      expect(text).toContain('\no1.vacant_seats: integer: seats the page says are vacant now\n');
+      expect(text).toContain(
+        '\no1.holder_seat: the seat, district or position label the page gives one current holder, at most 60 characters; the quote names the holder\n',
+      );
+      expect(text).toContain(
+        "\no1.holder_term_end: YYYY-MM-DD, or YYYY-MM when the page gives no day: the end of one current holder's term as written; the quote names the holder and the year\n",
       );
       expect(request.estimatedPromptTokens).toBe(
-        Math.ceil((EXTRACT_V2_INSTRUCTIONS.length + extractionUserText(page).length) / 2.5),
+        Math.ceil((EXTRACT_V3_INSTRUCTIONS.length + text.length) / 2.5),
       );
     }
   });
 
-  it('site requests do not', () => {
+  it('an extract-v2 request is asked as before the holder fields existed', () => {
+    const page: ExtractionPage = { ...OFFICE, promptVersion: 'extract-v2' };
+    const request = buildExtractionRequest(page);
+    expect(request.system).toBe(EXTRACT_V2_INSTRUCTIONS);
+    expect(schemaKeys(page)).toEqual(['o1.seats', 'o1.holder_name', 'o1.vacant_seats']);
+    expect(extractionUserText(page)).not.toContain('holder_seat');
+    expect(extractionUserText(page)).not.toContain('holder_term_end');
+  });
+
+  it('site requests ask neither vacant_seats nor the holder fields', () => {
     for (const kind of ['site', 'calendar'] as const) {
       const page: ExtractionPage = { ...OFFICE, promptVersion: extractPromptVersionFor(kind) };
       expect(extractPromptVersionFor(kind)).toBe('extract-v1');
@@ -237,21 +265,71 @@ describe('prompt versions', () => {
       expect(request.system).toBe(EXTRACT_V1_INSTRUCTIONS);
       expect(schemaKeys(page)).toEqual(['o1.seats', 'o1.holder_name']);
       expect(extractionUserText(page)).not.toContain('vacant_seats');
+      expect(extractionUserText(page)).not.toContain('holder_seat');
     }
-    // A page that names no version is asked exactly as before the field existed.
+    // A page that names no version is asked exactly as before the later fields existed.
     expect(buildExtractionRequest(OFFICE)).toEqual(
       buildExtractionRequest({ ...OFFICE, fields: ['seats', 'holder_name'] }),
     );
   });
 
-  it('a contest ref is never asked vacant_seats', () => {
+  it('a contest ref is never asked vacant_seats or the holder fields', () => {
     const page: ExtractionPage = {
       ...PAGE,
       refs: [REFS[1] as ExtractionRef],
-      fields: ['election_date', 'vacant_seats'],
-      promptVersion: 'extract-v2',
+      fields: ['election_date', 'vacant_seats', 'holder_seat', 'holder_term_end'],
+      promptVersion: 'extract-v3',
     };
     expect(schemaKeys(page)).toEqual(['c1.election_date']);
+  });
+});
+
+describe('the second-pass fields', () => {
+  it('pass B re-reads the act-on fields and the two holder fields, and nothing else', () => {
+    expect([...HOLDER_DETAIL_FIELDS]).toEqual(['holder_seat', 'holder_term_end']);
+    expect(EXTRACTION_FIELDS.filter((field) => SECOND_PASS_FIELDS.has(field))).toEqual(
+      EXTRACTION_FIELDS.filter(
+        (field) => ACT_ON_FIELDS.has(field) || HOLDER_DETAIL_FIELDS.has(field),
+      ),
+    );
+    expect(SECOND_PASS_FIELDS.has('holder_name')).toBe(false);
+    // The holder fields drive no deadline, pay or filing fact.
+    expect(ACT_ON_FIELDS.has('holder_seat')).toBe(false);
+    expect(ACT_ON_FIELDS.has('holder_term_end')).toBe(false);
+  });
+
+  it('pass B lines of the holder fields parse with their cited texts', () => {
+    const outcome = {
+      kind: 'end_turn' as const,
+      usage: USAGE,
+      blocks: [
+        {
+          text: 'o1.holder_seat: District 3',
+          citedTexts: ['Fixture Person, District 3, term ends December 2027'],
+        },
+        {
+          text: '\no1.holder_term_end: 2027-12',
+          citedTexts: ['Fixture Person, District 3, term ends December 2027'],
+        },
+      ],
+    };
+    expect(parseSecondPass(outcome, ['o1.holder_seat', 'o1.holder_term_end'])).toEqual({
+      kind: 'lines',
+      lines: [
+        {
+          ref: 'o1',
+          field: 'holder_seat',
+          value: 'District 3',
+          citedTexts: ['Fixture Person, District 3, term ends December 2027'],
+        },
+        {
+          ref: 'o1',
+          field: 'holder_term_end',
+          value: '2027-12',
+          citedTexts: ['Fixture Person, District 3, term ends December 2027'],
+        },
+      ],
+    });
   });
 });
 

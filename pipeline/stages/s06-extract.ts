@@ -1,12 +1,13 @@
 // Stage 6's extract output (PIPE-crawl-extract, PIPE-second-pass, PIPE-confidence): office facts,
 // deadline notices and roster names built from the findings files of the state's current text
 // units, those the `units` file of `s06-crawl` lists. Rebuilt by every collect run.
-import { ACT_ON_FIELDS } from '@citizenrun/ai';
+import { ACT_ON_FIELDS, HOLDER_DETAIL_FIELDS } from '@citizenrun/ai';
 import type { ExtractionField } from '@citizenrun/ai';
 import { readPageIndex } from '../crawlers/page-index.ts';
 import { OFFICE_COLUMN } from '../extract/canonical.ts';
 import { readFindings } from '../extract/findings-file.ts';
 import type { Finding, FindingsFile } from '../extract/findings-file.ts';
+import { holderDetailColumns, holderDetails } from '../extract/holder-details.ts';
 import { readLocalFindings } from '../extract/local-findings-file.ts';
 import type { LocalFindingsFile } from '../extract/local-findings-file.ts';
 import {
@@ -132,7 +133,8 @@ function keptByRef(
   };
   for (const findings of groups.values()) {
     const first = findings[0];
-    if (first === undefined) continue;
+    // A holder's seat and term end go with the holder's row (`holderDetails`).
+    if (first === undefined || HOLDER_DETAIL_FIELDS.has(first.field)) continue;
     const distinct = new Map<string, Finding>();
     for (const finding of findings) {
       const json = canonicalJson(finding.value);
@@ -233,6 +235,7 @@ export function buildExtractOutputs(input: ExtractInput): ExtractOutputs {
       page !== undefined && page.text_sha256 === unit.page_text_sha256 ? page.checked_at : null,
     );
     const refs = new Map(a.refs.map((ref) => [ref.ref, ref]));
+    const details = holderDetails(a, [input.findingsB.get(sha), input.findingsL.get(sha)], counts);
     for (const [refId, kept] of keptByRef(
       a,
       input.findingsB.get(sha),
@@ -288,6 +291,7 @@ export function buildExtractOutputs(input: ExtractInput): ExtractOutputs {
             quote: item.quote,
             evidence_kind: item.kind === 'scanned' ? 'scanned' : 'page',
             checked_at: checkedAt,
+            ...holderDetailColumns(details, refId, item.value),
           });
         }
       }

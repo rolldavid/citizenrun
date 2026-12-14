@@ -19,4 +19,37 @@ export const DALLAS_VOTES: SocrataVoteSet = Object.freeze({
     text: null,
     matter: null,
   }),
+  // The values of final_action_taken that say the item carried or did not, as passKey writes them, from
+  // the set's distinct values read on 2026-12-14; any other value (a postponement, a denial, a
+  // withdrawal, a hearing) gives no pass flag.
+  passFlags: Object.freeze({
+    passed: Object.freeze([
+      'approved',
+      'approved corected',
+      'approved corrected',
+      'approved corrected on addendum',
+      'approved corrected on the addendum',
+      'approved corredted',
+      'approved cotrrected',
+      'approved cpc decision affirmed',
+      'approved cpc decision reversed',
+      'approved cpc recommendation followed',
+      'approved with a correction',
+      'approved with correction',
+      'approved with corrections',
+      'other adopted as requested by the applicant subject to deed restrictions',
+      'other corrected on addendum; approved',
+      'other corrected on the addendum; approved as amended',
+      'other floor reconsideration; approved',
+    ]),
+    failed: Object.freeze([
+      'other did not pass',
+      'other failed; item required a favorable vote of 3/4 for adoption',
+      'other motion failed; did not pass',
+      'other not approved',
+      'other not passed',
+      'other not passed (required three-fourths vote)',
+      'other rejected',
+    ]),
+  }),
 });

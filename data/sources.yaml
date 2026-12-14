@@ -1213,12 +1213,11 @@
   attribution: 'MIT Election Data and Science Lab, 2022, "Precinct-Level Returns 2018 by Individual State", https://doi.org/10.7910/DVN/NVQYMG, Harvard Dataverse, V1'
   robots_checked_on: 2026-11-29
   ci_status: unknown
-  notes: DOI 10.7910/DVN/NVQYMG, version 1.1, released 2022-11-03. The dataset asks for a guestbook answer before a file is downloaded (its access API answers 400), so its files are seeded by hand. Its codebook is behind the same guestbook and was not read; the non-vote markers used are those of the 2024 codebook (OVERVOTES, UNDERVOTES, WRITE-IN). robots.txt of dataverse.harvard.edu answered 202 with no rules.
+  notes: DOI 10.7910/DVN/NVQYMG, version 1.1, released 2022-11-03. The dataset asks for a guestbook answer before a file is downloaded (its access API answers 400), and the pipeline never answers one. Its metadata, with each file's MD5, is read without the guestbook; each state's file is read from the lab's GitHub copy (medsl-precinct-2018-github) when the CSV in it has that MD5, and a state whose copy is missing or differs is seeded by hand (OI-medsl-guestbook). Its codebook is behind the same guestbook and was not read; the non-vote markers used are those of the 2024 codebook (OVERVOTES, UNDERVOTES, WRITE-IN). robots.txt of dataverse.harvard.edu answered 202 with no rules.
   hosts: [doi.org, dataverse.harvard.edu]
   cadence: on_publication
   fetch_class: dataset
-  schedule:
-    by_hand: 'Seeded by hand with pnpm pipeline datasets seed, because the download sits behind a guestbook (OI-medsl-guestbook).'
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication: { name: 'MEDSL precinct returns after each general election', every_days: 760 }
 
 - id: medsl-precinct-2020
@@ -1233,12 +1232,11 @@
   attribution: 'MIT Election Data and Science Lab, 2022, "Precinct-Level Returns 2020 by Individual State", https://doi.org/10.7910/DVN/NT66Z3, Harvard Dataverse, V8'
   robots_checked_on: 2026-11-29
   ci_status: unknown
-  notes: DOI 10.7910/DVN/NT66Z3, version 8.0, released 2026-03-02. The dataset asks for a guestbook answer before a file is downloaded (its access API answers 400), so its files are seeded by hand. Its codebook is behind the same guestbook and was not read; the non-vote markers used are those of the 2024 codebook (OVERVOTES, UNDERVOTES, WRITE-IN). North Carolina has two files, 2020-nc-precinct-general.csv and 2020-nc-precinct-general-sorted.csv.
+  notes: DOI 10.7910/DVN/NT66Z3, version 8.0, released 2026-03-02. The dataset asks for a guestbook answer before a file is downloaded (its access API answers 400), and the pipeline never answers one. Its metadata, with each file's MD5, is read without the guestbook; each state's file is read from the lab's GitHub copy (medsl-precinct-2020-github) when the CSV in it has that MD5, and a state whose copy is missing or differs is seeded by hand (OI-medsl-guestbook). The files replaced after March 2022 (California, Oregon and Virginia) and Indiana, which the copy lacks, are expected to stay seeded by hand. Its codebook is behind the same guestbook and was not read; the non-vote markers used are those of the 2024 codebook (OVERVOTES, UNDERVOTES, WRITE-IN). North Carolina has two files, 2020-nc-precinct-general.csv and 2020-nc-precinct-general-sorted.csv.
   hosts: [doi.org, dataverse.harvard.edu]
   cadence: on_publication
   fetch_class: dataset
-  schedule:
-    by_hand: 'Seeded by hand with pnpm pipeline datasets seed, because the download sits behind a guestbook (OI-medsl-guestbook).'
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication: { name: 'MEDSL precinct returns after each general election', every_days: 760 }
 
 - id: medsl-precinct-2022
@@ -1278,6 +1276,46 @@
   fetch_class: dataset
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication: { name: 'MEDSL precinct returns after each general election', every_days: 760 }
+
+- id: medsl-precinct-2018-github
+  kind: dataset
+  name: Precinct-Level Returns 2018 by Individual State, the lab's GitHub copy
+  publisher: MIT Election Data and Science Lab
+  url: https://github.com/MEDSL/2018-elections-official/tree/42055b11dcd5477bc125cdec5a18fbcc60fb6bed/individual_states
+  terms_url: https://docs.github.com/en/site-policy/github-terms/github-terms-of-service
+  terms_read_on: 2026-12-14
+  basis: The lab's own repository, with no licence file. A state file is read only when the CSV inside its zip has the MD5 the Dataverse lists for that state's original upload of doi:10.7910/DVN/NVQYMG, so it is that file, which the lab dedicates to the public domain under CC0 1.0.
+  licence_spdx: CC0-1.0
+  attribution: 'MIT Election Data and Science Lab, 2022, "Precinct-Level Returns 2018 by Individual State", https://doi.org/10.7910/DVN/NVQYMG, Harvard Dataverse, V1'
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  notes: 'Read at the pinned commit 42055b11dcd5477bc125cdec5a18fbcc60fb6bed, the head of master on 2026-12-14 (the README calls the repository deprecated and points to the Dataverse). individual_states holds 51 zips, 2018-<st>-precinct-general.zip, about 104 MB in all; the folder last changed on 2022-11-01, two days before the Dataverse release. Checked on 2026-12-14 with one request: the CSV inside 2018-ak-precinct-general.zip has MD5 490b8f4fe24d42baeb350e88f37cd9ed, the Dataverse MD5 of 2018-ak-precinct-general.csv. Stored and credited under medsl-precinct-2018. raw.githubusercontent.com has no robots.txt (404).'
+  hosts: [github.com, raw.githubusercontent.com]
+  cadence: on_publication
+  fetch_class: dataset
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication: { name: 'MEDSL precinct returns after each general election', every_days: 760 }
+  credit: false
+
+- id: medsl-precinct-2020-github
+  kind: dataset
+  name: Precinct-Level Returns 2020 by Individual State, the lab's GitHub copy
+  publisher: MIT Election Data and Science Lab
+  url: https://github.com/MEDSL/2020-elections-official/tree/ad22f37e3f1e3355f078ba5a1efce6c221333ef1/individual_states
+  terms_url: https://docs.github.com/en/site-policy/github-terms/github-terms-of-service
+  terms_read_on: 2026-12-14
+  basis: The lab's own repository, with no licence file. A state file is read only when the CSV inside its zip has the MD5 the Dataverse lists for that state's original upload of doi:10.7910/DVN/NT66Z3, so it is that file, which the lab dedicates to the public domain under CC0 1.0.
+  licence_spdx: CC0-1.0
+  attribution: 'MIT Election Data and Science Lab, 2022, "Precinct-Level Returns 2020 by Individual State", https://doi.org/10.7910/DVN/NT66Z3, Harvard Dataverse, V8'
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  notes: 'Read at the pinned commit ad22f37e3f1e3355f078ba5a1efce6c221333ef1 of 2022-03-14, the last with every state file: the next commit cut individual_states to local returns when the data moved to the Dataverse, and the state files were deleted from main in October 2023 (the README calls the repository deprecated). 50 zips, 2020-<st>-precinct-general.zip, with no Indiana file. Checked on 2026-12-14 with one request: the CSV inside 2020-dc-precinct-general.zip has MD5 929a3dd61a78b82cd07be271e62ea4d7, the Dataverse MD5 of 2020-dc-precinct-general.csv. A state whose Dataverse file was replaced later (California, Oregon, Virginia) does not match and stays seeded by hand. Stored and credited under medsl-precinct-2020. raw.githubusercontent.com has no robots.txt (404).'
+  hosts: [github.com, raw.githubusercontent.com]
+  cadence: on_publication
+  fetch_class: dataset
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication: { name: 'MEDSL precinct returns after each general election', every_days: 760 }
+  credit: false
 
 - id: tiger-cd-past
   kind: dataset
@@ -2255,8 +2293,8 @@
   attribution: Meeting and vote records of the City of St. Joseph, Missouri, and Pender County, North Carolina, through CivicClerk
   robots_checked_on: 2026-12-10
   ci_status: unknown
-  notes: "Tenants: stjosephmo.api.civicclerk.com, the City of St. Joseph, Missouri (public portal https://stjosephmo.portal.civicclerk.com/). Pender County's tenant was not found on 2026-12-10: the API hosts of the tenant names pendercountync, pendercounty and pendernc answered 404 to /v1/Events, and the county's portal and website pages are drawn by script, so the tenant name could not be read from them. Read on 2026-12-10: /v1/Events?$top=1 is an OData object whose value[] holds id, agendaId, startDateTime and the event's files; /v1/Meetings/<agendaId> (agenda 1202) holds the key paths below, among them items[].minutesItemVotes[], which was empty on the first item, so a vote's own keys were not seen. robots.txt of stjosephmo.api.civicclerk.com allows the paths for the product token. No API terms are published; the portal states none."
-  hosts: [stjosephmo.api.civicclerk.com]
+  notes: "Tenants: stjosephmo.api.civicclerk.com, the City of St. Joseph, Missouri (public portal https://stjosephmo.portal.civicclerk.com/). Pender County's tenant was not found on 2026-12-10: the API hosts of the tenant names pendercountync, pendercounty and pendernc answered 404 to /v1/Events. On 2026-12-14 the county's home page (https://www.pendercountync.gov/) linked its agendas and minutes to the portal https://penderconc.portal.civicclerk.com/, and penderconc.api.civicclerk.com/v1/Events answered 200 with the Board of County Commissioners' meetings: the tenant is penderconc. Read on 2026-12-10: /v1/Events?$top=1 is an OData object whose value[] holds id, agendaId, startDateTime and the event's files; /v1/Meetings/<agendaId> (agenda 1202) holds the key paths below, among them items[].minutesItemVotes[], which was empty on the first item, so a vote's own keys were not seen. robots.txt of stjosephmo.api.civicclerk.com allows the paths for the product token. No API terms are published; the portal states none."
+  hosts: [stjosephmo.api.civicclerk.com, penderconc.api.civicclerk.com]
   fetch_class: api
   fields:
     - '@odata.context'
@@ -13831,7 +13869,7 @@
       FinancialDisclosure/Member/FilingDate,
       FinancialDisclosure/Member/DocID,
     ]
-  notes: "Read through the fetcher on 2026-12-09. The Financial Disclosure page loads its download view from /FinancialDisclosure/ViewReport, which links <YYYY>FD.zip for 2008 to 2026. 2026FD.zip (67,645 bytes; ETag and Last-Modified sent) holds 2026FD.xml and 2026FD.txt, the same rows tab-delimited with the header Prefix, Last, First, Suffix, FilingType, StateDst, Year, FilingDate, DocID. fields are the XML element paths; Prefix and Suffix are often empty and StateDst and FilingDate are empty on some rows. FilingType codes in the 2026 index: A, C, D, H, P, T, W, X. Each code as the Clerk's search results name it (the Financial Disclosure Reports Database's Filing column, read against the DocIDs of the 2021 to 2026 indexes on 2026-12-13): A FD Amendment, B Blind Trust, C Candidate/Misc, D FEC Non-Filer, E Term. Exemption, G Gift Waiver, H New Filer, O FD Original, P PTR Original, T Termination, W Withdrawal, X Extension. Only the index is read; the filed PDFs are linked, never fetched (D-942). The file linked from the Clerk's pages as member_info/Terms_of_Service.pdf is the list of Members' terms of service in office, not terms of use; the use restriction is stated on the search page given as terms_url. robots.txt answered 404 (absent)."
+  notes: "Read through the fetcher on 2026-12-09. The Financial Disclosure page loads its download view from /FinancialDisclosure/ViewReport, which links <YYYY>FD.zip for 2008 to 2026. 2026FD.zip (67,645 bytes; ETag and Last-Modified sent) holds 2026FD.xml and 2026FD.txt, the same rows tab-delimited with the header Prefix, Last, First, Suffix, FilingType, StateDst, Year, FilingDate, DocID. fields are the XML element paths; Prefix and Suffix are often empty and StateDst and FilingDate are empty on some rows. FilingType codes in the 2026 index: A, C, D, H, P, T, W, X. Each code as the Clerk's search results name it (the Financial Disclosure Reports Database's Filing column, read against the DocIDs of the 2021 to 2026 indexes on 2026-12-13): A FD Amendment, B Blind Trust, C Candidate/Misc, D FEC Non-Filer, E Term. Exemption, G Gift Waiver, H New Filer, O FD Original, P PTR Original, T Termination, W Withdrawal, X Extension. Every index from 2018 is read; the 2018, 2019 and 2020 indexes, read on 2026-12-14, have the same header and no code outside these. Only the index is read; the filed PDFs are linked, never fetched (D-942). The file linked from the Clerk's pages as member_info/Terms_of_Service.pdf is the list of Members' terms of service in office, not terms of use; the use restriction is stated on the search page given as terms_url. robots.txt answered 404 (absent)."
   fetch_class: dataset
   cadence: on_publication
   publication:
@@ -22329,6 +22367,367 @@
   hosts: [www.njleg.state.nj.us, lis.njleg.state.nj.us, pub.njleg.gov, pub.njleg.state.nj.us]
   cadence: daily
   schedule: { workflow: pipeline-bundle.yml, job: bundle, cron: '7 9 * * *' }
+
+# --- local and judicial rosters: read by the daily local bodies run, each source again when its stored read is a week old (D-1016) ---
+
+- id: courtlistener
+  kind: crawl_host
+  name: 'CourtListener judges database, quarterly bulk files (courts, people, positions)'
+  publisher: 'Free Law Project'
+  url: https://com-courtlistener-storage.s3-us-west-2.amazonaws.com/bulk-data/
+  terms_url: https://www.courtlistener.com/terms/
+  terms_read_on: null
+  basis: 'Records of public office: the judges of the state courts, their courts, positions and dates, as Free Law Project publishes them in its bulk files.'
+  licence_spdx: null
+  attribution: 'Free Law Project, CourtListener'
+  robots_checked_on: null
+  ci_status: unknown
+  hosts: [com-courtlistener-storage.s3-us-west-2.amazonaws.com]
+  notes: 'Read without a key (D-981): the bucket listing of each of the three tables, then the newest edition all three share, through the fetcher as datasets. Only a seat position of a state court that is current today gives a judge; birth, death, place, gender, religion and fundraising columns are never read. The terms page answered 403 to a lookup on 2026-12-14, so its reading waits for OI-local-fetches.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: aoc-rosters
+  kind: crawl_host
+  name: 'California court directories of justices (Supreme Court and Courts of Appeal)'
+  publisher: 'Judicial Council of California'
+  url: https://supreme.courts.ca.gov/about-court/justices-court
+  terms_url: https://courts.ca.gov/about/terms-use
+  terms_read_on: 2026-12-05
+  basis: 'Public government records: the justices of each court, their titles and stated start, quoted with a link to the page. The terms were read for the ca-courts row on the same hosts.'
+  licence_spdx: null
+  attribution: 'Judicial Council of California'
+  robots_checked_on: 2026-12-02
+  ci_status: unknown
+  state: CA
+  hosts: [supreme.courts.ca.gov, appellate.courts.ca.gov]
+  notes: "The Supreme Court page and each appellate district's justices page, read as crawl pages; only the name, title, division and stated start reach a record, never a phone, email, street address or portrait (D-084, D-333). A court whose directory was read speaks for its bench, and CourtListener's record of the same judge raises the holder to high."
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: tx-spdpid
+  kind: crawl_host
+  name: 'Special Purpose District Public Information Database, open-data files'
+  publisher: 'Texas Comptroller of Public Accounts'
+  url: https://assets.comptroller.texas.gov/open-data-files/
+  terms_url: null
+  terms_read_on: null
+  basis: "Published by the state government itself as open data: each special district's yearly report, its counties, its website and the board members the report names."
+  licence_spdx: null
+  attribution: 'Texas Comptroller of Public Accounts'
+  robots_checked_on: null
+  ci_status: unknown
+  state: TX
+  notes: "The entity, county and related-party files, newest edition each, read as datasets. Only names, titles, seats, term dates and the district's website are read; the phone, email and address columns are never indexed (D-084). A director is linked only to the one expanded special-district office it can stand on. The district list is also in data/registries.yaml."
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: co-dola-local-governments
+  kind: crawl_host
+  name: 'Colorado local governments list and county file (lginfo.csv, lg2cnty.csv)'
+  publisher: 'Colorado Department of Local Affairs'
+  url: https://storage.googleapis.com/co-publicdata/lginfo.csv
+  terms_url: null
+  terms_read_on: null
+  basis: "Published by the state government itself as public data: each local government's name, kind, counties and website."
+  licence_spdx: null
+  attribution: 'Colorado Department of Local Affairs'
+  robots_checked_on: null
+  ci_status: unknown
+  state: CO
+  hosts: [storage.googleapis.com]
+  notes: "Read as datasets, newest edition each. The Department's active local officials sit behind the interactive-use page of the co-dola-colorado-gov row and are read only from an owner save (OI-local-fetches); until then Colorado's districts give their websites to governing-body discovery and no director."
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: corpus-law-charters
+  kind: crawl_host
+  name: 'City and county charters, through Corpus Law'
+  publisher: "Corpus Law, for each charter's official publisher"
+  url: https://corpuslaw.us/
+  terms_url: null
+  terms_read_on: null
+  basis: "Public law: each charter section is quoted with its official source as Corpus Law's provenance names it (D-1005, D-981)."
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  notes: "The charter pass searches each charter Corpus Law maps and reads the sections that state the governing body's seats, body size, term, term limit, election cycle, full-time status, pay and powers, at most 120 calls a state a week inside the month's shared cap. The key travels in its header only and is the staging secret CORPUS_KEY (OI-corpus-key-ci); without it the pass makes no request. A value no section states stays null."
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: coop-elections
+  kind: crawl_host
+  name: 'Electric co-op annual meeting and director election pages'
+  publisher: 'Each electric cooperative EIA-861 lists with a website'
+  url: https://www.eia.gov/electricity/data/eia861/
+  terms_url: null
+  terms_read_on: null
+  basis: "Public notices of member-owned utilities: the date of the annual meeting and of the board election, quoted from the co-op's own site."
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  notes: "At most 8 requests a co-op a week on its own site, after its home page names it and its terms are screened (D-331 rule 6). Only dates the page states with their year are kept, each with its sentence as the quote; no person's name, contact detail or photo is read."
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pension-board-reports
+  kind: crawl_host
+  name: 'Public pension systems: trustee election pages and annual reports'
+  publisher: 'Each public pension system with member-elected trustees in a state template'
+  url: https://www.calpers.ca.gov/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Public records of public pension systems: trustee election dates and the member counts their annual reports state.'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  notes: "At most 10 requests a system a week on its own site. A member count becomes the electorate of a trustee office only when the office's template title names that group of members and the report states an exact count, with the sentence as the quote (R-037)."
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: governing-bodies
+  kind: crawl_host
+  name: 'Governing-body pages of counties, cities, townships, school districts and special districts'
+  publisher: 'Each local government on its own site'
+  url: https://github.com/rolldavid/citizenrun/tree/main/data/crawl-registries
+  terms_url: null
+  terms_read_on: null
+  basis: "Public pages of the government units: the members, meetings, pay and contact pages of each unit's governing body. Each host's robots.txt is read before its pages and its terms are screened before discovery keeps the site (D-331)."
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  notes: 'Discovery (pnpm run pipeline bodies-discover) runs weekly in pipeline-crawl.yml and keeps at most 12 pages a body; the daily crawl then checks every registered page, and its page index is their fetch evidence (the crawl-daily row). BoardDocs, CivicWeb and CivicClerk portals are recorded and never requested. Photos are not read (D-313).'
+  cadence: daily
+  schedule:
+    none: 'Fetched by the daily crawl (the crawl-daily row), whose page index is the evidence; discovery runs in pipeline-crawl.yml bodies.'
+
+- id: ca-roster
+  kind: crawl_host
+  name: 'California Roster'
+  publisher: 'California Secretary of State'
+  url: https://www.sos.ca.gov/administration/california-roster
+  terms_url: https://www.sos.ca.gov/administration/privacy-policy/
+  terms_read_on: 2026-12-05
+  basis: 'Published by the state government itself: the yearly directory of county and city officials each jurisdiction reports.'
+  licence_spdx: null
+  attribution: 'California Secretary of State'
+  robots_checked_on: null
+  ci_status: unknown
+  state: CA
+  hosts: [www.sos.ca.gov, admin.cdn.sos.ca.gov]
+  notes: "The County Officials and Incorporated Cities and Town Officials PDF sections of the current edition: office titles, bodies, seats, holders, roles, the council's regular meeting time and the unit's site. Addresses, phones, faxes, emails, office hours and populations are dropped at parse (D-084). Published yearly; read weekly so a new edition is taken within a week."
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nc-sog-forms-of-government
+  kind: crawl_host
+  name: 'Forms of Government and Methods of Election in North Carolina Municipalities'
+  publisher: 'UNC School of Government'
+  url: https://www.sog.unc.edu/resources/microsites/forms-north-carolina-city-government/forms-government-data-archive
+  terms_url: https://www.unc.edu/about/privacy-statement/
+  terms_read_on: 2026-12-14
+  basis: "Published by a public university: each municipality's form of government, council size, terms and method of election."
+  licence_spdx: null
+  attribution: 'UNC School of Government'
+  robots_checked_on: null
+  ci_status: unknown
+  state: NC
+  notes: 'The newest workbook the archive page links. The current database needs a browser session, so its export is an owner save.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ny-dos-local-government-handbook
+  kind: crawl_host
+  name: 'Local Government Handbook: county and city tables'
+  publisher: 'New York Department of State'
+  url: https://video.dos.ny.gov/lg/handbook/html/county_government.html
+  terms_url: https://dos.ny.gov/disclaimer
+  terms_read_on: 2026-12-14
+  basis: "Published by the state government itself: each county's legislative body and its number of members, and each city's form of government and council size."
+  licence_spdx: null
+  attribution: 'New York Department of State'
+  robots_checked_on: null
+  ci_status: unknown
+  state: NY
+  notes: 'No terms sentence was found on the disclaimer page. The city table is from a 2007 directory; each value carries its page and quote.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: oh-sos-county-boards-of-elections
+  kind: crawl_host
+  name: 'County Boards of Elections Directory'
+  publisher: 'Ohio Secretary of State'
+  url: https://www.ohiosos.gov/elections/elections-officials/county-boards-of-elections-directory/
+  terms_url: null
+  terms_read_on: null
+  basis: 'Published by the state government itself: each county board of elections with the link to its own site.'
+  licence_spdx: null
+  attribution: 'Ohio Secretary of State'
+  robots_checked_on: null
+  ci_status: unknown
+  state: OH
+  hosts: [www.ohiosos.gov, web.archive.org]
+  notes: "The host challenges automated requests, so the Internet Archive's capture is read in its place; the page names no officeholder. No terms page was found."
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: pa-dced-local-officials
+  kind: crawl_host
+  name: 'Local Government Official Information (Municipal Statistics)'
+  publisher: 'Pennsylvania Department of Community and Economic Development'
+  url: https://apps.dced.pa.gov/munstats-public/ReportInformation2.aspx?report=LocalOfficial_Excel
+  terms_url: https://dced.pa.gov/privacy-policy/
+  terms_read_on: 2026-12-14
+  basis: 'Published by the state government itself: "Information provided on the Commonwealth''s websites is intended to allow for access to public information."'
+  licence_spdx: null
+  attribution: 'Pennsylvania Department of Community and Economic Development'
+  robots_checked_on: null
+  ci_status: unknown
+  state: PA
+  notes: "Every county and municipality's elected and appointed officials with party and the year the term ends, from the report viewer's CSV export one county at a time through the run's browser form session; a run with no browser defers it. The export's address, phone, fax, email and sex columns are never read (D-084)."
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: va-elect-local-schedules
+  kind: crawl_host
+  name: 'Election schedules for local offices'
+  publisher: 'Virginia Department of Elections'
+  url: https://www.elections.virginia.gov/casting-a-ballot/calendars-schedules/
+  terms_url: https://www.elections.virginia.gov/privacy-policy/
+  terms_read_on: 2026-12-05
+  basis: "Published by the state government itself: the seats, districts, terms and election years of every locality's offices."
+  licence_spdx: null
+  attribution: 'Virginia Department of Elections'
+  robots_checked_on: null
+  ci_status: unknown
+  state: VA
+  notes: 'One PDF table per kind of local office, read by column position.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wa-sos-county-elections-offices
+  kind: crawl_host
+  name: 'County Elections Offices'
+  publisher: 'Washington Secretary of State'
+  url: https://www.sos.wa.gov/elections/voters/voter-registration/county-elections-offices
+  terms_url: https://www.sos.wa.gov/web-sites-privacy-policy
+  terms_read_on: 2026-12-14
+  basis: 'Published by the state government itself: "This is a public domain web site."'
+  licence_spdx: null
+  attribution: 'Washington Secretary of State'
+  robots_checked_on: null
+  ci_status: unknown
+  state: WA
+  notes: "Each county's elections office with the link to its own page; the page names no officeholder."
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wi-wec-clerks
+  kind: crawl_host
+  name: 'Directory of Wisconsin Clerks'
+  publisher: 'Wisconsin Elections Commission'
+  url: https://elections.wi.gov/clerks/directory
+  terms_url: null
+  terms_read_on: null
+  basis: "Published by the state government itself: every county, city, village and town clerk with the unit's web site."
+  licence_spdx: null
+  attribution: 'Wisconsin Elections Commission'
+  robots_checked_on: null
+  ci_status: unknown
+  state: WI
+  hosts: [elections.wi.gov, web.archive.org]
+  notes: "The County Clerks and Municipal Clerks reports. The host challenges automated requests, so the Internet Archive's captures are read in their place. No terms page was found."
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: sc-sos-spd-directory
+  kind: crawl_host
+  name: 'Special Purpose Districts Biennial Directory'
+  publisher: 'South Carolina Secretary of State'
+  url: https://sos.sc.gov/sites/sos/files/Documents/Mail%20In%20Service/Municipalities/2024%20SPD%20Directory.pdf
+  terms_url: https://sos.sc.gov/privacy-policy
+  terms_read_on: 2026-12-14
+  basis: "Published by the state government itself: every special purpose district by county with its board's selection method and each member's term end and title."
+  licence_spdx: null
+  attribution: 'South Carolina Secretary of State'
+  robots_checked_on: null
+  ci_status: unknown
+  state: SC
+  notes: 'Listed in data/registries.yaml as providing rosters. The contact block of each district is never read (D-084). Published every two years; read weekly so a new edition is taken within a week.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: fl-dos-officials
+  kind: crawl_host
+  name: 'Division of Elections officials lists'
+  publisher: 'Florida Department of State'
+  url: https://dos.fl.gov/elections/
+  terms_url: https://dos.fl.gov/
+  terms_read_on: 2026-12-06
+  basis: "Not read: the Department's terms forbid republishing its material (D-331 rule 6)."
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: FL
+  notes: 'Terms: "No material from this site ... may be copied, reproduced, republished, uploaded, posted, transmitted, or distributed in any way, except that you may download the materials on any single computer for your personal, non-commercial use only". No request is made.'
+  cadence: weekly
+  schedule: { none: 'Not read: the terms forbid republishing (D-331 rule 6).' }
+
+- id: mn-sos-county-governments
+  kind: crawl_host
+  name: 'Legislative Manual: county governments'
+  publisher: 'Minnesota Secretary of State'
+  url: https://www.sos.mn.gov/media/2ffbxp13/county-govs-2025.pdf
+  terms_url: https://www.sos.mn.gov/about-the-office/about-the-office/web-site-terms-and-conditions-of-use/
+  terms_read_on: 2026-12-06
+  basis: "Not read: the Secretary's terms forbid automated data collection (D-331 rule 6)."
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: MN
+  notes: 'Terms: "Data scraping and data collection by Users, either with or without the use of bots (automatic tools) is strictly prohibited". No request is made.'
+  cadence: weekly
+  schedule: { none: 'Not read: the terms forbid automated collection (D-331 rule 6).' }
+
+- id: wa-mrsc-city-profiles
+  kind: crawl_host
+  name: 'Washington City and Town Profiles'
+  publisher: 'Municipal Research and Services Center of Washington'
+  url: https://mrsc.org/research-tools/washington-city-and-town-profiles
+  terms_url: https://mrsc.org/privacy-and-terms
+  terms_read_on: 2026-12-14
+  basis: 'Not read: its terms forbid use without written permission (D-331 rule 6).'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: WA
+  notes: 'No request is made.'
+  cadence: weekly
+  schedule: { none: 'Not read: the terms forbid use without written permission (D-331 rule 6).' }
+
+- id: mi-sos-local-officials
+  kind: crawl_host
+  name: 'Election officials (county, city and township clerks)'
+  publisher: 'Michigan Department of State'
+  url: https://www.michigan.gov/sos/elections
+  terms_url: null
+  terms_read_on: null
+  basis: 'Not read: the Department publishes no list of local officials (clerks are found by an address lookup only).'
+  licence_spdx: null
+  attribution: null
+  robots_checked_on: null
+  ci_status: unknown
+  state: MI
+  notes: 'Its host refuses automated requests. No request is made.'
+  cadence: weekly
+  schedule: { none: 'Not read: no list of local officials is published.' }
 
 - id: or-sos-elections
   kind: crawl_host

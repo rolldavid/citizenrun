@@ -1,6 +1,7 @@
 import { cp, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { INDIVIDUAL_LIMIT_CENTS_BY_CYCLE } from '@citizenrun/shared/funding';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   DATA_FILE_LOADERS,
@@ -13,7 +14,7 @@ import {
 } from './data-files.ts';
 import type { DisplayNameEntry } from './data-files.ts';
 import { isForbiddenHost } from './fetch/hosts.ts';
-import { validateFundingDir } from './data-files-funding.ts';
+import { form3lThresholdFor, validateFundingDir } from './data-files-funding.ts';
 import { repoRoot } from './paths.ts';
 import { DataFileError } from './yaml.ts';
 
@@ -197,6 +198,19 @@ describe('the funding files', () => {
     const federal = loadFundingFiles(repoRoot()).scopes.find((scope) => scope.scope === 'federal');
     expect(federal?.cycles).toContain(2024);
     expect(federal?.cycles).toContain(2026);
+  });
+
+  it('the federal cycles reach back to 2018, each with its individual limit and Form 3L thresholds', () => {
+    const files = loadFundingFiles(repoRoot());
+    const federal = files.scopes.find((scope) => scope.scope === 'federal');
+    expect(federal?.cycles[0]).toBe(2018);
+    for (const cycle of federal?.cycles ?? []) {
+      // A cycle with no limit would hide every earmarked amount as a small group.
+      expect(INDIVIDUAL_LIMIT_CENTS_BY_CYCLE[cycle], String(cycle)).toBeGreaterThan(0);
+      for (const year of [cycle - 1, cycle]) {
+        expect(form3lThresholdFor(files.form3lThresholds, year), String(year)).not.toBeNull();
+      }
+    }
   });
 
   it.each(Object.entries(WITH_EXTRA_KEY))('an unknown key fails %s', async (key, text) => {

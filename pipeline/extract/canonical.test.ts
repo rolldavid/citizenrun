@@ -95,13 +95,39 @@ describe('canonicalValue', () => {
 
   it('every field has a format and every non-date, non-holder field has an office column', () => {
     const dates = new Set(['election_date', 'filing_opens', 'filing_closes', 'filing_closes_time']);
+    const holders = new Set(['holder_name', 'holder_seat', 'holder_term_end']);
     for (const field of EXTRACTION_FIELDS) {
       expect(FIELD_FORMAT[field]).toBeDefined();
-      if (dates.has(field) || field === 'holder_name') {
+      if (dates.has(field) || holders.has(field)) {
         expect(OFFICE_COLUMN[field]).toBeUndefined();
       } else {
         expect(OFFICE_COLUMN[field]).toMatch(/^[a-z][a-z0-9_]*$/);
       }
     }
+  });
+
+  it('a seat label is text of at most 60 characters', () => {
+    expect(canonicalValue('holder_seat', '  District   3 ')).toEqual({
+      ok: true,
+      value: 'District 3',
+    });
+    expect(canonicalValue('holder_seat', 'x'.repeat(60))).toEqual({
+      ok: true,
+      value: 'x'.repeat(60),
+    });
+    expect(canonicalValue('holder_seat', 'x'.repeat(61))).toEqual({ ok: false });
+    expect(canonicalValue('holder_seat', ' ')).toEqual({ ok: false });
+  });
+
+  it('a term end is a whole date or a year and month, as written', () => {
+    expect(canonicalValue('holder_term_end', '2027-12-31')).toEqual({
+      ok: true,
+      value: '2027-12-31',
+    });
+    expect(canonicalValue('holder_term_end', '2027-12')).toEqual({ ok: true, value: '2027-12' });
+    expect(canonicalValue('holder_term_end', '2027-02-30')).toEqual({ ok: false });
+    expect(canonicalValue('holder_term_end', '2027-13')).toEqual({ ok: false });
+    expect(canonicalValue('holder_term_end', '2027')).toEqual({ ok: false });
+    expect(canonicalValue('holder_term_end', 'December 2027')).toEqual({ ok: false });
   });
 });

@@ -249,6 +249,7 @@ describe('the command line', () => {
         'campaign-links',
         'people',
         'local-bodies',
+        'bodies-discover',
         'results',
         'money',
         'lean',
@@ -1839,7 +1840,8 @@ describe('local-bodies', () => {
       ['local-bodies', '--dry-run'],
       ['local-bodies', '--state', 'US'],
       ['local-bodies', '--state', 'WA,US'],
-      ['local-bodies', '--state', 'WA', '--plan-out', join(dir, 'plan.json')],
+      ['local-bodies', '--state', 'WA', '--legistar-budget', '0'],
+      ['local-bodies', '--state', 'WA', '--legistar-budget', '701'],
       ['local-bodies', '--state', 'WA', '--budget', '10'],
     ]) {
       expect(await main(argv, deps)).toBe(2);

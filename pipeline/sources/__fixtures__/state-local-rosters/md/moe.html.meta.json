@@ -1,0 +1,11 @@
+{
+  "url": "https://msa.maryland.gov/msa/mdmanual/36loc/mo/html/moe.html",
+  "fetchedAt": "2026-12-14T15:28:00.000Z",
+  "sha256": "4a5cab0c4da3286c7740ab5459085957b28afbfdd0b192e138c333bb0a3f9c8f",
+  "contentType": "text/html",
+  "originalSha256": "94be8bb2fbdbfaa6cdd340d62299ac2991c30a71189417bdf7f96554781beddb",
+  "transformations": [
+    "cut to the County Executive, the Board of Education and the State's Attorney",
+    "email addresses replaced with office@example.test and phone numbers with 555 numbers"
+  ]
+}

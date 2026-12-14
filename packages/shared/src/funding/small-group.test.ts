@@ -59,8 +59,10 @@ describe('isSmallGroup', () => {
     expect(uncounted(3_480_001, 2022, 3)).toBe(false);
   });
 
-  it('the table holds 2022, 2024 and 2026', () => {
+  it('the table holds 2018 to 2026', () => {
     expect(INDIVIDUAL_LIMIT_CENTS_BY_CYCLE).toEqual({
+      2018: 270_000,
+      2020: 280_000,
       2022: 290_000,
       2024: 330_000,
       2026: 350_000,
@@ -68,7 +70,7 @@ describe('isSmallGroup', () => {
   });
 
   it('a cycle with no limit is small', () => {
-    expect(uncounted(99_000_000, 2020, 2)).toBe(true);
+    expect(uncounted(99_000_000, 2016, 2)).toBe(true);
   });
 
   it('unknown elections are small', () => {

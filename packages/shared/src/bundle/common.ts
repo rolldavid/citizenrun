@@ -12,9 +12,10 @@ export const BUNDLE_SCHEMA_VERSION = 1;
  *  r17 the legislative_committees and committee_memberships files from Open States people data,
  *  r18 the records kind's executive_actions file (D-943),
  *  r19 the records kind's record_committees, committee_seats and member_attendance files (D-942 O-N, D-1014),
- *  r20 the money kind's state_lobbying_rows file (D-942, D-1015). */
+ *  r20 the money kind's state_lobbying_rows file (D-942, D-1015),
+ *  r21 the office's body_page_url and contact_url (D-1017). */
 export const STATE_LOBBYING_REVISION = 20;
-export const BUNDLE_SCHEMA_REVISION = STATE_LOBBYING_REVISION;
+export const BUNDLE_SCHEMA_REVISION = 21;
 /** The highest schema_revision the load core in this build accepts; J-bundle.poll writes it to loader.json (D-458). */
 export const LOADER_SCHEMA_REVISION = BUNDLE_SCHEMA_REVISION;
 

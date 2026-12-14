@@ -1,0 +1,11 @@
+{
+  "url": "https://msa.maryland.gov/msa/mdmanual/36loc/al/html/al.html",
+  "fetchedAt": "2026-12-14T15:04:40.000Z",
+  "sha256": "651db5d370d88d8a85692690d8e6404dfbe99f13656049d7c9e59dc39de1b41a",
+  "contentType": "text/html",
+  "originalSha256": "ce9cc392bf557834814bf8f73d149fc4393ab52e80deab1c5e067d873c9aef4b",
+  "transformations": [
+    "email addresses replaced with office@example.test and phone numbers with 555 numbers",
+    "line endings changed from CRLF to LF"
+  ]
+}

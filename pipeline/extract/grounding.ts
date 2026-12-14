@@ -152,8 +152,11 @@ function dollarsInQuote(cents: number, quote: string): boolean {
   return new RegExp(String.raw`(?<![\d,.])${whole}${tail}`, 'u').test(quote);
 }
 
-/** Some date mention in the quote with the value's month and day and either its year or no year. */
-function dateInQuote(iso: string, quote: string): boolean {
+/**
+ * Some date mention in the quote with the value's month and day and either its year or no year;
+ * with `yearRequired`, only a mention with its year.
+ */
+function dateInQuote(iso: string, quote: string, yearRequired = false): boolean {
   const [y = '', mm = '', dd = ''] = iso.split('-');
   const names = MONTHS[Number(mm) - 1];
   if (names === undefined) {
@@ -167,7 +170,7 @@ function dateInQuote(iso: string, quote: string): boolean {
   // <Month> <d>, <yyyy> and <Month> <d>: a year written after the day must be the value's.
   const monthDay = new RegExp(String.raw`${monthName}\s+${d}(?!\d)(?:,?\s+(\d{4})(?!\d))?`, 'giu');
   for (const match of quote.matchAll(monthDay)) {
-    if (match[1] === undefined || match[1] === y) {
+    if (match[1] === y || (match[1] === undefined && !yearRequired)) {
       return true;
     }
   }
@@ -181,6 +184,33 @@ function dateInQuote(iso: string, quote: string): boolean {
     forms.push(String.raw`(?<![\d/])${m}/${d}/${y.slice(2)}(?![\d/])`); // <m>/<d>/<yy>, yy = 20yy
   }
   return forms.some((form) => new RegExp(form, 'iu').test(quote));
+}
+
+/**
+ * A month mention with the value's year: `December 2027`, `Dec. 2027`, `December, 2027`,
+ * `12/2027` or `2027-12`.
+ */
+function monthInQuote(yearMonth: string, quote: string): boolean {
+  const [y = '', mm = ''] = yearMonth.split('-');
+  const names = MONTHS[Number(mm) - 1];
+  if (names === undefined) {
+    return false;
+  }
+  const m = String(Number(mm));
+  const forms = [
+    String.raw`(?<![a-z])(?:${names[0]}|${names[1]})\.?,?\s+${y}(?!\d)`,
+    String.raw`(?<![\d/])0?${m}/${y}(?![\d/])`,
+    String.raw`(?<![\d-])${y}-${mm}(?![\d-])`,
+  ];
+  return forms.some((form) => new RegExp(form, 'iu').test(quote));
+}
+
+/**
+ * A term end as the quote writes it, its year always stated (it anchors the seat's cycle): a whole
+ * date as a date mention with its year, a year and month as a month mention with its year.
+ */
+function termEndInQuote(value: string, quote: string): boolean {
+  return value.length === 7 ? monthInQuote(value, quote) : dateInQuote(value, quote, true);
 }
 
 /** The digits as a whole token, or for 1 to 20 the English word as a whole word. */
@@ -255,6 +285,8 @@ export function valueInQuote(
       return typeof value === 'number' && dollarsInQuote(value, quote);
     case 'date':
       return typeof value === 'string' && dateInQuote(value, quote);
+    case 'term_end':
+      return typeof value === 'string' && termEndInQuote(value, quote);
     case 'time':
       return typeof value === 'string' && timeMentions(quote).has(value);
     case 'integer':

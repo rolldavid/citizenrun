@@ -1,8 +1,10 @@
 // MEDSL precinct-level returns by individual state for the general elections of 2018 to 2024
 // (PIPE-results-money; D-322, D-331, D-332, D-922): every year from its by-state release on the
 // Harvard Dataverse. Every request goes through the fetcher, every file through ensureDatasetFile;
-// a file behind a guestbook is never fetched past the guestbook (needs_seed). Local returns are
-// read only for the contests the contest inventory places (D-942 O-B).
+// a file behind a guestbook is never fetched past the guestbook (needs_seed). A guestbook year with
+// a GitHub copy (2018, 2020) reads the state's file from it when its MD5 is the Dataverse file's
+// (medsl-mirror.ts, D-1016). Local returns are read only for the contests the contest inventory
+// places (D-942 O-B).
 import { createHash } from 'node:crypto';
 import { createInterface } from 'node:readline';
 import { Readable } from 'node:stream';
@@ -17,6 +19,7 @@ import { PIPELINE_STATES } from '../lib/states.ts';
 import { listZip, openZipEntry } from '../lib/zip.ts';
 import { datasetTempFile, ensureDatasetFile, readEditionRecord } from './dataset.ts';
 import type { EnsureDatasetFileOptions } from './dataset.ts';
+import { MEDSL_MIRRORS, loadMirrorFile } from './medsl-mirror.ts';
 
 export const SOURCE_IDS = [
   'medsl-precinct-2018',
@@ -840,6 +843,34 @@ async function loadDataverse(
     record?.seeded === true &&
     record.files.some((entry) => entry.name === fileName) &&
     (await ctx.bucket.head(seededKey)) !== null;
+  const mirror = MEDSL_MIRRORS[year];
+  if (!seeded && dataset.guestbook && mirror !== undefined) {
+    // The Dataverse would answer 400 behind its guestbook: the year's GitHub copy is read instead,
+    // and only a copy whose CSV has the Dataverse MD5 is used.
+    const copy = await loadMirrorFile(ctx, mirror, {
+      datasetId,
+      edition,
+      sourceUrl,
+      year,
+      state,
+      md5: file.md5,
+    });
+    if (copy.status !== 'ok') {
+      const reason = copy.status === 'needs_seed' ? `guestbook;${copy.detail}` : copy.detail;
+      return {
+        status: copy.status,
+        datasetId,
+        detail: `${reason};${where};mirror=${copy.url}`,
+      };
+    }
+    return {
+      status: 'ok',
+      datasetId,
+      edition,
+      sourceUrl,
+      lines: yearChecked(copy.lines, year),
+    };
+  }
   let key: string;
   if (seeded) {
     key = seededKey;

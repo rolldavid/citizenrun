@@ -15,6 +15,8 @@ import {
   SOCRATA_SETS,
   SocrataRequestError,
   groupSocrataRows,
+  passKey,
+  socrataPassed,
   socrataPageUrl,
   socrataVoteRows,
 } from './socrata-votes.ts';
@@ -63,7 +65,7 @@ describe('Socrata vote sets', () => {
       eventDate: '2025-11-20',
       bodyId: null,
       actionName: 'Approved on Consent',
-      passed: null,
+      passed: true,
       resultText: null,
       matterId: digitsId('socrata', '251120_RG_044'),
       matterFile: '251120_RG_044',
@@ -81,6 +83,7 @@ describe('Socrata vote sets', () => {
     // Withdrawn items carry the value as written; it maps to no option.
     const withdrawn = items.find((item) => item.agendaNumber === '251120_RG_048');
     expect(withdrawn?.actionName).toBe('Withdrawn');
+    expect(withdrawn?.passed).toBeNull();
     expect(valueCounts(votes, withdrawn?.itemId ?? '')).toEqual({ Withdrawn: 11 });
     expect(localOption('Withdrawn')).toBeNull();
     for (const vote of votes) {
@@ -105,8 +108,12 @@ describe('Socrata vote sets', () => {
       eventId: '20251112',
       eventDate: '2025-11-12',
       actionName: 'AMENDED',
+      passed: null,
       matterFile: '111225_AG_63',
     });
+    expect(
+      items.filter((item) => item.actionName === 'APPROVED').every((item) => item.passed),
+    ).toBe(true);
     expect(valueCounts(votes, amended?.itemId ?? '')).toEqual({ YES: 12, NO: 3 });
     expect(
       valueCounts(votes, items.find((item) => item.agendaNumber === '111225_AG_62')?.itemId ?? ''),
@@ -120,6 +127,69 @@ describe('Socrata vote sets', () => {
     expect(texts).toHaveLength(14);
     // The voter's title column is not the item's title.
     expect(amended?.matterTitle).toMatch(/^A resolution directing the City Manager/);
+  });
+
+  it('the pass flag comes from the action value the set lists, else null', () => {
+    const row = (item: string, action: string | undefined) => ({
+      meeting_date: '2025-01-06T00:00:00.000',
+      item_id: item,
+      voter_name: 'Fixture Member 1',
+      vote_cast: 'Yes',
+      ...(action === undefined ? {} : { action_taken: action }),
+    });
+    const { items } = groupSocrataRows(AUSTIN_VOTES, [
+      row('A', 'Approved on all three readings.'),
+      row('B', '  APPROVED   ON  CONSENT '),
+      row('C', 'Failed'),
+      row('D', 'Postponed to a later meeting'),
+      row('E', 'Denied'),
+      row('F', 'Withdrawn'),
+      row('G', undefined),
+    ]);
+    expect(items.map((item) => [item.agendaNumber, item.passed])).toEqual([
+      ['A', true],
+      ['B', true],
+      ['C', false],
+      ['D', null],
+      ['E', null],
+      ['F', null],
+      ['G', null],
+    ]);
+    expect(items.every((item) => item.resultText === null)).toBe(true);
+  });
+
+  it('a result column, where a set has one, is read before the action', () => {
+    const set = {
+      ...DALLAS_VOTES,
+      columns: { ...DALLAS_VOTES.columns, result: 'fixture_result' },
+      passFlags: { passed: ['carried'], failed: ['lost'] },
+    };
+    expect(socrataPassed(set, 'Carried', 'Lost')).toBe(false);
+    expect(socrataPassed(set, 'Carried', 'Recorded')).toBe(true);
+    expect(socrataPassed(set, null, null)).toBeNull();
+    const { items } = groupSocrataRows(set, [
+      {
+        date: '2025-01-06T00:00:00.000',
+        agenda_id: 'A',
+        voter_name: 'Fixture Member 1',
+        vote: 'YES',
+        final_action_taken: 'Fixture action',
+        fixture_result: 'Carried',
+      },
+    ]);
+    expect(items[0]).toMatchObject({ passed: true, resultText: 'Carried' });
+  });
+
+  it('every listed pass value is written as passKey writes it, and no value is in both lists', () => {
+    for (const set of Object.values(SOCRATA_SETS)) {
+      const { passed, failed } = set.passFlags;
+      for (const value of [...passed, ...failed]) {
+        expect(passKey(value)).toBe(value);
+      }
+      expect(passed.filter((value) => failed.includes(value))).toEqual([]);
+      expect(new Set(passed).size).toBe(passed.length);
+    }
+    expect(passKey(' Approved  on Consent. ')).toBe('approved on consent');
   });
 
   it('a row without its item, member or value is not kept', () => {
