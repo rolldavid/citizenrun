@@ -462,6 +462,47 @@ export function checkEasProfiles(workflowText: string, easJsonText: string): Vio
   return violations;
 }
 
+export const PERF_WORKFLOW_FILE = '.github/workflows/perf.yml';
+
+/**
+ * The rule `perf-dispatch`: perf.yml's measurements are dispatched one at a time, each with its
+ * own inputs alone. No input is required, the `run` choice defaults to `none`, and the `media`
+ * job runs only while `run` is `none`, so a media dispatch never starts a second measurement.
+ */
+export function checkPerfDispatch(workflowText: string): Violation[] {
+  const violations: Violation[] = [];
+  const add = (message: string): void => {
+    violations.push({ file: PERF_WORKFLOW_FILE, rule: 'perf-dispatch', message });
+  };
+  const parsed = parseYaml(workflowText);
+  if (!parsed.ok || !isMap(parsed.value)) {
+    add(`does not parse: ${parsed.ok ? 'is not a map' : parsed.error}`);
+    return violations;
+  }
+  const workflow = parsed.value;
+  const on = isMap(workflow.on) ? workflow.on : {};
+  const dispatch = isMap(on.workflow_dispatch) ? on.workflow_dispatch : {};
+  const inputs = isMap(dispatch.inputs) ? dispatch.inputs : {};
+  for (const [name, input] of Object.entries(inputs)) {
+    if (isMap(input) && input.required === true) {
+      add(`workflow_dispatch input ${name} is required, so no job can be dispatched without it`);
+    }
+  }
+  const run = isMap(inputs.run) ? inputs.run : {};
+  if (!Array.isArray(run.options) || !run.options.includes('none') || run.default !== 'none') {
+    add('workflow_dispatch input run must offer none and default to it');
+  }
+  const jobs = isMap(workflow.jobs) ? workflow.jobs : {};
+  const media = isMap(jobs.media) ? jobs.media : null;
+  if (
+    media !== null &&
+    !(typeof media.if === 'string' && media.if.includes("inputs.run == 'none'"))
+  ) {
+    add("job media must run only while inputs.run == 'none'");
+  }
+  return violations;
+}
+
 /** Repository-relative paths of every workflow file and every action.yml under .github/actions. */
 export function workflowFiles(root: string): { workflows: string[]; actions: string[] } {
   const list = (dir: string): string[] => {
@@ -494,6 +535,7 @@ function main(): number {
     ...workflows.flatMap((file) => checkWorkflowText(file, readFileSync(join(root, file), 'utf8'))),
     ...actions.flatMap((file) => checkActionText(file, readFileSync(join(root, file), 'utf8'))),
     ...checkEasProfiles(readOrEmpty(EAS_WORKFLOW_FILE), readOrEmpty(EAS_JSON_FILE)),
+    ...checkPerfDispatch(readOrEmpty(PERF_WORKFLOW_FILE)),
   ];
   for (const { file, rule, message: detail } of violations) {
     console.log(`${file}: ${rule} ${detail}`);
