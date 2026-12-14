@@ -56,6 +56,8 @@ export const SOURCE_CREDITS: readonly { name: string; url: string | null }[] = [
   { name: 'Lewis, Poole, Rosenthal, Boche, Rudkin and Sonnet (2026), Voteview: Congressional Roll-Call Votes Database', url: 'https://voteview.com/' },
   { name: 'Office of the Clerk, U.S. House of Representatives', url: 'https://clerk.house.gov/' },
   { name: 'U.S. Senate', url: 'https://www.senate.gov/' },
+  { name: 'Office of the Federal Register, FederalRegister.gov', url: 'https://www.federalregister.gov/' },
+  { name: 'U.S. Immigration and Customs Enforcement', url: 'https://www.ice.gov/' },
   { name: 'U.S. Government Publishing Office, GovInfo', url: 'https://www.govinfo.gov/' },
   { name: 'U.S. Government Publishing Office, GovInfo', url: 'https://www.govinfo.gov/' },
   { name: 'Open States', url: 'https://data.openstates.org/' },

@@ -2935,6 +2935,8 @@
     - roll_call_vote/count
     - roll_call_vote/members/member/lis_member_id
     - roll_call_vote/members/member/vote_cast
+    - roll_call_vote/tie_breaker/by_whom
+    - roll_call_vote/tie_breaker/tie_breaker_vote
   cadence: intraday
   schedule: { workflow: pipeline-records-daily.yml, job: congress, cron: '23 1-23/2 * * *' }
 
@@ -2961,6 +2963,60 @@
     - vote_summary/votes/vote/vote_date
   cadence: intraday
   schedule: { workflow: pipeline-records-daily.yml, job: congress, cron: '23 1-23/2 * * *' }
+
+- id: federal-register-eo
+  kind: dataset
+  name: Federal Register API, executive orders
+  publisher: Office of the Federal Register (National Archives) and the U.S. Government Publishing Office
+  url: https://www.federalregister.gov/api/v1/documents.json
+  terms_url: https://www.federalregister.gov/reader-aids/government-policy-and-ofr-procedures/about-this-site
+  terms_read_on: 2026-12-13
+  basis: 'The about page states that any person may reproduce or republish any material appearing in any regular or special edition of the Federal Register (1 CFR 2.6), with no restrictions on what is reproduced, who reproduces it or where. Presidential documents are U.S. government works (17 U.S.C. 105).'
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: 'Office of the Federal Register, FederalRegister.gov'
+  robots_checked_on: 2026-12-13
+  ci_status: unknown
+  hosts: [www.federalregister.gov]
+  notes: "Read with the documents endpoint filtered to presidential documents of type executive_order, oldest first, asking only for the fields listed; a full read takes the orders signed since 2023-01-01 and a daily read those published since the last run's date. The developer documentation states the APIs need no API key. robots.txt of www.federalregister.gov disallows search, email and account paths only (/documents/search, /articles/search, /my/, /auth/ and the like); /api/ is not named. The site answers some clients' page requests with a challenge page; the API answered JSON when checked on 2026-12-13. The order's signer is compared with the officeholder rows."
+  fetch_class: api
+  fields:
+    - document_number
+    - executive_order_number
+    - subtype
+    - title
+    - signing_date
+    - publication_date
+    - president
+    - html_url
+    - raw_text_url
+    - citation
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: congress, cron: '11 7 * * *' }
+
+- id: ice-287g
+  kind: dataset
+  name: 287(g) participating agencies list
+  publisher: U.S. Immigration and Customs Enforcement
+  url: https://www.ice.gov/identify-and-arrest/287g
+  terms_url: https://www.ice.gov/site-policies
+  terms_read_on: 2026-12-13
+  basis: 'The site policies page states that information presented on the ICE website is considered public information and may be distributed or copied, and asks that appropriate credit be given to ICE. U.S. government work (17 U.S.C. 105).'
+  licence_spdx: LicenseRef-PD-USGov
+  attribution: U.S. Immigration and Customs Enforcement
+  robots_checked_on: 2026-12-13
+  ci_status: unknown
+  hosts: [www.ice.gov]
+  notes: "The 287(g) program page (served from https://www.ice.gov/287g after a redirect) links the participating agencies workbook, https://www.ice.gov/doclib/about/offices/ero/287g/participatingAgencies.xlsx; the page is read for that link and the workbook for its rows, by conditional request on its ETag and Last-Modified, once a day. fields are the workbook's column headers as written (MOA when the sheet has it). robots.txt of www.ice.gov disallows /core/, /profiles/, /admin/ and /search/ for every agent; the page and /doclib/ are allowed. A sheriff's office row is matched to its county's sheriff office; an agency the bundle cannot place is queued, never guessed."
+  fetch_class: dataset
+  fields:
+    - STATE
+    - LAW ENFORCEMENT AGENCY
+    - TYPE
+    - SUPPORT TYPE
+    - SIGNED
+    - MOA
+  cadence: daily
+  schedule: { workflow: pipeline-records.yml, job: executive-checks, cron: '17 6 * * *' }
 
 - id: govinfo-billstatus
   kind: dataset
