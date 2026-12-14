@@ -1,7 +1,8 @@
 // The five pilot state units, Illinois, California and Ohio, Nebraska, Minnesota, Maine, South
 // Dakota, Mississippi, Utah and Tennessee, West Virginia, Indiana, Montana, Colorado, Pennsylvania,
-// the District of Columbia and Hawaii, and New Mexico, Maryland, Massachusetts, Idaho, Missouri and
-// New York (PIPE-state-unit items 1, 2, 3, 6 and 7): each
+// the District of Columbia and Hawaii, New Mexico, Maryland, Massachusetts, Idaho, Missouri and New
+// York, and Georgia, Iowa, Nevada, Arizona, South Carolina and New Jersey (PIPE-state-unit items 1,
+// 2, 3, 6 and 7): each
 // state's template, registered rules module, fixtures, time-zone entry and legislator mapping, read
 // from the committed files and the rules package's public entry. PILOT_EXPECT is written by hand
 // from the states' unit records, never computed by the code under test.
@@ -56,6 +57,11 @@ type PilotExpect = {
    * statewide and federal general has one.
    */
   readonly certificationNotFixed?: readonly string[];
+  /**
+   * A county whose GEOID the county pay rule reads, for a state whose statute sets pay by a county
+   * class the rule looks up by county (a rule with no county answers no pay).
+   */
+  readonly countyPayCounty?: string;
 };
 
 const FIRE = '24 - LOCAL FIRE PROTECTION';
@@ -93,7 +99,13 @@ const PILOT_EXPECT: Readonly<
     | 'MA'
     | 'ID'
     | 'MO'
-    | 'NY',
+    | 'NY'
+    | 'GA'
+    | 'IA'
+    | 'NV'
+    | 'AZ'
+    | 'SC'
+    | 'NJ',
     PilotExpect
   >
 > = {
@@ -924,6 +936,169 @@ const PILOT_EXPECT: Readonly<
     // No section read gives the State Board's certification a computable day.
     certificationNotFixed: ['ny_primary_general', 'ny_court_general'],
   },
+  GA: {
+    name: 'Georgia',
+    fips: '13',
+    unitKinds: ['county', 'city', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: [
+      'attorney-general',
+      'district-attorney',
+      'governor',
+      'insurance-commissioner',
+      'labor-commissioner',
+      'secretary-of-state',
+      'state-appellate-judge',
+      'state-education-board',
+      'statewide-executive-other',
+      'trial-judge',
+      'utility-commission',
+    ],
+    specialDistrictFunctions: [SOIL],
+    partySelection: 'party_meeting',
+    countyPay: 'local',
+    countyPayRuleEntries: false,
+    chambers: [
+      { officeType: 'state-senate', highest: 56 },
+      { officeType: 'state-house', highest: 180 },
+    ],
+    pensionBoard: false,
+    // The certification sections were not read on an official page for the courts' nonpartisan
+    // elections (O.C.G.A. 21-2-493, 21-2-499), nor any canvass section for the State School
+    // Superintendent's schedule: no computable day.
+    certificationNotFixed: ['ga_court_nonpartisan', 'ga_school_superintendent'],
+  },
+  IA: {
+    name: 'Iowa',
+    fips: '19',
+    unitKinds: ['county', 'city', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: [
+      'attorney-general',
+      'governor',
+      'pension-board',
+      'secretary-of-state',
+      'state-appellate-judge',
+      'state-treasurer',
+      'statewide-executive-other',
+    ],
+    specialDistrictFunctions: [FIRE, WATER, SOIL],
+    partySelection: 'caucus',
+    countyPay: 'local',
+    countyPayRuleEntries: false,
+    chambers: [
+      { officeType: 'state-senate', highest: 50 },
+      { officeType: 'state-house', highest: 100 },
+    ],
+    pensionBoard: true,
+    // The state board of canvassers canvasses the judicial returns on a day the Code leaves open
+    // within twenty-seven days (Iowa Code 46.24, 50.38).
+    certificationNotFixed: ['ia_court_retention'],
+  },
+  NV: {
+    name: 'Nevada',
+    fips: '32',
+    unitKinds: ['county', 'city', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: [
+      'attorney-general',
+      'governor',
+      'secretary-of-state',
+      'state-appellate-judge',
+      'state-education-board',
+      'state-treasurer',
+      'statewide-executive-other',
+      'trial-judge',
+      'university-regent',
+    ],
+    specialDistrictFunctions: [WATER, SOIL],
+    partySelection: 'party_meeting',
+    countyPay: 'mixed',
+    countyPayRuleEntries: true,
+    chambers: [
+      { officeType: 'state-senate', highest: 21 },
+      { officeType: 'state-house', highest: 42 },
+    ],
+    pensionBoard: false,
+  },
+  AZ: {
+    name: 'Arizona',
+    fips: '04',
+    unitKinds: ['county', 'city', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: [
+      'attorney-general',
+      'governor',
+      'secretary-of-state',
+      'state-appellate-judge',
+      'state-education-board',
+      'state-treasurer',
+      'statewide-executive-other',
+      'utility-commission',
+    ],
+    specialDistrictFunctions: [FIRE, WATER, HOSPITAL],
+    partySelection: 'primary_ballot',
+    countyPay: 'statute',
+    countyPayRuleEntries: true,
+    // Each House district elects two members to its one office (seats 2).
+    chambers: [
+      { officeType: 'state-senate', highest: 30 },
+      { officeType: 'state-house', highest: 30 },
+    ],
+    pensionBoard: false,
+    // A.R.S. 15-426(B) sets a latest day for the canvass of the school offices (within thirty days).
+    certificationNotFixed: ['az_school_partisan'],
+    // A.R.S. 11-419 and 12-281 pay by the county's population class, and the rule leaves out a county
+    // whose class it has not read (Pinal), so it needs the county: Maricopa.
+    countyPayCounty: '04013',
+  },
+  SC: {
+    name: 'South Carolina',
+    fips: '45',
+    unitKinds: ['county', 'city', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: [
+      'attorney-general',
+      'district-attorney',
+      'governor',
+      'secretary-of-state',
+      'state-education-board',
+      'state-treasurer',
+      'statewide-executive-other',
+    ],
+    specialDistrictFunctions: [WATER, SOIL],
+    partySelection: 'party_meeting',
+    countyPay: 'local',
+    countyPayRuleEntries: false,
+    chambers: [
+      { officeType: 'state-senate', highest: 46 },
+      { officeType: 'state-house', highest: 124 },
+    ],
+    pensionBoard: false,
+    // S.C. Code 7-17-10 and 7-17-510 set the canvassers' meetings and a transmittal deadline, not
+    // one day for the solicitors; no canvass section was read for the State Superintendent.
+    certificationNotFixed: ['sc_county_partisan', 'sc_school_partisan'],
+  },
+  NJ: {
+    name: 'New Jersey',
+    fips: '34',
+    unitKinds: ['county', 'city', 'township', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: ['governor', 'pension-board', 'statewide-executive-other'],
+    specialDistrictFunctions: [FIRE, WATER, SOIL],
+    partySelection: 'primary_ballot',
+    countyPay: 'local',
+    countyPayRuleEntries: false,
+    // Each Assembly district elects two members to its one office (seats 2).
+    chambers: [
+      { officeType: 'state-senate', highest: 40 },
+      { officeType: 'state-house', highest: 40 },
+    ],
+    pensionBoard: true,
+    // N.J.S.A. 19:21-1 sets the Board of State Canvassers' last day to meet, not a day the results
+    // are final.
+    certificationNotFixed: ['nj_federal'],
+  },
 };
 
 const YEARS = [2026, 2027, 2028] as const;
@@ -1233,7 +1408,8 @@ for (const [state, expected] of Object.entries(PILOT_EXPECT)) {
         if (entry?.pay === null || entry?.pay === undefined || !('rule' in entry.pay)) continue;
         countyPayEntries += 1;
         for (const population of [10_000, 1_000_000]) {
-          const pay = rules.countyPay({ office: { ...ref, population }, year: 2026 });
+          const countyGeoid = expected.countyPayCounty ?? ref.countyGeoid;
+          const pay = rules.countyPay({ office: { ...ref, population, countyGeoid }, year: 2026 });
           const where = `${path} population ${String(population)}`;
           if (pay === null) {
             // A mixed state's entry with no cited amount resolves to null, "not known yet" (D-902).

@@ -10,6 +10,7 @@ import { space } from '@/ui/tokens';
 
 import { FactGrid, ROWS } from './office-facts';
 import { OfficeFundingPointer } from './office-funding-pointer';
+import { OfficeRecordPointer } from './office-record-pointer';
 import type { OfficeBlockProps } from './office-sheets';
 import { OFFICE_TEST_IDS } from './office-test-ids';
 import { presentHolders } from './present-office';
@@ -59,6 +60,7 @@ export function OfficeHolders({ data, t, ctx }: OfficeBlockProps): JSX.Element {
             return (
               <Fragment key={row.testID}>
                 <PersonRow {...row} />
+                <OfficeRecordPointer item={holder} slug={holder?.person.slug} t={t} />
                 <OfficeFundingPointer item={holder} slug={holder?.person.slug} t={t} />
                 {reported === null ? null : <FactGrid rows={[reported]} />}
               </Fragment>

@@ -1,6 +1,7 @@
 import type { PersonDetail } from '@citizenrun/shared';
 
 import type { FundingSectionModel } from '@/features/funding';
+import type { RecordSectionModel, RecordSectionPerson } from '@/features/record';
 import type {
   BlockFlow,
   Href,
@@ -19,6 +20,12 @@ import type { PostCell } from './user-profile.types';
  */
 export type PersonFundingSection = { personId: string } | { model: FundingSectionModel };
 
+/**
+ * Block 5a's section as the page draws it inline: the person's own, which the record feature reads
+ * and draws once the page has loaded it, or a section given whole (the screen registry's states).
+ */
+export type PersonRecordSection = { person: RecordSectionPerson } | { model: RecordSectionModel };
+
 export type PersonReadyData = {
   person: PersonDetail;
   showParty: boolean; // the current office is partisan and the party is known
@@ -30,6 +37,7 @@ export type PersonReadyData = {
   }; // links.openExternal; null when the URL is null
   seats: readonly { seat: PersonDetail['seats'][number]; officeHref: Href }[];
   soliciting: boolean; // showsSolicitingControl
+  record: { href: Href; section: PersonRecordSection | null } | null; // null when person.record is null, or the person is retired, merged or roster-only; section is null when soliciting
   funding: { href: Href; section: PersonFundingSection | null } | null; // null when person.funding is null or the person is retired; section is null when soliciting
   posts: Paged<PostCell> | null; // E-PPL-02, the posts that tag the person; null while its first page loads or has failed
   share: (() => void) | null;

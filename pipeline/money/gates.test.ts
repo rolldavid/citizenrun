@@ -10,6 +10,7 @@ import {
   gate03,
   gate05,
   gate07,
+  gate08,
   gate09,
   gate10,
   gate11,
@@ -750,5 +751,311 @@ describe('Form 3L and platform totals in the money gates', () => {
       ],
     };
     expect(gate09(flagged).passed).toBe(true);
+  });
+});
+
+// Hand-made state rows beside the federal passing set: one reviewed ZZ donor, a state filer's link,
+// one state_direct row, its person cycle and the ZZ scope; and the same in scope LA by name match.
+const ZZ_PERSON = 'openstates:ocd-person/zz-fixture-0001';
+const ZZ_DONOR = 'state:ZZ:fixture-builders-association';
+const ZZ_ROW = `ZZ:2026:ZZ-F-100:${ZZ_DONOR}:state_direct`;
+
+function stateRows(
+  state: 'ZZ' | 'LA' = 'ZZ',
+  method: 'state_rule' | 'name_match' = 'state_rule',
+): MoneyRows {
+  const rows = finalRows();
+  const [federal] = rows.money_scopes;
+  const [entity] = rows.donor_entities;
+  const link = rows.finance_filer_links.find((l) => l.filer_kind === 'fec_committee');
+  const row = receipt(rows, R1);
+  const [cycle] = rows.money_person_cycles;
+  if (federal === undefined || entity === undefined || link === undefined || cycle === undefined) {
+    throw new Error('no fixture rows');
+  }
+  const donor = ZZ_DONOR.replace('ZZ', state);
+  const filerId = `${state}-F-100`;
+  const personKey = ZZ_PERSON.replace('zz-', `${state.toLowerCase()}-`);
+  const scope = {
+    ...federal,
+    source_key: state,
+    scope: state,
+    window_rule: 'latest_campaign' as const,
+    rule_m: null,
+    official_hosts: ['fixture.example'],
+    state_site_url: 'https://fixture.example/search',
+  };
+  const stateLink = {
+    ...link,
+    source_key: `${personKey}|${state}:${filerId}|2026`,
+    person_key: personKey,
+    scope: state,
+    cycle: 2026,
+    filer_kind: 'state_filer' as const,
+    fec_candidate_id: null,
+    fec_committee_id: null,
+    state_filer_id: filerId,
+    committee_name: 'Andrew Fixture',
+    fec_committee_type: null,
+    fec_designation: null,
+    campaign_group: null,
+    method,
+    reviewed_on: method === 'state_rule' ? '2026-05-01' : null,
+  };
+  const stateRow: BMoneyReceipt = {
+    ...row,
+    source_key: ZZ_ROW.replace(/ZZ/g, state),
+    scope: state,
+    cycle: 2026,
+    committee_id: null,
+    recipient_committee_id: null,
+    state_filer_id: filerId,
+    entity_key: donor,
+    channel: 'state_direct',
+    source_files: null,
+    source_url: 'https://fixture.example/report/R100-3',
+    filer_status: 'complete',
+    matched_by_name: method === 'name_match',
+  };
+  const stateCycle = {
+    ...cycle,
+    source_key: `${personKey}|${state}|2026`,
+    person_key: personKey,
+    scope: state,
+    cycle: 2026,
+    election_key: null,
+    linked_committees: [{ filer_id: filerId, link_kind: 'campaign' as const }],
+    candidate_ids: [],
+    coverage: 'covered' as const,
+  };
+  return {
+    ...rows,
+    money_scopes: [...rows.money_scopes, scope],
+    donor_entities: [...rows.donor_entities, { ...entity, source_key: donor }],
+    finance_filer_links: [...rows.finance_filer_links, stateLink],
+    money_receipts: [...rows.money_receipts, stateRow],
+    money_person_cycles: [...rows.money_person_cycles, stateCycle],
+  };
+}
+
+function changeRow(rows: MoneyRows, key: string, change: Partial<BMoneyReceipt>): MoneyRows {
+  return {
+    ...rows,
+    money_receipts: rows.money_receipts.map((r) =>
+      r.source_key === key ? { ...r, ...change } : r,
+    ),
+  };
+}
+
+describe('state rows in the money gates', () => {
+  it('a state_direct row with no money_filers row, a state link, null source_files and an official host passes gates 01, 02, 05 and 12', () => {
+    for (const rows of [stateRows(), stateRows('LA', 'name_match')]) {
+      expect(rows.money_filers.some((f) => f.entity_key.startsWith('state:'))).toBe(false);
+      for (const result of [gate01(rows), gate02(rows), gate05(rows), gate12(rows)]) {
+        expect(result, result.name).toMatchObject({ passed: true });
+      }
+    }
+  });
+
+  it('a federal row with no filer still fails gate 01', () => {
+    const rows = stateRows();
+    const entityKey = receipt(rows, R1).entity_key;
+    const without = {
+      ...rows,
+      money_filers: rows.money_filers.filter((f) => f.entity_key !== entityKey),
+    };
+    expect(gate01(without).passed).toBe(false);
+    expect(gate01(without).detail).toContain(R1);
+    expect(gate01(without).detail).not.toContain(ZZ_ROW);
+  });
+
+  it('gate 01 fails a state row with source_files set, with no state link of its cycle, or whose entity is missing', () => {
+    const rows = stateRows();
+    expect(gate01(changeRow(rows, ZZ_ROW, { source_files: [1000001] })).detail).toContain(ZZ_ROW);
+    expect(gate01(changeRow(rows, ZZ_ROW, { cycle: 2024 })).passed).toBe(false);
+    expect(gate01(changeRow(rows, ZZ_ROW, { state_filer_id: 'ZZ-F-999' })).passed).toBe(false);
+    expect(gate01(changeRow(rows, ZZ_ROW, { entity_key: 'state:ZZ:fixture-absent' })).passed).toBe(
+      false,
+    );
+    // A federal link is no state link, even with the same id.
+    const federalOnly = {
+      ...rows,
+      finance_filer_links: rows.finance_filer_links.map((l) =>
+        l.scope === 'ZZ' ? { ...l, filer_kind: 'fec_committee' as const } : l,
+      ),
+    };
+    expect(gate01(federalOnly).detail).toContain(ZZ_ROW);
+  });
+
+  it("gate 01 fails a state row whose source_url host is not in its scope's official_hosts, and one of a scope the bundle does not carry", () => {
+    const rows = stateRows();
+    const off = changeRow(rows, ZZ_ROW, { source_url: 'https://www.fec.gov/data/' });
+    expect(gate01(off).detail).toContain(ZZ_ROW);
+    const noScope = { ...rows, money_scopes: rows.money_scopes.filter((s) => s.scope !== 'ZZ') };
+    expect(gate01(noScope).detail).toContain(ZZ_ROW);
+  });
+
+  it('gate 01 fails a name_match row without matched_by_name and a state_rule row with it', () => {
+    const la = stateRows('LA', 'name_match');
+    const laRow = ZZ_ROW.replace(/ZZ/g, 'LA');
+    expect(gate01(changeRow(la, laRow, { matched_by_name: false })).detail).toContain(laRow);
+    const rule = stateRows('LA', 'state_rule');
+    expect(gate01(rule).passed).toBe(true);
+    expect(gate01(changeRow(rule, laRow, { matched_by_name: true })).detail).toContain(laRow);
+  });
+
+  it('gate 02 passes a complete state row with no filer and fails a partial one', () => {
+    const rows = stateRows();
+    expect(gate02(rows).passed).toBe(true);
+    const partial = gate02(changeRow(rows, ZZ_ROW, { filer_status: 'partial' }));
+    expect(partial.passed).toBe(false);
+    expect(partial.detail).toContain(ZZ_ROW);
+    expect(gate02(changeRow(rows, ZZ_ROW, { filer_status: 'reconciled' })).passed).toBe(false);
+  });
+
+  it('gate 05: two state_ie rows differing only in position pass, and two equal ones fail', () => {
+    const rows = stateRows();
+    const base = receipt(rows, ZZ_ROW);
+    const ie = (position: 'support' | 'oppose', key: string): BMoneyReceipt => ({
+      ...base,
+      source_key: key,
+      channel: 'state_ie',
+      recipient_kind: null,
+      position,
+      election_year: 2026,
+      count: null,
+      count_kind: 'none',
+    });
+    const support = ie('support', `ZZ:2026:ZZ-F-100:${ZZ_DONOR}:state_ie:support`);
+    const oppose = ie('oppose', `ZZ:2026:ZZ-F-100:${ZZ_DONOR}:state_ie:oppose`);
+    const both = { ...rows, money_receipts: [...rows.money_receipts, support, oppose] };
+    expect(gate05(both).passed).toBe(true);
+    const twice = {
+      ...rows,
+      money_receipts: [
+        ...rows.money_receipts,
+        support,
+        { ...oppose, position: 'support' as const },
+      ],
+    };
+    expect(gate05(twice).passed).toBe(false);
+  });
+
+  it('gate 11 fails a live state scope with no topics_matched_on, or with one while the federal scope is off', () => {
+    const rows = stateRows();
+    const live = (federal: boolean, matched: string | null): MoneyRows => ({
+      ...rows,
+      issue_money_lists: rows.issue_money_lists.map((l) => ({
+        ...l,
+        queued_count: 0,
+        approved_on: '2026-11-30',
+      })),
+      money_scopes: rows.money_scopes.map((s) =>
+        s.scope === 'federal'
+          ? { ...s, topic_lines_live: federal }
+          : { ...s, topic_lines_live: true, topics_matched_on: matched },
+      ),
+    });
+    const issues = rows.issue_money_lists.map((l) => l.issue_id);
+    expect(gate11(live(true, null), issues).detail).toContain('ZZ');
+    expect(gate11(live(false, '2026-11-30'), issues).detail).toContain('ZZ');
+    expect(gate11(live(true, '2026-11-30'), issues).passed).toBe(true);
+    // The row check behind it is gate 11's subject, so gate 08 does not name the scope for it.
+    const unmatched = live(true, null);
+    expect(gate08(unmatched, personalDataCheck(unmatched)).detail).not.toContain('money_scopes:ZZ');
+  });
+
+  it('gate 12 fails a state receipt whose person has no person cycle of its scope and cycle, and a state race covered for one candidate only; a covered state cycle needs no federal campaign link', () => {
+    const rows = stateRows();
+    expect(gate12(rows).passed).toBe(true);
+    const noCycle = {
+      ...rows,
+      money_person_cycles: rows.money_person_cycles.filter((p) => p.scope !== 'ZZ'),
+    };
+    expect(gate12(noCycle).detail).toContain(ZZ_ROW);
+    const otherCycle = {
+      ...rows,
+      money_person_cycles: rows.money_person_cycles.map((p) =>
+        p.scope === 'ZZ' ? { ...p, cycle: 2024, source_key: `${ZZ_PERSON}|ZZ|2024` } : p,
+      ),
+    };
+    expect(gate12(otherCycle).detail).toContain(ZZ_ROW);
+    const race = 'zz-house-district-1|2026-11-03|general|';
+    const [mine] = rows.money_person_cycles.filter((p) => p.scope === 'ZZ');
+    if (mine === undefined) throw new Error('no state cycle');
+    const rival = {
+      ...mine,
+      source_key: 'filing:zz-sos:evan-fixturely|ZZ|2026',
+      person_key: 'filing:zz-sos:evan-fixturely',
+      linked_committees: [],
+      coverage: 'race_pending' as const,
+      election_key: race,
+    };
+    const raced = {
+      ...rows,
+      money_person_cycles: [
+        ...rows.money_person_cycles.map((p) => (p === mine ? { ...p, election_key: race } : p)),
+        rival,
+      ],
+    };
+    expect(gate12(raced).detail).toContain('filing:zz-sos:evan-fixturely|ZZ|2026');
+    const allPending = {
+      ...raced,
+      money_person_cycles: raced.money_person_cycles.map((p) =>
+        p.election_key === race ? { ...p, coverage: 'race_pending' as const } : p,
+      ),
+    };
+    expect(gate12(allPending).passed).toBe(true);
+  });
+
+  it("gate 14 is computed per scope: a 5.1% fall of a state scope's closed cycle holds and the federal cycles are judged apart", () => {
+    const rows = stateRows();
+    const base = receipt(rows, ZZ_ROW);
+    const copies = (n: number) =>
+      Array.from({ length: n }, (_, i) => ({
+        ...base,
+        source_key: `${base.source_key}:${String(i)}`,
+        cycle: 2024,
+      }));
+    const federal = rows.money_receipts.filter((r) => r.scope === 'federal');
+    const previous = {
+      version: '20261127T120000Z-money',
+      created_at: '2026-11-27T12:00:00.000Z',
+      manifest: null,
+      rows: {
+        donor_entities: [],
+        entity_links: [],
+        money_receipts: [...federal, ...copies(1000)],
+        label_changes: [],
+      },
+    } as unknown as PreviousBundle;
+    type Detail = {
+      hold_expected: boolean;
+      cycles: {
+        scope: string;
+        cycle: number;
+        staged: number;
+        previous: number;
+        hold_expected: boolean;
+      }[];
+    };
+    const detailOf = (staged: number) => {
+      const gate = gate14({ ...rows, money_receipts: [...federal, ...copies(staged)] }, previous);
+      expect(gate.passed).toBe(true);
+      return JSON.parse(gate.detail) as Detail;
+    };
+    const fell = detailOf(949);
+    expect(fell.hold_expected).toBe(true);
+    expect(fell.cycles).toContainEqual({
+      scope: 'ZZ',
+      cycle: 2024,
+      staged: 949,
+      previous: 1000,
+      hold_expected: true,
+    });
+    expect(fell.cycles.filter((c) => c.scope === 'federal').every((c) => !c.hold_expected)).toBe(
+      true,
+    );
+    expect(detailOf(950).hold_expected).toBe(false);
   });
 });

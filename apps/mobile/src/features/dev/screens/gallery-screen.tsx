@@ -43,6 +43,7 @@ import { EmptyChair } from '@/ui/components/empty-chair';
 import { EmptyState } from '@/ui/components/empty-state';
 import { FactRow } from '@/ui/components/fact-row';
 import { FactTile, FactTiles } from '@/ui/components/fact-tile';
+import { FamilyLines } from '@/ui/components/family-lines';
 import { FeaturedCard } from '@/ui/components/featured-card';
 import { FeedRule } from '@/ui/components/feed-rule';
 import { FilterSheet } from '@/ui/components/filter-sheet';
@@ -66,6 +67,7 @@ import { IssueGrid } from '@/ui/components/issue-grid';
 import { IssueTile } from '@/ui/components/issue-tile';
 import { LeanBar } from '@/ui/components/lean-bar';
 import { LabelChangeRow } from '@/ui/components/label-change-row';
+import { LargerBills } from '@/ui/components/larger-bills';
 import { LazyComposer, LazyCropper } from '@/ui/components/lazy-media-input';
 import { Link } from '@/ui/components/link';
 import { List } from '@/ui/components/list';
@@ -87,6 +89,8 @@ import { NotificationRow } from '@/ui/components/notification-row';
 import { OfficeCard } from '@/ui/components/office-card';
 import { OfficeRow } from '@/ui/components/office-row';
 import { OfficeTile } from '@/ui/components/office-tile';
+import { OwnWords } from '@/ui/components/own-words';
+import { PartyTallies } from '@/ui/components/party-tallies';
 import { PersonRow } from '@/ui/components/person-row';
 import { PetitionTracker } from '@/ui/components/petition-tracker';
 import { PhotoCredit } from '@/ui/components/photo-credit';
@@ -104,6 +108,16 @@ import { Radio } from '@/ui/components/radio';
 import { RadioGroup } from '@/ui/components/radio-group';
 import { ReceiptLinks } from '@/ui/components/receipt-links';
 import { RecordReportSheet } from '@/ui/components/record-report-sheet';
+import { RecordSection } from '@/ui/components/record-section';
+import { RecordSummary } from '@/ui/components/record-summary';
+import { RecordTopic } from '@/ui/components/record-topic';
+import { RecordCoverage } from '@/ui/components/record-coverage';
+import { RecordFooters } from '@/ui/components/record-footers';
+import { RecordPointer } from '@/ui/components/record-pointer';
+import { CompositionLine } from '@/ui/components/composition-line';
+import { TopicMoneyLine } from '@/ui/components/topic-money-line';
+import { ReplyEditor } from '@/ui/components/reply-editor';
+import { ReplyBlock } from '@/ui/components/reply-block';
 import { ReportSheet } from '@/ui/components/report-sheet';
 import { Rule } from '@/ui/components/rule';
 import { Screen } from '@/ui/components/screen';
@@ -132,6 +146,8 @@ import { Tooltip } from '@/ui/components/tooltip';
 import { UnderReview } from '@/ui/components/under-review';
 import { UploadProgress } from '@/ui/components/upload-progress';
 import { VideoPlayer } from '@/ui/components/video-player';
+import { VoteRow } from '@/ui/components/vote-row';
+import { VoteRowDetail } from '@/ui/components/vote-row-detail';
 import { Wordmark } from '@/ui/components/wordmark';
 import { useElevation } from '@/ui/elevation';
 import { CompactShell } from '@/ui/shells/compact-shell';
@@ -176,6 +192,7 @@ import type {
   PostCardProps,
   PullToRefreshProps,
   RadioGroupProps,
+  ReplyEditorProps,
   RadioProps,
   RecordReportSheetProps,
   ReportSheetProps,
@@ -192,6 +209,8 @@ import type {
   TagPickerProps,
   TextFieldProps,
   VideoPlayerProps,
+  VoteRowDetailProps,
+  VoteRowProps,
 } from '@/ui';
 import * as actionRowFixtures from '@/ui/components/action-row.fixtures';
 import * as addressFieldFixtures from '@/ui/components/address-field.fixtures';
@@ -227,6 +246,7 @@ import * as emptyChairFixtures from '@/ui/components/empty-chair.fixtures';
 import * as emptyStateFixtures from '@/ui/components/empty-state.fixtures';
 import * as factRowFixtures from '@/ui/components/fact-row.fixtures';
 import * as factTileFixtures from '@/ui/components/fact-tile.fixtures';
+import * as familyLinesFixtures from '@/ui/components/family-lines.fixtures';
 import * as featuredCardFixtures from '@/ui/components/featured-card.fixtures';
 import * as feedRuleFixtures from '@/ui/components/feed-rule.fixtures';
 import * as filterSheetFixtures from '@/ui/components/filter-sheet.fixtures';
@@ -249,6 +269,7 @@ import * as issueGridFixtures from '@/ui/components/issue-grid.fixtures';
 import * as issueTileFixtures from '@/ui/components/issue-tile.fixtures';
 import * as leanBarFixtures from '@/ui/components/lean-bar.fixtures';
 import * as labelChangeRowFixtures from '@/ui/components/label-change-row.fixtures';
+import * as largerBillsFixtures from '@/ui/components/larger-bills.fixtures';
 import * as linkFixtures from '@/ui/components/link.fixtures';
 import * as listRowFixtures from '@/ui/components/list-row.fixtures';
 import * as listFixtures from '@/ui/components/list.fixtures';
@@ -270,6 +291,8 @@ import * as notificationRowFixtures from '@/ui/components/notification-row.fixtu
 import * as officeCardFixtures from '@/ui/components/office-card.fixtures';
 import * as officeRowFixtures from '@/ui/components/office-row.fixtures';
 import * as officeTileFixtures from '@/ui/components/office-tile.fixtures';
+import * as ownWordsFixtures from '@/ui/components/own-words.fixtures';
+import * as partyTalliesFixtures from '@/ui/components/party-tallies.fixtures';
 import * as personRowFixtures from '@/ui/components/person-row.fixtures';
 import * as petitionTrackerFixtures from '@/ui/components/petition-tracker.fixtures';
 import * as photoCreditFixtures from '@/ui/components/photo-credit.fixtures';
@@ -288,6 +311,16 @@ import * as radioGroupFixtures from '@/ui/components/radio-group.fixtures';
 import * as radioFixtures from '@/ui/components/radio.fixtures';
 import * as receiptLinksFixtures from '@/ui/components/receipt-links.fixtures';
 import * as recordReportSheetFixtures from '@/ui/components/record-report-sheet.fixtures';
+import * as recordSectionFixtures from '@/ui/components/record-section.fixtures';
+import * as recordSummaryFixtures from '@/ui/components/record-summary.fixtures';
+import * as recordTopicFixtures from '@/ui/components/record-topic.fixtures';
+import * as recordCoverageFixtures from '@/ui/components/record-coverage.fixtures';
+import * as recordFootersFixtures from '@/ui/components/record-footers.fixtures';
+import * as recordPointerFixtures from '@/ui/components/record-pointer.fixtures';
+import * as compositionLineFixtures from '@/ui/components/composition-line.fixtures';
+import * as topicMoneyLineFixtures from '@/ui/components/topic-money-line.fixtures';
+import * as replyEditorFixtures from '@/ui/components/reply-editor.fixtures';
+import * as replyBlockFixtures from '@/ui/components/reply-block.fixtures';
 import * as reportSheetFixtures from '@/ui/components/report-sheet.fixtures';
 import * as ruleFixtures from '@/ui/components/rule.fixtures';
 import * as screenFixtures from '@/ui/components/screen.fixtures';
@@ -316,6 +349,8 @@ import * as tooltipFixtures from '@/ui/components/tooltip.fixtures';
 import * as underReviewFixtures from '@/ui/components/under-review.fixtures';
 import * as uploadProgressFixtures from '@/ui/components/upload-progress.fixtures';
 import * as videoPlayerFixtures from '@/ui/components/video-player.fixtures';
+import * as voteRowDetailFixtures from '@/ui/components/vote-row-detail.fixtures';
+import * as voteRowFixtures from '@/ui/components/vote-row.fixtures';
 import * as wordmarkFixtures from '@/ui/components/wordmark.fixtures';
 import { motion, ReducedMotionOverride } from '@/ui/motion';
 import { AppBar, AppBarInset } from '@/ui/shells/app-bar';
@@ -1605,6 +1640,77 @@ function MoneyRowDetailSpecimen({
 }
 
 /**
+ * One state of C-VoteRowDetail: the button that opens it, and the sheet, closed until then. An
+ * open overlay would cover the page, so none is open when the gallery loads.
+ */
+function VoteRowDetailSpecimen({
+  state,
+  fixture,
+}: {
+  state: string;
+  fixture: VoteRowDetailProps;
+}): JSX.Element {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button
+        variant="secondary"
+        label={`Open ${state}`}
+        testID={`gallery.open-vote-row-detail-${kebab(state)}`}
+        onPress={() => {
+          setOpen(true);
+        }}
+      />
+      <VoteRowDetail
+        {...fixture}
+        open={open}
+        onClose={() => {
+          setOpen(false);
+        }}
+      />
+    </>
+  );
+}
+
+/**
+ * One state of C-ReplyEditor: the button that opens it, and the sheet, closed until then. The
+ * specimen holds the text, from the state's own value, so the field can be typed in; nothing is
+ * saved, and closing the sheet puts the state's text back.
+ */
+function ReplyEditorSpecimen({
+  state,
+  fixture,
+}: {
+  state: string;
+  fixture: ReplyEditorProps;
+}): JSX.Element {
+  const [open, setOpen] = useState(false);
+  const [value, setValue] = useState(fixture.value);
+  return (
+    <>
+      <Button
+        variant="secondary"
+        label={`Open ${state}`}
+        testID={`gallery.open-reply-editor-${kebab(state)}`}
+        onPress={() => {
+          setOpen(true);
+        }}
+      />
+      <ReplyEditor
+        {...fixture}
+        open={open}
+        value={value}
+        onChange={setValue}
+        onClose={() => {
+          setOpen(false);
+          setValue(fixture.value);
+        }}
+      />
+    </>
+  );
+}
+
+/**
  * One state of C-RecordReportSheet: the button that opens it, and the sheet, closed until then. The
  * specimen holds what is chosen and typed, from the state's own values, so the form can be used;
  * nothing is sent, and closing the sheet puts the state's values back.
@@ -2287,6 +2393,45 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
   section('C-LabelChangeRow', 'label-change-row', 'wide', LabelChangeRow, labelChangeRowFixtures),
   section('C-MethodSection', 'method-section', 'full', MethodSection, methodSectionFixtures),
   section('C-MethodTable', 'method-table', 'full', MethodTable, methodTableFixtures),
+  // The Record components. A family's side line opens its rule only when it is pressed.
+  section('C-FamilyLines', 'family-lines', 'wide', FamilyLines, familyLinesFixtures),
+  // A row a deep link names takes the focus when a screen mounts it; a gallery cell takes none.
+  fixtureSection<VoteRowProps>('C-VoteRow', 'vote-row', 'wide', voteRowFixtures, (fixture) => (
+    <VoteRow {...fixture} focused={false} />
+  )),
+  fixtureSection<VoteRowDetailProps>(
+    'C-VoteRowDetail',
+    'vote-row-detail',
+    'wide',
+    voteRowDetailFixtures,
+    (fixture, state) => <VoteRowDetailSpecimen state={state} fixture={fixture} />,
+  ),
+  section('C-PartyTallies', 'party-tallies', 'wide', PartyTallies, partyTalliesFixtures),
+  section('C-LargerBills', 'larger-bills', 'wide', LargerBills, largerBillsFixtures),
+  section('C-OwnWords', 'own-words', 'wide', OwnWords, ownWordsFixtures),
+  section('C-ReplyBlock', 'reply-block', 'wide', ReplyBlock, replyBlockFixtures),
+  // The section and its parts. A line that names what could not be checked opens when pressed.
+  section('C-RecordSection', 'record-section', 'full', RecordSection, recordSectionFixtures),
+  section('C-RecordSummary', 'record-summary', 'wide', RecordSummary, recordSummaryFixtures),
+  section('C-RecordTopic', 'record-topic', 'wide', RecordTopic, recordTopicFixtures),
+  section(
+    'C-CompositionLine',
+    'composition-line',
+    'wide',
+    CompositionLine,
+    compositionLineFixtures,
+  ),
+  section('C-RecordFooters', 'record-footers', 'wide', RecordFooters, recordFootersFixtures),
+  section('C-RecordCoverage', 'record-coverage', 'wide', RecordCoverage, recordCoverageFixtures),
+  section('C-TopicMoneyLine', 'topic-money-line', 'wide', TopicMoneyLine, topicMoneyLineFixtures),
+  fixtureSection<ReplyEditorProps>(
+    'C-ReplyEditor',
+    'reply-editor',
+    'wide',
+    replyEditorFixtures,
+    (fixture, state) => <ReplyEditorSpecimen state={state} fixture={fixture} />,
+  ),
+  section('C-RecordPointer', 'record-pointer', 'wide', RecordPointer, recordPointerFixtures),
 ];
 
 type ControlOption<T> = { value: T; label: string; testID: string };

@@ -266,6 +266,7 @@ describe('the command line', () => {
         'money-bundle',
         'money-window',
         'money-exports pull',
+        'money-state',
         'promote',
         'coverage',
         'coverage-diff',
@@ -332,6 +333,18 @@ describe('the command line', () => {
     expect(await main(['people', '--state', 'all', '--plan-out', out], deps)).toBe(0);
     expect(await readFile(out, 'utf8')).toBe('{"states":["AK","AL","US"]}\n');
     expect(stub.runs()).toBe(0);
+  });
+
+  it('money-links builds the fetcher, since sponsor proposals make requests', async () => {
+    let built = 0;
+    const { deps } = fixtureDeps({
+      makeFetcher: () => {
+        built += 1;
+        return Promise.resolve(null);
+      },
+    });
+    await main(['money-links', '--dry-run'], deps);
+    expect(built).toBe(1);
   });
 
   it('--plan-out does not build the fetcher', async () => {

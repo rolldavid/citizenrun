@@ -1,0 +1,17 @@
+form_id: sc-sheriff-filing-affidavit
+sha256: b5f940daa0e571dac3be7326218ebb086854cb191608c8a2ad5c7980ac24d751
+flatten: true
+rows_per_sheet: null
+# The candidate's and the notary's signatures are printed lines, not fields. The qualification
+# boxes, dates and years are the candidate's own sworn statements and are left for the candidate.
+never_fill: []
+fields:
+  - { pdf_name: Name, type: text, source: name, option_value: null, max_length: null, note: null }
+  - {
+      pdf_name: Address,
+      type: text,
+      source: address,
+      option_value: null,
+      max_length: null,
+      note: "The candidate's address, beside the signature.",
+    }

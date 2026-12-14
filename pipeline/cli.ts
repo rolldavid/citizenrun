@@ -235,6 +235,8 @@ import { MONEY_BULK_DATASETS } from './money/bulk.ts';
 import { moneyBundleExitCode, runMoneyBundle } from './money/bundle.ts';
 import { pullMoneyExports } from './money/exports-pull.ts';
 import { moneyWindowCommand } from './money/window-check.ts';
+import { runMoneyStateDraft } from './money/state/draft.ts';
+import { moneyStateCommand } from './money/state/run.ts';
 import {
   moneyBuildCommand,
   moneyBulkCommand,
@@ -4064,6 +4066,10 @@ const MONEY_BUILD_USAGE = 'money-build [--spending-only] [--dry-run]';
 const MONEY_BUNDLE_USAGE = 'money-bundle [--exports-dir <dir>] [--artifact-dir <dir>] [--dry-run]';
 const MONEY_WINDOW_USAGE = 'money-window --days <n>';
 const MONEY_EXPORTS_USAGE = 'money-exports pull --out <dir>';
+const MONEY_STATE_USAGE = 'money-state --state <ST|all>';
+const MONEY_STATE_DRAFT_USAGE = 'money-state --state <ST> --draft --out <dir>';
+/** `money-state`'s switch for the draft donor table and link proposals; it takes no value. */
+const DRAFT = 'draft';
 /** The largest `--days` of `money-window`. */
 const MONEY_WINDOW_MAX_DAYS = 366;
 
@@ -4130,6 +4136,44 @@ function folderFlag(args: ParsedArgs, name: string): string | null | undefined {
   return isAbsolute(value) ? value : resolve(repoRoot(), value);
 }
 
+/** The `--state` of `money-state`: `all` or one two-letter code; undefined when absent or not valid. */
+function moneyStateScope(args: ParsedArgs): string | undefined {
+  if (args.states === 'all') {
+    return 'all';
+  }
+  if (args.states === null || args.states.length !== 1) {
+    return undefined;
+  }
+  const [state] = args.states;
+  return state !== undefined && /^[A-Z]{2}$/.test(state) ? state : undefined;
+}
+
+/**
+ * `money-state`'s arguments: `--state <ST|all>` alone, or `--state <ST> --draft --out <dir>`
+ * (never `all`); undefined for any other form, `--out` without `--draft` among them.
+ */
+function moneyStateArgs(
+  args: ParsedArgs,
+): { state: string; draft: null } | { state: string; draft: { out: string } } | undefined {
+  const state = moneyStateScope(args);
+  if (args.dryRun || state === undefined) {
+    return undefined;
+  }
+  if (args.flags.size === 0) {
+    return { state, draft: null };
+  }
+  const out = folderFlag(args, 'out');
+  if (
+    args.flags.get(DRAFT) !== SWITCH_ON ||
+    typeof out !== 'string' ||
+    args.flags.size !== 2 ||
+    state === 'all'
+  ) {
+    return undefined;
+  }
+  return { state, draft: { out } };
+}
+
 /** The `--days` of `money-window`: an integer from 0 to 366; undefined when absent or not valid. */
 function moneyWindowDays(args: ParsedArgs): number | undefined {
   const value = args.flags.get('days');
@@ -4140,7 +4184,7 @@ function moneyWindowDays(args: ParsedArgs): number | undefined {
   return days <= MONEY_WINDOW_MAX_DAYS ? days : undefined;
 }
 
-/** The money commands: the five that write stage outputs, the bundle, the window test and the exports pull. */
+/** The money commands: the six that write stage outputs, the bundle, the window test and the exports pull. */
 function moneyCommands(): Command[] {
   return [
     {
@@ -4163,7 +4207,8 @@ function moneyCommands(): Command[] {
     {
       name: 'money-links',
       usage: MONEY_LINKS_USAGE,
-      needsFetcher: () => false,
+      // Leadership PAC sponsor proposals read the FEC API and Form 1 (PIPE-money-links).
+      needsFetcher: () => true,
       beforeEnv: (args) => moneyUsage(args, MONEY_LINKS_USAGE, []),
       run: (ctx) => moneyLinksCommand(ctx),
     },
@@ -4236,6 +4281,31 @@ function moneyCommands(): Command[] {
         moneyUsage(args, MONEY_WINDOW_USAGE, ['days'], () => moneyWindowDays(args) !== undefined),
       // One line, `near=true` or `near=false`, on standard output; never through the logger.
       run: (ctx, args) => moneyWindowCommand(ctx, moneyWindowDays(args) ?? 0),
+    },
+    {
+      name: 'money-state',
+      usage: `${MONEY_STATE_USAGE} [--draft --out <dir>]`,
+      description:
+        "build one state's funding scope, or every state whose donor table is reviewed; with --draft, write one state's draft donor table and link proposals to a git-ignored folder",
+      // A state's adapter reads its agency's datasets through the fetcher (PIPE-fetch).
+      needsFetcher: () => true,
+      beforeEnv: (args) =>
+        moneyStateArgs(args) !== undefined
+          ? Promise.resolve(null)
+          : usageExit(
+              args.flags.has(DRAFT) || args.flags.has('out')
+                ? MONEY_STATE_DRAFT_USAGE
+                : MONEY_STATE_USAGE,
+            ),
+      run(ctx, args) {
+        const parsed = moneyStateArgs(args);
+        if (parsed === undefined) {
+          return Promise.resolve(2);
+        }
+        return parsed.draft === null
+          ? moneyStateCommand(ctx, { state: parsed.state })
+          : runMoneyStateDraft(ctx, parsed.state, parsed.draft.out);
+      },
     },
     {
       name: 'money-exports pull',
@@ -4628,7 +4698,8 @@ export async function main(
   const todaySwitch = fromRegister === null ? null : takeSwitch(fromRegister.argv, TODAY);
   const dailySwitch = todaySwitch === null ? null : takeSwitch(todaySwitch.argv, DAILY);
   const checksOnlySwitch = dailySwitch === null ? null : takeSwitch(dailySwitch.argv, CHECKS_ONLY);
-  const replayState = checksOnlySwitch === null ? null : takeReplayState(checksOnlySwitch.argv);
+  const draftSwitch = checksOnlySwitch === null ? null : takeSwitch(checksOnlySwitch.argv, DRAFT);
+  const replayState = draftSwitch === null ? null : takeReplayState(draftSwitch.argv);
   if (
     help === null ||
     check === null ||
@@ -4651,6 +4722,7 @@ export async function main(
     todaySwitch === null ||
     dailySwitch === null ||
     checksOnlySwitch === null ||
+    draftSwitch === null ||
     replayState === null
   ) {
     console.error(usage(commands));
@@ -4698,6 +4770,7 @@ export async function main(
       [todaySwitch.on, TODAY],
       [dailySwitch.on, DAILY],
       [checksOnlySwitch.on, CHECKS_ONLY],
+      [draftSwitch.on, DRAFT],
     ] as const) {
       if (on) {
         if (args.flags.has(name)) {

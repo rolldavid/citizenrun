@@ -1,0 +1,22 @@
+[
+  {
+    "source_key": "zz-house-district-1|2026-11-03|general|",
+    "office_key": "zz-house-district-1",
+    "election_date": "2026-11-03",
+    "kind": "general",
+    "party": null,
+    "turnout_class": "midterm_general",
+    "deadline_conflict": null,
+    "field_meta": {}
+  },
+  {
+    "source_key": "zz-house-district-3|2026-11-03|general|",
+    "office_key": "zz-house-district-3",
+    "election_date": "2026-11-03",
+    "kind": "general",
+    "party": null,
+    "turnout_class": "midterm_general",
+    "deadline_conflict": null,
+    "field_meta": {}
+  }
+]

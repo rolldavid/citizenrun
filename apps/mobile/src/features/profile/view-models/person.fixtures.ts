@@ -123,6 +123,7 @@ function dataOf(person: PersonDetail, showParty: boolean): PersonReadyData {
     links,
     seats: person.seats.map((seat) => ({ seat, officeHref: `/office/${seat.office.slug}` })),
     soliciting: showsSolicitingControl({ links, help: null }),
+    record: null,
     funding: null,
     // The posts block is not drawn until its first page answers.
     posts: null,

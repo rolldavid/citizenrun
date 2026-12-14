@@ -2,6 +2,7 @@ import type { JSX } from 'react';
 import { ScrollView, View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import type { ReportControl } from '@/ui/present/present-funding';
 import { space } from '@/ui/tokens';
 
 import { Button } from './button';
@@ -27,8 +28,11 @@ export type MoneyRowDetailProps = {
   links: ReceiptLinksProps;
   /** The committee's page. */
   committee: { label: string; href: string } | null;
-  /** Opens the report sheet, or with `href` the correction form for a reader with no session. */
-  report: { label: string; onPress: () => void } | { label: string; href: string } | null;
+  /**
+   * Opens the report sheet, or with `href` the correction form for a reader with no session.
+   * Offline it is the disabled form.
+   */
+  report: ReportControl;
   /** Opens the menu that shares the row's link. */
   share: { label: string; onPress: () => void } | null;
   testID: string;
@@ -65,7 +69,15 @@ export function MoneyRowDetail({
   const foot =
     report === null && share === null ? undefined : (
       <View style={FOOT}>
-        {report === null ? null : 'href' in report ? (
+        {report === null ? null : 'disabled' in report ? (
+          <Button
+            variant="quiet"
+            size="sm"
+            label={report.label}
+            disabled={true}
+            testID={`${testID}-report`}
+          />
+        ) : 'href' in report ? (
           <Button
             variant="quiet"
             size="sm"

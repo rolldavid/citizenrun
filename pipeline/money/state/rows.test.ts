@@ -1,0 +1,562 @@
+import { ROW_FLOOR_CENTS } from '@citizenrun/shared/funding';
+import {
+  BDonorEntityNameSchema,
+  BDonorEntitySchema,
+  BMoneyReceiptSchema,
+} from '@citizenrun/shared/kinds';
+import { describe, expect, it } from 'vitest';
+import { fakeRepo, fakeAdapterData, fakeProfile } from './__fixtures__/fake/zz-fake-adapter.ts';
+import { loadStateDonorTable } from './inputs.ts';
+import type { StateDonorTable } from './inputs.ts';
+import type { UsedLink } from './join.ts';
+import {
+  DonorTableConflict,
+  buildStateReceipts,
+  classify,
+  donorIndex,
+  dropRepeatsAcrossReports,
+  personTotals,
+  spellingKey,
+  stateDonorEntities,
+} from './rows.ts';
+import type { ClassifiedRow } from './rows.ts';
+import type {
+  StateAdapterProfile,
+  StateContributionRow,
+  StateScopeEntry,
+  StateSpendingRow,
+  StateWindow,
+} from './types.ts';
+
+const NOW = '2026-06-01T12:00:00.000Z';
+const TODAY = '2026-06-01';
+const PROFILE = fakeProfile('ZZ');
+
+const SCOPE: StateScopeEntry = {
+  scope: 'ZZ',
+  topic_lines_live: false,
+  window_rule: 'latest_campaign',
+  topics_matched_on: null,
+  official_hosts: ['fixture.example'],
+  totals_as_filed: false,
+  state_site_url: 'https://fixture.example/search',
+};
+
+const BUILDERS = 'state:ZZ:fixture-builders';
+const TEACHERS = 'state:ZZ:fixture-teachers';
+
+function table(state = 'ZZ', donors?: StateDonorTable['donors']): StateDonorTable {
+  return {
+    state,
+    reviewedOn: '2026-05-01',
+    sha256: 'a'.repeat(64),
+    donors: donors ?? [
+      {
+        key: BUILDERS,
+        name: 'Fixture Builders',
+        spellings: ['FIXTURE BUILDERS', 'FIXTURE BUILDERS ASSN'],
+        decidedOn: '2026-05-01',
+      },
+      {
+        key: TEACHERS,
+        name: 'Fixture Teachers',
+        spellings: ['FIXTURE TEACHERS'],
+        decidedOn: '2026-05-02',
+      },
+    ],
+  };
+}
+
+const WINDOW: StateWindow = {
+  rule: 'latest_campaign',
+  cycle: 2026,
+  from: '2025-01-01',
+  to: '2026-12-31',
+  chamber: null,
+  filerIds: ['F1'],
+};
+
+function link(extra: Partial<UsedLink> = {}): UsedLink {
+  return {
+    personKey: 'openstates:ocd-person/zz-fixture-a',
+    filerId: 'F1',
+    cycle: 2026,
+    method: 'state_rule',
+    reviewedOn: '2026-05-01',
+    committeeName: 'Fixture Campaign',
+    ...extra,
+  };
+}
+
+function row(
+  amountCents: number,
+  contributorClass: string,
+  organisationName: string | null = null,
+  extra: Partial<StateContributionRow> = {},
+): StateContributionRow {
+  return {
+    filerId: 'F1',
+    reportId: 'R1',
+    date: '2025-05-01',
+    amountCents,
+    contributorClass,
+    organisationName,
+    ...extra,
+  };
+}
+
+function classified(rows: readonly StateContributionRow[]): ClassifiedRow[] {
+  return classify(rows, PROFILE).rows;
+}
+
+function build(input: {
+  rows?: readonly StateContributionRow[];
+  spending?: readonly StateSpendingRow[];
+  links?: readonly UsedLink[];
+  profile?: StateAdapterProfile;
+  state?: string;
+  scope?: StateScopeEntry;
+  window?: StateWindow;
+  donors?: StateDonorTable;
+}) {
+  const profile = input.profile ?? PROFILE;
+  return buildStateReceipts({
+    state: input.state ?? 'ZZ',
+    scopeEntry: input.scope ?? SCOPE,
+    profile,
+    links: input.links ?? [link()],
+    windows: [input.window ?? WINDOW],
+    rows: classify(input.rows ?? [], profile).rows,
+    spending: input.spending ?? [],
+    donors: donorIndex(input.donors ?? table()),
+    today: TODAY,
+    now: NOW,
+  });
+}
+
+describe('state rows', () => {
+  it('an unreviewed spelling produces no named row and its dollars stay in the totals', () => {
+    const rows = [
+      row(200_000, 'ORG', 'FIXTURE UNREVIEWED GROUP'),
+      row(150_000, 'ORG', 'FIXTURE BUILDERS'),
+    ];
+    const built = build({ rows });
+    expect(built.receipts.map((r) => r.entity_key)).toEqual([BUILDERS]);
+    expect(JSON.stringify(built.receipts)).not.toContain('UNREVIEWED');
+    expect(built.unnamedOrgRows).toBe(1);
+    expect(built.unnamedOrgCents).toBe(200_000);
+    const totals = personTotals(['F1'], WINDOW, classified(rows));
+    expect(totals.organisationCents).toBe(350_000);
+    expect(totals.totalCents).toBe(350_000);
+  });
+
+  it('a spelling matches its donor whatever its case or spacing', () => {
+    expect(spellingKey('  fixture \t builders assn ')).toBe('FIXTURE BUILDERS ASSN');
+    const built = build({
+      rows: [
+        row(60_000, 'ORG', '  fixture   builders '),
+        row(60_000, 'ORG', 'Fixture Builders Assn', { reportId: 'R2' }),
+      ],
+    });
+    expect(built.receipts).toHaveLength(1);
+    expect(built.receipts[0]?.entity_key).toBe(BUILDERS);
+    expect(built.receipts[0]?.gross_cents).toBe(120_000);
+  });
+
+  it('a spelling under two donors fails donor_table_conflict', () => {
+    const twice = table('ZZ', [
+      {
+        key: BUILDERS,
+        name: 'Fixture Builders',
+        spellings: ['FIXTURE BUILDERS'],
+        decidedOn: '2026-05-01',
+      },
+      {
+        key: TEACHERS,
+        name: 'Fixture Teachers',
+        spellings: ['fixture  builders'],
+        decidedOn: '2026-05-01',
+      },
+    ]);
+    expect(() => donorIndex(twice)).toThrow(DonorTableConflict);
+    try {
+      donorIndex(twice);
+    } catch (error) {
+      expect((error as DonorTableConflict).reason).toBe('donor_table_conflict');
+      expect((error as Error).message).not.toContain('FIXTURE BUILDERS');
+    }
+    const otherState = table('ZZ', [
+      {
+        key: 'state:ZX:fixture-builders',
+        name: 'Fixture Builders',
+        spellings: ['FIXTURE BUILDERS'],
+        decidedOn: null,
+      },
+    ]);
+    expect(() => donorIndex(otherState)).toThrow(DonorTableConflict);
+  });
+
+  it('a group of $999.99 is not written and one of $1,000.00 is', () => {
+    expect(ROW_FLOOR_CENTS).toBe(100_000);
+    const below = build({ rows: [row(ROW_FLOOR_CENTS - 1, 'ORG', 'FIXTURE BUILDERS')] });
+    expect(below.receipts).toEqual([]);
+    expect(below.belowFloor).toBe(1);
+    const at = build({ rows: [row(ROW_FLOOR_CENTS, 'ORG', 'FIXTURE BUILDERS')] });
+    expect(at.belowFloor).toBe(0);
+    expect(at.receipts.map((r) => [r.channel, r.gross_cents, r.amount_net_cents])).toEqual([
+      ['state_direct', 100_000, 100_000],
+    ]);
+  });
+
+  it('count counts positive contributions and a negative correction nets into the amount', () => {
+    const built = build({
+      rows: [
+        row(80_000, 'ORG', 'FIXTURE BUILDERS', { date: '2025-02-01' }),
+        row(40_000, 'ORG', 'FIXTURE BUILDERS', { date: '2025-03-01', reportId: 'R2' }),
+        row(-10_000, 'ORG', 'FIXTURE BUILDERS', { date: '2025-04-01', reportId: 'R3' }),
+      ],
+    });
+    expect(built.receipts).toHaveLength(1);
+    const receipt = built.receipts[0];
+    expect(receipt?.amount_net_cents).toBe(110_000);
+    expect(receipt?.gross_cents).toBe(110_000);
+    expect(receipt?.count).toBe(2);
+    expect(receipt?.count_kind).toBe('contributions');
+    expect(receipt?.voids_cents).toBe(0);
+    expect(receipt?.refunds_cents).toBe(0);
+    expect(receipt?.through).toBe('2025-04-01');
+    // The report of the latest dated row.
+    expect(receipt?.source_url).toBe('https://fixture.example/report/R3');
+  });
+
+  it('an individual-class row with an organisation name breaks the adapter contract', () => {
+    const result = classify(
+      [
+        row(5_000, 'IND', 'FIXTURE NOT A PERSON'),
+        row(5_000, 'SELF', 'FIXTURE ALSO'),
+        row(5_000, 'IND'),
+      ],
+      PROFILE,
+    );
+    expect(result.contractBreaches).toBe(2);
+    expect(result.rows.every((r) => r.organisationName === null)).toBe(true);
+    expect(result.unknownClasses).toEqual([]);
+  });
+
+  it('an unknown contributor class fails unknown_contributor_class and names the code', () => {
+    const result = classify(
+      [
+        row(5_000, 'XYZ'),
+        row(5_000, 'ORG', 'FIXTURE BUILDERS'),
+        row(1, 'ABC'),
+        row(2, 'XYZ'),
+        row(3, 'toString'),
+      ],
+      PROFILE,
+    );
+    expect(result.unknownClasses).toEqual(['ABC', 'XYZ', 'toString']);
+    expect(result.rows.map((r) => r.category)).toEqual(['organisation']);
+  });
+
+  it('state_ie rows carry position, election_year equal to the cycle and the largest single amount', () => {
+    const spending: StateSpendingRow[] = [
+      {
+        filerId: 'F1',
+        sponsor: 'FIXTURE BUILDERS',
+        position: 'support',
+        amountCents: 30_000,
+        reportId: 'S1',
+        date: '2026-04-01',
+      },
+      {
+        filerId: 'F1',
+        sponsor: 'fixture builders',
+        position: 'support',
+        amountCents: 45_000,
+        reportId: 'S2',
+        date: '2026-03-01',
+      },
+      {
+        filerId: 'F1',
+        sponsor: 'FIXTURE TEACHERS',
+        position: 'oppose',
+        amountCents: 20_000,
+        reportId: 'S3',
+        date: null,
+      },
+      {
+        filerId: 'F1',
+        sponsor: 'FIXTURE UNREVIEWED GROUP',
+        position: 'oppose',
+        amountCents: 9_000,
+        reportId: 'S4',
+        date: null,
+      },
+      {
+        filerId: 'F2',
+        sponsor: 'FIXTURE BUILDERS',
+        position: 'support',
+        amountCents: 9_000,
+        reportId: 'S5',
+        date: null,
+      },
+    ];
+    const built = build({ spending });
+    expect(
+      built.receipts.map((r) => [
+        r.source_key,
+        r.channel,
+        r.position,
+        r.election_year,
+        r.gross_cents,
+        r.max_single_cents,
+        r.count,
+        r.count_kind,
+        r.recipient_kind,
+        r.through,
+        r.source_url,
+      ]),
+    ).toEqual([
+      [
+        `ZZ:2026:F1:${BUILDERS}:state_ie:support`,
+        'state_ie',
+        'support',
+        2026,
+        75_000,
+        45_000,
+        null,
+        'none',
+        null,
+        '2026-04-01',
+        'https://fixture.example/report/S1',
+      ],
+      [
+        `ZZ:2026:F1:${TEACHERS}:state_ie:oppose`,
+        'state_ie',
+        'oppose',
+        2026,
+        20_000,
+        20_000,
+        null,
+        'none',
+        null,
+        // Every date null: the earlier of the window's end and today.
+        TODAY,
+        'https://fixture.example/report/S3',
+      ],
+    ]);
+    expect(built.unnamedOrgRows).toBe(1);
+    for (const receipt of built.receipts) {
+      expect(BMoneyReceiptSchema.safeParse(receipt).success).toBe(true);
+    }
+  });
+
+  it("a profile whose reportUrl returns null links every row to the scope's state_site_url", () => {
+    const built = build({
+      profile: { ...PROFILE, reportUrl: () => null },
+      rows: [row(150_000, 'ORG', 'FIXTURE BUILDERS'), row(150_000, 'PTY', 'FIXTURE TEACHERS')],
+      spending: [
+        {
+          filerId: 'F1',
+          sponsor: 'FIXTURE BUILDERS',
+          position: 'support',
+          amountCents: 5_000,
+          reportId: 'S1',
+          date: null,
+        },
+      ],
+    });
+    expect(built.receipts).toHaveLength(3);
+    expect(new Set(built.receipts.map((r) => r.source_url))).toEqual(
+      new Set(['https://fixture.example/search']),
+    );
+  });
+
+  it('matched_by_name is true on every row of a name_match link and false on a state_rule link', () => {
+    const laScope: StateScopeEntry = {
+      ...SCOPE,
+      scope: 'LA',
+      state_site_url: 'https://fixture.example/la-search',
+    };
+    const laTable = table('LA', [
+      {
+        key: 'state:LA:fixture-energy',
+        name: 'Fixture Energy',
+        spellings: ['FIXTURE ENERGY'],
+        decidedOn: '2026-05-01',
+      },
+    ]);
+    const rows = [row(200_000, 'ORG', 'FIXTURE ENERGY')];
+    const spending: StateSpendingRow[] = [
+      {
+        filerId: 'F1',
+        sponsor: 'FIXTURE ENERGY',
+        position: 'oppose',
+        amountCents: 5_000,
+        reportId: 'S1',
+        date: null,
+      },
+    ];
+    const byName = build({
+      state: 'LA',
+      scope: laScope,
+      donors: laTable,
+      rows,
+      spending,
+      links: [link({ method: 'name_match', reviewedOn: null })],
+    });
+    expect(byName.receipts).toHaveLength(2);
+    expect(byName.receipts.every((r) => r.matched_by_name)).toBe(true);
+    for (const receipt of byName.receipts) {
+      expect(BMoneyReceiptSchema.safeParse(receipt).success).toBe(true);
+    }
+    const reviewed = build({ state: 'LA', scope: laScope, donors: laTable, rows, spending });
+    expect(reviewed.receipts.every((r) => !r.matched_by_name)).toBe(true);
+  });
+
+  it('dropRepeatsAcrossReports keeps one of two exact repeats under different report numbers and both of two equal rows in one report', () => {
+    const rows = [
+      { id: 1, key: 'F1|2023-01-02|50000|FIXTURE DONOR', report: 'R-B' },
+      { id: 2, key: 'F1|2023-01-02|50000|FIXTURE DONOR', report: 'R-A' },
+      { id: 3, key: 'F1|2023-02-02|10000|FIXTURE DONOR', report: 'R-C' },
+      { id: 4, key: 'F1|2023-02-02|10000|FIXTURE DONOR', report: 'R-C' },
+      { id: 5, key: 'F1|2023-03-02|10000|FIXTURE DONOR', report: 'R-C' },
+    ];
+    const result = dropRepeatsAcrossReports(
+      rows,
+      (r) => r.key,
+      (r) => r.report,
+    );
+    expect(result.kept.map((r) => r.id)).toEqual([2, 3, 4, 5]);
+    expect(result.dropped).toBe(1);
+  });
+
+  it('totals: organisationCents, partyCaucusCents and individualCents are the sums of their categories, self in the total only; a negative sum makes every figure null', () => {
+    const rows = classified([
+      row(100_000, 'ORG', 'FIXTURE BUILDERS', { date: '2025-03-01' }),
+      row(20_000, 'PTY', 'FIXTURE TEACHERS', { date: '2025-01-15' }),
+      row(7_000, 'IND', null, { date: '2025-06-30' }),
+      row(3_000, 'SELF', null, { date: '2025-02-01' }),
+      row(999_999, 'ORG', 'FIXTURE OTHER FILER', { filerId: 'F9' }),
+    ]);
+    expect(personTotals(['F1'], WINDOW, rows)).toEqual({
+      totalCents: 130_000,
+      organisationCents: 100_000,
+      partyCaucusCents: 20_000,
+      individualCents: 7_000,
+      firstDate: '2025-01-15',
+      lastDate: '2025-06-30',
+      rows: 4,
+    });
+    expect(personTotals(['F1'], WINDOW, [])).toEqual({
+      totalCents: null,
+      organisationCents: null,
+      partyCaucusCents: null,
+      individualCents: null,
+      firstDate: null,
+      lastDate: null,
+      rows: 0,
+    });
+    const negative = personTotals(
+      ['F1'],
+      WINDOW,
+      classified([row(10_000, 'ORG', 'FIXTURE BUILDERS'), row(-5_000, 'IND')]),
+    );
+    expect(negative).toEqual({
+      totalCents: null,
+      organisationCents: null,
+      partyCaucusCents: null,
+      individualCents: null,
+      firstDate: null,
+      lastDate: null,
+      rows: 2,
+    });
+    // A dated rule counts only the rows dated in the window.
+    const dated: StateWindow = {
+      ...WINDOW,
+      rule: 'two_year_dated',
+      from: '2025-02-01',
+      to: '2025-12-31',
+    };
+    expect(personTotals(['F1'], dated, rows).totalCents).toBe(110_000);
+  });
+
+  it('every reviewed donor becomes a state_donor entity with its spellings, display name and decided_on', () => {
+    const fixture = loadStateDonorTable(fakeRepo(), 'ZZ');
+    expect(fixture).not.toBeNull();
+    const { entities, names } = stateDonorEntities(fixture as StateDonorTable, 'ZZ');
+    expect(entities.map((e) => e.source_key)).toEqual([
+      'state:ZZ:fixture-builders-association',
+      'state:ZZ:fixture-party-caucus',
+      'state:ZZ:fixture-teachers-union',
+      'state:ZZ:fixture-unused-donor',
+    ]);
+    const builders = entities[0];
+    expect(builders).toMatchObject({
+      entity_type: 'state_donor',
+      scope: 'ZZ',
+      fec_committee_id: null,
+      name_as_filed: 'FIXTURE BUILDERS ASSOCIATION',
+      display_name: 'Fixture Builders Association',
+      display_name_on: '2026-05-01',
+      reviewed_on: '2026-05-01',
+      group_key: null,
+      is_platform: null,
+      field_meta: {},
+    });
+    expect(names.map((n) => n.source_key)).toEqual([
+      'state:ZZ:fixture-builders-association|FIXTURE BUILDERS ASSN',
+      'state:ZZ:fixture-builders-association|FIXTURE BUILDERS ASSOCIATION',
+      'state:ZZ:fixture-party-caucus|FIXTURE PARTY CAUCUS',
+      'state:ZZ:fixture-teachers-union|FIXTURE TEACHERS UNION',
+      'state:ZZ:fixture-unused-donor|FIXTURE UNUSED DONOR',
+    ]);
+    expect(names.every((n) => n.source === 'state_filed')).toBe(true);
+    for (const entity of entities) expect(BDonorEntitySchema.parse(entity)).toEqual(entity);
+    for (const name of names) expect(BDonorEntityNameSchema.parse(name)).toEqual(name);
+  });
+
+  it('every row of the fixture build parses with BMoneyReceiptSchema, source_files null and filer_status complete', () => {
+    const data = fakeAdapterData('ZZ');
+    const fixture = loadStateDonorTable(fakeRepo(), 'ZZ') as StateDonorTable;
+    const links = [
+      link({ personKey: 'openstates:ocd-person/zz-fixture-0001', filerId: 'ZZ-F-100' }),
+      link({
+        personKey: 'openstates:ocd-person/zz-fixture-0002',
+        filerId: 'ZZ-F-200',
+        cycle: 2024,
+      }),
+    ];
+    const windows: StateWindow[] = [
+      { ...WINDOW, cycle: 2024, from: '2023-01-01', to: '2024-12-31', filerIds: ['ZZ-F-200'] },
+      { ...WINDOW, filerIds: ['ZZ-F-100'] },
+    ];
+    const built = buildStateReceipts({
+      state: 'ZZ',
+      scopeEntry: SCOPE,
+      profile: PROFILE,
+      links,
+      windows,
+      rows: classified(data.contributions),
+      spending: data.spending ?? [],
+      donors: donorIndex(fixture),
+      today: TODAY,
+      now: NOW,
+    });
+    expect(built.receipts.map((r) => [r.source_key, r.gross_cents, r.count])).toEqual([
+      ['ZZ:2024:ZZ-F-200:state:ZZ:fixture-teachers-union:state_direct', 150_000, 1],
+      ['ZZ:2026:ZZ-F-100:state:ZZ:fixture-builders-association:state_direct', 105_000, 2],
+      ['ZZ:2026:ZZ-F-100:state:ZZ:fixture-builders-association:state_ie:support', 75_000, null],
+      ['ZZ:2026:ZZ-F-100:state:ZZ:fixture-party-caucus:state_direct', 120_000, 1],
+    ]);
+    expect(built.belowFloor).toBe(1);
+    expect(built.unnamedOrgRows).toBe(2);
+    for (const receipt of built.receipts) {
+      expect(BMoneyReceiptSchema.parse(receipt)).toEqual(receipt);
+      expect(receipt.source_files).toBeNull();
+      expect(receipt.filer_status).toBe('complete');
+      expect(receipt.built_from).toBe('state_file');
+      expect(receipt.checked_at).toBe(NOW);
+    }
+  });
+});

@@ -1,0 +1,11 @@
+{
+  "url": "https://data.wa.gov/resource/67cp-h962.json?%24select=id%2Creport_number%2Creport_type%2Creport_date%2Celection_year%2Csponsor_name%2Ccandidate_committee_id%2Ccandidate_filer_id%2Cportion_of_amount%2Cfor_or_against&%24where=election_year%3D2024+AND+candidate_office_type%3D%27Legislative%27+AND+%28candidate_committee_id+in%28%2731714%27%2C%2726387%27%2C%2736466%27%29+OR+candidate_filer_id+in%28%27BRAUJ++532%27%2C%27SCHMJ++111%27%29%29&%24order=id&%24limit=50000&%24offset=0",
+  "fetchedAt": "2026-12-14T06:14:24.455Z",
+  "sha256": "d24f304d436b0cd910dd41c8b5e6d81737e25a9305a0df10456b79e3fe0a89bf",
+  "contentType": "application/json;charset=utf-8",
+  "originalSha256": "2a52c032f493bf6ed105e4c00079a37dc11d8a3f395279d99a560aed89f1cf3e",
+  "transformations": [
+    "cut to 20 of 43 rows: campaigns 31714, 26387, 36466, election year 2024, sponsor_name holding an organisation word",
+    "ids replaced by FIXTURE-<n>"
+  ]
+}

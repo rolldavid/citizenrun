@@ -8,7 +8,12 @@ import type { FundingFiles, RowCorrection } from '../lib/data-files-funding.ts';
 import type { MoneyRows } from './bundle-rows.ts';
 import { smallGroupUrl } from './gates.ts';
 import type { BEntityTopicLink, BIssueMoneyList } from './topics.ts';
-import type { BMoneyReceipt, BOverrideResolution } from './types.ts';
+import type {
+  BFinanceFilerLink,
+  BMoneyPersonCycle,
+  BMoneyReceipt,
+  BOverrideResolution,
+} from './types.ts';
 
 /** An active override of a money target with the resolution the dispute loop gave it. */
 export type AppliedOverride = {
@@ -38,6 +43,7 @@ const SPENDING = new Set([
   'ec',
 ]);
 const LINK_DESIGNATIONS = new Set(['P', 'A', 'D', 'J']);
+const STATE = new Set(['state_direct', 'state_ie']);
 
 /** The person cycle's elections, through the recipient committee's campaign link of the row's cycle. */
 function electionsInCycle(rows: MoneyRows, row: BMoneyReceipt): number | null {
@@ -125,11 +131,71 @@ function resolves(rows: MoneyRows, row: BMoneyReceipt): boolean {
         LINK_DESIGNATIONS.has(l.fec_designation ?? '')
       );
     }
+    if (STATE.has(row.channel)) {
+      return l.filer_kind === 'state_filer' && l.state_filer_id === row.state_filer_id;
+    }
     return (
       SPENDING.has(row.channel) &&
       l.filer_kind === 'fec_candidate' &&
       l.fec_candidate_id === row.candidate_id
     );
+  });
+}
+
+/**
+ * The person cycles after a state link is withdrawn (L-46): a person cycle that keeps another
+ * state link of its scope and cycle loses only that filer; one that loses its last link becomes,
+ * when it belongs to a race, `race_pending` with no totals, and every person cycle of that scope
+ * and race becomes `race_pending` too (a race shows for every candidate or none); one outside a
+ * race is left out, so the person reads `not_covered`.
+ */
+function afterStateLinkWithdrawn(rows: MoneyRows, link: BFinanceFilerLink): BMoneyPersonCycle[] {
+  const own = (p: BMoneyPersonCycle) =>
+    p.person_key === link.person_key && p.scope === link.scope && p.cycle === link.cycle;
+  const cycle = rows.money_person_cycles.find(own);
+  if (cycle === undefined) {
+    return rows.money_person_cycles;
+  }
+  const linkLeft = rows.finance_filer_links.some(
+    (l) =>
+      l.person_key === link.person_key &&
+      l.scope === link.scope &&
+      l.cycle === link.cycle &&
+      l.filer_kind === 'state_filer',
+  );
+  if (linkLeft) {
+    return rows.money_person_cycles.map((p) =>
+      own(p)
+        ? {
+            ...p,
+            linked_committees: p.linked_committees.filter(
+              (c) => !('filer_id' in c) || c.filer_id !== link.state_filer_id,
+            ),
+          }
+        : p,
+    );
+  }
+  const race = cycle.election_key;
+  if (race === null) {
+    return rows.money_person_cycles.filter((p) => !own(p));
+  }
+  return rows.money_person_cycles.map((p) => {
+    if (own(p)) {
+      return {
+        ...p,
+        linked_committees: [],
+        campaign_report_filed: false,
+        total_receipts_cents: null,
+        committee_money_cents: null,
+        type_breakdown: null,
+        individual_itemised_cents: null,
+        coverage: 'race_pending',
+        through: null,
+      };
+    }
+    return p.scope === link.scope && p.election_key === race
+      ? { ...p, coverage: 'race_pending' }
+      : p;
   });
 }
 
@@ -140,7 +206,8 @@ function resolves(rows: MoneyRows, row: BMoneyReceipt): boolean {
  * read time); `entity_link` `withdraw` leaves the link out; `entity_platform` `set_platform`
  * marks the entity a platform and leaves out its rows; `finance_link` `withdraw` leaves out the
  * link, every row that resolved only through it, and lowers the person cycle to
- * `no_committee_link` when no P or A link is left; `funding_none` changes no row.
+ * `no_committee_link` when no P or A link is left (a state link: `afterStateLinkWithdrawn`);
+ * `funding_none` changes no row.
  */
 export function applyMoneyOverrides(
   build: MoneyRows,
@@ -246,6 +313,11 @@ export function applyMoneyOverrides(
         changed = true;
         rows.finance_filer_links = rows.finance_filer_links.filter((l) => l.source_key !== target);
         rows.money_receipts = rows.money_receipts.filter((r) => resolves(rows, r));
+        if (link.filer_kind === 'state_filer') {
+          rows.money_person_cycles = afterStateLinkWithdrawn(rows, link);
+          bump(counts, 'finance_link_withdrawn');
+          break;
+        }
         const campaignLeft = rows.finance_filer_links.some(
           (l) =>
             l.person_key === link.person_key &&
