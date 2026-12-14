@@ -3124,3 +3124,73 @@ describe('the executive actions migration', () => {
     });
   });
 });
+
+describe('the office body pages migration', () => {
+  async function violation(attempt: Promise<unknown>): Promise<unknown> {
+    const caught = await attempt.then(
+      () => null,
+      (error: unknown) => error,
+    );
+    const found = databaseError(caught);
+    return found === null ? null : { code: found.code, constraint: found.constraint };
+  }
+
+  type Links = { page: string | null; contact: string | null };
+
+  it('adds the two nullable text columns and their validated https checks', async () => {
+    expect(
+      await rows<{ name: string; type: string; nullable: string }>(
+        sql`select column_name as name, data_type as type, is_nullable as nullable
+            from information_schema.columns
+            where table_schema = 'public' and table_name = 'offices'
+              and column_name in ('body_page_url', 'contact_url')
+            order by column_name`,
+      ),
+    ).toEqual([
+      { name: 'body_page_url', type: 'text', nullable: 'YES' },
+      { name: 'contact_url', type: 'text', nullable: 'YES' },
+    ]);
+    expect(
+      await namesOf(sql`select conname as name from pg_constraint
+        where conrelid = 'public.offices'::regclass and contype = 'c' and convalidated
+          and conname in ('offices_body_page_url_check', 'offices_contact_url_check')`),
+    ).toEqual(['offices_body_page_url_check', 'offices_contact_url_check']);
+  });
+
+  it('an office keeps https links and null, and refuses any other scheme', async () => {
+    const db = getTestDb();
+    const office = await insertOffice(db);
+    const linksOf = (): Promise<Links[]> =>
+      rows<Links>(
+        sql`select body_page_url as page, contact_url as contact from offices where id = ${office.id}::uuid`,
+      );
+    expect(await linksOf()).toEqual([{ page: null, contact: null }]);
+    await db.execute(
+      sql`update offices set body_page_url = 'https://fixture-county.example.test/board',
+                             contact_url = 'https://fixture-county.example.test/board/contact'
+          where id = ${office.id}::uuid`,
+    );
+    expect(await linksOf()).toEqual([
+      {
+        page: 'https://fixture-county.example.test/board',
+        contact: 'https://fixture-county.example.test/board/contact',
+      },
+    ]);
+    const cases: [string, string][] = [
+      ['body_page_url', 'http://fixture-county.example.test/board'],
+      ['body_page_url', 'fixture-county.example.test/board'],
+      ['contact_url', 'mailto:clerk@fixture-county.example.test'],
+      ['contact_url', 'tel:+15555550100'],
+    ];
+    for (const [column, value] of cases) {
+      expect(
+        await violation(
+          db.execute(
+            sql`update offices set ${sql.identifier(column)} = ${value} where id = ${office.id}::uuid`,
+          ),
+        ),
+        `${column} ${value}`,
+      ).toEqual({ code: CHECK_VIOLATION, constraint: `offices_${column}_check` });
+    }
+  });
+});
