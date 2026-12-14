@@ -2,6 +2,7 @@
 export * from './schema/money.ts';
 export * from './schema/disputes.ts';
 export * from './schema/records.ts';
+export * from './schema/records-service.ts';
 export { loadMoneyBundle } from './bundle/load-money.ts';
 export type { MoneyLoadOptions, MoneyLoadResult } from './bundle/load-money.ts';
 export { loadRecordsBundle } from './bundle/load-records.ts';

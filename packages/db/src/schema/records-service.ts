@@ -15,6 +15,7 @@ import {
 import { people } from './people.ts';
 import { recordBodies } from './records.ts';
 
+// Not re-exported by schema/index.ts: reached only through the records entry (CTL-109).
 // A member's attendance per body and period (T-member_attendance), loaded from a `records`
 // bundle's body parts. A child row with a composite key and no source_key (F1).
 

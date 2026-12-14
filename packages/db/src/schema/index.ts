@@ -14,4 +14,3 @@ export * from './moderation.ts';
 export * from './feed.ts';
 export * from './notifications.ts';
 export * from './data-ops.ts';
-export * from './records-service.ts';

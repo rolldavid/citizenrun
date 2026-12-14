@@ -10,6 +10,7 @@ export default defineConfig({
     './src/schema/money.ts',
     './src/schema/disputes.ts',
     './src/schema/records.ts',
+    './src/schema/records-service.ts',
   ],
   out: './migrations',
   extensionsFilters: ['postgis'],
