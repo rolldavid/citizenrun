@@ -1,0 +1,11 @@
+{
+  "url": "https://web.archive.org/web/20250822172132id_/https://elections.wi.gov/sites/default/files/documents/WI%20Municipal%20Clerks%20Updated%207-15-2025.pdf",
+  "fetchedAt": "2026-12-14T17:36:00.000Z",
+  "sha256": "31f0f88b47871be3135a019aa57cb4d91d7aefc730b5443d534a9283ff29c2e9",
+  "contentType": "application/json",
+  "originalSha256": "05895fea78729b887a248452e20094bf5e494dcde6b34f10dbb8920c4ea13605",
+  "transformations": [
+    "the text pieces of page 1 of 390, as the reader takes them from the PDF",
+    "addresses, phones and faxes replaced with example values; the document itself is not kept"
+  ]
+}
