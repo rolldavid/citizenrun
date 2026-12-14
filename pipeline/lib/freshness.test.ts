@@ -9,6 +9,7 @@ import { bucketKeys } from './bucket.ts';
 import type { Schedule, SourceEntry } from './data-files.ts';
 import {
   FreshnessReportSchema,
+  collectFetchEvidence,
   freshnessRow,
   notePolls,
   runFreshness,
@@ -618,6 +619,71 @@ describe('field families', () => {
     expect(await statusOf()).toEqual([
       ['fl-edr-county-salaries', '2027-03-09T00:00:00.000Z', 'fresh'],
       ['fl-statutes', ago(3), 'fresh'],
+    ]);
+  });
+
+  it("the pay and local bodies stages' _meta.json datasets are fetch evidence", async () => {
+    const bucket = createMemoryBucket();
+    const ctx = filingsRunContext({ bucket, now: NOW });
+    const PAYROLL = 'socrata-pay-datacambridgemagov-ixg8-tyau';
+    const statusOf = async () => {
+      const result = await runFreshness(ctx, {
+        check: true,
+        sources: [PAYROLL, 'legistar', 'wikimedia-commons'],
+        states: 'all',
+        out: null,
+      });
+      return result.report.sources.map((row) => [row.id, row.last_fetch, row.status]);
+    };
+    expect(await statusOf()).toEqual([
+      ['legistar', null, 'never_fetched'],
+      ['wikimedia-commons', null, 'never_fetched'],
+      [PAYROLL, null, 'never_fetched'],
+    ]);
+    // Each dataset is named by one stage's _meta.json only, so only that stage's meta proves it.
+    await writeOutput(
+      bucket,
+      's03-pay',
+      'MA',
+      {},
+      {
+        datasets: {
+          [PAYROLL]: {
+            edition: '2027',
+            downloaded_on: '2027-03-09',
+            source_url: 'https://example.test/fixture-payroll.json',
+          },
+        },
+      },
+    );
+    await writeOutput(
+      bucket,
+      's09-local',
+      'MA',
+      {},
+      {
+        datasets: {
+          legistar: {
+            edition: '2027-03-08',
+            downloaded_on: '2027-03-08',
+            source_url: 'https://example.test/fixture-legistar',
+          },
+          wikidata: {
+            edition: '2027-03-10',
+            downloaded_on: '2027-03-10',
+            source_url: 'https://example.test/fixture-sparql',
+          },
+        },
+      },
+    );
+    const evidence = await collectFetchEvidence(ctx);
+    expect(evidence.datasets.get(PAYROLL)).toBe('2027-03-09T00:00:00.000Z');
+    expect(evidence.datasets.get('legistar')).toBe('2027-03-08T00:00:00.000Z');
+    expect(evidence.localPhotos).toBe('2027-03-10T05:30:00.000Z');
+    expect(await statusOf()).toEqual([
+      ['legistar', '2027-03-08T00:00:00.000Z', 'stale'],
+      ['wikimedia-commons', '2027-03-10T05:30:00.000Z', 'fresh'],
+      [PAYROLL, '2027-03-09T00:00:00.000Z', 'fresh'],
     ]);
   });
 
