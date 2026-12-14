@@ -328,7 +328,8 @@ describe('New York statute pass, party', () => {
       ]),
     ).toEqual([[COUNTY_KEY, null, 2]]);
 
-    // Every party office of the saved counties carries the three Election Law rows in the
+    // Every party office of the saved counties carries the three Election Law rows (the pages
+    // under ELN; the Public Officers Law common rows share the host) in the
     // expansion's kind order (residency, party_member, other), and the entry's own 'other' row
     // replaces any common row of that kind.
     const expected = [PASS_ROWS[1], PASS_ROWS[0], PASS_ROWS[2]].map(asExpanded);
@@ -342,7 +343,9 @@ describe('New York statute pass, party', () => {
       for (const office of offices) {
         const rows = office.eligibility ?? [];
         expect(
-          rows.filter((e) => (e.source_url ?? '').startsWith('https://legislation.nysenate.gov/')),
+          rows.filter((e) =>
+            (e.source_url ?? '').startsWith('https://legislation.nysenate.gov/pdf/laws/ELN'),
+          ),
           key,
         ).toEqual(expected);
         expect(
