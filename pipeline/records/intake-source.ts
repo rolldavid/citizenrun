@@ -36,10 +36,13 @@ import { stateJurisdictionId } from './openstates-extract.ts';
 
 export { INTAKE_FROM } from './intake-schemas.ts';
 
-/** The tables whose rows the census reads; the identifier and text tables keep none in memory. */
+/**
+ * The tables whose rows the census reads; the identifier and text tables keep none in memory, and
+ * the bill actions (EXECUTIVE_DUMP_TABLES, not DUMP_TABLES) are never read here.
+ */
 export type IntakeTableName = Exclude<
   DumpTableName,
-  'opencivicdata_personidentifier' | 'opencivicdata_searchablebill'
+  'opencivicdata_personidentifier' | 'opencivicdata_searchablebill' | 'opencivicdata_billaction'
 >;
 
 /** Per table of DUMP_TABLES: the decoded rows of one requested state, in the columns the census and ingestStateVotes read. */
@@ -260,6 +263,7 @@ function keepRow(
       return [...(keep.personStates.get(text(row, 'id')) ?? [])];
     case 'opencivicdata_jurisdiction':
     case 'opencivicdata_personidentifier':
+    case 'opencivicdata_billaction':
       return [];
   }
 }
