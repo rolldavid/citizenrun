@@ -34,6 +34,17 @@ statewide:
       quote: The term of office of judges of the Supreme Court shall be eight (8) years.
       citation: Miss. Code Ann. § 23-15-991
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: mon
+        year_offset: 1
+      source_url: https://billstatus.ls.state.ms.us/documents/2026/html/SB/2100-2199/SB2138IN.htm
+      quote: 'Concurrently with the regular election for representatives in Congress, held next preceding the expiration of the term of an incumbent, and likewise each eighth year thereafter, an election shall be held in the Supreme Court district from which such incumbent was elected at which there shall be elected a successor to the incumbent, whose term of office shall thereafter begin on the first Monday of January of the year in which the term of the incumbent he succeeds expires.'
+      citation: Miss. Code Ann. § 23-15-991
     schedule: ms_court_appellate
     track_set: ms_court_nonpartisan
     partisan:
@@ -41,7 +52,12 @@ statewide:
       source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
       quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
       citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-    powers: []
+    powers:
+      - power: utility-rates
+        relevance: 2
+        source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1749PS.htm
+        quote: 'Provided, however, the Supreme Court shall have such original and appellate jurisdiction as may be otherwise provided by law in cases and proceedings for modification of any rates charged or sought to be charged to the public by any public utility.'
+        citation: Miss. Code Ann. § 9-3-9
     pay:
       kind: salary
       amount_cents: 18762500
@@ -109,6 +125,17 @@ statewide:
       quote: The term of office of judges of the Supreme Court shall be eight (8) years.
       citation: Miss. Code Ann. § 23-15-991
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: mon
+        year_offset: 1
+      source_url: https://billstatus.ls.state.ms.us/documents/2026/html/SB/2100-2199/SB2138IN.htm
+      quote: 'Concurrently with the regular election for representatives in Congress, held next preceding the expiration of the term of an incumbent, and likewise each eighth year thereafter, an election shall be held in the Supreme Court district from which such incumbent was elected at which there shall be elected a successor to the incumbent, whose term of office shall thereafter begin on the first Monday of January of the year in which the term of the incumbent he succeeds expires.'
+      citation: Miss. Code Ann. § 23-15-991
     schedule: ms_court_appellate
     track_set: ms_court_nonpartisan
     partisan:
@@ -116,7 +143,12 @@ statewide:
       source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
       quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
       citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-    powers: []
+    powers:
+      - power: utility-rates
+        relevance: 2
+        source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1749PS.htm
+        quote: 'Provided, however, the Supreme Court shall have such original and appellate jurisdiction as may be otherwise provided by law in cases and proceedings for modification of any rates charged or sought to be charged to the public by any public utility.'
+        citation: Miss. Code Ann. § 9-3-9
     pay:
       kind: salary
       amount_cents: 18762500
@@ -180,6 +212,17 @@ statewide:
       quote: The term of office of judges of the Supreme Court shall be eight (8) years.
       citation: Miss. Code Ann. § 23-15-991
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: mon
+        year_offset: 1
+      source_url: https://billstatus.ls.state.ms.us/documents/2026/html/SB/2100-2199/SB2138IN.htm
+      quote: 'Concurrently with the regular election for representatives in Congress, held next preceding the expiration of the term of an incumbent, and likewise each eighth year thereafter, an election shall be held in the Supreme Court district from which such incumbent was elected at which there shall be elected a successor to the incumbent, whose term of office shall thereafter begin on the first Monday of January of the year in which the term of the incumbent he succeeds expires.'
+      citation: Miss. Code Ann. § 23-15-991
     schedule: ms_court_appellate
     track_set: ms_court_nonpartisan
     partisan:
@@ -187,7 +230,12 @@ statewide:
       source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
       quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
       citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-    powers: []
+    powers:
+      - power: utility-rates
+        relevance: 2
+        source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1700-1799/HB1749PS.htm
+        quote: 'Provided, however, the Supreme Court shall have such original and appellate jurisdiction as may be otherwise provided by law in cases and proceedings for modification of any rates charged or sought to be charged to the public by any public utility.'
+        citation: Miss. Code Ann. § 9-3-9
     pay:
       kind: salary
       amount_cents: 18762500
@@ -252,6 +300,17 @@ statewide:
       quote: The term of office of judges of the Court of Appeals shall be eight (8) years.
       citation: Miss. Code Ann. § 9-4-5(1)
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: mon
+        year_offset: 1
+      source_url: https://billstatus.ls.state.ms.us/documents/2024/html/HB/1200-1299/HB1262IN.htm
+      quote: 'In the year prior to the expiration of the term of an incumbent, and likewise each eighth year thereafter, an election shall be held in the manner provided in this section in the district from which the incumbent Court of Appeals judge was elected at which there shall be elected a successor to the incumbent, whose term of office shall thereafter begin on the first Monday of January of the year in which the term of the incumbent he succeeds expires.'
+      citation: Miss. Code Ann. § 9-4-5(2)(c)
     schedule: ms_court_appellate
     track_set: ms_court_nonpartisan
     partisan:
@@ -324,6 +383,17 @@ statewide:
       quote: The term of office of judges of the Court of Appeals shall be eight (8) years.
       citation: Miss. Code Ann. § 9-4-5(1)
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: mon
+        year_offset: 1
+      source_url: https://billstatus.ls.state.ms.us/documents/2024/html/HB/1200-1299/HB1262IN.htm
+      quote: 'In the year prior to the expiration of the term of an incumbent, and likewise each eighth year thereafter, an election shall be held in the manner provided in this section in the district from which the incumbent Court of Appeals judge was elected at which there shall be elected a successor to the incumbent, whose term of office shall thereafter begin on the first Monday of January of the year in which the term of the incumbent he succeeds expires.'
+      citation: Miss. Code Ann. § 9-4-5(2)(c)
     schedule: ms_court_appellate
     track_set: ms_court_nonpartisan
     partisan:
@@ -396,6 +466,17 @@ statewide:
       quote: The term of office of judges of the Court of Appeals shall be eight (8) years.
       citation: Miss. Code Ann. § 9-4-5(1)
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: mon
+        year_offset: 1
+      source_url: https://billstatus.ls.state.ms.us/documents/2024/html/HB/1200-1299/HB1262IN.htm
+      quote: 'In the year prior to the expiration of the term of an incumbent, and likewise each eighth year thereafter, an election shall be held in the manner provided in this section in the district from which the incumbent Court of Appeals judge was elected at which there shall be elected a successor to the incumbent, whose term of office shall thereafter begin on the first Monday of January of the year in which the term of the incumbent he succeeds expires.'
+      citation: Miss. Code Ann. § 9-4-5(2)(c)
     schedule: ms_court_appellate
     track_set: ms_court_nonpartisan
     partisan:
@@ -468,6 +549,17 @@ statewide:
       quote: The term of office of judges of the Court of Appeals shall be eight (8) years.
       citation: Miss. Code Ann. § 9-4-5(1)
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: mon
+        year_offset: 1
+      source_url: https://billstatus.ls.state.ms.us/documents/2024/html/HB/1200-1299/HB1262IN.htm
+      quote: 'In the year prior to the expiration of the term of an incumbent, and likewise each eighth year thereafter, an election shall be held in the manner provided in this section in the district from which the incumbent Court of Appeals judge was elected at which there shall be elected a successor to the incumbent, whose term of office shall thereafter begin on the first Monday of January of the year in which the term of the incumbent he succeeds expires.'
+      citation: Miss. Code Ann. § 9-4-5(2)(c)
     schedule: ms_court_appellate
     track_set: ms_court_nonpartisan
     partisan:
@@ -540,6 +632,17 @@ statewide:
       quote: The term of office of judges of the Court of Appeals shall be eight (8) years.
       citation: Miss. Code Ann. § 9-4-5(1)
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: mon
+        year_offset: 1
+      source_url: https://billstatus.ls.state.ms.us/documents/2024/html/HB/1200-1299/HB1262IN.htm
+      quote: 'In the year prior to the expiration of the term of an incumbent, and likewise each eighth year thereafter, an election shall be held in the manner provided in this section in the district from which the incumbent Court of Appeals judge was elected at which there shall be elected a successor to the incumbent, whose term of office shall thereafter begin on the first Monday of January of the year in which the term of the incumbent he succeeds expires.'
+      citation: Miss. Code Ann. § 9-4-5(2)(c)
     schedule: ms_court_appellate
     track_set: ms_court_nonpartisan
     partisan:
@@ -603,6 +706,15 @@ statewide:
       quote: The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.
       citation: Miss. Code Ann. § 9-7-1
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: 'The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.'
+      citation: Miss. Code Ann. § 9-7-1
     schedule: ms_court_trial
     track_set: ms_court_nonpartisan
     partisan:
@@ -610,7 +722,17 @@ statewide:
       source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
       quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
       citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-    powers: []
+    powers:
+      - power: assessment-appeals
+        relevance: 2
+        source_url: https://billstatus.ls.state.ms.us/documents/2019/html/SB/2600-2699/SB2634IN.htm
+        quote: 'Any person aggrieved by a decision of the board of supervisors or the municipal authorities of a city, town or village, as to the assessment of taxes, may, within ten (10) days after the adjournment of the meeting at which such decision is made, appeal to the circuit court of the county'
+        citation: Miss. Code Ann. § 11-51-77(1)
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf
+        quote: 'The circuit court shall have original jurisdiction in all matters civil and criminal in this state not vested by this Constitution in some other court, and such appellate jurisdiction as shall be prescribed by law.'
+        citation: Miss. Const. art. VI, § 156
     pay:
       kind: salary
       amount_cents: 17106300
@@ -666,6 +788,15 @@ statewide:
       quote: The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.
       citation: Miss. Code Ann. § 9-7-1
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: 'The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.'
+      citation: Miss. Code Ann. § 9-7-1
     schedule: ms_court_trial
     track_set: ms_court_nonpartisan
     partisan:
@@ -673,7 +804,17 @@ statewide:
       source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
       quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
       citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-    powers: []
+    powers:
+      - power: assessment-appeals
+        relevance: 2
+        source_url: https://billstatus.ls.state.ms.us/documents/2019/html/SB/2600-2699/SB2634IN.htm
+        quote: 'Any person aggrieved by a decision of the board of supervisors or the municipal authorities of a city, town or village, as to the assessment of taxes, may, within ten (10) days after the adjournment of the meeting at which such decision is made, appeal to the circuit court of the county'
+        citation: Miss. Code Ann. § 11-51-77(1)
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf
+        quote: 'The circuit court shall have original jurisdiction in all matters civil and criminal in this state not vested by this Constitution in some other court, and such appellate jurisdiction as shall be prescribed by law.'
+        citation: Miss. Const. art. VI, § 156
     pay:
       kind: salary
       amount_cents: 17106300
@@ -729,6 +870,15 @@ statewide:
       quote: The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.
       citation: Miss. Code Ann. § 9-7-1
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: 'The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.'
+      citation: Miss. Code Ann. § 9-7-1
     schedule: ms_court_trial
     track_set: ms_court_nonpartisan
     partisan:
@@ -736,7 +886,17 @@ statewide:
       source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
       quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
       citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-    powers: []
+    powers:
+      - power: assessment-appeals
+        relevance: 2
+        source_url: https://billstatus.ls.state.ms.us/documents/2019/html/SB/2600-2699/SB2634IN.htm
+        quote: 'Any person aggrieved by a decision of the board of supervisors or the municipal authorities of a city, town or village, as to the assessment of taxes, may, within ten (10) days after the adjournment of the meeting at which such decision is made, appeal to the circuit court of the county'
+        citation: Miss. Code Ann. § 11-51-77(1)
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf
+        quote: 'The circuit court shall have original jurisdiction in all matters civil and criminal in this state not vested by this Constitution in some other court, and such appellate jurisdiction as shall be prescribed by law.'
+        citation: Miss. Const. art. VI, § 156
     pay:
       kind: salary
       amount_cents: 17106300
@@ -792,6 +952,15 @@ statewide:
       quote: The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.
       citation: Miss. Code Ann. § 9-7-1
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: 'The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.'
+      citation: Miss. Code Ann. § 9-7-1
     schedule: ms_court_trial
     track_set: ms_court_nonpartisan
     partisan:
@@ -799,7 +968,17 @@ statewide:
       source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
       quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
       citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-    powers: []
+    powers:
+      - power: assessment-appeals
+        relevance: 2
+        source_url: https://billstatus.ls.state.ms.us/documents/2019/html/SB/2600-2699/SB2634IN.htm
+        quote: 'Any person aggrieved by a decision of the board of supervisors or the municipal authorities of a city, town or village, as to the assessment of taxes, may, within ten (10) days after the adjournment of the meeting at which such decision is made, appeal to the circuit court of the county'
+        citation: Miss. Code Ann. § 11-51-77(1)
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf
+        quote: 'The circuit court shall have original jurisdiction in all matters civil and criminal in this state not vested by this Constitution in some other court, and such appellate jurisdiction as shall be prescribed by law.'
+        citation: Miss. Const. art. VI, § 156
     pay:
       kind: salary
       amount_cents: 17106300
@@ -855,6 +1034,15 @@ statewide:
       quote: The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.
       citation: Miss. Code Ann. § 9-7-1
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: 'The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.'
+      citation: Miss. Code Ann. § 9-7-1
     schedule: ms_court_trial
     track_set: ms_court_nonpartisan
     partisan:
@@ -862,7 +1050,17 @@ statewide:
       source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
       quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
       citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-    powers: []
+    powers:
+      - power: assessment-appeals
+        relevance: 2
+        source_url: https://billstatus.ls.state.ms.us/documents/2019/html/SB/2600-2699/SB2634IN.htm
+        quote: 'Any person aggrieved by a decision of the board of supervisors or the municipal authorities of a city, town or village, as to the assessment of taxes, may, within ten (10) days after the adjournment of the meeting at which such decision is made, appeal to the circuit court of the county'
+        citation: Miss. Code Ann. § 11-51-77(1)
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf
+        quote: 'The circuit court shall have original jurisdiction in all matters civil and criminal in this state not vested by this Constitution in some other court, and such appellate jurisdiction as shall be prescribed by law.'
+        citation: Miss. Const. art. VI, § 156
     pay:
       kind: salary
       amount_cents: 17106300
@@ -918,6 +1116,15 @@ statewide:
       quote: The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.
       citation: Miss. Code Ann. § 9-7-1
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: 'The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.'
+      citation: Miss. Code Ann. § 9-7-1
     schedule: ms_court_trial
     track_set: ms_court_nonpartisan
     partisan:
@@ -925,7 +1132,17 @@ statewide:
       source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
       quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
       citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-    powers: []
+    powers:
+      - power: assessment-appeals
+        relevance: 2
+        source_url: https://billstatus.ls.state.ms.us/documents/2019/html/SB/2600-2699/SB2634IN.htm
+        quote: 'Any person aggrieved by a decision of the board of supervisors or the municipal authorities of a city, town or village, as to the assessment of taxes, may, within ten (10) days after the adjournment of the meeting at which such decision is made, appeal to the circuit court of the county'
+        citation: Miss. Code Ann. § 11-51-77(1)
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf
+        quote: 'The circuit court shall have original jurisdiction in all matters civil and criminal in this state not vested by this Constitution in some other court, and such appellate jurisdiction as shall be prescribed by law.'
+        citation: Miss. Const. art. VI, § 156
     pay:
       kind: salary
       amount_cents: 17106300
@@ -981,6 +1198,15 @@ statewide:
       quote: The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.
       citation: Miss. Code Ann. § 9-7-1
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: 'The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.'
+      citation: Miss. Code Ann. § 9-7-1
     schedule: ms_court_trial
     track_set: ms_court_nonpartisan
     partisan:
@@ -988,7 +1214,17 @@ statewide:
       source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
       quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
       citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-    powers: []
+    powers:
+      - power: assessment-appeals
+        relevance: 2
+        source_url: https://billstatus.ls.state.ms.us/documents/2019/html/SB/2600-2699/SB2634IN.htm
+        quote: 'Any person aggrieved by a decision of the board of supervisors or the municipal authorities of a city, town or village, as to the assessment of taxes, may, within ten (10) days after the adjournment of the meeting at which such decision is made, appeal to the circuit court of the county'
+        citation: Miss. Code Ann. § 11-51-77(1)
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf
+        quote: 'The circuit court shall have original jurisdiction in all matters civil and criminal in this state not vested by this Constitution in some other court, and such appellate jurisdiction as shall be prescribed by law.'
+        citation: Miss. Const. art. VI, § 156
     pay:
       kind: salary
       amount_cents: 17106300
@@ -1044,6 +1280,15 @@ statewide:
       quote: The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.
       citation: Miss. Code Ann. § 9-7-1
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: 'The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.'
+      citation: Miss. Code Ann. § 9-7-1
     schedule: ms_court_trial
     track_set: ms_court_nonpartisan
     partisan:
@@ -1051,7 +1296,17 @@ statewide:
       source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
       quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
       citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-    powers: []
+    powers:
+      - power: assessment-appeals
+        relevance: 2
+        source_url: https://billstatus.ls.state.ms.us/documents/2019/html/SB/2600-2699/SB2634IN.htm
+        quote: 'Any person aggrieved by a decision of the board of supervisors or the municipal authorities of a city, town or village, as to the assessment of taxes, may, within ten (10) days after the adjournment of the meeting at which such decision is made, appeal to the circuit court of the county'
+        citation: Miss. Code Ann. § 11-51-77(1)
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf
+        quote: 'The circuit court shall have original jurisdiction in all matters civil and criminal in this state not vested by this Constitution in some other court, and such appellate jurisdiction as shall be prescribed by law.'
+        citation: Miss. Const. art. VI, § 156
     pay:
       kind: salary
       amount_cents: 17106300
@@ -1107,6 +1362,15 @@ statewide:
       quote: The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.
       citation: Miss. Code Ann. § 9-7-1
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: 'The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.'
+      citation: Miss. Code Ann. § 9-7-1
     schedule: ms_court_trial
     track_set: ms_court_nonpartisan
     partisan:
@@ -1114,7 +1378,17 @@ statewide:
       source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
       quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
       citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-    powers: []
+    powers:
+      - power: assessment-appeals
+        relevance: 2
+        source_url: https://billstatus.ls.state.ms.us/documents/2019/html/SB/2600-2699/SB2634IN.htm
+        quote: 'Any person aggrieved by a decision of the board of supervisors or the municipal authorities of a city, town or village, as to the assessment of taxes, may, within ten (10) days after the adjournment of the meeting at which such decision is made, appeal to the circuit court of the county'
+        citation: Miss. Code Ann. § 11-51-77(1)
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf
+        quote: 'The circuit court shall have original jurisdiction in all matters civil and criminal in this state not vested by this Constitution in some other court, and such appellate jurisdiction as shall be prescribed by law.'
+        citation: Miss. Const. art. VI, § 156
     pay:
       kind: salary
       amount_cents: 17106300
@@ -1170,6 +1444,15 @@ statewide:
       quote: The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.
       citation: Miss. Code Ann. § 9-7-1
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: 'The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.'
+      citation: Miss. Code Ann. § 9-7-1
     schedule: ms_court_trial
     track_set: ms_court_nonpartisan
     partisan:
@@ -1177,7 +1460,17 @@ statewide:
       source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
       quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
       citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-    powers: []
+    powers:
+      - power: assessment-appeals
+        relevance: 2
+        source_url: https://billstatus.ls.state.ms.us/documents/2019/html/SB/2600-2699/SB2634IN.htm
+        quote: 'Any person aggrieved by a decision of the board of supervisors or the municipal authorities of a city, town or village, as to the assessment of taxes, may, within ten (10) days after the adjournment of the meeting at which such decision is made, appeal to the circuit court of the county'
+        citation: Miss. Code Ann. § 11-51-77(1)
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf
+        quote: 'The circuit court shall have original jurisdiction in all matters civil and criminal in this state not vested by this Constitution in some other court, and such appellate jurisdiction as shall be prescribed by law.'
+        citation: Miss. Const. art. VI, § 156
     pay:
       kind: salary
       amount_cents: 17106300
@@ -1233,6 +1526,15 @@ statewide:
       quote: The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.
       citation: Miss. Code Ann. § 9-7-1
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: 'The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.'
+      citation: Miss. Code Ann. § 9-7-1
     schedule: ms_court_trial
     track_set: ms_court_nonpartisan
     partisan:
@@ -1240,7 +1542,17 @@ statewide:
       source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
       quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
       citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-    powers: []
+    powers:
+      - power: assessment-appeals
+        relevance: 2
+        source_url: https://billstatus.ls.state.ms.us/documents/2019/html/SB/2600-2699/SB2634IN.htm
+        quote: 'Any person aggrieved by a decision of the board of supervisors or the municipal authorities of a city, town or village, as to the assessment of taxes, may, within ten (10) days after the adjournment of the meeting at which such decision is made, appeal to the circuit court of the county'
+        citation: Miss. Code Ann. § 11-51-77(1)
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf
+        quote: 'The circuit court shall have original jurisdiction in all matters civil and criminal in this state not vested by this Constitution in some other court, and such appellate jurisdiction as shall be prescribed by law.'
+        citation: Miss. Const. art. VI, § 156
     pay:
       kind: salary
       amount_cents: 17106300
@@ -1296,6 +1608,15 @@ statewide:
       quote: The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.
       citation: Miss. Code Ann. § 9-7-1
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: 'The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.'
+      citation: Miss. Code Ann. § 9-7-1
     schedule: ms_court_trial
     track_set: ms_court_nonpartisan
     partisan:
@@ -1303,7 +1624,17 @@ statewide:
       source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
       quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
       citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-    powers: []
+    powers:
+      - power: assessment-appeals
+        relevance: 2
+        source_url: https://billstatus.ls.state.ms.us/documents/2019/html/SB/2600-2699/SB2634IN.htm
+        quote: 'Any person aggrieved by a decision of the board of supervisors or the municipal authorities of a city, town or village, as to the assessment of taxes, may, within ten (10) days after the adjournment of the meeting at which such decision is made, appeal to the circuit court of the county'
+        citation: Miss. Code Ann. § 11-51-77(1)
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf
+        quote: 'The circuit court shall have original jurisdiction in all matters civil and criminal in this state not vested by this Constitution in some other court, and such appellate jurisdiction as shall be prescribed by law.'
+        citation: Miss. Const. art. VI, § 156
     pay:
       kind: salary
       amount_cents: 17106300
@@ -1359,6 +1690,15 @@ statewide:
       quote: The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.
       citation: Miss. Code Ann. § 9-7-1
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: 'The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.'
+      citation: Miss. Code Ann. § 9-7-1
     schedule: ms_court_trial
     track_set: ms_court_nonpartisan
     partisan:
@@ -1366,7 +1706,17 @@ statewide:
       source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
       quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
       citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-    powers: []
+    powers:
+      - power: assessment-appeals
+        relevance: 2
+        source_url: https://billstatus.ls.state.ms.us/documents/2019/html/SB/2600-2699/SB2634IN.htm
+        quote: 'Any person aggrieved by a decision of the board of supervisors or the municipal authorities of a city, town or village, as to the assessment of taxes, may, within ten (10) days after the adjournment of the meeting at which such decision is made, appeal to the circuit court of the county'
+        citation: Miss. Code Ann. § 11-51-77(1)
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf
+        quote: 'The circuit court shall have original jurisdiction in all matters civil and criminal in this state not vested by this Constitution in some other court, and such appellate jurisdiction as shall be prescribed by law.'
+        citation: Miss. Const. art. VI, § 156
     pay:
       kind: salary
       amount_cents: 17106300
@@ -1422,6 +1772,15 @@ statewide:
       quote: The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.
       citation: Miss. Code Ann. § 9-7-1
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: 'The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.'
+      citation: Miss. Code Ann. § 9-7-1
     schedule: ms_court_trial
     track_set: ms_court_nonpartisan
     partisan:
@@ -1429,7 +1788,17 @@ statewide:
       source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
       quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
       citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-    powers: []
+    powers:
+      - power: assessment-appeals
+        relevance: 2
+        source_url: https://billstatus.ls.state.ms.us/documents/2019/html/SB/2600-2699/SB2634IN.htm
+        quote: 'Any person aggrieved by a decision of the board of supervisors or the municipal authorities of a city, town or village, as to the assessment of taxes, may, within ten (10) days after the adjournment of the meeting at which such decision is made, appeal to the circuit court of the county'
+        citation: Miss. Code Ann. § 11-51-77(1)
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf
+        quote: 'The circuit court shall have original jurisdiction in all matters civil and criminal in this state not vested by this Constitution in some other court, and such appellate jurisdiction as shall be prescribed by law.'
+        citation: Miss. Const. art. VI, § 156
     pay:
       kind: salary
       amount_cents: 17106300
@@ -1485,6 +1854,15 @@ statewide:
       quote: The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.
       citation: Miss. Code Ann. § 9-7-1
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: 'The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.'
+      citation: Miss. Code Ann. § 9-7-1
     schedule: ms_court_trial
     track_set: ms_court_nonpartisan
     partisan:
@@ -1492,7 +1870,17 @@ statewide:
       source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
       quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
       citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-    powers: []
+    powers:
+      - power: assessment-appeals
+        relevance: 2
+        source_url: https://billstatus.ls.state.ms.us/documents/2019/html/SB/2600-2699/SB2634IN.htm
+        quote: 'Any person aggrieved by a decision of the board of supervisors or the municipal authorities of a city, town or village, as to the assessment of taxes, may, within ten (10) days after the adjournment of the meeting at which such decision is made, appeal to the circuit court of the county'
+        citation: Miss. Code Ann. § 11-51-77(1)
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf
+        quote: 'The circuit court shall have original jurisdiction in all matters civil and criminal in this state not vested by this Constitution in some other court, and such appellate jurisdiction as shall be prescribed by law.'
+        citation: Miss. Const. art. VI, § 156
     pay:
       kind: salary
       amount_cents: 17106300
@@ -1548,6 +1936,15 @@ statewide:
       quote: The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.
       citation: Miss. Code Ann. § 9-7-1
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: 'The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.'
+      citation: Miss. Code Ann. § 9-7-1
     schedule: ms_court_trial
     track_set: ms_court_nonpartisan
     partisan:
@@ -1555,7 +1952,17 @@ statewide:
       source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
       quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
       citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-    powers: []
+    powers:
+      - power: assessment-appeals
+        relevance: 2
+        source_url: https://billstatus.ls.state.ms.us/documents/2019/html/SB/2600-2699/SB2634IN.htm
+        quote: 'Any person aggrieved by a decision of the board of supervisors or the municipal authorities of a city, town or village, as to the assessment of taxes, may, within ten (10) days after the adjournment of the meeting at which such decision is made, appeal to the circuit court of the county'
+        citation: Miss. Code Ann. § 11-51-77(1)
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf
+        quote: 'The circuit court shall have original jurisdiction in all matters civil and criminal in this state not vested by this Constitution in some other court, and such appellate jurisdiction as shall be prescribed by law.'
+        citation: Miss. Const. art. VI, § 156
     pay:
       kind: salary
       amount_cents: 17106300
@@ -1611,6 +2018,15 @@ statewide:
       quote: The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.
       citation: Miss. Code Ann. § 9-7-1
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: 'The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.'
+      citation: Miss. Code Ann. § 9-7-1
     schedule: ms_court_trial
     track_set: ms_court_nonpartisan
     partisan:
@@ -1618,7 +2034,17 @@ statewide:
       source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
       quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
       citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-    powers: []
+    powers:
+      - power: assessment-appeals
+        relevance: 2
+        source_url: https://billstatus.ls.state.ms.us/documents/2019/html/SB/2600-2699/SB2634IN.htm
+        quote: 'Any person aggrieved by a decision of the board of supervisors or the municipal authorities of a city, town or village, as to the assessment of taxes, may, within ten (10) days after the adjournment of the meeting at which such decision is made, appeal to the circuit court of the county'
+        citation: Miss. Code Ann. § 11-51-77(1)
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf
+        quote: 'The circuit court shall have original jurisdiction in all matters civil and criminal in this state not vested by this Constitution in some other court, and such appellate jurisdiction as shall be prescribed by law.'
+        citation: Miss. Const. art. VI, § 156
     pay:
       kind: salary
       amount_cents: 17106300
@@ -1674,6 +2100,15 @@ statewide:
       quote: The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.
       citation: Miss. Code Ann. § 9-7-1
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: 'The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.'
+      citation: Miss. Code Ann. § 9-7-1
     schedule: ms_court_trial
     track_set: ms_court_nonpartisan
     partisan:
@@ -1681,7 +2116,17 @@ statewide:
       source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
       quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
       citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-    powers: []
+    powers:
+      - power: assessment-appeals
+        relevance: 2
+        source_url: https://billstatus.ls.state.ms.us/documents/2019/html/SB/2600-2699/SB2634IN.htm
+        quote: 'Any person aggrieved by a decision of the board of supervisors or the municipal authorities of a city, town or village, as to the assessment of taxes, may, within ten (10) days after the adjournment of the meeting at which such decision is made, appeal to the circuit court of the county'
+        citation: Miss. Code Ann. § 11-51-77(1)
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf
+        quote: 'The circuit court shall have original jurisdiction in all matters civil and criminal in this state not vested by this Constitution in some other court, and such appellate jurisdiction as shall be prescribed by law.'
+        citation: Miss. Const. art. VI, § 156
     pay:
       kind: salary
       amount_cents: 17106300
@@ -1737,6 +2182,15 @@ statewide:
       quote: The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.
       citation: Miss. Code Ann. § 9-7-1
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: 'The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.'
+      citation: Miss. Code Ann. § 9-7-1
     schedule: ms_court_trial
     track_set: ms_court_nonpartisan
     partisan:
@@ -1744,7 +2198,17 @@ statewide:
       source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
       quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
       citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-    powers: []
+    powers:
+      - power: assessment-appeals
+        relevance: 2
+        source_url: https://billstatus.ls.state.ms.us/documents/2019/html/SB/2600-2699/SB2634IN.htm
+        quote: 'Any person aggrieved by a decision of the board of supervisors or the municipal authorities of a city, town or village, as to the assessment of taxes, may, within ten (10) days after the adjournment of the meeting at which such decision is made, appeal to the circuit court of the county'
+        citation: Miss. Code Ann. § 11-51-77(1)
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf
+        quote: 'The circuit court shall have original jurisdiction in all matters civil and criminal in this state not vested by this Constitution in some other court, and such appellate jurisdiction as shall be prescribed by law.'
+        citation: Miss. Const. art. VI, § 156
     pay:
       kind: salary
       amount_cents: 17106300
@@ -1800,6 +2264,15 @@ statewide:
       quote: The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.
       citation: Miss. Code Ann. § 9-7-1
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: 'The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.'
+      citation: Miss. Code Ann. § 9-7-1
     schedule: ms_court_trial
     track_set: ms_court_nonpartisan
     partisan:
@@ -1807,7 +2280,17 @@ statewide:
       source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
       quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
       citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-    powers: []
+    powers:
+      - power: assessment-appeals
+        relevance: 2
+        source_url: https://billstatus.ls.state.ms.us/documents/2019/html/SB/2600-2699/SB2634IN.htm
+        quote: 'Any person aggrieved by a decision of the board of supervisors or the municipal authorities of a city, town or village, as to the assessment of taxes, may, within ten (10) days after the adjournment of the meeting at which such decision is made, appeal to the circuit court of the county'
+        citation: Miss. Code Ann. § 11-51-77(1)
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf
+        quote: 'The circuit court shall have original jurisdiction in all matters civil and criminal in this state not vested by this Constitution in some other court, and such appellate jurisdiction as shall be prescribed by law.'
+        citation: Miss. Const. art. VI, § 156
     pay:
       kind: salary
       amount_cents: 17106300
@@ -1863,6 +2346,15 @@ statewide:
       quote: The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.
       citation: Miss. Code Ann. § 9-7-1
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: 'The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.'
+      citation: Miss. Code Ann. § 9-7-1
     schedule: ms_court_trial
     track_set: ms_court_nonpartisan
     partisan:
@@ -1870,7 +2362,17 @@ statewide:
       source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
       quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
       citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-    powers: []
+    powers:
+      - power: assessment-appeals
+        relevance: 2
+        source_url: https://billstatus.ls.state.ms.us/documents/2019/html/SB/2600-2699/SB2634IN.htm
+        quote: 'Any person aggrieved by a decision of the board of supervisors or the municipal authorities of a city, town or village, as to the assessment of taxes, may, within ten (10) days after the adjournment of the meeting at which such decision is made, appeal to the circuit court of the county'
+        citation: Miss. Code Ann. § 11-51-77(1)
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf
+        quote: 'The circuit court shall have original jurisdiction in all matters civil and criminal in this state not vested by this Constitution in some other court, and such appellate jurisdiction as shall be prescribed by law.'
+        citation: Miss. Const. art. VI, § 156
     pay:
       kind: salary
       amount_cents: 17106300
@@ -1926,6 +2428,15 @@ statewide:
       quote: The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.
       citation: Miss. Code Ann. § 9-7-1
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: 'The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.'
+      citation: Miss. Code Ann. § 9-7-1
     schedule: ms_court_trial
     track_set: ms_court_nonpartisan
     partisan:
@@ -1933,7 +2444,17 @@ statewide:
       source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
       quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
       citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-    powers: []
+    powers:
+      - power: assessment-appeals
+        relevance: 2
+        source_url: https://billstatus.ls.state.ms.us/documents/2019/html/SB/2600-2699/SB2634IN.htm
+        quote: 'Any person aggrieved by a decision of the board of supervisors or the municipal authorities of a city, town or village, as to the assessment of taxes, may, within ten (10) days after the adjournment of the meeting at which such decision is made, appeal to the circuit court of the county'
+        citation: Miss. Code Ann. § 11-51-77(1)
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf
+        quote: 'The circuit court shall have original jurisdiction in all matters civil and criminal in this state not vested by this Constitution in some other court, and such appellate jurisdiction as shall be prescribed by law.'
+        citation: Miss. Const. art. VI, § 156
     pay:
       kind: salary
       amount_cents: 17106300
@@ -1989,6 +2510,15 @@ statewide:
       quote: The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.
       citation: Miss. Code Ann. § 9-7-1
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://billstatus.ls.state.ms.us/documents/2025/html/HB/1500-1599/HB1544SG.htm
+      quote: 'The terms of all circuit judges hereafter elected shall begin on the first day of January 1931 and their terms of office shall continue for four (4) years.'
+      citation: Miss. Code Ann. § 9-7-1
     schedule: ms_court_trial
     track_set: ms_court_nonpartisan
     partisan:
@@ -1996,7 +2526,17 @@ statewide:
       source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
       quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
       citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-    powers: []
+    powers:
+      - power: assessment-appeals
+        relevance: 2
+        source_url: https://billstatus.ls.state.ms.us/documents/2019/html/SB/2600-2699/SB2634IN.htm
+        quote: 'Any person aggrieved by a decision of the board of supervisors or the municipal authorities of a city, town or village, as to the assessment of taxes, may, within ten (10) days after the adjournment of the meeting at which such decision is made, appeal to the circuit court of the county'
+        citation: Miss. Code Ann. § 11-51-77(1)
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf
+        quote: 'The circuit court shall have original jurisdiction in all matters civil and criminal in this state not vested by this Constitution in some other court, and such appellate jurisdiction as shall be prescribed by law.'
+        citation: Miss. Const. art. VI, § 156
     pay:
       kind: salary
       amount_cents: 17106300
@@ -2052,6 +2592,15 @@ statewide:
       quote: The terms of all chancellors elected at the regular election for the year 1930 shall begin on the first day of January, 1931, and their terms of office shall continue for four (4) years.
       citation: Miss. Code Ann. § 9-5-1
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1600-1699/HB1668IN.htm
+      quote: 'The terms of all chancellors elected at the regular election for the year 1930 shall begin on the first day of January, 1931, and their terms of office shall continue for four (4) years.'
+      citation: Miss. Code Ann. § 9-5-1
     schedule: ms_court_trial
     track_set: ms_court_nonpartisan
     partisan:
@@ -2115,6 +2664,15 @@ statewide:
       quote: The terms of all chancellors elected at the regular election for the year 1930 shall begin on the first day of January, 1931, and their terms of office shall continue for four (4) years.
       citation: Miss. Code Ann. § 9-5-1
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1600-1699/HB1668IN.htm
+      quote: 'The terms of all chancellors elected at the regular election for the year 1930 shall begin on the first day of January, 1931, and their terms of office shall continue for four (4) years.'
+      citation: Miss. Code Ann. § 9-5-1
     schedule: ms_court_trial
     track_set: ms_court_nonpartisan
     partisan:
@@ -2178,6 +2736,15 @@ statewide:
       quote: The terms of all chancellors elected at the regular election for the year 1930 shall begin on the first day of January, 1931, and their terms of office shall continue for four (4) years.
       citation: Miss. Code Ann. § 9-5-1
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1600-1699/HB1668IN.htm
+      quote: 'The terms of all chancellors elected at the regular election for the year 1930 shall begin on the first day of January, 1931, and their terms of office shall continue for four (4) years.'
+      citation: Miss. Code Ann. § 9-5-1
     schedule: ms_court_trial
     track_set: ms_court_nonpartisan
     partisan:
@@ -2241,6 +2808,15 @@ statewide:
       quote: The terms of all chancellors elected at the regular election for the year 1930 shall begin on the first day of January, 1931, and their terms of office shall continue for four (4) years.
       citation: Miss. Code Ann. § 9-5-1
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1600-1699/HB1668IN.htm
+      quote: 'The terms of all chancellors elected at the regular election for the year 1930 shall begin on the first day of January, 1931, and their terms of office shall continue for four (4) years.'
+      citation: Miss. Code Ann. § 9-5-1
     schedule: ms_court_trial
     track_set: ms_court_nonpartisan
     partisan:
@@ -2304,6 +2880,15 @@ statewide:
       quote: The terms of all chancellors elected at the regular election for the year 1930 shall begin on the first day of January, 1931, and their terms of office shall continue for four (4) years.
       citation: Miss. Code Ann. § 9-5-1
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1600-1699/HB1668IN.htm
+      quote: 'The terms of all chancellors elected at the regular election for the year 1930 shall begin on the first day of January, 1931, and their terms of office shall continue for four (4) years.'
+      citation: Miss. Code Ann. § 9-5-1
     schedule: ms_court_trial
     track_set: ms_court_nonpartisan
     partisan:
@@ -2367,6 +2952,15 @@ statewide:
       quote: The terms of all chancellors elected at the regular election for the year 1930 shall begin on the first day of January, 1931, and their terms of office shall continue for four (4) years.
       citation: Miss. Code Ann. § 9-5-1
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1600-1699/HB1668IN.htm
+      quote: 'The terms of all chancellors elected at the regular election for the year 1930 shall begin on the first day of January, 1931, and their terms of office shall continue for four (4) years.'
+      citation: Miss. Code Ann. § 9-5-1
     schedule: ms_court_trial
     track_set: ms_court_nonpartisan
     partisan:
@@ -2430,6 +3024,15 @@ statewide:
       quote: The terms of all chancellors elected at the regular election for the year 1930 shall begin on the first day of January, 1931, and their terms of office shall continue for four (4) years.
       citation: Miss. Code Ann. § 9-5-1
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1600-1699/HB1668IN.htm
+      quote: 'The terms of all chancellors elected at the regular election for the year 1930 shall begin on the first day of January, 1931, and their terms of office shall continue for four (4) years.'
+      citation: Miss. Code Ann. § 9-5-1
     schedule: ms_court_trial
     track_set: ms_court_nonpartisan
     partisan:
@@ -2493,6 +3096,15 @@ statewide:
       quote: The terms of all chancellors elected at the regular election for the year 1930 shall begin on the first day of January, 1931, and their terms of office shall continue for four (4) years.
       citation: Miss. Code Ann. § 9-5-1
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1600-1699/HB1668IN.htm
+      quote: 'The terms of all chancellors elected at the regular election for the year 1930 shall begin on the first day of January, 1931, and their terms of office shall continue for four (4) years.'
+      citation: Miss. Code Ann. § 9-5-1
     schedule: ms_court_trial
     track_set: ms_court_nonpartisan
     partisan:
@@ -2556,6 +3168,15 @@ statewide:
       quote: The terms of all chancellors elected at the regular election for the year 1930 shall begin on the first day of January, 1931, and their terms of office shall continue for four (4) years.
       citation: Miss. Code Ann. § 9-5-1
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1600-1699/HB1668IN.htm
+      quote: 'The terms of all chancellors elected at the regular election for the year 1930 shall begin on the first day of January, 1931, and their terms of office shall continue for four (4) years.'
+      citation: Miss. Code Ann. § 9-5-1
     schedule: ms_court_trial
     track_set: ms_court_nonpartisan
     partisan:
@@ -2619,6 +3240,15 @@ statewide:
       quote: The terms of all chancellors elected at the regular election for the year 1930 shall begin on the first day of January, 1931, and their terms of office shall continue for four (4) years.
       citation: Miss. Code Ann. § 9-5-1
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1600-1699/HB1668IN.htm
+      quote: 'The terms of all chancellors elected at the regular election for the year 1930 shall begin on the first day of January, 1931, and their terms of office shall continue for four (4) years.'
+      citation: Miss. Code Ann. § 9-5-1
     schedule: ms_court_trial
     track_set: ms_court_nonpartisan
     partisan:
@@ -2682,6 +3312,15 @@ statewide:
       quote: The terms of all chancellors elected at the regular election for the year 1930 shall begin on the first day of January, 1931, and their terms of office shall continue for four (4) years.
       citation: Miss. Code Ann. § 9-5-1
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1600-1699/HB1668IN.htm
+      quote: 'The terms of all chancellors elected at the regular election for the year 1930 shall begin on the first day of January, 1931, and their terms of office shall continue for four (4) years.'
+      citation: Miss. Code Ann. § 9-5-1
     schedule: ms_court_trial
     track_set: ms_court_nonpartisan
     partisan:
@@ -2745,6 +3384,15 @@ statewide:
       quote: The terms of all chancellors elected at the regular election for the year 1930 shall begin on the first day of January, 1931, and their terms of office shall continue for four (4) years.
       citation: Miss. Code Ann. § 9-5-1
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1600-1699/HB1668IN.htm
+      quote: 'The terms of all chancellors elected at the regular election for the year 1930 shall begin on the first day of January, 1931, and their terms of office shall continue for four (4) years.'
+      citation: Miss. Code Ann. § 9-5-1
     schedule: ms_court_trial
     track_set: ms_court_nonpartisan
     partisan:
@@ -2808,6 +3456,15 @@ statewide:
       quote: The terms of all chancellors elected at the regular election for the year 1930 shall begin on the first day of January, 1931, and their terms of office shall continue for four (4) years.
       citation: Miss. Code Ann. § 9-5-1
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1600-1699/HB1668IN.htm
+      quote: 'The terms of all chancellors elected at the regular election for the year 1930 shall begin on the first day of January, 1931, and their terms of office shall continue for four (4) years.'
+      citation: Miss. Code Ann. § 9-5-1
     schedule: ms_court_trial
     track_set: ms_court_nonpartisan
     partisan:
@@ -2871,6 +3528,15 @@ statewide:
       quote: The terms of all chancellors elected at the regular election for the year 1930 shall begin on the first day of January, 1931, and their terms of office shall continue for four (4) years.
       citation: Miss. Code Ann. § 9-5-1
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1600-1699/HB1668IN.htm
+      quote: 'The terms of all chancellors elected at the regular election for the year 1930 shall begin on the first day of January, 1931, and their terms of office shall continue for four (4) years.'
+      citation: Miss. Code Ann. § 9-5-1
     schedule: ms_court_trial
     track_set: ms_court_nonpartisan
     partisan:
@@ -2934,6 +3600,15 @@ statewide:
       quote: The terms of all chancellors elected at the regular election for the year 1930 shall begin on the first day of January, 1931, and their terms of office shall continue for four (4) years.
       citation: Miss. Code Ann. § 9-5-1
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1600-1699/HB1668IN.htm
+      quote: 'The terms of all chancellors elected at the regular election for the year 1930 shall begin on the first day of January, 1931, and their terms of office shall continue for four (4) years.'
+      citation: Miss. Code Ann. § 9-5-1
     schedule: ms_court_trial
     track_set: ms_court_nonpartisan
     partisan:
@@ -2997,6 +3672,15 @@ statewide:
       quote: The terms of all chancellors elected at the regular election for the year 1930 shall begin on the first day of January, 1931, and their terms of office shall continue for four (4) years.
       citation: Miss. Code Ann. § 9-5-1
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1600-1699/HB1668IN.htm
+      quote: 'The terms of all chancellors elected at the regular election for the year 1930 shall begin on the first day of January, 1931, and their terms of office shall continue for four (4) years.'
+      citation: Miss. Code Ann. § 9-5-1
     schedule: ms_court_trial
     track_set: ms_court_nonpartisan
     partisan:
@@ -3060,6 +3744,15 @@ statewide:
       quote: The terms of all chancellors elected at the regular election for the year 1930 shall begin on the first day of January, 1931, and their terms of office shall continue for four (4) years.
       citation: Miss. Code Ann. § 9-5-1
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1600-1699/HB1668IN.htm
+      quote: 'The terms of all chancellors elected at the regular election for the year 1930 shall begin on the first day of January, 1931, and their terms of office shall continue for four (4) years.'
+      citation: Miss. Code Ann. § 9-5-1
     schedule: ms_court_trial
     track_set: ms_court_nonpartisan
     partisan:
@@ -3123,6 +3816,15 @@ statewide:
       quote: The terms of all chancellors elected at the regular election for the year 1930 shall begin on the first day of January, 1931, and their terms of office shall continue for four (4) years.
       citation: Miss. Code Ann. § 9-5-1
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1600-1699/HB1668IN.htm
+      quote: 'The terms of all chancellors elected at the regular election for the year 1930 shall begin on the first day of January, 1931, and their terms of office shall continue for four (4) years.'
+      citation: Miss. Code Ann. § 9-5-1
     schedule: ms_court_trial
     track_set: ms_court_nonpartisan
     partisan:
@@ -3186,6 +3888,15 @@ statewide:
       quote: The terms of all chancellors elected at the regular election for the year 1930 shall begin on the first day of January, 1931, and their terms of office shall continue for four (4) years.
       citation: Miss. Code Ann. § 9-5-1
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1600-1699/HB1668IN.htm
+      quote: 'The terms of all chancellors elected at the regular election for the year 1930 shall begin on the first day of January, 1931, and their terms of office shall continue for four (4) years.'
+      citation: Miss. Code Ann. § 9-5-1
     schedule: ms_court_trial
     track_set: ms_court_nonpartisan
     partisan:
@@ -3249,6 +3960,15 @@ statewide:
       quote: The terms of all chancellors elected at the regular election for the year 1930 shall begin on the first day of January, 1931, and their terms of office shall continue for four (4) years.
       citation: Miss. Code Ann. § 9-5-1
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1600-1699/HB1668IN.htm
+      quote: 'The terms of all chancellors elected at the regular election for the year 1930 shall begin on the first day of January, 1931, and their terms of office shall continue for four (4) years.'
+      citation: Miss. Code Ann. § 9-5-1
     schedule: ms_court_trial
     track_set: ms_court_nonpartisan
     partisan:
@@ -3312,6 +4032,15 @@ statewide:
       quote: The terms of all chancellors elected at the regular election for the year 1930 shall begin on the first day of January, 1931, and their terms of office shall continue for four (4) years.
       citation: Miss. Code Ann. § 9-5-1
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1600-1699/HB1668IN.htm
+      quote: 'The terms of all chancellors elected at the regular election for the year 1930 shall begin on the first day of January, 1931, and their terms of office shall continue for four (4) years.'
+      citation: Miss. Code Ann. § 9-5-1
     schedule: ms_court_trial
     track_set: ms_court_nonpartisan
     partisan:
@@ -3375,6 +4104,15 @@ statewide:
       quote: The terms of all chancellors elected at the regular election for the year 1930 shall begin on the first day of January, 1931, and their terms of office shall continue for four (4) years.
       citation: Miss. Code Ann. § 9-5-1
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1600-1699/HB1668IN.htm
+      quote: 'The terms of all chancellors elected at the regular election for the year 1930 shall begin on the first day of January, 1931, and their terms of office shall continue for four (4) years.'
+      citation: Miss. Code Ann. § 9-5-1
     schedule: ms_court_trial
     track_set: ms_court_nonpartisan
     partisan:
@@ -3438,6 +4176,15 @@ statewide:
       quote: The terms of all chancellors elected at the regular election for the year 1930 shall begin on the first day of January, 1931, and their terms of office shall continue for four (4) years.
       citation: Miss. Code Ann. § 9-5-1
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1600-1699/HB1668IN.htm
+      quote: 'The terms of all chancellors elected at the regular election for the year 1930 shall begin on the first day of January, 1931, and their terms of office shall continue for four (4) years.'
+      citation: Miss. Code Ann. § 9-5-1
     schedule: ms_court_trial
     track_set: ms_court_nonpartisan
     partisan:
@@ -3501,6 +4248,15 @@ statewide:
       quote: The terms of all chancellors elected at the regular election for the year 1930 shall begin on the first day of January, 1931, and their terms of office shall continue for four (4) years.
       citation: Miss. Code Ann. § 9-5-1
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1600-1699/HB1668IN.htm
+      quote: 'The terms of all chancellors elected at the regular election for the year 1930 shall begin on the first day of January, 1931, and their terms of office shall continue for four (4) years.'
+      citation: Miss. Code Ann. § 9-5-1
     schedule: ms_court_trial
     track_set: ms_court_nonpartisan
     partisan:
@@ -3564,6 +4320,15 @@ statewide:
       quote: The terms of all chancellors elected at the regular election for the year 1930 shall begin on the first day of January, 1931, and their terms of office shall continue for four (4) years.
       citation: Miss. Code Ann. § 9-5-1
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1600-1699/HB1668IN.htm
+      quote: 'The terms of all chancellors elected at the regular election for the year 1930 shall begin on the first day of January, 1931, and their terms of office shall continue for four (4) years.'
+      citation: Miss. Code Ann. § 9-5-1
     schedule: ms_court_trial
     track_set: ms_court_nonpartisan
     partisan:
@@ -4328,6 +5093,15 @@ government_types:
           quote: The county judge shall be elected by the qualified electors of his county at the time and in the manner as circuit judges are elected and he shall hold office for the same term.
           citation: Miss. Code Ann. § 9-9-5(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://billstatus.ls.state.ms.us/documents/2024/html/HB/1400-1499/HB1435IN.htm
+          quote: 'The county judge shall be elected by the qualified electors of his county at the time and in the manner as circuit judges are elected and he shall hold office for the same term.'
+          citation: Miss. Code Ann. § 9-9-5(1)
         schedule: ms_court_trial
         track_set: ms_court_nonpartisan
         partisan:
@@ -4335,7 +5109,17 @@ government_types:
           source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
           quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
           citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 2
+            source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1600-1699/HB1668IN.htm
+            quote: 'The county court shall have jurisdiction over criminal matters in the county assigned by a judge of the circuit court district in which the county is included.'
+            citation: Miss. Code Ann. § 9-9-21(1)
+          - power: housing-court
+            relevance: 3
+            source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1600-1699/HB1668IN.htm
+            quote: 'It shall have exclusively the jurisdiction heretofore exercised by the justice court in the following matters and causes: namely, eminent domain, the partition of personal property, and actions of unlawful entry and detainer, provided that the actions of eminent domain and unlawful entry and detainer may be returnable and triable before the judge of said court in vacation.'
+            citation: Miss. Code Ann. § 9-9-21(1)
         pay: null
         pay_range: null
         benefits: null
@@ -4387,6 +5171,15 @@ government_types:
           quote: The county judge shall be elected by the qualified electors of his county at the time and in the manner as circuit judges are elected and he shall hold office for the same term.
           citation: Miss. Code Ann. § 9-9-5(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://billstatus.ls.state.ms.us/documents/2024/html/HB/1400-1499/HB1435IN.htm
+          quote: 'The county judge shall be elected by the qualified electors of his county at the time and in the manner as circuit judges are elected and he shall hold office for the same term.'
+          citation: Miss. Code Ann. § 9-9-5(1)
         schedule: ms_court_trial
         track_set: ms_court_nonpartisan
         partisan:
@@ -4394,7 +5187,17 @@ government_types:
           source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
           quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
           citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 2
+            source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1600-1699/HB1668IN.htm
+            quote: 'The county court shall have jurisdiction over criminal matters in the county assigned by a judge of the circuit court district in which the county is included.'
+            citation: Miss. Code Ann. § 9-9-21(1)
+          - power: housing-court
+            relevance: 3
+            source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1600-1699/HB1668IN.htm
+            quote: 'It shall have exclusively the jurisdiction heretofore exercised by the justice court in the following matters and causes: namely, eminent domain, the partition of personal property, and actions of unlawful entry and detainer, provided that the actions of eminent domain and unlawful entry and detainer may be returnable and triable before the judge of said court in vacation.'
+            citation: Miss. Code Ann. § 9-9-21(1)
         pay: null
         pay_range: null
         benefits: null
@@ -4446,6 +5249,15 @@ government_types:
           quote: The county judge shall be elected by the qualified electors of his county at the time and in the manner as circuit judges are elected and he shall hold office for the same term.
           citation: Miss. Code Ann. § 9-9-5(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://billstatus.ls.state.ms.us/documents/2024/html/HB/1400-1499/HB1435IN.htm
+          quote: 'The county judge shall be elected by the qualified electors of his county at the time and in the manner as circuit judges are elected and he shall hold office for the same term.'
+          citation: Miss. Code Ann. § 9-9-5(1)
         schedule: ms_court_trial
         track_set: ms_court_nonpartisan
         partisan:
@@ -4453,7 +5265,17 @@ government_types:
           source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
           quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
           citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 2
+            source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1600-1699/HB1668IN.htm
+            quote: 'The county court shall have jurisdiction over criminal matters in the county assigned by a judge of the circuit court district in which the county is included.'
+            citation: Miss. Code Ann. § 9-9-21(1)
+          - power: housing-court
+            relevance: 3
+            source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1600-1699/HB1668IN.htm
+            quote: 'It shall have exclusively the jurisdiction heretofore exercised by the justice court in the following matters and causes: namely, eminent domain, the partition of personal property, and actions of unlawful entry and detainer, provided that the actions of eminent domain and unlawful entry and detainer may be returnable and triable before the judge of said court in vacation.'
+            citation: Miss. Code Ann. § 9-9-21(1)
         pay: null
         pay_range: null
         benefits: null
@@ -4505,6 +5327,15 @@ government_types:
           quote: The county judge shall be elected by the qualified electors of his county at the time and in the manner as circuit judges are elected and he shall hold office for the same term.
           citation: Miss. Code Ann. § 9-9-5(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://billstatus.ls.state.ms.us/documents/2024/html/HB/1400-1499/HB1435IN.htm
+          quote: 'The county judge shall be elected by the qualified electors of his county at the time and in the manner as circuit judges are elected and he shall hold office for the same term.'
+          citation: Miss. Code Ann. § 9-9-5(1)
         schedule: ms_court_trial
         track_set: ms_court_nonpartisan
         partisan:
@@ -4512,7 +5343,17 @@ government_types:
           source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
           quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
           citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 2
+            source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1600-1699/HB1668IN.htm
+            quote: 'The county court shall have jurisdiction over criminal matters in the county assigned by a judge of the circuit court district in which the county is included.'
+            citation: Miss. Code Ann. § 9-9-21(1)
+          - power: housing-court
+            relevance: 3
+            source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1600-1699/HB1668IN.htm
+            quote: 'It shall have exclusively the jurisdiction heretofore exercised by the justice court in the following matters and causes: namely, eminent domain, the partition of personal property, and actions of unlawful entry and detainer, provided that the actions of eminent domain and unlawful entry and detainer may be returnable and triable before the judge of said court in vacation.'
+            citation: Miss. Code Ann. § 9-9-21(1)
         pay: null
         pay_range: null
         benefits: null
@@ -4564,6 +5405,15 @@ government_types:
           quote: The county judge shall be elected by the qualified electors of his county at the time and in the manner as circuit judges are elected and he shall hold office for the same term.
           citation: Miss. Code Ann. § 9-9-5(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://billstatus.ls.state.ms.us/documents/2024/html/HB/1400-1499/HB1435IN.htm
+          quote: 'The county judge shall be elected by the qualified electors of his county at the time and in the manner as circuit judges are elected and he shall hold office for the same term.'
+          citation: Miss. Code Ann. § 9-9-5(1)
         schedule: ms_court_trial
         track_set: ms_court_nonpartisan
         partisan:
@@ -4571,7 +5421,17 @@ government_types:
           source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
           quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
           citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 2
+            source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1600-1699/HB1668IN.htm
+            quote: 'The county court shall have jurisdiction over criminal matters in the county assigned by a judge of the circuit court district in which the county is included.'
+            citation: Miss. Code Ann. § 9-9-21(1)
+          - power: housing-court
+            relevance: 3
+            source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1600-1699/HB1668IN.htm
+            quote: 'It shall have exclusively the jurisdiction heretofore exercised by the justice court in the following matters and causes: namely, eminent domain, the partition of personal property, and actions of unlawful entry and detainer, provided that the actions of eminent domain and unlawful entry and detainer may be returnable and triable before the judge of said court in vacation.'
+            citation: Miss. Code Ann. § 9-9-21(1)
         pay: null
         pay_range: null
         benefits: null
@@ -4623,6 +5483,15 @@ government_types:
           quote: The county judge shall be elected by the qualified electors of his county at the time and in the manner as circuit judges are elected and he shall hold office for the same term.
           citation: Miss. Code Ann. § 9-9-5(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://billstatus.ls.state.ms.us/documents/2024/html/HB/1400-1499/HB1435IN.htm
+          quote: 'The county judge shall be elected by the qualified electors of his county at the time and in the manner as circuit judges are elected and he shall hold office for the same term.'
+          citation: Miss. Code Ann. § 9-9-5(1)
         schedule: ms_court_trial
         track_set: ms_court_nonpartisan
         partisan:
@@ -4630,7 +5499,17 @@ government_types:
           source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
           quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
           citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 2
+            source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1600-1699/HB1668IN.htm
+            quote: 'The county court shall have jurisdiction over criminal matters in the county assigned by a judge of the circuit court district in which the county is included.'
+            citation: Miss. Code Ann. § 9-9-21(1)
+          - power: housing-court
+            relevance: 3
+            source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1600-1699/HB1668IN.htm
+            quote: 'It shall have exclusively the jurisdiction heretofore exercised by the justice court in the following matters and causes: namely, eminent domain, the partition of personal property, and actions of unlawful entry and detainer, provided that the actions of eminent domain and unlawful entry and detainer may be returnable and triable before the judge of said court in vacation.'
+            citation: Miss. Code Ann. § 9-9-21(1)
         pay: null
         pay_range: null
         benefits: null
@@ -4682,6 +5561,15 @@ government_types:
           quote: The county judge shall be elected by the qualified electors of his county at the time and in the manner as circuit judges are elected and he shall hold office for the same term.
           citation: Miss. Code Ann. § 9-9-5(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://billstatus.ls.state.ms.us/documents/2024/html/HB/1400-1499/HB1435IN.htm
+          quote: 'The county judge shall be elected by the qualified electors of his county at the time and in the manner as circuit judges are elected and he shall hold office for the same term.'
+          citation: Miss. Code Ann. § 9-9-5(1)
         schedule: ms_court_trial
         track_set: ms_court_nonpartisan
         partisan:
@@ -4689,7 +5577,17 @@ government_types:
           source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
           quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
           citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 2
+            source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1600-1699/HB1668IN.htm
+            quote: 'The county court shall have jurisdiction over criminal matters in the county assigned by a judge of the circuit court district in which the county is included.'
+            citation: Miss. Code Ann. § 9-9-21(1)
+          - power: housing-court
+            relevance: 3
+            source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1600-1699/HB1668IN.htm
+            quote: 'It shall have exclusively the jurisdiction heretofore exercised by the justice court in the following matters and causes: namely, eminent domain, the partition of personal property, and actions of unlawful entry and detainer, provided that the actions of eminent domain and unlawful entry and detainer may be returnable and triable before the judge of said court in vacation.'
+            citation: Miss. Code Ann. § 9-9-21(1)
         pay: null
         pay_range: null
         benefits: null
@@ -4741,6 +5639,15 @@ government_types:
           quote: The county judge shall be elected by the qualified electors of his county at the time and in the manner as circuit judges are elected and he shall hold office for the same term.
           citation: Miss. Code Ann. § 9-9-5(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://billstatus.ls.state.ms.us/documents/2024/html/HB/1400-1499/HB1435IN.htm
+          quote: 'The county judge shall be elected by the qualified electors of his county at the time and in the manner as circuit judges are elected and he shall hold office for the same term.'
+          citation: Miss. Code Ann. § 9-9-5(1)
         schedule: ms_court_trial
         track_set: ms_court_nonpartisan
         partisan:
@@ -4748,7 +5655,17 @@ government_types:
           source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
           quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
           citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 2
+            source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1600-1699/HB1668IN.htm
+            quote: 'The county court shall have jurisdiction over criminal matters in the county assigned by a judge of the circuit court district in which the county is included.'
+            citation: Miss. Code Ann. § 9-9-21(1)
+          - power: housing-court
+            relevance: 3
+            source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1600-1699/HB1668IN.htm
+            quote: 'It shall have exclusively the jurisdiction heretofore exercised by the justice court in the following matters and causes: namely, eminent domain, the partition of personal property, and actions of unlawful entry and detainer, provided that the actions of eminent domain and unlawful entry and detainer may be returnable and triable before the judge of said court in vacation.'
+            citation: Miss. Code Ann. § 9-9-21(1)
         pay: null
         pay_range: null
         benefits: null
@@ -4800,6 +5717,15 @@ government_types:
           quote: The county judge shall be elected by the qualified electors of his county at the time and in the manner as circuit judges are elected and he shall hold office for the same term.
           citation: Miss. Code Ann. § 9-9-5(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://billstatus.ls.state.ms.us/documents/2024/html/HB/1400-1499/HB1435IN.htm
+          quote: 'The county judge shall be elected by the qualified electors of his county at the time and in the manner as circuit judges are elected and he shall hold office for the same term.'
+          citation: Miss. Code Ann. § 9-9-5(1)
         schedule: ms_court_trial
         track_set: ms_court_nonpartisan
         partisan:
@@ -4807,7 +5733,17 @@ government_types:
           source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
           quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
           citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 2
+            source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1600-1699/HB1668IN.htm
+            quote: 'The county court shall have jurisdiction over criminal matters in the county assigned by a judge of the circuit court district in which the county is included.'
+            citation: Miss. Code Ann. § 9-9-21(1)
+          - power: housing-court
+            relevance: 3
+            source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1600-1699/HB1668IN.htm
+            quote: 'It shall have exclusively the jurisdiction heretofore exercised by the justice court in the following matters and causes: namely, eminent domain, the partition of personal property, and actions of unlawful entry and detainer, provided that the actions of eminent domain and unlawful entry and detainer may be returnable and triable before the judge of said court in vacation.'
+            citation: Miss. Code Ann. § 9-9-21(1)
         pay: null
         pay_range: null
         benefits: null
@@ -4859,6 +5795,15 @@ government_types:
           quote: The county judge shall be elected by the qualified electors of his county at the time and in the manner as circuit judges are elected and he shall hold office for the same term.
           citation: Miss. Code Ann. § 9-9-5(1)
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://billstatus.ls.state.ms.us/documents/2024/html/HB/1400-1499/HB1435IN.htm
+          quote: 'The county judge shall be elected by the qualified electors of his county at the time and in the manner as circuit judges are elected and he shall hold office for the same term.'
+          citation: Miss. Code Ann. § 9-9-5(1)
         schedule: ms_court_trial
         track_set: ms_court_nonpartisan
         partisan:
@@ -4866,7 +5811,17 @@ government_types:
           source_url: https://www.sos.ms.gov/content/documents/elections/candidate%20qualifying/2026%20Candidate%20Qualifying%20Guide%20revised%20and%20final%20for%20pubs.pdf
           quote: candidates for special election, judicial office, County School Board, Consolidated/Consolidated Line School District Trustee, Municipal Separate School District Trustee and Special Municipal Separate School District Trustee run as non-partisan candidates and only participate in the November General Election, with no designation of a political party affiliation on the ballot or otherwise.
           citation: Miss. Code Ann. §§ 23-15-974 to 23-15-985
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 2
+            source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1600-1699/HB1668IN.htm
+            quote: 'The county court shall have jurisdiction over criminal matters in the county assigned by a judge of the circuit court district in which the county is included.'
+            citation: Miss. Code Ann. § 9-9-21(1)
+          - power: housing-court
+            relevance: 3
+            source_url: https://billstatus.ls.state.ms.us/documents/2026/html/HB/1600-1699/HB1668IN.htm
+            quote: 'It shall have exclusively the jurisdiction heretofore exercised by the justice court in the following matters and causes: namely, eminent domain, the partition of personal property, and actions of unlawful entry and detainer, provided that the actions of eminent domain and unlawful entry and detainer may be returnable and triable before the judge of said court in vacation.'
+            citation: Miss. Code Ann. § 9-9-21(1)
         pay: null
         pay_range: null
         benefits: null

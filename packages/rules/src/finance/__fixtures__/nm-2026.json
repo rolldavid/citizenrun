@@ -1,0 +1,63 @@
+{
+  "jurisdiction": "NM",
+  "cycle": 2026,
+  "calendar": "read",
+  "sources": [
+    {
+      "id": "statute",
+      "title": "NMSA 1978, Chapter 1: Elections",
+      "url": "https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do",
+      "retrievedOn": "2026-12-09",
+      "sha256": "fb5f3fb2f3d2fa5e64be58c76a1ed149344494b61b696badc7acd37f18aeb3d6"
+    },
+    {
+      "id": "calendar",
+      "title": "2026 Campaign Finance Reporting Schedule",
+      "url": "https://www.sos.nm.gov/candidate-and-campaigns/how-to-become-a-candidate/campaign-finance-reporting-schedule/",
+      "retrievedOn": "2026-12-09",
+      "sha256": "ba003108e760e5973e128554bb698dee82f9be80013813aa09ef1ba624b1c38b"
+    }
+  ],
+  "reports": [
+    {
+      "source": "calendar",
+      "label": "Third General Report",
+      "state": null,
+      "rule": "nm_third_general",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-10-29",
+      "periodEnd": "2026-10-27",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "Fourth General Report",
+      "state": null,
+      "rule": "nm_fourth_general",
+      "election": null,
+      "dueOn": "2027-01-07",
+      "periodEnd": "2026-12-31",
+      "recorded": {}
+    }
+  ],
+  "notModeled": [
+    {
+      "label": "First Bi-Annual Report (2027)",
+      "date": "2027-04-12",
+      "dueOn": "2027-04-12",
+      "periodEnd": "2027-04-05",
+      "reason": "Due on the second Monday in April, a weekday rule the finance rules do not express."
+    },
+    {
+      "label": "Second Bi-Annual Report (2027)",
+      "date": "2027-10-12",
+      "dueOn": "2027-10-12",
+      "periodEnd": "2027-10-04",
+      "reason": "Due on the second Monday in October, a weekday rule the finance rules do not express."
+    }
+  ],
+  "conflicts": []
+}

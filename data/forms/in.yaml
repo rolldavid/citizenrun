@@ -1,0 +1,186 @@
+# Indiana's official candidate forms (PIPE-forms, D-334): the Election Division's own files on the
+# State Forms Online Catalog (forms.in.gov), as its Candidate Information, Election Forms and
+# Campaign Finance pages link them. The catalog is part of the IN.gov portal, whose Terms of Use
+# forbid incorporating any content, graphic, form or document into an information retrieval system
+# other than for personal use, so the pipeline never requests these files: every entry is link only
+# and reaches the bundle only once seeded by hand. The forms are revised for each election year;
+# the catalog keeps one address per form. Forms for one court (CAN-41), for small towns that hold no
+# primary (CAN-16), for vacancies, withdrawals, challenges and statements of economic interests have
+# no entry.
+- id: in-can-2
+  kind: declaration
+  title: Declaration of Candidacy for Primary Nomination in 2027
+  office_types:
+    - us-senate
+    - us-house
+    - governor
+    - state-senate
+    - state-house
+    - county-commission
+    - county-executive
+    - county-assessor
+    - county-clerk
+    - county-treasurer
+    - county-row-other
+    - sheriff
+    - district-attorney
+    - trial-judge
+    - mayor
+    - city-council
+    - city-officer
+    - township-officer
+    - township-board
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://forms.in.gov/Download.aspx?id=16734
+  field_map: null
+- id: in-can-3
+  kind: declaration
+  title: Declaration of Intent to be a Write-In Candidate in 2027
+  office_types:
+    - us-senate
+    - us-house
+    - governor
+    - statewide-executive-other
+    - attorney-general
+    - secretary-of-state
+    - state-treasurer
+    - state-senate
+    - state-house
+    - county-commission
+    - county-executive
+    - county-assessor
+    - county-clerk
+    - county-treasurer
+    - county-row-other
+    - sheriff
+    - district-attorney
+    - trial-judge
+    - mayor
+    - city-council
+    - city-officer
+    - township-officer
+    - township-board
+  jurisdiction_key: null
+  ballot_line: write_in
+  source_url: https://forms.in.gov/Download.aspx?id=9782
+  field_map: null
+- id: in-can-19
+  kind: petition
+  title: Indiana Petition of Nomination for Federal, State, State Legislative, or Certain Local Offices in 2026
+  office_types:
+    - us-senate
+    - us-house
+    - governor
+    - statewide-executive-other
+    - attorney-general
+    - secretary-of-state
+    - state-treasurer
+    - state-senate
+    - state-house
+    - trial-judge
+    - district-attorney
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://forms.in.gov/Download.aspx?id=9584
+  field_map: null
+- id: in-can-20
+  kind: declaration
+  title: Consent of Independent or Minor Political Party Candidate Nominated by Petition for Election in 2026
+  office_types:
+    - us-senate
+    - us-house
+    - governor
+    - statewide-executive-other
+    - attorney-general
+    - secretary-of-state
+    - state-treasurer
+    - state-senate
+    - state-house
+    - trial-judge
+    - district-attorney
+    - county-commission
+    - county-executive
+    - county-assessor
+    - county-clerk
+    - county-treasurer
+    - county-row-other
+    - sheriff
+    - township-officer
+    - township-board
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://forms.in.gov/Download.aspx?id=9779
+  field_map: null
+- id: in-can-21
+  kind: petition
+  title: Local Office Petition of Nomination in 2026 General Election
+  office_types:
+    - county-commission
+    - county-executive
+    - county-assessor
+    - county-clerk
+    - county-treasurer
+    - county-row-other
+    - sheriff
+    - township-officer
+    - township-board
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://forms.in.gov/Download.aspx?id=14193
+  field_map: null
+- id: in-can-34
+  kind: petition
+  title: Petition of Nomination and Consent for School Board Office Elected in 2026
+  office_types: [school-board]
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://forms.in.gov/Download.aspx?id=9793
+  field_map: null
+- id: in-can-26
+  kind: declaration
+  title: Declaration of Intent to be a School Board Write-In Candidate in 2026
+  office_types: [school-board]
+  jurisdiction_key: null
+  ballot_line: write_in
+  source_url: https://forms.in.gov/Download.aspx?id=11354
+  field_map: null
+- id: in-can-37
+  kind: declaration
+  title: Declaration of Candidacy for Precinct Committeeman or State Convention Delegate in 2026
+  office_types: [party-precinct-committee]
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://forms.in.gov/Download.aspx?id=9789
+  field_map: null
+- id: in-can-44
+  kind: petition
+  title: Petition of Nomination for City or Town Office in 2027
+  office_types: [mayor, city-council, city-officer]
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://forms.in.gov/Download.aspx?id=9064
+  field_map: null
+- id: in-can-45
+  kind: declaration
+  title: Consent of Independent or Minor Political Party Candidate Nominated by Petition for City or Town Office in 2027
+  office_types: [mayor, city-council, city-officer]
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://forms.in.gov/Download.aspx?id=9052
+  field_map: null
+- id: in-cfa-1
+  kind: finance_registration
+  title: "Candidate's Statement of Organization and Designation of Principal Committee or Exploratory Committee"
+  office_types:
+    - governor
+    - statewide-executive-other
+    - attorney-general
+    - secretary-of-state
+    - state-treasurer
+    - state-senate
+    - state-house
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://forms.in.gov/Download.aspx?id=8660
+  field_map: null

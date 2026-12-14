@@ -135,7 +135,12 @@ describe('createFlagReader', () => {
 
   it('every switch reads its launch value', async () => {
     const flags = createFlagReader(getTestDb(), new FakeClock());
-    const offAtLaunch: readonly string[] = ['funding_on', 'records_on', 'topic_lines_on'];
+    const offAtLaunch: readonly string[] = [
+      'funding_on',
+      'records_on',
+      'topic_lines_on',
+      'disclosures_on',
+    ];
     for (const key of KILL_SWITCH_KEYS) {
       expect(await flags.isOn(key)).toBe(!offAtLaunch.includes(key));
     }

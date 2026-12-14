@@ -1,0 +1,17 @@
+{
+  "jurisdiction": "RI",
+  "cycle": 2026,
+  "calendar": "refused",
+  "sources": [
+    {
+      "id": "statute",
+      "title": "R.I. Gen. Laws § 17-25-11: Dates for filing of reports",
+      "url": "https://webserver.rilegislature.gov/Statutes/TITLE17/17-25/17-25-11.htm",
+      "retrievedOn": "2026-12-09",
+      "sha256": "a6fa3b2ffd8da166bd5dc17bdba3df4fc3c1687cae1b809db9f41403a0e6fafc"
+    }
+  ],
+  "reports": [],
+  "notModeled": [],
+  "conflicts": []
+}

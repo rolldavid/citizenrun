@@ -6,11 +6,18 @@ import { eachZone } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
 import {
   TN_COUNTIES_STATE_TEST_CASES,
+  TN_COURTS_FIXTURES,
   TN_FIXTURES,
   TN_PARTY_FIXTURES,
   TN_SPECIAL_DISTRICTS_STATE_FIXTURES,
 } from '../__fixtures__/tn/index.ts';
 import { GREENE_MAYOR } from '../__fixtures__/tn/counties/offices.ts';
+import {
+  COURT_OF_APPEALS_JUDGE,
+  COURT_OF_CRIMINAL_APPEALS_JUDGE,
+  SHELBY_CIRCUIT_JUDGE,
+  SUPREME_COURT_JUSTICE,
+} from '../__fixtures__/tn/courts/offices.ts';
 import { SHELBY_BOARD } from '../__fixtures__/tn/schools/offices.ts';
 import { REPRESENTATIVE, SENATOR_EVEN, SENATOR_ODD } from '../__fixtures__/tn/statewide/offices.ts';
 import { composeStateRules } from '../compose.ts';
@@ -27,7 +34,7 @@ import type { ContestRef, OfficeRef, RulesFixture, TrackKind, TrackOut } from '.
 import { assertRunPlanTemplate } from './run-plan-table.ts';
 import { tnRules } from './tn.ts';
 import { TN_COUNTY_PARTISAN, tnCountiesPart } from './tn/counties.ts';
-import { TN_COURT_SHELBY, tnCourtsPart } from './tn/courts.ts';
+import { TN_COURT_RETENTION, TN_COURT_SHELBY, tnCourtsPart } from './tn/courts.ts';
 import { TN_HOLIDAYS_FIRST_YEAR, tnHolidays } from './tn/holidays.ts';
 import { TN_MUNI_NONPARTISAN, tnMunicipalPart } from './tn/municipal.ts';
 import { TN_PARTY_PRIMARY, tnPartyPart } from './tn/party.ts';
@@ -586,5 +593,77 @@ describe('result-derived cycles (D-942)', () => {
         );
       }
     });
+  });
+});
+
+// The courts part as the statute pass left it (D-942, D-950), through the registered composition:
+// the three appellate courts stand in a retention election by the voters of the state (Tenn. Const.
+// art. VI, sec. 3) at the regular August election preceding the end of the eight-year term (Tenn.
+// Code Ann. 17-4-105), the 2022 questions from the Shelby County Election Commission's published
+// list and every eighth year after on the first Thursday in August (art. VII, sec. 5); the judge
+// files no paper the part writes. The Shelby County courts are contested at the August county
+// general of a year whose published list names them.
+describe('Tennessee courts through the composed module, statute pass', () => {
+  const appellate = [
+    fixtureOffice('TN', SUPREME_COURT_JUSTICE, 'supreme'),
+    fixtureOffice('TN', COURT_OF_APPEALS_JUDGE, 'appeals'),
+    fixtureOffice('TN', COURT_OF_CRIMINAL_APPEALS_JUDGE, 'criminal appeals'),
+  ];
+  const circuit = fixtureOffice('TN', SHELBY_CIRCUIT_JUDGE, 'circuit');
+
+  it("the composition exports the courts part's retention ids", () => {
+    expect(tnRules.schedules).toContain(TN_COURT_RETENTION);
+    expect(tnRules.trackSets).toContain(TN_COURT_RETENTION);
+  });
+
+  it('retention contests are retention', () => {
+    // 4 August 2022 (the published list) and 1 August 2030, the first Thursday in August.
+    for (const office of appellate) {
+      for (const [year, date] of [
+        [2022, '2022-08-04'],
+        [2030, '2030-08-01'],
+      ] as const) {
+        expect(
+          tnRules
+            .contests({ office, year })
+            .map((c) => [c.date, c.kind, c.party, c.electsOutright]),
+          `${office.templateKey} ${String(year)}`,
+        ).toEqual([[date, 'retention', null, false]]);
+        expect(
+          tnRules.filingTracks({ office, contest: { date, kind: 'retention', party: null } }),
+          `${office.templateKey} ${String(year)}`,
+        ).toEqual([]);
+      }
+      // The 2022 question is the fixture's, through the composed module.
+      const fixtureCase = TN_COURTS_FIXTURES.flatMap((f) => f.contests).find(
+        (c) => c.office.templateKey === office.templateKey && c.year === 2022,
+      );
+      expect(fixtureCase?.expect, office.templateKey).toEqual([
+        { date: '2022-08-04', kind: 'retention', party: null },
+      ]);
+    }
+  });
+
+  it('no retention without an anchored year', () => {
+    // A judge confirmed to a vacancy stands at another August, which no source read anchors
+    // (D-923); before the cycle's first year, nothing either.
+    for (const office of appellate) {
+      for (const year of [2018, 2020, 2023, 2024, 2026, 2028, 2029, 2031]) {
+        expect(tnRules.contests({ office, year }), `${office.templateKey} ${String(year)}`).toEqual(
+          [],
+        );
+      }
+    }
+  });
+
+  it('judicial contests follow their cycle', () => {
+    // The Shelby County circuit court: the 2022 county general the published list names; the
+    // unpublished 2030 August and the years between give no contest (D-380).
+    expect(
+      tnRules.contests({ office: circuit, year: 2022 }).map((c) => [c.date, c.kind, c.party]),
+    ).toEqual([['2022-08-04', 'general', null]]);
+    for (const year of [2023, 2024, 2026, 2028, 2030]) {
+      expect(tnRules.contests({ office: circuit, year }), String(year)).toEqual([]);
+    }
   });
 });

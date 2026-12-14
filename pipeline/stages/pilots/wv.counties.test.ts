@@ -9,13 +9,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { wvRules } from '@citizenrun/rules/states/wv';
 import { WV_COUNTY_PARTISAN, wvCountiesPart } from '@citizenrun/rules/states/wv/counties';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
 import type { StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -327,5 +328,158 @@ describe('West Virginia counties fragment', () => {
       }
     }
     expect(run.expand.checks.filter((c) => !c.passed).map((c) => c.name)).toEqual([]);
+  });
+});
+
+// The statute pass (D-942): the merged template (every family's fragment with state.yaml) expanded
+// over the same saved county units with the registered module. Power ids and relevance are written
+// by hand from the fragment's entries and the sections they quote.
+const STATE_TEMPLATE = join(repoRoot(), 'data', 'templates', 'wv');
+const CODE = 'https://code.wvlegislature.gov/';
+
+describe('West Virginia statute pass, county', () => {
+  let merged: PilotRun;
+  let defaults: Awaited<ReturnType<typeof loadRelevanceDefaults>>;
+
+  beforeAll(async () => {
+    defaults = await loadRelevanceDefaults(repoRoot());
+    merged = await runPilotExpansion({
+      templatePath: STATE_TEMPLATE,
+      rules: wvRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  function countyEntry(key: string) {
+    const found = merged.template.template.government_types
+      .filter((t) => t.kind === 'county')
+      .flatMap((t) => t.offices)
+      .find((o) => o.key === key);
+    if (found === undefined) throw new Error(`no county entry ${key}`);
+    return found;
+  }
+
+  function mergedOffice(unit: string, title: string) {
+    const found = officesOf(merged, unit).filter((o) => o.title === title);
+    if (found.length !== 1 || found[0] === undefined) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    return found[0];
+  }
+
+  function powersOf(slug: string) {
+    return merged.expand.officePowers.filter((p) => p.office_key === slug);
+  }
+
+  // A county commission's powers: zoning (§ 8A-7-1(a)), the county levy (§ 7-1-3(a)), the budget
+  // that pays the sheriff's deputies and every county employee (§ 7-7-7(c)), the county board of
+  // health (§ 16-2-3), equalization and review (§ 11-3-24(a)), the canvass (§ 3-6-9(a)) and the
+  // appointment of poll workers (§ 3-1-30(c)(1)).
+  const COMMISSION: [string, number][] = [
+    ['zoning-land-use', 3],
+    ['property-tax-levy', 2],
+    ['police-jail-budget', 2],
+    ['public-employee-bargaining', 2],
+    ['public-health-programs', 2],
+    ['assessment-appeals', 2],
+    ['election-administration', 2],
+    ['poll-worker-appointments', 2],
+  ];
+  // § 7-7-7(d): each row officer fixes the pay of the office's own staff within the commission's total.
+  const STAFF_PAY: [string, number] = ['public-employee-bargaining', 2];
+
+  const CASES: [unit: string, title: string, key: string, powers: [string, number][]][] = [
+    [MONONGALIA, 'Monongalia County Commission', 'county-commission', COMMISSION],
+    [BERKELEY, 'Berkeley County Commission', 'berkeley-county-commission', COMMISSION],
+    [JEFFERSON, 'Jefferson County Commission', 'jefferson-county-commission', COMMISSION],
+    [
+      WIRT,
+      'Wirt County Clerk',
+      'county-clerk',
+      [['election-administration', 2], ['poll-worker-appointments', 2], STAFF_PAY],
+    ],
+    [WIRT, 'Wirt County Circuit Clerk', 'circuit-clerk', [STAFF_PAY]],
+    [WIRT, 'Wirt County Sheriff', 'sheriff', [['jail-and-patrol', 3], STAFF_PAY]],
+    [
+      WIRT,
+      'Wirt County Prosecuting Attorney',
+      'prosecuting-attorney',
+      [['charging-decisions', 3], STAFF_PAY],
+    ],
+    [WIRT, 'Wirt County Assessor', 'assessor', [['property-assessment', 3], STAFF_PAY]],
+  ];
+
+  it('statute powers carry their quotes', () => {
+    for (const [unit, title, key, powers] of CASES) {
+      const entry = countyEntry(key);
+      expect(
+        entry.powers.map((p) => [p.power, p.relevance]),
+        key,
+      ).toEqual(powers);
+      // The expansion orders an office's rows by source key, so both sides are compared by power id.
+      const rows = powersOf(mergedOffice(unit, title).slug);
+      expect(
+        rows.map((r) => [r.power_id, r.relevance, r.quote, r.source_url]).sort(byTitle),
+        title,
+      ).toEqual(
+        entry.powers.map((p) => [p.power, p.relevance, p.quote, p.source_url]).sort(byTitle),
+      );
+      for (const row of rows) {
+        expect(row.source_url?.startsWith(CODE), `${title} ${row.power_id}`).toBe(true);
+        expect(row.quote?.length ?? 0, `${title} ${row.power_id}`).toBeGreaterThan(0);
+      }
+    }
+    const sheriff = powersOf(mergedOffice(WIRT, 'Wirt County Sheriff').slug);
+    expect(sheriff[0]?.quote).toBe(
+      'The sheriff of every county shall be the keeper of the jail thereof, but he may, with the assent of the county commission, appoint a jailer of the said county, and may take from him a bond with security conditioned for the faithful performance of his duties.',
+    );
+    expect(sheriff[0]?.source_url).toBe('https://code.wvlegislature.gov/7-8-2/');
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The surveyor's entry has no powers, and its type (county-row-other) has no national default.
+    expect(countyEntry('surveyor').powers).toEqual([]);
+    expect(defaults.get('county-row-other')).toBeUndefined();
+    expect(powersOf(mergedOffice(WIRT, 'Wirt County Surveyor').slug)).toEqual([]);
+    // A commission's defaults that no section read grants are not carried.
+    const commission = powersOf(mergedOffice(MONONGALIA, 'Monongalia County Commission').slug);
+    const carried = new Set(commission.map((r) => r.power_id));
+    for (const dropped of [
+      'building-energy-codes',
+      'tax-abatements',
+      'local-wage-labor-standards',
+      'local-transport-funding',
+    ]) {
+      expect(defaults.get('county-commission')?.has(dropped), dropped).toBe(true);
+      expect(carried.has(dropped), dropped).toBe(false);
+    }
+    expect(commission.every((r) => r.quote !== null)).toBe(true);
+    // Nor is the county clerk's statewide-rules default.
+    const clerk = powersOf(mergedOffice(WIRT, 'Wirt County Clerk').slug);
+    expect(clerk.map((r) => r.power_id)).not.toContain('election-rules-enforcement');
+  });
+
+  it('terms start as the law says', () => {
+    // § 6-5-1: county commissioners, prosecuting attorneys, surveyors of land, assessors, sheriffs,
+    // clerks of the circuit courts and clerks of the county commissions begin on January 1 next
+    // after their election.
+    for (const key of [
+      'county-commission',
+      'berkeley-county-commission',
+      'jefferson-county-commission',
+      'county-clerk',
+      'circuit-clerk',
+      'sheriff',
+      'prosecuting-attorney',
+      'assessor',
+      'surveyor',
+    ]) {
+      const start = countyEntry(key).term_start;
+      expect(start?.value, key).toEqual({ month: 1, day: 1, nth_weekday: null, year_offset: 1 });
+      expect(start?.citation, key).toBe('W. Va. Code § 6-5-1');
+      expect(start?.source_url, key).toBe('https://code.wvlegislature.gov/6-5-1/');
+    }
   });
 });

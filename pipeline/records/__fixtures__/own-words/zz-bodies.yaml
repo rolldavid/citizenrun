@@ -1,0 +1,55 @@
+# A fixture body registry for the own-words tests, in DATA-records-bodies' shape.
+- key: us-house
+  name: U.S. House of Representatives
+  tier: congress
+  scope: US
+  state: null
+  office_type_ids: [us-house]
+  jurisdiction: null
+  legistar_client: null
+  source: voteview
+  screen: null
+  clerk_contact_url: null
+  coverage: votes
+  coverage_reason: null
+  stage_target: directed
+  window_from: 2023-01-03
+  minutes_url: null
+  official_hosts: [clerk.example.test]
+  sort: 10
+- key: us-senate
+  name: U.S. Senate
+  tier: congress
+  scope: US
+  state: null
+  office_type_ids: [us-senate]
+  jurisdiction: null
+  legistar_client: null
+  source: voteview
+  screen: null
+  clerk_contact_url: null
+  coverage: votes
+  coverage_reason: null
+  stage_target: directed
+  window_from: 2023-01-03
+  minutes_url: null
+  official_hosts: [senate.example.test]
+  sort: 20
+- key: nc-house
+  name: Fixture State House
+  tier: state
+  scope: NC
+  state: NC
+  office_type_ids: [state-house]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: on
+  clerk_contact_url: null
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2023-01-11
+  minutes_url: null
+  official_hosts: [legislature.example.test, '*.legislature.example.test']
+  sort: 110

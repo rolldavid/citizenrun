@@ -5,6 +5,10 @@
 # A party may also elect its delegates to the state convention there (SDCL 12-6-1, 12-6-6). The county central
 # committee (party-committee) is made up of the precinct members and others, and elects its own officers
 # (SDCL 12-5-14): no public election, so no entry.
+# Statute pass (D-942): chapters 12-5 and 12-6 fix no day on which a precinct committee member's or a
+# delegate's term begins, so neither entry has a term_start (12-5-13 gives only two years, or until a
+# successor is elected, unless the party's constitution or bylaws provide otherwise). The qualifications
+# the code states are 12-5-4's for the committee seats and 12-6-3.2's for the delegates, written below.
 schema_version: 1
 state: 'SD'
 party_committee:
@@ -51,6 +55,8 @@ party_committee:
         quote: "The person receiving the highest number of votes of his or her party, shall be declared elected precinct committeeman and committeewoman respectively, of their party, and shall hold such position for two years, or until his or her successor is elected unless otherwise provided by the party's Constitution or bylaws."
         citation: 'SDCL 12-5-13'
       term_limit_terms: null
+      # O-D: no term start; 12-5-13 states the term's length only.
+      term_start: null
       schedule: 'sd_party_primary'
       track_set: 'sd_party_precinct_committee'
       partisan:
@@ -91,6 +97,8 @@ party_committee:
       stagger: []
       term_years: null
       term_limit_terms: null
+      # O-D: no term start; no section gives a delegate a term (12-5-17: a convention each even-numbered year).
+      term_start: null
       schedule: 'sd_party_primary'
       track_set: 'sd_party_convention_delegate'
       partisan:

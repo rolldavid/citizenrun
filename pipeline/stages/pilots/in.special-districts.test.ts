@@ -9,11 +9,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { inRules } from '@citizenrun/rules/states/in';
 import { inSpecialDistrictsPart } from '@citizenrun/rules/states/in/special-districts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { FAMILY_OFFICE_TYPES } from '../../templates/families.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
 import type { StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
+import { validateTemplateText } from '../../templates/validate.ts';
 import { matchUnit } from '../expand/match.ts';
 import type { ExpandUnit } from '../expand/units.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
@@ -368,5 +372,91 @@ describe('Indiana special districts', () => {
     }
     // The three placeholders above; the sixteen classified units have none.
     expect(familyOffices).toBe(3);
+  });
+});
+
+// The statute pass on the merged state (D-942): a board of this family that Indiana's code makes
+// elective would carry its statute powers, term start and pay here. No special-district board of
+// Indiana is elected by the voters (every block is `elected: false` with its section), so no
+// district entry exists to carry powers, a term start, pay or a maximum. These cases hold that
+// state, and fail the day a district entry appears.
+describe('Indiana statute pass, special-district', () => {
+  const MERGED = join(repoRoot(), 'data', 'templates', 'in');
+  const FAMILY_TYPES = new Set(FAMILY_OFFICE_TYPES['special-districts']);
+  const PLACEHOLDERS = [SOUTH_CENTRAL_SEWER, ELKHART_COUNTY_SEWER, INDIANAPOLIS_MPO];
+  let merged: StateTemplate;
+  let runs: PilotRun[];
+
+  beforeAll(async () => {
+    const { officeTypeIds, powerIds } = await loadReferenceIds(repoRoot());
+    const result = validateTemplateText(await readTemplateFile(MERGED), {
+      state: 'IN',
+      officeTypeIds,
+      powerIds,
+      rules: inRules,
+      isFixture: false,
+    });
+    if (!result.ok) {
+      throw new Error(
+        `the merged template is invalid at ${result.errors.map((e) => e.path).join(', ')}`,
+      );
+    }
+    merged = result.template;
+    runs = [];
+    for (const name of ['first', 'second']) {
+      const units = await loadPilotUnits(join(FIXTURES, name));
+      runs.push(
+        await runPilotExpansion({
+          templatePath: MERGED,
+          rules: inRules,
+          units,
+          today: TODAY,
+          now: NOW,
+        }),
+      );
+    }
+  }, 120_000);
+
+  it('no district entry of the merged template awaits powers, a term start or pay', () => {
+    // Every block's `elected` is false with its section, and no block, government type or
+    // statewide entry holds an office of this family's types.
+    expect(merged.special_districts.map((b) => [b.key, b.elected.value, b.offices.length])).toEqual(
+      template.special_districts.map((b) => [b.key, false, 0]),
+    );
+    const familyEntries = [
+      ...merged.special_districts.flatMap((b) => b.offices),
+      ...merged.government_types.flatMap((t) => t.offices),
+      ...merged.statewide,
+    ].filter((o) => FAMILY_TYPES.has(o.office_type));
+    expect(familyEntries.map((o) => o.key)).toEqual([]);
+  });
+
+  it('placeholder district offices carry no powers, pay or maximum', () => {
+    // A district whose board no statute names keeps its placeholder office with every act-on field
+    // null: `special-district-other` has no national default, and no quote gives it a power.
+    const familyOffices = runs.flatMap((run) =>
+      run.expand.offices.filter((o) => FAMILY_TYPES.has(o.office_type_id)),
+    );
+    expect(
+      familyOffices.map((o) => [o.jurisdiction_key, o.office_type_id, o.placeholder]).sort(),
+    ).toEqual(PLACEHOLDERS.map((key) => [key, 'special-district-other', true]).sort());
+    for (const office of familyOffices) {
+      expect(
+        [
+          office.pay_kind,
+          office.pay_amount_cents,
+          office.pay_period,
+          office.pay_annual_cents,
+          office.pay_max_cents,
+          office.pay_max_period,
+        ],
+        office.title,
+      ).toEqual([null, null, null, null, null, null]);
+    }
+    const slugs = new Set(familyOffices.map((o) => o.slug));
+    const powers = runs.flatMap((run) =>
+      run.expand.officePowers.filter((p) => slugs.has(p.office_key)),
+    );
+    expect(powers).toEqual([]);
   });
 });

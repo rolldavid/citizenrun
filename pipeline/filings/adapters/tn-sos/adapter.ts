@@ -2,14 +2,16 @@
 // office group (Governor, United States Senate and House, Tennessee Senate and House), each the
 // candidates who qualified for one election. Each list is a part; `combineParts` turns every
 // workbook's first sheet into rows of one CSV body, keeping every column. The lists carry each
-// candidate's city of residence: `parse` reads only the allow-listed columns, by index.
+// candidate's city of residence: `parse` reads only the allow-listed columns, by index. The August
+// primary's lists (and the party executive committees') add a filing column and a status column;
+// a body holding one of them has those two columns for every part.
 //
 // sos.tn.gov and its document host answer the pipeline with a "Request blocked" page, so the live
 // fetch ends `challenge` or `fetch_failed`; the lists arrive as owner-saved archive captures through
 // `filings seed`, whose sidecar records each capture.
 import { load } from 'cheerio';
 import { parse as parseCsv } from 'csv-parse/sync';
-import type { AllowedFilingRow, ElectionKind } from '@citizenrun/shared';
+import type { AllowedFilingRow, CandidacyStatusFromFiling, ElectionKind } from '@citizenrun/shared';
 import { bucketKeys } from '../../../lib/bucket.ts';
 import type { Fetcher, FetchResult } from '../../../lib/fetch/types.ts';
 import { XlsxFormatError } from '../../../lib/xlsx.ts';
@@ -44,13 +46,45 @@ export function tnListPageUrl(year: number): string {
 
 /** The sheet's columns, as the lists write them; `Party Name` on some lists is `Party` here. */
 export const TN_SOS_COLUMNS: readonly string[] = ['Office', 'Candidate', 'Party', 'City'];
-/** The header aliases a list's own header may use for a column of TN_SOS_COLUMNS. */
-const HEADER_ALIASES: Readonly<Record<string, string>> = { 'party name': 'Party' };
+/**
+ * The primary lists' columns: TN_SOS_COLUMNS, then `Filed` (`Filing Date` on some lists: a date,
+ * or on the legislative lists a count of counties) and `Status`.
+ */
+export const TN_SOS_PRIMARY_COLUMNS: readonly string[] = [...TN_SOS_COLUMNS, 'Filed', 'Status'];
+/** The header aliases a list's own header may use for a column of TN_SOS_PRIMARY_COLUMNS. */
+const HEADER_ALIASES: Readonly<Record<string, string>> = {
+  'party name': 'Party',
+  'filing date': 'Filed',
+};
 /** The column that holds a candidate's city of residence: kept in the body, never parsed. */
 export const TN_SOS_PERSONAL_COLUMNS: readonly string[] = ['City'];
 
 const HEADER: readonly string[] = ['PartUrl', 'PartLabel', ...TN_SOS_COLUMNS];
-const COLUMN = { label: 1, office: 2, candidate: 3, party: 4 } as const;
+const PRIMARY_HEADER: readonly string[] = ['PartUrl', 'PartLabel', ...TN_SOS_PRIMARY_COLUMNS];
+const COLUMN = { label: 1, office: 2, candidate: 3, party: 4, filed: 6, status: 7 } as const;
+
+/**
+ * The primary lists' status labels, lower-cased. `Signatures Approved` is a candidate whose
+ * petition was approved, who so qualified. A label not here is never defaulted.
+ */
+export const TN_SOS_STATUS_MAP: ReadonlyMap<string, CandidacyStatusFromFiling> = new Map([
+  ['signatures approved', 'qualified'],
+  ['withdrawn', 'withdrawn'],
+]);
+
+/** A filing date as the lists write it (`3/6/2026`). */
+const SLASH_DATE = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/u;
+
+/** `M/D/YYYY` as an ISO date; null for any other text (the legislative lists' county counts). */
+export function tnFiledOn(text: string): string | null {
+  const match = SLASH_DATE.exec(text.trim());
+  if (match === null) {
+    return null;
+  }
+  const iso = `${match[3] ?? ''}-${(match[1] ?? '').padStart(2, '0')}-${(match[2] ?? '').padStart(2, '0')}`;
+  const parsed = new Date(`${iso}T00:00:00.000Z`);
+  return Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== iso ? null : iso;
+}
 
 /** The list's placeholder for an office nobody qualified for: not a candidate, so not a row. */
 const NO_CANDIDATE = /^no candidates? qualified$/iu;
@@ -133,8 +167,11 @@ function byteOrder(a: string, b: string): number {
   return Buffer.compare(Buffer.from(a), Buffer.from(b));
 }
 
-/** A part's sheet rows less its header, refused when the header is not the lists' columns. */
-function partRows(part: RawPart): (string | null)[][] {
+/**
+ * A part's sheet rows less its header and its width (4, or 6 for a primary list), refused when the
+ * header is not the lists' columns.
+ */
+function partRows(part: RawPart): { rows: (string | null)[][]; width: number } {
   let rows: (string | null)[][];
   try {
     rows = readFirstSheetSync(part.body);
@@ -149,27 +186,36 @@ function partRows(part: RawPart): (string | null)[][] {
     const text = (cell ?? '').trim();
     return HEADER_ALIASES[text.toLowerCase()] ?? text;
   });
-  if (
-    named.length !== TN_SOS_COLUMNS.length ||
-    named.some((column, index) => column !== TN_SOS_COLUMNS[index])
-  ) {
+  const columns = [TN_SOS_COLUMNS, TN_SOS_PRIMARY_COLUMNS].find(
+    (known) =>
+      named.length === known.length && named.every((column, index) => column === known[index]),
+  );
+  if (columns === undefined) {
     throw new FilingFormatError('a part does not have the lists header');
   }
-  if (data.some((row) => row.length > TN_SOS_COLUMNS.length)) {
+  if (data.some((row) => row.length > columns.length)) {
     throw new FilingFormatError('a row does not fit the header');
   }
-  return data;
+  return { rows: data, width: columns.length };
 }
 
-/** One CSV from the parts, sorted by url: `PartUrl,PartLabel,` then the lists' columns; same parts, same bytes. */
+/**
+ * One CSV from the parts, sorted by url: `PartUrl,PartLabel,` then the lists' columns, with `Filed`
+ * and `Status` (empty for a November list) when any part is a primary list; same parts, same bytes.
+ */
 export function combineTnParts(parts: readonly RawPart[]): Uint8Array {
   if (parts.length === 0) {
     throw new FilingFormatError('no parts to combine');
   }
-  const lines = [HEADER.map(quoted).join(',')];
-  for (const part of [...parts].sort((a, b) => byteOrder(a.url, b.url))) {
-    for (const row of partRows(part)) {
-      const cells = TN_SOS_COLUMNS.map((_, index) => row[index] ?? '');
+  const read = [...parts]
+    .sort((a, b) => byteOrder(a.url, b.url))
+    .map((part) => ({ part, ...partRows(part) }));
+  const wide = read.some((entry) => entry.width === TN_SOS_PRIMARY_COLUMNS.length);
+  const columns = wide ? TN_SOS_PRIMARY_COLUMNS : TN_SOS_COLUMNS;
+  const lines = [(wide ? PRIMARY_HEADER : HEADER).map(quoted).join(',')];
+  for (const { part, rows } of read) {
+    for (const row of rows) {
+      const cells = columns.map((_, index) => row[index] ?? '');
       lines.push([part.url, part.label ?? '', ...cells].map(quoted).join(','));
     }
   }
@@ -195,13 +241,18 @@ type Read = {
   readonly officeHint: string | null;
 };
 
-/** One record to its allow-listed fields; `skip` for the no-candidate placeholder; null when it cannot be read. */
+/**
+ * One record to its allow-listed fields; `skip` for the no-candidate placeholder; `withheld` for an
+ * independent candidate on a primary's list (who runs in November, on the November list); null
+ * when it cannot be read.
+ */
 function readRecord(
   record: readonly string[],
   parse: ParseContext,
   sourceUrl: string,
-): Read | 'skip' | null {
-  if (record.length !== HEADER.length) {
+  width: number,
+): Read | 'skip' | 'withheld' | null {
+  if (record.length !== width) {
     return null;
   }
   const officeText = cell(record, COLUMN.office);
@@ -219,19 +270,39 @@ function readRecord(
   }
   const { district } = splitOffice(officeText);
   const partyCell = cell(record, COLUMN.party);
+  const party = partyCell === '' ? null : tnParty(partyCell);
+  // On a date that holds party primaries (August: the state primaries beside the county general
+  // election), a party's candidate on a state list runs in that party's primary, and an independent
+  // runs in November, on the November list.
+  const onDate = parse.elections.filter(
+    (candidate) => candidate.date === election.date && candidate.kind === 'primary',
+  );
+  if (onDate.length > 0 && party === 'independent') {
+    return 'withheld';
+  }
+  const electionKind: ElectionKind = onDate.some((candidate) => candidate.party === party)
+    ? 'primary'
+    : election.kind;
+  const wide = width === PRIMARY_HEADER.length;
+  const statusCell = wide ? cell(record, COLUMN.status) : '';
+  const status =
+    statusCell === '' ? TN_SOS_PRESENCE_STATUS : TN_SOS_STATUS_MAP.get(statusCell.toLowerCase());
+  if (status === undefined) {
+    return null;
+  }
   const draft: AllowedFilingRow = {
     name,
     ...nameParts(name, 'first_last'),
     office_text: officeText,
     district_text: district,
     jurisdiction_text: null,
-    party: partyCell === '' ? null : tnParty(partyCell),
-    filed_on: null,
-    status: TN_SOS_PRESENCE_STATUS,
+    party,
+    filed_on: wide ? tnFiledOn(cell(record, COLUMN.filed)) : null,
+    status,
     election_date: election.date,
     source_url: sourceUrl,
   };
-  return { row: draft, electionKind: election.kind, officeHint: resolveOffice(draft, parse) };
+  return { row: draft, electionKind, officeHint: resolveOffice(draft, parse) };
 }
 
 const BOM = String.fromCharCode(0xfeff);
@@ -252,21 +323,30 @@ export function parseTnLists(raw: Uint8Array, parse: ParseContext): ParseResult 
     throw new FilingFormatError('the body is not a CSV file');
   }
   const [header, ...data] = records;
-  if (
-    header === undefined ||
-    header.length !== HEADER.length ||
-    header.some((column, index) => column !== HEADER[index])
-  ) {
+  const known = [HEADER, PRIMARY_HEADER].find(
+    (columns) =>
+      header !== undefined &&
+      header.length === columns.length &&
+      header.every((column, index) => column === columns[index]),
+  );
+  if (known === undefined) {
     throw new FilingFormatError('the header is not the combined list header');
   }
+  const width = known.length;
   let errors = 0;
+  let withheld = 0;
   const partyLabels = new Set<string>();
+  const statusLabels = new Set<string>();
   const seen = new Map<string, string>();
   const rows: ParsedFiling[] = [];
   for (const record of data) {
     const party = cell(record, COLUMN.party);
     if (party !== '') {
       partyLabels.add(party);
+    }
+    const status = width === PRIMARY_HEADER.length ? cell(record, COLUMN.status) : '';
+    if (status !== '') {
+      statusLabels.add(status);
     }
     let sourceUrl: string;
     try {
@@ -275,8 +355,12 @@ export function parseTnLists(raw: Uint8Array, parse: ParseContext): ParseResult 
       errors += 1;
       continue;
     }
-    const read = readRecord(record, parse, sourceUrl);
+    const read = readRecord(record, parse, sourceUrl, width);
     if (read === 'skip') {
+      continue;
+    }
+    if (read === 'withheld') {
+      withheld += 1;
       continue;
     }
     if (read === null) {
@@ -301,7 +385,13 @@ export function parseTnLists(raw: Uint8Array, parse: ParseContext): ParseResult 
     seen.set(key, plain);
     rows.push({ ...read, facts: [] });
   }
-  return { rows, errors, partyLabels: [...partyLabels].sort(byteOrder), statusLabels: [] };
+  return {
+    rows,
+    errors,
+    partyLabels: [...partyLabels].sort(byteOrder),
+    statusLabels: [...statusLabels].sort(byteOrder),
+    withheld,
+  };
 }
 
 function fetchError(kind: Exclude<FetchResult, { kind: 'ok' }>['kind']): FilingFetchError {

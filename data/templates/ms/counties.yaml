@@ -47,7 +47,42 @@ government_types:
           source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/0200-0299/HB0293SG.htm'
           quote: "shall be paid by each candidate who seeks a nomination in the political party election to the circuit clerk of that candidate's county of residence"
           citation: 'Miss. Code Ann. § 23-15-299(2)(a)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2022/html/SB/2001-2099/SB2095SG.htm'
+            quote: 'the governing authority of any municipality, and, with respect to the unincorporated part of any county, the governing authority of any county, in its discretion, are empowered to regulate the height, number of stories and size of building and other structures, the percentage of lot that may be occupied, the size of the yards, courts and other open spaces, the density of population, and the location and use of buildings, structures and land for trade, industry, residence or other purposes'
+            citation: 'Miss. Code Ann. § 17-1-3(1)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2022/html/HB/1100-1199/HB1163SG.htm'
+            quote: 'Any county within the State of Mississippi, in the discretion of the board of supervisors, may adopt building codes, plumbing codes, electrical codes, sanitary codes, or other related codes dealing with general public health, safety or welfare, or a combination of the same, within but not exceeding the provisions of the construction codes published by nationally recognized code groups'
+            citation: 'Miss. Code Ann. § 19-5-9'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2026/html/SB/3100-3199/SB3116SG.htm'
+            quote: 'County boards of supervisors and municipal authorities are hereby authorized and empowered, in their discretion, to grant exemptions from ad valorem taxation, except state ad valorem taxation;'
+            citation: 'Miss. Code Ann. § 27-31-101(1)'
+          - power: 'police-jail-budget'
+            relevance: 3
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2026/html/HB/0200-0299/HB0274IN.htm'
+            quote: 'The sheriff shall, at the July meeting of the board of supervisors, submit a budget of estimated expenses of his office for the ensuing fiscal year beginning October 1 in such form as shall be prescribed by the Director of the State Department of Audit. The board shall examine this proposed budget and determine the amount to be expended by the sheriff in the performance of his duties for the fiscal year and may increase or reduce that amount as it deems necessary and proper.'
+            citation: 'Miss. Code Ann. § 19-25-13'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+            quote: 'The board of supervisors shall have full jurisdiction over roads, ferries, and bridges, to be exercised in accordance with such regulations as the legislature may prescribe,'
+            citation: 'Miss. Const. art. 6, § 170'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2022/html/SB/2400-2499/SB2409IN.htm'
+            quote: 'The boards of supervisors shall have within their respective counties full jurisdiction over roads, ferries and bridges, except as otherwise provided by Section 170 of the Constitution, and all other matters of county police. They shall have jurisdiction over the subject of paupers. They shall have power to levy such taxes as may be necessary to meet the demands of their respective counties, upon such persons and property as are subject to state taxes for the time being, not exceeding the limits that may be prescribed by law.'
+            citation: 'Miss. Code Ann. § 19-3-41(1)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2020/html/HB/1200-1299/HB1227PS.htm'
+            quote: "The board of supervisors of each county shall hold a meeting at the courthouse, or at the chancery clerk's office in counties where the chancery clerk's office is in a building separate from the courthouse, on the first Monday of August, to hear objections to the assessment. The board shall examine the assessment rolls, and hear and determine all exceptions thereto,"
+            citation: 'Miss. Code Ann. § 27-35-89(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -94,7 +129,12 @@ government_types:
           source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/0200-0299/HB0293SG.htm'
           quote: "shall be paid by each candidate who seeks a nomination in the political party election to the circuit clerk of that candidate's county of residence"
           citation: 'Miss. Code Ann. § 23-15-299(2)(a)'
-        powers: []
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 3
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2003/html/HB/0100-0199/HB0150IN.htm'
+            quote: 'The sheriff shall have charge of the courthouse and jail of his county, of the premises belonging thereto, and of the prisoners in said jail.'
+            citation: 'Miss. Code Ann. § 19-25-69(1)'
         pay:
           rule: 'county_pay'
         pay_range: null
@@ -241,7 +281,12 @@ government_types:
           source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/0200-0299/HB0293SG.htm'
           quote: "shall be paid by each candidate who seeks a nomination in the political party election to the circuit clerk of that candidate's county of residence"
           citation: 'Miss. Code Ann. § 23-15-299(2)(a)'
-        powers: []
+        powers:
+          - power: 'property-assessment'
+            relevance: 2
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/1800-1899/HB1878SG.htm'
+            quote: 'With respect to each and every parcel of property subject to assessment, the tax assessor shall, in ascertaining true value, consider whenever possible the income capitalization approach to value, the cost approach to value and the market data approach to value, as such approaches are determined by the Department of Revenue.'
+            citation: 'Miss. Code Ann. § 27-35-50(2)'
         pay: null
         pay_range: null
         benefits: null
@@ -390,6 +435,17 @@ government_types:
           quote: 'There shall be elected five (5) election commissioners for each county whose terms of office shall commence on the first Monday of January following their election and who shall serve for a term of four (4) years.'
           citation: 'Miss. Code Ann. § 23-15-213(1)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2024/html/SB/2100-2199/SB2144SG.htm'
+          quote: 'There shall be elected five (5) election commissioners for each county whose terms of office shall commence on the first Monday of January following their election and who shall serve for a term of four (4) years.'
+          citation: 'Miss. Code Ann. § 23-15-213(1)'
         schedule: 'ms_county_election_commission'
         track_set: 'ms_county_election_commission'
         partisan:
@@ -397,7 +453,17 @@ government_types:
           source_url: 'https://billstatus.ls.state.ms.us/documents/2024/html/SB/2100-2199/SB2144SG.htm'
           quote: 'All candidates shall declare in writing their party affiliation, if any, to the board of supervisors, and such party affiliation shall be shown on the official ballot.'
           citation: 'Miss. Code Ann. § 23-15-213(3)'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/SB/2600-2699/SB2657SG.htm'
+            quote: 'the election commissioners shall meet at the office of the registrar or the office of the election commissioners to carefully revise the county voter roll as electronically maintained by the Statewide Elections Management System and remove from the roll the names of all voters who have requested to be purged from the voter roll, died, received an adjudication of non compos mentis, been convicted of a disenfranchising crime,'
+            citation: 'Miss. Code Ann. § 23-15-153(1)'
+          - power: 'poll-worker-appointments'
+            relevance: 3
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2026/html/HB/0600-0699/HB0630SG.htm'
+            quote: 'Before every election, the election commissioners shall appoint three (3) persons for each voting precinct to be poll managers, one (1) of whom shall be designated by the election commissioners as election bailiff.'
+            citation: 'Miss. Code Ann. § 23-15-231'
         pay: null
         pay_range: null
         benefits: null
@@ -437,6 +503,17 @@ government_types:
           quote: 'There shall be elected five (5) election commissioners for each county whose terms of office shall commence on the first Monday of January following their election and who shall serve for a term of four (4) years.'
           citation: 'Miss. Code Ann. § 23-15-213(1)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2024/html/SB/2100-2199/SB2144SG.htm'
+          quote: 'There shall be elected five (5) election commissioners for each county whose terms of office shall commence on the first Monday of January following their election and who shall serve for a term of four (4) years.'
+          citation: 'Miss. Code Ann. § 23-15-213(1)'
         schedule: 'ms_county_election_commission'
         track_set: 'ms_county_election_commission'
         partisan:
@@ -444,7 +521,17 @@ government_types:
           source_url: 'https://billstatus.ls.state.ms.us/documents/2024/html/SB/2100-2199/SB2144SG.htm'
           quote: 'All candidates shall declare in writing their party affiliation, if any, to the board of supervisors, and such party affiliation shall be shown on the official ballot.'
           citation: 'Miss. Code Ann. § 23-15-213(3)'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/SB/2600-2699/SB2657SG.htm'
+            quote: 'the election commissioners shall meet at the office of the registrar or the office of the election commissioners to carefully revise the county voter roll as electronically maintained by the Statewide Elections Management System and remove from the roll the names of all voters who have requested to be purged from the voter roll, died, received an adjudication of non compos mentis, been convicted of a disenfranchising crime,'
+            citation: 'Miss. Code Ann. § 23-15-153(1)'
+          - power: 'poll-worker-appointments'
+            relevance: 3
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2026/html/HB/0600-0699/HB0630SG.htm'
+            quote: 'Before every election, the election commissioners shall appoint three (3) persons for each voting precinct to be poll managers, one (1) of whom shall be designated by the election commissioners as election bailiff.'
+            citation: 'Miss. Code Ann. § 23-15-231'
         pay: null
         pay_range: null
         benefits: null
@@ -484,6 +571,17 @@ government_types:
           quote: 'There shall be elected five (5) election commissioners for each county whose terms of office shall commence on the first Monday of January following their election and who shall serve for a term of four (4) years.'
           citation: 'Miss. Code Ann. § 23-15-213(1)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2024/html/SB/2100-2199/SB2144SG.htm'
+          quote: 'There shall be elected five (5) election commissioners for each county whose terms of office shall commence on the first Monday of January following their election and who shall serve for a term of four (4) years.'
+          citation: 'Miss. Code Ann. § 23-15-213(1)'
         schedule: 'ms_county_election_commission'
         track_set: 'ms_county_election_commission'
         partisan:
@@ -491,7 +589,17 @@ government_types:
           source_url: 'https://billstatus.ls.state.ms.us/documents/2024/html/SB/2100-2199/SB2144SG.htm'
           quote: 'All candidates shall declare in writing their party affiliation, if any, to the board of supervisors, and such party affiliation shall be shown on the official ballot.'
           citation: 'Miss. Code Ann. § 23-15-213(3)'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/SB/2600-2699/SB2657SG.htm'
+            quote: 'the election commissioners shall meet at the office of the registrar or the office of the election commissioners to carefully revise the county voter roll as electronically maintained by the Statewide Elections Management System and remove from the roll the names of all voters who have requested to be purged from the voter roll, died, received an adjudication of non compos mentis, been convicted of a disenfranchising crime,'
+            citation: 'Miss. Code Ann. § 23-15-153(1)'
+          - power: 'poll-worker-appointments'
+            relevance: 3
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2026/html/HB/0600-0699/HB0630SG.htm'
+            quote: 'Before every election, the election commissioners shall appoint three (3) persons for each voting precinct to be poll managers, one (1) of whom shall be designated by the election commissioners as election bailiff.'
+            citation: 'Miss. Code Ann. § 23-15-231'
         pay: null
         pay_range: null
         benefits: null
@@ -531,6 +639,17 @@ government_types:
           quote: 'There shall be elected five (5) election commissioners for each county whose terms of office shall commence on the first Monday of January following their election and who shall serve for a term of four (4) years.'
           citation: 'Miss. Code Ann. § 23-15-213(1)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2024/html/SB/2100-2199/SB2144SG.htm'
+          quote: 'There shall be elected five (5) election commissioners for each county whose terms of office shall commence on the first Monday of January following their election and who shall serve for a term of four (4) years.'
+          citation: 'Miss. Code Ann. § 23-15-213(1)'
         schedule: 'ms_county_election_commission'
         track_set: 'ms_county_election_commission'
         partisan:
@@ -538,7 +657,17 @@ government_types:
           source_url: 'https://billstatus.ls.state.ms.us/documents/2024/html/SB/2100-2199/SB2144SG.htm'
           quote: 'All candidates shall declare in writing their party affiliation, if any, to the board of supervisors, and such party affiliation shall be shown on the official ballot.'
           citation: 'Miss. Code Ann. § 23-15-213(3)'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/SB/2600-2699/SB2657SG.htm'
+            quote: 'the election commissioners shall meet at the office of the registrar or the office of the election commissioners to carefully revise the county voter roll as electronically maintained by the Statewide Elections Management System and remove from the roll the names of all voters who have requested to be purged from the voter roll, died, received an adjudication of non compos mentis, been convicted of a disenfranchising crime,'
+            citation: 'Miss. Code Ann. § 23-15-153(1)'
+          - power: 'poll-worker-appointments'
+            relevance: 3
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2026/html/HB/0600-0699/HB0630SG.htm'
+            quote: 'Before every election, the election commissioners shall appoint three (3) persons for each voting precinct to be poll managers, one (1) of whom shall be designated by the election commissioners as election bailiff.'
+            citation: 'Miss. Code Ann. § 23-15-231'
         pay: null
         pay_range: null
         benefits: null
@@ -578,6 +707,17 @@ government_types:
           quote: 'There shall be elected five (5) election commissioners for each county whose terms of office shall commence on the first Monday of January following their election and who shall serve for a term of four (4) years.'
           citation: 'Miss. Code Ann. § 23-15-213(1)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2024/html/SB/2100-2199/SB2144SG.htm'
+          quote: 'There shall be elected five (5) election commissioners for each county whose terms of office shall commence on the first Monday of January following their election and who shall serve for a term of four (4) years.'
+          citation: 'Miss. Code Ann. § 23-15-213(1)'
         schedule: 'ms_county_election_commission'
         track_set: 'ms_county_election_commission'
         partisan:
@@ -585,7 +725,17 @@ government_types:
           source_url: 'https://billstatus.ls.state.ms.us/documents/2024/html/SB/2100-2199/SB2144SG.htm'
           quote: 'All candidates shall declare in writing their party affiliation, if any, to the board of supervisors, and such party affiliation shall be shown on the official ballot.'
           citation: 'Miss. Code Ann. § 23-15-213(3)'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/SB/2600-2699/SB2657SG.htm'
+            quote: 'the election commissioners shall meet at the office of the registrar or the office of the election commissioners to carefully revise the county voter roll as electronically maintained by the Statewide Elections Management System and remove from the roll the names of all voters who have requested to be purged from the voter roll, died, received an adjudication of non compos mentis, been convicted of a disenfranchising crime,'
+            citation: 'Miss. Code Ann. § 23-15-153(1)'
+          - power: 'poll-worker-appointments'
+            relevance: 3
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2026/html/HB/0600-0699/HB0630SG.htm'
+            quote: 'Before every election, the election commissioners shall appoint three (3) persons for each voting precinct to be poll managers, one (1) of whom shall be designated by the election commissioners as election bailiff.'
+            citation: 'Miss. Code Ann. § 23-15-231'
         pay: null
         pay_range: null
         benefits: null

@@ -1,0 +1,116 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-11-03 20:13:08.552339+00",
+      "2026-11-03 20:13:08.55236+00",
+      "{}",
+      "ocd-vote/29746a7f-26fd-4a59-bbda-e21294b3ca8d",
+      "148",
+      "Passing the bill to be engrossed",
+      "{passage}",
+      "2026-04-09",
+      "pass",
+      "ocd-bill/aea4413c-2ed8-45c1-ae03-a7a4849736b0",
+      null,
+      "88ad3f15-bf8e-4ff3-b28b-d75399ee07be",
+      "ocd-organization/1a75ab3a-669b-43fe-ac8d-31a2d6923d9a",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "35b7b338-cb6b-4cd4-9d23-ab084e318cb1",
+        "yes",
+        "35",
+        "ocd-vote/29746a7f-26fd-4a59-bbda-e21294b3ca8d"
+      ],
+      [
+        "6639642a-8fde-4bf2-ab03-e922bd89acb4",
+        "no",
+        "4",
+        "ocd-vote/29746a7f-26fd-4a59-bbda-e21294b3ca8d"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-03-19 23:31:04.014254+00",
+      "2026-11-20 11:37:13.022616+00",
+      "{}",
+      "ocd-bill/aea4413c-2ed8-45c1-ae03-a7a4849736b0",
+      "H 5280",
+      "An Act making appropriations for the fiscal year 2026 to provide for supplementing certain existing appropriations and for certain other activities and projects",
+      "{bill}",
+      "{}",
+      "ocd-organization/ca38ad9c-c3d5-4c4f-bc2f-d885218ed802",
+      "88ad3f15-bf8e-4ff3-b28b-d75399ee07be",
+      "2026-03-18",
+      "2026-06-03",
+      "Reported, in part, by H5470",
+      "2026-04-09",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "5424a9ba-e0b2-43d9-906d-31534db1acce",
+        "Bill Text",
+        "",
+        "ocd-bill/aea4413c-2ed8-45c1-ae03-a7a4849736b0",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

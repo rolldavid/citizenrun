@@ -3,7 +3,10 @@
 // memory into committee pair sums, organisation pairs, the five-contributor flags and the
 // recipient sets of the conduits. No name, address, employer, occupation, memo text or
 // transaction id of a line leaves `foldIndivLine`, and the contributor hashes and the sets are
-// dropped by `finishIndivState` (INV-75). Log lines carry counts only.
+// dropped by `finishIndivState` (INV-75). From milestone 16 a covered campaign's 15E rows coded to a
+// listed payment platform are folded into PIPE-money-platforms' sums by campaign and platform, with
+// nothing of the line but those ids, the amount and the date, which the match reads and drops. Log
+// lines carry counts only.
 import { createHash } from 'node:crypto';
 import { createInterface } from 'node:readline';
 import type { Readable } from 'node:stream';
@@ -12,6 +15,17 @@ import { loadSources } from '../../lib/data-files.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import { readZipSequential } from '../../lib/zip-stream.ts';
 import { parseCents } from '../../money/amounts.ts';
+import {
+  newPlatformAccumulator,
+  platformAccumulatorResult,
+  takePlatformRow,
+} from '../../money/platforms.ts';
+import type {
+  ConduitEarmarkIndex,
+  PlatformAccumulator,
+  PlatformAccumulatorResult,
+} from '../../money/platforms.ts';
+import { fecDate } from './common.ts';
 
 export const FEC_INDIV_DATASET = 'fec-indiv';
 
@@ -28,6 +42,7 @@ const READ_COLUMNS = [
   'ENTITY_TP',
   'NAME',
   'ZIP_CODE',
+  'TRANSACTION_DT',
   'TRANSACTION_AMT',
   'OTHER_ID',
   'MEMO_CD',
@@ -78,6 +93,16 @@ export function indivFieldIndex(fields: readonly string[]): IndivFieldIndex {
 
 type PairSum = { cents: number; rows: number };
 
+/** What the stream needs for PIPE-money-platforms; absent, nothing of a platform row is kept. */
+export type PlatformStreamOptions = {
+  /** The committees of `platforms.yaml`. */
+  readonly platformIds: ReadonlySet<string>;
+  /** Committees with a P or A link to a covered person in the cycle. */
+  readonly coveredCampaigns: ReadonlySet<string>;
+  /** The conduits' earmark rows, loaded before the stream starts (`loadConduitEarmarks`). */
+  readonly earmarks: ConduitEarmarkIndex;
+};
+
 export type IndivStreamState = {
   readonly superPacIds: ReadonlySet<string>;
   readonly listedOrRuleMIds: ReadonlySet<string>;
@@ -92,6 +117,12 @@ export type IndivStreamState = {
   /** Per conduit, its distinct recipient committees. */
   readonly recipients: Map<string, Set<string>>;
   readonly counts: { lines: number; memoSkipped: number; no15eConduitId: number };
+  /** PIPE-money-platforms' sums by campaign and platform; null without the platforms option. */
+  readonly platforms: {
+    readonly platformIds: ReadonlySet<string>;
+    readonly coveredCampaigns: ReadonlySet<string>;
+    readonly acc: PlatformAccumulator;
+  } | null;
 };
 
 export type IndivStreamResult = {
@@ -101,11 +132,14 @@ export type IndivStreamResult = {
   fiveOrMore: { committeeId: string; fiveOrMore: boolean }[];
   recipientCounts: { conduit: string; recipients: number }[];
   counts: { lines: number; memoSkipped: number; no15eConduitId: number };
+  /** Present only with the platforms option: sums and counts per campaign and platform. */
+  platformRows?: PlatformAccumulatorResult;
 };
 
 export function newIndivState(opts: {
   superPacIds: ReadonlySet<string>;
   listedOrRuleMIds: ReadonlySet<string>;
+  platforms?: PlatformStreamOptions;
 }): IndivStreamState {
   return {
     superPacIds: opts.superPacIds,
@@ -116,6 +150,14 @@ export function newIndivState(opts: {
     contributors: new Map(),
     recipients: new Map(),
     counts: { lines: 0, memoSkipped: 0, no15eConduitId: 0 },
+    platforms:
+      opts.platforms === undefined
+        ? null
+        : {
+            platformIds: opts.platforms.platformIds,
+            coveredCampaigns: opts.platforms.coveredCampaigns,
+            acc: newPlatformAccumulator(opts.platforms.earmarks),
+          },
   };
 }
 
@@ -172,6 +214,20 @@ export function foldIndivLine(
     } else {
       addPair(state.pairs15e, `${committee}|${other}`, cents);
       addRecipient(state, other, committee);
+      const platforms = state.platforms;
+      if (
+        platforms !== null &&
+        platforms.coveredCampaigns.has(committee) &&
+        platforms.platformIds.has(other)
+      ) {
+        // PIPE-money-platforms: the campaign, the platform, the amount and the date only.
+        takePlatformRow(platforms.acc, {
+          campaign: committee,
+          platform: other,
+          amountCents: cents,
+          date: fecDate(cell(index.TRANSACTION_DT)),
+        });
+      }
     }
   } else if ((type === '24T' || type === '24I') && paired) {
     addPair(state.pairs24, `${committee}|${other}`, cents);
@@ -253,7 +309,18 @@ export function finishIndivState(state: IndivStreamState): IndivStreamResult {
     set.clear();
   }
   state.recipients.clear();
-  return { pairs15e, pairs24, orgPairs, fiveOrMore, recipientCounts, counts };
+  const out: IndivStreamResult = {
+    pairs15e,
+    pairs24,
+    orgPairs,
+    fiveOrMore,
+    recipientCounts,
+    counts,
+  };
+  if (state.platforms !== null) {
+    out.platformRows = platformAccumulatorResult(state.platforms.acc);
+  }
+  return out;
 }
 
 /** Folds every line of a text stream (one zip entry, or a saved excerpt) into the state. */
@@ -298,7 +365,11 @@ export async function indivSource(): Promise<{ url: string; index: IndivFieldInd
 export async function streamIndiv(
   ctx: RunContext,
   cycle: number,
-  opts: { superPacIds: ReadonlySet<string>; listedOrRuleMIds: ReadonlySet<string> },
+  opts: {
+    superPacIds: ReadonlySet<string>;
+    listedOrRuleMIds: ReadonlySet<string>;
+    platforms?: PlatformStreamOptions;
+  },
 ): Promise<IndivStreamResult> {
   const source = await indivSource();
   const state = newIndivState(opts);

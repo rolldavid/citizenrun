@@ -1,0 +1,36 @@
+#PART	https://dcboe.org/getContentAsset/1029b813-fb27-4055-9218-fbe40360aacb/5ebbd046-860b-4ee1-81c8-43d0e3bc446e/2026-General-CANDIDATES-07152026.pdf?language=en	General Election Candidates in Ballot Order
+#PAGE	1
+263 District of Columbia Board of Elections - November 3, 2026 General Election
+97 Candidate's Name	213 Contact Person / Slate (if any)	307 Candidate or Campaign's Street Address	424 Zip Code	470 Phone Number	560 Email Address	639 Pick-up Date	689 Date Filed
+40 Delegate to the House of Representatives
+40 Denise Rosado - Republican	299 123 Fixture St, Testville, ZZ 00000	428 123 Fixture St, Testville, ZZ 00000	474 555-0100	552 fixture@example.test	643 1/23/2026	690 3/11/2026
+40 Kymone Freeman - Statehood Green	299 123 Fixture St, Testville, ZZ 00000	428 123 Fixture St, Testville, ZZ 00000	474 555-0100	542 fixture@example.test	643 1/23/2026	690 3/18/2026
+40 Write-In, if any
+40 Mayor of the District of Columbia
+40 Rhonda Hamilton - Independent	299 123 Fixture St, Testville, ZZ 00000	428 123 Fixture St, Testville, ZZ 00000	474 555-0100	543 fixture@example.test	643 6/12/2026	691 8/5/2026
+40 Robert L. Gross - Statehood Green	299 123 Fixture St, Testville, ZZ 00000	428 123 Fixture St, Testville, ZZ 00000	474 555-0100	545 fixture@example.test	643 2/27/2026	690 3/18/2026
+40 Write-In, if any
+40 Chairman of the Council of the District of Columbia
+40 Phil Mendelson - Democrat	299 123 Fixture St, Testville, ZZ 00000	428 123 Fixture St, Testville, ZZ 00000	474 555-0100	555 fixture@example.test	643 1/23/2026	691 3/6/2026
+40 Write-In, if any
+40 At-Large Member of the Council
+40 Elissa Silverman - Independent	203 Fixture Contact	299 123 Fixture St, Testville, ZZ 00000	428 123 Fixture St, Testville, ZZ 00000	474 555-0100	552 fixture@example.test	643 6/18/2026	690 7/31/2026
+40 Write-In, if any
+40 Ward 1 Member of the Council
+40 Aparna Raj - Democrat	240 Fixture Contact	299 123 Fixture St, Testville, ZZ 00000	428 123 Fixture St, Testville, ZZ 00000	474 555-0100	551 fixture@example.test	643 1/23/2026	690 2/25/2026
+40 Write-In, if any
+40 Attorney General
+40 Brian L. Schwalb - Democrat	235 Fixture Contact	299 123 Fixture St, Testville, ZZ 00000	428 123 Fixture St, Testville, ZZ 00000	474 555-0100	551 fixture@example.test	643 1/23/2026	690 3/17/2026
+40 Write-In, if any
+40 United States Senator
+40 Robert Simmons - Republican	299 123 Fixture St, Testville, ZZ 00000	428 123 Fixture St, Testville, ZZ 00000	474 555-0100	550 fixture@example.test	644 Filed by message on 8/31/26
+40 Paul Strauss - Democrat	299 123 Fixture St, Testville, ZZ 00000	428 123 Fixture St, Testville, ZZ 00000	474 555-0100	545 fixture@example.test	644 2/4/2026	690 3/16/2026
+40 Write-In, if any
+40 Ward 5 Member of the State Board of Education
+40 Jon Alfuth	203 Fixture Contact	299 123 Fixture St, Testville, ZZ 00000	428 123 Fixture St, Testville, ZZ 00000	474 555-0100	547 fixture@example.test	643 6/12/2026	690 7/20/2026
+40 Lynn Jennings	299 123 Fixture St, Testville, ZZ 00000	428 123 Fixture St, Testville, ZZ 00000	474 555-0100	548 fixture@example.test	643 6/16/2026	691 8/5/2026
+40 Write-In, if any
+40 Ward 6 Member of the State Board of Education
+#PAGE	2
+40 Amber A. Williams	299 123 Fixture St, Testville, ZZ 00000	428 123 Fixture St, Testville, ZZ 00000	474 555-0100	540 fixture@example.test	643 7/17/2026	691 8/5/2026
+40 Write-In, if any

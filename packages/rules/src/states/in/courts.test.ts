@@ -9,6 +9,7 @@ import {
   SUPREME_COURT_JUSTICE,
   inYear,
 } from '../../__fixtures__/in/courts/offices.ts';
+import { MARION_SUPERIOR_JUDGE } from '../../__fixtures__/in/courts/retention-offices.ts';
 import { fixtureOffice, runStateRulesSuite } from '../../testing/check-fixtures.ts';
 import type { RuleDeclaration } from '../../testing/check-fixtures.ts';
 import { fixtureDerivedCycle } from '../../testing/derived-cycle.ts';
@@ -18,6 +19,7 @@ import { assertRunPlanTemplate } from '../run-plan-table.ts';
 import {
   IN_COURT_APPELLATE,
   IN_COURT_LOCAL_RETENTION,
+  IN_COURT_MARION_RETENTION,
   IN_COURT_NONPARTISAN,
   IN_COURT_PARTISAN,
   IN_COURT_RETENTION,
@@ -33,6 +35,9 @@ const holidays = federalHolidayCalendar('IN');
 
 const WINDOW_REASON =
   'The declaration opens 118 days and closes 88 days before the primary, the first Tuesday after the first Monday in May (May 2 to 8): the first day is always a Wednesday from January 4 to 10 and the last a Friday from February 3 to 9. No holiday of IC 1-1-9-1 or of the federal list falls on those days (New Year’s Day is observed on January 2 at the latest, Martin Luther King Jr. Day is a Monday, Lincoln’s Birthday is February 12), so neither date can move.';
+
+const JULY_15_REASON =
+  'IC 33-24-2-2, IC 33-25-2-2, IC 33-33-45-42 and IC 33-33-71-43 put the retention statement at noon July 15 of the election year, a day whose weekday varies; the 2022, 2024 and 2026 calendars publish it on a Friday, a Monday and a Wednesday, so no published year shows a move, and the part rolls a weekend or holiday to the next business day as it rolls its other July deadlines (IC 3-5-4-1.5)';
 
 const declaredRules: readonly RuleDeclaration[] = [
   {
@@ -79,6 +84,25 @@ const declaredRules: readonly RuleDeclaration[] = [
       unrolled: '2022-07-03',
       direction: 'next_business_day',
     },
+  },
+  {
+    id: 'in.in_court_retention.incumbent',
+    trackSet: IN_COURT_RETENTION,
+    track: 'incumbent',
+    rolled: {
+      published: false,
+      fields: [{ field: 'closesOn', weekday: null }],
+      direction: 'next_business_day',
+      searchedYears: [2022, 2024, 2026],
+      rollCase: { year: 2034, field: 'closesOn', unrolled: '2034-07-15', expected: '2034-07-17' },
+      reason: JULY_15_REASON,
+    },
+  },
+  {
+    id: 'in.in_court_marion_retention.incumbent',
+    trackSet: IN_COURT_MARION_RETENTION,
+    track: 'incumbent',
+    rolled: { never: true, fields: ['opensOn', 'closesOn'], reason: WINDOW_REASON },
   },
 ];
 
@@ -131,9 +155,14 @@ describe('Indiana courts part', () => {
       '2026-02-13',
       'the Indiana Election Division',
     ]);
+    // Each calendar is the source of two files: its contests and tracks, and its retention
+    // statements.
     expect(IN_COURTS_FIXTURES.map((f) => f.source.sha256)).toEqual([
       '5c433a536b5330ddbddb1b5ac2e83b810b760c229db030cccf66504e9be0788e',
+      '5c433a536b5330ddbddb1b5ac2e83b810b760c229db030cccf66504e9be0788e',
       'fbcf5da31c243e945d38bd7d7b65d8fe01d8dbb0aea8c18d517c285cc50c3245',
+      'fbcf5da31c243e945d38bd7d7b65d8fe01d8dbb0aea8c18d517c285cc50c3245',
+      'a506611a7081586a836034f5578ed58cb0226a0a4c043390138cc16ab1ef882b',
       'a506611a7081586a836034f5578ed58cb0226a0a4c043390138cc16ab1ef882b',
     ]);
   });
@@ -151,6 +180,7 @@ describe('Indiana courts part', () => {
       IN_COURT_PARTISAN,
       IN_COURT_NONPARTISAN,
       IN_COURT_RETENTION,
+      IN_COURT_MARION_RETENTION,
     ]);
     for (const id of [...inCourtsPart.schedules, ...inCourtsPart.trackSets]) {
       expect(id.startsWith('in_court_'), id).toBe(true);
@@ -197,31 +227,106 @@ describe('Indiana courts part', () => {
         ]);
       }
     }
-    // No paper but the sitting judge's statement: no plan for a retention question.
+    // A retention question's only paper is the sitting judge's statement: no plan for it.
     expect(rules.runPlan('trial-judge', 'incumbent', '2026-01-01')).toBeNull();
     expect(rules.runPlan('state-appellate-judge', null, '2026-01-01')).toBeNull();
     expect(rules.runPlan('trial-judge', 'party_primary', '2021-12-31')).toBeNull();
   });
 
-  it('retention has no track', () => {
-    // The Court of Appeals' Fourth District, on the 2026 ballot (the Judicial Branch's list).
+  it('retention contests are retention', () => {
+    // The Court of Appeals' Fourth District, on the 2026 ballot (the Judicial Branch's list): one
+    // yes-or-no question, no party, and the judge's statement with the Secretary of State.
     const appeals = office(APPEALS_FOURTH_DISTRICT_JUDGE, 'appeals');
     const [retention, ...more] = rules.contests({ office: appeals, year: 2026 });
     expect(more).toEqual([]);
-    expect([retention?.date, retention?.kind, retention?.party]).toEqual([
-      '2026-11-03',
-      'retention',
-      null,
-    ]);
+    expect([retention?.date, retention?.kind, retention?.party, retention?.electsOutright]).toEqual(
+      ['2026-11-03', 'retention', null, false],
+    );
     expect(retention?.dateCitation.sourceUrl).toBe('https://www.in.gov/courts/retention');
-    expect(rules.filingTracks({ office: appeals, contest: general('2026-11-03') })).toEqual([]);
+    const statement = (o: OfficeRef, date: string) =>
+      rules
+        .filingTracks({ office: o, contest: { date, kind: 'retention', party: null } })
+        .map((t) => [
+          t.track,
+          t.opensOn?.value ?? null,
+          t.closesOn.value,
+          t.closesTime?.value ?? null,
+          t.whereToFile?.value ?? null,
+          t.closesOn.citation.citation,
+        ]);
+    expect(statement(appeals, '2026-11-03')).toEqual([
+      [
+        'incumbent',
+        null,
+        '2026-07-15',
+        '12:00',
+        'the Indiana Secretary of State',
+        'IC 33-24-2-2; IC 33-25-2-2',
+      ],
+    ]);
+    // A Lake Superior Court judge files with the Secretary of State by the same day.
     const lake = office(inYear(LAKE_SUPERIOR_JUDGE, 2026), 'lake');
-    expect(
-      rules.filingTracks({
-        office: lake,
-        contest: { date: '2026-11-03', kind: 'retention', party: null },
-      }),
-    ).toEqual([]);
+    const [lakeRetention] = rules.contests({ office: lake, year: 2026 });
+    expect([lakeRetention?.kind, lakeRetention?.party]).toEqual(['retention', null]);
+    expect(statement(lake, '2026-11-03')).toEqual([
+      [
+        'incumbent',
+        null,
+        '2026-07-15',
+        '12:00',
+        'the Indiana Secretary of State',
+        'IC 33-33-45-42; IC 33-33-71-43',
+      ],
+    ]);
+    // A Marion Superior Court judge files with the clerk and the Secretary of State in the
+    // primary's declaration window.
+    const marion = office(inYear(MARION_SUPERIOR_JUDGE, 2026), 'marion');
+    expect(rules.contests({ office: marion, year: 2026 }).map((c) => c.kind)).toEqual([
+      'retention',
+    ]);
+    expect(statement(marion, '2026-11-03')).toEqual([
+      [
+        'incumbent',
+        '2026-01-07',
+        '2026-02-06',
+        '12:00',
+        'the Indiana Secretary of State and the Marion County circuit court clerk',
+        'IC 33-33-49-13.3; IC 3-8-2-4',
+      ],
+    ]);
+    // July 15, 2034 is a Saturday: the statement is due on Monday, July 17.
+    expect(statement(appeals, '2034-11-07')[0]?.[2]).toBe('2034-07-17');
+    // A retention track set gives nothing for a contest that is not a retention question.
+    expect(rules.filingTracks({ office: appeals, contest: general('2026-11-03') })).toEqual([]);
+    expect(rules.filingTracks({ office: marion, contest: general('2026-11-03') })).toEqual([]);
+  });
+
+  it('no retention without an anchored year', () => {
+    // The Court of Appeals' Fourth District has no calendar year but 2026, and no derived cycle:
+    // no question in any other year, so it reads "not known yet".
+    const appeals = office(APPEALS_FOURTH_DISTRICT_JUDGE, 'appeals');
+    const marion = office(MARION_SUPERIOR_JUDGE, 'marion');
+    for (let year = 2022; year <= 2040; year += 1) {
+      const appealsContests = rules.contests({ office: appeals, year });
+      expect(appealsContests.length, `appeals ${String(year)}`).toBe(year === 2026 ? 1 : 0);
+      expect(rules.contests({ office: marion, year }), `marion ${String(year)}`).toEqual([]);
+    }
+  });
+
+  it('judicial contests follow their cycle', () => {
+    // A circuit seat whose derived cycle elects it in 2026 and every sixth year after: a primary of
+    // each major party and the general in those years, and nothing in the years between.
+    const circuit = office(inYear(CIRCUIT_JUDGE, 2026), 'circuit');
+    const kinds = (year: number) => rules.contests({ office: circuit, year }).map((c) => c.kind);
+    expect(kinds(2026)).toEqual(['primary', 'primary', 'general']);
+    expect(kinds(2032)).toEqual(['primary', 'primary', 'general']);
+    for (const year of [2024, 2028, 2030]) {
+      expect(kinds(year), String(year)).toEqual([]);
+    }
+    // A Lake Superior Court seat on the same cycle stands for retention in those years only.
+    const lake = office(inYear(LAKE_SUPERIOR_JUDGE, 2026), 'lake');
+    expect(rules.contests({ office: lake, year: 2032 }).map((c) => c.kind)).toEqual(['retention']);
+    expect(rules.contests({ office: lake, year: 2028 })).toEqual([]);
   });
 
   it('the Supreme Court stands in the years the calendars name, and else in its derived cycle', () => {

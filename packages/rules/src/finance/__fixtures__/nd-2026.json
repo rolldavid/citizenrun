@@ -1,0 +1,71 @@
+{
+  "jurisdiction": "ND",
+  "cycle": 2026,
+  "calendar": "read",
+  "sources": [
+    {
+      "id": "statute",
+      "title": "N.D.C.C. chapter 16.1-08.1: Campaign Contribution Statements",
+      "url": "https://ndlegis.gov/cencode/t16-1c08-1.pdf",
+      "retrievedOn": "2026-12-09",
+      "sha256": "59abdc3c7e7a6b2b0407ee9f084be649095fd9d6be55730fe50a12baf6658403"
+    },
+    {
+      "id": "calendar",
+      "title": "Reporting Due Dates",
+      "url": "https://www.sos.nd.gov/elections/campaign-finance-statement-interests/reporting-due-dates",
+      "retrievedOn": "2026-12-09",
+      "sha256": "e8067163cc852fd0d889150f2c7cd8bbd750005fa0263fa347283e1f40a8c7f0"
+    }
+  ],
+  "reports": [
+    {
+      "source": "calendar",
+      "label": "2025 Year-End Statement",
+      "state": null,
+      "rule": "nd_year_end_state",
+      "election": null,
+      "dueOn": "2026-01-31",
+      "periodEnd": "2025-12-31",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "Pre-Primary (Candidates/Committees)",
+      "state": null,
+      "rule": "nd_pre_primary_state",
+      "election": {
+        "date": "2026-06-09",
+        "kind": "primary"
+      },
+      "dueOn": "2026-05-08",
+      "periodEnd": "2026-04-30",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "Pre-General (Candidates/Committees)",
+      "state": null,
+      "rule": "nd_pre_general_state",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-10-02",
+      "periodEnd": "2026-09-24",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "2026 Year-End Statement",
+      "state": null,
+      "rule": "nd_year_end_state",
+      "election": null,
+      "dueOn": "2027-01-31",
+      "periodEnd": "2026-12-31",
+      "recorded": {}
+    }
+  ],
+  "notModeled": [],
+  "conflicts": []
+}

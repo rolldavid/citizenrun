@@ -2,6 +2,8 @@
 // parties file's rows from the party keys those rows name (B-parties, D-944).
 import { BPartySchema } from '@citizenrun/shared';
 import type {
+  BCampaignLink,
+  BCommitteeMembership,
   BDistrict,
   BDistrictFallback,
   BDistrictRegistration,
@@ -9,10 +11,12 @@ import type {
   BElectorContest,
   BFiling,
   BFilingTrack,
+  BFinanceReportDeadline,
   BForm,
   BGeometry,
   BGivenNameAlias,
   BJurisdiction,
+  BLegislativeCommittee,
   BOffice,
   BOfficePower,
   BOfficeholder,
@@ -32,6 +36,7 @@ import type { PartyAliases, PrintedPartyLabel } from '../lib/party.ts';
 import type { StageId, StageMeta } from '../lib/runner.ts';
 import type { OfficeRefRow } from '../stages/shared/office-ref.ts';
 import type { AssetRow, BundleInputs, StateInputs } from './inputs.ts';
+import { appendAll } from '../lib/arrays.ts';
 
 /** The rows of the full-bundle files of revisions 0 to 2. */
 export type AssembledRows = {
@@ -52,6 +57,14 @@ export type AssembledRows = {
   forms: BForm[];
   /** Stage 7's registered voters (B-district_registrations), written from revision 11; sorted by key. */
   district_registrations?: BDistrictRegistration[];
+  /** The finance-reports stage's report deadlines (B-finance_report_deadlines), written from revision 15; sorted by key. */
+  finance_report_deadlines?: BFinanceReportDeadline[];
+  /** The campaign-links stage's links (B-campaign_links), written from revision 15; sorted by key. */
+  campaign_links?: BCampaignLink[];
+  /** Stage 9's Open States legislative committees, written from revision 17; sorted by key. */
+  legislative_committees?: BLegislativeCommittee[];
+  /** Stage 9's Open States committee memberships, written from revision 17; sorted by key. */
+  committee_memberships?: BCommitteeMembership[];
 };
 
 /** The files a full bundle carries, in BundleFileNameSchema's order; a writer emits those of its revision (filesOfRevision). */
@@ -171,6 +184,10 @@ export function emptyRows(): AssembledRows {
     search_synonyms: [],
     forms: [],
     district_registrations: [],
+    finance_report_deadlines: [],
+    campaign_links: [],
+    legislative_committees: [],
+    committee_memberships: [],
   };
 }
 
@@ -186,19 +203,38 @@ export function combineRows(
   const out = emptyRows();
   for (const { rows } of states) {
     for (const file of FULL_FILES) {
-      (out[file] as unknown[]).push(...rows[file]);
+      appendAll(out[file] as unknown[], rows[file]);
     }
   }
   const registrations = states.flatMap(({ rows }) => rows.district_registrations ?? []);
   out.district_registrations = registrations.sort((a, b) => byteOrder(a.source_key, b.source_key));
-  out.given_name_aliases.push(...givenNameAliases);
-  out.power_phrases.push(...(national.powerPhrases ?? []));
-  out.search_synonyms.push(...(national.searchSynonyms ?? []));
+  out.finance_report_deadlines = uniqueByKey(
+    states.flatMap(({ rows }) => rows.finance_report_deadlines ?? []),
+  );
+  out.campaign_links = uniqueByKey(states.flatMap(({ rows }) => rows.campaign_links ?? []));
+  out.legislative_committees = uniqueByKey(
+    states.flatMap(({ rows }) => rows.legislative_committees ?? []),
+  );
+  out.committee_memberships = uniqueByKey(
+    states.flatMap(({ rows }) => rows.committee_memberships ?? []),
+  );
+  appendAll(out.given_name_aliases, givenNameAliases);
+  appendAll(out.power_phrases, national.powerPhrases ?? []);
+  appendAll(out.search_synonyms, national.searchSynonyms ?? []);
   return out;
 }
 
 function byteOrder(a: string, b: string): number {
   return Buffer.compare(Buffer.from(a, 'utf8'), Buffer.from(b, 'utf8'));
+}
+
+/** One row per source key, the first kept, sorted by key: a row two states' outputs carry is written once. */
+function uniqueByKey<T extends { readonly source_key: string }>(rows: readonly T[]): T[] {
+  const byKey = new Map<string, T>();
+  for (const row of rows) {
+    if (!byKey.has(row.source_key)) byKey.set(row.source_key, row);
+  }
+  return [...byKey.values()].sort((a, b) => byteOrder(a.source_key, b.source_key));
 }
 
 type Origins = Map<string, { origin: StageId; finishedAt: string }>;
@@ -270,6 +306,9 @@ function assembleState(input: StateInputs): {
   rows.district_registrations = [...(input.registration?.district_registrations ?? [])].sort(
     (a, b) => byteOrder(a.source_key, b.source_key),
   );
+  // The state's report deadlines and campaign links, as their stages wrote them, sorted by key.
+  rows.finance_report_deadlines = uniqueByKey(input.financeReports?.finance_report_deadlines ?? []);
+  rows.campaign_links = uniqueByKey(input.campaignLinks?.campaign_links ?? []);
 
   // People: stage 2's people, plus every stage 9 person a kept stage 9 holder names (statewide
   // holders and the `roster:` people of stage 6's rosters alike).
@@ -294,6 +333,15 @@ function assembleState(input: StateInputs): {
   ];
   rows.person_aliases = s09.person_aliases.filter((alias) => members.has(alias.person_key));
   rows.officeholders = [...known.officeholders, ...coops.officeholders, ...keptHolders];
+  const committeeRows = s09.legislative_committees ?? [];
+  const committeeKeys = new Set(committeeRows.map((c) => c.source_key));
+  const statePeopleKeys = new Set(rows.people.map((p) => p.source_key));
+  rows.legislative_committees = committeeRows.map((c) =>
+    c.parent_key !== null && !committeeKeys.has(c.parent_key) ? { ...c, parent_key: null } : c,
+  );
+  rows.committee_memberships = (s09.committee_memberships ?? []).filter(
+    (m) => committeeKeys.has(m.committee_key) && statePeopleKeys.has(m.person_key),
+  );
 
   // Stage 9b's local holders beside stage 9's (PIPE-local-bodies): a holder of an office in the
   // bundle, and the person it names; a person key another stage already wrote keeps that row.
@@ -307,12 +355,14 @@ function assembleState(input: StateInputs): {
       (person) => named.has(person.source_key) && !written.has(person.source_key),
     );
     const added = new Set(localPeople.map((person) => person.source_key));
-    rows.people.push(...record(origins, 'people', localPeople, 's09-local', local.meta));
-    rows.person_aliases.push(
-      ...local.person_aliases.filter((alias) => added.has(alias.person_key)),
+    appendAll(rows.people, record(origins, 'people', localPeople, 's09-local', local.meta));
+    appendAll(
+      rows.person_aliases,
+      local.person_aliases.filter((alias) => added.has(alias.person_key)),
     );
-    rows.officeholders.push(
-      ...record(origins, 'officeholders', localHolders, 's09-local', local.meta),
+    appendAll(
+      rows.officeholders,
+      record(origins, 'officeholders', localHolders, 's09-local', local.meta),
     );
   }
 
@@ -335,12 +385,14 @@ function assembleState(input: StateInputs): {
       (person) => named.has(person.source_key) && !written.has(person.source_key),
     );
     const added = new Set(derivedPeople.map((person) => person.source_key));
-    rows.people.push(...record(origins, 'people', derivedPeople, 's10-derive', derive.meta));
-    rows.person_aliases.push(
-      ...derive.person_aliases.filter((alias) => added.has(alias.person_key)),
+    appendAll(rows.people, record(origins, 'people', derivedPeople, 's10-derive', derive.meta));
+    appendAll(
+      rows.person_aliases,
+      derive.person_aliases.filter((alias) => added.has(alias.person_key)),
     );
-    rows.officeholders.push(
-      ...record(origins, 'officeholders', derivedHolders, 's10-derive', derive.meta),
+    appendAll(
+      rows.officeholders,
+      record(origins, 'officeholders', derivedHolders, 's10-derive', derive.meta),
     );
   }
 

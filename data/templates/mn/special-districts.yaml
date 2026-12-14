@@ -108,11 +108,26 @@ special_districts:
           quote: 'Their successors shall be elected for terms of four years commencing on the first Monday in January and until a successor is elected or appointed and has qualified.'
           citation: 'Minn. Stat. 103C.315, subd. 2'
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: 'mon' }, year_offset: 1 }
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/103C.315'
+          quote: 'Their successors shall be elected for terms of four years commencing on the first Monday in January and until a successor is elected or appointed and has qualified.'
+          citation: 'Minn. Stat. 103C.315, subd. 2'
         schedule: 'mn_district_swcd'
         track_set: 'mn_district_county_filing'
         partisan: null
-        powers: []
-        pay: null
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/103C.331'
+            quote: 'A district may initiate, construct, operate, and maintain water and soil resource management practices, projects, programs, and systems within the boundaries of the district and use, supplement, or otherwise coordinate contributions from state, federal, Tribal, or local governments and private entities for similar purposes.'
+            citation: 'Minn. Stat. 103C.331, subd. 21'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/103C.321'
+            quote: 'The district board may employ technical experts and other officers, agents, and employees, permanent and temporary, as the board may require. The supervisors shall determine their qualifications, duties, and compensation.'
+            citation: 'Minn. Stat. 103C.321, subd. 2'
+        pay: { local: true }
         pay_range: null
         benefits: null
         eligibility:
@@ -153,11 +168,26 @@ special_districts:
           quote: 'Their successors shall be elected for terms of four years commencing on the first Monday in January and until a successor is elected or appointed and has qualified.'
           citation: 'Minn. Stat. 103C.315, subd. 2'
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: 'mon' }, year_offset: 1 }
+          source_url: 'https://www.revisor.mn.gov/statutes/cite/103C.315'
+          quote: 'Their successors shall be elected for terms of four years commencing on the first Monday in January and until a successor is elected or appointed and has qualified.'
+          citation: 'Minn. Stat. 103C.315, subd. 2'
         schedule: 'mn_district_swcd'
         track_set: 'mn_district_county_filing'
         partisan: null
-        powers: []
-        pay: null
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/103C.331'
+            quote: 'A district may initiate, construct, operate, and maintain water and soil resource management practices, projects, programs, and systems within the boundaries of the district and use, supplement, or otherwise coordinate contributions from state, federal, Tribal, or local governments and private entities for similar purposes.'
+            citation: 'Minn. Stat. 103C.331, subd. 21'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/103C.321'
+            quote: 'The district board may employ technical experts and other officers, agents, and employees, permanent and temporary, as the board may require. The supervisors shall determine their qualifications, duties, and compensation.'
+            citation: 'Minn. Stat. 103C.321, subd. 2'
+        pay: { local: true }
         pay_range: null
         benefits: null
         eligibility:
@@ -217,7 +247,17 @@ special_districts:
           source_url: 'https://www.revisor.mn.gov/statutes/cite/383B.68'
           quote: 'One park district commissioner shall be elected without party designation from each of the districts established pursuant to subdivision 4.'
           citation: 'Minn. Stat. 383B.68, subd. 3'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/383B.73'
+            quote: 'the board of park district commissioners may levy taxes on all the taxable property in the county and park district at a rate not exceeding 0.03224 percent of estimated market value.'
+            citation: 'Minn. Stat. 383B.73, subd. 1'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/398.10'
+            quote: 'The board shall have power to appoint such officers, agents, and employees as it deems necessary for the proper administration of the district. The officers, agents, and employees shall perform such duties and receive such compensation as the board may determine and shall be removable at the pleasure of the board.'
+            citation: 'Minn. Stat. 398.10 (applied to the district by 383B.71)'
         pay: { local: true }
         pay_range: null
         benefits: null
@@ -263,7 +303,17 @@ special_districts:
           source_url: 'https://www.revisor.mn.gov/statutes/cite/383B.68'
           quote: 'One park district commissioner shall be elected without party designation from each of the districts established pursuant to subdivision 4.'
           citation: 'Minn. Stat. 383B.68, subd. 3'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/383B.73'
+            quote: 'the board of park district commissioners may levy taxes on all the taxable property in the county and park district at a rate not exceeding 0.03224 percent of estimated market value.'
+            citation: 'Minn. Stat. 383B.73, subd. 1'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/398.10'
+            quote: 'The board shall have power to appoint such officers, agents, and employees as it deems necessary for the proper administration of the district. The officers, agents, and employees shall perform such duties and receive such compensation as the board may determine and shall be removable at the pleasure of the board.'
+            citation: 'Minn. Stat. 398.10 (applied to the district by 383B.71)'
         pay: { local: true }
         pay_range: null
         benefits: null
@@ -309,7 +359,17 @@ special_districts:
           source_url: 'https://www.revisor.mn.gov/statutes/cite/383B.68'
           quote: 'One park district commissioner shall be elected without party designation from each of the districts established pursuant to subdivision 4.'
           citation: 'Minn. Stat. 383B.68, subd. 3'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/383B.73'
+            quote: 'the board of park district commissioners may levy taxes on all the taxable property in the county and park district at a rate not exceeding 0.03224 percent of estimated market value.'
+            citation: 'Minn. Stat. 383B.73, subd. 1'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/398.10'
+            quote: 'The board shall have power to appoint such officers, agents, and employees as it deems necessary for the proper administration of the district. The officers, agents, and employees shall perform such duties and receive such compensation as the board may determine and shall be removable at the pleasure of the board.'
+            citation: 'Minn. Stat. 398.10 (applied to the district by 383B.71)'
         pay: { local: true }
         pay_range: null
         benefits: null
@@ -355,7 +415,17 @@ special_districts:
           source_url: 'https://www.revisor.mn.gov/statutes/cite/383B.68'
           quote: 'One park district commissioner shall be elected without party designation from each of the districts established pursuant to subdivision 4.'
           citation: 'Minn. Stat. 383B.68, subd. 3'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/383B.73'
+            quote: 'the board of park district commissioners may levy taxes on all the taxable property in the county and park district at a rate not exceeding 0.03224 percent of estimated market value.'
+            citation: 'Minn. Stat. 383B.73, subd. 1'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/398.10'
+            quote: 'The board shall have power to appoint such officers, agents, and employees as it deems necessary for the proper administration of the district. The officers, agents, and employees shall perform such duties and receive such compensation as the board may determine and shall be removable at the pleasure of the board.'
+            citation: 'Minn. Stat. 398.10 (applied to the district by 383B.71)'
         pay: { local: true }
         pay_range: null
         benefits: null
@@ -401,7 +471,17 @@ special_districts:
           source_url: 'https://www.revisor.mn.gov/statutes/cite/383B.68'
           quote: 'One park district commissioner shall be elected without party designation from each of the districts established pursuant to subdivision 4.'
           citation: 'Minn. Stat. 383B.68, subd. 3'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/383B.73'
+            quote: 'the board of park district commissioners may levy taxes on all the taxable property in the county and park district at a rate not exceeding 0.03224 percent of estimated market value.'
+            citation: 'Minn. Stat. 383B.73, subd. 1'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://www.revisor.mn.gov/statutes/cite/398.10'
+            quote: 'The board shall have power to appoint such officers, agents, and employees as it deems necessary for the proper administration of the district. The officers, agents, and employees shall perform such duties and receive such compensation as the board may determine and shall be removable at the pleasure of the board.'
+            citation: 'Minn. Stat. 398.10 (applied to the district by 383B.71)'
         pay: { local: true }
         pay_range: null
         benefits: null

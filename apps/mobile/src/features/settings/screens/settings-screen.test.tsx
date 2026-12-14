@@ -38,6 +38,7 @@ const ROWS = [
   'settings.row-notifications',
   'settings.row-calendar',
   'settings.row-privacy',
+  'settings.row-blocked',
   'settings.row-appearance',
   'settings.row-export',
   'settings.row-delete-account',
@@ -115,6 +116,21 @@ describe('SettingsScreenView', () => {
     expect(dangerTitles).toEqual(['settings.row-delete-account']);
 
     expect(root.textContent).toContain('Version 1.0.0');
+  });
+
+  it('the blocked accounts row opens its screen', () => {
+    const root = draw(fixtures.settingsDefault);
+    const blocked = screen.getByTestId('settings.row-blocked');
+    expect(screen.getByRole('link', { name: 'Blocked accounts' })).toBe(blocked);
+    expect(blocked.getAttribute('href')).toBe('/settings/blocked');
+    // After Privacy, in the same group.
+    const ids = rowIds(root);
+    expect(ids.indexOf('settings.row-blocked')).toBe(ids.indexOf('settings.row-privacy') + 1);
+    expect(screen.getByTestId('settings.row-privacy').getAttribute('href')).toBe(
+      '/settings/privacy',
+    );
+    const privacy = screen.getByTestId('settings.row-privacy');
+    expect(privacy.parentElement?.contains(blocked)).toBe(true);
   });
 
   it('the alerts rows open their screens', () => {

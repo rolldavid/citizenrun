@@ -56,8 +56,29 @@ government_types:
           source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-557'
           quote: 'All elective city, village, and school officers shall be nominated and elected on a nonpartisan ballot unless a city or village provides for a partisan ballot by ordinance.'
           citation: 'Neb. Rev. Stat. 32-557'
-        powers: []
-        pay: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-501'
+            quote: 'The school board or board of education of a Class I, II, III, or IV school district shall have the care and custody of the schoolhouse and other property of the district and shall have authority to hire a superintendent and the required number of teachers and other necessary personnel.'
+            citation: 'Neb. Rev. Stat. 79-501'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-1084'
+            quote: 'For Class I, II, or III school districts that are not members of a learning community, the county board shall levy and collect such taxes as are necessary to provide the amount of revenue from property taxes as indicated by all the data contained in the budget and the certificate prescribed by this section'
+            citation: 'Neb. Rev. Stat. 79-1084'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-594'
+            quote: 'The school board in a Class I, II, III, or IV school district may also elect at any regular meeting one superintendent of public instruction with such salary as the board deems best and may enter into contract with him or her at its discretion, for a term not to exceed three years.'
+            citation: 'Neb. Rev. Stat. 79-594'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-520'
+          quote: 'No member of the board, except the secretary, shall accept or receive any compensation for services performed in discharging the duties of his or her office.'
+          citation: 'Neb. Rev. Stat. 79-520'
         pay_range: null
         benefits: null
         eligibility:
@@ -103,6 +124,17 @@ government_types:
           quote: 'shall serve terms of four years or until their successors are elected and qualified.'
           citation: 'Neb. Rev. Stat. 32-545(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-545'
+          quote: 'Thereafter, all members shall be nominated at the statewide primary election and elected at the statewide general election, shall take office on the first Monday in January following their election, and shall serve terms of four years or until their successors are elected and qualified.'
+          citation: 'Neb. Rev. Stat. 32-545(2)'
         schedule: 'ne_school_omaha'
         track_set: 'ne_school_nonpartisan'
         partisan:
@@ -110,7 +142,22 @@ government_types:
           source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-545'
           quote: 'Candidates for election to such board of education shall be nominated upon the nonpartisan ballot.'
           citation: 'Neb. Rev. Stat. 32-545(2)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-522'
+            quote: 'The board of education of a Class V school district has power to select its own officers and make its rules and regulations.'
+            citation: 'Neb. Rev. Stat. 79-522'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-1086'
+            quote: 'The county board of equalization shall levy the rate of tax so reported and demanded by the board of education and collect the tax in the same manner as other taxes are levied and collected.'
+            citation: 'Neb. Rev. Stat. 79-1086(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-567'
+            quote: 'The members of the board of education may also select from outside their own members one superintendent of public schools, one secretary, one treasurer, and such other officers as the board may deem necessary for the administration of the affairs of the school district, at such salary as the board may deem just, and in their discretion they may enter into contracts with such officers for terms of not to exceed three years.'
+            citation: 'Neb. Rev. Stat. 79-567'
         pay: null
         pay_range: null
         benefits: null
@@ -167,6 +214,17 @@ government_types:
           quote: 'shall serve terms of four years or until their successors are elected and qualified.'
           citation: 'Neb. Rev. Stat. 32-545(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-545'
+          quote: 'Thereafter, all members shall be nominated at the statewide primary election and elected at the statewide general election, shall take office on the first Monday in January following their election, and shall serve terms of four years or until their successors are elected and qualified.'
+          citation: 'Neb. Rev. Stat. 32-545(2)'
         schedule: 'ne_school_omaha'
         track_set: 'ne_school_nonpartisan'
         partisan:
@@ -174,7 +232,22 @@ government_types:
           source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-545'
           quote: 'Candidates for election to such board of education shall be nominated upon the nonpartisan ballot.'
           citation: 'Neb. Rev. Stat. 32-545(2)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-522'
+            quote: 'The board of education of a Class V school district has power to select its own officers and make its rules and regulations.'
+            citation: 'Neb. Rev. Stat. 79-522'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-1086'
+            quote: 'The county board of equalization shall levy the rate of tax so reported and demanded by the board of education and collect the tax in the same manner as other taxes are levied and collected.'
+            citation: 'Neb. Rev. Stat. 79-1086(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-567'
+            quote: 'The members of the board of education may also select from outside their own members one superintendent of public schools, one secretary, one treasurer, and such other officers as the board may deem necessary for the administration of the affairs of the school district, at such salary as the board may deem just, and in their discretion they may enter into contracts with such officers for terms of not to exceed three years.'
+            citation: 'Neb. Rev. Stat. 79-567'
         pay: null
         pay_range: null
         benefits: null
@@ -231,6 +304,17 @@ government_types:
           quote: 'shall serve terms of four years or until their successors are elected and qualified.'
           citation: 'Neb. Rev. Stat. 32-545(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-545'
+          quote: 'Thereafter, all members shall be nominated at the statewide primary election and elected at the statewide general election, shall take office on the first Monday in January following their election, and shall serve terms of four years or until their successors are elected and qualified.'
+          citation: 'Neb. Rev. Stat. 32-545(2)'
         schedule: 'ne_school_omaha'
         track_set: 'ne_school_nonpartisan'
         partisan:
@@ -238,7 +322,22 @@ government_types:
           source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-545'
           quote: 'Candidates for election to such board of education shall be nominated upon the nonpartisan ballot.'
           citation: 'Neb. Rev. Stat. 32-545(2)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-522'
+            quote: 'The board of education of a Class V school district has power to select its own officers and make its rules and regulations.'
+            citation: 'Neb. Rev. Stat. 79-522'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-1086'
+            quote: 'The county board of equalization shall levy the rate of tax so reported and demanded by the board of education and collect the tax in the same manner as other taxes are levied and collected.'
+            citation: 'Neb. Rev. Stat. 79-1086(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-567'
+            quote: 'The members of the board of education may also select from outside their own members one superintendent of public schools, one secretary, one treasurer, and such other officers as the board may deem necessary for the administration of the affairs of the school district, at such salary as the board may deem just, and in their discretion they may enter into contracts with such officers for terms of not to exceed three years.'
+            citation: 'Neb. Rev. Stat. 79-567'
         pay: null
         pay_range: null
         benefits: null
@@ -295,6 +394,17 @@ government_types:
           quote: 'shall serve terms of four years or until their successors are elected and qualified.'
           citation: 'Neb. Rev. Stat. 32-545(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-545'
+          quote: 'Thereafter, all members shall be nominated at the statewide primary election and elected at the statewide general election, shall take office on the first Monday in January following their election, and shall serve terms of four years or until their successors are elected and qualified.'
+          citation: 'Neb. Rev. Stat. 32-545(2)'
         schedule: 'ne_school_omaha'
         track_set: 'ne_school_nonpartisan'
         partisan:
@@ -302,7 +412,22 @@ government_types:
           source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-545'
           quote: 'Candidates for election to such board of education shall be nominated upon the nonpartisan ballot.'
           citation: 'Neb. Rev. Stat. 32-545(2)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-522'
+            quote: 'The board of education of a Class V school district has power to select its own officers and make its rules and regulations.'
+            citation: 'Neb. Rev. Stat. 79-522'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-1086'
+            quote: 'The county board of equalization shall levy the rate of tax so reported and demanded by the board of education and collect the tax in the same manner as other taxes are levied and collected.'
+            citation: 'Neb. Rev. Stat. 79-1086(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-567'
+            quote: 'The members of the board of education may also select from outside their own members one superintendent of public schools, one secretary, one treasurer, and such other officers as the board may deem necessary for the administration of the affairs of the school district, at such salary as the board may deem just, and in their discretion they may enter into contracts with such officers for terms of not to exceed three years.'
+            citation: 'Neb. Rev. Stat. 79-567'
         pay: null
         pay_range: null
         benefits: null
@@ -359,6 +484,17 @@ government_types:
           quote: 'shall serve terms of four years or until their successors are elected and qualified.'
           citation: 'Neb. Rev. Stat. 32-545(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-545'
+          quote: 'Thereafter, all members shall be nominated at the statewide primary election and elected at the statewide general election, shall take office on the first Monday in January following their election, and shall serve terms of four years or until their successors are elected and qualified.'
+          citation: 'Neb. Rev. Stat. 32-545(2)'
         schedule: 'ne_school_omaha'
         track_set: 'ne_school_nonpartisan'
         partisan:
@@ -366,7 +502,22 @@ government_types:
           source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-545'
           quote: 'Candidates for election to such board of education shall be nominated upon the nonpartisan ballot.'
           citation: 'Neb. Rev. Stat. 32-545(2)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-522'
+            quote: 'The board of education of a Class V school district has power to select its own officers and make its rules and regulations.'
+            citation: 'Neb. Rev. Stat. 79-522'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-1086'
+            quote: 'The county board of equalization shall levy the rate of tax so reported and demanded by the board of education and collect the tax in the same manner as other taxes are levied and collected.'
+            citation: 'Neb. Rev. Stat. 79-1086(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-567'
+            quote: 'The members of the board of education may also select from outside their own members one superintendent of public schools, one secretary, one treasurer, and such other officers as the board may deem necessary for the administration of the affairs of the school district, at such salary as the board may deem just, and in their discretion they may enter into contracts with such officers for terms of not to exceed three years.'
+            citation: 'Neb. Rev. Stat. 79-567'
         pay: null
         pay_range: null
         benefits: null
@@ -423,6 +574,17 @@ government_types:
           quote: 'shall serve terms of four years or until their successors are elected and qualified.'
           citation: 'Neb. Rev. Stat. 32-545(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-545'
+          quote: 'Thereafter, all members shall be nominated at the statewide primary election and elected at the statewide general election, shall take office on the first Monday in January following their election, and shall serve terms of four years or until their successors are elected and qualified.'
+          citation: 'Neb. Rev. Stat. 32-545(2)'
         schedule: 'ne_school_omaha'
         track_set: 'ne_school_nonpartisan'
         partisan:
@@ -430,7 +592,22 @@ government_types:
           source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-545'
           quote: 'Candidates for election to such board of education shall be nominated upon the nonpartisan ballot.'
           citation: 'Neb. Rev. Stat. 32-545(2)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-522'
+            quote: 'The board of education of a Class V school district has power to select its own officers and make its rules and regulations.'
+            citation: 'Neb. Rev. Stat. 79-522'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-1086'
+            quote: 'The county board of equalization shall levy the rate of tax so reported and demanded by the board of education and collect the tax in the same manner as other taxes are levied and collected.'
+            citation: 'Neb. Rev. Stat. 79-1086(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-567'
+            quote: 'The members of the board of education may also select from outside their own members one superintendent of public schools, one secretary, one treasurer, and such other officers as the board may deem necessary for the administration of the affairs of the school district, at such salary as the board may deem just, and in their discretion they may enter into contracts with such officers for terms of not to exceed three years.'
+            citation: 'Neb. Rev. Stat. 79-567'
         pay: null
         pay_range: null
         benefits: null
@@ -487,6 +664,17 @@ government_types:
           quote: 'shall serve terms of four years or until their successors are elected and qualified.'
           citation: 'Neb. Rev. Stat. 32-545(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-545'
+          quote: 'Thereafter, all members shall be nominated at the statewide primary election and elected at the statewide general election, shall take office on the first Monday in January following their election, and shall serve terms of four years or until their successors are elected and qualified.'
+          citation: 'Neb. Rev. Stat. 32-545(2)'
         schedule: 'ne_school_omaha'
         track_set: 'ne_school_nonpartisan'
         partisan:
@@ -494,7 +682,22 @@ government_types:
           source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-545'
           quote: 'Candidates for election to such board of education shall be nominated upon the nonpartisan ballot.'
           citation: 'Neb. Rev. Stat. 32-545(2)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-522'
+            quote: 'The board of education of a Class V school district has power to select its own officers and make its rules and regulations.'
+            citation: 'Neb. Rev. Stat. 79-522'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-1086'
+            quote: 'The county board of equalization shall levy the rate of tax so reported and demanded by the board of education and collect the tax in the same manner as other taxes are levied and collected.'
+            citation: 'Neb. Rev. Stat. 79-1086(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-567'
+            quote: 'The members of the board of education may also select from outside their own members one superintendent of public schools, one secretary, one treasurer, and such other officers as the board may deem necessary for the administration of the affairs of the school district, at such salary as the board may deem just, and in their discretion they may enter into contracts with such officers for terms of not to exceed three years.'
+            citation: 'Neb. Rev. Stat. 79-567'
         pay: null
         pay_range: null
         benefits: null
@@ -551,6 +754,17 @@ government_types:
           quote: 'shall serve terms of four years or until their successors are elected and qualified.'
           citation: 'Neb. Rev. Stat. 32-545(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-545'
+          quote: 'Thereafter, all members shall be nominated at the statewide primary election and elected at the statewide general election, shall take office on the first Monday in January following their election, and shall serve terms of four years or until their successors are elected and qualified.'
+          citation: 'Neb. Rev. Stat. 32-545(2)'
         schedule: 'ne_school_omaha'
         track_set: 'ne_school_nonpartisan'
         partisan:
@@ -558,7 +772,22 @@ government_types:
           source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-545'
           quote: 'Candidates for election to such board of education shall be nominated upon the nonpartisan ballot.'
           citation: 'Neb. Rev. Stat. 32-545(2)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-522'
+            quote: 'The board of education of a Class V school district has power to select its own officers and make its rules and regulations.'
+            citation: 'Neb. Rev. Stat. 79-522'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-1086'
+            quote: 'The county board of equalization shall levy the rate of tax so reported and demanded by the board of education and collect the tax in the same manner as other taxes are levied and collected.'
+            citation: 'Neb. Rev. Stat. 79-1086(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-567'
+            quote: 'The members of the board of education may also select from outside their own members one superintendent of public schools, one secretary, one treasurer, and such other officers as the board may deem necessary for the administration of the affairs of the school district, at such salary as the board may deem just, and in their discretion they may enter into contracts with such officers for terms of not to exceed three years.'
+            citation: 'Neb. Rev. Stat. 79-567'
         pay: null
         pay_range: null
         benefits: null
@@ -615,6 +844,17 @@ government_types:
           quote: 'shall serve terms of four years or until their successors are elected and qualified.'
           citation: 'Neb. Rev. Stat. 32-545(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-545'
+          quote: 'Thereafter, all members shall be nominated at the statewide primary election and elected at the statewide general election, shall take office on the first Monday in January following their election, and shall serve terms of four years or until their successors are elected and qualified.'
+          citation: 'Neb. Rev. Stat. 32-545(2)'
         schedule: 'ne_school_omaha'
         track_set: 'ne_school_nonpartisan'
         partisan:
@@ -622,7 +862,22 @@ government_types:
           source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-545'
           quote: 'Candidates for election to such board of education shall be nominated upon the nonpartisan ballot.'
           citation: 'Neb. Rev. Stat. 32-545(2)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-522'
+            quote: 'The board of education of a Class V school district has power to select its own officers and make its rules and regulations.'
+            citation: 'Neb. Rev. Stat. 79-522'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-1086'
+            quote: 'The county board of equalization shall levy the rate of tax so reported and demanded by the board of education and collect the tax in the same manner as other taxes are levied and collected.'
+            citation: 'Neb. Rev. Stat. 79-1086(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-567'
+            quote: 'The members of the board of education may also select from outside their own members one superintendent of public schools, one secretary, one treasurer, and such other officers as the board may deem necessary for the administration of the affairs of the school district, at such salary as the board may deem just, and in their discretion they may enter into contracts with such officers for terms of not to exceed three years.'
+            citation: 'Neb. Rev. Stat. 79-567'
         pay: null
         pay_range: null
         benefits: null
@@ -686,7 +941,22 @@ government_types:
           source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-544'
           quote: 'Candidates shall be nominated and elected upon a nonpartisan ballot.'
           citation: 'Neb. Rev. Stat. 32-544'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-501'
+            quote: 'The school board or board of education of a Class I, II, III, or IV school district shall have the care and custody of the schoolhouse and other property of the district and shall have authority to hire a superintendent and the required number of teachers and other necessary personnel.'
+            citation: 'Neb. Rev. Stat. 79-501'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-1085'
+            quote: 'The county board shall levy the rate of tax necessary to provide the amounts so reported by the board of education and collect such taxes in like manner as other taxes are levied and collected.'
+            citation: 'Neb. Rev. Stat. 79-1085'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-594'
+            quote: 'The school board in a Class I, II, III, or IV school district may also elect at any regular meeting one superintendent of public instruction with such salary as the board deems best and may enter into contract with him or her at its discretion, for a term not to exceed three years.'
+            citation: 'Neb. Rev. Stat. 79-594'
         pay: null
         pay_range: null
         benefits: null
@@ -740,7 +1010,22 @@ government_types:
           source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-544'
           quote: 'Candidates shall be nominated and elected upon a nonpartisan ballot.'
           citation: 'Neb. Rev. Stat. 32-544'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-501'
+            quote: 'The school board or board of education of a Class I, II, III, or IV school district shall have the care and custody of the schoolhouse and other property of the district and shall have authority to hire a superintendent and the required number of teachers and other necessary personnel.'
+            citation: 'Neb. Rev. Stat. 79-501'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-1085'
+            quote: 'The county board shall levy the rate of tax necessary to provide the amounts so reported by the board of education and collect such taxes in like manner as other taxes are levied and collected.'
+            citation: 'Neb. Rev. Stat. 79-1085'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-594'
+            quote: 'The school board in a Class I, II, III, or IV school district may also elect at any regular meeting one superintendent of public instruction with such salary as the board deems best and may enter into contract with him or her at its discretion, for a term not to exceed three years.'
+            citation: 'Neb. Rev. Stat. 79-594'
         pay: null
         pay_range: null
         benefits: null
@@ -794,7 +1079,22 @@ government_types:
           source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-544'
           quote: 'Candidates shall be nominated and elected upon a nonpartisan ballot.'
           citation: 'Neb. Rev. Stat. 32-544'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-501'
+            quote: 'The school board or board of education of a Class I, II, III, or IV school district shall have the care and custody of the schoolhouse and other property of the district and shall have authority to hire a superintendent and the required number of teachers and other necessary personnel.'
+            citation: 'Neb. Rev. Stat. 79-501'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-1085'
+            quote: 'The county board shall levy the rate of tax necessary to provide the amounts so reported by the board of education and collect such taxes in like manner as other taxes are levied and collected.'
+            citation: 'Neb. Rev. Stat. 79-1085'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-594'
+            quote: 'The school board in a Class I, II, III, or IV school district may also elect at any regular meeting one superintendent of public instruction with such salary as the board deems best and may enter into contract with him or her at its discretion, for a term not to exceed three years.'
+            citation: 'Neb. Rev. Stat. 79-594'
         pay: null
         pay_range: null
         benefits: null
@@ -848,7 +1148,22 @@ government_types:
           source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-544'
           quote: 'Candidates shall be nominated and elected upon a nonpartisan ballot.'
           citation: 'Neb. Rev. Stat. 32-544'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-501'
+            quote: 'The school board or board of education of a Class I, II, III, or IV school district shall have the care and custody of the schoolhouse and other property of the district and shall have authority to hire a superintendent and the required number of teachers and other necessary personnel.'
+            citation: 'Neb. Rev. Stat. 79-501'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-1085'
+            quote: 'The county board shall levy the rate of tax necessary to provide the amounts so reported by the board of education and collect such taxes in like manner as other taxes are levied and collected.'
+            citation: 'Neb. Rev. Stat. 79-1085'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-594'
+            quote: 'The school board in a Class I, II, III, or IV school district may also elect at any regular meeting one superintendent of public instruction with such salary as the board deems best and may enter into contract with him or her at its discretion, for a term not to exceed three years.'
+            citation: 'Neb. Rev. Stat. 79-594'
         pay: null
         pay_range: null
         benefits: null
@@ -902,7 +1217,22 @@ government_types:
           source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-544'
           quote: 'Candidates shall be nominated and elected upon a nonpartisan ballot.'
           citation: 'Neb. Rev. Stat. 32-544'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-501'
+            quote: 'The school board or board of education of a Class I, II, III, or IV school district shall have the care and custody of the schoolhouse and other property of the district and shall have authority to hire a superintendent and the required number of teachers and other necessary personnel.'
+            citation: 'Neb. Rev. Stat. 79-501'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-1085'
+            quote: 'The county board shall levy the rate of tax necessary to provide the amounts so reported by the board of education and collect such taxes in like manner as other taxes are levied and collected.'
+            citation: 'Neb. Rev. Stat. 79-1085'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-594'
+            quote: 'The school board in a Class I, II, III, or IV school district may also elect at any regular meeting one superintendent of public instruction with such salary as the board deems best and may enter into contract with him or her at its discretion, for a term not to exceed three years.'
+            citation: 'Neb. Rev. Stat. 79-594'
         pay: null
         pay_range: null
         benefits: null
@@ -956,7 +1286,22 @@ government_types:
           source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-544'
           quote: 'Candidates shall be nominated and elected upon a nonpartisan ballot.'
           citation: 'Neb. Rev. Stat. 32-544'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-501'
+            quote: 'The school board or board of education of a Class I, II, III, or IV school district shall have the care and custody of the schoolhouse and other property of the district and shall have authority to hire a superintendent and the required number of teachers and other necessary personnel.'
+            citation: 'Neb. Rev. Stat. 79-501'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-1085'
+            quote: 'The county board shall levy the rate of tax necessary to provide the amounts so reported by the board of education and collect such taxes in like manner as other taxes are levied and collected.'
+            citation: 'Neb. Rev. Stat. 79-1085'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-594'
+            quote: 'The school board in a Class I, II, III, or IV school district may also elect at any regular meeting one superintendent of public instruction with such salary as the board deems best and may enter into contract with him or her at its discretion, for a term not to exceed three years.'
+            citation: 'Neb. Rev. Stat. 79-594'
         pay: null
         pay_range: null
         benefits: null
@@ -1010,7 +1355,22 @@ government_types:
           source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-544'
           quote: 'Candidates shall be nominated and elected upon a nonpartisan ballot.'
           citation: 'Neb. Rev. Stat. 32-544'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-501'
+            quote: 'The school board or board of education of a Class I, II, III, or IV school district shall have the care and custody of the schoolhouse and other property of the district and shall have authority to hire a superintendent and the required number of teachers and other necessary personnel.'
+            citation: 'Neb. Rev. Stat. 79-501'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-1085'
+            quote: 'The county board shall levy the rate of tax necessary to provide the amounts so reported by the board of education and collect such taxes in like manner as other taxes are levied and collected.'
+            citation: 'Neb. Rev. Stat. 79-1085'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-594'
+            quote: 'The school board in a Class I, II, III, or IV school district may also elect at any regular meeting one superintendent of public instruction with such salary as the board deems best and may enter into contract with him or her at its discretion, for a term not to exceed three years.'
+            citation: 'Neb. Rev. Stat. 79-594'
         pay: null
         pay_range: null
         benefits: null
@@ -1067,8 +1427,29 @@ government_types:
           source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-515'
           quote: 'Board members shall be elected on the nonpartisan ballot.'
           citation: 'Neb. Rev. Stat. 32-515'
-        powers: []
-        pay: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-1226'
+            quote: 'The board of each educational service unit, prior to the levying of any tax as provided by law, shall prepare a budget for the operation and maintenance of the educational service unit for the ensuing year.'
+            citation: 'Neb. Rev. Stat. 79-1226'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-1225'
+            quote: 'After the adoption of its budget statement, the board for each educational service unit, except as provided in subsection (2) of this section, may levy a tax in the amount which it requires under its adopted budget statement to be received from taxation. The levy shall be subject to the limits established by section 77-3442.'
+            citation: 'Neb. Rev. Stat. 79-1225(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-1219'
+            quote: 'With the advice of the administrator, the board shall also employ and fix the compensation and duties of such professional and clerical assistants as shall be necessary.'
+            citation: 'Neb. Rev. Stat. 79-1219'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-1217'
+          quote: 'Members of the board shall receive no compensation for their services but shall be reimbursed for the expenses incurred in the performance of their duties under the Educational Service Units Act as provided in sections 81-1174 to 81-1177.'
+          citation: 'Neb. Rev. Stat. 79-1217(3)'
         pay_range: null
         benefits: null
         eligibility: []
@@ -1116,7 +1497,22 @@ government_types:
           source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-514'
           quote: 'Board members shall be elected on the nonpartisan ballot.'
           citation: 'Neb. Rev. Stat. 32-514'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=85-1511'
+            quote: '(1) Have general supervision, control, and operation of each community college within its jurisdiction;'
+            citation: 'Neb. Rev. Stat. 85-1511(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=85-1517'
+            quote: 'the board may certify to the county board of equalization of each county within the community college area a tax levy not to exceed two cents on each one hundred dollars on the taxable valuation of all property within the community college area, uniform throughout such area, for the purposes of paying off bonds issued under sections 85-1520 to 85-1527 and establishing a capital improvement and bond sinking fund as provided in section 85-1515.'
+            citation: 'Neb. Rev. Stat. 85-1517(2)(b)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=85-1511'
+            quote: '(3) Employ, for a period to be fixed by the board, executive officers, members of the faculty, and such other administrative officers and employees as may be necessary or appropriate and fix their salaries and duties;'
+            citation: 'Neb. Rev. Stat. 85-1511(3)'
         pay: null
         pay_range: null
         benefits: null
@@ -1175,7 +1571,22 @@ government_types:
           source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-514'
           quote: 'Board members shall be elected on the nonpartisan ballot.'
           citation: 'Neb. Rev. Stat. 32-514'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=85-1511'
+            quote: '(1) Have general supervision, control, and operation of each community college within its jurisdiction;'
+            citation: 'Neb. Rev. Stat. 85-1511(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=85-1517'
+            quote: 'the board may certify to the county board of equalization of each county within the community college area a tax levy not to exceed two cents on each one hundred dollars on the taxable valuation of all property within the community college area, uniform throughout such area, for the purposes of paying off bonds issued under sections 85-1520 to 85-1527 and establishing a capital improvement and bond sinking fund as provided in section 85-1515.'
+            citation: 'Neb. Rev. Stat. 85-1517(2)(b)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=85-1511'
+            quote: '(3) Employ, for a period to be fixed by the board, executive officers, members of the faculty, and such other administrative officers and employees as may be necessary or appropriate and fix their salaries and duties;'
+            citation: 'Neb. Rev. Stat. 85-1511(3)'
         pay: null
         pay_range: null
         benefits: null
@@ -1237,7 +1648,12 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-510'
       quote: 'The regents shall be elected on the nonpartisan ballot.'
       citation: 'Neb. Rev. Stat. 32-510'
-    powers: []
+    powers:
+      - power: 'public-employee-bargaining'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=85-106'
+        quote: '(2) To elect a president, vice presidents, chancellors, vice chancellors, deans, associate deans, assistant deans, directors, associate directors, assistant directors, professors, associate professors, assistant professors, instructors, other members of the faculty staff, and employees generally of the university and to provide for academic tenure for professors, associate professors, and assistant professors; (3) To prescribe the duties of such persons not inconsistent with section 85-1,105; (4) To fix their compensation;'
+        citation: 'Neb. Rev. Stat. 85-106(2)-(4)'
     pay:
       kind: 'none'
       amount_cents: 0
@@ -1284,7 +1700,12 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-510'
       quote: 'The regents shall be elected on the nonpartisan ballot.'
       citation: 'Neb. Rev. Stat. 32-510'
-    powers: []
+    powers:
+      - power: 'public-employee-bargaining'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=85-106'
+        quote: '(2) To elect a president, vice presidents, chancellors, vice chancellors, deans, associate deans, assistant deans, directors, associate directors, assistant directors, professors, associate professors, assistant professors, instructors, other members of the faculty staff, and employees generally of the university and to provide for academic tenure for professors, associate professors, and assistant professors; (3) To prescribe the duties of such persons not inconsistent with section 85-1,105; (4) To fix their compensation;'
+        citation: 'Neb. Rev. Stat. 85-106(2)-(4)'
     pay:
       kind: 'none'
       amount_cents: 0
@@ -1331,7 +1752,12 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-510'
       quote: 'The regents shall be elected on the nonpartisan ballot.'
       citation: 'Neb. Rev. Stat. 32-510'
-    powers: []
+    powers:
+      - power: 'public-employee-bargaining'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=85-106'
+        quote: '(2) To elect a president, vice presidents, chancellors, vice chancellors, deans, associate deans, assistant deans, directors, associate directors, assistant directors, professors, associate professors, assistant professors, instructors, other members of the faculty staff, and employees generally of the university and to provide for academic tenure for professors, associate professors, and assistant professors; (3) To prescribe the duties of such persons not inconsistent with section 85-1,105; (4) To fix their compensation;'
+        citation: 'Neb. Rev. Stat. 85-106(2)-(4)'
     pay:
       kind: 'none'
       amount_cents: 0
@@ -1378,7 +1804,12 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-510'
       quote: 'The regents shall be elected on the nonpartisan ballot.'
       citation: 'Neb. Rev. Stat. 32-510'
-    powers: []
+    powers:
+      - power: 'public-employee-bargaining'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=85-106'
+        quote: '(2) To elect a president, vice presidents, chancellors, vice chancellors, deans, associate deans, assistant deans, directors, associate directors, assistant directors, professors, associate professors, assistant professors, instructors, other members of the faculty staff, and employees generally of the university and to provide for academic tenure for professors, associate professors, and assistant professors; (3) To prescribe the duties of such persons not inconsistent with section 85-1,105; (4) To fix their compensation;'
+        citation: 'Neb. Rev. Stat. 85-106(2)-(4)'
     pay:
       kind: 'none'
       amount_cents: 0
@@ -1425,7 +1856,12 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-510'
       quote: 'The regents shall be elected on the nonpartisan ballot.'
       citation: 'Neb. Rev. Stat. 32-510'
-    powers: []
+    powers:
+      - power: 'public-employee-bargaining'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=85-106'
+        quote: '(2) To elect a president, vice presidents, chancellors, vice chancellors, deans, associate deans, assistant deans, directors, associate directors, assistant directors, professors, associate professors, assistant professors, instructors, other members of the faculty staff, and employees generally of the university and to provide for academic tenure for professors, associate professors, and assistant professors; (3) To prescribe the duties of such persons not inconsistent with section 85-1,105; (4) To fix their compensation;'
+        citation: 'Neb. Rev. Stat. 85-106(2)-(4)'
     pay:
       kind: 'none'
       amount_cents: 0
@@ -1472,7 +1908,12 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-510'
       quote: 'The regents shall be elected on the nonpartisan ballot.'
       citation: 'Neb. Rev. Stat. 32-510'
-    powers: []
+    powers:
+      - power: 'public-employee-bargaining'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=85-106'
+        quote: '(2) To elect a president, vice presidents, chancellors, vice chancellors, deans, associate deans, assistant deans, directors, associate directors, assistant directors, professors, associate professors, assistant professors, instructors, other members of the faculty staff, and employees generally of the university and to provide for academic tenure for professors, associate professors, and assistant professors; (3) To prescribe the duties of such persons not inconsistent with section 85-1,105; (4) To fix their compensation;'
+        citation: 'Neb. Rev. Stat. 85-106(2)-(4)'
     pay:
       kind: 'none'
       amount_cents: 0
@@ -1519,7 +1960,12 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-510'
       quote: 'The regents shall be elected on the nonpartisan ballot.'
       citation: 'Neb. Rev. Stat. 32-510'
-    powers: []
+    powers:
+      - power: 'public-employee-bargaining'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=85-106'
+        quote: '(2) To elect a president, vice presidents, chancellors, vice chancellors, deans, associate deans, assistant deans, directors, associate directors, assistant directors, professors, associate professors, assistant professors, instructors, other members of the faculty staff, and employees generally of the university and to provide for academic tenure for professors, associate professors, and assistant professors; (3) To prescribe the duties of such persons not inconsistent with section 85-1,105; (4) To fix their compensation;'
+        citation: 'Neb. Rev. Stat. 85-106(2)-(4)'
     pay:
       kind: 'none'
       amount_cents: 0
@@ -1566,7 +2012,12 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-510'
       quote: 'The regents shall be elected on the nonpartisan ballot.'
       citation: 'Neb. Rev. Stat. 32-510'
-    powers: []
+    powers:
+      - power: 'public-employee-bargaining'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=85-106'
+        quote: '(2) To elect a president, vice presidents, chancellors, vice chancellors, deans, associate deans, assistant deans, directors, associate directors, assistant directors, professors, associate professors, assistant professors, instructors, other members of the faculty staff, and employees generally of the university and to provide for academic tenure for professors, associate professors, and assistant professors; (3) To prescribe the duties of such persons not inconsistent with section 85-1,105; (4) To fix their compensation;'
+        citation: 'Neb. Rev. Stat. 85-106(2)-(4)'
     pay:
       kind: 'none'
       amount_cents: 0
@@ -1613,7 +2064,17 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-511'
       quote: 'The members shall be elected on the nonpartisan ballot.'
       citation: 'Neb. Rev. Stat. 32-511'
-    powers: []
+    powers:
+      - power: 'state-education-policy'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-318'
+        quote: "(i) approve general plans and adopt educational policies, standards, rules, and regulations for carrying out the board's responsibilities and those assigned to the State Department of Education by the Legislature;"
+        citation: 'Neb. Rev. Stat. 79-318(5)(i)'
+      - power: 'public-employee-bargaining'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-318'
+        quote: '(3) Upon recommendation of the commissioner, appoint and fix the compensation of all new professional positions in the department, including any deputy commissioners;'
+        citation: 'Neb. Rev. Stat. 79-318(3)'
     pay:
       kind: 'none'
       amount_cents: 0
@@ -1681,7 +2142,17 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-511'
       quote: 'The members shall be elected on the nonpartisan ballot.'
       citation: 'Neb. Rev. Stat. 32-511'
-    powers: []
+    powers:
+      - power: 'state-education-policy'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-318'
+        quote: "(i) approve general plans and adopt educational policies, standards, rules, and regulations for carrying out the board's responsibilities and those assigned to the State Department of Education by the Legislature;"
+        citation: 'Neb. Rev. Stat. 79-318(5)(i)'
+      - power: 'public-employee-bargaining'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-318'
+        quote: '(3) Upon recommendation of the commissioner, appoint and fix the compensation of all new professional positions in the department, including any deputy commissioners;'
+        citation: 'Neb. Rev. Stat. 79-318(3)'
     pay:
       kind: 'none'
       amount_cents: 0
@@ -1749,7 +2220,17 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-511'
       quote: 'The members shall be elected on the nonpartisan ballot.'
       citation: 'Neb. Rev. Stat. 32-511'
-    powers: []
+    powers:
+      - power: 'state-education-policy'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-318'
+        quote: "(i) approve general plans and adopt educational policies, standards, rules, and regulations for carrying out the board's responsibilities and those assigned to the State Department of Education by the Legislature;"
+        citation: 'Neb. Rev. Stat. 79-318(5)(i)'
+      - power: 'public-employee-bargaining'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-318'
+        quote: '(3) Upon recommendation of the commissioner, appoint and fix the compensation of all new professional positions in the department, including any deputy commissioners;'
+        citation: 'Neb. Rev. Stat. 79-318(3)'
     pay:
       kind: 'none'
       amount_cents: 0
@@ -1817,7 +2298,17 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-511'
       quote: 'The members shall be elected on the nonpartisan ballot.'
       citation: 'Neb. Rev. Stat. 32-511'
-    powers: []
+    powers:
+      - power: 'state-education-policy'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-318'
+        quote: "(i) approve general plans and adopt educational policies, standards, rules, and regulations for carrying out the board's responsibilities and those assigned to the State Department of Education by the Legislature;"
+        citation: 'Neb. Rev. Stat. 79-318(5)(i)'
+      - power: 'public-employee-bargaining'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-318'
+        quote: '(3) Upon recommendation of the commissioner, appoint and fix the compensation of all new professional positions in the department, including any deputy commissioners;'
+        citation: 'Neb. Rev. Stat. 79-318(3)'
     pay:
       kind: 'none'
       amount_cents: 0
@@ -1885,7 +2376,17 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-511'
       quote: 'The members shall be elected on the nonpartisan ballot.'
       citation: 'Neb. Rev. Stat. 32-511'
-    powers: []
+    powers:
+      - power: 'state-education-policy'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-318'
+        quote: "(i) approve general plans and adopt educational policies, standards, rules, and regulations for carrying out the board's responsibilities and those assigned to the State Department of Education by the Legislature;"
+        citation: 'Neb. Rev. Stat. 79-318(5)(i)'
+      - power: 'public-employee-bargaining'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-318'
+        quote: '(3) Upon recommendation of the commissioner, appoint and fix the compensation of all new professional positions in the department, including any deputy commissioners;'
+        citation: 'Neb. Rev. Stat. 79-318(3)'
     pay:
       kind: 'none'
       amount_cents: 0
@@ -1953,7 +2454,17 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-511'
       quote: 'The members shall be elected on the nonpartisan ballot.'
       citation: 'Neb. Rev. Stat. 32-511'
-    powers: []
+    powers:
+      - power: 'state-education-policy'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-318'
+        quote: "(i) approve general plans and adopt educational policies, standards, rules, and regulations for carrying out the board's responsibilities and those assigned to the State Department of Education by the Legislature;"
+        citation: 'Neb. Rev. Stat. 79-318(5)(i)'
+      - power: 'public-employee-bargaining'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-318'
+        quote: '(3) Upon recommendation of the commissioner, appoint and fix the compensation of all new professional positions in the department, including any deputy commissioners;'
+        citation: 'Neb. Rev. Stat. 79-318(3)'
     pay:
       kind: 'none'
       amount_cents: 0
@@ -2021,7 +2532,17 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-511'
       quote: 'The members shall be elected on the nonpartisan ballot.'
       citation: 'Neb. Rev. Stat. 32-511'
-    powers: []
+    powers:
+      - power: 'state-education-policy'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-318'
+        quote: "(i) approve general plans and adopt educational policies, standards, rules, and regulations for carrying out the board's responsibilities and those assigned to the State Department of Education by the Legislature;"
+        citation: 'Neb. Rev. Stat. 79-318(5)(i)'
+      - power: 'public-employee-bargaining'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-318'
+        quote: '(3) Upon recommendation of the commissioner, appoint and fix the compensation of all new professional positions in the department, including any deputy commissioners;'
+        citation: 'Neb. Rev. Stat. 79-318(3)'
     pay:
       kind: 'none'
       amount_cents: 0
@@ -2089,7 +2610,17 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-511'
       quote: 'The members shall be elected on the nonpartisan ballot.'
       citation: 'Neb. Rev. Stat. 32-511'
-    powers: []
+    powers:
+      - power: 'state-education-policy'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-318'
+        quote: "(i) approve general plans and adopt educational policies, standards, rules, and regulations for carrying out the board's responsibilities and those assigned to the State Department of Education by the Legislature;"
+        citation: 'Neb. Rev. Stat. 79-318(5)(i)'
+      - power: 'public-employee-bargaining'
+        relevance: 2
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-318'
+        quote: '(3) Upon recommendation of the commissioner, appoint and fix the compensation of all new professional positions in the department, including any deputy commissioners;'
+        citation: 'Neb. Rev. Stat. 79-318(3)'
     pay:
       kind: 'none'
       amount_cents: 0

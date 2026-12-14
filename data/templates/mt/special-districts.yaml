@@ -44,7 +44,12 @@ special_districts:
         schedule: 'mt_district_may'
         track_set: 'mt_district_may'
         partisan: null
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0330/part_0210/section_0050/0070-0330-0210-0050.html'
+            quote: 'shall prepare annual budgets and request special levies for the budgets.'
+            citation: 'MCA 7-33-2105(1)(d)'
         pay: null
         pay_range: null
         benefits: null
@@ -106,11 +111,32 @@ special_districts:
           quote: 'Except as provided in subsection (3), the term of office of a director must be 4 years.'
           citation: 'MCA 7-13-2234(2)'
         term_limit_terms: null
+        term_start:
+          value: { month: 6, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 0 }
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0130/part_0220/section_0340/0070-0130-0220-0340.html'
+          quote: "The term of office of a director begins on the first Monday of the month following the date of the director's election or appointment."
+          citation: 'MCA 7-13-2234(1)'
         schedule: 'mt_district_may'
         track_set: 'mt_district_may'
         partisan: null
-        powers: []
-        pay: null
+        powers:
+          - power: 'water-supply-rates'
+            relevance: 3
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0130/part_0230/section_0010/0070-0130-0230-0010.html'
+            quote: 'The board of directors shall fix all water and sewer rates and shall, through the general manager, collect the sewer charges and the charges for the sale and distribution of water to all users.'
+            citation: 'MCA 7-13-2301(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0130/part_0220/section_0210/0070-0130-0220-0210.html'
+            quote: 'cause taxes to be levied in the manner provided for in part 23 and this part for the purpose of paying any obligation of the district'
+            citation: 'MCA 7-13-2221(1)(d)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0070/chapter_0130/part_0220/section_0770/0070-0130-0220-0770.html'
+            quote: 'The general manager and secretary must receive the compensation that the board determines, and each shall serve at the pleasure of the board.'
+            citation: 'MCA 7-13-2277(2)'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -205,8 +231,24 @@ special_districts:
         schedule: 'mt_district_conservation'
         track_set: 'mt_district_conservation'
         partisan: null
-        powers: []
-        pay: null
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0760/chapter_0150/part_0040/section_0020/0760-0150-0040-0020.html'
+            quote: 'develop comprehensive plans for the conservation of soil resources and for the control and prevention of soil erosion and for flood prevention and conservation, development, utilization, and disposal of water within the district'
+            citation: 'MCA 76-15-402(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0760/chapter_0150/part_0030/section_0150/0760-0150-0030-0150.html'
+            quote: 'The supervisors may employ a secretary and other officers, agents, and employees, permanent and temporary, that they may require and shall determine their qualifications, duties, and compensation.'
+            citation: 'MCA 76-15-315(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0760/chapter_0150/part_0050/section_0110/0760-0150-0050-0110.html'
+            quote: 'The supervisors of the district shall on or before the first Monday of July of each year furnish the board of county commissioners an estimate in writing of the amount of money to be raised by assessment which is needed for the next ensuing fiscal year.'
+            citation: 'MCA 76-15-511'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:

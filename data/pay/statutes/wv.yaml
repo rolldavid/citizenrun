@@ -1,0 +1,25 @@
+# Statute pay file for West Virginia (PIPE-pay, D-942). Each entry is read on its official page and
+# its quotes are grounded by the pay stage; a maximum is never pay (D-317).
+schema_version: 1
+state: WV
+entries:
+  - key: 'wv-conservation-supervisors'
+    office_types: ['soil-water-conservation-board']
+    applies_to:
+      jurisdiction_kind: 'special_district'
+      special_district_functions: ['88 - SOIL AND WATER CONSERVATION']
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 15000
+      period: 'day'
+      annual_cap_cents: null
+      source_url: 'https://code.wvlegislature.gov/19-21A-7/'
+      quote: 'A supervisor is entitled to reasonable and necessary expenses and a per diem of not more than $150 nor less than $30 when engaged in the performance of his or her duties.'
+      citation: 'W. Va. Code § 19-21A-7(c)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'The per diem rate within the range is set by the State Conservation Committee based on available funds (19-21A-7(c)), so no amount is stated.'

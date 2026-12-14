@@ -1,0 +1,22 @@
+form_id: wv-filing-fee-waiver-petition
+sha256: 7ee74864807284d1b682c0cfc3b40350e8cc57f374d837ac28c45d8d73756ce7
+flatten: true
+rows_per_sheet: 16
+never_fill: []
+fields:
+  - {
+      pdf_name: Candidates Legal Name,
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'Header, the candidate the petition is for.',
+    }
+  - {
+      pdf_name: Name of Office,
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: 'Header, office sought.',
+    }

@@ -8,6 +8,7 @@ import type { ElectoralSummary } from './electoralSummary.ts';
 import type { Electorate } from './electorate.ts';
 import type { ElectorContestView } from './electorContestView.ts';
 import type { FilingStatus } from './filingStatus.ts';
+import type { FinanceReportView } from './financeReportView.ts';
 import type { FitsDayJob } from './fitsDayJob.ts';
 import type { JurisdictionRef } from './jurisdictionRef.ts';
 import type { Level } from './level.ts';
@@ -188,5 +189,6 @@ export interface OfficeDetail {
   declaredRunners: PublicDeclarationView[];
   /** @minimum 0 */
   declaredRunnersCount: number;
+  financeReports: FinanceReportView[];
   changedAt: string;
 }

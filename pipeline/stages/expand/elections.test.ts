@@ -277,6 +277,39 @@ describe('buildElections with a result-derived cycle', () => {
     expect(out.contestsBySlug.get(SHERIFF.slug)?.map((c) => c.date)).toEqual(['2028-11-07']);
   });
 
+  it("a module that dates every contest of the schedule keeps the derived cycle's years", () => {
+    // The module never reads the cycle: it elects the office in every even year.
+    const everyYear: StateRules = {
+      ...CYCLE_RULES,
+      contests({ office, year }) {
+        return CYCLE_RULES.contests({ office: { ...office, derivedCycle: null }, year });
+      },
+    };
+    const elect = (r: OfficeRefRow) =>
+      buildElections({
+        refs: [{ ref: r, statewide: false }],
+        rules: everyYear,
+        state: 'ZZ',
+        today: TODAY,
+        now: NOW,
+        newestRetrievedOn: null,
+      });
+    expect(elect(SHERIFF).yearsUnknown).toBe(1);
+    const cycle = derivedCycle(2024, 4);
+    const out = elect({ ...SHERIFF, derived_cycle: cycle });
+    expect(out.yearsUnknown).toBe(0);
+    expect(out.derivedElections).toBe(1);
+    expect(out.elections.map((e) => e.source_key)).toEqual([`${SHERIFF.slug}|2028-11-07|general|`]);
+    expect(out.elections[0]?.field_meta['election_date']?.derived).toEqual({
+      rule: 'result_cycle',
+      inputs: [cycle.result_key],
+    });
+    // A cycle none of whose years the module dates leaves the years unknown.
+    const odd = elect({ ...SHERIFF, derived_cycle: derivedCycle(2025, 4) });
+    expect(odd.elections).toEqual([]);
+    expect(odd.derivedCycleDateUnknown).toBe(1);
+  });
+
   it("a cited key's elections carry no derived mark", () => {
     const board = { ...SHERIFF, slug: 'zz-fixture-county-board', template_key: 'cited-board' };
     const out = run([{ ...board, derived_cycle: derivedCycle(2024, 4) }]);

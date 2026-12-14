@@ -54,6 +54,11 @@ party_committee:
         quote: 'Each precinct committee representative serves a term of 2 years from the date of election or appointment'
         citation: 'MCA 13-38-202(4)'
       term_limit_terms: null
+      # 13-38-202(4) runs the term "from the date of election or appointment": the primary (the first
+      # Tuesday after the first Monday in June, 13-1-107(1)), the day a seat is declared elected by
+      # acclamation (13-38-201(4)(b)) or the party's appointment (13-38-201(2)), none of them a month
+      # with a fixed day or an nth weekday, so no term start is written (O-D).
+      term_start: null
       schedule: 'mt_party_primary'
       track_set: 'mt_party_precinct_committee'
       partisan:
@@ -75,6 +80,16 @@ party_committee:
           value: 'registered voter of the precinct'
           source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0380/part_0020/section_0010/0130-0380-0020-0010.html'
           quote: 'The committee representatives must be residents and registered voters of the precinct.'
+          citation: 'MCA 13-38-201(1)'
+        - kind: 'other'
+          value: 'male, as defined in MCA 1-1-209: each party has one committee representative of each sex per precinct'
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0380/part_0020/section_0010/0130-0380-0020-0010.html'
+          quote: 'Each political party shall appoint or elect at each primary election one person of each sex, as defined in 1-1-209, to serve as committee representatives for each election precinct.'
+          citation: 'MCA 13-38-201(1)'
+        - kind: 'other'
+          value: 'not a committee representative of another political party in the same 2-year term'
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0380/part_0020/section_0010/0130-0380-0020-0010.html'
+          quote: 'An individual may not be appointed or elected to serve as a committee representative for more than one political party during the same 2-year term.'
           citation: 'MCA 13-38-201(1)'
       job_restrictions: []
       district: null
@@ -102,6 +117,11 @@ party_committee:
         quote: 'Each precinct committee representative serves a term of 2 years from the date of election or appointment'
         citation: 'MCA 13-38-202(4)'
       term_limit_terms: null
+      # 13-38-202(4) runs the term "from the date of election or appointment": the primary (the first
+      # Tuesday after the first Monday in June, 13-1-107(1)), the day a seat is declared elected by
+      # acclamation (13-38-201(4)(b)) or the party's appointment (13-38-201(2)), none of them a month
+      # with a fixed day or an nth weekday, so no term start is written (O-D).
+      term_start: null
       schedule: 'mt_party_primary'
       track_set: 'mt_party_precinct_committee'
       partisan:
@@ -123,6 +143,16 @@ party_committee:
           value: 'registered voter of the precinct'
           source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0380/part_0020/section_0010/0130-0380-0020-0010.html'
           quote: 'The committee representatives must be residents and registered voters of the precinct.'
+          citation: 'MCA 13-38-201(1)'
+        - kind: 'other'
+          value: 'female, as defined in MCA 1-1-209: each party has one committee representative of each sex per precinct'
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0380/part_0020/section_0010/0130-0380-0020-0010.html'
+          quote: 'Each political party shall appoint or elect at each primary election one person of each sex, as defined in 1-1-209, to serve as committee representatives for each election precinct.'
+          citation: 'MCA 13-38-201(1)'
+        - kind: 'other'
+          value: 'not a committee representative of another political party in the same 2-year term'
+          source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0380/part_0020/section_0010/0130-0380-0020-0010.html'
+          quote: 'An individual may not be appointed or elected to serve as a committee representative for more than one political party during the same 2-year term.'
           citation: 'MCA 13-38-201(1)'
       job_restrictions: []
       district: null

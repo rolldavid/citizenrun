@@ -3,8 +3,9 @@
 // runs steps 1 to 8 in order and writes nothing before step 8: the artifact, its files, the
 // manifest, the target (never the pipeline's home), the target's loader, completeness, then the
 // upload with the manifest after its files and the pointer after the manifest. This build
-// promotes kind `money`; the allow-list of `isPromotableKey` and the checksums of `promote.json`
-// are its only key checks (D-116; INV-86).
+// promotes kinds `money` and `records`; the allow-list of `isPromotableKey` (which no key under a
+// private prefix matches) and the checksums of `promote.json` are its key checks, both before any
+// write (D-116; D-588; INV-86).
 import { createHash } from 'node:crypto';
 import { createReadStream } from 'node:fs';
 import { readFile, readdir } from 'node:fs/promises';
@@ -19,7 +20,7 @@ import type { RunContext } from '../lib/runner.ts';
 import {
   ArtifactPathError,
   PROMOTE_FILE,
-  PromoteArtifactSchema,
+  PromoteArtifactShapeSchema,
   isPromotableKey,
   requiredKindKeys,
   resolveBundlePath,
@@ -75,7 +76,22 @@ export function pointerDecision(
 
 const MONTH_TOTAL = /^ai-ledger\/\d{4}-(0[1-9]|1[0-2])\/pipeline-total\.json$/;
 const LABELS_TOTAL = /^ai-ledger\/\d{4}-(0[1-9]|1[0-2])\/labels-total\.json$/;
-const MONEY_POINTER = `${bucketKeys.bundlesIndexPrefix()}money.json`;
+/** The kinds this build promotes, each with its pointer under `bundles/index/`. */
+type PromotedKind = 'money' | 'records';
+const PROMOTED_KINDS: ReadonlySet<string> = new Set<PromotedKind>(['money', 'records']);
+
+function isPromotedKind(kind: string): kind is PromotedKind {
+  return PROMOTED_KINDS.has(kind);
+}
+
+/** `money.json` or `records.json`. */
+function pointerName(kind: PromotedKind): string {
+  return `${kind}.json`;
+}
+
+function pointerKey(kind: PromotedKind): string {
+  return `${bucketKeys.bundlesIndexPrefix()}${pointerName(kind)}`;
+}
 // Only the pipeline's home holds this prefix (PIPE-bucket-layout).
 const HOME_PREFIX = 'pipeline-state/';
 
@@ -150,7 +166,7 @@ async function readArtifact(dir: string, version: string): Promise<PromoteArtifa
   } catch {
     throw new Refused('artifact_invalid');
   }
-  const parsed = PromoteArtifactSchema.safeParse(value);
+  const parsed = PromoteArtifactShapeSchema.safeParse(value);
   if (!parsed.success) {
     throw new Refused('artifact_invalid');
   }
@@ -167,8 +183,12 @@ async function checkFiles(dir: string, artifact: PromoteArtifact): Promise<void>
     throw new Refused('promote_unexpected_file');
   }
   const held = files.filter((key) => key !== PROMOTE_FILE);
-  // The allow-list first: a file under a private or pipeline-only prefix is refused by its key.
-  if (held.some((key) => !isPromotableKey(key) || !listed.has(key))) {
+  // The allow-list first: a file held or listed under a private or pipeline-only prefix is
+  // refused by its key, before any write (D-588; INV-86).
+  if (
+    held.some((key) => !isPromotableKey(key) || !listed.has(key)) ||
+    artifact.files.some((file) => !isPromotableKey(file.key))
+  ) {
     throw new Refused('promote_unexpected_file');
   }
   const present = new Set(held);
@@ -285,6 +305,7 @@ function checkComplete(
 
 function plan(
   artifact: PromoteArtifact,
+  kind: PromotedKind,
   sizes: ReadonlyMap<string, number>,
   pointerWrite: boolean,
 ): PromotePlan {
@@ -314,7 +335,7 @@ function plan(
       const rank = (key: string) => (MONTH_TOTAL.test(key) ? 0 : 1);
       return rank(a) - rank(b) || byteOrder(a, b);
     });
-  return { uploads, present, pointers: pointerWrite ? [MONEY_POINTER] : [], totals };
+  return { uploads, present, pointers: pointerWrite ? [pointerKey(kind)] : [], totals };
 }
 
 async function copyTotal<T>(
@@ -339,8 +360,9 @@ async function copyTotal<T>(
 }
 
 /**
- * PIPE-promote's steps 1 to 8 for one artifact of kind `money`. With `dryRun` it runs steps 1 to
- * 7, hands step 8's plan to `onPlan` and writes nothing.
+ * PIPE-promote's steps 1 to 8 for one artifact of kind `money` or `records`. With `dryRun` it
+ * runs steps 1 to 7, hands step 8's plan to `onPlan` and writes nothing. A key under a private
+ * prefix, listed or present, is refused at step 2 with `promote_unexpected_file`, before any write.
  */
 export async function promoteFromDir(
   ctx: RunContext,
@@ -355,9 +377,10 @@ export async function promoteFromDir(
   try {
     // 1. promote.json.
     const artifact = await readArtifact(opts.dir, opts.version);
-    if (artifact.kind !== 'money') {
-      // This build promotes the money kind only; the CLI refuses another version before here.
-      ctx.log.warn('promote.kind_not_built', { kind: artifact.kind });
+    const kind = artifact.kind;
+    if (!isPromotedKind(kind)) {
+      // This build promotes the money and records kinds only.
+      ctx.log.warn('promote.kind_not_built', { kind });
       throw new Refused('artifact_invalid');
     }
     // 2. Every file allowed, listed and matching its checksum.
@@ -376,9 +399,9 @@ export async function promoteFromDir(
     checkComplete(artifact, manifest, sizes);
 
     // 8. Upload.
-    const current = await ctx.bucket.readIndexFile(MONEY_POINTER, KindPointerSchema);
+    const current = await ctx.bucket.readIndexFile(pointerKey(kind), KindPointerSchema);
     const decision = pointerDecision(current, artifact.version);
-    const steps = plan(artifact, sizes, decision === 'write');
+    const steps = plan(artifact, kind, sizes, decision === 'write');
     if (opts.dryRun) {
       opts.onPlan?.(steps);
       ctx.log.info('promote.dry_run', {
@@ -403,19 +426,19 @@ export async function promoteFromDir(
     const pointers: string[] = [];
     if (decision === 'write') {
       await ctx.bucket.putJson(
-        MONEY_POINTER,
+        pointerKey(kind),
         {
-          kind: 'money',
+          kind,
           version: artifact.version,
           manifest: bucketKeys.bundleFile(artifact.version, 'manifest.json'),
           published_at: ctx.now.toISOString(),
         },
         KindPointerSchema,
       );
-      pointers.push('money.json');
+      pointers.push(pointerName(kind));
     } else {
       ctx.log.info('promote.pointer_kept', {
-        kind: 'money',
+        kind,
         version: artifact.version,
         current: current?.version ?? null,
       });

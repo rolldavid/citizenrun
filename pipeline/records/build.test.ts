@@ -1,0 +1,190 @@
+// The records build's cases on the memory bucket (the same cases run against the store in
+// build.int.test.ts), then the 30-day member-vote rule (D-945) and the merge of a state's daily rows.
+import { describe, expect, it } from 'vitest';
+import { recordsAsOf } from '../bundle/coverage.ts';
+import { createMemoryBucket } from '../testing/memory-bucket.ts';
+import { RECENT_VOTE_DAYS, recentFrom, runRecordsBuild } from './build.ts';
+import { recordsBuildCases } from './build-cases.ts';
+import { buildContext, fixtureInputs, writeFixtureHome } from './build-testing.ts';
+import { readScopeOutput } from './bundle-rows.ts';
+import type { ScopeRows } from './bundle-rows.ts';
+import { mergeDailyAdditions, writeDailyAdditions } from './openstates.ts';
+import type { DailyRows } from './openstates.ts';
+import {
+  NOW,
+  RC,
+  WA_BILLS,
+  WA_MEMBERS,
+  WA_VOTES,
+  washingtonIngest,
+} from './__fixtures__/build/zz-world.ts';
+
+// Each case runs the build several times; a slow runner gets room beyond the default.
+describe('records-build on the memory bucket', { timeout: 20_000 }, () => {
+  recordsBuildCases(() => Promise.resolve(createMemoryBucket()));
+});
+
+async function usRowsAt(now: string): Promise<ScopeRows> {
+  const bucket = createMemoryBucket();
+  const inputs = await fixtureInputs();
+  await writeFixtureHome(bucket, inputs);
+  await runRecordsBuild(buildContext(bucket, { now }), 'US', { inputs });
+  const output = await readScopeOutput(buildContext(bucket, { now }), 'US');
+  if (output === null) throw new Error('the scope has no complete output');
+  return output.rows;
+}
+
+function rollCallKeys(rows: ScopeRows): string[] {
+  return rows.roll_calls.map((row) => row.source_key);
+}
+
+function votesOf(rows: ScopeRows, rollCall: string): number {
+  return rows.member_votes.filter((vote) => vote.roll_call_key === rollCall).length;
+}
+
+/** True when any claim of the output names the roll call (as evidence or otherwise). */
+function inAnyClaim(rows: ScopeRows, rollCall: string): boolean {
+  return rows.position_claims.some((claim) => JSON.stringify(claim).includes(rollCall));
+}
+
+describe('roll calls of the last 30 days carry their member votes', { timeout: 30_000 }, () => {
+  // H.R. 4003 has no label; its passage was voted on 2025-03-05.
+  it('the window is the 30 days before the run', () => {
+    expect(RECENT_VOTE_DAYS).toBe(30);
+    expect(recentFrom('2025-03-15')).toBe('2025-02-13');
+    expect(recentFrom('2025-04-05')).toBe('2025-03-06');
+  });
+
+  it('a 10-day-old unlabelled roll call keeps its member votes and is in no claim', async () => {
+    const rows = await usRowsAt('2025-03-15T10:00:00.000Z');
+    expect(rollCallKeys(rows)).toContain(RC.passage4003);
+    expect(votesOf(rows, RC.passage4003)).toBe(6);
+    expect(rows.measures.map((row) => row.source_key)).toContain('congress:119:hr:4003');
+    expect(rows.measure_labels.some((label) => label.measure_key === 'congress:119:hr:4003')).toBe(
+      false,
+    );
+    expect(inAnyClaim(rows, RC.passage4003)).toBe(false);
+  });
+
+  it('a 31-day-old unlabelled roll call loses them', async () => {
+    const rows = await usRowsAt('2025-04-05T10:00:00.000Z');
+    expect(rollCallKeys(rows)).not.toContain(RC.passage4003);
+    expect(votesOf(rows, RC.passage4003)).toBe(0);
+  });
+
+  it('a labelled roll call keeps them at any age', async () => {
+    for (const now of ['2025-03-15T10:00:00.000Z', '2025-04-05T10:00:00.000Z', NOW]) {
+      const rows = await usRowsAt(now);
+      expect(rollCallKeys(rows), now).toContain(RC.passage4001);
+      expect(votesOf(rows, RC.passage4001), now).toBeGreaterThan(0);
+    }
+  });
+
+  it('a recent committee vote is still never sent out', async () => {
+    const bucket = createMemoryBucket();
+    const inputs = await fixtureInputs();
+    await writeFixtureHome(bucket, inputs);
+    // Washington's committee vote on bill A was voted on 2025-03-10.
+    const now = '2025-03-20T10:00:00.000Z';
+    await runRecordsBuild(buildContext(bucket, { now }), 'WA', { inputs });
+    const output = await readScopeOutput(buildContext(bucket, { now }), 'WA');
+    const keys = (output?.rows.roll_calls ?? []).map((row) => row.source_key);
+    expect(keys).not.toContain(WA_VOTES.committeeA);
+    // Bills B and C have no label; their passages are sent out within the window.
+    expect(keys).toEqual(expect.arrayContaining([WA_VOTES.passageB, WA_VOTES.passageC]));
+  });
+});
+
+const DAILY_VOTE = 'openstates:ocd-vote/00000000-0000-4000-8000-000000000299';
+
+/** One new roll call on bill B, read by the daily path five days before the run. */
+function dailyRows(): DailyRows {
+  const ingest = washingtonIngest();
+  const template = ingest.rollCalls.find((row) => row.source_key === WA_VOTES.passageB);
+  if (template === undefined) throw new Error('the fixture roll call is missing');
+  const rollCall = {
+    ...template,
+    source_key: DAILY_VOTE,
+    roll_number: '9',
+    vote_date: '2026-12-03',
+    source_url: 'https://votes.example.test/daily-9',
+  };
+  return {
+    rollCalls: [rollCall],
+    memberVotes: WA_MEMBERS.map((person, i) => ({
+      source_key: `${DAILY_VOTE}|${person}`,
+      roll_call_key: DAILY_VOTE,
+      person_key: person,
+      option: i < 3 ? ('yes' as const) : ('no' as const),
+    })),
+    members: [],
+    measures: ingest.measures.filter((row) => row.source_key === WA_BILLS.b),
+    versions: [],
+    sponsors: [],
+  };
+}
+
+describe("records-build --scope <ST> merges the state's daily rows by roll-call key", () => {
+  it('a daily roll call joins the monthly output and goes out with its member votes', async () => {
+    const bucket = createMemoryBucket();
+    const inputs = await fixtureInputs();
+    await writeFixtureHome(bucket, inputs);
+    const ctx = buildContext(bucket);
+    await writeDailyAdditions(ctx, 'WA', dailyRows(), {
+      source: 'wa-lws',
+      counts: {},
+      conflicts: [],
+    });
+    await runRecordsBuild(ctx, 'WA', { inputs });
+    const output = await readScopeOutput(buildContext(bucket), 'WA');
+    const rows = output?.rows;
+    expect(rows?.roll_calls.map((row) => row.source_key)).toContain(DAILY_VOTE);
+    expect(rows?.member_votes.filter((vote) => vote.roll_call_key === DAILY_VOTE)).toHaveLength(4);
+    // The monthly roll calls are all still there.
+    expect(rows?.roll_calls.map((row) => row.source_key)).toContain(WA_VOTES.passageA);
+  });
+
+  it("the monthly row stands: a member's other option is a conflict, the same vote under another id a duplicate", () => {
+    const monthly = { ...washingtonIngest(), datasets: {} };
+    const first = monthly.rollCalls[0];
+    const vote = monthly.memberVotes[0];
+    if (first === undefined || vote === undefined) throw new Error('the fixture is empty');
+    const daily: DailyRows = {
+      rollCalls: [{ ...first, source_key: DAILY_VOTE }, ...dailyRows().rollCalls],
+      memberVotes: [{ ...vote, option: vote.option === 'yes' ? 'no' : 'yes' }],
+      members: [],
+      measures: [],
+      versions: [],
+      sponsors: [],
+    };
+    const merged = mergeDailyAdditions(monthly, daily);
+    // The first daily row is the monthly passage of bill A under another id: a duplicate.
+    expect(merged.duplicates).toBe(1);
+    expect(merged.added).toBe(1);
+    expect(merged.conflicts).toEqual([
+      { source_key: vote.source_key, dump_option: vote.option, daily_option: expect.any(String) },
+    ]);
+    expect(
+      merged.output.memberVotes.find((row) => row.source_key === vote.source_key)?.option,
+    ).toBe(vote.option);
+    expect(merged.output.rollCalls).toHaveLength(monthly.rollCalls.length + 1);
+  });
+});
+
+describe('the coverage stats carry a records-as-of line per body', () => {
+  it("each body of a built scope with its latest vote date and the output's build time", async () => {
+    const bucket = createMemoryBucket();
+    const inputs = await fixtureInputs();
+    await writeFixtureHome(bucket, inputs);
+    const ctx = buildContext(bucket);
+    await runRecordsBuild(ctx, 'WA', { inputs });
+    const lines = await recordsAsOf(ctx, ['WA', 'NC']);
+    // NC has no output and is left out.
+    expect([...lines.keys()]).toEqual(['WA']);
+    const wa = lines.get('WA') ?? [];
+    expect(wa.map((row) => row.body_key)).toEqual(['wa-house', 'wa-senate']);
+    expect(wa[0]?.as_of).toBe('2025-03-10');
+    expect(wa[1]?.as_of).toBeNull();
+    expect(wa.every((row) => row.built_at.length > 0)).toBe(true);
+  });
+});

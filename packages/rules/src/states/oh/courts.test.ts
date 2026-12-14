@@ -6,9 +6,16 @@ import { fixtureOffice, runStateRulesSuite } from '../../testing/check-fixtures.
 import type { RuleDeclaration } from '../../testing/check-fixtures.ts';
 import { partRulesForTest } from '../../testing/part.ts';
 import type { ContestRef, OfficeRef, TrackKind } from '../../types.ts';
+import { ohRules } from '../oh.ts';
 import { assertRunPlanTemplate } from '../run-plan-table.ts';
 import { ohBaseRules } from './base.ts';
-import { OH_COURT_APPEALS, ohCourtsPart, primaryDay } from './courts.ts';
+import {
+  OH_COURT_APPEALS,
+  OH_COURT_COUNTY,
+  OH_COURT_MUNICIPAL,
+  ohCourtsPart,
+  primaryDay,
+} from './courts.ts';
 
 /** Ohio's legal holidays (R.C. 1.14), the registered module's (D-951). */
 const holidays = (year: number) => ohBaseRules.holidays(year);
@@ -146,17 +153,17 @@ describe('Ohio courts part', () => {
 
   it('ids carry the family prefix', () => {
     expect(ohCourtsPart.family).toBe('courts');
-    expect(ohCourtsPart.schedules).toEqual([]);
-    expect(ohCourtsPart.trackSets).toEqual(['oh_court_appeals']);
+    expect(ohCourtsPart.schedules).toEqual(['oh_court_county']);
+    expect(ohCourtsPart.trackSets).toEqual(['oh_court_appeals', 'oh_court_municipal']);
     for (const id of [...ohCourtsPart.schedules, ...ohCourtsPart.trackSets]) {
       expect(id.startsWith('oh_court_')).toBe(true);
       expect(ohBaseRules.trackSets).not.toContain(id);
       expect(ohBaseRules.schedules).not.toContain(id);
-      // The fixtures run on each id of the part.
-      expect(OH_COURTS_FIXTURES.some((f) => f.cases.some((c) => c.office.trackSet === id))).toBe(
-        true,
-      );
     }
+    // The fixtures run on the one track set that gives tracks; `oh_court_municipal` gives none.
+    expect(
+      OH_COURTS_FIXTURES.some((f) => f.cases.some((c) => c.office.trackSet === OH_COURT_APPEALS)),
+    ).toBe(true);
   });
 
   it('one track of each kind', () => {
@@ -274,5 +281,68 @@ describe('Ohio courts part', () => {
     expect(
       ohCourtsPart.certificationDate({ office: appeals, contest: GENERAL_2026 }, holidays),
     ).toBeNull();
+  });
+});
+
+// The statute pass (D-942): the county courts' even-year generals and the municipal courts of one
+// city, whose filing no published calendar read gives. Ohio puts no judge to a retention vote (Ohio
+// Const. art. IV, sec. 6(A)), so no retention case is written.
+describe('Ohio courts part, statute pass', () => {
+  /** A county court of one county: one part-time judge from 1982 (R.C. 1907.11(A)). */
+  const countyCourt: OfficeRef = {
+    ...OTHER_TRACK_SET,
+    templateKey: 'county-court-judge-a',
+    officeTypeId: 'trial-judge',
+    jurisdictionKind: 'county',
+    countyGeoid: '39067',
+    partisan: false,
+    schedule: OH_COURT_COUNTY,
+    trackSet: 'oh_nonpartisan',
+  };
+  /** A municipal court whose territory is one city's corporate limits (R.C. 1901.02(A)). */
+  const cityCourt: OfficeRef = {
+    ...OTHER_TRACK_SET,
+    templateKey: 'municipal-court-judge-lakewood',
+    officeTypeId: 'trial-judge',
+    jurisdictionKind: 'city',
+    countyGeoid: '39035',
+    partisan: false,
+    schedule: 'oh_municipal_general',
+    trackSet: OH_COURT_MUNICIPAL,
+  };
+
+  it('judicial contests follow their cycle', () => {
+    // R.C. 1907.13(C): "at the general election in even-numbered years"; nominated only by petition,
+    // so no primary. The template's stagger picks the seats' years (D-923).
+    for (const rules of [partRules, composedRules, ohRules]) {
+      expect(
+        rules
+          .contests({ office: countyCourt, year: 2026 })
+          .map(({ date, kind, party, dateCitation }) => [date, kind, party, dateCitation.citation]),
+      ).toEqual([['2026-11-03', 'general', null, 'R.C. 3501.01(C)']]);
+      expect(rules.contests({ office: countyCourt, year: 2028 }).map((c) => c.date)).toEqual([
+        '2028-11-07',
+      ]);
+      expect(rules.contests({ office: countyCourt, year: 2027 })).toEqual([]);
+    }
+    // The general's canvass closes on the 21st day (R.C. 3505.32), as the base module certifies.
+    expect(ohRules.certificationDate({ office: countyCourt, contest: GENERAL_2026 })?.value).toBe(
+      '2026-11-24',
+    );
+    // Its filing is the base module's nonpartisan set: the write-in declaration of R.C. 3513.041.
+    expect(
+      ohRules.filingTracks({ office: countyCourt, contest: GENERAL_2026 }).map((t) => t.track),
+    ).toEqual(['write_in']);
+  });
+
+  it('a municipal court of one city gets no track yet', () => {
+    const general: ContestRef = { date: '2027-11-02', kind: 'general', party: null };
+    for (const rules of [partRules, composedRules, ohRules]) {
+      expect(rules.filingTracks({ office: cityCourt, contest: general })).toEqual([]);
+    }
+    // Its contests are the base module's odd-year general.
+    expect(
+      ohRules.contests({ office: cityCourt, year: 2027 }).map(({ date, kind }) => [date, kind]),
+    ).toEqual([['2027-11-02', 'general']]);
   });
 });

@@ -45,7 +45,17 @@ government_types:
           source_url: https://legislature.idaho.gov/statutesrules/idstat/Title50/T50CH4/SECT50-406/
           quote: There shall be no mention relating to party or principal of the nominee.
           citation: Idaho Code § 50-406
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://legislature.idaho.gov/statutesrules/idstat/Title50/T50CH6/SECT50-611/
+            quote: 'The mayor shall have power to veto or sign any ordinance passed by the city council; provided, that any ordinance vetoed by the mayor may be passed over his veto by a vote of one-half (1/2) plus one (1) of the members of the full council, notwithstanding the veto'
+            citation: 'Idaho Code § 50-611 (zoning is enacted by ordinance, § 67-6511(1))'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://legislature.idaho.gov/statutesrules/idstat/Title50/T50CH6/SECT50-611/
+            quote: 'The mayor shall have power to veto or sign any ordinance passed by the city council; provided, that any ordinance vetoed by the mayor may be passed over his veto by a vote of one-half (1/2) plus one (1) of the members of the full council, notwithstanding the veto'
+            citation: 'Idaho Code § 50-611 (the annual appropriation ordinance, § 50-1003(1))'
         pay:
           local: true
         pay_range: null
@@ -105,7 +115,57 @@ government_types:
           source_url: https://legislature.idaho.gov/statutesrules/idstat/Title50/T50CH4/SECT50-406/
           quote: There shall be no mention relating to party or principal of the nominee.
           citation: Idaho Code § 50-406
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://legislature.idaho.gov/statutesrules/idstat/Title67/T67CH65/SECT67-6511/
+            quote: 'Each governing board shall, by ordinance adopted, amended, or repealed in accordance with the notice and hearing procedures provided under section 67-6509, Idaho Code, establish within its jurisdiction one (1) or more zones or zoning districts where appropriate.'
+            citation: 'Idaho Code § 67-6511(1) (a city council is a governing board, § 67-6504)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://legislature.idaho.gov/statutesrules/idstat/Title50/T50CH2/SECT50-235/
+            quote: 'The city council of each city is hereby empowered to levy taxes for general revenue purposes not to exceed nine-tenths percent (.9%) of the market value for assessment purposes on all taxable property within the limits of the city in any one (1) year'
+            citation: 'Idaho Code § 50-235(1)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://legislature.idaho.gov/statutesrules/idstat/Title50/T50CH10/SECT50-1003/
+            quote: 'The city council of each city shall, prior to the commencement of each fiscal year, pass an ordinance to be termed the annual appropriation ordinance, which in no event shall be greater than the amount of the proposed budget, in which the corporate authorities may appropriate such sum or sums of money as may be deemed necessary to defray all necessary expenses and liabilities of such corporation'
+            citation: 'Idaho Code § 50-1003(1)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://legislature.idaho.gov/statutesrules/idstat/Title39/T39CH41/SECT39-4116/
+            quote: 'local governments that issue building permits and perform building code enforcement activities shall, by ordinance effective January 1 of the year following the adoption by the Idaho building code board, adopt the following codes as published by the International Code Council'
+            citation: 'Idaho Code § 39-4116(2)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://legislature.idaho.gov/statutesrules/idstat/Title50/T50CH3/SECT50-313/
+            quote: 'The city councils of cities shall have the care, supervision, and control of all public highways and bridges within the corporate limits, and shall cause them to be kept open and in repair and free from nuisances.'
+            citation: 'Idaho Code § 50-313'
+          - power: public-power-governance
+            relevance: 2
+            source_url: https://legislature.idaho.gov/statutesrules/idstat/Title50/T50CH3/SECT50-325/
+            quote: 'Cities shall have authority: to acquire, own, maintain and operate electric power plants, purchase electric power, and provide for distribution to the residents of the city'
+            citation: 'Idaho Code § 50-325(1)'
+          - power: public-hospital-governance
+            relevance: 2
+            source_url: https://legislature.idaho.gov/statutesrules/idstat/Title50/T50CH3/SECT50-305/
+            quote: 'Any city may acquire, in the manner provided for acquiring other property, by purchase or otherwise, hospital grounds, buildings and equipment, and clinics or other health care facilities, and maintain and operate the same and to provide by general ordinance, rules and regulations for governing the same.'
+            citation: 'Idaho Code § 50-305(1)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://legislature.idaho.gov/statutesrules/idstat/Title50/T50CH3/SECT50-304/
+            quote: 'Cities may establish a board of health and prescribe its powers and duties'
+            citation: 'Idaho Code § 50-304'
+          - power: transit-service-fares
+            relevance: 2
+            source_url: https://legislature.idaho.gov/statutesrules/idstat/Title50/T50CH3/SECT50-322/
+            quote: 'Any city may, in the manner provided for acquiring other property, purchase, lease, or otherwise procure transit systems and provide by general ordinance for rules and regulations governing the maintenance and operation of the same.'
+            citation: 'Idaho Code § 50-322'
+          - power: utility-rates
+            relevance: 2
+            source_url: https://legislature.idaho.gov/statutesrules/idstat/Title50/T50CH3/SECT50-330/
+            quote: 'Cities shall have power to regulate the fares, rates, rentals or charges made for the service rendered under any franchise granted in such city, except such as are subject to regulation by the public utilities commission.'
+            citation: 'Idaho Code § 50-330'
         pay:
           local: true
         pay_range: null
@@ -150,7 +210,57 @@ government_types:
           source_url: https://legislature.idaho.gov/statutesrules/idstat/Title50/T50CH4/SECT50-406/
           quote: There shall be no mention relating to party or principal of the nominee.
           citation: Idaho Code § 50-406
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://legislature.idaho.gov/statutesrules/idstat/Title67/T67CH65/SECT67-6511/
+            quote: 'Each governing board shall, by ordinance adopted, amended, or repealed in accordance with the notice and hearing procedures provided under section 67-6509, Idaho Code, establish within its jurisdiction one (1) or more zones or zoning districts where appropriate.'
+            citation: 'Idaho Code § 67-6511(1) (a city council is a governing board, § 67-6504)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://legislature.idaho.gov/statutesrules/idstat/Title50/T50CH2/SECT50-235/
+            quote: 'The city council of each city is hereby empowered to levy taxes for general revenue purposes not to exceed nine-tenths percent (.9%) of the market value for assessment purposes on all taxable property within the limits of the city in any one (1) year'
+            citation: 'Idaho Code § 50-235(1)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://legislature.idaho.gov/statutesrules/idstat/Title50/T50CH10/SECT50-1003/
+            quote: 'The city council of each city shall, prior to the commencement of each fiscal year, pass an ordinance to be termed the annual appropriation ordinance, which in no event shall be greater than the amount of the proposed budget, in which the corporate authorities may appropriate such sum or sums of money as may be deemed necessary to defray all necessary expenses and liabilities of such corporation'
+            citation: 'Idaho Code § 50-1003(1)'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://legislature.idaho.gov/statutesrules/idstat/Title39/T39CH41/SECT39-4116/
+            quote: 'local governments that issue building permits and perform building code enforcement activities shall, by ordinance effective January 1 of the year following the adoption by the Idaho building code board, adopt the following codes as published by the International Code Council'
+            citation: 'Idaho Code § 39-4116(2)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://legislature.idaho.gov/statutesrules/idstat/Title50/T50CH3/SECT50-313/
+            quote: 'The city councils of cities shall have the care, supervision, and control of all public highways and bridges within the corporate limits, and shall cause them to be kept open and in repair and free from nuisances.'
+            citation: 'Idaho Code § 50-313'
+          - power: public-power-governance
+            relevance: 2
+            source_url: https://legislature.idaho.gov/statutesrules/idstat/Title50/T50CH3/SECT50-325/
+            quote: 'Cities shall have authority: to acquire, own, maintain and operate electric power plants, purchase electric power, and provide for distribution to the residents of the city'
+            citation: 'Idaho Code § 50-325(1)'
+          - power: public-hospital-governance
+            relevance: 2
+            source_url: https://legislature.idaho.gov/statutesrules/idstat/Title50/T50CH3/SECT50-305/
+            quote: 'Any city may acquire, in the manner provided for acquiring other property, by purchase or otherwise, hospital grounds, buildings and equipment, and clinics or other health care facilities, and maintain and operate the same and to provide by general ordinance, rules and regulations for governing the same.'
+            citation: 'Idaho Code § 50-305(1)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://legislature.idaho.gov/statutesrules/idstat/Title50/T50CH3/SECT50-304/
+            quote: 'Cities may establish a board of health and prescribe its powers and duties'
+            citation: 'Idaho Code § 50-304'
+          - power: transit-service-fares
+            relevance: 2
+            source_url: https://legislature.idaho.gov/statutesrules/idstat/Title50/T50CH3/SECT50-322/
+            quote: 'Any city may, in the manner provided for acquiring other property, purchase, lease, or otherwise procure transit systems and provide by general ordinance for rules and regulations governing the maintenance and operation of the same.'
+            citation: 'Idaho Code § 50-322'
+          - power: utility-rates
+            relevance: 2
+            source_url: https://legislature.idaho.gov/statutesrules/idstat/Title50/T50CH3/SECT50-330/
+            quote: 'Cities shall have power to regulate the fares, rates, rentals or charges made for the service rendered under any franchise granted in such city, except such as are subject to regulation by the public utilities commission.'
+            citation: 'Idaho Code § 50-330'
         pay: null
         pay_range: null
         benefits: null

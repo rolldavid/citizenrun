@@ -93,6 +93,7 @@ function rubricYaml(
     topic_name: 'Fixture heading',
     topic_name_es: null,
     families: [family(issue, 'fixture-family', familyChange)],
+    money: { subject: 'Fixture heading', scan_terms: [], exclusions: [], approved_on: null },
     ...change,
   });
 }
@@ -100,7 +101,23 @@ function rubricYaml(
 describe('the record reference files', () => {
   it('the committed rule files, rubric files, screen keywords and mapping source validate', async () => {
     const rules = await loadMotionRules();
-    expect([...rules.keys()].sort()).toEqual(['us-house', 'us-senate', 'wa-house']);
+    expect([...rules.keys()].sort()).toEqual([
+      'al-house',
+      'al-senate',
+      'ga-house',
+      'ga-senate',
+      'ma-house',
+      'ma-senate',
+      'me-house',
+      'me-senate',
+      'nh-house',
+      'nh-senate',
+      'us-house',
+      'us-senate',
+      'ut-house',
+      'ut-senate',
+      'wa-house',
+    ]);
     expect(Object.isFrozen(rules.get('us-senate'))).toBe(true);
     // Absent files are allowed: each loader gives an empty map or null for them.
     const rubric = await loadRubricFiles();
@@ -252,7 +269,8 @@ describe('the record reference files', () => {
     );
     const broken = rulesYaml((file) => {
       setFirstRule(file, 'match', { question_pattern: '(' });
-      file['version'] = 2026.1;
+      // A bare `2026.1` is read from its source text; a year alone is not a version.
+      file['version'] = 2026;
     });
     await withData({ 'records/motion-rules/us-senate.yaml': broken }, async (dir) => {
       const problems = (await problemsOf(() => loadMotionRules(dir))).join('\n');
@@ -358,7 +376,7 @@ describe('the record reference files', () => {
     });
   });
 
-  it('a rubric with a money block validates and one without validates', async () => {
+  it('a rubric with a money block validates and one without fails', async () => {
     const money = {
       subject: 'Housing costs',
       scan_terms: ['HOUSING', 'TENANTS UNION'],
@@ -372,8 +390,14 @@ describe('the record reference files', () => {
       },
       async (dir) => {
         const files = await loadRubricFiles(dir);
-        expect(files.get('rent-housing')?.money?.scan_terms).toEqual(['HOUSING', 'TENANTS UNION']);
-        expect(files.get('climate')?.money).toBeUndefined();
+        expect(files.get('rent-housing')?.money.scan_terms).toEqual(['HOUSING', 'TENANTS UNION']);
+        expect(files.get('climate')?.money.scan_terms).toEqual([]);
+      },
+    );
+    await withData(
+      { 'rubric/climate.yaml': rubricYaml('climate', { money: undefined }) },
+      async (dir) => {
+        expect((await problemsOf(() => loadRubricFiles(dir))).join('\n')).toContain('money');
       },
     );
     await withData(

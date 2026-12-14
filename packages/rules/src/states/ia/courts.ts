@@ -3,8 +3,9 @@
 // voters at the judicial election, held at the time of the general election (Iowa Code 46.16, 46.17,
 // 46.21, 46.24). The judge who wants another term files a declaration of candidacy with the state
 // commissioner of elections at least one hundred four days before that election (46.20), the one
-// paper of the contest, written as the incumbent's track. Which year a seat is up follows its judge's
-// appointment, so the template gives no stagger and stage 4 counts the years unknown (D-923).
+// paper of the contest, written as the incumbent's track. The question is a retention contest (O-E):
+// no party, and it elects nobody outright. Which year a seat is up follows its judge's appointment,
+// so the template gives no stagger and stage 4 counts the years unknown (D-923).
 import { addDays, novemberElectionDay } from '../../dates.ts';
 import type { StateRulesPart } from '../../compose.ts';
 import type { RunPlanTemplate } from '../../run-plan.ts';
@@ -81,7 +82,11 @@ function assertTrackSet(office: OfficeRef): void {
   }
 }
 
-/** The judicial election is held with the general election of each even year (46.17, 39.1). */
+/**
+ * The judicial election is held with the general election of each even year (46.17, 39.1): a
+ * retention contest (O-E) on the general's date. An odd year has no general election, so no contest
+ * (D-923).
+ */
 function contests(office: OfficeRef, year: number): readonly ContestOut[] {
   assertSchedule(office);
   assertServed(year);
@@ -91,7 +96,7 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
   return [
     {
       date: novemberElectionDay(year),
-      kind: 'general',
+      kind: 'retention',
       party: null,
       dateCitation: GENERAL_ELECTION,
       electsOutright: false,
@@ -127,7 +132,7 @@ function retentionTrack(contest: ContestRef): TrackOut {
 
 function filingTracks(office: OfficeRef, contest: ContestRef): readonly TrackOut[] {
   assertTrackSet(office);
-  if (contest.date < FIRST_SERVED_DATE || contest.kind !== 'general') {
+  if (contest.date < FIRST_SERVED_DATE || contest.kind !== 'retention') {
     return [];
   }
   return [retentionTrack(contest)];

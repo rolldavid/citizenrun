@@ -1,69 +1,87 @@
 # DATA-records-motion-rules
 # Patterns never use named groups.
 body: us-senate
-version: '2026.1'
+version: '2026.2'
 statutes:
   aeca_36b:
-    - 'providing for congressional disapproval of the proposed (foreign military sale|direct commercial sale|sale|export|transfer)'
+    - 'providing for congressional disapproval of the proposed (foreign military sale|direct commercial sale|sale|export|transfer|license amendment)'
   war_powers:
     - 'direct(ing)? the removal of United States Armed Forces from hostilities'
   nea:
     - 'terminat(e|ing) the national emergency declared'
   cra:
-    - 'providing for congressional disapproval under chapter 8 of title 5'
+    - 'providing (for )?congressional disapproval under chapter 8 of title 5'
+    - 'disapproving the rule submitted by'
 rules:
   - id: senate-discharge-aeca-36b
-    match: { question_pattern: '^On the Motion to Discharge', statute: aeca_36b }
+    match: { question: On the Motion to Discharge, statute: aeca_36b }
     kind: fast_track
     fast_track_statute: aeca_36b
   - id: senate-discharge-war-powers
-    match: { question_pattern: '^On the Motion to Discharge', statute: war_powers }
+    match: { question: On the Motion to Discharge, statute: war_powers }
     kind: fast_track
     fast_track_statute: war_powers
   - id: senate-discharge-nea
-    match: { question_pattern: '^On the Motion to Discharge', statute: nea }
+    match: { question: On the Motion to Discharge, statute: nea }
     kind: fast_track
     fast_track_statute: nea
   - id: senate-discharge-cra
-    match: { question_pattern: '^On the Motion to Discharge', statute: cra }
+    match: { question: On the Motion to Discharge, statute: cra }
     kind: fast_track
     fast_track_statute: cra
   - id: senate-proceed-aeca-36b
-    match: { question_pattern: '^On the Motion to Proceed', statute: aeca_36b }
+    match: { question: On the Motion to Proceed, statute: aeca_36b }
     kind: fast_track
     fast_track_statute: aeca_36b
   - id: senate-proceed-war-powers
-    match: { question_pattern: '^On the Motion to Proceed', statute: war_powers }
+    match: { question: On the Motion to Proceed, statute: war_powers }
     kind: fast_track
     fast_track_statute: war_powers
   - id: senate-proceed-nea
-    match: { question_pattern: '^On the Motion to Proceed', statute: nea }
+    match: { question: On the Motion to Proceed, statute: nea }
     kind: fast_track
     fast_track_statute: nea
   - id: senate-proceed-cra
-    match: { question_pattern: '^On the Motion to Proceed', statute: cra }
+    match: { question: On the Motion to Proceed, statute: cra }
     kind: fast_track
     fast_track_statute: cra
-  - id: senate-point-of-order
-    match: { question_pattern: '^On the Point of Order', measure_types: [joint_resolution] }
+  - id: senate-point-of-order-aeca-36b
+    match: { question_pattern: '^On the Point of Order', statute: aeca_36b }
     kind: killing
+  - id: senate-point-of-order-war-powers
+    match: { question_pattern: '^On the Point of Order', statute: war_powers }
+    kind: killing
+  - id: senate-point-of-order-nea
+    match: { question_pattern: '^On the Point of Order', statute: nea }
+    kind: killing
+  - id: senate-point-of-order-cra
+    match: { question_pattern: '^On the Point of Order', statute: cra }
+    kind: killing
+  - id: senate-point-of-order
+    match: { question_pattern: '^On the Point of Order' }
+    kind: procedure
   - id: senate-table-amendment
-    match: { question_pattern: '^On the Motion to Table', procedure: '(amdt|amendment)' }
+    match: { question_pattern: '^On the Motion to Table\b.*(\bAmdt\.|\bSA \d+|\bAmendment No\b)' }
+    kind: amendment
+  - id: senate-table-amendment-purpose
+    match: { question_pattern: '^On the Motion to Table: (To |In the nature of a substitute)' }
     kind: amendment
   - id: senate-table
     match: { question_pattern: '^On the Motion to Table' }
     kind: killing
   - id: senate-en-bloc
-    match: { question_pattern: '^On the Resolution', procedure: 'en bloc' }
+    match:
+      question: On the Resolution
+      question_pattern: '^On the Resolution: .*\ben bloc\b.*\bnominations\b'
     kind: nomination
   - id: senate-passage-joint
-    match: { question: On the Joint Resolution, measure_types: [joint_resolution] }
+    match: { question: On the Joint Resolution }
     kind: passage
   - id: senate-passage-bill
     match: { question_pattern: '^On Passage of the Bill' }
     kind: passage
   - id: senate-resolution
-    match: { question_pattern: '^On the Resolution', measure_types: [resolution] }
+    match: { question: On the Resolution }
     kind: passage
   - id: senate-concurrent
     match: { question_pattern: '^On the Concurrent Resolution' }
@@ -75,21 +93,54 @@ rules:
     match: { question_pattern: '^On the Conference Report' }
     kind: passage
   - id: senate-veto-override
-    match: { question_pattern: '(Objections of the President|veto)' }
+    match: { question_pattern: '^(On Overriding the Veto|On Passage, Objections of the President)' }
     kind: passage
   - id: senate-cloture
-    match: { question_pattern: '^On the Cloture Motion' }
+    match: { question_pattern: '^On (the )?Cloture' }
+    kind: procedure
+  - id: senate-discharge
+    match: { question: On the Motion to Discharge }
     kind: procedure
   - id: senate-proceed
-    match: { question_pattern: '^On the Motion to Proceed' }
+    match: { question: On the Motion to Proceed }
     kind: procedure
   - id: senate-nomination
     match: { question_pattern: '^On the Nomination' }
+    kind: nomination
+  - id: senate-ratification
+    match: { question_pattern: '^On the Resolution of Ratification' }
     kind: nomination
   - id: senate-amendment
     match: { question_pattern: '^On the Amendment' }
     kind: amendment
   - id: senate-waive
     match: { question_pattern: '^On the Motion to Waive' }
+    kind: procedure
+  - id: senate-instruct
+    match: { question_pattern: '^On the Motion to Instruct' }
+    kind: procedure
+  - id: senate-postpone
+    match: { question_pattern: '^On the Motion to Postpone' }
+    kind: procedure
+  - id: senate-reconsider
+    match: { question_pattern: '^On the Motion to Reconsider' }
+    kind: procedure
+  - id: senate-recommit
+    match: { question_pattern: '^On the Motion to Recommit' }
+    kind: procedure
+  - id: senate-refer
+    match: { question_pattern: '^On the Motion to Refer' }
+    kind: procedure
+  - id: senate-adjourn
+    match: { question_pattern: '^On the Motion to Adjourn' }
+    kind: procedure
+  - id: senate-attendance
+    match: { question_pattern: '^On the Motion for Attendance' }
+    kind: procedure
+  - id: senate-decision-of-chair
+    match: { question_pattern: '^On the Decision of the Chair' }
+    kind: procedure
+  - id: senate-motion
+    match: { question: On the Motion }
     kind: procedure
 default: unknown

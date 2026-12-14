@@ -550,3 +550,212 @@ describe('California, every family', () => {
     }
   });
 });
+
+describe('California statute pass, merged', () => {
+  // The seven families' fragments merged (D-950) and expanded with the composed module: over the
+  // state's own saved units (Colusa, Los Angeles and the state) and, where a family's office is
+  // only in its own capture, over that capture. One value each family's pass wrote, worked by hand
+  // from its fragment.
+  const LEGINFO = 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml';
+  let municipal: PilotRun;
+  let districts: PilotRun;
+
+  beforeAll(async () => {
+    for (const [dir, assign] of [
+      ['municipal', (r: PilotRun) => (municipal = r)],
+      [join('special-districts', 'first'), (r: PilotRun) => (districts = r)],
+    ] as const) {
+      assign(
+        await runPilotExpansion({
+          templatePath: TEMPLATE,
+          rules: caRules,
+          units: await loadPilotUnits(join(FIXTURE, dir)),
+          today: TODAY,
+          now: NOW,
+        }),
+      );
+    }
+  }, 120_000);
+
+  function office(r: PilotRun, title: string) {
+    const found = r.expand.offices.filter((o) => o.title === title);
+    const [only] = found;
+    if (only === undefined || found.length !== 1) {
+      throw new Error(`expected one office ${title}, got ${String(found.length)}`);
+    }
+    return only;
+  }
+
+  function powers(r: PilotRun, title: string) {
+    const slug = office(r, title).slug;
+    return r.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => [p.power_id, p.relevance, p.source_url, p.quote] as const)
+      .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+  }
+
+  it('statewide: the Insurance Commissioner approves rates and legislators start in December', () => {
+    // Ins. Code § 1861.01(c): the commissioner decides (3), in place of the type's default 2.
+    expect(powers(run, 'Insurance Commissioner')).toEqual([
+      [
+        'insurance-rate-review',
+        3,
+        `${LEGINFO}?lawCode=INS&sectionNum=1861.01`,
+        'Commencing November 8, 1989, insurance rates subject to this chapter must be approved by the commissioner prior to their use.',
+      ],
+    ]);
+    // Cal. Const. art. IV, § 2(a)(3): the first Monday in December of the election year.
+    for (const chamber of run.template.template.legislature) {
+      expect(chamber.term_start?.value, chamber.office_type).toEqual({
+        month: 12,
+        day: null,
+        nth_weekday: { n: 1, weekday: 'mon' },
+        year_offset: 0,
+      });
+    }
+  });
+
+  it('counties: the sheriff keeps the jail', () => {
+    // Gov. Code § 26605, for every county's sheriff.
+    for (const title of ['Colusa County Sheriff', 'Los Angeles County Sheriff']) {
+      expect(powers(run, title), title).toEqual([
+        [
+          'jail-and-patrol',
+          3,
+          `${LEGINFO}?lawCode=GOV&sectionNum=26605`,
+          'the sheriff shall take charge of and be the sole and exclusive authority to keep the county jail and the prisoners in it',
+        ],
+      ]);
+    }
+  });
+
+  it("municipal: San Diego's mayor holds a veto, not the decision", () => {
+    // San Diego City Charter art. XV, §§ 280(a) and 290(a): relevance 2 on each of the type's three
+    // defaults.
+    const charter = 'https://docs.sandiego.gov/citycharter/Article%20XV.pdf';
+    const veto =
+      'The Mayor shall have veto power over all resolutions and ordinances passed by Council with the following exceptions:';
+    expect(powers(municipal, 'Mayor of San Diego')).toEqual([
+      [
+        'public-employee-bargaining',
+        2,
+        charter,
+        '(a) The Mayor shall, within five business days of receipt of the Salary Ordinance introduced by Council, either approve the ordinance as introduced or veto all or any specific provision within the ordinance.',
+      ],
+      ['rent-tenant-rules', 2, charter, veto],
+      ['zoning-land-use', 2, charter, veto],
+    ]);
+    // The council's eight statute powers reach a by-district council member (Gov. Code § 65300 the
+    // first of them).
+    expect(
+      powers(municipal, 'Los Angeles City Council Member, District 1').map(([id, rel]) => [
+        id,
+        rel,
+      ]),
+    ).toEqual([
+      ['building-energy-codes', 2],
+      ['local-campaign-finance', 3],
+      ['local-wage-labor-standards', 3],
+      ['public-employee-bargaining', 2],
+      ['public-health-programs', 2],
+      ['rent-tenant-rules', 3],
+      ['tax-abatements', 3],
+      ['zoning-land-use', 3],
+    ]);
+  });
+
+  it('schools: a school board governs its district', () => {
+    // Educ. Code § 35160; Gov. Code §§ 50079(a), 3543.3. Its pay stays the board's own (§ 35120).
+    const board = 'Colusa Unified School District Governing Board Member';
+    expect(powers(run, board).map(([id, rel, url]) => [id, rel, url])).toEqual([
+      ['property-tax-levy', 2, `${LEGINFO}?lawCode=GOV&sectionNum=50079`],
+      ['public-employee-bargaining', 2, `${LEGINFO}?lawCode=GOV&sectionNum=3543.3`],
+      ['school-governance', 3, `${LEGINFO}?lawCode=EDC&sectionNum=35160`],
+    ]);
+    expect(powers(run, board)[2]?.[3]).toBe(
+      'the governing board of any school district may initiate and carry on any program, activity, or may otherwise act in any manner which is not in conflict with or inconsistent with, or preempted by, any law and which is not in conflict with the purposes for which school districts are established.',
+    );
+    expect([office(run, board).pay_kind, office(run, board).pay_max_cents]).toEqual([null, null]);
+  });
+
+  it('special districts: a county water district fixes its rates and memorial directors are unpaid', () => {
+    // Water Code § 31025.
+    expect(powers(run, 'Pico County Water District Director')).toEqual([
+      [
+        'water-supply-rates',
+        3,
+        `${LEGINFO}?lawCode=WAT&sectionNum=31025`,
+        'The district shall fix and through the general manager collect the water rates.',
+      ],
+    ]);
+    // Military and Veterans Code § 1197: "Members shall serve without compensation".
+    const memorial = office(districts, 'Fillmore Piru Memorial District Director');
+    expect([
+      memorial.pay_kind,
+      memorial.pay_amount_cents,
+      memorial.pay_period,
+      memorial.pay_max_cents,
+    ]).toEqual(['none', 0, 'year', null]);
+  });
+
+  it('courts: superior court judges set bail and appellate justices stand for retention', () => {
+    // Pen. Code § 1269b(c) (3) and Code Civ. Proc. § 1174(a) (2), the type's two defaults, quoted.
+    expect(
+      powers(run, 'Colusa County Superior Court Judge').map(([id, rel, url]) => [id, rel, url]),
+    ).toEqual([
+      ['bail-and-sentencing', 3, `${LEGINFO}?lawCode=PEN&sectionNum=1269b`],
+      ['housing-court', 2, `${LEGINFO}?lawCode=CCP&sectionNum=1174`],
+    ]);
+    // Cal. Const. art. VI, § 16(d)(1): "elected upon receiving a majority of the votes on the
+    // question". The appellate courts have no power an id names.
+    const supreme = run.template.template.statewide.find((e) => e.key === 'supreme-court');
+    expect([supreme?.retention?.threshold_pct.value, supreme?.retention?.comparison]).toEqual([
+      50,
+      'more_than',
+    ]);
+    expect(powers(run, 'Justice of the Supreme Court of California')).toEqual([]);
+    // The composed module gives the question at the gubernatorial general, without party.
+    const justice = office(run, 'Justice of the Supreme Court of California');
+    expect(
+      caRules
+        .contests({
+          office: {
+            state: 'CA',
+            templateKey: 'supreme-court',
+            officeTypeId: justice.office_type_id,
+            jurisdictionKind: 'state',
+            countyGeoid: null,
+            partisan: false,
+            schedule: supreme?.schedule ?? '',
+            trackSet: supreme?.track_set ?? '',
+            staggerGroup: null,
+            termYears: 12,
+            payAnnualCents: null,
+            population: null,
+            derivedCycle: null,
+          },
+          year: 2026,
+        })
+        .map((c) => [c.date, c.kind, c.party]),
+    ).toEqual([['2026-11-03', 'retention', null]]);
+  });
+
+  it("party: a committee member shows the party's registration", () => {
+    // Elections Code § 8001, after the wave's § 7227 row.
+    const member = office(run, 'Colusa County Green Party County Central Committee Member');
+    expect(member.eligibility?.map((e) => [e.kind, e.source_url])).toEqual([
+      ['party_member', `${LEGINFO}?lawCode=ELEC&sectionNum=8001`],
+      ['other', `${LEGINFO}?lawCode=ELEC&sectionNum=7227`],
+    ]);
+  });
+
+  it('every merged run passes the expansion checks', () => {
+    for (const [name, r] of [
+      ['state', run],
+      ['municipal', municipal],
+      ['special districts', districts],
+    ] as const) {
+      expect(r.expand.checks.filter((c) => !c.passed).map((c) => `${name}: ${c.name}`)).toEqual([]);
+    }
+  });
+});

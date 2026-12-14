@@ -16,8 +16,11 @@ import {
   inCountiesPart,
 } from '@citizenrun/rules/states/in/counties';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { parse as parseYaml } from 'yaml';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import { StateTemplateSchema } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
@@ -395,4 +398,189 @@ describe('Indiana counties fragment', () => {
     }
     expect(run.expand.checks.filter((c) => !c.passed).map((c) => c.name)).toEqual([]);
   });
+});
+
+// The statute pass (D-942). The Indiana Code's own pages answer this client with a script shell,
+// so each power is cited to the state agency's or the Election Division's publication that states
+// it and names the section, and the templates run grounds it there.
+const SBOA_SHERIFF = 'https://www.in.gov/sboa/political-subdivisions/counties/sheriff';
+const SBOA_TREASURER = 'https://www.in.gov/sboa/political-subdivisions/counties/treasurer/';
+const SBOA_PROSECUTOR_AUDIT = 'https://www.in.gov/sboa/WebReports/B38184.pdf';
+const DLGF_ASSESSOR =
+  'https://www.in.gov/dlgf/files/2024-presentations/240124-Wood-Presentation-Assessor-Responsibilities.pdf';
+const SBOA_PAYROLL =
+  'https://www.in.gov/sboa/files/Byrns_Payroll_2025-Spring-Auditors_Part-1-Virtual.pdf';
+const SBOA_APPROPRIATIONS = 'https://www.in.gov/sboa/files/Rogers_Appropriations_2018.pdf';
+const ELECTION_MANUAL =
+  'https://www.in.gov/sos/elections/files/2026-Election-Administrators-Manual.FINAL.pdf';
+
+/** [power id, relevance, source_url, citation] */
+type PowerRow = [string, number, string, string];
+
+const COUNCIL: PowerRow[] = [
+  ['public-employee-bargaining', 3, SBOA_PAYROLL, 'IC 36-2-5-3'],
+  ['police-jail-budget', 2, SBOA_APPROPRIATIONS, 'IC 36-2-5-2(b)'],
+];
+const SHERIFF: PowerRow[] = [['jail-and-patrol', 3, SBOA_SHERIFF, 'IC 36-2-13-5']];
+const TREASURER: PowerRow[] = [['public-fund-investment', 2, SBOA_TREASURER, 'IC 5-13-4-16']];
+const PROSECUTOR: PowerRow[] = [['charging-decisions', 3, SBOA_PROSECUTOR_AUDIT, 'IC 33-39-1-5']];
+const ASSESSOR: PowerRow[] = [['property-assessment', 3, DLGF_ASSESSOR, 'IC 36-2-15-5(a)']];
+const CIRCUIT_CLERK: PowerRow[] = [
+  ['election-administration', 2, ELECTION_MANUAL, 'IC 3-6-5'],
+  ['poll-worker-appointments', 1, ELECTION_MANUAL, 'IC 3-6-5-5'],
+];
+
+/** The family's entries of the merged template (the county type and its extension), by key. */
+function familyEntries(template: StateTemplate): Map<string, OfficeEntry> {
+  const extension = new Set(['county', 'municipality']);
+  return new Map(
+    template.government_types
+      .filter((type) => extension.has(type.key))
+      .flatMap((type) => type.offices)
+      .map((entry): [string, OfficeEntry] => [entry.key, entry]),
+  );
+}
+
+/** The office's power rows, by power id (the expansion's own order). */
+function powersOf(slug: string) {
+  return run.expand.officePowers
+    .filter((p) => p.office_key === slug)
+    .sort((a, b) => (a.power_id < b.power_id ? -1 : a.power_id > b.power_id ? 1 : 0));
+}
+
+function byPowerId<T extends readonly unknown[]>(rows: readonly T[] | undefined): T[] {
+  return [...(rows ?? [])].sort((a, b) => (String(a[0]) < String(b[0]) ? -1 : 1));
+}
+
+describe('Indiana statute pass, county', () => {
+  let merged: StateTemplate;
+
+  beforeAll(async () => {
+    merged = StateTemplateSchema.parse(
+      parseYaml(await readTemplateFile(join(repoRoot(), 'data', 'templates', 'in'))),
+    );
+  });
+
+  it('statute powers carry their quotes', () => {
+    const expected: Record<string, PowerRow[]> = {
+      'harrison-board-of-commissioners': [
+        ['public-fund-investment', 2, SBOA_TREASURER, 'IC 5-13-7-1'],
+      ],
+      'harrison-county-council-at-large': COUNCIL,
+      'harrison-county-council': COUNCIL,
+      treasurer: TREASURER,
+      sheriff: SHERIFF,
+      'clerk-of-the-circuit-court': CIRCUIT_CLERK,
+      assessor: ASSESSOR,
+      'prosecuting-attorney': PROSECUTOR,
+      'dearborn-ohio-prosecuting-attorney': PROSECUTOR,
+      'marion-treasurer': TREASURER,
+      'marion-sheriff': SHERIFF,
+      'marion-clerk-of-the-circuit-court': CIRCUIT_CLERK,
+      'marion-assessor': ASSESSOR,
+      'marion-prosecuting-attorney': PROSECUTOR,
+    };
+    const entries = familyEntries(merged);
+    for (const [key, rows] of Object.entries(expected)) {
+      const entry = entries.get(key);
+      expect(entry, key).toBeDefined();
+      expect(
+        entry?.powers.map((p): PowerRow => [p.power, p.relevance, p.source_url, p.citation]),
+        key,
+      ).toEqual(rows);
+      for (const power of entry?.powers ?? []) {
+        expect(power.quote.trim().length, `${key} ${power.power}`).toBeGreaterThan(40);
+      }
+    }
+    // The placeholder bodies get no powers (PIPE-expand step 2 gives a placeholder none), and the
+    // offices whose functions no power id names keep none.
+    for (const key of [
+      'board-of-commissioners',
+      'county-council',
+      'auditor',
+      'recorder',
+      'coroner',
+      'surveyor',
+      'marion-auditor',
+      'marion-recorder',
+      'marion-coroner',
+      'marion-surveyor',
+    ]) {
+      expect(entries.get(key)?.powers, key).toEqual([]);
+    }
+
+    // The expansion writes each entry's powers with the template's quote and source.
+    const cases: [string, string, string][] = [
+      [HARRISON_COUNTY, 'Harrison County Sheriff', 'sheriff'],
+      [HARRISON_COUNTY, 'Harrison County Treasurer', 'treasurer'],
+      [HARRISON_COUNTY, 'Harrison County Assessor', 'assessor'],
+      [HARRISON_COUNTY, 'Harrison County Clerk of the Circuit Court', 'clerk-of-the-circuit-court'],
+      [HARRISON_COUNTY, 'Harrison County Prosecuting Attorney', 'prosecuting-attorney'],
+      [
+        HARRISON_COUNTY,
+        'Harrison County Board of Commissioners',
+        'harrison-board-of-commissioners',
+      ],
+      [HARRISON_COUNTY, 'Harrison County Council, At Large', 'harrison-county-council-at-large'],
+      [HARRISON_COUNTY, 'Harrison County Council, District 3', 'harrison-county-council'],
+      [
+        DEARBORN_COUNTY,
+        'Prosecuting Attorney, Dearborn and Ohio Counties',
+        'dearborn-ohio-prosecuting-attorney',
+      ],
+      [INDIANAPOLIS, 'Marion County Sheriff', 'marion-sheriff'],
+      [INDIANAPOLIS, 'Marion County Assessor', 'marion-assessor'],
+    ];
+    for (const [unit, title, key] of cases) {
+      const rows = powersOf(officeByTitle(unit, title).slug);
+      expect(
+        rows.map((r) => [r.power_id, r.relevance, r.quote, r.source_url]),
+        title,
+      ).toEqual(
+        byPowerId(
+          entries.get(key)?.powers.map((p) => [p.power, p.relevance, p.quote, p.source_url]),
+        ),
+      );
+    }
+    expect(
+      powersOf(officeByTitle(HARRISON_COUNTY, 'Harrison County Sheriff').slug).map((p) => p.quote),
+    ).toEqual([
+      "The Sheriff's Department provides peace and court security, jail operations, criminal investigations, apprehension of persons charged with criminal activity, and serves warrants and other court documents.",
+    ]);
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The auditor (county-clerk) has no power the pass could quote under an id, so it keeps its
+    // type's national defaults, at low with no quote.
+    for (const [unit, title] of [
+      [HARRISON_COUNTY, 'Harrison County Auditor'],
+      [INDIANAPOLIS, 'Marion County Auditor'],
+    ] as const) {
+      expect(
+        powersOf(officeByTitle(unit, title).slug).map((p) => [
+          p.power_id,
+          p.relevance,
+          p.quote,
+          p.source_url,
+          p.confidence,
+        ]),
+        title,
+      ).toEqual([
+        ['election-administration', 3, null, null, 'low'],
+        ['election-rules-enforcement', 3, null, null, 'low'],
+      ]);
+    }
+    // The council's type has nine defaults; the pass writes two, and the seven it could not quote
+    // are not carried.
+    expect(
+      powersOf(officeByTitle(HARRISON_COUNTY, 'Harrison County Council, District 1').slug).map(
+        (p) => p.power_id,
+      ),
+    ).toEqual(['police-jail-budget', 'public-employee-bargaining']);
+    // The recorder's type has no defaults and its entry no powers: no rows.
+    expect(powersOf(officeByTitle(HARRISON_COUNTY, 'Harrison County Recorder').slug)).toEqual([]);
+  });
+
+  // `terms start as the law says` is not written: no county office's term start was read on a
+  // page this client could read (the Indiana Code's pages answer with a script shell).
 });

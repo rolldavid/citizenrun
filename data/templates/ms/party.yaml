@@ -5,6 +5,8 @@
 # convention (§ 23-15-1057(1)). The selection is the party's own meeting, the county executive committee
 # member is the office, and no office has an election or a filing (D-318). The code names no precinct
 # committee, and it fixes neither the number of members of a county executive committee nor their term.
+# Municipal executive committee members, elected at the municipal primaries (§ 23-15-171(1)), are a
+# municipal party unit this county block cannot carry, and are not written here.
 schema_version: 1
 state: MS
 party_committee:
@@ -58,7 +60,26 @@ party_committee:
           source_url: https://www.sos.ms.gov/content/documents/Elections/Political%20Party%20Pamphlet.pdf
           quote: (3) A person convicted of a felony in a court of this state, any other state, or of the United States shall be barred from serving as a member of a county executive committee.
           citation: Miss. Code Ann. § 23-15-1054(3)
-      job_restrictions: []
+        # The code states who may serve only for a temporary county executive committee, which a mass
+        # meeting of the party selects where the party has no county executive committee (D-942).
+        - kind: registered_voter
+          value: a qualified elector of the county, for a member of a temporary county executive committee
+          source_url: https://billstatus.ls.state.ms.us/documents/2017/html/HB/0400-0499/HB0467SG.htm
+          quote: select qualified electors of that county and of that party's political faith to serve on a temporary county executive committee until members of a county executive committee are elected at the next regular election for executive committees.
+          citation: Miss. Code Ann. § 23-15-1054(1)
+        - kind: party_member
+          value: of the party's political faith, for a member of a temporary county executive committee
+          source_url: https://billstatus.ls.state.ms.us/documents/2017/html/HB/0400-0499/HB0467SG.htm
+          quote: select qualified electors of that county and of that party's political faith to serve on a temporary county executive committee until members of a county executive committee are elected at the next regular election for executive committees.
+          citation: Miss. Code Ann. § 23-15-1054(1)
+      # § 23-15-263(2) as the Legislature prints it unmarked in S.B. 2394 (2019); no measure has amended
+      # it since (the Legislature's code-section lookup, 2018 to 2026).
+      job_restrictions:
+        - kind: resign_to_run
+          value: qualifying as a candidate for any elective office other than a municipal office disqualifies a member, who is considered to have resigned
+          source_url: https://billstatus.ls.state.ms.us/documents/2019/html/SB/2300-2399/SB2394IN.htm
+          quote: A member of a county executive committee shall be automatically disqualified to serve on the county executive committee, and shall be considered to have resigned therefrom, upon his qualification as a candidate for any elective office. The provisions of this subsection shall not apply to a member of a county executive committee who qualifies as a candidate for a municipal elective office.
+          citation: Miss. Code Ann. § 23-15-263(2)
       district: null
       wikidata_position: null
       roster_url: null

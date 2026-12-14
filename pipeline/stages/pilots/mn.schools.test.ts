@@ -7,11 +7,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { mnRules } from '@citizenrun/rules/states/mn';
 import { mnSchoolsPart } from '@citizenrun/rules/states/mn/schools';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import { StateTemplateSchema } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries } from '../../templates/validate.ts';
@@ -222,5 +226,182 @@ describe('MN school and education boards', () => {
     ]) {
       expect(electionsOf(run, officeTitled(title).slug), title).toEqual([]);
     }
+  });
+});
+
+describe('Minnesota statute pass, school', () => {
+  // The merged template (every family's fragment) with the state's registered module, expanded over
+  // the same saved units of counties 27025, 27053, 27131 and 27137 and the five school units.
+  const MERGED = join(repoRoot(), 'data', 'templates', 'mn');
+  const REVISOR = 'https://www.revisor.mn.gov/statutes/cite/';
+  let merged: PilotRun;
+  let entries: Map<string, OfficeEntry>;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: mnRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+    const template = StateTemplateSchema.parse(parseYaml(await readTemplateFile(MERGED), 'mn'));
+    entries = new Map(
+      [...template.government_types.flatMap((g) => g.offices), ...template.statewide].map((o) => [
+        o.key,
+        o,
+      ]),
+    );
+  }, 120_000);
+
+  function mergedOffice(title: string) {
+    const found = merged.expand.offices.find((o) => o.title === title);
+    if (found === undefined) {
+      throw new Error(`no office ${title}`);
+    }
+    return found;
+  }
+
+  /** The expansion keeps rows in source-key order; the cases compare them by power id. */
+  function byPower(a: readonly unknown[], b: readonly unknown[]): number {
+    return String(a[0]) < String(b[0]) ? -1 : String(a[0]) > String(b[0]) ? 1 : 0;
+  }
+
+  function powersOf(title: string) {
+    const slug = mergedOffice(title).slug;
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => [p.power_id, p.relevance, p.quote, p.source_url])
+      .sort(byPower);
+  }
+
+  function listed(key: string) {
+    return (entries.get(key)?.powers ?? [])
+      .map((p) => [p.power, p.relevance, p.quote, p.source_url])
+      .sort(byPower);
+  }
+
+  it('statute powers carry their quotes', () => {
+    // An independent district's board: general charge of the district (123B.02, subd. 1), the levy
+    // (subd. 8), the teachers' contract (179A.20, subd. 3) and abatement of its own taxes (469.1813,
+    // subd. 1; its governing body is the school board, 469.1812, subd. 2).
+    expect(entries.get('school-board')?.powers.map((p) => [p.power, p.relevance])).toEqual([
+      ['school-governance', 3],
+      ['property-tax-levy', 2],
+      ['public-employee-bargaining', 2],
+      ['school-tax-abatements', 2],
+    ]);
+    expect(listed('school-board').map((p) => p[3])).toEqual([
+      `${REVISOR}123B.02`,
+      `${REVISOR}179A.20`,
+      `${REVISOR}123B.02`,
+      `${REVISOR}469.1813`,
+    ]);
+    expect(listed('school-board')[2]?.[2]).toBe(
+      'The board must have the general charge of the business of the district, the school houses, and of the interests of the schools thereof.',
+    );
+    expect(powersOf('Northfield Public School District School Board')).toEqual(
+      listed('school-board'),
+    );
+    // Special School District No. 1: its board has the care and control of the district and the
+    // powers of an independent district's board (128D.02).
+    for (const key of ['minneapolis-school-board-at-large', 'minneapolis-school-board-districts']) {
+      expect(
+        listed(key).map((p) => [p[0], p[1], p[3]]),
+        key,
+      ).toEqual([
+        ['property-tax-levy', 2, `${REVISOR}123B.02`],
+        ['public-employee-bargaining', 2, `${REVISOR}179A.20`],
+        ['school-governance', 3, `${REVISOR}128D.02`],
+        ['school-tax-abatements', 2, `${REVISOR}469.1813`],
+      ]);
+    }
+    expect(powersOf('Minneapolis Public School District School Board, At Large')).toEqual(
+      listed('minneapolis-school-board-at-large'),
+    );
+    expect(powersOf('Minneapolis Public School District School Board, District 4')).toEqual(
+      listed('minneapolis-school-board-districts'),
+    );
+    // The unsized board covers a common district (Franconia), whose board 123B.02 does not speak
+    // to: its entry lists no power, and its placeholder office carries no rows (PIPE-expand step 2).
+    expect(entries.get('school-board-unsized')?.powers).toEqual([]);
+    const duluth = mergedOffice('Duluth Public School District School Board');
+    expect(duluth.placeholder).toBe(true);
+    expect(merged.expand.officePowers.filter((p) => p.office_key === duluth.slug)).toEqual([]);
+  });
+
+  it('terms start as the law says', () => {
+    const firstMondayOfJanuary = {
+      month: 1,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'mon' },
+      year_offset: 1,
+    };
+    // 123B.09, subd. 1: a director's term commences "on the first Monday in January".
+    expect(entries.get('school-board')?.term_start?.value).toEqual(firstMondayOfJanuary);
+    expect(entries.get('school-board')?.term_start?.citation).toBe('Minn. Stat. 123B.09, subd. 1');
+    // 205A.046: "The terms of all school board members expire on the first Monday in January",
+    // for the boards 123B.09 does not name.
+    for (const key of [
+      'minneapolis-school-board-at-large',
+      'minneapolis-school-board-districts',
+      'school-board-unsized',
+    ]) {
+      expect(entries.get(key)?.term_start?.value, key).toEqual(firstMondayOfJanuary);
+      expect(entries.get(key)?.term_start?.source_url, key).toBe(`${REVISOR}205A.046`);
+    }
+    const normalised = merged.template.template.government_types
+      .flatMap((g) => g.offices)
+      .find((o) => o.key === 'minneapolis-school-board-districts');
+    expect(normalised?.term_start?.value).toEqual(firstMondayOfJanuary);
+    if (normalised?.term_start) {
+      // November 2026 elects; the term begins Monday 4 January 2027. 1 January 2029 is a Monday.
+      expect(termStartDate(normalised.term_start.value, 2026)).toBe('2027-01-04');
+      expect(termStartDate(normalised.term_start.value, 2028)).toBe('2029-01-01');
+    }
+  });
+
+  it('school and district pay and ceilings', () => {
+    // Each board fixes its members' pay with no statutory cap (123B.09, subd. 12; 128D.05, subd. 1):
+    // the entries keep { local: true }, and no office gets pay or a maximum from the statute.
+    for (const key of [
+      'school-board',
+      'minneapolis-school-board-at-large',
+      'minneapolis-school-board-districts',
+      'school-board-unsized',
+    ]) {
+      expect(entries.get(key)?.pay, key).toEqual({ local: true });
+    }
+    for (const title of [
+      'Northfield Public School District School Board',
+      'Minneapolis Public School District School Board, At Large',
+      'Minneapolis Public School District School Board, District 1',
+    ]) {
+      const office = mergedOffice(title);
+      expect(
+        [
+          office.pay_kind,
+          office.pay_amount_cents,
+          office.pay_period,
+          office.pay_max_cents,
+          office.pay_max_period,
+        ],
+        title,
+      ).toEqual([null, null, null, null, null]);
+    }
+  });
+
+  it('elected superintendents, regents and township officers', () => {
+    // The commissioner is appointed (127A.05, subd. 1), a district's board employs its
+    // superintendent (123B.143, subd. 1), the legislature elects the regents (137.0246) and the
+    // governor appoints the Minnesota State trustees (136F.02, subd. 1): no entry, no office.
+    const types = new Set([
+      'school-superintendent',
+      'university-regent',
+      'community-college-board',
+      'state-education-board',
+    ]);
+    expect([...entries.values()].filter((o) => types.has(o.office_type))).toEqual([]);
+    expect(merged.expand.offices.filter((o) => types.has(o.office_type_id))).toEqual([]);
   });
 });

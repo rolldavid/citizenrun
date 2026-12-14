@@ -48,7 +48,42 @@ statewide:
       source_url: 'https://putnamcountywv.gov/county-clerk/wp-content/uploads/sites/3/2023/09/Running-for-Office.pdf'
       quote: 'Candidates for the following offices will be nominated in the Primary Election in 2024: • U.S. President • U.S. Senate • U.S. House of Representatives • Governor • Secretary of State • Auditor • Treasurer • Agricultural Commissioner • Attorney General • State Senator • House of Delegates'
       citation: '2024 Running for Office Guide (West Virginia Secretary of State)'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+        quote: 'every bill passed by the Legislature shall, before it becomes a law, be presented to the governor. If he approves, he shall sign it, and thereupon it shall become a law; but if not, he shall return it, with his objections, to the house in which it originated'
+        citation: 'W. Va. Const. art. VII, § 14'
+      - power: 'pension-investment'
+        relevance: 2
+        source_url: 'https://code.wvlegislature.gov/12-6-3/'
+        quote: 'The governor, the state auditor and the state treasurer or their designees shall serve as members of the board.'
+        citation: 'W. Va. Code § 12-6-3(b)(3)'
+      - power: 'public-fund-investment'
+        relevance: 2
+        source_url: 'https://code.wvlegislature.gov/12-6C-4/'
+        quote: 'The board shall consist of five directors, as follows: (1) The Governor, the State Treasurer, and the State Auditor or their designees.'
+        citation: 'W. Va. Code § 12-6C-4(c)'
+      - power: 'utility-rates'
+        relevance: 1
+        source_url: 'https://code.wvlegislature.gov/24-1-3/'
+        quote: 'The Public Service Commission shall consist of three members who shall be appointed by the Governor, with the advice and consent of the Senate.'
+        citation: 'W. Va. Code § 24-1-3(b)'
+      - power: 'insurance-rate-review'
+        relevance: 1
+        source_url: 'https://code.wvlegislature.gov/33-2-1/'
+        quote: 'The commissioner shall be a citizen and resident of this state and shall be appointed by the Governor, by and with the advice and consent of the Senate.'
+        citation: 'W. Va. Code § 33-2-1'
+      - power: 'labor-law-enforcement'
+        relevance: 1
+        source_url: 'https://code.wvlegislature.gov/21-1-2/'
+        quote: 'The state Commissioner of Labor shall be appointed by the Governor, by and with the advice and consent of the Senate.'
+        citation: 'W. Va. Code § 21-1-2'
+      - power: 'state-education-policy'
+        relevance: 1
+        source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+        quote: 'The general supervision of the free schools of the State shall be vested in the West Virginia board of education which shall perform such duties as may be prescribed by law. The board shall consist of nine members to be appointed by the governor, by and with the advice and consent of the senate'
+        citation: 'W. Va. Const. art. XII, § 2'
     pay: null
     pay_range: null
     benefits: null
@@ -108,7 +143,17 @@ statewide:
       source_url: 'https://putnamcountywv.gov/county-clerk/wp-content/uploads/sites/3/2023/09/Running-for-Office.pdf'
       quote: 'Candidates for the following offices will be nominated in the Primary Election in 2024: • U.S. President • U.S. Senate • U.S. House of Representatives • Governor • Secretary of State • Auditor • Treasurer • Agricultural Commissioner • Attorney General • State Senator • House of Delegates'
       citation: '2024 Running for Office Guide (West Virginia Secretary of State)'
-    powers: []
+    powers:
+      - power: 'election-administration'
+        relevance: 3
+        source_url: 'https://code.wvlegislature.gov/3-1A-6/'
+        quote: 'The Secretary of State shall be the chief election official of the state.'
+        citation: 'W. Va. Code § 3-1A-6(a)'
+      - power: 'election-rules-enforcement'
+        relevance: 2
+        source_url: 'https://code.wvlegislature.gov/3-1A-6/'
+        quote: 'Except for those rules required by the provisions of section five of this article to be promulgated by the commission, the Secretary of State shall have the authority, after consultation with the state Election Commission, of which he or she is a member, to make, amend and rescind such orders and to promulgate legislative rules, in accordance with the provisions of chapter twenty-nine-a of this code, as may be necessary to standardize and make effective the provisions of this chapter.'
+        citation: 'W. Va. Code § 3-1A-6(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -223,7 +268,17 @@ statewide:
       source_url: 'https://putnamcountywv.gov/county-clerk/wp-content/uploads/sites/3/2023/09/Running-for-Office.pdf'
       quote: 'Candidates for the following offices will be nominated in the Primary Election in 2024: • U.S. President • U.S. Senate • U.S. House of Representatives • Governor • Secretary of State • Auditor • Treasurer • Agricultural Commissioner • Attorney General • State Senator • House of Delegates'
       citation: '2024 Running for Office Guide (West Virginia Secretary of State)'
-    powers: []
+    powers:
+      - power: 'public-fund-investment'
+        relevance: 3
+        source_url: 'https://code.wvlegislature.gov/12-1-2/'
+        quote: 'The State Treasurer shall designate the state and national banks and the state and federal savings and loan associations in this state meeting the requirements of this chapter as depositories for all state funds placed in demand deposits.'
+        citation: 'W. Va. Code § 12-1-2(a)'
+      - power: 'pension-investment'
+        relevance: 2
+        source_url: 'https://code.wvlegislature.gov/12-6-3/'
+        quote: 'The governor, the state auditor and the state treasurer or their designees shall serve as members of the board.'
+        citation: 'W. Va. Code § 12-6-3(b)(3)'
     pay: null
     pay_range: null
     benefits: null
@@ -278,7 +333,17 @@ statewide:
       source_url: 'https://putnamcountywv.gov/county-clerk/wp-content/uploads/sites/3/2023/09/Running-for-Office.pdf'
       quote: 'Candidates for the following offices will be nominated in the Primary Election in 2024: • U.S. President • U.S. Senate • U.S. House of Representatives • Governor • Secretary of State • Auditor • Treasurer • Agricultural Commissioner • Attorney General • State Senator • House of Delegates'
       citation: '2024 Running for Office Guide (West Virginia Secretary of State)'
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 2
+        source_url: 'https://code.wvlegislature.gov/12-6-3/'
+        quote: 'The governor, the state auditor and the state treasurer or their designees shall serve as members of the board.'
+        citation: 'W. Va. Code § 12-6-3(b)(3)'
+      - power: 'public-fund-investment'
+        relevance: 2
+        source_url: 'https://code.wvlegislature.gov/12-6C-4/'
+        quote: 'The board shall consist of five directors, as follows: (1) The Governor, the State Treasurer, and the State Auditor or their designees.'
+        citation: 'W. Va. Code § 12-6C-4(c)'
     pay: null
     pay_range: null
     benefits: null
@@ -333,7 +398,12 @@ statewide:
       source_url: 'https://putnamcountywv.gov/county-clerk/wp-content/uploads/sites/3/2023/09/Running-for-Office.pdf'
       quote: 'Candidates for the following offices will be nominated in the Primary Election in 2024: • U.S. President • U.S. Senate • U.S. House of Representatives • Governor • Secretary of State • Auditor • Treasurer • Agricultural Commissioner • Attorney General • State Senator • House of Delegates'
       citation: '2024 Running for Office Guide (West Virginia Secretary of State)'
-    powers: []
+    powers:
+      - power: 'soil-water-conservation'
+        relevance: 2
+        source_url: 'https://code.wvlegislature.gov/19-21A-4/'
+        quote: 'The State Commissioner of Agriculture, who is the chairperson of the committee;'
+        citation: 'W. Va. Code § 19-21A-4(a)(2)(D)'
     pay: null
     pay_range: null
     benefits: null
@@ -411,6 +481,21 @@ legislature:
         source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
         quote: 'No person shall be a senator or delegate who has not for one year next preceding his election, been a resident within the district or county from which he is elected'
         citation: 'W. Va. Const. art. VI, § 12'
+      - kind: 'registered_voter'
+        value: 'a citizen entitled to vote'
+        source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+        quote: 'No person, except citizens entitled to vote, shall be elected or appointed to any state, county or municipal office; but the governor and judges must have attained the age of thirty, and the attorney general and senators the age of twenty-five years, at the beginning of their respective terms of service; and must have been citizens of the state for five years next preceding their election or appointment, or be citizens at the time this constitution goes into operation.'
+        citation: 'W. Va. Const. art. IV, § 4'
+      - kind: 'other'
+        value: 'not convicted of bribery, perjury or another infamous crime'
+        source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+        quote: 'No person who has been, or hereafter shall be convicted of bribery, perjury, or other infamous crimes, shall be eligible to a seat in the Legislature.'
+        citation: 'W. Va. Const. art. VI, § 14'
+      - kind: 'other'
+        value: 'has accounted for and paid over any public money collected or entrusted to the person'
+        source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+        quote: 'No person who may have collected or been entrusted with public money, whether state, county, township, district, or other municipal organization, shall be eligible to the Legislature, or to any office of honor, trust, or profit in this state, until he shall have duly accounted for and paid over such money according to law.'
+        citation: 'W. Va. Const. art. VI, § 14'
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may hold no other lucrative office or employment under the state or the United States, and may not be a member of Congress, a sheriff, a constable or a clerk of a court of record'
@@ -462,6 +547,21 @@ legislature:
         source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
         quote: 'No person shall be a senator or delegate who has not for one year next preceding his election, been a resident within the district or county from which he is elected'
         citation: 'W. Va. Const. art. VI, § 12'
+      - kind: 'registered_voter'
+        value: 'a citizen entitled to vote'
+        source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+        quote: 'No person, except citizens entitled to vote, shall be elected or appointed to any state, county or municipal office; but the governor and judges must have attained the age of thirty, and the attorney general and senators the age of twenty-five years, at the beginning of their respective terms of service; and must have been citizens of the state for five years next preceding their election or appointment, or be citizens at the time this constitution goes into operation.'
+        citation: 'W. Va. Const. art. IV, § 4'
+      - kind: 'other'
+        value: 'not convicted of bribery, perjury or another infamous crime'
+        source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+        quote: 'No person who has been, or hereafter shall be convicted of bribery, perjury, or other infamous crimes, shall be eligible to a seat in the Legislature.'
+        citation: 'W. Va. Const. art. VI, § 14'
+      - kind: 'other'
+        value: 'has accounted for and paid over any public money collected or entrusted to the person'
+        source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
+        quote: 'No person who may have collected or been entrusted with public money, whether state, county, township, district, or other municipal organization, shall be eligible to the Legislature, or to any office of honor, trust, or profit in this state, until he shall have duly accounted for and paid over such money according to law.'
+        citation: 'W. Va. Const. art. VI, § 14'
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may hold no other lucrative office or employment under the state or the United States, and may not be a member of Congress, a sheriff, a constable or a clerk of a court of record'

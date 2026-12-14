@@ -63,6 +63,13 @@ export const handleNoLetter = {
   invalidReason: 'no_letter',
 } satisfies OnboardingHandleViewModel;
 
+// E-ME-08 answered 422 text_not_allowed
+export const handleNotAllowed = {
+  ...handleEmpty,
+  check: 'invalid',
+  invalidReason: 'not_allowed',
+} satisfies OnboardingHandleViewModel;
+
 export const handleSending = {
   ...handleEmpty,
   check: 'free',

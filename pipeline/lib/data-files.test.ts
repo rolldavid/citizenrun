@@ -1,6 +1,6 @@
-import { copyFile, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { TRAINING_LINKS } from '@citizenrun/rules';
 import { BSearchSynonymSchema } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
@@ -44,15 +44,36 @@ import {
   loadWaveDates,
   sourceHostRules,
   validateDataFiles,
+  Form3lThresholdsFileSchema,
+  FundingScopesFileSchema,
+  LdaRegistrantsFileSchema,
+  LegistarClientsFileSchema,
+  LinksFileSchema,
+  LocalSalienceFileSchema,
+  PriorOfficeFileSchema,
+  RULE_FILE_MISSING,
+  RecordsAliasesFileSchema,
+  RecordsBodiesFileSchema,
+  StateDonorsFileSchema,
+  checkRecordsFiles,
+  form3lThresholdFor,
+  loadFundingFiles,
+  loadRecordsDir,
+  loadRecordsFiles,
+  loadRubricFilesSync,
 } from './data-files.ts';
 import type {
+  DataFileFinding,
+  RecordsFiles,
   PowerPhrasesRow,
   SearchSynonymRow,
   SnapshotSource,
   SourceEntry,
 } from './data-files.ts';
+import { effectiveMode } from './fetch/modes.ts';
 import { normaliseParty } from './party.ts';
 import { loadReferenceIds, loadRelevanceDefaults } from '../stages/shared/reference.ts';
+import { parseDataFile } from './data-files-yaml.ts';
 import { dataDir, repoRoot } from './paths.ts';
 import { PIPELINE_STATES } from './states.ts';
 import { DataFileError, parseYamlWith } from './yaml.ts';
@@ -200,9 +221,9 @@ describe('the register files', () => {
     // The five hosts whose terms forbid reuse, and lda.gov, lda.senate.gov, LittleSis, Track AIPAC
     // and LegiScan (D-331), and the Colorado and Nebraska Secretaries of State, whose terms forbid
     // automated collection and whose lists (the candidate lists and TRACER's candidate
-    // registrations) are read only from owner-saved copies (D-989);
-    // robots.txt alone forbids none (D-982).
-    expect(sources.filter((entry) => entry.forbidden)).toHaveLength(13);
+    // registrations) are read only from owner-saved copies (D-989), and the Senate's eFD search,
+    // behind a terms gate (D-331 rule 2, D-942); robots.txt alone forbids none (D-982).
+    expect(sources.filter((entry) => entry.forbidden)).toHaveLength(14);
     expect(
       sources
         .filter((entry) => entry.results_host)
@@ -468,7 +489,14 @@ describe('SourcesFileSchema', () => {
     for (const cadence of ['quarterly', 'per_filing', 'per_run']) {
       expect(problemsOf(sourceYaml({ cadence }), SourcesFileSchema), cadence).toHaveLength(1);
     }
-    for (const cadence of ['nightly', 'hourly_in_filing_window', 'daily', 'weekly', 'monthly']) {
+    for (const cadence of [
+      'intraday',
+      'nightly',
+      'hourly_in_filing_window',
+      'daily',
+      'weekly',
+      'monthly',
+    ]) {
       expect(problemsOf(sourceYaml({ cadence }), SourcesFileSchema), cadence).toEqual([]);
     }
   });
@@ -1071,12 +1099,15 @@ function forbiddenHosts(sources: readonly SourceEntry[]): string[] {
 /** The URLs a snapshot entry's recipe requests, markers left out. */
 function recipeUrls(entry: SnapshotSource): string[] {
   const { recipe } = entry;
+  // A collect recipe names its URLs in its register row, not in the snapshot entry.
   const urls =
     recipe.kind === 'discover_get'
       ? [recipe.page]
       : recipe.kind === 'playwright_export'
         ? [recipe.url, recipe.election_ids_from ?? recipe.url]
-        : [recipe.url];
+        : recipe.kind === 'collect'
+          ? []
+          : [recipe.url];
   return urls
     .filter((value) => !value.startsWith('<'))
     .map((value) => value.replaceAll('{election_id}', '0'));
@@ -1774,5 +1805,721 @@ describe('the parties register', () => {
     }
     const labels = [...Object.values(parties.aliases).flat(), ...parties.nonpartisan];
     expect(new Set(labels).size).toBe(labels.length);
+  });
+});
+
+describe('source modes (D-1005)', () => {
+  const CHECKED = '2026-12-09';
+
+  function expectInvalid(text: string, message: string): void {
+    expect(problemsOf(text, SourcesFileSchema)).toContainEqual(expect.stringContaining(message));
+  }
+
+  function modeRow(overrides: Record<string, string>): string {
+    return sourceYaml({ mode_checked_on: CHECKED, ...overrides });
+  }
+
+  it('a row without a mode is http, and the real register still parses', async () => {
+    const entries = parseYamlWith(sourceYaml(), 'data/fixture.yaml', SourcesFileSchema);
+    expect(entries[0]?.mode).toBe('http');
+    const real = await loadSources();
+    expect(real.length).toBeGreaterThan(400);
+    for (const entry of real) {
+      expect(['http', 'browser', 'browser-local', 'manual']).toContain(entry.mode);
+    }
+  });
+
+  it('accepts a browser row with its reason, date, recipe and refused paths', () => {
+    const text = modeRow({
+      mode: 'browser',
+      mode_reason: 'postback_export',
+      recipe: 'zz-fixture-export',
+      refuse_paths: "['^/voters/', 'VoterFile']",
+      mirror: 'wayback',
+    });
+    expect(problemsOf(text, SourcesFileSchema)).toEqual([]);
+  });
+
+  it('accepts a browser-local and a manual row with an owner item', () => {
+    expect(
+      problemsOf(
+        modeRow({
+          mode: 'browser-local',
+          mode_reason: 'challenge_honest_browser',
+          owner_item: 'zz-fixture-item',
+        }),
+        SourcesFileSchema,
+      ),
+    ).toEqual([]);
+    expect(
+      problemsOf(
+        modeRow({ mode: 'manual', mode_reason: 'terms_forbid', owner_item: 'zz-fixture-item' }),
+        SourcesFileSchema,
+      ),
+    ).toEqual([]);
+  });
+
+  it('browser-local without owner_item is refused', () => {
+    expectInvalid(
+      modeRow({ mode: 'browser-local', mode_reason: 'challenge_honest_browser' }),
+      'a browser-local or manual row needs owner_item and mode_reason',
+    );
+    expectInvalid(
+      modeRow({ mode: 'manual', owner_item: 'zz-fixture-item' }),
+      'a browser-local or manual row needs owner_item and mode_reason',
+    );
+    expectInvalid(modeRow({ mode: 'browser' }), 'a browser row needs mode_reason');
+  });
+
+  it('terms_forbid with mode browser is refused', () => {
+    expectInvalid(
+      modeRow({ mode: 'browser', mode_reason: 'terms_forbid' }),
+      'terms_forbid and login_or_captcha are manual only',
+    );
+    expectInvalid(
+      modeRow({
+        mode: 'browser-local',
+        mode_reason: 'login_or_captcha',
+        owner_item: 'zz-fixture-item',
+      }),
+      'terms_forbid and login_or_captcha are manual only',
+    );
+    expectInvalid(
+      modeRow({ mode: 'browser', mode_reason: 'challenge_honest_browser' }),
+      'challenge_honest_browser is browser-local or manual only',
+    );
+  });
+
+  it('an http row carries only a gap reason', () => {
+    expect(problemsOf(sourceYaml({ mode_reason: 'page_missing' }), SourcesFileSchema)).toEqual([]);
+    expect(problemsOf(sourceYaml({ mode_reason: 'unreachable' }), SourcesFileSchema)).toEqual([]);
+    expectInvalid(
+      sourceYaml({ mode_reason: 'script_rendered' }),
+      'an http row carries only a gap reason',
+    );
+  });
+
+  it('mirror wayback with terms_forbid is refused', () => {
+    expectInvalid(
+      modeRow({
+        mode: 'manual',
+        mode_reason: 'terms_forbid',
+        owner_item: 'zz-fixture-item',
+        mirror: 'wayback',
+      }),
+      'mirror wayback is refused when mode_reason is terms_forbid',
+    );
+    expect(
+      problemsOf(
+        modeRow({
+          mode: 'manual',
+          mode_reason: 'terms_forbid',
+          owner_item: 'zz-fixture-item',
+          mirror: 'corpus_law',
+        }),
+        SourcesFileSchema,
+      ),
+    ).toEqual([]);
+  });
+
+  it('a link_only row with mode browser is refused', () => {
+    expectInvalid(
+      `${modeRow({ mode: 'browser', mode_reason: 'script_rendered' })}\n  link_only: true`,
+      'a forbidden or link_only row is http or manual',
+    );
+    expectInvalid(
+      `${modeRow({ mode: 'browser', mode_reason: 'script_rendered' })}\n  forbidden: true`,
+      'a forbidden or link_only row is http or manual',
+    );
+    expect(
+      problemsOf(
+        `${modeRow({ mode: 'manual', mode_reason: 'terms_forbid', owner_item: 'zz-fixture-item' })}\n  link_only: true`,
+        SourcesFileSchema,
+      ),
+    ).toEqual([]);
+  });
+
+  it('a mode other than http needs mode_checked_on', () => {
+    expectInvalid(
+      sourceYaml({ mode: 'browser', mode_reason: 'script_rendered' }),
+      'mode_checked_on is present when mode is not http',
+    );
+  });
+
+  it('an unknown mode, reason or mirror, a bad owner item, recipe or refused path fail', () => {
+    for (const overrides of [
+      { mode: 'headless', mode_reason: 'script_rendered' },
+      { mode: 'browser', mode_reason: 'rendered' },
+      { mode: 'browser', mode_reason: 'script_rendered', mirror: 'archive_today' },
+      { mode: 'browser', mode_reason: 'script_rendered', recipe: 'ZZ' },
+      { mode: 'browser', mode_reason: 'script_rendered', refuse_paths: "['(unclosed']" },
+      { mode: 'browser', mode_reason: 'script_rendered', refuse_paths: '[]' },
+      {
+        mode: 'browser-local',
+        mode_reason: 'challenge_honest_browser',
+        owner_item: 'Not An Id',
+      },
+    ]) {
+      expect(problemsOf(modeRow(overrides), SourcesFileSchema).length).toBeGreaterThan(0);
+    }
+  });
+
+  it('an Authorization key header is accepted only for CORPUS_LAW_KEY', () => {
+    const corpus = sourceYaml({
+      url: 'https://corpuslaw.us/',
+      fetch_class: 'api',
+      keyed_api: '{ key_variable: CORPUS_LAW_KEY, key_header: Authorization, limit_per_hour: 960 }',
+    });
+    expect(problemsOf(corpus, SourcesFileSchema)).toEqual([]);
+    const entries = parseYamlWith(corpus, 'data/fixture.yaml', SourcesFileSchema);
+    expect(sourceHostRules(entries).keyedApis).toEqual([
+      {
+        host: 'corpuslaw.us',
+        keyVariable: 'CORPUS_LAW_KEY',
+        keyHeader: 'Authorization',
+        limitPerHour: 960,
+      },
+    ]);
+    expectInvalid(
+      sourceYaml({
+        fetch_class: 'api',
+        keyed_api: '{ key_variable: FEC_API_KEY, key_header: Authorization, limit_per_hour: 1000 }',
+      }),
+      'a key header is Authorization only for CORPUS_LAW_KEY',
+    );
+    expectInvalid(
+      sourceYaml({
+        fetch_class: 'api',
+        keyed_api: '{ key_variable: CORPUS_LAW_KEY, key_header: Cookie, limit_per_hour: 960 }',
+      }),
+      'a key header is never Cookie',
+    );
+  });
+
+  it('sourceHostRules gives the mode rules of the rows that set a mode, and none otherwise', () => {
+    const plain = parseYamlWith(sourceYaml(), 'data/fixture.yaml', SourcesFileSchema);
+    expect(sourceHostRules(plain).modeRules).toBeUndefined();
+    const host = sourceYaml({
+      id: 'zz-host',
+      kind: 'crawl_host',
+      url: 'https://www.example.gov/',
+      hosts: '[www.example.gov, files.example.gov]',
+      mode: 'browser',
+      mode_reason: 'script_rendered',
+      mode_checked_on: CHECKED,
+    });
+    const page = sourceYaml({
+      id: 'zz-page',
+      url: 'https://www.example.gov/terms-gated.html',
+      mode: 'manual',
+      mode_reason: 'terms_forbid',
+      mode_checked_on: CHECKED,
+      owner_item: 'zz-fixture-item',
+    });
+    const dataset = sourceYaml({
+      id: 'zz-dataset',
+      url: 'https://data.example.gov/',
+      url_template: 'https://data.example.gov/{yyyy}/list.csv',
+      mode: 'browser',
+      mode_reason: 'form_export',
+      mode_checked_on: CHECKED,
+    });
+    const entries = parseYamlWith(
+      `${host}\n${page}\n${dataset}`,
+      'data/fixture.yaml',
+      SourcesFileSchema,
+    );
+    const rules = sourceHostRules(entries).modeRules;
+    expect(rules).toBeDefined();
+    if (rules === undefined) {
+      return;
+    }
+    expect(effectiveMode('https://files.example.gov/a.pdf', rules, {})).toEqual({
+      mode: 'browser',
+      sourceId: 'zz-host',
+      reason: 'script_rendered',
+    });
+    expect(effectiveMode('https://www.example.gov/terms-gated.html', rules, {}).mode).toBe(
+      'manual',
+    );
+    expect(effectiveMode('https://data.example.gov/2028/list.csv', rules, {}).sourceId).toBe(
+      'zz-dataset',
+    );
+    // A dataset row's mode covers its url and template, not its whole host.
+    expect(effectiveMode('https://data.example.gov/other.csv', rules, {}).mode).toBe('http');
+  });
+});
+
+describe('the collect snapshot recipe (D-1005)', () => {
+  it('a collect recipe names a recipe id', () => {
+    const parsed = parseYamlWith(
+      snapshotYaml('    kind: collect\n    recipe: zz-fixture-list\n'),
+      'data/fixture.yaml',
+      SnapshotSourcesFileSchema,
+    );
+    expect(parsed[0]?.recipe).toEqual({ kind: 'collect', recipe: 'zz-fixture-list' });
+    expect(parsed[0] !== undefined && hasMarker(parsed[0])).toBe(false);
+    for (const recipe of ['ZZ-LIST', 'zz', 'zz_list']) {
+      expect(
+        problemsOf(
+          snapshotYaml(`    kind: collect\n    recipe: ${recipe}\n`),
+          SnapshotSourcesFileSchema,
+        ).length,
+      ).toBeGreaterThan(0);
+    }
+  });
+});
+
+// --- the state, local and lobbying reference files ---
+
+const REFERENCE_FIXTURES = join(repoRoot(), 'pipeline', 'lib', '__fixtures__', 'data-files');
+
+function fixturePath(name: string): string {
+  return join(REFERENCE_FIXTURES, `zz-${name}.yaml`);
+}
+
+/** A fixture file parsed with a schema; throws DataFileError on a refusal. */
+async function parseFixture<T>(name: string, schema: z.ZodType<T>): Promise<T> {
+  const path = fixturePath(name);
+  return parseDataFile(await readFile(path, 'utf8'), path, schema);
+}
+
+/** The problems a fixture gives under a schema; [] when it parses. */
+async function fixtureProblems<T>(name: string, schema: z.ZodType<T>): Promise<readonly string[]> {
+  try {
+    await parseFixture(name, schema);
+  } catch (error) {
+    if (error instanceof DataFileError) return error.problems;
+    throw error;
+  }
+  return [];
+}
+
+const RUBRIC = loadRubricFilesSync(dataDir());
+
+/** A records file set with nothing but what a case gives. */
+function recordsFiles(partial: Partial<RecordsFiles>): RecordsFiles {
+  return {
+    bodies: null,
+    motionRules: new Map(),
+    screenKeywords: null,
+    labelOverrides: null,
+    corrections: null,
+    audits: new Map(),
+    fairness: null,
+    ownWordsSources: null,
+    ...partial,
+  };
+}
+
+function messagesOf(findings: readonly DataFileFinding[]): string[] {
+  return findings.map((finding) => `${finding.file}: ${finding.path}: ${finding.message}`);
+}
+
+/** A scratch repository root holding `files` (repository-relative path to text). */
+async function withTree<T>(
+  files: Readonly<Record<string, string>>,
+  run: (root: string) => T | Promise<T>,
+): Promise<T> {
+  const root = await mkdtemp(join(tmpdir(), 'reference-files-'));
+  try {
+    for (const [path, text] of Object.entries(files)) {
+      await mkdir(dirname(join(root, path)), { recursive: true });
+      await writeFile(join(root, path), text);
+    }
+    return await run(root);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+}
+
+describe('the state, local and lobbying reference files', () => {
+  it('the committed reference files validate', () => {
+    const funding = loadFundingFiles(repoRoot());
+    const records = loadRecordsFiles(repoRoot());
+    expect(funding.ldaRegistrants).toEqual([]);
+    expect(funding.form3lThresholds.length).toBeGreaterThan(0);
+    expect([...funding.stateDonors.keys()]).toEqual(['WA']);
+    expect(funding.stateDonors.get('WA')?.reviewed_on).not.toBeNull();
+    expect(records.legistarClients).toEqual([]);
+    expect(records.priorOffice).toEqual([]);
+    expect(records.localSalience?.length).toBe(4);
+    expect(records.aliases.size).toBe(0);
+    // Every committed cross-file rule holds but the one the pilot chambers' rule files settle.
+    const findings = checkRecordsFiles(records, { rubric: RUBRIC });
+    expect(findings.filter((finding) => finding.message !== RULE_FILE_MISSING)).toEqual([]);
+  });
+
+  it('the committed state scopes carry 12a keys, false topic lines and their own hosts', () => {
+    const { scopes } = loadFundingFiles(repoRoot());
+    const states = scopes.filter((scope) => scope.scope !== 'federal');
+    expect(states.map((scope) => scope.scope)).toEqual(['WA', 'TX', 'VA', 'NC']);
+    for (const scope of states) {
+      expect(scope.topic_lines_live).toBe(false);
+      expect('cycles' in scope).toBe(false);
+    }
+  });
+
+  it('form3l thresholds: one entry per year, 2026 is 2400000', async () => {
+    const { form3lThresholds } = loadFundingFiles(repoRoot());
+    const years = form3lThresholds.map((entry) => entry.year);
+    expect(new Set(years).size).toBe(years.length);
+    expect(form3lThresholdFor(form3lThresholds, 2026)).toBe(2_400_000);
+    const repeated = await fixtureProblems(
+      'form3l-thresholds-repeated-year',
+      Form3lThresholdsFileSchema,
+    );
+    expect(repeated.join('\n')).toContain('one entry per year');
+    const zero = await fixtureProblems('form3l-thresholds-zero', Form3lThresholdsFileSchema);
+    expect(zero.join('\n')).toContain('[0].threshold_cents');
+  });
+
+  it('form3lThresholdFor returns null for a missing year', () => {
+    const { form3lThresholds } = loadFundingFiles(repoRoot());
+    expect(form3lThresholdFor(form3lThresholds, 2019)).toBeNull();
+  });
+
+  it('lda registrants: digits only and no name key', async () => {
+    expect(await fixtureProblems('lda-registrants', LdaRegistrantsFileSchema)).toEqual([]);
+    const letter = await fixtureProblems('lda-registrants-letter', LdaRegistrantsFileSchema);
+    expect(letter.join('\n')).toContain('[0].registrant_ids[0]');
+    expect(letter.join('\n')).not.toContain('3157a');
+    const named = await fixtureProblems('lda-registrants-name', LdaRegistrantsFileSchema);
+    expect(named.join('\n')).toContain('[0].name');
+    const twice = await fixtureProblems('lda-registrants-two-entries', LdaRegistrantsFileSchema);
+    expect(twice.join('\n')).toContain('one entry per entity');
+  });
+
+  it('state donors: key state must match the file', async () => {
+    expect(await fixtureProblems('state-donors-draft', StateDonorsFileSchema)).toEqual([]);
+    const other = await fixtureProblems('state-donors-other-state', StateDonorsFileSchema);
+    expect(other.join('\n')).toContain('donors[0].key (line');
+    expect(other.join('\n')).toContain("the key's state is not the file's state");
+    const shared = await fixtureProblems('state-donors-shared-spelling', StateDonorsFileSchema);
+    expect(shared.join('\n')).toContain('a spelling is under one donor');
+    const address = await fixtureProblems('state-donors-address', StateDonorsFileSchema);
+    expect(address.join('\n')).toContain('donors[1].spellings[0]');
+    expect(address.join('\n')).toContain('looks personal');
+    expect(address.join('\n')).not.toContain('Fixture St');
+  });
+
+  it('state donors are read from their state folder', async () => {
+    const draft = await readFile(fixturePath('state-donors-draft'), 'utf8');
+    const funding = join(repoRoot(), 'data', 'funding');
+    const committed = Object.fromEntries(
+      await Promise.all(
+        [
+          'scopes.yaml',
+          'rule-m.yaml',
+          'senate-special-elections.yaml',
+          'platforms.yaml',
+          'links.yaml',
+          'held-spenders.yaml',
+          'tolerances.yaml',
+          'display-names.yaml',
+          'groups.yaml',
+          'row-corrections.yaml',
+          'form3l-thresholds.yaml',
+          'lda-registrants.yaml',
+        ].map(async (file) => [
+          `data/funding/${file}`,
+          await readFile(join(funding, file), 'utf8'),
+        ]),
+      ),
+    ) as Record<string, string>;
+    await withTree({ ...committed, 'data/funding/states/ZZ/donors.yaml': draft }, (root) => {
+      expect(loadFundingFiles(root).stateDonors.get('ZZ')?.donors.length).toBe(2);
+    });
+    await withTree({ ...committed, 'data/funding/states/YY/donors.yaml': draft }, (root) => {
+      expect(() => loadFundingFiles(root)).toThrow(DataFileError);
+    });
+  });
+
+  it("state scope entry: exactly 12a's keys", async () => {
+    expect(await fixtureProblems('scopes-state', FundingScopesFileSchema)).toEqual([]);
+    for (const name of [
+      'scopes-state-cycles',
+      'scopes-state-host',
+      'scopes-state-unmatched',
+      'scopes-state-federal-off',
+      'scopes-state-fec-period',
+    ]) {
+      expect(await fixtureProblems(name, FundingScopesFileSchema), name).not.toEqual([]);
+    }
+    const cycles = await fixtureProblems('scopes-state-cycles', FundingScopesFileSchema);
+    expect(cycles.join('\n')).toContain('[1].cycles');
+    const host = await fixtureProblems('scopes-state-host', FundingScopesFileSchema);
+    expect(host.join('\n')).toContain('[1].state_site_url');
+    const unmatched = await fixtureProblems('scopes-state-unmatched', FundingScopesFileSchema);
+    expect(unmatched.join('\n')).toContain('topics_matched_on');
+    const federalOff = await fixtureProblems('scopes-state-federal-off', FundingScopesFileSchema);
+    expect(federalOff.join('\n')).toContain('[1].topic_lines_live');
+  });
+
+  it('links: state entries', async () => {
+    expect(await fixtureProblems('links-state', LinksFileSchema)).toEqual([]);
+    const fecId = await fixtureProblems('links-state-fec-id', LinksFileSchema);
+    expect(fecId.join('\n')).toContain('[0].fec_candidate_id');
+    const unregistered = await fixtureProblems('links-state-unregistered', LinksFileSchema);
+    expect(unregistered.join('\n')).toContain('unregistered is federal only');
+  });
+
+  it('aliases: unique names and people keys', async () => {
+    expect(await fixtureProblems('aliases', RecordsAliasesFileSchema)).toEqual([]);
+    const duplicate = await fixtureProblems('aliases-duplicate', RecordsAliasesFileSchema);
+    expect(duplicate.join('\n')).toContain('one entry per source name');
+    const spacing = await fixtureProblems('aliases-spacing', RecordsAliasesFileSchema);
+    expect(spacing.join('\n')).toContain('[1].source_name');
+    const filing = await fixtureProblems('aliases-filing', RecordsAliasesFileSchema);
+    expect(filing.join('\n')).toContain('[0].person');
+    const aliases = await readFile(fixturePath('aliases'), 'utf8');
+    await withTree(
+      { 'data/records/aliases/zz.yaml': aliases, 'data/records/aliases/ZZ.yaml': aliases },
+      (root) => {
+        const files = loadRecordsDir(join(root, 'data'));
+        expect(messagesOf(checkRecordsFiles(files, { rubric: RUBRIC }))).toEqual([
+          'data/records/aliases/zz.yaml: stem: the file is not named after an upper-case state code',
+        ]);
+      },
+    );
+  });
+
+  it('local salience: patterns compile', async () => {
+    const valid = await parseFixture('local-salience', LocalSalienceFileSchema);
+    expect(checkRecordsFiles(recordsFiles({ localSalience: valid }), { rubric: RUBRIC })).toEqual(
+      [],
+    );
+    const unclosed = await fixtureProblems('local-salience-unclosed', LocalSalienceFileSchema);
+    expect(unclosed.join('\n')).toContain('[0].patterns[0]');
+    const unknown = await parseFixture('local-salience-unknown-family', LocalSalienceFileSchema);
+    expect(
+      messagesOf(checkRecordsFiles(recordsFiles({ localSalience: unknown }), { rubric: RUBRIC })),
+    ).toEqual([
+      'data/records/local-salience.yaml: [0].family: not a family of a file in data/rubric/',
+    ]);
+  });
+
+  it('local salience: the committed patterns match their titles', () => {
+    const salience = loadRecordsFiles(repoRoot()).localSalience ?? [];
+    const familiesOf = (title: string): string[] =>
+      salience
+        .filter((entry) => entry.patterns.some((pattern) => new RegExp(pattern, 'iu').test(title)))
+        .map((entry) => entry.family);
+    expect(familiesOf('Approve a tax abatement agreement with Fixture Corp')).toContain(
+      'corporate-subsidies.company-incentives',
+    );
+    expect(familiesOf('Rezoning for a hyperscale data center')).toContain(
+      'data-centers-ai.data-center-incentives',
+    );
+    expect(familiesOf('Ordinance adjusting water rates')).toContain('utility-bills.rate-increases');
+    expect(
+      familiesOf(
+        "Approve the collective bargaining agreement with the Police Officers' Association",
+      ),
+    ).toContain('policing-justice.police-jail-funding');
+    expect(familiesOf('Approve minutes of the previous meeting')).toEqual([]);
+    expect(familiesOf('Approve a pilot program for electric scooters')).toEqual([]);
+    // Word boundaries: a near miss inside a longer word matches nothing.
+    expect(familiesOf('Proclaim Tiffany Fixture Day')).toEqual([]);
+    expect(familiesOf('Accept the police foundation donation of a dog')).toEqual([]);
+  });
+
+  it('legistar clients: body follows the client', async () => {
+    expect(await fixtureProblems('legistar-clients', LegistarClientsFileSchema)).toEqual([]);
+    const other = await fixtureProblems('legistar-clients-other-body', LegistarClientsFileSchema);
+    expect(other.join('\n')).toContain('[0].body');
+    const notFinal = await fixtureProblems('legistar-clients-not-final', LegistarClientsFileSchema);
+    expect(notFinal.join('\n')).toContain('[0].action_rules[0].final');
+    const bad = await fixtureProblems('legistar-clients-bad-client', LegistarClientsFileSchema);
+    expect(bad.join('\n')).toContain('[0].client');
+  });
+
+  describe('legistar clients: the executive_actions key', () => {
+    const client = {
+      client: 'fixtureville',
+      jurisdiction: 'census:990003',
+      body: 'legistar:fixtureville',
+      office_type_ids: ['city-council'],
+      action_rules: [{ action_name: 'Passed', final: true }],
+      from: '2023-01-01',
+    };
+    const verified = {
+      veto_status_names: ['Vetoed'],
+      veto_action_names: ['Vetoed by the Mayor'],
+      verified_on: '2026-12-13',
+    };
+    function problems(entry: Record<string, unknown>): string[] {
+      const parsed = LegistarClientsFileSchema.safeParse([entry]);
+      return parsed.success
+        ? []
+        : parsed.error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`);
+    }
+
+    it('is optional, and a verified entry passes', () => {
+      expect(problems(client)).toEqual([]);
+      expect(problems({ ...client, executive_actions: verified })).toEqual([]);
+      const [parsed] = LegistarClientsFileSchema.parse([
+        { ...client, executive_actions: verified },
+      ]);
+      expect(parsed?.executive_actions).toEqual(verified);
+    });
+
+    it('an entry missing verified_on fails', () => {
+      const unverified = {
+        veto_status_names: verified.veto_status_names,
+        veto_action_names: verified.veto_action_names,
+      };
+      expect(problems({ ...client, executive_actions: unverified })).toEqual([
+        expect.stringContaining('0.executive_actions.verified_on'),
+      ]);
+    });
+
+    it('an entry with no veto status or action name, a repeated name or another key fails', () => {
+      expect(
+        problems({ ...client, executive_actions: { ...verified, veto_status_names: [] } }).join(),
+      ).toContain('0.executive_actions.veto_status_names');
+      expect(
+        problems({ ...client, executive_actions: { ...verified, veto_action_names: [] } }).join(),
+      ).toContain('0.executive_actions.veto_action_names');
+      expect(
+        problems({
+          ...client,
+          executive_actions: { ...verified, veto_action_names: ['Vetoed', 'Vetoed'] },
+        }).join(),
+      ).toContain('0.executive_actions.veto_action_names.1: names are distinct');
+      expect(
+        problems({
+          ...client,
+          executive_actions: { ...verified, veto_status_names: [' Vetoed'] },
+        }).join(),
+      ).toContain('0.executive_actions.veto_status_names.0');
+      expect(
+        problems({ ...client, executive_actions: { ...verified, signed: ['Signed'] } }).join(),
+      ).toContain('executive_actions');
+      expect(
+        problems({
+          ...client,
+          executive_actions: { ...verified, verified_on: '13 December 2026' },
+        }).join(),
+      ).toContain('0.executive_actions.verified_on');
+    });
+  });
+
+  it('prior office: dates in order', async () => {
+    const dates = await fixtureProblems('prior-office-dates', PriorOfficeFileSchema);
+    expect(dates.join('\n')).toContain('from is on or before to');
+    const bodies = await parseFixture('bodies-state', RecordsBodiesFileSchema);
+    const known = await parseFixture('prior-office', PriorOfficeFileSchema);
+    const unknown = await parseFixture('prior-office-unknown-body', PriorOfficeFileSchema);
+    const rules = new Map([['zz-legislature', null as never]]);
+    expect(
+      checkRecordsFiles(recordsFiles({ bodies, motionRules: rules, priorOffice: known }), {
+        rubric: RUBRIC,
+      }),
+    ).toEqual([]);
+    expect(
+      messagesOf(
+        checkRecordsFiles(recordsFiles({ bodies, motionRules: rules, priorOffice: unknown }), {
+          rubric: RUBRIC,
+        }),
+      ),
+    ).toEqual(['data/records/prior-office.yaml: [0].body: not a key of data/records/bodies.yaml']);
+  });
+
+  it('bodies: local and state entries', async () => {
+    expect(await fixtureProblems('bodies-local', RecordsBodiesFileSchema)).toEqual([]);
+    const directed = await fixtureProblems('bodies-local-directed', RecordsBodiesFileSchema);
+    expect(directed.join('\n')).toContain('record_bodies_local_check');
+    const otherKey = await fixtureProblems('bodies-local-other-key', RecordsBodiesFileSchema);
+    expect(otherKey.join('\n')).toContain('record_bodies_scope_check');
+    expect(await fixtureProblems('bodies-state', RecordsBodiesFileSchema)).toEqual([]);
+    const council = await fixtureProblems('bodies-state-council', RecordsBodiesFileSchema);
+    expect(council.join('\n')).toContain('[0].key');
+  });
+
+  it('bodies: rule files follow coverage', async () => {
+    const check = (partial: Partial<RecordsFiles>) =>
+      messagesOf(checkRecordsFiles(recordsFiles(partial), { rubric: RUBRIC }));
+    const state = await parseFixture('bodies-state', RecordsBodiesFileSchema);
+    expect(check({ bodies: state })).toEqual([
+      `data/records/bodies.yaml: [0].coverage: ${RULE_FILE_MISSING}`,
+    ]);
+    const noVoteData = await parseFixture('bodies-state-no-vote-data', RecordsBodiesFileSchema);
+    expect(check({ bodies: noVoteData })).toEqual([]);
+    const ruleFile = new Map([['zz-legislature', null as never]]);
+    expect(check({ bodies: noVoteData, motionRules: ruleFile })).toEqual([
+      'data/records/bodies.yaml: [0].coverage: only a votes body has a motion-rule file',
+    ]);
+    const local = await parseFixture('bodies-local', RecordsBodiesFileSchema);
+    const clients = await parseFixture('legistar-clients', LegistarClientsFileSchema);
+    expect(check({ bodies: local, legistarClients: clients })).toEqual([]);
+    expect(
+      check({
+        bodies: local,
+        legistarClients: clients,
+        motionRules: new Map([['legistar:fixture-city', null as never]]),
+      }),
+    ).toEqual(['data/records/bodies.yaml: [0].key: a local body has no motion-rule file']);
+    expect(check({ bodies: local, legistarClients: [] })).toEqual([
+      'data/records/bodies.yaml: [0].coverage: a local votes body needs its data/records/legistar-clients.yaml entry',
+    ]);
+    // A clients entry whose body is listed as another tier, and an office type the list lacks.
+    expect(
+      messagesOf(
+        checkRecordsFiles(recordsFiles({ bodies: local, legistarClients: clients }), {
+          rubric: RUBRIC,
+          officeTypeIds: new Set(['county-commission']),
+        }),
+      ),
+    ).toEqual([
+      'data/records/legistar-clients.yaml: [0].office_type_ids[0]: not an office type of data/office-types.yaml',
+    ]);
+  });
+
+  it('every invalid file stops a command at start', async () => {
+    const unclosed = await readFile(fixturePath('local-salience-unclosed'), 'utf8');
+    await withTree({ 'data/records/local-salience.yaml': unclosed }, async (root) => {
+      // The records entry of the start-of-command list; the tree holds no other register.
+      const records = DATA_FILE_LOADERS['records'];
+      expect(records).toBeDefined();
+      const recordsFailure = await records?.(join(root, 'data')).then(
+        () => null,
+        (error: unknown) => error,
+      );
+      expect(recordsFailure).toBeInstanceOf(DataFileError);
+      const problems = (recordsFailure as DataFileError).problems.join('\n');
+      expect(problems).toContain('local-salience.yaml');
+      expect(problems).toContain('[0].patterns[0]');
+      expect(problems).not.toContain('(unclosed');
+    });
+  });
+});
+
+describe('the audits file name of a local body', () => {
+  it('a local audits file is named with _ for :', async () => {
+    const audits = (body: string) => `body: ${body}\nruns: []\n`;
+    await withTree(
+      { 'data/records/audits/legistar_fixture-city.yaml': audits('legistar:fixture-city') },
+      (root) => {
+        const files = loadRecordsFiles(root);
+        expect([...files.audits.keys()]).toEqual(['legistar:fixture-city']);
+        expect(files.audits.get('legistar:fixture-city')?.body).toBe('legistar:fixture-city');
+      },
+    );
+    await withTree(
+      { 'data/records/audits/legistar_fixture-city.yaml': audits('legistar:other') },
+      (root) => {
+        let failure: unknown = null;
+        try {
+          loadRecordsFiles(root);
+        } catch (error) {
+          failure = error;
+        }
+        expect(failure).toBeInstanceOf(DataFileError);
+        expect((failure as DataFileError).problems.join('\n')).toContain(
+          'the file is not named after its body',
+        );
+      },
+    );
   });
 });

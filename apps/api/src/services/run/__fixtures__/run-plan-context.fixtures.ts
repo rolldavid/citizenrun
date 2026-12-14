@@ -195,6 +195,7 @@ export function runPlanContext(overrides: RunPlanContextOverrides = {}): RunPlan
     },
     election,
     rowsPerSheet: overrides.rowsPerSheet === undefined ? null : overrides.rowsPerSheet,
+    financeReports: [],
   };
 }
 

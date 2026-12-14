@@ -1,0 +1,75 @@
+{
+  "jurisdiction": "IA",
+  "cycle": 2026,
+  "calendar": "read",
+  "sources": [
+    {
+      "id": "statute",
+      "title": "Iowa Code § 68A.402 (Iowa Code 2026)",
+      "url": "https://www.legis.iowa.gov/docs/code/68A.402.pdf",
+      "retrievedOn": "2026-12-09",
+      "sha256": "9bf4efb0ba83c4d29f744e1ebf0ee422b383e715de04195fcfd2c32997a77f66"
+    },
+    {
+      "id": "calendar",
+      "title": "Campaign Reports and Due Dates, Iowa Ethics and Campaign Disclosure Board",
+      "url": "https://ethics.iowa.gov/campaigns/campaign-reports-and-due-dates",
+      "retrievedOn": "2026-12-09",
+      "sha256": "e432f2690f23f823d8e8679c80104c690a708594223bdfb5b69dd52c1e11f18c"
+    }
+  ],
+  "reports": [
+    {
+      "source": "calendar",
+      "label": "Non-Election Year: Report Due January 19 for period January 1 - December 31",
+      "state": "IA",
+      "rule": "ia_january_report",
+      "election": null,
+      "dueOn": "2026-01-19",
+      "periodEnd": "2025-12-31",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "Election Year: Report due May 19 for period January 1 - May 14",
+      "state": "IA",
+      "rule": "ia_may_report",
+      "election": null,
+      "dueOn": "2026-05-19",
+      "periodEnd": "2026-05-14",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "Election Year: Report due July 19 for period May 15 or Wednesday preceding primary - July 14",
+      "state": "IA",
+      "rule": "ia_july_report",
+      "election": null,
+      "dueOn": "2026-07-19",
+      "periodEnd": "2026-07-14",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "Election Year: Report due October 19 for period July 15 - October 14",
+      "state": "IA",
+      "rule": "ia_october_report",
+      "election": null,
+      "dueOn": "2026-10-19",
+      "periodEnd": "2026-10-14",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "Election Year: Report due January 19 for period October 15 or Wednesday preceding general - December 31",
+      "state": "IA",
+      "rule": "ia_january_report",
+      "election": null,
+      "dueOn": "2027-01-19",
+      "periodEnd": "2026-12-31",
+      "recorded": {}
+    }
+  ],
+  "notModeled": [],
+  "conflicts": []
+}

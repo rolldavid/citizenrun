@@ -1,0 +1,92 @@
+# Georgia's official candidate forms (PIPE-forms, D-334): the Secretary of State's county notice
+# and declaration of candidacy and the affidavits that go with them, as a county election office's
+# qualifying packet links them; the State Ethics Commission's declaration of intention for county
+# and municipal filers and its affidavit of a candidate's intent not to exceed $2,500; and the Soil
+# and Water Conservation Commission's district supervisor nominating petition. The Secretary of
+# State's host answers automated requests with a challenge, so each of its forms is link only until
+# the owner seeds the file, and each is titled by its published file name. State-level candidates
+# file their declaration of intention and committee registration through the commission's
+# electronic filing system, which publishes no form.
+- id: ga-notice-of-candidacy-county
+  kind: declaration
+  title: Notice of Candidacy and Affidavit, County
+  office_types:
+    - trial-judge
+    - school-board
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.ga.gov/sites/default/files/2023-01/Notice%20of%20Candidacy%20and%20Affidavit%20-%20County.pdf
+  field_map: null
+- id: ga-declaration-of-candidacy-county
+  kind: declaration
+  title: Declaration of Candidacy and Affidavit, County
+  office_types:
+    - county-commission
+    - county-executive
+    - county-row-other
+    - county-treasurer
+    - sheriff
+    - school-board
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.ga.gov/sites/default/files/2023-01/Declaration%20of%20Candidacy%20and%20Affidavit%20-%20County.pdf
+  field_map: null
+- id: ga-county-training-affidavit
+  kind: other
+  title: County Training Affidavit
+  office_types:
+    - county-commission
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.ga.gov/sites/default/files/forms/County%20Training%20Affidavit%20v1.pdf
+  field_map: null
+- id: ga-affidavit-local-board-of-education
+  kind: other
+  title: Affidavit for Local Board of Education
+  office_types:
+    - school-board
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://sos.ga.gov/sites/default/files/forms/Affidavit%20for%20Local%20Board%20of%20Education.pdf
+  field_map: null
+- id: ga-declaration-of-intention-local
+  kind: finance_registration
+  title: Declaration of Intention to Accept Campaign Contributions (Form DOI), County/Municipal Level Filers
+  office_types:
+    - county-commission
+    - county-executive
+    - county-row-other
+    - county-treasurer
+    - sheriff
+    - school-board
+    - mayor
+    - city-council
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://ethics.ga.gov/wp-content/uploads/2023/05/2020_FormDOI-rev-2.12.2020-LOCAL.pdf
+  field_map: data/forms/ga/ga-declaration-of-intention-local.fieldmap.yaml
+- id: ga-affidavit-not-to-exceed-2500
+  kind: other
+  title: Affidavit of a Candidate's Intent Not to Exceed $2,500 in Contributions and/or Expenditures
+  office_types:
+    - county-commission
+    - county-executive
+    - county-row-other
+    - county-treasurer
+    - sheriff
+    - school-board
+    - mayor
+    - city-council
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://ethics.ga.gov/wp-content/uploads/2026/09/2025-Candidate_Affidavit_of_Exemption.pdf
+  field_map: null
+- id: ga-petition-district-supervisor
+  kind: petition
+  title: Nominating Petition for Candidate for the Office of District Supervisor of Soil and Water Conservation District
+  office_types:
+    - soil-water-conservation-board
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://gaswcc.georgia.gov/document/document/2020-nominating-petition-district-supervisor/download
+  field_map: null

@@ -1,0 +1,12 @@
+{
+  "url": "https://cfsapi.sos.nh.gov/api/ExportPublicData/GetExportPublicDownloadData",
+  "fetchedAt": "2026-12-09T16:52:44.000Z",
+  "sha256": "80f5ab45787aa99c1f2f9fe262477d4ecd4762b26d0a6baa5d10aaae35d88a31",
+  "contentType": "text/csv",
+  "originalSha256": "1f534bdd5b34547f1475a43c4d1a5ec8c94e8c0f1fb2feb3ffb02a5b8b09fb0f",
+  "transformations": [
+    "the original is the owner's save of the expenditures (TEXP) export of filing year 2024 from the Campaign Finance System's downloads page",
+    "kept the header line only; every data row (payees' names and addresses) dropped",
+    "CRLF line end converted to LF"
+  ]
+}

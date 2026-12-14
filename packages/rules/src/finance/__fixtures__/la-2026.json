@@ -1,0 +1,338 @@
+{
+  "jurisdiction": "LA",
+  "cycle": 2026,
+  "calendar": "read",
+  "sources": [
+    {
+      "id": "statute",
+      "title": "R.S. 18:1495.4: Reports required; reporting times and periods; extension",
+      "url": "https://legis.la.gov/legis/LawPrint.aspx?d=81461",
+      "retrievedOn": "2026-12-08",
+      "sha256": "6c44ef9e208895751efa13aa21bfc31595ee82e7d8b14b98262e9a90e0f00fb7"
+    },
+    {
+      "id": "statute_1485",
+      "title": "R.S. 18:1485: Filing; receipt by supervisory committee; special penalties",
+      "url": "https://legis.la.gov/legis/LawPrint.aspx?d=81446",
+      "retrievedOn": "2026-12-08",
+      "sha256": "18efd6ed55bdd2d135f52f6a77fa05de1fb35857b721a32952c9ca50a9b39d6e"
+    },
+    {
+      "id": "statute_1483",
+      "title": "R.S. 18:1483: Definitions",
+      "url": "https://legis.la.gov/legis/LawPrint.aspx?d=81444",
+      "retrievedOn": "2026-12-08",
+      "sha256": "f853c06da9a6a2cb14fca46f415d2a38bac87478164c641ba4e5192a67161ff8"
+    },
+    {
+      "id": "may_16",
+      "title": "Schedule of reporting and filing dates: primary May 16, 2026, general June 27, 2026",
+      "url": "https://ethics.la.gov/Pub/CampFinan/Sched/20260516.pdf",
+      "retrievedOn": "2026-12-08",
+      "sha256": "17805b25fed3868abe993e1d5e43ab60a32814c4c0b4c947cc1c25c2869bb44d"
+    },
+    {
+      "id": "party_primary",
+      "title": "Schedule of reporting and filing dates for a party primary office: 2026",
+      "url": "https://ethics.la.gov/Pub/CampFinan/Sched/2026partyprimary.pdf",
+      "retrievedOn": "2026-12-08",
+      "sha256": "2124798543bf9fecb93c638cfe7a82cb55756d5957385e0b1a2ba091b997532a"
+    },
+    {
+      "id": "nov_3",
+      "title": "Schedule of reporting and filing dates: primary November 3, 2026, general December 12, 2026",
+      "url": "https://ethics.la.gov/Pub/CampFinan/Sched/20261103.pdf",
+      "retrievedOn": "2026-12-08",
+      "sha256": "c10b050eca464d543b3d42192f30d61244ecb35862033f06d4252285db51232c"
+    },
+    {
+      "id": "nov_3_major",
+      "title": "Major office candidates: primary November 3, 2026",
+      "url": "https://ethics.la.gov/Pub/CampFinan/Sched/20261103_Major.pdf",
+      "retrievedOn": "2026-12-08",
+      "sha256": "70c7bb40b34b4fde6c791c346cdf1807c7d65e910c161da27595f9bd64f68f7e"
+    }
+  ],
+  "reports": [
+    {
+      "source": "may_16",
+      "label": "May 16: 180th day prior to primary (180-P)",
+      "state": null,
+      "rule": "la_180_day_primary",
+      "election": {
+        "date": "2026-05-16",
+        "kind": "primary"
+      },
+      "dueOn": "2025-11-20",
+      "periodEnd": "2025-11-07",
+      "recorded": {}
+    },
+    {
+      "source": "may_16",
+      "label": "May 16: 90th day prior to primary (90-P)",
+      "state": null,
+      "rule": "la_90_day_primary",
+      "election": {
+        "date": "2026-05-16",
+        "kind": "primary"
+      },
+      "dueOn": "2026-02-18",
+      "periodEnd": "2026-02-05",
+      "recorded": {}
+    },
+    {
+      "source": "may_16",
+      "label": "May 16: 30th day prior to primary (30-P)",
+      "state": null,
+      "rule": "la_30_day_primary",
+      "election": {
+        "date": "2026-05-16",
+        "kind": "primary"
+      },
+      "dueOn": "2026-04-16",
+      "periodEnd": "2026-04-06",
+      "recorded": {}
+    },
+    {
+      "source": "may_16",
+      "label": "May 16: 10th day prior to primary (10-P)",
+      "state": null,
+      "rule": "la_10_day_primary",
+      "election": {
+        "date": "2026-05-16",
+        "kind": "primary"
+      },
+      "dueOn": "2026-05-06",
+      "periodEnd": "2026-04-26",
+      "recorded": {}
+    },
+    {
+      "source": "may_16",
+      "label": "June 27: 10th day prior to general (10-G)",
+      "state": null,
+      "rule": "la_10_day_general",
+      "election": {
+        "date": "2026-06-27",
+        "kind": "general"
+      },
+      "dueOn": "2026-06-17",
+      "periodEnd": "2026-06-07",
+      "recorded": {}
+    },
+    {
+      "source": "may_16",
+      "label": "June 27: 40th day after general (40-G)",
+      "state": null,
+      "rule": "la_40_day_post_general",
+      "election": {
+        "date": "2026-06-27",
+        "kind": "general"
+      },
+      "dueOn": "2026-08-06",
+      "periodEnd": "2026-07-27",
+      "recorded": {}
+    },
+    {
+      "source": "party_primary",
+      "label": "Party: 30th day prior to primary (30-P)",
+      "state": null,
+      "rule": "la_30_day_primary",
+      "election": {
+        "date": "2026-05-16",
+        "kind": "primary"
+      },
+      "dueOn": "2026-04-16",
+      "periodEnd": "2026-04-06",
+      "recorded": {}
+    },
+    {
+      "source": "party_primary",
+      "label": "Party: 10th day prior to primary (10-P)",
+      "state": null,
+      "rule": "la_10_day_primary",
+      "election": {
+        "date": "2026-05-16",
+        "kind": "primary"
+      },
+      "dueOn": "2026-05-06",
+      "periodEnd": "2026-04-26",
+      "recorded": {}
+    },
+    {
+      "source": "party_primary",
+      "label": "Party: 10th day prior to second party primary (10-SP)",
+      "state": null,
+      "rule": "la_10_day_second_party_primary",
+      "election": {
+        "date": "2026-06-27",
+        "kind": "primary_runoff"
+      },
+      "dueOn": "2026-06-17",
+      "periodEnd": "2026-06-07",
+      "recorded": {}
+    },
+    {
+      "source": "party_primary",
+      "label": "Party: 90th day prior to general (90-G)",
+      "state": null,
+      "rule": "la_90_day_general_party",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-08-05",
+      "periodEnd": "2026-07-26",
+      "recorded": {}
+    },
+    {
+      "source": "party_primary",
+      "label": "Party: 30th day prior to general (30-G)",
+      "state": null,
+      "rule": "la_30_day_general_party",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-10-05",
+      "periodEnd": "2026-09-24",
+      "recorded": {}
+    },
+    {
+      "source": "party_primary",
+      "label": "Party: 10th day prior to general (10-G)",
+      "state": null,
+      "rule": "la_10_day_general",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-10-26",
+      "periodEnd": "2026-10-14",
+      "recorded": {}
+    },
+    {
+      "source": "party_primary",
+      "label": "Party: 40th day after general (40-G)",
+      "state": null,
+      "rule": "la_40_day_post_general",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-12-14",
+      "periodEnd": "2026-12-03",
+      "recorded": {}
+    },
+    {
+      "source": "nov_3",
+      "label": "November 3: 180th day prior to primary (180-P)",
+      "state": null,
+      "rule": "la_180_day_primary",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "primary"
+      },
+      "dueOn": "2026-05-07",
+      "periodEnd": "2026-04-27",
+      "recorded": {}
+    },
+    {
+      "source": "nov_3",
+      "label": "November 3: 90th day prior to primary (90-P)",
+      "state": null,
+      "rule": "la_90_day_primary",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "primary"
+      },
+      "dueOn": "2026-08-05",
+      "periodEnd": "2026-07-26",
+      "recorded": {}
+    },
+    {
+      "source": "nov_3",
+      "label": "November 3: 30th day prior to primary (30-P)",
+      "state": null,
+      "rule": "la_30_day_primary",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "primary"
+      },
+      "dueOn": "2026-10-05",
+      "periodEnd": "2026-09-24",
+      "recorded": {}
+    },
+    {
+      "source": "nov_3",
+      "label": "November 3: 10th day prior to primary (10-P)",
+      "state": null,
+      "rule": "la_10_day_primary",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "primary"
+      },
+      "dueOn": "2026-10-26",
+      "periodEnd": "2026-10-14",
+      "recorded": {}
+    },
+    {
+      "source": "nov_3",
+      "label": "December 12: 10th day prior to general (10-G)",
+      "state": null,
+      "rule": "la_10_day_general",
+      "election": {
+        "date": "2026-12-12",
+        "kind": "general"
+      },
+      "dueOn": "2026-12-02",
+      "periodEnd": "2026-11-22",
+      "recorded": {}
+    },
+    {
+      "source": "nov_3",
+      "label": "December 12: 40th day after general (40-G)",
+      "state": null,
+      "rule": "la_40_day_post_general",
+      "election": {
+        "date": "2026-12-12",
+        "kind": "general"
+      },
+      "dueOn": "2027-01-21",
+      "periodEnd": "2027-01-11",
+      "recorded": {}
+    },
+    {
+      "source": "nov_3",
+      "label": "Annual report (2025 activity)",
+      "state": null,
+      "rule": "la_annual",
+      "election": null,
+      "dueOn": "2026-03-02",
+      "periodEnd": "2025-12-31",
+      "recorded": {}
+    }
+  ],
+  "notModeled": [
+    {
+      "label": "Supplemental reports (deficit or surplus)",
+      "date": "2026-12-12",
+      "dueOn": "2027-03-15",
+      "periodEnd": "2026-12-31",
+      "reason": "Owed only with a deficit or surplus after the final report (R.S. 18:1495.4(D)); the schedule gives March 15, 2027, the statute February twenty-eighth."
+    }
+  ],
+  "conflicts": [
+    {
+      "rule": "la_180_day_primary",
+      "label": "May 16: 180th day prior to primary (180-P)",
+      "computed": "2025-11-17",
+      "published": "2025-11-20"
+    },
+    {
+      "rule": "la_annual",
+      "label": "Annual report (2025 activity)",
+      "computed": "2026-02-18",
+      "published": "2026-03-02"
+    }
+  ]
+}

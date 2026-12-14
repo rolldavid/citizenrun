@@ -223,6 +223,60 @@ describe('useSettingsProfileViewModel', () => {
     expect(data(hook).me.name).toBe('Fixture Person');
   });
 
+  it('a refused bio word marks the bio', async () => {
+    stub.use([patchRoute(apiError(422, 'text_not_allowed', { fields: { bio: 'not_allowed' } }))]);
+    const hook = mount();
+
+    await save(hook, { ...SAME, bio: 'A fixture bio with a refused word.' });
+
+    expect(data(hook).save).toEqual({
+      status: 'idle',
+      fields: { bio: 'text_not_allowed' },
+      errorCode: null,
+    });
+    expect(data(hook).me.bio).toBeNull();
+
+    // An answer that names no field is the save's own error.
+    stub.use([patchRoute(apiError(422, 'text_not_allowed'))]);
+    await save(hook, { ...SAME, name: 'Fixture Renamed' });
+    expect(data(hook).save).toEqual({
+      status: 'idle',
+      fields: {},
+      errorCode: 'text_not_allowed',
+    });
+  });
+
+  it("a new account's bio link is refused on the bio", async () => {
+    stub.use([
+      patchRoute(apiError(422, 'link_not_allowed_yet', { fields: { bio: 'not_allowed' } })),
+    ]);
+    const hook = mount();
+
+    await save(hook, { ...SAME, bio: 'See example.org for more.' });
+
+    expect(data(hook).save).toEqual({
+      status: 'idle',
+      fields: { bio: 'link_not_allowed_yet' },
+      errorCode: null,
+    });
+    expect(writes()).toEqual([['PATCH', '/v1/me', { bio: 'See example.org for more.' }]]);
+  });
+
+  it('a refused handle is not allowed', async () => {
+    stub.use([
+      FREE_CHECK,
+      handleRoute(apiError(422, 'text_not_allowed', { fields: { handle: 'not_allowed' } })),
+    ]);
+    const hook = mount();
+
+    await typeHandle(hook, 'test_new');
+    await save(hook, { ...SAME, handle: 'test_new' });
+
+    expect(data(hook).handle).toMatchObject({ check: 'invalid', invalidReason: 'not_allowed' });
+    expect(data(hook).save).toEqual({ status: 'idle', fields: {}, errorCode: null });
+    expect(readMeFromCache(queryClient.get())?.handle).toBe('test_fixture');
+  });
+
   it('saves a first bio with no AI question and no consent request', async () => {
     const saved = fixtureMe({ ...ME, bio: 'Fixture bio.' });
     stub.use([patchRoute(() => json(200, saved))]);

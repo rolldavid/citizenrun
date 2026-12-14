@@ -50,7 +50,17 @@ government_types:
           source_url: https://www.williamsoncounty-tn.gov/2136/Candidate-FAQ
           quote: 'Municipal elections and Board of Education elections in Tennessee are generally non-partisan. (T.C.A § 2-13-208; 49-2-201 (a) (1))'
           citation: 'Tenn. Code Ann. 2-13-208'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://www.mtas.tennessee.edu/sites/default/files/private/charters/bartlett_cht.pdf
+            quote: 'The mayor shall preside at meetings of the board and may vote on any item brought before the board for consideration.'
+            citation: 'Bartlett Charter (Priv. Acts 1993, ch. 55) art. IV, sec. 1'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://www.mtas.tennessee.edu/sites/default/files/private/charters/bartlett_cht.pdf
+            quote: 'The mayor shall preside at meetings of the board and may vote on any item brought before the board for consideration.'
+            citation: 'Bartlett Charter (Priv. Acts 1993, ch. 55) art. IV, sec. 1'
         pay: null
         pay_range: null
         benefits: null
@@ -98,7 +108,37 @@ government_types:
           source_url: https://www.williamsoncounty-tn.gov/2136/Candidate-FAQ
           quote: 'Municipal elections and Board of Education elections in Tennessee are generally non-partisan. (T.C.A § 2-13-208; 49-2-201 (a) (1))'
           citation: 'Tenn. Code Ann. 2-13-208'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.mtas.tennessee.edu/sites/default/files/private/charters/bartlett_cht.pdf
+            quote: '(22) To regulate the location, bulk, occupancy, area, lot, location, height, construction, and materials of all buildings and structures'
+            citation: 'Bartlett Charter (Priv. Acts 1993, ch. 55) art. II, sec. 2(22); art. III, sec. 8'
+          - power: building-energy-codes
+            relevance: 3
+            source_url: https://www.mtas.tennessee.edu/sites/default/files/private/charters/bartlett_cht.pdf
+            quote: '(22) To regulate the location, bulk, occupancy, area, lot, location, height, construction, and materials of all buildings and structures'
+            citation: 'Bartlett Charter (Priv. Acts 1993, ch. 55) art. II, sec. 2(22); art. III, sec. 8'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://www.mtas.tennessee.edu/sites/default/files/private/charters/bartlett_cht.pdf
+            quote: '(1) To assess, levy, and collect taxes for all general and special purposes on all subjects, objects of taxation, and privileges authorized by law;'
+            citation: 'Bartlett Charter (Priv. Acts 1993, ch. 55) art. II, sec. 2(1); art. III, sec. 8'
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://www.mtas.tennessee.edu/sites/default/files/private/charters/bartlett_cht.pdf
+            quote: '(33) To do all things necessary to provide the city sufficient and safe water; to provide for the regulation, construction, and maintenance of water works, settling basins, pumping stations, water pipes, mains, rights-of-way for the same, reservoirs, and all approximation, whether within or without the corporate limits of the city; to provide for rates and assessments for water service'
+            citation: 'Bartlett Charter (Priv. Acts 1993, ch. 55) art. II, sec. 2(33); art. III, sec. 8'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://www.mtas.tennessee.edu/sites/default/files/private/charters/bartlett_cht.pdf
+            quote: '(27) To establish, open, relocate, vacate, alter, widen, extend, grade, improve, repair, construct, reconstruct, maintain, light, sprinkle and clean public highways, streets, boulevards, parkways, sidewalks, alleys, parks, public grounds, public facilities, libraries and squares'
+            citation: 'Bartlett Charter (Priv. Acts 1993, ch. 55) art. II, sec. 2(27); art. III, sec. 8'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.mtas.tennessee.edu/sites/default/files/private/charters/bartlett_cht.pdf
+            quote: '(30) To provide compensation and benefits program for the welfare of the employees and elected officials of the city;'
+            citation: 'Bartlett Charter (Priv. Acts 1993, ch. 55) art. II, sec. 2(30); art. III, sec. 8'
         pay: null
         pay_range: null
         benefits: null
@@ -363,6 +403,11 @@ government_types:
             first: 2024
         term_years: null
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: https://www.mtas.tennessee.edu/sites/default/files/private/charters/Millington_cht.pdf
+          quote: 'Persons elected to the office of Mayor and Aldermen shall take office on January 1 following certification of their election by the Shelby County Election Commission.'
+          citation: 'Millington Charter (Priv. Acts 1903, ch. 238, as amended) sec. 4.02'
         schedule: tn_muni_november
         track_set: tn_muni_nonpartisan
         partisan:
@@ -370,7 +415,17 @@ government_types:
           source_url: https://www.williamsoncounty-tn.gov/2136/Candidate-FAQ
           quote: 'Municipal elections and Board of Education elections in Tennessee are generally non-partisan. (T.C.A § 2-13-208; 49-2-201 (a) (1))'
           citation: 'Tenn. Code Ann. 2-13-208'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://www.mtas.tennessee.edu/sites/default/files/private/charters/Millington_cht.pdf
+            quote: 'If the Mayor disapproves any part or all of an ordinance or resolution, the Mayor shall file this disapproval with the City Clerk and shall deliver copies to the Board with a written explanation for the disapproval.'
+            citation: 'Millington Charter (Priv. Acts 1903, ch. 238, as amended) sec. 4.10'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://www.mtas.tennessee.edu/sites/default/files/private/charters/Millington_cht.pdf
+            quote: 'If the Mayor disapproves any part or all of an ordinance or resolution, the Mayor shall file this disapproval with the City Clerk and shall deliver copies to the Board with a written explanation for the disapproval.'
+            citation: 'Millington Charter (Priv. Acts 1903, ch. 238, as amended) sec. 4.10'
         pay: null
         pay_range: null
         benefits: null
@@ -411,6 +466,11 @@ government_types:
             first: 2024
         term_years: null
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: https://www.mtas.tennessee.edu/sites/default/files/private/charters/Millington_cht.pdf
+          quote: 'Persons elected to the office of Mayor and Aldermen shall take office on January 1 following certification of their election by the Shelby County Election Commission.'
+          citation: 'Millington Charter (Priv. Acts 1903, ch. 238, as amended) sec. 4.02'
         schedule: tn_muni_november
         track_set: tn_muni_nonpartisan
         partisan:
@@ -418,7 +478,32 @@ government_types:
           source_url: https://www.williamsoncounty-tn.gov/2136/Candidate-FAQ
           quote: 'Municipal elections and Board of Education elections in Tennessee are generally non-partisan. (T.C.A § 2-13-208; 49-2-201 (a) (1))'
           citation: 'Tenn. Code Ann. 2-13-208'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.mtas.tennessee.edu/sites/default/files/private/charters/Millington_cht.pdf
+            quote: '(24) Regulate the location, bulk, occupancy, area, lot, location, height, construction, and materials of all buildings and structures'
+            citation: 'Millington Charter (Priv. Acts 1903, ch. 238, as amended) sec. 2.02(a)(24); sec. 4.01'
+          - power: building-energy-codes
+            relevance: 3
+            source_url: https://www.mtas.tennessee.edu/sites/default/files/private/charters/Millington_cht.pdf
+            quote: '(24) Regulate the location, bulk, occupancy, area, lot, location, height, construction, and materials of all buildings and structures'
+            citation: 'Millington Charter (Priv. Acts 1903, ch. 238, as amended) sec. 2.02(a)(24); sec. 4.01'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://www.mtas.tennessee.edu/sites/default/files/private/charters/Millington_cht.pdf
+            quote: '(1) Assess, levy, and collect taxes for all general and special purposes on all subjects and objects of taxation authorized by law;'
+            citation: 'Millington Charter (Priv. Acts 1903, ch. 238, as amended) sec. 2.02(a)(1); sec. 4.01'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://www.mtas.tennessee.edu/sites/default/files/private/charters/Millington_cht.pdf
+            quote: '(14) Establish, open, relocate, vacate, alter, widen, extend, grade, improve, repair, construct, reconstruct, maintain, light, sprinkle, and clean public highways, streets, boulevards, parkways, sidewalks, alleys'
+            citation: 'Millington Charter (Priv. Acts 1903, ch. 238, as amended) sec. 2.02(a)(14); sec. 4.01'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.mtas.tennessee.edu/sites/default/files/private/charters/Millington_cht.pdf
+            quote: '(34) Provide compensation and benefits program for the welfare of the employees and elected officials of the City;'
+            citation: 'Millington Charter (Priv. Acts 1903, ch. 238, as amended) sec. 2.02(a)(34); sec. 4.01'
         pay: null
         pay_range: null
         benefits: null
@@ -510,7 +595,27 @@ government_types:
           source_url: https://www.williamsoncounty-tn.gov/2136/Candidate-FAQ
           quote: 'Municipal elections and Board of Education elections in Tennessee are generally non-partisan. (T.C.A § 2-13-208; 49-2-201 (a) (1))'
           citation: 'Tenn. Code Ann. 2-13-208'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2017/TNCodeBill_Volume1_2017.pdf
+            quote: '(25) Regulate the location, bulk, occupancy, area, lot, location, height, construction and materials of all buildings and structures in accordance with general law'
+            citation: 'Tenn. Code Ann. 6-2-201(25)'
+          - power: building-energy-codes
+            relevance: 3
+            source_url: https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2017/TNCodeBill_Volume1_2017.pdf
+            quote: '(25) Regulate the location, bulk, occupancy, area, lot, location, height, construction and materials of all buildings and structures in accordance with general law'
+            citation: 'Tenn. Code Ann. 6-2-201(25)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2017/TNCodeBill_Volume1_2017.pdf
+            quote: 'Every municipality incorporated under this charter may: (1) Assess, levy and collect taxes for all general and special purposes on all subjects or objects of taxation, and privileges taxable by law for municipal purposes;'
+            citation: 'Tenn. Code Ann. 6-2-201(1)'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2017/TNCodeBill_Volume1_2017.pdf
+            quote: '(15) Establish, open, relocate, vacate, alter, widen, extend, grade, improve, repair, construct, reconstruct, maintain, light, sprinkle and clean public highways, streets, boulevards, parkways, sidewalks, alleys'
+            citation: 'Tenn. Code Ann. 6-2-201(15)'
         pay: null
         pay_range: null
         benefits: null
@@ -585,6 +690,11 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value: { month: 12, day: null, nth_weekday: { n: 2, weekday: 'mon' }, year_offset: 0 }
+          source_url: https://www.mtas.tennessee.edu/sites/default/files/private/charters/EASTRIDG_CHT.pdf
+          quote: 'The Mayor and Councilmembers elected in the general city election in 2010, and the candidates elected in every general city election thereafter, shall commence their terms on the second Monday of the month following the date of the City election'
+          citation: 'East Ridge Charter (Priv. Acts 1921, ch. 569, as amended) sec. 5'
         schedule: tn_muni_charter
         track_set: tn_muni_nonpartisan
         partisan:
@@ -592,7 +702,17 @@ government_types:
           source_url: https://www.williamsoncounty-tn.gov/2136/Candidate-FAQ
           quote: 'Municipal elections and Board of Education elections in Tennessee are generally non-partisan. (T.C.A § 2-13-208; 49-2-201 (a) (1))'
           citation: 'Tenn. Code Ann. 2-13-208'
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://www.mtas.tennessee.edu/sites/default/files/private/charters/EASTRIDG_CHT.pdf
+            quote: 'The Mayor shall have no veto power and may vote on all questions.'
+            citation: 'East Ridge Charter (Priv. Acts 1921, ch. 569, as amended) sec. 5-B'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://www.mtas.tennessee.edu/sites/default/files/private/charters/EASTRIDG_CHT.pdf
+            quote: 'The Mayor shall have no veto power and may vote on all questions.'
+            citation: 'East Ridge Charter (Priv. Acts 1921, ch. 569, as amended) sec. 5-B'
         pay: null
         pay_range: null
         benefits: null

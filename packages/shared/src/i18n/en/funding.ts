@@ -220,6 +220,8 @@ export const funding = {
     },
     newerLines: 'Some lines need a newer version of the app.',
     notFound: { title: 'That page is not available.' },
+    topicRows: 'Rows of the committees named on the topic line.',
+    topicLine: { unchecked: 'Could not be checked yet' },
     committee: {
       title: 'Committee',
       asFiled: 'As filed: {{name}}',

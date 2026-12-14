@@ -7,10 +7,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { paRules } from '@citizenrun/rules/states/pa';
 import { paPartyPart } from '@citizenrun/rules/states/pa/party';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
 import type { PartyCommittee } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
@@ -158,7 +160,10 @@ describe('Pennsylvania party family', () => {
         true,
       ],
     ]);
-    expect(committee.offices.map((o) => o.eligibility.map((e) => [e.kind, e.citation]))).toEqual([
+    // The family's § 802 row leads; the statute pass appends § 910's after it (D-942).
+    expect(
+      committee.offices.map((o) => o.eligibility.slice(0, 1).map((e) => [e.kind, e.citation])),
+    ).toEqual([
       [['party_member', 'Election Code § 802, 25 P.S. § 2832']],
       [['party_member', 'Election Code § 802, 25 P.S. § 2832']],
     ]);
@@ -236,6 +241,92 @@ describe('Pennsylvania party family', () => {
       ).toEqual([
         ['party_primary', '2026-02-17', '2026-03-10', '17:00', 'the Secretary of the Commonwealth'],
       ]);
+    }
+  });
+});
+
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'pa');
+const ELECTION_CODE = 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM';
+
+/** Each entry's eligibility after the pass, written by hand from the fragment: kind, value, citation. */
+const PASS_ROWS = [
+  [
+    'party_member',
+    'registered and enrolled as a member of the party',
+    'Election Code § 802, 25 P.S. § 2832',
+  ],
+  [
+    'other',
+    'not a candidate for nomination for the same office of any other party',
+    'Election Code § 910(f), 25 P.S. § 2870(f)',
+  ],
+  [
+    'other',
+    'not a candidate for an office already held whose term does not expire in the same year',
+    'Election Code § 910(j), 25 P.S. § 2870(j)',
+  ],
+] as const;
+
+describe('Pennsylvania statute pass, party', () => {
+  // The merged folder (every family's fragment) expanded with the registered module over the
+  // family's saved units, Beaver and Philadelphia.
+  let merged: PilotRun;
+  let mergedCommittee: PartyCommittee;
+
+  beforeAll(async () => {
+    const text = await readTemplateFile(TEMPLATE);
+    mergedCommittee = (parseYaml(text, 'pa') as { party_committee: PartyCommittee })
+      .party_committee;
+    merged = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: paRules,
+      units: await loadPilotUnits(UNITS),
+      today: '2026-12-07',
+      now: new Date('2026-12-07T12:00:00.000Z'),
+    });
+  }, 120_000);
+
+  it('party offices carry their statute fields', () => {
+    // The merged template holds the fragment's committee unchanged.
+    expect(mergedCommittee).toEqual(committee);
+    // Each entry: the § 802 row, then the two statements of the candidate's affidavit (§ 910(f),
+    // (j)), each quoted from the Election Code's page.
+    for (const office of mergedCommittee.offices) {
+      expect(
+        office.eligibility.map((e) => [e.kind, e.value, e.citation]),
+        office.key,
+      ).toEqual(PASS_ROWS);
+      for (const row of office.eligibility) {
+        expect(row.source_url).toBe(ELECTION_CODE);
+      }
+    }
+    // O-D: the term, and so when it begins, is each party's rules (§§ 804, 807): no term start.
+    expect(
+      merged.template.template.party_committee.offices.map((o) => [o.key, o.term_start]),
+    ).toEqual([
+      [COUNTY_KEY, null],
+      [STATE_KEY, null],
+    ]);
+    // Every party office of the saved counties carries the three rows in the expansion's kind order,
+    // each with the fragment's quote and page; the harness grounds nothing, so each is low.
+    const quotes = mergedCommittee.offices[0]?.eligibility.map((e) => e.quote) ?? [];
+    expect(quotes).toHaveLength(3);
+    const rows = PASS_ROWS.map(([kind, value], i) => ({
+      kind,
+      value,
+      quote: quotes[i],
+      source_url: ELECTION_CODE,
+      confidence: 'low',
+    }));
+    for (const [key] of PARTY_JURISDICTIONS) {
+      const offices = officesOf(merged, key);
+      expect(
+        offices.map((o) => o.office_type_id),
+        key,
+      ).toEqual(['party-precinct-committee', 'party-committee']);
+      for (const office of offices) {
+        expect(office.eligibility, `${key} ${office.title}`).toEqual(rows);
+      }
     }
   });
 });

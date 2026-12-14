@@ -11,10 +11,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { dcRules } from '@citizenrun/rules/states/dc';
 import { dcHolidays } from '@citizenrun/rules/states/dc/holidays';
 import { dcMunicipalPart } from '@citizenrun/rules/states/dc/municipal';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import type { StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
+import { validateTemplateText } from '../../templates/validate.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
@@ -296,5 +301,148 @@ describe('District of Columbia municipal family', () => {
         'District of Columbia Board of Elections',
       ],
     ]);
+  });
+});
+
+// The statute pass (D-942): the Advisory Neighborhood Commissions Act's powers, term start and pay,
+// on the merged template `data/templates/dc` with the registered module, over the same saved city.
+const MERGED = join(repoRoot(), 'data', 'templates', 'dc');
+const CODE = 'https://code.dccouncil.gov/us/dc/council/code/sections/';
+/** D.C. Code § 1-309.10(a), as the Council's code site prints it. */
+const ADVISE =
+  'Each Advisory Neighborhood Commission (\u201cCommission\u201d) may advise the Council of the ' +
+  'District of Columbia, the Mayor and each executive agency, and all independent agencies, boards ' +
+  'and commissions of the government of the District of Columbia with respect to all proposed ' +
+  'matters of District government policy including, but not limited to, decisions regarding ' +
+  'planning, streets, recreation, social services programs, education, health, safety, budget, ' +
+  'and sanitation which affect that Commission area.';
+/** D.C. Code § 1-309.06(b)(1). */
+const TERM =
+  'Each member of an Advisory Neighborhood Commission shall serve for a term of 2 years which ' +
+  'shall begin at noon on the 2nd day of January next following the date of election of such ' +
+  'member, or at noon on the day after the date the Board certifies the election of such member, ' +
+  'whichever is later.';
+/** D.C. Code § 1-309.13(o). */
+const UNPAID =
+  'Except for out of pocket expenses approved by the Commission, Commissioners shall not be ' +
+  'compensated for personal services rendered on behalf of the Commission.';
+
+describe('District of Columbia statute pass, municipal', () => {
+  let merged: StateTemplate;
+  let statute: PilotRun;
+
+  beforeAll(async () => {
+    const { officeTypeIds, powerIds } = await loadReferenceIds(repoRoot());
+    const result = validateTemplateText(await readTemplateFile(MERGED), {
+      state: 'DC',
+      officeTypeIds,
+      powerIds,
+      rules: dcRules,
+      isFixture: false,
+    });
+    if (!result.ok) {
+      throw new Error(result.errors.map((e) => `${e.path} ${e.message}`).join('; '));
+    }
+    merged = result.template;
+    statute = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: dcRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  const commissioners = () =>
+    merged.government_types
+      .filter((t) => t.kind === 'city')
+      .flatMap((t) => t.offices)
+      .filter((o) => o.key.startsWith('anc-'));
+
+  it('statute powers carry their quotes', () => {
+    // Every commission entry advises on planning, streets and health (§ 1-309.10(a)): relevance 1,
+    // indirect. The list replaces the city-council defaults, so none of them is left on an office.
+    expect(commissioners()).toHaveLength(49);
+    for (const entry of commissioners()) {
+      expect(
+        entry.powers.map((p) => [p.power, p.relevance, p.source_url, p.quote, p.citation]),
+        entry.key,
+      ).toEqual(
+        ['zoning-land-use', 'local-transport-funding', 'public-health-programs'].map((power) => [
+          power,
+          1,
+          `${CODE}1-309.10`,
+          ADVISE,
+          'D.C. Code § 1-309.10(a)',
+        ]),
+      );
+    }
+    const offices = officesOf(statute, CITY).filter((o) => o.office_type_id === 'city-council');
+    expect(offices).toHaveLength(SMD_TOTAL);
+    for (const office of offices) {
+      const rows = statute.expand.officePowers.filter((p) => p.office_key === office.slug);
+      expect(
+        rows.map((p) => [p.power_id, p.relevance, p.quote, p.source_url]).sort(),
+        office.title,
+      ).toEqual([
+        ['local-transport-funding', 1, ADVISE, `${CODE}1-309.10`],
+        ['public-health-programs', 1, ADVISE, `${CODE}1-309.10`],
+        ['zoning-land-use', 1, ADVISE, `${CODE}1-309.10`],
+      ]);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    for (const entry of commissioners()) {
+      expect(entry.term_start, entry.key).toEqual({
+        value: { month: 1, day: 2, nth_weekday: null, year_offset: 1 },
+        source_url: `${CODE}1-309.06`,
+        quote: TERM,
+        citation: 'D.C. Code § 1-309.06(b)(1)',
+      });
+    }
+    // The template output carries the rule as written; a term won in the general of 3 November
+    // 2026 begins on 2 January 2027, and one won on 7 November 2028 on 2 January 2029.
+    const out = statute.template.template.government_types
+      .find((t) => t.key === 'municipality')
+      ?.offices.find((o) => o.key === 'anc-68f');
+    expect(out?.key).toBe('anc-68f');
+    const rule = out?.term_start?.value;
+    expect(rule).toEqual({ month: 1, day: 2, nth_weekday: null, year_offset: 1 });
+    if (rule === undefined) return;
+    expect([termStartDate(rule, 2026), termStartDate(rule, 2028)]).toEqual([
+      '2027-01-02',
+      '2029-01-02',
+    ]);
+  });
+
+  it('commissioners serve without pay', () => {
+    // § 1-309.13(o): no compensation for personal services; the reimbursement of travel and
+    // childcare expenses of § 1-309.13(l-1) is not pay and gives no maximum.
+    for (const entry of commissioners()) {
+      expect(entry.pay, entry.key).toEqual({
+        kind: 'none',
+        amount_cents: 0,
+        period: 'year',
+        source_url: `${CODE}1-309.13`,
+        quote: UNPAID,
+        citation: 'D.C. Code § 1-309.13(o)',
+      });
+    }
+    const offices = officesOf(statute, CITY).filter((o) => o.office_type_id === 'city-council');
+    expect(offices).toHaveLength(SMD_TOTAL);
+    for (const office of offices) {
+      expect(
+        [
+          office.pay_kind,
+          office.pay_amount_cents,
+          office.pay_period,
+          office.pay_annual_cents,
+          office.pay_max_cents,
+          office.pay_max_period,
+        ],
+        office.title,
+      ).toEqual(['none', 0, 'year', 0, null, null]);
+    }
   });
 });

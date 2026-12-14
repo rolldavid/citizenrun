@@ -1,0 +1,2 @@
+congress,chamber,rollnumber,date,session,clerk_rollnumber,majority_requirement,yea_count,nay_count,nominate_mid_1,nominate_mid_2,nominate_spread_1,nominate_spread_2,nominate_log_likelihood,bill_number,vote_result,vote_desc,vote_question,dtl_desc
+119,Senate,833,2026-06-16,2,174,1/2,47,48,-0.23,0.593,0.558,1.723,-9.401,SJRES172,Motion to Discharge Rejected,A joint resolution to direct the removal of United States Armed Forces from hostilities within or against the Islamic Republic of Iran that have not been authorized by Congress.,On the Motion to Discharge,

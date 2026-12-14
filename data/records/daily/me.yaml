@@ -1,0 +1,18 @@
+# DATA-records-daily (Maine). Sessions: the rows of the Open States monthly dump of 2026-12
+# (opencivicdata_legislativesession) for 2025 to 2027, read 2026-12-09. Own source: the
+# legislature's roll-call listing, opened 2026-12-09.
+state: ME
+openstates:
+  jurisdiction: 'ocd-jurisdiction/country:us/state:me/government'
+  sessions:
+    - id: '132'
+      name: '132nd Legislature (2025-2026)'
+      start: 2024-12-04
+      end: 2026-04-29
+own_source:
+  host: legislature.maine.gov
+  listing_url: 'https://legislature.maine.gov/LawMakerWeb/search.asp'
+  format: html
+  parser: null
+  reason: 'needs a search: roll calls are reached through the bill status search, which answers a posted form'
+chambers: [me-house, me-senate]

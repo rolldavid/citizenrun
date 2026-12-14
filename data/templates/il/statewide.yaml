@@ -38,6 +38,11 @@ statewide:
       quote: 'These elected officers of the Executive Branch shall hold office for four years beginning on the second Monday of January after their election and, except in the case of the Lieutenant Governor, until their successors are qualified.'
       citation: 'Ill. Const. art. V, sec. 2'
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+      source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+      quote: 'These elected officers of the Executive Branch shall hold office for four years beginning on the second Monday of January after their election and, except in the case of the Lieutenant Governor, until their successors are qualified.'
+      citation: 'Ill. Const. art. V, sec. 2'
     schedule: 'il_general'
     track_set: 'il_established_party'
     partisan:
@@ -45,7 +50,32 @@ statewide:
       source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
       quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
       citation: '10 ILCS 5/2A-1.2(b)(1)'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://ilga.gov/commission/lrb/con4.htm'
+        quote: 'If the Governor does not approve the bill, he shall veto it by returning it with his objections to the house in which it originated.'
+        citation: 'Ill. Const. art. IV, sec. 9(b)'
+      - power: 'utility-rates'
+        relevance: 1
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/022000050K2-101.htm'
+        quote: 'The Governor shall appoint the members of such Commission by and with the advice and consent of the Senate.'
+        citation: '220 ILCS 5/2-101 (Illinois Commerce Commission)'
+      - power: 'election-administration'
+        relevance: 1
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K1A-3.htm'
+        quote: '4 members of the State Board of Elections shall be appointed in each odd-numbered year as follows: (1) The Governor shall appoint 2 members of the same political party with which he is affiliated, one from each area of required residence.'
+        citation: '10 ILCS 5/1A-3(1)'
+      - power: 'state-education-policy'
+        relevance: 1
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K1A-1.htm'
+        quote: 'The State Board of Education shall consist of 8 members and a chairperson, who shall be appointed by the Governor with the advice and consent of the Senate'
+        citation: '105 ILCS 5/1A-1(b)'
+      - power: 'pension-investment'
+        relevance: 1
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K22A-109.htm'
+        quote: 'The board shall consist of the following members: (1) Five trustees appointed by the Governor with the advice and consent of the Senate who may not hold an elective State office.'
+        citation: '40 ILCS 5/22A-109 (the Illinois State Board of Investment, which manages the investments of the systems under 40 ILCS 5/22A-111)'
     pay:
       kind: 'salary'
       amount_cents: 24560000
@@ -109,6 +139,11 @@ statewide:
       quote: 'These elected officers of the Executive Branch shall hold office for four years beginning on the second Monday of January after their election and, except in the case of the Lieutenant Governor, until their successors are qualified.'
       citation: 'Ill. Const. art. V, sec. 2'
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+      source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+      quote: 'These elected officers of the Executive Branch shall hold office for four years beginning on the second Monday of January after their election and, except in the case of the Lieutenant Governor, until their successors are qualified.'
+      citation: 'Ill. Const. art. V, sec. 2'
     schedule: 'il_general'
     track_set: 'il_established_party'
     partisan:
@@ -180,6 +215,11 @@ statewide:
       quote: 'These elected officers of the Executive Branch shall hold office for four years beginning on the second Monday of January after their election and, except in the case of the Lieutenant Governor, until their successors are qualified.'
       citation: 'Ill. Const. art. V, sec. 2'
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+      source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+      quote: 'These elected officers of the Executive Branch shall hold office for four years beginning on the second Monday of January after their election and, except in the case of the Lieutenant Governor, until their successors are qualified.'
+      citation: 'Ill. Const. art. V, sec. 2'
     schedule: 'il_general'
     track_set: 'il_established_party'
     partisan:
@@ -187,7 +227,22 @@ statewide:
       source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
       quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
       citation: '10 ILCS 5/2A-1.2(b)(1)'
-    powers: []
+    powers:
+      - power: 'labor-law-enforcement'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001502050K6.3.htm'
+        quote: 'There is created within the Office of the Attorney General a Worker Protection Unit, consisting of Assistant Attorneys General appointed by the Attorney General, who, together with other staff as deemed necessary by the Attorney General, shall have the power and duty on behalf of persons within this State, to intervene in, initiate, and enforce all legal proceedings on matters related to the payment of wages, the safety of the workplace, and fair employment practices'
+        citation: '15 ILCS 205/6.3(b)'
+      - power: 'charging-decisions'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001502050K4.htm'
+        quote: 'Fourteenth - To attend, present evidence to and prosecute indictments returned by each Statewide Grand Jury.'
+        citation: '15 ILCS 205/4 (Fourteenth)'
+      - power: 'election-rules-enforcement'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001502050K4.htm'
+        quote: "The Attorney General may investigate and prosecute any violation of the Election Code at the request of the State Board of Elections or a State's Attorney."
+        citation: '15 ILCS 205/4 (Fourth)'
     pay:
       kind: 'salary'
       amount_cents: 21880000
@@ -251,6 +306,11 @@ statewide:
       quote: 'These elected officers of the Executive Branch shall hold office for four years beginning on the second Monday of January after their election and, except in the case of the Lieutenant Governor, until their successors are qualified.'
       citation: 'Ill. Const. art. V, sec. 2'
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+      source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+      quote: 'These elected officers of the Executive Branch shall hold office for four years beginning on the second Monday of January after their election and, except in the case of the Lieutenant Governor, until their successors are qualified.'
+      citation: 'Ill. Const. art. V, sec. 2'
     schedule: 'il_general'
     track_set: 'il_established_party'
     partisan:
@@ -258,7 +318,12 @@ statewide:
       source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
       quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
       citation: '10 ILCS 5/2A-1.2(b)(1)'
-    powers: []
+    powers:
+      - power: 'election-administration'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K1A-16.1.htm'
+        quote: 'The Office of the Secretary of State and the State Board of Elections, pursuant to an interagency contract and jointly adopted rules, shall establish an automatic voter registration program that satisfies the requirements of this Section and other applicable law.'
+        citation: '10 ILCS 5/1A-16.1(a)'
     pay:
       kind: 'salary'
       amount_cents: 21880000
@@ -322,6 +387,11 @@ statewide:
       quote: 'These elected officers of the Executive Branch shall hold office for four years beginning on the second Monday of January after their election and, except in the case of the Lieutenant Governor, until their successors are qualified.'
       citation: 'Ill. Const. art. V, sec. 2'
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+      source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+      quote: 'These elected officers of the Executive Branch shall hold office for four years beginning on the second Monday of January after their election and, except in the case of the Lieutenant Governor, until their successors are qualified.'
+      citation: 'Ill. Const. art. V, sec. 2'
     schedule: 'il_general'
     track_set: 'il_established_party'
     partisan:
@@ -329,7 +399,12 @@ statewide:
       source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
       quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
       citation: '10 ILCS 5/2A-1.2(b)(1)'
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K22A-109.htm'
+        quote: "The board shall consist of the following members: (1) Five trustees appointed by the Governor with the advice and consent of the Senate who may not hold an elective State office. (2) The Treasurer. (3) The Comptroller, who shall represent the State Employees' Retirement System of Illinois."
+        citation: '40 ILCS 5/22A-109 (the Illinois State Board of Investment, which manages the investments of the systems under 40 ILCS 5/22A-111)'
     pay:
       kind: 'salary'
       amount_cents: 19210000
@@ -393,6 +468,11 @@ statewide:
       quote: 'These elected officers of the Executive Branch shall hold office for four years beginning on the second Monday of January after their election and, except in the case of the Lieutenant Governor, until their successors are qualified.'
       citation: 'Ill. Const. art. V, sec. 2'
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: mon }, year_offset: 1 }
+      source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+      quote: 'These elected officers of the Executive Branch shall hold office for four years beginning on the second Monday of January after their election and, except in the case of the Lieutenant Governor, until their successors are qualified.'
+      citation: 'Ill. Const. art. V, sec. 2'
     schedule: 'il_general'
     track_set: 'il_established_party'
     partisan:
@@ -400,7 +480,17 @@ statewide:
       source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K2A-1.2.htm'
       quote: '(1) in each even-numbered year candidates of political parties shall be nominated for those offices to be filled at the general election in that year, except where pursuant to law nomination of candidates of political parties is made by caucus.'
       citation: '10 ILCS 5/2A-1.2(b)(1)'
-    powers: []
+    powers:
+      - power: 'public-fund-investment'
+        relevance: 3
+        source_url: 'https://ilga.gov/commission/lrb/con5.htm'
+        quote: 'The Treasurer, in accordance with law, shall be responsible for the safekeeping and investment of monies and securities deposited with him, and for their disbursement upon order of the Comptroller.'
+        citation: 'Ill. Const. art. V, sec. 18'
+      - power: 'pension-investment'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K22A-109.htm'
+        quote: 'The board shall consist of the following members: (1) Five trustees appointed by the Governor with the advice and consent of the Senate who may not hold an elective State office. (2) The Treasurer.'
+        citation: '40 ILCS 5/22A-109 (the Illinois State Board of Investment, which manages the investments of the systems under 40 ILCS 5/22A-111)'
     pay:
       kind: 'salary'
       amount_cents: 19210000
@@ -456,6 +546,11 @@ statewide:
       quote: 'In each odd-numbered year, if there are 2 teachers whose terms of office will expire in that year, there shall be elected 2 teachers who shall hold office for a term of 4 years beginning July 15 next following their election'
       citation: '40 ILCS 5/16-165(a)'
     term_limit_terms: null
+    term_start:
+      value: { month: 7, day: 15, nth_weekday: null, year_offset: 0 }
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K16-165.htm'
+      quote: 'In each odd-numbered year, if there are 2 teachers whose terms of office will expire in that year, there shall be elected 2 teachers who shall hold office for a term of 4 years beginning July 15 next following their election'
+      citation: '40 ILCS 5/16-165(a)'
     schedule: 'il_pension_board'
     track_set: 'il_no_filing'
     partisan: null
@@ -489,6 +584,11 @@ statewide:
       quote: 'One elected annuitant trustee shall first be elected in 1987, and in every fourth year thereafter, for a term of 4 years beginning July 15 next following his or her election.'
       citation: '40 ILCS 5/16-165(b)'
     term_limit_terms: null
+    term_start:
+      value: { month: 7, day: 15, nth_weekday: null, year_offset: 0 }
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K16-165.htm'
+      quote: 'One elected annuitant trustee shall first be elected in 1987, and in every fourth year thereafter, for a term of 4 years beginning July 15 next following his or her election.'
+      citation: '40 ILCS 5/16-165(b)'
     schedule: 'il_pension_board'
     track_set: 'il_no_filing'
     partisan: null
@@ -522,6 +622,11 @@ statewide:
       quote: 'Trustees shall be elected thereafter as terms expire for a 6-year term beginning July 15 next following their election'
       citation: '40 ILCS 5/15-159(e)'
     term_limit_terms: null
+    term_start:
+      value: { month: 7, day: 15, nth_weekday: null, year_offset: 0 }
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K15-159.htm'
+      quote: 'Trustees shall be elected thereafter as terms expire for a 6-year term beginning July 15 next following their election'
+      citation: '40 ILCS 5/15-159(e)'
     schedule: 'il_pension_board'
     track_set: 'il_no_filing'
     partisan: null
@@ -561,6 +666,11 @@ statewide:
       quote: 'Trustees shall be elected thereafter as terms expire for a 6-year term beginning July 15 next following their election'
       citation: '40 ILCS 5/15-159(e)'
     term_limit_terms: null
+    term_start:
+      value: { month: 7, day: 15, nth_weekday: null, year_offset: 0 }
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K15-159.htm'
+      quote: 'Trustees shall be elected thereafter as terms expire for a 6-year term beginning July 15 next following their election'
+      citation: '40 ILCS 5/15-159(e)'
     schedule: 'il_pension_board'
     track_set: 'il_no_filing'
     partisan: null
@@ -600,6 +710,11 @@ statewide:
       quote: 'Trustees shall be elected every 5 years thereafter for a term of 5 years beginning July 15 next following their election.'
       citation: '40 ILCS 5/14-134.1'
     term_limit_terms: null
+    term_start:
+      value: { month: 7, day: 15, nth_weekday: null, year_offset: 0 }
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K14-134.1.htm'
+      quote: 'Trustees shall be elected every 5 years thereafter for a term of 5 years beginning July 15 next following their election.'
+      citation: '40 ILCS 5/14-134.1'
     schedule: 'il_pension_board'
     track_set: 'il_no_filing'
     partisan: null
@@ -639,6 +754,11 @@ statewide:
       quote: 'Trustees shall be elected every 5 years thereafter for a term of 5 years beginning July 15 next following their election.'
       citation: '40 ILCS 5/14-134.1'
     term_limit_terms: null
+    term_start:
+      value: { month: 7, day: 15, nth_weekday: null, year_offset: 0 }
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K14-134.1.htm'
+      quote: 'Trustees shall be elected every 5 years thereafter for a term of 5 years beginning July 15 next following their election.'
+      citation: '40 ILCS 5/14-134.1'
     schedule: 'il_pension_board'
     track_set: 'il_no_filing'
     partisan: null
@@ -678,6 +798,11 @@ statewide:
       quote: 'The term of office of each trustee shall begin upon January 1 of the year following the year in which he is elected and shall continue for a period of 5 years'
       citation: '40 ILCS 5/7-174(d)'
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K7-174.htm'
+      quote: 'The term of office of each trustee shall begin upon January 1 of the year following the year in which he is elected and shall continue for a period of 5 years'
+      citation: '40 ILCS 5/7-174(d)'
     schedule: 'il_pension_board'
     track_set: 'il_no_filing'
     partisan: null
@@ -717,6 +842,11 @@ statewide:
       quote: 'The term of office of each trustee shall begin upon January 1 of the year following the year in which he is elected and shall continue for a period of 5 years'
       citation: '40 ILCS 5/7-174(d)'
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K7-174.htm'
+      quote: 'The term of office of each trustee shall begin upon January 1 of the year following the year in which he is elected and shall continue for a period of 5 years'
+      citation: '40 ILCS 5/7-174(d)'
     schedule: 'il_pension_board'
     track_set: 'il_no_filing'
     partisan: null
@@ -756,6 +886,11 @@ statewide:
       quote: 'thereafter, an annuitant member shall serve for a period of 4 years from the February 1st immediately following the date of election'
       citation: '40 ILCS 5/2-127'
     term_limit_terms: null
+    term_start:
+      value: { month: 2, day: 1, nth_weekday: null, year_offset: 0 }
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/004000050K2-127.htm'
+      quote: 'thereafter, an annuitant member shall serve for a period of 4 years from the February 1st immediately following the date of election'
+      citation: '40 ILCS 5/2-127'
     schedule: 'il_pension_board'
     track_set: 'il_no_filing'
     partisan: null

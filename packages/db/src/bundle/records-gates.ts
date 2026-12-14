@@ -1,14 +1,18 @@
 import { looksPersonal } from '@citizenrun/shared';
-import type { KindManifest, RecordsFileName } from '@citizenrun/shared/kinds';
+import { hostMatchesPattern } from '@citizenrun/shared/kinds';
+import type { KindManifest, RecordsBundleFileName } from '@citizenrun/shared/kinds';
 import { countClaim } from '@citizenrun/shared/record';
 import type { ClaimKind, CountedVote, YesMeans } from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Db } from '../client.ts';
+import { BundleChecksumError, BundlePathError } from './errors.ts';
 import { effectiveRows, evidenceCte, partsOf, stagedFile } from './load-records-effective.ts';
+import { executivePersonsCte, executiveScopesOf } from './load-records-executive.ts';
 import { firstRecordsFailures } from './load-records-resolve.ts';
 import { RECORDS_FAILURES_KEPT, recordsFailureDetail } from './load-records-stage.ts';
 import type { RecordsGateFailure } from './load-records-stage.ts';
+import type { KindBundleReader } from './reader.ts';
 
 export type { RecordsGateFailure } from './load-records-stage.ts';
 
@@ -32,6 +36,8 @@ export type RecordsGateContext = {
   readonly persons: ReadonlyMap<string, string>;
   /** `<file>/<part>` of every staged file. */
   readonly stagedParts: ReadonlySet<string>;
+  /** The bundle's reader, for the document texts records_gate_11 reads; without it no text can be read. */
+  readonly reader?: KindBundleReader;
 };
 
 /** The gates of step 5, in the order they run and are recorded. */
@@ -45,6 +51,9 @@ export const RECORDS_GATE_ORDER: readonly string[] = [
   'records_gate_07',
   'records_gate_08',
   'records_gate_09',
+  'records_gate_11',
+  'records_gate_12',
+  'records_gate_13',
   'personal_data',
 ];
 
@@ -52,6 +61,8 @@ export const RECORDS_GATE_ORDER: readonly string[] = [
 export const RECORDS_CLAIM_PAGE_ROWS = 1000;
 /** Staged rows the personal-data gate reads in Node are read in pages of this many. */
 export const RECORDS_TEXT_PAGE_ROWS = 5000;
+/** Staged person documents records_gate_11 reads in Node are read in pages of this many. */
+export const RECORDS_DOCUMENT_PAGE_ROWS = 5000;
 /** A body's staged roll calls below this share of its live ones hold the load (records_gate_10). */
 const HOLD_PERCENT = 95;
 
@@ -80,7 +91,8 @@ async function sqlGate(
 const eff = (c: RecordsGateContext): SQL =>
   effectiveRows({ bundleId: c.bundleId, persons: c.persons, stagedParts: c.stagedParts });
 
-const rows = (c: RecordsGateContext, file: RecordsFileName): SQL => stagedFile(c.bundleId, file);
+const rows = (c: RecordsGateContext, file: RecordsBundleFileName): SQL =>
+  stagedFile(c.bundleId, file);
 
 /** records_gate_01: every evidence entry of every staged claim resolves. */
 export async function recordsGate01(c: RecordsGateContext): Promise<RecordsGateResult> {
@@ -370,11 +382,241 @@ export async function recordsGate09(c: RecordsGateContext): Promise<RecordsGateR
 }
 
 /** The fields the personal-data gate reads, by file; never a label's quote, which is bill text. */
-const PERSONAL_FIELDS: readonly (readonly [RecordsFileName, string])[] = [
+const PERSONAL_FIELDS: readonly (readonly [RecordsBundleFileName, string])[] = [
   ['person_quotes', 'quote'],
   ['record_bodies', 'name'],
   ['roll_calls', 'motion_text'],
+  ['person_documents', 'title'],
+  ['person_documents', 'quote'],
 ];
+
+/** The host of an https URL, or null when it does not parse. */
+function hostOf(url: string): string | null {
+  try {
+    return new URL(url).hostname;
+  } catch {
+    return null;
+  }
+}
+
+/** The UTF-8 text of a listed document text, read whole against its SHA-256 and size; null when it is missing, differs or is not UTF-8. */
+async function readDocumentText(
+  c: RecordsGateContext,
+  entry: { readonly sha256: string; readonly path: string; readonly bytes: number },
+): Promise<string | null> {
+  if (c.reader === undefined) {
+    return null;
+  }
+  try {
+    const bytes = await c.reader.bytes(entry.path, { sha256: entry.sha256, bytes: entry.bytes });
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch (error) {
+    if (
+      error instanceof BundleChecksumError ||
+      error instanceof BundlePathError ||
+      error instanceof TypeError
+    ) {
+      return null;
+    }
+    throw error;
+  }
+}
+
+type StagedDocument = {
+  part: string;
+  line: number;
+  sha: string;
+  publisher: string;
+  document_url: string;
+  source_url: string;
+  quote: string | null;
+};
+
+/**
+ * records_gate_11 `person_documents`: both URLs' hosts are on the publisher's hosts in the
+ * manifest's `document_publishers`, and an ethics row's quote is a substring of the text its
+ * `quote_text_sha256` names in `document_texts`, read whole and checked against that hash. Rows
+ * come in text-hash order, so each text is read once and only one is held at a time. Parsing,
+ * unique keys and the person key are checked at staging and in `references`.
+ */
+export async function recordsGate11(c: RecordsGateContext): Promise<RecordsGateResult> {
+  const failing: RecordsGateFailure[] = [];
+  if (!c.stagedParts.has('person_documents/')) {
+    return result('records_gate_11', { failures: [], total: 0 });
+  }
+  const publishers = c.manifest.document_publishers ?? {};
+  const texts = new Map((c.manifest.document_texts ?? []).map((entry) => [entry.sha256, entry]));
+  let held: { sha: string; text: string | null } = { sha: '', text: null };
+  let after = { sha: '', part: '', line: 0 };
+  for (;;) {
+    // index: money_records_rows pkey (bundle_id prefix); the staged file is one bundle's documents
+    const page = await c.db.execute<StagedDocument>(
+      sql`select d.part, d.line, d.sha, d.publisher, d.document_url, d.source_url, d.quote
+          from (select s.part, s.line, coalesce(s.data ->> 'quote_text_sha256', '') as sha,
+                       s.data ->> 'publisher' as publisher, s.data ->> 'document_url' as document_url,
+                       s.data ->> 'source_url' as source_url, s.data ->> 'quote' as quote
+                from staging.money_records_rows s
+                where s.bundle_id = ${c.bundleId}::uuid and s.file = 'person_documents') d
+          where (d.sha, d.part, d.line) > (${after.sha}, ${after.part}, ${after.line})
+          order by d.sha, d.part, d.line
+          limit ${RECORDS_DOCUMENT_PAGE_ROWS}`,
+      'objects',
+    );
+    for (const row of page) {
+      const hosts = Object.hasOwn(publishers, row.publisher)
+        ? (publishers[row.publisher] ?? [])
+        : [];
+      const onHosts = (url: string): boolean => {
+        const host = hostOf(url);
+        return host !== null && hosts.some((pattern) => hostMatchesPattern(pattern, host));
+      };
+      let ok = onHosts(row.document_url) && onHosts(row.source_url);
+      if (ok && row.quote !== null) {
+        const entry = texts.get(row.sha);
+        if (held.sha !== row.sha) {
+          held = {
+            sha: row.sha,
+            text: entry === undefined ? null : await readDocumentText(c, entry),
+          };
+        }
+        ok = held.text !== null && held.text.includes(row.quote);
+      }
+      if (!ok) {
+        failing.push({ file: 'person_documents', part: row.part, line: row.line });
+      }
+    }
+    const last = page.at(-1);
+    if (last === undefined || page.length < RECORDS_DOCUMENT_PAGE_ROWS) {
+      break;
+    }
+    after = { sha: last.sha, part: last.part, line: last.line };
+  }
+  // Named in line order, as every other gate names its rows.
+  failing.sort((a, b) => (a.part === b.part ? a.line - b.line : a.part < b.part ? -1 : 1));
+  return result('records_gate_11', {
+    failures: failing.slice(0, RECORDS_FAILURES_KEPT),
+    total: failing.length,
+  });
+}
+
+/**
+ * records_gate_12 `executive_actions`, staged with live: an action's office key resolves to no
+ * office (by slug); its person key resolves to no person by F9; its person is set while none of
+ * that person's officeholder rows for the office has a `since` on or before `action_date` and an
+ * `until` null or on or after it; or its fields break a check of T-executive_actions. Dates
+ * are compared as their ISO text. The officeholders are the live rows of the `full` kind.
+ */
+export async function recordsGate12(c: RecordsGateContext): Promise<RecordsGateResult> {
+  if (executiveScopesOf(c.stagedParts).length === 0) {
+    return result('records_gate_12', { failures: [], total: 0 });
+  }
+  const d = (name: string): SQL => sql`x.data ->> ${name}`;
+  const checks = sql`coalesce(
+      x.source_key ~ '^exec:(US|[A-Z]{2}):[a-z_0-9]+:.+$' and char_length(x.source_key) <= 300
+      and ${d('kind')} in ('bill_signed', 'bill_vetoed', 'bill_line_item_veto', 'bill_pocket_veto',
+        'bill_became_law_unsigned', 'veto_overridden', 'executive_order', 'tie_breaking_vote',
+        'agreement_287g', 'matter_vetoed')
+      and ${d('scope')} ~ '^(US|[A-Z]{2})$'
+      and (${d('person_key')} is null) = (${d('holder_basis')} is null)
+      and coalesce(${d('holder_basis')} in ('term_dates', 'term_dates_and_source'), true)
+      and (${d('kind')} in ('bill_signed', 'bill_vetoed', 'bill_line_item_veto', 'bill_pocket_veto',
+        'bill_became_law_unsigned', 'veto_overridden', 'matter_vetoed')) = (${d('measure_key')} is not null)
+      and (${d('kind')} = 'agreement_287g') = (${d('agreement_model')} is not null)
+      and coalesce(${d('agreement_model')} in ('jail_enforcement', 'task_force', 'warrant_service_officer'), true)
+      and ${d('source_url')} like 'https://%'
+      and coalesce(${d('document_url')} like 'https://%', true),
+      false)`;
+  // index: money_records_rows pkey (bundle_id prefix); offices_slug_key; people_source_key_key;
+  // officeholders by person
+  return sqlGate(
+    c,
+    'records_gate_12',
+    sql`with recursive ${executivePersonsCte(c.bundleId)},
+        x as (
+          select s.part, s.line, s.source_key, s.data, o.id as office_id, xp.id as person_id
+          from staging.money_records_rows s
+          left join offices o on o.slug = s.data ->> 'office_key'
+          left join xp on xp.key = s.data ->> 'person_key'
+          where s.bundle_id = ${c.bundleId}::uuid and s.file = 'executive_actions'
+        )
+        select 'executive_actions' as file, x.part, x.line from x
+        where x.office_id is null
+           or not ${checks}
+           or (${d('person_key')} is not null
+               and (x.person_id is null
+                    or not exists (
+                      select 1 from officeholders oh
+                      where oh.person_id = x.person_id and oh.office_id = x.office_id
+                        and oh.since is not null
+                        and oh.since::text <= ${d('action_date')}
+                        and (oh.until is null or oh.until::text >= ${d('action_date')}))))`,
+  );
+}
+
+/**
+ * records_gate_13 committees and attendance: a staged committee seat's committee is a committee of
+ * its scope part (staged, or live and not retired where the part is not staged) and its person key
+ * resolves, once per committee; a staged subcommittee's parent is in its own part; a staged
+ * attendance row's body is a staged body, its person key resolves to a person with a member row of
+ * that body, once per period, and its counts keep T-member_attendance's checks.
+ */
+export async function recordsGate13(c: RecordsGateContext): Promise<RecordsGateResult> {
+  const committees = partsOf(c.stagedParts, 'record_committees');
+  const n = (field: string): SQL => sql`(x.data ->> ${field})::int`;
+  return sqlGate(
+    c,
+    'records_gate_13',
+    sql`with ${eff(c)},
+        eff_committees as not materialized (
+          select s.source_key as key, s.part as scope from ${rows(c, 'record_committees')} s
+          union all
+          select rc.source_key, rc.scope from record_committees rc
+          where rc.retired_at is null
+            and not (rc.scope = any(${sql.param(committees)}::text[]))
+        )
+        select 'committee_seats' as file, x.part, x.line from ${rows(c, 'committee_seats')} x
+        where not exists (select 1 from eff_committees y
+                          where y.key = x.data ->> 'committee_key' and y.scope = x.part)
+           or not exists (select 1 from pm where pm.key = x.data ->> 'person_key')
+        union all
+        select 'committee_seats', d.part, d.line
+        from (select x.part, x.line,
+                     count(*) over (partition by x.data ->> 'committee_key', pm.id) as n
+              from ${rows(c, 'committee_seats')} x
+              join pm on pm.key = x.data ->> 'person_key') d
+        where d.n > 1
+        union all
+        select 'record_committees', x.part, x.line from ${rows(c, 'record_committees')} x
+        where x.data ->> 'parent_key' is not null
+          and not exists (select 1 from ${rows(c, 'record_committees')} y
+                          where y.part = x.part and y.source_key = x.data ->> 'parent_key')
+        union all
+        select 'member_attendance', x.part, x.line from ${rows(c, 'member_attendance')} x
+        left join pm on pm.key = x.data ->> 'person_key'
+        where not exists (select 1 from ${rows(c, 'record_bodies')} y
+                          where y.source_key = x.data ->> 'body_key')
+           or pm.id is null
+           or not exists (select 1 from eff_members m
+                          where m.body_key = x.data ->> 'body_key' and m.person_id = pm.id)
+           or not coalesce(
+                ${n('roll_calls_held')} >= 1
+                and ${n('recorded')} between 0 and ${n('roll_calls_held')}
+                and ${n('present')} >= 0 and ${n('missed')} >= 0
+                and coalesce(${n('excused')}, 0) >= 0
+                and ${n('present')} + ${n('missed')} + coalesce(${n('excused')}, 0) = ${n('recorded')}
+                and (x.data ->> 'complete')::boolean = (${n('recorded')} * 20 >= ${n('roll_calls_held')} * 19)
+                and (x.data ->> 'period_from')::date <= (x.data ->> 'period_to')::date,
+                false)
+        union all
+        select 'member_attendance', d.part, d.line
+        from (select x.part, x.line,
+                     count(*) over (partition by x.data ->> 'body_key', pm.id,
+                                                 x.data ->> 'period_key') as n
+              from ${rows(c, 'member_attendance')} x
+              join pm on pm.key = x.data ->> 'person_key') d
+        where d.n > 1`,
+  );
+}
 
 /** `personal_data`: no staged quote, body name or motion text matches the personal-data patterns. */
 export async function recordsPersonalDataGate(c: RecordsGateContext): Promise<RecordsGateResult> {
@@ -420,6 +662,9 @@ const GATES: Readonly<Record<string, (c: RecordsGateContext) => Promise<RecordsG
   records_gate_07: recordsGate07,
   records_gate_08: recordsGate08,
   records_gate_09: recordsGate09,
+  records_gate_11: recordsGate11,
+  records_gate_12: recordsGate12,
+  records_gate_13: recordsGate13,
   personal_data: recordsPersonalDataGate,
 };
 

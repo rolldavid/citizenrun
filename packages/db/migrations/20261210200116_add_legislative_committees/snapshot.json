@@ -1,0 +1,601 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "bcb25b34-b182-4901-9cc4-88a0249dd452",
+  "prevIds": [
+    "a4a3fa65-b99f-4f7a-a3cf-63d1e0e4a443",
+    "d7148ddc-238c-4427-ba64-997b86243472"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "committee_memberships"
+      ],
+      "writes": [
+        "s|tbl|public.committee_memberships",
+        "n|tbl|public.committee_memberships",
+        "e|tbl|public.committee_memberships",
+        "n|rel|public.committee_memberships",
+        "n|type|public.committee_memberships",
+        "n|rel|public.committee_memberships_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "legislative_committees"
+      ],
+      "writes": [
+        "s|tbl|public.legislative_committees",
+        "n|tbl|public.legislative_committees",
+        "e|tbl|public.legislative_committees",
+        "n|rel|public.legislative_committees",
+        "n|type|public.legislative_committees",
+        "n|rel|public.legislative_committees_pkey",
+        "n|rel|public.legislative_committees_source_key_key"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "committee_memberships",
+        "committee_memberships_person"
+      ],
+      "writes": [
+        "s|idx|public.committee_memberships_person",
+        "n|idx|public.committee_memberships_person",
+        "e|idx|public.committee_memberships_person",
+        "n|rel|public.committee_memberships_person"
+      ],
+      "reads": [
+        "n|tbl|public.committee_memberships",
+        "n|sch|public",
+        "n|col|public.committee_memberships.person_id"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "legislative_committees",
+        "legislative_committees_state_chamber"
+      ],
+      "writes": [
+        "s|idx|public.legislative_committees_state_chamber",
+        "n|idx|public.legislative_committees_state_chamber",
+        "e|idx|public.legislative_committees_state_chamber",
+        "n|rel|public.legislative_committees_state_chamber"
+      ],
+      "reads": [
+        "n|tbl|public.legislative_committees",
+        "n|sch|public",
+        "n|col|public.legislative_committees.state",
+        "n|col|public.legislative_committees.chamber"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "committee_memberships"
+      ],
+      "writes": [
+        "s|fk|public.committee_memberships.committee_memberships_committee_id_fkey",
+        "n|fk|public.committee_memberships.committee_memberships_committee_id_fkey",
+        "e|fk|public.committee_memberships.committee_memberships_committee_id_fkey",
+        "n|con|public.committee_memberships.committee_memberships_committee_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.committee_memberships",
+        "n|sch|public",
+        "n|tbl|public.legislative_committees",
+        "n|sch|public",
+        "n|col|public.committee_memberships.committee_id",
+        "n|col|public.legislative_committees.id",
+        "e|uniqueness|public.legislative_committees.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "committee_memberships"
+      ],
+      "writes": [
+        "s|fk|public.committee_memberships.committee_memberships_person_id_fkey",
+        "n|fk|public.committee_memberships.committee_memberships_person_id_fkey",
+        "e|fk|public.committee_memberships.committee_memberships_person_id_fkey",
+        "n|con|public.committee_memberships.committee_memberships_person_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.committee_memberships",
+        "n|sch|public",
+        "n|tbl|public.people",
+        "n|sch|public",
+        "n|col|public.committee_memberships.person_id",
+        "n|col|public.people.id",
+        "e|uniqueness|public.people.id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "legislative_committees"
+      ],
+      "writes": [
+        "s|fk|public.legislative_committees.legislative_committees_parent_committee_id_fkey",
+        "n|fk|public.legislative_committees.legislative_committees_parent_committee_id_fkey",
+        "e|fk|public.legislative_committees.legislative_committees_parent_committee_id_fkey",
+        "n|con|public.legislative_committees.legislative_committees_parent_committee_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.legislative_committees",
+        "n|sch|public",
+        "n|tbl|public.legislative_committees",
+        "n|sch|public",
+        "n|col|public.legislative_committees.parent_committee_id",
+        "n|col|public.legislative_committees.id",
+        "e|uniqueness|public.legislative_committees.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "committee_memberships",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "legislative_committees",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "committee_memberships",
+        "name": "committee_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "committee_memberships",
+        "name": "person_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "committee_memberships",
+        "name": "role",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "committee_memberships",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "legislative_committees",
+        "name": "id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "legislative_committees",
+        "name": "source_key",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "legislative_committees",
+        "name": "state",
+        "type": "char(2)",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "legislative_committees",
+        "name": "chamber",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "legislative_committees",
+        "name": "name",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "legislative_committees",
+        "name": "parent_committee_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "legislative_committees",
+        "name": "website",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "legislative_committees",
+        "name": "source_url",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "legislative_committees",
+        "name": "retired_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "legislative_committees",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "committee_memberships",
+        "name": "committee_memberships_person",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "person_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "legislative_committees",
+        "name": "legislative_committees_state_chamber",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "state",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          },
+          {
+            "value": "chamber",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": "\"retired_at\" is null",
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "committee_memberships",
+        "name": "committee_memberships_committee_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "committee_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "legislative_committees",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "committee_memberships",
+        "name": "committee_memberships_person_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "person_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "people",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "legislative_committees",
+        "name": "legislative_committees_parent_committee_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "parent_committee_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "legislative_committees",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "NO ACTION",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "committee_memberships",
+        "name": "committee_memberships_pkey",
+        "columns": [
+          "committee_id",
+          "person_id"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "legislative_committees",
+        "name": "legislative_committees_pkey",
+        "columns": [
+          "id"
+        ],
+        "nameExplicit": false,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "legislative_committees",
+        "name": "legislative_committees_source_key_key",
+        "nameExplicit": true,
+        "columns": [
+          "source_key"
+        ],
+        "nullsNotDistinct": false,
+        "entityType": "uniques"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "legislative_committees",
+        "name": "legislative_committees_state_check",
+        "value": "\"state\" ~ '^[A-Z]{2}$'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "legislative_committees",
+        "name": "legislative_committees_chamber_check",
+        "value": "\"chamber\" in ('upper', 'lower', 'legislature')",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "legislative_committees",
+        "name": "legislative_committees_website_check",
+        "value": "\"website\" like 'https://%'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "legislative_committees",
+        "name": "legislative_committees_source_url_check",
+        "value": "\"source_url\" like 'https://%'",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

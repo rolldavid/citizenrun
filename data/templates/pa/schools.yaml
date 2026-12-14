@@ -53,6 +53,17 @@ government_types:
           quote: 'Beginning with the terms to be filled at the municipal election held in 1979 and each odd numbered year thereafter, the terms of school directors so elected shall be four (4) years'
           citation: '24 P.S. § 3-303(a)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 12
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 0
+          source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1949/0/0014..HTM'
+          quote: 'Their terms of office shall begin on the first Monday of December following their election.'
+          citation: '24 P.S. § 3-303(a)'
         schedule: 'pa_school_municipal'
         track_set: 'pa_school_cross_file'
         partisan:
@@ -60,7 +71,32 @@ government_types:
           source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
           quote: 'unless he is a candidate for judge of a court of common pleas, the Philadelphia Municipal Court or for the office of school director in a district where that office is elective or for the office of justice of the peace that he is not a candidate for nomination for the same office of any party other than the one designated in such petition'
           citation: '25 P.S. § 2870(f)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1949/0/0014..HTM'
+            quote: 'The board of school directors, after making such revisions and changes therein as appear advisable, shall adopt the budget and the necessary appropriation measures required to put it into effect.'
+            citation: '24 P.S. § 6-687(b)'
+          - power: 'school-tax-abatements'
+            relevance: 2
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1977/0/0076..HTM'
+            quote: 'Each local taxing authority may by ordinance or resolution exempt from real property taxation the assessed valuation of improvements to deteriorated properties and the assessed valuation of new construction within the respective municipal governing bodies designated deteriorated areas of economically depressed communities in the amounts and in accordance with the provisions and limitations hereinafter set forth.'
+            citation: 'Act of Dec. 1, 1977, P.L.237, No.76, § 4(a)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1949/0/0014..HTM'
+            quote: 'In all school districts of the second, third, and fourth class, all school taxes shall be levied and assessed by the board of school directors therein'
+            citation: '24 P.S. § 6-672(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1949/0/0014..HTM'
+            quote: 'Fixing salaries or compensation of officers, teachers, or other appointees of the board of school directors.'
+            citation: '24 P.S. § 5-508'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1949/0/0014..HTM'
+            quote: 'The board of school directors in any school district of the first class, first class A, second, third or fourth class shall invest school district funds consistent with sound business practice.'
+            citation: '24 P.S. § 4-440.1(a)'
         pay:
           kind: 'none'
           amount_cents: 0

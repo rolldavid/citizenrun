@@ -14,6 +14,8 @@ import type { OfficeRef, TrackKind } from '../../types.ts';
 import { assertRunPlanTemplate } from '../run-plan-table.ts';
 import {
   PUBLISHED_AUGUST,
+  RETENTION_CYCLE_FROM,
+  RETENTION_EVERY,
   TN_COURT_RETENTION,
   TN_COURT_SHELBY,
   TN_COURT_UNSCHEDULED,
@@ -143,7 +145,7 @@ describe('Tennessee courts part', () => {
 
   it('appellate judges stand for retention', () => {
     // The three appellate courts' retention questions on the August 4, 2022 ballot (the Shelby
-    // County Election Commission's list), and in no other year a list read names them: a judge
+    // County Election Commission's list), and in no year between two eight-year cycles: a judge
     // appointed to a vacancy stands at another August, which arrives as a notice.
     for (const [appellate, label] of [
       [SUPREME_COURT_JUSTICE, 'supreme'],
@@ -155,27 +157,27 @@ describe('Tennessee courts part', () => {
       expect(more, label).toEqual([]);
       expect([contest?.date, contest?.kind, contest?.party], label).toEqual([
         '2022-08-04',
-        'general',
+        'retention',
         null,
       ]);
       expect(contest?.dateCitation.quote, label).toContain('Judicial Retention Question');
       expect(contest?.dateCitation.sourceUrl.startsWith('https://www.electionsshelbytn.gov/')).toBe(
         true,
       );
-      for (const year of [2020, 2024, 2026, 2028, 2030]) {
+      for (const year of [2020, 2024, 2026, 2028]) {
         expect(rules.contests({ office, year }), `${label} ${String(year)}`).toEqual([]);
       }
-      // No filing track: the judge files nothing the part can cite.
+      // No filing track: the judge's declaration is not a track the part writes.
       expect(
         rules.filingTracks({
           office,
-          contest: { date: '2022-08-04', kind: 'general', party: null },
+          contest: { date: '2022-08-04', kind: 'retention', party: null },
         }),
       ).toEqual([]);
       expect(
         rules.certificationDate({
           office,
-          contest: { date: '2022-08-04', kind: 'general', party: null },
+          contest: { date: '2022-08-04', kind: 'retention', party: null },
         }),
       ).toBeNull();
       expect(office.schedule).toBe(TN_COURT_RETENTION);
@@ -273,5 +275,103 @@ describe('Tennessee courts part', () => {
         contest: { date: '2022-08-04', kind: 'general', party: null },
       }),
     ).toBeNull();
+  });
+});
+
+describe('Tennessee statute pass, court rules', () => {
+  const appellate = [
+    fixtureOffice('TN', SUPREME_COURT_JUSTICE, 'supreme'),
+    fixtureOffice('TN', COURT_OF_APPEALS_JUDGE, 'appeals'),
+    fixtureOffice('TN', COURT_OF_CRIMINAL_APPEALS_JUDGE, 'criminal appeals'),
+  ];
+
+  it('retention contests are retention', () => {
+    // Tenn. Const. art. VI, sec. 3 and Tenn. Code Ann. 17-4-105: a retention election by the
+    // qualified voters of the state at the regular August election preceding the end of the
+    // eight-year term. 2022 from the published list; 2030, eight years on, on the first Thursday in
+    // August (art. VII, sec. 5).
+    for (const office of appellate) {
+      expect(
+        rules
+          .contests({ office, year: 2022 })
+          .map((c) => [c.date, c.kind, c.party, c.electsOutright]),
+        office.templateKey,
+      ).toEqual([['2022-08-04', 'retention', null, false]]);
+      const [later, ...more] = rules.contests({ office, year: 2030 });
+      expect(more).toEqual([]);
+      expect([later?.date, later?.kind, later?.party, later?.electsOutright]).toEqual([
+        '2030-08-01',
+        'retention',
+        null,
+        false,
+      ]);
+      expect([later?.dateCitation.citation, later?.dateCitation.sourceUrl]).toEqual([
+        'Tenn. Const. art. VII, sec. 5',
+        'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf',
+      ]);
+      expect(later?.dateCitation.quote).toContain('first Thursday in August');
+      // No paper the part writes: the question's tracks are empty, as the 2022 fixture's.
+      expect(
+        rules.filingTracks({
+          office,
+          contest: { date: '2030-08-01', kind: 'retention', party: null },
+        }),
+      ).toEqual([]);
+    }
+    // Every contest of every year is a retention question with no party, on the first Thursday in
+    // August.
+    for (const office of appellate) {
+      for (let year = 2018; year <= 2070; year += 1) {
+        for (const contest of rules.contests({ office, year })) {
+          expect([contest.kind, contest.party, contest.electsOutright]).toEqual([
+            'retention',
+            null,
+            false,
+          ]);
+          expect(contest.date.slice(5, 7)).toBe('08');
+          expect(new Date(`${contest.date}T12:00:00Z`).getUTCDay()).toBe(4);
+          expect(Number(contest.date.slice(8, 10))).toBeLessThanOrEqual(7);
+        }
+      }
+    }
+  });
+
+  it('no retention without an anchored year', () => {
+    // A question of a judge confirmed to a vacancy stands at another August: no source read anchors
+    // it, so 2024 and 2026 give nothing (D-923); before the cycle's first year, nothing either.
+    for (const office of appellate) {
+      for (const year of [2014, 2018, 2020, 2021, 2023, 2024, 2026, 2028, 2029, 2031]) {
+        expect(rules.contests({ office, year }), `${office.templateKey} ${String(year)}`).toEqual(
+          [],
+        );
+      }
+    }
+    const years: number[] = [];
+    for (let year = 2018; year <= 2050; year += 1) {
+      if (rules.contests({ office: appellate[0] ?? circuit, year }).length > 0) {
+        years.push(year);
+      }
+    }
+    expect(years).toEqual([2022, 2030, 2038, 2046]);
+    expect([RETENTION_CYCLE_FROM, RETENTION_EVERY]).toEqual([2022, 8]);
+    // An office on the retention schedule with no retention line of the part gets no question.
+    const stray = fixtureOffice(
+      'TN',
+      { ...SUPREME_COURT_JUSTICE, templateKey: 'shelby-circuit-court-judge' },
+      'stray',
+    );
+    expect(rules.contests({ office: stray, year: 2030 })).toEqual([]);
+  });
+
+  it('judicial contests follow their cycle', () => {
+    // The Shelby County courts: the 2022 county general that the published list names for the full
+    // eight-year terms of art. VI, sec. 4; the unpublished 2030 August and the years between give
+    // no contest (D-380).
+    expect(
+      rules.contests({ office: circuit, year: 2022 }).map((c) => [c.date, c.kind, c.party]),
+    ).toEqual([['2022-08-04', 'general', null]]);
+    for (const year of [2023, 2024, 2026, 2028, 2030]) {
+      expect(rules.contests({ office: circuit, year }), String(year)).toEqual([]);
+    }
   });
 });

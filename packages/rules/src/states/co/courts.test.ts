@@ -25,6 +25,7 @@ import {
   coCourtsPart,
   declarationCloses,
   declarationOpens,
+  DENVER_COUNTY_COURT_KEY,
   FIRST_SERVED_DATE,
 } from './courts.ts';
 
@@ -56,15 +57,15 @@ describe('the courts part alone', () => {
 const supreme: OfficeRef = fixtureOffice('CO', SUPREME_COURT_JUSTICE, 'supreme court');
 const district: OfficeRef = fixtureOffice('CO', DISTRICT_COURT_JUDGE, 'district court');
 const county: OfficeRef = fixtureOffice('CO', COUNTY_COURT_JUDGE, 'county court');
-const GENERAL_2026: ContestRef = { date: '2026-11-03', kind: 'general', party: null };
+const RETENTION_2026: ContestRef = { date: '2026-11-03', kind: 'retention', party: null };
 
 describe('Colorado courts part', () => {
   it('fixtures reproduce the published calendars', () => {
     for (const office of [supreme, district, county]) {
       expect(
         rules.contests({ office, year: 2026 }).map(({ date, kind, party }) => [date, kind, party]),
-      ).toEqual([['2026-11-03', 'general', null]]);
-      const tracks = rules.filingTracks({ office, contest: GENERAL_2026 });
+      ).toEqual([['2026-11-03', 'retention', null]]);
+      const tracks = rules.filingTracks({ office, contest: RETENTION_2026 });
       expect(tracks.map((t) => [t.track, t.opensOn?.value, t.closesOn.value])).toEqual([
         ['incumbent', '2026-05-04', '2026-08-03'],
       ]);
@@ -171,7 +172,7 @@ describe('Colorado courts part', () => {
   });
 
   it('only the sitting judge files, with the secretary of state, and pays no fee', () => {
-    const [track] = rules.filingTracks({ office: county, contest: GENERAL_2026 });
+    const [track] = rules.filingTracks({ office: county, contest: RETENTION_2026 });
     expect(track?.track).toBe('incumbent');
     expect(track?.whereToFile?.value).toBe('the secretary of state');
     expect(track?.whereToFile?.citation.citation).toBe('Colo. Const. art. VI, sec. 25');
@@ -180,7 +181,7 @@ describe('Colorado courts part', () => {
     expect(track?.petitionDue).toBeNull();
     // Art. VI, sec. 25 states no hour.
     expect(track?.closesTime).toBeNull();
-    expect(rules.certificationDate({ office: county, contest: GENERAL_2026 })).toBeNull();
+    expect(rules.certificationDate({ office: county, contest: RETENTION_2026 })).toBeNull();
   });
 
   it('the first day is moved off its Sunday, the last day stays on its Monday', () => {
@@ -225,7 +226,7 @@ describe('Colorado courts part', () => {
     expect(
       rules.filingTracks({
         office: supreme,
-        contest: { date: '2020-11-03', kind: 'general', party: null },
+        contest: { date: '2020-11-03', kind: 'retention', party: null },
       }),
     ).toEqual([]);
     expect(
@@ -250,7 +251,7 @@ describe('Colorado courts part', () => {
       derivedCycle: null,
     };
     expect(() =>
-      coCourtsPart.filingTracks({ office: other, contest: GENERAL_2026 }, holidays),
+      coCourtsPart.filingTracks({ office: other, contest: RETENTION_2026 }, holidays),
     ).toThrow(RangeError);
     expect(() => coCourtsPart.contests({ office: other, year: 2026 }, holidays)).toThrow(
       RangeError,
@@ -261,5 +262,108 @@ describe('Colorado courts part', () => {
     // The 2028 cycle is not published yet (D-380).
     const text = JSON.stringify([...CO_COURTS_FIXTURES, ...CO_COURTS_STATUTE_CASES]);
     expect(text).not.toMatch(/2027-|2028-/);
+  });
+});
+
+describe('Colorado courts statute pass', () => {
+  /** The published or statute case of one office's last day in one year. */
+  function closesCase(templateKey: string, year: number) {
+    const found = fixtures
+      .flatMap((f) => f.cases)
+      .find(
+        (c) =>
+          c.office.templateKey === templateKey &&
+          c.contest.date.startsWith(String(year)) &&
+          c.expect[0]?.closesOn !== undefined,
+      );
+    if (found === undefined) {
+      throw new Error(`no closing case for ${templateKey} in ${String(year)}`);
+    }
+    return found;
+  }
+
+  const denver: OfficeRef = {
+    state: 'CO',
+    templateKey: DENVER_COUNTY_COURT_KEY,
+    officeTypeId: 'trial-judge',
+    jurisdictionKind: 'state',
+    countyGeoid: null,
+    partisan: false,
+    schedule: CO_COURT_RETENTION,
+    trackSet: CO_COURT_RETENTION,
+    staggerGroup: null,
+    termYears: 4,
+    payAnnualCents: null,
+    population: null,
+    derivedCycle: null,
+  };
+
+  it('retention contests are retention', () => {
+    // Art. VI, sec. 25: a yes-or-no question on the general election ballot, held in each even year
+    // (1-4-201); a majority of yes votes keeps the judge, so the contest elects nobody outright.
+    for (const office of [supreme, district, county]) {
+      for (const year of [2022, 2024, 2026]) {
+        const contests = rules.contests({ office, year });
+        expect(contests.map((c) => [c.kind, c.party, c.electsOutright])).toEqual([
+          ['retention', null, false],
+        ]);
+        const fixture = closesCase(office.templateKey, year);
+        for (const contest of contests) {
+          expect({ date: contest.date, kind: contest.kind, party: contest.party }).toEqual(
+            fixture.contest,
+          );
+          const tracks = rules.filingTracks({
+            office,
+            contest: { date: contest.date, kind: contest.kind, party: contest.party },
+          });
+          expect(tracks.map((t) => ({ track: t.track, closesOn: t.closesOn.value }))).toEqual(
+            fixture.expect,
+          );
+        }
+      }
+    }
+  });
+
+  it('no retention without an anchored year', () => {
+    // No general election is held in an odd year (1-4-201), so no retention question.
+    for (const office of [supreme, district, county, denver]) {
+      for (const year of [2023, 2025, 2027, 2029]) {
+        expect(rules.contests({ office, year }), String(year)).toEqual([]);
+      }
+    }
+  });
+
+  it('a candidates’ general on the same date is not the retention question', () => {
+    const general: ContestRef = { date: '2026-11-03', kind: 'general', party: null };
+    expect(rules.filingTracks({ office: supreme, contest: general })).toEqual([]);
+    expect(rules.filingTracks({ office: denver, contest: general })).toEqual([]);
+  });
+
+  it('a Denver county judge files the same declaration with Denver’s Election Commission', () => {
+    // Denver Charter 4.1.5: the retention question is on the biennial November state election's
+    // ballot; the declaration is filed with the Election Commission not less than three months
+    // before. Art. VI, sec. 26 takes Denver's county judges out of sec. 25.
+    expect(
+      rules.contests({ office: denver, year: 2026 }).map((c) => [c.date, c.kind, c.party]),
+    ).toEqual([['2026-11-03', 'retention', null]]);
+    for (const [general, closes] of [
+      ['2024-11-05', '2024-08-05'],
+      ['2026-11-03', '2026-08-03'],
+    ] as const) {
+      const [track, ...rest] = rules.filingTracks({
+        office: denver,
+        contest: { date: general, kind: 'retention', party: null },
+      });
+      expect(rest).toEqual([]);
+      expect(track?.track).toBe('incumbent');
+      expect(track?.closesOn.value).toBe(closes);
+      expect(track?.closesOn.citation.citation).toBe('Denver Charter 4.1.5');
+      // No text read moves the first day off its Sunday: not known.
+      expect(track?.opensOn).toBeNull();
+      expect(track?.whereToFile?.value).toBe(
+        'the Election Commission of the City and County of Denver',
+      );
+      expect(track?.fee).toBeNull();
+    }
   });
 });

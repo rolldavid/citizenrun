@@ -39,6 +39,8 @@ const METRO_COLLEGE = 'census:108812';
 const GOTHENBURG_HOSPITAL = 'census:151558';
 const OMAHA_PUBLIC_POWER = 'census:130443';
 const LINCOLN_HOUSING = 'census:151795';
+const ARTHUR_COUNTY = 'census:190785';
+const OMAHA_MUD = 'census:206815';
 
 type Row = [string, string, number, boolean, string];
 type ElectionRow = [string, string, string | null];
@@ -439,5 +441,158 @@ describe('Nebraska, the merged template', () => {
     for (const [name, r] of runs) {
       expect(r.expand.checks.filter((c) => !c.passed).map((c) => `${name}: ${c.name}`)).toEqual([]);
     }
+  });
+});
+
+describe('Nebraska statute pass, merged', () => {
+  // The seven families' fragments merged (D-950) and expanded with the composed module over each
+  // family's saved units: one value each family's pass wrote, worked by hand from its fragment.
+  const STATUTE = 'https://nebraskalegislature.gov/laws/statutes.php?statute=';
+  const ARTICLE = 'https://nebraskalegislature.gov/laws/articles.php?article=';
+
+  type PowerRow = [string, number, string | null];
+
+  function powers(run: PilotRun, jurisdictionKey: string, title: string) {
+    const slug = officeByTitle(run, jurisdictionKey, title).slug;
+    return run.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .sort((a, b) => (a.power_id < b.power_id ? -1 : a.power_id > b.power_id ? 1 : 0));
+  }
+
+  const ids = (rows: ReturnType<typeof powers>): PowerRow[] =>
+    rows.map((p): PowerRow => [p.power_id, p.relevance, p.source_url]);
+
+  function entry(run: PilotRun, key: string) {
+    const { template } = run.template;
+    const found = [
+      ...template.government_types.flatMap((t) => t.offices),
+      ...template.statewide,
+      ...template.special_districts.flatMap((b) => b.offices),
+    ].find((o) => o.key === key);
+    if (found === undefined) {
+      throw new Error(`no entry ${key}`);
+    }
+    return found;
+  }
+
+  it("statewide: the Governor's veto and appointments", () => {
+    // Neb. Const. art. IV, secs. 15 and 28, art. VII, sec. 6; 72-1237(1); 57-904; 70-1003(1)(b).
+    expect(ids(powers(family('statewide'), STATE, 'Governor of Nebraska'))).toEqual([
+      ['assessment-appeals', 1, `${ARTICLE}IV-28`],
+      ['oil-gas-permits', 1, `${STATUTE}57-904`],
+      ['pension-investment', 1, `${STATUTE}72-1237`],
+      ['public-fund-investment', 1, `${STATUTE}72-1237`],
+      ['state-land-leasing', 1, `${ARTICLE}VII-6`],
+      ['state-legislation', 2, `${ARTICLE}IV-15`],
+      ['utility-resource-plans', 1, `${STATUTE}70-1003`],
+    ]);
+  });
+
+  it('counties: the sheriff preserves the peace', () => {
+    // 23-1710: the type's one default, now quoted.
+    expect(
+      powers(family('counties'), ARTHUR_COUNTY, 'Arthur County Sheriff').map((p) => [
+        p.power_id,
+        p.relevance,
+        p.source_url,
+        p.quote,
+      ]),
+    ).toEqual([
+      [
+        'jail-and-patrol',
+        3,
+        `${STATUTE}23-1710`,
+        'It shall be the duty of the sheriff by himself or deputy to preserve the peace in his county, to ferret out crime, to apprehend and arrest all criminals',
+      ],
+    ]);
+  });
+
+  it("municipal: the township board pays the township's road contracts", () => {
+    // 39-1523; the township board type has no national default.
+    const rows = powers(family('municipal'), ADAMS_TOWNSHIP, 'Adams township Township Board');
+    expect(ids(rows)).toEqual([['local-transport-funding', 2, `${STATUTE}39-1523`]]);
+    expect(rows[0]?.quote).toBe(
+      'Where any contract is let by the township board, the expense of which is to be borne exclusively by the township, it shall be paid from the township fund;',
+    );
+  });
+
+  it('schools: a Class III board governs unpaid, and Omaha takes office in January', () => {
+    const r = family('schools');
+    const board = 'Millard Public Schools Board of Education';
+    // 79-501, 79-1084, 79-594: three of the type's four defaults, quoted.
+    expect(ids(powers(r, MILLARD_SCHOOLS, board))).toEqual([
+      ['property-tax-levy', 2, `${STATUTE}79-1084`],
+      ['public-employee-bargaining', 2, `${STATUTE}79-594`],
+      ['school-governance', 3, `${STATUTE}79-501`],
+    ]);
+    // 79-520: "No member of the board, except the secretary, shall accept or receive any
+    // compensation".
+    const office = officeByTitle(r, MILLARD_SCHOOLS, board);
+    expect([office.pay_kind, office.pay_amount_cents, office.pay_period]).toEqual([
+      'none',
+      0,
+      'year',
+    ]);
+    // 32-545(2): "shall take office on the first Monday in January following their election".
+    expect(entry(r, 'omaha-board-district-1').term_start?.value).toEqual({
+      month: 1,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'mon' },
+      year_offset: 1,
+    });
+  });
+
+  it("special districts: the hospital board's powers and term, and the utilities district's pay", () => {
+    const r = family('special-districts');
+    const [hospital] = officesOf(r, GOTHENBURG_HOSPITAL);
+    if (hospital === undefined) {
+      throw new Error('no hospital district office');
+    }
+    // 23-3549, 23-3552(1), 23-3547(8).
+    expect(ids(powers(r, GOTHENBURG_HOSPITAL, hospital.title))).toEqual([
+      ['property-tax-levy', 2, `${STATUTE}23-3552`],
+      ['public-employee-bargaining', 3, `${STATUTE}23-3547`],
+      ['public-hospital-governance', 3, `${STATUTE}23-3549`],
+    ]);
+    // 32-550: "terms which begin on the first Tuesday in June following their election".
+    expect(entry(r, 'hospital-district-directors').term_start?.value).toEqual({
+      month: 6,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'tue' },
+      year_offset: 0,
+    });
+    // 14-2104(2)(a): one thousand one hundred twenty dollars a month.
+    const [mud] = officesOf(r, OMAHA_MUD);
+    expect([mud?.pay_kind, mud?.pay_amount_cents, mud?.pay_period, mud?.pay_max_cents]).toEqual([
+      'salary',
+      112000,
+      'month',
+      null,
+    ]);
+  });
+
+  it('courts: a district judge sentences felons and is retained by a majority', () => {
+    const r = family('courts');
+    const title = 'Judge of the District Court, Judicial District No. 1';
+    // Neb. Const. art. V, sec. 9 and 25-21,219.
+    expect(ids(powers(r, STATE, title))).toEqual([
+      ['bail-and-sentencing', 3, `${ARTICLE}V-9`],
+      ['housing-court', 2, `${STATUTE}25-21,219`],
+    ]);
+    expect(officeByTitle(r, STATE, title).district_key).toBe(
+      'county_union:NE:court-district-court-1',
+    );
+    // 24-817: retained when a majority of those voting on the question vote yes.
+    const retention = entry(r, 'district-court-judge-1').retention;
+    expect([retention?.threshold_pct.value, retention?.comparison]).toEqual([50, 'more_than']);
+  });
+
+  it("party: a convention delegate's own registered-voter row", () => {
+    // 32-707(2) replaces the filing form's oath (32-607) for the delegate.
+    const [delegate] = officesOf(family('party'), 'party:NE:31055:democratic');
+    expect(delegate?.eligibility?.map((e) => [e.kind, e.source_url])).toEqual([
+      ['registered_voter', `${STATUTE}32-707`],
+      ['party_member', `${STATUTE}32-707`],
+    ]);
   });
 });

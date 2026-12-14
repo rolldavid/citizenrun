@@ -1,0 +1,34 @@
+# Fundraising and volunteer platforms whose pages a campaign may link from its own site
+# (PIPE-campaign-links source 3). A donate or volunteer link to one of these hosts, or to a
+# subdomain of one, is kept only when the campaign's own page links to it and only for the
+# platform's kinds; a link to any other host off the campaign's own domain is dropped.
+# Each entry was checked on the platform's own site on read_on; terms_url is the terms page that
+# answered then, and null when the site refused the request.
+platforms:
+  - host: secure.actblue.com
+    name: ActBlue
+    kinds: [donate]
+    terms_url: https://www.actblue.com/legal-terms/
+    read_on: 2026-12-09
+  - host: secure.winred.com
+    name: WinRed
+    kinds: [donate]
+    terms_url: https://winred.com/terms/donor-terms
+    read_on: 2026-12-09
+    notes: secure.winred.com answered its robots.txt with a challenge page on 2026-12-09; the terms page on winred.com answered.
+  - host: secure.anedot.com
+    name: Anedot
+    kinds: [donate]
+    terms_url: https://www.anedot.com/terms
+    read_on: 2026-12-09
+  - host: secure.ngpvan.com
+    name: NGP VAN hosted forms
+    kinds: [donate, volunteer]
+    terms_url: https://www.ngpvan.com/terms-of-service/
+    read_on: 2026-12-09
+  - host: mobilize.us
+    name: Mobilize
+    kinds: [volunteer]
+    terms_url: null
+    read_on: 2026-12-09
+    notes: www.mobilize.us answered its robots.txt with a challenge page and /terms/ with 404 on 2026-12-09, so no terms page was read; a check of a link to it is left unknown while the host refuses.

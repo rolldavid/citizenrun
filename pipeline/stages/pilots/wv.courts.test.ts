@@ -13,14 +13,18 @@ import {
   WV_COURT_CIRCUIT,
   WV_COURT_FAMILY,
   WV_COURT_MAGISTRATE,
+  WV_COURT_MUNICIPAL_LOCAL,
+  WV_COURT_MUNICIPAL_LOCAL_FILING,
   WV_COURT_NONPARTISAN,
   WV_COURT_SUPREME,
   wvCourtsPart,
 } from '@citizenrun/rules/states/wv/courts';
+import { wvRules } from '@citizenrun/rules/states/wv';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { FAMILY_OFFICE_TYPES } from '../../templates/families.ts';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
@@ -86,7 +90,7 @@ let run: PilotRun;
 let countyKeys: ReadonlyMap<string, string>;
 
 beforeAll(async () => {
-  fragment = await fragmentTemplateForTest(FRAGMENT);
+  fragment = await fragmentTemplateForTest(FRAGMENT, { stubKinds: { municipality: 'city' } });
   rules = withStubIds(PART_RULES, fragment.template);
 });
 
@@ -134,10 +138,15 @@ describe('West Virginia courts fragment', () => {
         t.offices.filter((e) => COURT_TYPES.has(e.office_type)),
       ),
     ];
-    expect(entries).toHaveLength(2 + 30 + 27 + 55);
+    // Charleston's municipal judge (charter § 35) beside the state's courts.
+    expect(entries).toHaveLength(2 + 30 + 27 + 55 + 1);
     for (const entry of entries) {
       expect(wvCourtsPart.schedules, entry.key).toContain(entry.schedule);
-      expect(entry.track_set, entry.key).toBe(WV_COURT_NONPARTISAN);
+      expect(entry.track_set, entry.key).toBe(
+        entry.schedule === WV_COURT_MUNICIPAL_LOCAL
+          ? WV_COURT_MUNICIPAL_LOCAL_FILING
+          : WV_COURT_NONPARTISAN,
+      );
     }
     for (const id of [...wvCourtsPart.schedules, ...wvCourtsPart.trackSets]) {
       expect(id.startsWith('wv_court_'), id).toBe(true);
@@ -153,6 +162,7 @@ describe('West Virginia courts fragment', () => {
         WV_COURT_CIRCUIT,
         WV_COURT_FAMILY,
         WV_COURT_MAGISTRATE,
+        WV_COURT_MUNICIPAL_LOCAL,
       ]),
     );
   });
@@ -397,6 +407,156 @@ describe('West Virginia courts fragment expanded over the saved units', () => {
     const geometryKeys = new Set(run.expand.geometry.map((g) => g.source_key));
     for (const key of unions) {
       expect(geometryKeys.has(key), key).toBe(true);
+    }
+  });
+});
+
+// The statute pass on the merged template (data/templates/wv/), expanded with the composed module
+// over the same saved units. Every expected value is written by hand from W. Va. Code §§ 50-1-1,
+// 50-2-1, 50-2-3, 51-2-2, 55-3A-1 and 62-1C-1 and data/relevance-defaults.yaml.
+describe('West Virginia statute pass, court', () => {
+  const TEMPLATE = join(repoRoot(), 'data', 'templates', 'wv');
+  let merged: PilotRun;
+  let kanawha: string;
+
+  beforeAll(async () => {
+    const units = await loadPilotUnits(FIXTURE);
+    const found = units.jurisdictions.find(
+      (j) => j.kind === 'county' && j.name === 'Kanawha County',
+    );
+    if (found === undefined) {
+      throw new Error('the capture holds no Kanawha County');
+    }
+    kanawha = found.source_key;
+    merged = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: wvRules,
+      units,
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function office(jurisdictionKey: string, title: string) {
+    const found = officesOf(merged, jurisdictionKey).filter((o) => o.title === title);
+    expect(found, title).toHaveLength(1);
+    const [only] = found;
+    if (only === undefined) {
+      throw new Error(`no office ${title}`);
+    }
+    return only;
+  }
+
+  function powersOf(jurisdictionKey: string, title: string) {
+    const slug = office(jurisdictionKey, title).slug;
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => [p.power_id, p.relevance, p.quote, p.source_url])
+      .sort((a, b) => (String(a[0]) < String(b[0]) ? -1 : 1));
+  }
+
+  function entry(key: string): OfficeEntry {
+    const template = merged.template.template;
+    const found = [
+      ...template.statewide,
+      ...template.government_types.flatMap((t) => t.offices),
+    ].find((e) => e.key === key);
+    if (found === undefined) {
+      throw new Error(`no entry ${key}`);
+    }
+    return found;
+  }
+
+  const CIRCUIT_CRIMES =
+    'The circuit court shall have original and general jurisdiction in all of the following matters: (1) Habeas corpus; (2) Mandamus; (3) Quo warranto; (4) Prohibition; (5) Crimes; and (6) Misdemeanors.';
+  const EVICTION_EITHER_COURT =
+    'A person desiring to remove a tenant from residential rental property may apply for relief to the magistrate court or the circuit court of the county in which the property is located, by verified petition,';
+  const MAGISTRATE_BAIL =
+    'A magistrate shall have the authority to issue arrest warrants in all criminal matters, to issue warrants for search and seizure and, except in cases involving capital offenses, to set and admit to bail';
+  const MAGISTRATE_EVICTION =
+    'Magistrate courts shall have jurisdiction of all matters involving unlawful entry or detainer of real property or involving wrongful occupation of residential rental property, so long as the title to such property is not in dispute.';
+  const BAIL_REVIEW =
+    'The amount of bail or the discretionary denial of bail at any stage of the proceedings may be reviewed by summary petition first to the lower appellate court, if any, and thereafter by summary petition to the Supreme Court of Appeals or any judge thereof.';
+
+  it('statute powers carry their quotes', () => {
+    expect(powersOf(STATE_KEY, 'Judge of the Circuit Court, Eighth Judicial Circuit')).toEqual([
+      ['bail-and-sentencing', 3, CIRCUIT_CRIMES, 'https://code.wvlegislature.gov/51-2-2/'],
+      ['housing-court', 2, EVICTION_EITHER_COURT, 'https://code.wvlegislature.gov/55-3A-1/'],
+    ]);
+    expect(powersOf(kanawha, 'Kanawha County Magistrate')).toEqual([
+      ['bail-and-sentencing', 3, MAGISTRATE_BAIL, 'https://code.wvlegislature.gov/50-2-3/'],
+      ['housing-court', 2, MAGISTRATE_EVICTION, 'https://code.wvlegislature.gov/50-2-1/'],
+    ]);
+    expect(powersOf(STATE_KEY, 'Justice of the Supreme Court of Appeals of West Virginia')).toEqual(
+      [['bail-and-sentencing', 2, BAIL_REVIEW, 'https://code.wvlegislature.gov/62-1C-1/']],
+    );
+    // § 51-11-4: civil and agency appeals only; no power of the list, and the type has no default.
+    expect(
+      powersOf(STATE_KEY, 'Judge of the Intermediate Court of Appeals of West Virginia'),
+    ).toEqual([]);
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // § 51-2A-2 grants the family courts neither default power; an empty list keeps the national
+    // defaults, at low with no quote.
+    expect(entry('family-court-judge-11').powers).toEqual([]);
+    expect(powersOf(STATE_KEY, 'Family Court Judge, Eleventh Family Court Circuit')).toEqual([
+      ['bail-and-sentencing', 3, null, null],
+      ['housing-court', 2, null, null],
+    ]);
+    const slug = office(STATE_KEY, 'Family Court Judge, Eleventh Family Court Circuit').slug;
+    expect(
+      merged.expand.officePowers.filter((p) => p.office_key === slug).map((p) => p.confidence),
+    ).toEqual(['low', 'low']);
+  });
+
+  it('trial courts sit on their county unions', () => {
+    const circuit = office(STATE_KEY, 'Judge of the Circuit Court, Eighth Judicial Circuit');
+    expect([
+      circuit.office_type_id,
+      circuit.seats,
+      circuit.term_years,
+      circuit.partisan,
+      circuit.district_key,
+    ]).toEqual(['trial-judge', 8, 8, false, 'county_union:WV:court-circuit-8']);
+    expect(
+      merged.template.template.county_sets.find((s) => s.id === 'court-circuit-8')?.counties,
+    ).toEqual(['54039']);
+    const family = office(STATE_KEY, 'Family Court Judge, Eleventh Family Court Circuit');
+    expect([family.seats, family.term_years, family.district_key]).toEqual([
+      5,
+      8,
+      'county_union:WV:court-family-11',
+    ]);
+  });
+
+  it('courts of one county are county offices', () => {
+    const magistrate = office(kanawha, 'Kanawha County Magistrate');
+    expect([
+      magistrate.office_type_id,
+      magistrate.seats,
+      magistrate.term_years,
+      magistrate.partisan,
+      magistrate.district_key,
+    ]).toEqual(['trial-judge', 13, 4, false, 'tiger:county:54039']);
+  });
+
+  it('terms start as the law says', () => {
+    const january1After = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+    const magistrate = entry('magistrate-kanawha').term_start;
+    expect([magistrate?.value, magistrate?.citation, magistrate?.source_url]).toEqual([
+      january1After,
+      'W. Va. Code § 50-1-1',
+      'https://code.wvlegislature.gov/50-1-1/',
+    ]);
+    const circuit = entry('circuit-judge-8').term_start;
+    expect([circuit?.value, circuit?.citation]).toEqual([january1After, 'W. Va. Code § 51-2-1(e)']);
+    // Elected on the 2024 primary day, both terms begin on 1 January 2025 (§ 50-1-1; § 51-2-1(e)).
+    for (const rule of [magistrate, circuit]) {
+      if (rule === null) {
+        throw new Error('no term start');
+      }
+      expect(termStartDate(rule.value, 2024)).toBe('2025-01-01');
     }
   });
 });

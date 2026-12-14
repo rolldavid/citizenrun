@@ -1,0 +1,18 @@
+- key: legistar:fixture-city
+  name: Fixture City Council
+  tier: local
+  scope: ZZ
+  state: ZZ
+  office_type_ids: [city-council]
+  jurisdiction: census:999999
+  legistar_client: fixture-city
+  source: legistar
+  screen: null
+  clerk_contact_url: null
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2023-01-01
+  minutes_url: null
+  official_hosts: [fixture-city.example.test]
+  sort: 9950

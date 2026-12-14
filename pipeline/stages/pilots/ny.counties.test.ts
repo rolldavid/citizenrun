@@ -17,13 +17,15 @@ import {
   NY_COUNTY_PARTISAN,
   nyCountiesPart,
 } from '@citizenrun/rules/states/ny/counties';
+import { nyRules } from '@citizenrun/rules/states/ny';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment, serializeTemplate } from '../../templates/fragments.ts';
 import type { StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { patternMatches } from '../expand/match.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -501,6 +503,25 @@ describe('New York counties fragment', () => {
       ['nyc-district-attorney-queens', 'nyc-borough-queens', 2023],
       ['nyc-district-attorney-richmond', 'nyc-borough-richmond', 2023],
     ]);
+    // Charter §§ 81(a), 1139 and Public Officers Law § 3; § 1115; § 82(9) (land-use recommendations).
+    for (const entry of extension.filter((o) => o.key.startsWith('nyc-borough-president-'))) {
+      expect(
+        [
+          entry.eligibility.map((row) => row.citation),
+          entry.job_restrictions.map((row) => row.citation),
+          entry.powers.map((row) => [row.power, row.relevance]),
+        ],
+        entry.key,
+      ).toEqual([
+        [
+          'New York City Charter § 81(a)',
+          'New York City Charter § 1139',
+          'N.Y. Public Officers Law § 3(1)',
+        ],
+        ['New York City Charter § 1115'],
+        [['zoning-land-use', 1]],
+      ]);
+    }
     for (const entry of extension) {
       const pattern = entry.applies_to?.name_pattern ?? '';
       expect(patternMatches(pattern, 'New York city'), entry.key).toBe(true);
@@ -571,5 +592,220 @@ describe('New York counties fragment', () => {
         t.closes_on,
       ]),
     ).toEqual([['independent', '2029-04-17', '2029-05-22', '2029-05-29']]);
+  });
+});
+
+// The statute pass (D-942): the merged template (every family's fragment with state.yaml) expanded
+// over the same saved units with the registered module. Power ids, relevance and term starts are
+// written by hand from the fragment's entries and the sections they quote.
+const STATE_TEMPLATE = join(repoRoot(), 'data', 'templates', 'ny');
+const LAWS = 'https://legislation.nysenate.gov/pdf/laws/';
+
+function byPower(a: readonly unknown[], b: readonly unknown[]): number {
+  return String(a[0]) < String(b[0]) ? -1 : String(a[0]) > String(b[0]) ? 1 : 0;
+}
+
+describe('New York statute pass, county', () => {
+  let merged: PilotRun;
+  let defaults: Awaited<ReturnType<typeof loadRelevanceDefaults>>;
+
+  beforeAll(async () => {
+    defaults = await loadRelevanceDefaults(repoRoot());
+    merged = await runPilotExpansion({
+      templatePath: STATE_TEMPLATE,
+      rules: nyRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function entry(typeKey: string, key: string) {
+    const found = merged.template.template.government_types
+      .filter((t) => t.key === typeKey)
+      .flatMap((t) => t.offices)
+      .find((o) => o.key === key);
+    if (found === undefined) {
+      throw new Error(`no ${typeKey} entry ${key}`);
+    }
+    return found;
+  }
+
+  function mergedOffice(unit: string, title: string) {
+    const found = officesOf(merged, unit).filter((o) => o.title === title);
+    if (found[0] === undefined || found.length !== 1) {
+      throw new Error(`no one office ${title}`);
+    }
+    return found[0];
+  }
+
+  function powersOf(slug: string) {
+    return merged.expand.officePowers.filter((p) => p.office_key === slug);
+  }
+
+  // The county legislative body (County Law § 150-a(2) reads every "board of supervisors" of the
+  // laws as the elected legislature): the county planning board it sets up and appoints (General
+  // Municipal Law § 239-c(2)), the business investment exemption it may reduce by local law (Real
+  // Property Tax Law § 485-b(7)), the health district and board of health (Public Health Law
+  // § 340(1)(a)), the county road map (Highway Law § 115), the county levy (Real Property Tax Law
+  // § 900(1)), employees' pay (County Law § 205), the election commissioners (Election Law
+  // § 3-204(4)), temporary investments (General Municipal Law § 11(2)(a)) and soil conservation
+  // districts (County Law § 223(1)).
+  const LEGISLATURE: [string, number][] = [
+    ['zoning-land-use', 1],
+    ['tax-abatements', 2],
+    ['public-health-programs', 2],
+    ['local-transport-funding', 2],
+    ['property-tax-levy', 2],
+    ['public-employee-bargaining', 2],
+    ['poll-worker-appointments', 2],
+    ['public-fund-investment', 2],
+    ['soil-water-conservation', 1],
+  ];
+
+  const CASES: [unit: string, title: string, key: string, powers: [string, number][]][] = [
+    [ERIE, 'Erie County Sheriff', 'sheriff', [['jail-and-patrol', 3]]],
+    [ERIE, 'Erie County District Attorney', 'district-attorney', [['charging-decisions', 3]]],
+    [HAMILTON, 'Hamilton County Treasurer', 'county-treasurer-1', [['public-fund-investment', 2]]],
+    [NASSAU, 'Nassau County District Attorney', 'district-attorney', [['charging-decisions', 3]]],
+  ];
+
+  it('statute powers carry their quotes', () => {
+    for (const [unit, title, key, powers] of CASES) {
+      const written = entry('county', key);
+      expect(
+        written.powers.map((p) => [p.power, p.relevance]),
+        key,
+      ).toEqual(powers);
+      const rows = powersOf(mergedOffice(unit, title).slug);
+      expect(
+        rows.map((r) => [r.power_id, r.relevance, r.quote, r.source_url]).sort(byPower),
+        title,
+      ).toEqual(
+        written.powers.map((p) => [p.power, p.relevance, p.quote, p.source_url]).sort(byPower),
+      );
+    }
+    const sheriff = powersOf(mergedOffice(ERIE, 'Erie County Sheriff').slug);
+    expect(sheriff.map((r) => [r.power_id, r.relevance, r.quote, r.source_url])).toEqual([
+      [
+        'jail-and-patrol',
+        3,
+        'Except as provided in subdivision two of this section, the sheriff of each county shall have custody of the county jail of such county.',
+        `${LAWS}COR500-C`,
+      ],
+    ]);
+    const da = powersOf(mergedOffice(ERIE, 'Erie County District Attorney').slug);
+    expect(da.map((r) => [r.power_id, r.source_url])).toEqual([
+      ['charging-decisions', `${LAWS}CNT700`],
+    ]);
+    // Both treasurer entries carry the same section; Hamilton is on the first.
+    expect(entry('county', 'county-treasurer-2').powers).toEqual(
+      entry('county', 'county-treasurer-1').powers,
+    );
+    expect(entry('county', 'county-treasurer-1').powers[0]?.citation).toBe(
+      'N.Y. County Law § 550(2)',
+    );
+    // The legislature is a placeholder entry: it carries the statute's powers, and the placeholder
+    // office each unit gets has no power rows (PIPE-expand step 2).
+    const legislature = entry('county', 'county-legislature');
+    expect(legislature.placeholder).toBe(true);
+    expect(legislature.powers.map((p) => [p.power, p.relevance])).toEqual(LEGISLATURE);
+    expect(legislature.powers.map((p) => p.source_url)).toEqual(
+      [
+        'GMU239-C',
+        'RPT485-B',
+        'PBH340',
+        'HAY115',
+        'RPT900',
+        'CNT205',
+        'ELN3-204',
+        'GMU11',
+        'CNT223',
+      ].map((page) => `${LAWS}${page}`),
+    );
+    expect(legislature.powers[6]?.quote).toBe(
+      'Commissioners of election shall be appointed by the county legislative body, or in the city of New York, by the city council.',
+    );
+    const erieLegislature = mergedOffice(ERIE, 'Erie County Legislature');
+    expect(erieLegislature.placeholder).toBe(true);
+    expect(powersOf(erieLegislature.slug)).toEqual([]);
+    const written = [
+      ...legislature.powers,
+      ...CASES.flatMap(([, , key]) => entry('county', key).powers),
+    ];
+    for (const power of written) {
+      expect(power.source_url.startsWith(LAWS), power.power).toBe(true);
+      expect(power.quote.length, power.power).toBeGreaterThan(0);
+    }
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The legislature's defaults that no section read grants are not carried.
+    const commission = defaults.get('county-commission');
+    for (const dropped of [
+      'local-wage-labor-standards',
+      'building-energy-codes',
+      'police-jail-budget',
+    ]) {
+      expect(commission?.has(dropped), dropped).toBe(true);
+      expect(
+        entry('county', 'county-legislature').powers.map((p) => p.power),
+        dropped,
+      ).not.toContain(dropped);
+    }
+    // The county clerk has no power an id names (County Law § 525: register and clerk of the
+    // courts), so its entry's list is empty and the office keeps the type's national defaults,
+    // at low with no quote.
+    expect(entry('county', 'county-clerk').powers).toEqual([]);
+    const clerk = powersOf(mergedOffice(ERIE, 'Erie County Clerk').slug);
+    expect(clerk.map((r) => [r.power_id, r.relevance, r.quote, r.confidence])).toEqual(
+      [...(defaults.get('county-clerk') ?? [])].map(([power, relevance]) => [
+        power,
+        relevance,
+        null,
+        'low',
+      ]),
+    );
+    // New York County's district attorney: the County Law does not reach a county wholly within a
+    // city (§ 2(a)), so no section read is quoted and the type's default stays.
+    expect(entry('city', 'nyc-district-attorney-new-york').powers).toEqual([]);
+    const nycDa = powersOf(mergedOffice(NEW_YORK_CITY, 'New York County District Attorney').slug);
+    expect(nycDa.map((r) => [r.power_id, r.relevance, r.quote, r.confidence])).toEqual([
+      ['charging-decisions', 3, null, 'low'],
+    ]);
+    // The county executive's powers are each charter's; its type has no national default, so the
+    // office has no power rows.
+    expect(entry('county', 'county-executive').powers).toEqual([]);
+    expect(defaults.get('county-executive')).toBeUndefined();
+    expect(powersOf(mergedOffice(ERIE, 'Erie County Executive').slug)).toEqual([]);
+  });
+
+  it('terms start as the law says', () => {
+    // County Law § 400(1): sheriff, county clerk and treasurer from "the first day of January next
+    // succeeding his election"; § 400(1-a): a district attorney outside New York City from "the
+    // first day of January following the general election".
+    const rule = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+    for (const [key, citation] of [
+      ['sheriff', 'N.Y. County Law § 400(1)'],
+      ['county-clerk', 'N.Y. County Law § 400(1)'],
+      ['county-treasurer-1', 'N.Y. County Law § 400(1)'],
+      ['county-treasurer-2', 'N.Y. County Law § 400(1)'],
+      ['district-attorney', 'N.Y. County Law § 400(1-a)'],
+    ] as const) {
+      const start = entry('county', key).term_start;
+      expect(start?.value, key).toEqual(rule);
+      expect(start?.citation, key).toBe(citation);
+      expect(start?.source_url, key).toBe(`${LAWS}CNT400`);
+    }
+    // A sheriff elected in November 2026 takes office on 1 January 2027.
+    const sheriffStart = entry('county', 'sheriff').term_start;
+    expect(sheriffStart === null ? null : termStartDate(sheriffStart.value, 2026)).toBe(
+      '2027-01-01',
+    );
+    // Each charter or local law sets the executive's and the legislature's terms; § 400(1-a) leaves
+    // out the city's district attorneys.
+    expect(entry('county', 'county-executive').term_start).toBeNull();
+    expect(entry('county', 'county-legislature').term_start).toBeNull();
+    expect(entry('city', 'nyc-district-attorney-new-york').term_start).toBeNull();
   });
 });

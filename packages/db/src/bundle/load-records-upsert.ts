@@ -1,12 +1,12 @@
-import type { KindBundleStats, RecordsFileName } from '@citizenrun/shared/kinds';
+import type { KindBundleStats, RecordsBundleFileName } from '@citizenrun/shared/kinds';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Tx } from '../client.ts';
 import { measurePartOf, partsOf, personMapCte } from './load-records-effective.ts';
 
 // Step 7 of PIPE-records-loader, inside the load transaction: bodies and families, then each
-// staged measure-part file, then each staged body-part file, then quotes and label changes, then
-// the deletions in foreign-key order. Each upsert writes every column its row schema carries, maps
+// staged measure-part file, then each staged body-part file, then quotes, label changes and person
+// documents, then the deletions in foreign-key order. Each upsert writes every column its row schema carries, maps
 // `_key` references back to ids by joins on source_key (offices by slug, people through the person
 // map) and writes a row only when a value differs, so the same content twice writes nothing.
 // Measures, bodies and families are retired, never deleted.
@@ -21,7 +21,7 @@ export type RecordsUpsertContext = {
   /** `<file>/<part>` of every staged file. */
   readonly stagedParts: ReadonlySet<string>;
   /** Rows staged per file. */
-  readonly rows: Readonly<Partial<Record<RecordsFileName, number>>>;
+  readonly rows: Readonly<Partial<Record<RecordsBundleFileName, number>>>;
 };
 
 type Col = { readonly name: string; readonly value: SQL };
@@ -59,11 +59,11 @@ const join = (items: readonly SQL[]): SQL => sql.join([...items], sql`, `);
 const idAndKey = [fixed('id', sql`s.id`), fixed('source_key', sql`s.source_key`)];
 
 /** The staged rows of `file` in this bundle, aliased `s`, with the extra `where` of `also`. */
-const fromStaged = (bundleId: string, file: RecordsFileName, also: SQL = sql``): SQL =>
+const fromStaged = (bundleId: string, file: RecordsBundleFileName, also: SQL = sql``): SQL =>
   sql`staging.money_records_rows s where s.bundle_id = ${bundleId}::uuid and s.file = ${file} ${also}`;
 
 /** `not exists` a staged row of `file` whose source_key is `key`. */
-const notStaged = (bundleId: string, file: RecordsFileName, key: SQL): SQL =>
+const notStaged = (bundleId: string, file: RecordsBundleFileName, key: SQL): SQL =>
   sql`not exists (select 1 from staging.money_records_rows s
                   where s.bundle_id = ${bundleId}::uuid and s.file = ${file} and s.source_key = ${key})`;
 
@@ -115,11 +115,11 @@ async function countOf(tx: Tx, c: RecordsUpsertContext, statement: SQL): Promise
   return row?.n ?? 0;
 }
 
-const partsParam = (c: RecordsUpsertContext, file: RecordsFileName): SQL =>
+const partsParam = (c: RecordsUpsertContext, file: RecordsBundleFileName): SQL =>
   sql`${sql.param(partsOf(c.stagedParts, file))}::text[]`;
 
 /** The upsert spec of each file loaded by an upsert. */
-function specs(c: RecordsUpsertContext): Partial<Record<RecordsFileName, UpsertSpec>> {
+function specs(c: RecordsUpsertContext): Partial<Record<RecordsBundleFileName, UpsertSpec>> {
   const b = c.bundleId;
   return {
     record_bodies: {
@@ -329,6 +329,30 @@ function specs(c: RecordsUpsertContext): Partial<Record<RecordsFileName, UpsertS
       ],
       from: fromStaged(b, 'label_changes'),
     },
+    person_documents: {
+      table: 'person_documents',
+      conflict: ['id'],
+      columns: [
+        ...idAndKey,
+        fixed('person_id', PERSON),
+        text('scope'),
+        text('family'),
+        text('kind'),
+        text('publisher'),
+        text('title'),
+        text('quote'),
+        int('report_year'),
+        day('filed_on'),
+        day('published_on'),
+        text('disposition'),
+        text('filing_type_code'),
+        text('document_url'),
+        text('source_url'),
+        text('match_basis'),
+        instant('checked_at'),
+      ],
+      from: fromStaged(b, 'person_documents'),
+    },
   };
 }
 
@@ -483,8 +507,8 @@ export async function applyRecordsUpsert(tx: Tx, c: RecordsUpsertContext): Promi
   const b = c.bundleId;
   const spec = specs(c);
   const tallies = new Map<string, Tally>();
-  const staged = (file: RecordsFileName): boolean => partsOf(c.stagedParts, file).length > 0;
-  const up = async (file: RecordsFileName): Promise<void> => {
+  const staged = (file: RecordsBundleFileName): boolean => partsOf(c.stagedParts, file).length > 0;
+  const up = async (file: RecordsBundleFileName): Promise<void> => {
     const s = spec[file];
     if (s !== undefined && staged(file)) {
       addTally(tallies, s.table, await upsert(tx, c, s));
@@ -556,6 +580,20 @@ export async function applyRecordsUpsert(tx: Tx, c: RecordsUpsertContext): Promi
   }
   await up('label_changes');
 
+  // The person documents (T-person_documents), only when the bundle lists their file: upserted by
+  // id, then every row the file no longer has deleted. A lower revision leaves the table alone.
+  if (staged('person_documents')) {
+    await up('person_documents');
+    addTally(tallies, 'person_documents', {
+      retired: await countOf(
+        tx,
+        c,
+        sql`delete from person_documents d
+            where ${notStaged(b, 'person_documents', sql`d.source_key`)}`,
+      ),
+    });
+  }
+
   // 6. Deletions, in foreign-key order.
   if (staged('member_votes')) {
     addTally(tallies, 'member_votes', {
@@ -623,6 +661,7 @@ export async function applyRecordsUpsert(tx: Tx, c: RecordsUpsertContext): Promi
     'position_claims',
     'person_quotes',
     'label_changes',
+    'person_documents',
   ] as const;
   for (const table of tables) {
     const tally = tallies.get(table) ?? { inserted: 0, updated: 0, retired: 0 };

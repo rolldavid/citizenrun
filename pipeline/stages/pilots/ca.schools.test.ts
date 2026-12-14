@@ -169,10 +169,17 @@ describe('CA school and education boards', () => {
       if (before === undefined || after === undefined) {
         continue;
       }
-      // Every value the single file wrote is copied as it was; this family appends offices only.
-      expect({ ...after, offices: after.offices.slice(0, before.offices.length) }, key).toEqual(
-        before,
-      );
+      // Every value the single file wrote is copied as it was; this family appends offices only,
+      // and the statute pass adds each moved office's statute powers (D-942), set aside here.
+      expect(
+        {
+          ...after,
+          offices: after.offices
+            .slice(0, before.offices.length)
+            .map((office) => ({ ...office, powers: [] })),
+        },
+        key,
+      ).toEqual(before);
     }
     // No other entry of the single file belongs to this family.
     const schoolKinds = single.government_types.filter((type) => type.kind === 'school_district');
@@ -302,5 +309,141 @@ describe('CA school and education boards', () => {
     for (const name of ['Colusa County', 'Kern County', 'Santa Cruz County', 'San Benito County']) {
       expect(pattern.test(name), name).toBe(true);
     }
+  });
+});
+
+const LEGINFO = 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml';
+
+describe('California statute pass, school', () => {
+  // The merged template folder with the state's composed module, over the same saved units; every
+  // expected value is copied by hand from data/templates/ca/schools.yaml.
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: join(repoRoot(), 'data', 'templates', 'ca'),
+      rules: caRules,
+      units,
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function mergedOffice(title: string) {
+    const found = merged.expand.offices.filter((o) => o.title === title);
+    expect(found, title).toHaveLength(1);
+    const [office] = found;
+    if (office === undefined) {
+      throw new Error(`no office ${title}`);
+    }
+    return office;
+  }
+
+  function powersOf(title: string) {
+    const slug = mergedOffice(title).slug;
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => [p.power_id, p.relevance, p.source_url, p.quote] as const)
+      .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+  }
+
+  it('statute powers carry their quotes', () => {
+    // A unified and a high school district's board: Educ. Code § 35160, Gov. Code §§ 50079(a) and
+    // 3543.3, by power id; the type's defaults are replaced (PIPE-data-relevance), so the default
+    // school-tax-abatements, which no California statute grants a school board, is gone.
+    const board = [
+      [
+        'property-tax-levy',
+        2,
+        `${LEGINFO}?lawCode=GOV&sectionNum=50079`,
+        '(a)Subject to Section 4 of Article XIII A of the California Constitution, any school district may impose qualified special taxes within the district pursuant to the procedures established in Article 3.5 (commencing with Section 50075) and any other applicable procedures provided by law.',
+      ],
+      [
+        'public-employee-bargaining',
+        2,
+        `${LEGINFO}?lawCode=GOV&sectionNum=3543.3`,
+        'A public school employer or such representatives as it may designate who may, but need not be, subject to either certification requirements or requirements for classified employees set forth in the Education Code, shall meet and negotiate with and only with representatives of employee organizations selected as exclusive representatives of appropriate units upon request with regard to matters within the scope of representation.',
+      ],
+      [
+        'school-governance',
+        3,
+        `${LEGINFO}?lawCode=EDC&sectionNum=35160`,
+        'the governing board of any school district may initiate and carry on any program, activity, or may otherwise act in any manner which is not in conflict with or inconsistent with, or preempted by, any law and which is not in conflict with the purposes for which school districts are established.',
+      ],
+    ];
+    expect(powersOf('Colusa Unified School District Governing Board Member')).toEqual(board);
+    expect(powersOf('Kern High School District Governing Board Member')).toEqual(board);
+    // The Superintendent of Public Instruction: Educ. Code § 33112(a), relevance 2 (the State Board
+    // of Education is the policy body, § 33301(a)).
+    expect(powersOf('Superintendent of Public Instruction')).toEqual([
+      [
+        'state-education-policy',
+        2,
+        `${LEGINFO}?lawCode=EDC&sectionNum=33112`,
+        'Superintend the schools of this state.',
+      ],
+    ]);
+  });
+
+  it('a placeholder office carries no power rows though its entry quotes the statute', () => {
+    // PIPE-expand step 2: a placeholder entry's office has no powers until its seats are known.
+    for (const title of [
+      'Kern Community College District Governing Board Member',
+      'Kern County Board of Education Member',
+      'Kern County Superintendent of Schools',
+    ]) {
+      expect(mergedOffice(title).placeholder, title).toBe(true);
+      expect(powersOf(title), title).toEqual([]);
+    }
+  });
+
+  it('school and district pay and ceilings', () => {
+    // Educ. Code § 35120(a): each board pays its members within a ceiling set by average daily
+    // attendance, which no saved unit carries, so the entry's pay is left to the board and no
+    // ceiling is stored as pay or as a maximum (D-317, O-C).
+    for (const title of [
+      'Colusa Unified School District Governing Board Member',
+      'Kern High School District Governing Board Member',
+    ]) {
+      const office = mergedOffice(title);
+      expect(
+        [
+          office.pay_kind,
+          office.pay_amount_cents,
+          office.pay_period,
+          office.pay_max_cents,
+          office.pay_max_period,
+          office.pay_max_annual_cents,
+        ],
+        title,
+      ).toEqual([null, null, null, null, null, null]);
+    }
+    // The Superintendent of Public Instruction keeps the salary the Secretary of State lists.
+    const spi = mergedOffice('Superintendent of Public Instruction');
+    expect([spi.pay_kind, spi.pay_amount_cents, spi.pay_period, spi.pay_max_cents]).toEqual([
+      'salary',
+      21_361_700,
+      'year',
+      null,
+    ]);
+  });
+
+  it('elected superintendents, regents and township officers', () => {
+    // County superintendents of schools where the county elects one (Cal. Const. art. IX, § 3), as
+    // placeholders of the O-K type; no regent is elected in California (art. IX, § 9(a); Educ. Code
+    // § 66602(a)), and the state has no townships.
+    const superintendents = merged.expand.offices
+      .filter((o) => o.office_type_id === 'school-superintendent')
+      .map((o) => [o.jurisdiction_key, o.title, o.placeholder] as const)
+      .sort((a, b) => (a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0));
+    expect(superintendents).toEqual([
+      [COLUSA, 'Colusa County Superintendent of Schools', true],
+      [KERN, 'Kern County Superintendent of Schools', true],
+    ]);
+    expect(
+      merged.expand.offices.filter(
+        (o) => o.office_type_id === 'university-regent' || o.office_type_id === 'township-officer',
+      ),
+    ).toEqual([]);
   });
 });

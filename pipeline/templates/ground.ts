@@ -7,6 +7,8 @@ import { extractHtmlText } from '../crawlers/text-html.ts';
 import { PdfUnreadable, extractPdfText } from '../crawlers/text-pdf.ts';
 import { storeText } from '../crawlers/text-store.ts';
 import { isQuoteGrounded, textKeys } from '../extract/grounding.ts';
+import { RECORD_HOST_CLASSES } from '../lib/fetch/hosts.ts';
+import { ForbiddenHostError } from '../lib/fetch/errors.ts';
 import type { FetchResult } from '../lib/fetch/types.ts';
 import type { RunContext } from '../lib/runner.ts';
 import type { CitedNode } from './cited.ts';
@@ -135,12 +137,22 @@ export async function groundCited(
   const checkedAt = ctx.now.toISOString();
   const marks: Record<string, GroundedMark> = {};
   for (const [url, group] of byUrl) {
-    const result = await ctx.fetcher.fetch({
-      url,
-      class: 'crawl',
-      method: 'GET',
-      ...(opts.state === null ? {} : { state: opts.state }),
-    });
+    let result: FetchResult;
+    try {
+      result = await ctx.fetcher.fetch({
+        url,
+        // A records host keeps its registered class (www.senate.gov is an adapter host); others crawl.
+        class: RECORD_HOST_CLASSES[new URL(url).hostname.toLowerCase()] ?? 'crawl',
+        method: 'GET',
+        ...(opts.state === null ? {} : { state: opts.state }),
+      });
+    } catch (error) {
+      // A refused or link-only host leaves its quotes ungrounded, never a failed stage.
+      if (!(error instanceof ForbiddenHostError)) {
+        throw error;
+      }
+      result = { kind: 'disallowed', reason: 'blocked_host' };
+    }
     let page: PageText;
     if (result.kind === 'ok') {
       page = await pageText(ctx, result);

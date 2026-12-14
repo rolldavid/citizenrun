@@ -7,10 +7,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { msRules } from '@citizenrun/rules/states/ms';
 import { msSchoolsPart } from '@citizenrun/rules/states/ms/schools';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
 import type { StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries } from '../../templates/validate.ts';
@@ -262,5 +264,180 @@ describe('MS school and education boards', () => {
     ).toEqual([
       ['nonpartisan', '2027-07-20', '2027-08-19', '17:00', 'the county election commissioners'],
     ]);
+  });
+});
+
+// The statute pass (D-942): the merged template, data/templates/ms/ composed from every family's
+// fragment, expanded with the registered module over this family's saved units. Every expected
+// value is written by hand from the fragment and the cited sections.
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'ms');
+const SB2294 = 'https://billstatus.ls.state.ms.us/documents/2026/html/SB/2200-2299/SB2294SG.htm';
+const HB4130 = 'https://billstatus.ls.state.ms.us/documents/2024/html/HB/4100-4199/HB4130SG.htm';
+const SB2749 = 'https://billstatus.ls.state.ms.us/documents/2023/html/SB/2700-2799/SB2749SG.htm';
+
+type PowerRow = readonly [string, number, string | null, string | null];
+
+/** The school boards' powers: § 37-7-301 as Laws 2026, S.B. 2294 prints it, and § 37-57-104(1). */
+const SCHOOL_POWERS: readonly PowerRow[] = [
+  [
+    'school-governance',
+    3,
+    SB2294,
+    'To organize and operate the schools of the district and to make such division between the high school grades and elementary grades as, in their judgment, will serve the best interests of the school',
+  ],
+  [
+    'property-tax-levy',
+    2,
+    HB4130,
+    'Each school board shall submit to the levying authority for the school district a certified copy of an order adopted by the school board requesting an ad valorem tax effort in dollars for the support of the school district.',
+  ],
+  [
+    'public-employee-bargaining',
+    2,
+    SB2294,
+    'To employ all noninstructional and noncertificated employees and fix the duties and compensation of such personnel deemed necessary pursuant to the recommendation of the superintendent of schools',
+  ],
+  [
+    'public-fund-investment',
+    3,
+    SB2294,
+    'The school board may authorize the investment of any school district funds in the same kind and manner of investments, including pooled investments, as any other political subdivision, including community hospitals',
+  ],
+];
+
+/** One office of each of the family's four entries. */
+const STATUTE_OFFICES: readonly (readonly [string, string])[] = [
+  ['county-board-of-education', 'Hinds County School District Board of Education, District 1'],
+  [
+    'holmes-county-board-of-education',
+    'Holmes County Consolidated School District Board of Education, District 2',
+  ],
+  [
+    'greenwood-leflore-board-of-education',
+    'Greenwood-Leflore Consolidated School District Board of Education, District 3',
+  ],
+  ['consolidated-board-of-trustees', 'Western Line School District Board of Trustees, District 4'],
+];
+
+function byPowerId(a: PowerRow, b: PowerRow): number {
+  return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0;
+}
+
+describe('Mississippi statute pass, school', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: msRules,
+      units,
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function mergedOffice(title: string) {
+    const found = merged.expand.offices.filter((o) => o.title === title);
+    const [office] = found;
+    if (office === undefined || found.length !== 1) {
+      throw new Error(`expected one office ${title}, got ${String(found.length)}`);
+    }
+    return office;
+  }
+
+  function mergedEntry(key: string) {
+    const entry = templateOfficeEntries(merged.template.template).find(
+      (e) => e.entry.key === key,
+    )?.entry;
+    if (entry === undefined) {
+      throw new Error(`no entry ${key}`);
+    }
+    return entry;
+  }
+
+  function powerRows(slug: string): PowerRow[] {
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p): PowerRow => [p.power_id, p.relevance, p.source_url, p.quote])
+      .sort(byPowerId);
+  }
+
+  it('statute powers carry their quotes', () => {
+    for (const [key, title] of STATUTE_OFFICES) {
+      expect(
+        mergedEntry(key).powers.map((p) => [p.power, p.relevance, p.source_url, p.quote]),
+        key,
+      ).toEqual(SCHOOL_POWERS);
+      expect(powerRows(mergedOffice(title).slug), title).toEqual(
+        [...SCHOOL_POWERS].sort(byPowerId),
+      );
+    }
+  });
+
+  it('a unit placeholder takes none of the statute powers', () => {
+    // Jackson Public School District's trustees have no entry (the unit placeholder).
+    expect(powerRows(mergedOffice('Jackson Public School District').slug)).toEqual([]);
+  });
+
+  it('terms start as the law says', () => {
+    // § 37-5-7(1) and (4) and § 37-7-207: the first Monday of January after the election;
+    // § 37-5-7(3)(b): Greenwood-Leflore's members on January 1 after it.
+    const firstMonday = {
+      month: 1,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'mon' },
+      year_offset: 1,
+    };
+    expect([...OWN_KEYS].sort().map((key) => [key, mergedEntry(key).term_start?.value])).toEqual([
+      ['consolidated-board-of-trustees', firstMonday],
+      ['county-board-of-education', firstMonday],
+      [
+        'greenwood-leflore-board-of-education',
+        { month: 1, day: 1, nth_weekday: null, year_offset: 1 },
+      ],
+      ['holmes-county-board-of-education', firstMonday],
+    ]);
+    // Holmes County's members elected on 2 November 2027 take office on Monday 3 January 2028
+    // (1 January 2028 is a Saturday); Greenwood-Leflore's on 1 January 2028.
+    const holmes = mergedEntry('holmes-county-board-of-education').term_start;
+    const greenwood = mergedEntry('greenwood-leflore-board-of-education').term_start;
+    expect(holmes === null ? null : termStartDate(holmes.value, 2027)).toBe('2028-01-03');
+    expect(greenwood === null ? null : termStartDate(greenwood.value, 2027)).toBe('2028-01-01');
+    expect([...OWN_KEYS].sort().map((key) => mergedEntry(key).term_start?.citation)).toEqual([
+      'Miss. Code Ann. § 37-7-207(1), (2)',
+      'Miss. Code Ann. § 37-5-7(1)',
+      'Miss. Code Ann. § 37-5-7(3)(b)',
+      'Miss. Code Ann. § 37-5-7(4)',
+    ]);
+  });
+
+  it('school pay and ceilings', () => {
+    // § 37-6-13(1) as Laws 2023, S.B. 2749 left it: $112 a meeting for at most 36 meetings a
+    // fiscal year. Its ceilings (the meeting count, and the salary option's by enrollment) have no
+    // template field, so no maximum is written.
+    for (const [key, title] of STATUTE_OFFICES) {
+      const pay = mergedEntry(key).pay;
+      expect(
+        pay !== null && 'kind' in pay
+          ? [pay.kind, pay.amount_cents, pay.period, pay.source_url, pay.citation]
+          : pay,
+        key,
+      ).toEqual(['per_meeting', 11200, 'meeting', SB2749, 'Miss. Code Ann. § 37-6-13(1)']);
+      const office = mergedOffice(title);
+      expect(
+        [
+          office.pay_kind,
+          office.pay_amount_cents,
+          office.pay_period,
+          office.pay_annual_cents,
+          office.pay_max_cents,
+          office.pay_max_period,
+        ],
+        title,
+      ).toEqual(['per_meeting', 11200, 'meeting', null, null, null]);
+    }
+    // The unit placeholder carries no pay.
+    const placeholder = mergedOffice('Jackson Public School District');
+    expect([placeholder.pay_kind, placeholder.pay_amount_cents]).toEqual([null, null]);
   });
 });

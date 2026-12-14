@@ -8,9 +8,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { mnRules } from '@citizenrun/rules/states/mn';
 import { mnSpecialDistrictsPart } from '@citizenrun/rules/states/mn/special-districts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
@@ -245,5 +247,134 @@ describe('Minnesota special districts', () => {
     // says which seats are up when, so no year is guessed (the seats' years read not known yet).
     expect(elections(ANOKA_SWCD)).toEqual([]);
     expect(elections(NORTH_ST_LOUIS_SWCD)).toEqual([]);
+  });
+});
+
+// D-942: the statute pass on the merged template (the folder data/templates/mn), expanded with the
+// registered Minnesota module over this family's saved units. Every expected value is written by
+// hand from the fragment's cited statutes.
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'mn');
+const REVISOR = 'https://www.revisor.mn.gov/statutes/cite/';
+
+// An office's power rows, compared sorted by power id.
+type PowerRow = [string, number, string | null, string | null];
+
+const SWCD_POWERS: readonly PowerRow[] = [
+  [
+    'public-employee-bargaining',
+    3,
+    'The district board may employ technical experts and other officers, agents, and employees, permanent and temporary, as the board may require. The supervisors shall determine their qualifications, duties, and compensation.',
+    `${REVISOR}103C.321`,
+  ],
+  [
+    'soil-water-conservation',
+    3,
+    'A district may initiate, construct, operate, and maintain water and soil resource management practices, projects, programs, and systems within the boundaries of the district and use, supplement, or otherwise coordinate contributions from state, federal, Tribal, or local governments and private entities for similar purposes.',
+    `${REVISOR}103C.331`,
+  ],
+];
+
+const PARK_POWERS: readonly PowerRow[] = [
+  [
+    'property-tax-levy',
+    3,
+    'the board of park district commissioners may levy taxes on all the taxable property in the county and park district at a rate not exceeding 0.03224 percent of estimated market value.',
+    `${REVISOR}383B.73`,
+  ],
+  [
+    'public-employee-bargaining',
+    3,
+    'The board shall have power to appoint such officers, agents, and employees as it deems necessary for the proper administration of the district. The officers, agents, and employees shall perform such duties and receive such compensation as the board may determine and shall be removable at the pleasure of the board.',
+    `${REVISOR}398.10`,
+  ],
+];
+
+describe('Minnesota statute pass, special-district', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: mnRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  function powersOf(jurisdictionKey: string): PowerRow[][] {
+    return officesOf(merged, jurisdictionKey).map((office) =>
+      merged.expand.officePowers
+        .filter((p) => p.office_key === office.slug)
+        .map((p): PowerRow => [p.power_id, p.relevance, p.quote, p.source_url])
+        .sort((x, y) => (x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : 0)),
+    );
+  }
+
+  function entriesOf(blockKey: string) {
+    const block = merged.template.template.special_districts.find((b) => b.key === blockKey);
+    return block?.offices ?? [];
+  }
+
+  it('statute powers carry their quotes', () => {
+    // 103C.331 and 103C.321: the supervisors' statute list replaces the type's default, which it
+    // carries (soil-water-conservation, 3) now with its quote, on both kinds of supervisor entry.
+    expect(powersOf(ANOKA_SWCD)).toEqual([1, 2, 3, 4, 5].map(() => SWCD_POWERS));
+    expect(powersOf(NORTH_ST_LOUIS_SWCD)).toEqual([SWCD_POWERS]);
+    // 383B.73 and 398.10 (chapter 398 applies through 383B.71): special-district-other has no
+    // default, so these rows are the commissioners' only powers.
+    expect(powersOf(THREE_RIVERS)).toEqual([1, 2, 3, 4, 5].map(() => PARK_POWERS));
+    // A placeholder of a type with no default gets no power row.
+    expect(powersOf(COOK_ORR_HEALTHCARE)).toEqual([[]]);
+  });
+
+  it('terms start as the law says', () => {
+    // 103C.315, subd. 2: four-year terms "commencing on the first Monday in January", after the
+    // November general election at which supervisors are elected.
+    const [atLarge, metro] = entriesOf('soil-water-conservation-district');
+    for (const entry of [atLarge, metro]) {
+      expect(entry?.term_start).toEqual({
+        value: { month: 1, day: null, nth_weekday: { n: 1, weekday: 'mon' }, year_offset: 1 },
+        source_url: `${REVISOR}103C.315`,
+        quote:
+          'Their successors shall be elected for terms of four years commencing on the first Monday in January and until a successor is elected or appointed and has qualified.',
+        citation: 'Minn. Stat. 103C.315, subd. 2',
+      });
+    }
+    if (atLarge?.term_start) {
+      expect(termStartDate(atLarge.term_start.value, 2026)).toBe('2027-01-04');
+      expect(termStartDate(atLarge.term_start.value, 2028)).toBe('2029-01-01');
+    }
+    // 383B.68 fixes the commissioners' terms but no day a term begins.
+    const parks = entriesOf('three-rivers-park-district');
+    expect(parks).toHaveLength(5);
+    for (const entry of parks) {
+      expect(entry.term_start, entry.key).toBeNull();
+    }
+  });
+
+  it('school and district pay and ceilings', () => {
+    // 103C.315, subd. 4 caps supervisors' pay ("up to $125 per day") and each board sets its rate
+    // within it; 383B.70 leaves the commissioners' pay to the board. No statute amount, so every
+    // office's pay is not known yet; the per-day cap is no template field and writes no column.
+    for (const key of [ANOKA_SWCD, NORTH_ST_LOUIS_SWCD, THREE_RIVERS]) {
+      for (const office of officesOf(merged, key)) {
+        expect(
+          [
+            office.pay_kind,
+            office.pay_amount_cents,
+            office.pay_period,
+            office.pay_max_cents,
+            office.pay_max_period,
+          ],
+          office.title,
+        ).toEqual([null, null, null, null, null]);
+      }
+    }
+    for (const blockKey of ['soil-water-conservation-district', 'three-rivers-park-district']) {
+      for (const entry of entriesOf(blockKey)) {
+        expect(entry.pay, entry.key).toEqual({ local: true });
+      }
+    }
   });
 });

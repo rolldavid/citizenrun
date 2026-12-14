@@ -252,6 +252,17 @@ government_types:
           quote: 'Members of the board of county commissioners shall be elected in each county, excluding a city and county, for a term of four years.'
           citation: 'C.R.S. 1-4-205(1)(a)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'tue'
+            year_offset: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'The regular terms of office of all state, congressional district, and county officers shall commence on the second Tuesday of January next after their election, except as otherwise provided by law.'
+          citation: 'C.R.S. 1-1-201'
         schedule: 'co_county_partisan'
         track_set: 'co_county_partisan'
         partisan:
@@ -259,7 +270,57 @@ government_types:
           source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
           quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
           citation: 'C.R.S. 1-4-101(3)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-30.pdf'
+            quote: 'the board of county commissioners, by resolution, may regulate, in any portions of such county that lie outside of cities and towns: (I) The location, height, bulk, and size of buildings and other structures; (II) The percentage of lots that may be occupied; (III) The size of yards, courts, and other open spaces;'
+            citation: 'C.R.S. 30-28-113(1)(a)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-30.pdf'
+            quote: 'A board of county commissioners is authorized to adopt ordinances and a building code consistent with the uniform building code, 1988 edition, as promulgated by the international conference of building officials and as revised from time to time, in all or part of the county, and not embraced within the limits of any incorporated city or town.'
+            citation: 'C.R.S. 30-28-201(1)'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-30.pdf'
+            quote: 'Notwithstanding any law to the contrary, any county may negotiate for an incentive payment or credit with any taxpayer who establishes a business facility, as defined in section 39- 30-105.1 (6)(b), in the county.'
+            citation: 'C.R.S. 30-11-123(1)(b)'
+          - power: 'local-wage-labor-standards'
+            relevance: 3
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-08.pdf'
+            quote: "Notwithstanding any other provision of law, a local government may enact through its governing body or, when available, through its initiative or referendum powers, a law establishing minimum wages for individuals performing, or expected to perform, four or more hours of work for an employer in any given week within the geographic boundaries of the local government's jurisdiction."
+            citation: 'C.R.S. 8-6-101(3)(a)(I)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-30.pdf'
+            quote: 'In all counties the salaries of the undersheriff and deputy sheriff shall be fixed by the sheriff, with the approval of the board of county commissioners.'
+            citation: 'C.R.S. 30-2-106(1)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-25.pdf'
+            quote: 'Each county, by resolution of its board of county commissioners, shall establish and maintain a county public health agency or shall participate in a district public health agency.'
+            citation: 'C.R.S. 25-1-506(1)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-43.pdf'
+            quote: 'The board of county commissioners shall each year prepare a preliminary or tentative road budget for the county in compliance with the local government budget law.'
+            citation: 'C.R.S. 43-2-119'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-39.pdf'
+            quote: 'No later than December 22 in each year, the board of county commissioners in each county of the state, or such other body in the city and county of Denver as shall be authorized by law to levy taxes, or the city council of the city and county of Broomfield, shall, either by an order to be entered in the record of its proceedings or by written approval, levy against the valuation for assessment of'
+            citation: 'C.R.S. 39-1-111(1)(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-30.pdf'
+            quote: 'The county clerk and recorders, county treasurers, county assessors, county coroners, and surveyors of the respective counties may appoint such deputies, assistants, and employees as shall be necessary at the compensation, payable at least once each month, as fixed by the officers with the approval of the boards of county commissioners of their respective counties.'
+            citation: 'C.R.S. 30-2-104(1)(a)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-39.pdf'
+            quote: 'The board of county commissioners of each county of the state, except the city and county of Denver and the city and county of Broomfield, shall comprise the board of equalization of such county.'
+            citation: 'C.R.S. 39-8-101'
         pay:
           rule: 'county_pay'
         pay_range: null
@@ -307,6 +368,17 @@ government_types:
           quote: 'Members of the board of county commissioners shall be elected in each county, excluding a city and county, for a term of four years.'
           citation: 'C.R.S. 1-4-205(1)(a)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'tue'
+            year_offset: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'The regular terms of office of all state, congressional district, and county officers shall commence on the second Tuesday of January next after their election, except as otherwise provided by law.'
+          citation: 'C.R.S. 1-1-201'
         schedule: 'co_county_partisan'
         track_set: 'co_county_partisan'
         partisan:
@@ -314,7 +386,57 @@ government_types:
           source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
           quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
           citation: 'C.R.S. 1-4-101(3)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-30.pdf'
+            quote: 'the board of county commissioners, by resolution, may regulate, in any portions of such county that lie outside of cities and towns: (I) The location, height, bulk, and size of buildings and other structures; (II) The percentage of lots that may be occupied; (III) The size of yards, courts, and other open spaces;'
+            citation: 'C.R.S. 30-28-113(1)(a)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-30.pdf'
+            quote: 'A board of county commissioners is authorized to adopt ordinances and a building code consistent with the uniform building code, 1988 edition, as promulgated by the international conference of building officials and as revised from time to time, in all or part of the county, and not embraced within the limits of any incorporated city or town.'
+            citation: 'C.R.S. 30-28-201(1)'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-30.pdf'
+            quote: 'Notwithstanding any law to the contrary, any county may negotiate for an incentive payment or credit with any taxpayer who establishes a business facility, as defined in section 39- 30-105.1 (6)(b), in the county.'
+            citation: 'C.R.S. 30-11-123(1)(b)'
+          - power: 'local-wage-labor-standards'
+            relevance: 3
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-08.pdf'
+            quote: "Notwithstanding any other provision of law, a local government may enact through its governing body or, when available, through its initiative or referendum powers, a law establishing minimum wages for individuals performing, or expected to perform, four or more hours of work for an employer in any given week within the geographic boundaries of the local government's jurisdiction."
+            citation: 'C.R.S. 8-6-101(3)(a)(I)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-30.pdf'
+            quote: 'In all counties the salaries of the undersheriff and deputy sheriff shall be fixed by the sheriff, with the approval of the board of county commissioners.'
+            citation: 'C.R.S. 30-2-106(1)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-25.pdf'
+            quote: 'Each county, by resolution of its board of county commissioners, shall establish and maintain a county public health agency or shall participate in a district public health agency.'
+            citation: 'C.R.S. 25-1-506(1)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-43.pdf'
+            quote: 'The board of county commissioners shall each year prepare a preliminary or tentative road budget for the county in compliance with the local government budget law.'
+            citation: 'C.R.S. 43-2-119'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-39.pdf'
+            quote: 'No later than December 22 in each year, the board of county commissioners in each county of the state, or such other body in the city and county of Denver as shall be authorized by law to levy taxes, or the city council of the city and county of Broomfield, shall, either by an order to be entered in the record of its proceedings or by written approval, levy against the valuation for assessment of'
+            citation: 'C.R.S. 39-1-111(1)(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-30.pdf'
+            quote: 'The county clerk and recorders, county treasurers, county assessors, county coroners, and surveyors of the respective counties may appoint such deputies, assistants, and employees as shall be necessary at the compensation, payable at least once each month, as fixed by the officers with the approval of the boards of county commissioners of their respective counties.'
+            citation: 'C.R.S. 30-2-104(1)(a)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-39.pdf'
+            quote: 'The board of county commissioners of each county of the state, except the city and county of Denver and the city and county of Broomfield, shall comprise the board of equalization of such county.'
+            citation: 'C.R.S. 39-8-101'
         pay:
           rule: 'county_pay'
         pay_range: null
@@ -362,6 +484,17 @@ government_types:
           quote: 'Members of the board of county commissioners shall be elected in each county, excluding a city and county, for a term of four years.'
           citation: 'C.R.S. 1-4-205(1)(a)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'tue'
+            year_offset: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'The regular terms of office of all state, congressional district, and county officers shall commence on the second Tuesday of January next after their election, except as otherwise provided by law.'
+          citation: 'C.R.S. 1-1-201'
         schedule: 'co_county_partisan'
         track_set: 'co_county_partisan'
         partisan:
@@ -369,7 +502,57 @@ government_types:
           source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
           quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
           citation: 'C.R.S. 1-4-101(3)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-30.pdf'
+            quote: 'the board of county commissioners, by resolution, may regulate, in any portions of such county that lie outside of cities and towns: (I) The location, height, bulk, and size of buildings and other structures; (II) The percentage of lots that may be occupied; (III) The size of yards, courts, and other open spaces;'
+            citation: 'C.R.S. 30-28-113(1)(a)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-30.pdf'
+            quote: 'A board of county commissioners is authorized to adopt ordinances and a building code consistent with the uniform building code, 1988 edition, as promulgated by the international conference of building officials and as revised from time to time, in all or part of the county, and not embraced within the limits of any incorporated city or town.'
+            citation: 'C.R.S. 30-28-201(1)'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-30.pdf'
+            quote: 'Notwithstanding any law to the contrary, any county may negotiate for an incentive payment or credit with any taxpayer who establishes a business facility, as defined in section 39- 30-105.1 (6)(b), in the county.'
+            citation: 'C.R.S. 30-11-123(1)(b)'
+          - power: 'local-wage-labor-standards'
+            relevance: 3
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-08.pdf'
+            quote: "Notwithstanding any other provision of law, a local government may enact through its governing body or, when available, through its initiative or referendum powers, a law establishing minimum wages for individuals performing, or expected to perform, four or more hours of work for an employer in any given week within the geographic boundaries of the local government's jurisdiction."
+            citation: 'C.R.S. 8-6-101(3)(a)(I)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-30.pdf'
+            quote: 'In all counties the salaries of the undersheriff and deputy sheriff shall be fixed by the sheriff, with the approval of the board of county commissioners.'
+            citation: 'C.R.S. 30-2-106(1)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-25.pdf'
+            quote: 'Each county, by resolution of its board of county commissioners, shall establish and maintain a county public health agency or shall participate in a district public health agency.'
+            citation: 'C.R.S. 25-1-506(1)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-43.pdf'
+            quote: 'The board of county commissioners shall each year prepare a preliminary or tentative road budget for the county in compliance with the local government budget law.'
+            citation: 'C.R.S. 43-2-119'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-39.pdf'
+            quote: 'No later than December 22 in each year, the board of county commissioners in each county of the state, or such other body in the city and county of Denver as shall be authorized by law to levy taxes, or the city council of the city and county of Broomfield, shall, either by an order to be entered in the record of its proceedings or by written approval, levy against the valuation for assessment of'
+            citation: 'C.R.S. 39-1-111(1)(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-30.pdf'
+            quote: 'The county clerk and recorders, county treasurers, county assessors, county coroners, and surveyors of the respective counties may appoint such deputies, assistants, and employees as shall be necessary at the compensation, payable at least once each month, as fixed by the officers with the approval of the boards of county commissioners of their respective counties.'
+            citation: 'C.R.S. 30-2-104(1)(a)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-39.pdf'
+            quote: 'The board of county commissioners of each county of the state, except the city and county of Denver and the city and county of Broomfield, shall comprise the board of equalization of such county.'
+            citation: 'C.R.S. 39-8-101'
         pay:
           rule: 'county_pay'
         pay_range: null
@@ -406,6 +589,17 @@ government_types:
           quote: 'Members of the board of county commissioners shall be elected in each county, excluding a city and county, for a term of four years.'
           citation: 'C.R.S. 1-4-205(1)(a)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'tue'
+            year_offset: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'The regular terms of office of all state, congressional district, and county officers shall commence on the second Tuesday of January next after their election, except as otherwise provided by law.'
+          citation: 'C.R.S. 1-1-201'
         schedule: 'co_county_partisan'
         track_set: 'co_county_partisan'
         partisan:
@@ -413,7 +607,57 @@ government_types:
           source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
           quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
           citation: 'C.R.S. 1-4-101(3)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-30.pdf'
+            quote: 'the board of county commissioners, by resolution, may regulate, in any portions of such county that lie outside of cities and towns: (I) The location, height, bulk, and size of buildings and other structures; (II) The percentage of lots that may be occupied; (III) The size of yards, courts, and other open spaces;'
+            citation: 'C.R.S. 30-28-113(1)(a)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-30.pdf'
+            quote: 'A board of county commissioners is authorized to adopt ordinances and a building code consistent with the uniform building code, 1988 edition, as promulgated by the international conference of building officials and as revised from time to time, in all or part of the county, and not embraced within the limits of any incorporated city or town.'
+            citation: 'C.R.S. 30-28-201(1)'
+          - power: 'tax-abatements'
+            relevance: 3
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-30.pdf'
+            quote: 'Notwithstanding any law to the contrary, any county may negotiate for an incentive payment or credit with any taxpayer who establishes a business facility, as defined in section 39- 30-105.1 (6)(b), in the county.'
+            citation: 'C.R.S. 30-11-123(1)(b)'
+          - power: 'local-wage-labor-standards'
+            relevance: 3
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-08.pdf'
+            quote: "Notwithstanding any other provision of law, a local government may enact through its governing body or, when available, through its initiative or referendum powers, a law establishing minimum wages for individuals performing, or expected to perform, four or more hours of work for an employer in any given week within the geographic boundaries of the local government's jurisdiction."
+            citation: 'C.R.S. 8-6-101(3)(a)(I)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-30.pdf'
+            quote: 'In all counties the salaries of the undersheriff and deputy sheriff shall be fixed by the sheriff, with the approval of the board of county commissioners.'
+            citation: 'C.R.S. 30-2-106(1)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-25.pdf'
+            quote: 'Each county, by resolution of its board of county commissioners, shall establish and maintain a county public health agency or shall participate in a district public health agency.'
+            citation: 'C.R.S. 25-1-506(1)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-43.pdf'
+            quote: 'The board of county commissioners shall each year prepare a preliminary or tentative road budget for the county in compliance with the local government budget law.'
+            citation: 'C.R.S. 43-2-119'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-39.pdf'
+            quote: 'No later than December 22 in each year, the board of county commissioners in each county of the state, or such other body in the city and county of Denver as shall be authorized by law to levy taxes, or the city council of the city and county of Broomfield, shall, either by an order to be entered in the record of its proceedings or by written approval, levy against the valuation for assessment of'
+            citation: 'C.R.S. 39-1-111(1)(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-30.pdf'
+            quote: 'The county clerk and recorders, county treasurers, county assessors, county coroners, and surveyors of the respective counties may appoint such deputies, assistants, and employees as shall be necessary at the compensation, payable at least once each month, as fixed by the officers with the approval of the boards of county commissioners of their respective counties.'
+            citation: 'C.R.S. 30-2-104(1)(a)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-39.pdf'
+            quote: 'The board of county commissioners of each county of the state, except the city and county of Denver and the city and county of Broomfield, shall comprise the board of equalization of such county.'
+            citation: 'C.R.S. 39-8-101'
         pay: null
         pay_range: null
         benefits: null
@@ -452,6 +696,17 @@ government_types:
           quote: 'The term of office of all such officials shall be four years.'
           citation: 'C.R.S. 1-4-206'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'tue'
+            year_offset: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'The regular terms of office of all state, congressional district, and county officers shall commence on the second Tuesday of January next after their election, except as otherwise provided by law.'
+          citation: 'C.R.S. 1-1-201'
         schedule: 'co_county_partisan'
         track_set: 'co_county_partisan'
         partisan:
@@ -459,7 +714,12 @@ government_types:
           source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
           quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
           citation: 'C.R.S. 1-4-101(3)'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 3
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+            quote: 'As the chief election official for the county, the county clerk and recorder shall be the chief designated election official for all coordinated elections.'
+            citation: 'C.R.S. 1-1-110(3)'
         pay:
           rule: 'county_pay'
         pay_range: null
@@ -498,6 +758,17 @@ government_types:
           quote: 'The term of office of all such officials shall be four years.'
           citation: 'C.R.S. 1-4-206'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'tue'
+            year_offset: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'The regular terms of office of all state, congressional district, and county officers shall commence on the second Tuesday of January next after their election, except as otherwise provided by law.'
+          citation: 'C.R.S. 1-1-201'
         schedule: 'co_county_partisan'
         track_set: 'co_county_partisan'
         partisan:
@@ -505,7 +776,12 @@ government_types:
           source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
           quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
           citation: 'C.R.S. 1-4-101(3)'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-30.pdf'
+            quote: 'The board, by written resolution similarly adopted, may authorize the county treasurer to invest all or any part of the funds and moneys in securities meeting the investment requirements established in part 6 of article 75 of title 24, C.R.S.'
+            citation: 'C.R.S. 30-10-708(1)'
         pay:
           rule: 'county_pay'
         pay_range: null
@@ -544,6 +820,17 @@ government_types:
           quote: 'The term of office of all such officials shall be four years.'
           citation: 'C.R.S. 1-4-206'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'tue'
+            year_offset: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'The regular terms of office of all state, congressional district, and county officers shall commence on the second Tuesday of January next after their election, except as otherwise provided by law.'
+          citation: 'C.R.S. 1-1-201'
         schedule: 'co_county_partisan'
         track_set: 'co_county_partisan'
         partisan:
@@ -551,7 +838,12 @@ government_types:
           source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
           quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
           citation: 'C.R.S. 1-4-101(3)'
-        powers: []
+        powers:
+          - power: 'property-assessment'
+            relevance: 3
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-39.pdf'
+            quote: 'All real and personal property shall be appraised and the actual value thereof for property tax purposes determined by the assessor of the county wherein such property is located.'
+            citation: 'C.R.S. 39-1-103(5)(a)'
         pay:
           rule: 'county_pay'
         pay_range: null
@@ -590,6 +882,17 @@ government_types:
           quote: 'The term of office of all such officials shall be four years.'
           citation: 'C.R.S. 1-4-206'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'tue'
+            year_offset: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'The regular terms of office of all state, congressional district, and county officers shall commence on the second Tuesday of January next after their election, except as otherwise provided by law.'
+          citation: 'C.R.S. 1-1-201'
         schedule: 'co_county_partisan'
         track_set: 'co_county_partisan'
         partisan:
@@ -597,7 +900,12 @@ government_types:
           source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
           quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
           citation: 'C.R.S. 1-4-101(3)'
-        powers: []
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 3
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-30.pdf'
+            quote: 'the sheriff shall have charge and custody of the jails of the county, and of the prisoners in the jails, and shall supervise them himself or herself or through a deputy or jailer.'
+            citation: 'C.R.S. 30-10-511'
         pay:
           rule: 'county_pay'
         pay_range: null
@@ -651,6 +959,17 @@ government_types:
           quote: 'The term of office of all such officials shall be four years.'
           citation: 'C.R.S. 1-4-206'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'tue'
+            year_offset: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'The regular terms of office of all state, congressional district, and county officers shall commence on the second Tuesday of January next after their election, except as otherwise provided by law.'
+          citation: 'C.R.S. 1-1-201'
         schedule: 'co_county_partisan'
         track_set: 'co_county_partisan'
         partisan:
@@ -707,6 +1026,17 @@ government_types:
           quote: 'The term of office of all such officials shall be four years.'
           citation: 'C.R.S. 1-4-206'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'tue'
+            year_offset: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'The regular terms of office of all state, congressional district, and county officers shall commence on the second Tuesday of January next after their election, except as otherwise provided by law.'
+          citation: 'C.R.S. 1-1-201'
         schedule: 'co_county_partisan'
         track_set: 'co_county_partisan'
         partisan:
@@ -761,6 +1091,17 @@ government_types:
           quote: 'the district attorney in every judicial district must receive compensation for their services in an annual amount that is not less than the compensation earned by a full-time district court judge within the state of Colorado at the time the four-year district attorney term begins.'
           citation: 'C.R.S. 20-1-301(1)(a)(VI)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'tue'
+            year_offset: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'A person elected or appointed to an office shall hold office until the successor is elected, qualified, and takes office on the second Tuesday of January, unless otherwise provided by law.'
+          citation: 'C.R.S. 1-1-203'
         schedule: 'co_county_partisan'
         track_set: 'co_county_partisan'
         partisan:
@@ -768,7 +1109,12 @@ government_types:
           source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
           quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
           citation: 'C.R.S. 1-4-101(3)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-16.pdf'
+            quote: 'it is the duty of the district attorney to file an information in the district court. If the district attorney determines in any such case that an information ought not to be filed, he or she shall file with the clerk of the district court having jurisdiction of the supposed offense a written statement containing his or her reasons, in fact and in law, for not filing an information in the case'
+            citation: 'C.R.S. 16-5-208'
         pay: null
         pay_range: null
         benefits: null
@@ -810,6 +1156,17 @@ government_types:
           quote: 'the district attorney in every judicial district must receive compensation for their services in an annual amount that is not less than the compensation earned by a full-time district court judge within the state of Colorado at the time the four-year district attorney term begins.'
           citation: 'C.R.S. 20-1-301(1)(a)(VI)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'tue'
+            year_offset: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'A person elected or appointed to an office shall hold office until the successor is elected, qualified, and takes office on the second Tuesday of January, unless otherwise provided by law.'
+          citation: 'C.R.S. 1-1-203'
         schedule: 'co_county_partisan'
         track_set: 'co_county_partisan'
         partisan:
@@ -817,7 +1174,12 @@ government_types:
           source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
           quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
           citation: 'C.R.S. 1-4-101(3)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-16.pdf'
+            quote: 'it is the duty of the district attorney to file an information in the district court. If the district attorney determines in any such case that an information ought not to be filed, he or she shall file with the clerk of the district court having jurisdiction of the supposed offense a written statement containing his or her reasons, in fact and in law, for not filing an information in the case'
+            citation: 'C.R.S. 16-5-208'
         pay: null
         pay_range: null
         benefits: null
@@ -859,6 +1221,17 @@ government_types:
           quote: 'the district attorney in every judicial district must receive compensation for their services in an annual amount that is not less than the compensation earned by a full-time district court judge within the state of Colorado at the time the four-year district attorney term begins.'
           citation: 'C.R.S. 20-1-301(1)(a)(VI)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'tue'
+            year_offset: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'A person elected or appointed to an office shall hold office until the successor is elected, qualified, and takes office on the second Tuesday of January, unless otherwise provided by law.'
+          citation: 'C.R.S. 1-1-203'
         schedule: 'co_county_partisan'
         track_set: 'co_county_partisan'
         partisan:
@@ -866,7 +1239,12 @@ government_types:
           source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
           quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
           citation: 'C.R.S. 1-4-101(3)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-16.pdf'
+            quote: 'it is the duty of the district attorney to file an information in the district court. If the district attorney determines in any such case that an information ought not to be filed, he or she shall file with the clerk of the district court having jurisdiction of the supposed offense a written statement containing his or her reasons, in fact and in law, for not filing an information in the case'
+            citation: 'C.R.S. 16-5-208'
         pay: null
         pay_range: null
         benefits: null
@@ -908,6 +1286,17 @@ government_types:
           quote: 'the district attorney in every judicial district must receive compensation for their services in an annual amount that is not less than the compensation earned by a full-time district court judge within the state of Colorado at the time the four-year district attorney term begins.'
           citation: 'C.R.S. 20-1-301(1)(a)(VI)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'tue'
+            year_offset: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'A person elected or appointed to an office shall hold office until the successor is elected, qualified, and takes office on the second Tuesday of January, unless otherwise provided by law.'
+          citation: 'C.R.S. 1-1-203'
         schedule: 'co_county_partisan'
         track_set: 'co_county_partisan'
         partisan:
@@ -915,7 +1304,12 @@ government_types:
           source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
           quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
           citation: 'C.R.S. 1-4-101(3)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-16.pdf'
+            quote: 'it is the duty of the district attorney to file an information in the district court. If the district attorney determines in any such case that an information ought not to be filed, he or she shall file with the clerk of the district court having jurisdiction of the supposed offense a written statement containing his or her reasons, in fact and in law, for not filing an information in the case'
+            citation: 'C.R.S. 16-5-208'
         pay: null
         pay_range: null
         benefits: null
@@ -957,6 +1351,17 @@ government_types:
           quote: 'the district attorney in every judicial district must receive compensation for their services in an annual amount that is not less than the compensation earned by a full-time district court judge within the state of Colorado at the time the four-year district attorney term begins.'
           citation: 'C.R.S. 20-1-301(1)(a)(VI)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'tue'
+            year_offset: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'A person elected or appointed to an office shall hold office until the successor is elected, qualified, and takes office on the second Tuesday of January, unless otherwise provided by law.'
+          citation: 'C.R.S. 1-1-203'
         schedule: 'co_county_partisan'
         track_set: 'co_county_partisan'
         partisan:
@@ -964,7 +1369,12 @@ government_types:
           source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
           quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
           citation: 'C.R.S. 1-4-101(3)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-16.pdf'
+            quote: 'it is the duty of the district attorney to file an information in the district court. If the district attorney determines in any such case that an information ought not to be filed, he or she shall file with the clerk of the district court having jurisdiction of the supposed offense a written statement containing his or her reasons, in fact and in law, for not filing an information in the case'
+            citation: 'C.R.S. 16-5-208'
         pay: null
         pay_range: null
         benefits: null
@@ -1006,6 +1416,17 @@ government_types:
           quote: 'the district attorney in every judicial district must receive compensation for their services in an annual amount that is not less than the compensation earned by a full-time district court judge within the state of Colorado at the time the four-year district attorney term begins.'
           citation: 'C.R.S. 20-1-301(1)(a)(VI)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'tue'
+            year_offset: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'A person elected or appointed to an office shall hold office until the successor is elected, qualified, and takes office on the second Tuesday of January, unless otherwise provided by law.'
+          citation: 'C.R.S. 1-1-203'
         schedule: 'co_county_partisan'
         track_set: 'co_county_partisan'
         partisan:
@@ -1013,7 +1434,12 @@ government_types:
           source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
           quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
           citation: 'C.R.S. 1-4-101(3)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-16.pdf'
+            quote: 'it is the duty of the district attorney to file an information in the district court. If the district attorney determines in any such case that an information ought not to be filed, he or she shall file with the clerk of the district court having jurisdiction of the supposed offense a written statement containing his or her reasons, in fact and in law, for not filing an information in the case'
+            citation: 'C.R.S. 16-5-208'
         pay: null
         pay_range: null
         benefits: null
@@ -1055,6 +1481,17 @@ government_types:
           quote: 'the district attorney in every judicial district must receive compensation for their services in an annual amount that is not less than the compensation earned by a full-time district court judge within the state of Colorado at the time the four-year district attorney term begins.'
           citation: 'C.R.S. 20-1-301(1)(a)(VI)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'tue'
+            year_offset: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'A person elected or appointed to an office shall hold office until the successor is elected, qualified, and takes office on the second Tuesday of January, unless otherwise provided by law.'
+          citation: 'C.R.S. 1-1-203'
         schedule: 'co_county_partisan'
         track_set: 'co_county_partisan'
         partisan:
@@ -1062,7 +1499,12 @@ government_types:
           source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
           quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
           citation: 'C.R.S. 1-4-101(3)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-16.pdf'
+            quote: 'it is the duty of the district attorney to file an information in the district court. If the district attorney determines in any such case that an information ought not to be filed, he or she shall file with the clerk of the district court having jurisdiction of the supposed offense a written statement containing his or her reasons, in fact and in law, for not filing an information in the case'
+            citation: 'C.R.S. 16-5-208'
         pay: null
         pay_range: null
         benefits: null
@@ -1104,6 +1546,17 @@ government_types:
           quote: 'the district attorney in every judicial district must receive compensation for their services in an annual amount that is not less than the compensation earned by a full-time district court judge within the state of Colorado at the time the four-year district attorney term begins.'
           citation: 'C.R.S. 20-1-301(1)(a)(VI)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'tue'
+            year_offset: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'A person elected or appointed to an office shall hold office until the successor is elected, qualified, and takes office on the second Tuesday of January, unless otherwise provided by law.'
+          citation: 'C.R.S. 1-1-203'
         schedule: 'co_county_partisan'
         track_set: 'co_county_partisan'
         partisan:
@@ -1111,7 +1564,12 @@ government_types:
           source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
           quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
           citation: 'C.R.S. 1-4-101(3)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-16.pdf'
+            quote: 'it is the duty of the district attorney to file an information in the district court. If the district attorney determines in any such case that an information ought not to be filed, he or she shall file with the clerk of the district court having jurisdiction of the supposed offense a written statement containing his or her reasons, in fact and in law, for not filing an information in the case'
+            citation: 'C.R.S. 16-5-208'
         pay: null
         pay_range: null
         benefits: null
@@ -1153,6 +1611,17 @@ government_types:
           quote: 'the district attorney in every judicial district must receive compensation for their services in an annual amount that is not less than the compensation earned by a full-time district court judge within the state of Colorado at the time the four-year district attorney term begins.'
           citation: 'C.R.S. 20-1-301(1)(a)(VI)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'tue'
+            year_offset: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'A person elected or appointed to an office shall hold office until the successor is elected, qualified, and takes office on the second Tuesday of January, unless otherwise provided by law.'
+          citation: 'C.R.S. 1-1-203'
         schedule: 'co_county_partisan'
         track_set: 'co_county_partisan'
         partisan:
@@ -1160,7 +1629,12 @@ government_types:
           source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
           quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
           citation: 'C.R.S. 1-4-101(3)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-16.pdf'
+            quote: 'it is the duty of the district attorney to file an information in the district court. If the district attorney determines in any such case that an information ought not to be filed, he or she shall file with the clerk of the district court having jurisdiction of the supposed offense a written statement containing his or her reasons, in fact and in law, for not filing an information in the case'
+            citation: 'C.R.S. 16-5-208'
         pay: null
         pay_range: null
         benefits: null
@@ -1202,6 +1676,17 @@ government_types:
           quote: 'the district attorney in every judicial district must receive compensation for their services in an annual amount that is not less than the compensation earned by a full-time district court judge within the state of Colorado at the time the four-year district attorney term begins.'
           citation: 'C.R.S. 20-1-301(1)(a)(VI)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'tue'
+            year_offset: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'A person elected or appointed to an office shall hold office until the successor is elected, qualified, and takes office on the second Tuesday of January, unless otherwise provided by law.'
+          citation: 'C.R.S. 1-1-203'
         schedule: 'co_county_partisan'
         track_set: 'co_county_partisan'
         partisan:
@@ -1209,7 +1694,12 @@ government_types:
           source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
           quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
           citation: 'C.R.S. 1-4-101(3)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-16.pdf'
+            quote: 'it is the duty of the district attorney to file an information in the district court. If the district attorney determines in any such case that an information ought not to be filed, he or she shall file with the clerk of the district court having jurisdiction of the supposed offense a written statement containing his or her reasons, in fact and in law, for not filing an information in the case'
+            citation: 'C.R.S. 16-5-208'
         pay: null
         pay_range: null
         benefits: null
@@ -1251,6 +1741,17 @@ government_types:
           quote: 'the district attorney in every judicial district must receive compensation for their services in an annual amount that is not less than the compensation earned by a full-time district court judge within the state of Colorado at the time the four-year district attorney term begins.'
           citation: 'C.R.S. 20-1-301(1)(a)(VI)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'tue'
+            year_offset: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'A person elected or appointed to an office shall hold office until the successor is elected, qualified, and takes office on the second Tuesday of January, unless otherwise provided by law.'
+          citation: 'C.R.S. 1-1-203'
         schedule: 'co_county_partisan'
         track_set: 'co_county_partisan'
         partisan:
@@ -1258,7 +1759,12 @@ government_types:
           source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
           quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
           citation: 'C.R.S. 1-4-101(3)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-16.pdf'
+            quote: 'it is the duty of the district attorney to file an information in the district court. If the district attorney determines in any such case that an information ought not to be filed, he or she shall file with the clerk of the district court having jurisdiction of the supposed offense a written statement containing his or her reasons, in fact and in law, for not filing an information in the case'
+            citation: 'C.R.S. 16-5-208'
         pay: null
         pay_range: null
         benefits: null
@@ -1300,6 +1806,17 @@ government_types:
           quote: 'the district attorney in every judicial district must receive compensation for their services in an annual amount that is not less than the compensation earned by a full-time district court judge within the state of Colorado at the time the four-year district attorney term begins.'
           citation: 'C.R.S. 20-1-301(1)(a)(VI)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'tue'
+            year_offset: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'A person elected or appointed to an office shall hold office until the successor is elected, qualified, and takes office on the second Tuesday of January, unless otherwise provided by law.'
+          citation: 'C.R.S. 1-1-203'
         schedule: 'co_county_partisan'
         track_set: 'co_county_partisan'
         partisan:
@@ -1307,7 +1824,12 @@ government_types:
           source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
           quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
           citation: 'C.R.S. 1-4-101(3)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-16.pdf'
+            quote: 'it is the duty of the district attorney to file an information in the district court. If the district attorney determines in any such case that an information ought not to be filed, he or she shall file with the clerk of the district court having jurisdiction of the supposed offense a written statement containing his or her reasons, in fact and in law, for not filing an information in the case'
+            citation: 'C.R.S. 16-5-208'
         pay: null
         pay_range: null
         benefits: null
@@ -1349,6 +1871,17 @@ government_types:
           quote: 'the district attorney in every judicial district must receive compensation for their services in an annual amount that is not less than the compensation earned by a full-time district court judge within the state of Colorado at the time the four-year district attorney term begins.'
           citation: 'C.R.S. 20-1-301(1)(a)(VI)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'tue'
+            year_offset: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'A person elected or appointed to an office shall hold office until the successor is elected, qualified, and takes office on the second Tuesday of January, unless otherwise provided by law.'
+          citation: 'C.R.S. 1-1-203'
         schedule: 'co_county_partisan'
         track_set: 'co_county_partisan'
         partisan:
@@ -1356,7 +1889,12 @@ government_types:
           source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
           quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
           citation: 'C.R.S. 1-4-101(3)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-16.pdf'
+            quote: 'it is the duty of the district attorney to file an information in the district court. If the district attorney determines in any such case that an information ought not to be filed, he or she shall file with the clerk of the district court having jurisdiction of the supposed offense a written statement containing his or her reasons, in fact and in law, for not filing an information in the case'
+            citation: 'C.R.S. 16-5-208'
         pay: null
         pay_range: null
         benefits: null
@@ -1398,6 +1936,17 @@ government_types:
           quote: 'the district attorney in every judicial district must receive compensation for their services in an annual amount that is not less than the compensation earned by a full-time district court judge within the state of Colorado at the time the four-year district attorney term begins.'
           citation: 'C.R.S. 20-1-301(1)(a)(VI)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'tue'
+            year_offset: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'A person elected or appointed to an office shall hold office until the successor is elected, qualified, and takes office on the second Tuesday of January, unless otherwise provided by law.'
+          citation: 'C.R.S. 1-1-203'
         schedule: 'co_county_partisan'
         track_set: 'co_county_partisan'
         partisan:
@@ -1405,7 +1954,12 @@ government_types:
           source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
           quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
           citation: 'C.R.S. 1-4-101(3)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-16.pdf'
+            quote: 'it is the duty of the district attorney to file an information in the district court. If the district attorney determines in any such case that an information ought not to be filed, he or she shall file with the clerk of the district court having jurisdiction of the supposed offense a written statement containing his or her reasons, in fact and in law, for not filing an information in the case'
+            citation: 'C.R.S. 16-5-208'
         pay: null
         pay_range: null
         benefits: null
@@ -1447,6 +2001,17 @@ government_types:
           quote: 'the district attorney in every judicial district must receive compensation for their services in an annual amount that is not less than the compensation earned by a full-time district court judge within the state of Colorado at the time the four-year district attorney term begins.'
           citation: 'C.R.S. 20-1-301(1)(a)(VI)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'tue'
+            year_offset: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'A person elected or appointed to an office shall hold office until the successor is elected, qualified, and takes office on the second Tuesday of January, unless otherwise provided by law.'
+          citation: 'C.R.S. 1-1-203'
         schedule: 'co_county_partisan'
         track_set: 'co_county_partisan'
         partisan:
@@ -1454,7 +2019,12 @@ government_types:
           source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
           quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
           citation: 'C.R.S. 1-4-101(3)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-16.pdf'
+            quote: 'it is the duty of the district attorney to file an information in the district court. If the district attorney determines in any such case that an information ought not to be filed, he or she shall file with the clerk of the district court having jurisdiction of the supposed offense a written statement containing his or her reasons, in fact and in law, for not filing an information in the case'
+            citation: 'C.R.S. 16-5-208'
         pay: null
         pay_range: null
         benefits: null
@@ -1496,6 +2066,17 @@ government_types:
           quote: 'the district attorney in every judicial district must receive compensation for their services in an annual amount that is not less than the compensation earned by a full-time district court judge within the state of Colorado at the time the four-year district attorney term begins.'
           citation: 'C.R.S. 20-1-301(1)(a)(VI)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'tue'
+            year_offset: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'A person elected or appointed to an office shall hold office until the successor is elected, qualified, and takes office on the second Tuesday of January, unless otherwise provided by law.'
+          citation: 'C.R.S. 1-1-203'
         schedule: 'co_county_partisan'
         track_set: 'co_county_partisan'
         partisan:
@@ -1503,7 +2084,12 @@ government_types:
           source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
           quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
           citation: 'C.R.S. 1-4-101(3)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-16.pdf'
+            quote: 'it is the duty of the district attorney to file an information in the district court. If the district attorney determines in any such case that an information ought not to be filed, he or she shall file with the clerk of the district court having jurisdiction of the supposed offense a written statement containing his or her reasons, in fact and in law, for not filing an information in the case'
+            citation: 'C.R.S. 16-5-208'
         pay: null
         pay_range: null
         benefits: null
@@ -1545,6 +2131,17 @@ government_types:
           quote: 'the district attorney in every judicial district must receive compensation for their services in an annual amount that is not less than the compensation earned by a full-time district court judge within the state of Colorado at the time the four-year district attorney term begins.'
           citation: 'C.R.S. 20-1-301(1)(a)(VI)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'tue'
+            year_offset: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'A person elected or appointed to an office shall hold office until the successor is elected, qualified, and takes office on the second Tuesday of January, unless otherwise provided by law.'
+          citation: 'C.R.S. 1-1-203'
         schedule: 'co_county_partisan'
         track_set: 'co_county_partisan'
         partisan:
@@ -1552,7 +2149,12 @@ government_types:
           source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
           quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
           citation: 'C.R.S. 1-4-101(3)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-16.pdf'
+            quote: 'it is the duty of the district attorney to file an information in the district court. If the district attorney determines in any such case that an information ought not to be filed, he or she shall file with the clerk of the district court having jurisdiction of the supposed offense a written statement containing his or her reasons, in fact and in law, for not filing an information in the case'
+            citation: 'C.R.S. 16-5-208'
         pay: null
         pay_range: null
         benefits: null
@@ -1594,6 +2196,17 @@ government_types:
           quote: 'the district attorney in every judicial district must receive compensation for their services in an annual amount that is not less than the compensation earned by a full-time district court judge within the state of Colorado at the time the four-year district attorney term begins.'
           citation: 'C.R.S. 20-1-301(1)(a)(VI)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'tue'
+            year_offset: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'A person elected or appointed to an office shall hold office until the successor is elected, qualified, and takes office on the second Tuesday of January, unless otherwise provided by law.'
+          citation: 'C.R.S. 1-1-203'
         schedule: 'co_county_partisan'
         track_set: 'co_county_partisan'
         partisan:
@@ -1601,7 +2214,12 @@ government_types:
           source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
           quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
           citation: 'C.R.S. 1-4-101(3)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-16.pdf'
+            quote: 'it is the duty of the district attorney to file an information in the district court. If the district attorney determines in any such case that an information ought not to be filed, he or she shall file with the clerk of the district court having jurisdiction of the supposed offense a written statement containing his or her reasons, in fact and in law, for not filing an information in the case'
+            citation: 'C.R.S. 16-5-208'
         pay: null
         pay_range: null
         benefits: null
@@ -1643,6 +2261,17 @@ government_types:
           quote: 'the district attorney in every judicial district must receive compensation for their services in an annual amount that is not less than the compensation earned by a full-time district court judge within the state of Colorado at the time the four-year district attorney term begins.'
           citation: 'C.R.S. 20-1-301(1)(a)(VI)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'tue'
+            year_offset: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'A person elected or appointed to an office shall hold office until the successor is elected, qualified, and takes office on the second Tuesday of January, unless otherwise provided by law.'
+          citation: 'C.R.S. 1-1-203'
         schedule: 'co_county_partisan'
         track_set: 'co_county_partisan'
         partisan:
@@ -1650,7 +2279,12 @@ government_types:
           source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
           quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
           citation: 'C.R.S. 1-4-101(3)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-16.pdf'
+            quote: 'it is the duty of the district attorney to file an information in the district court. If the district attorney determines in any such case that an information ought not to be filed, he or she shall file with the clerk of the district court having jurisdiction of the supposed offense a written statement containing his or her reasons, in fact and in law, for not filing an information in the case'
+            citation: 'C.R.S. 16-5-208'
         pay: null
         pay_range: null
         benefits: null
@@ -1692,6 +2326,17 @@ government_types:
           quote: 'the district attorney in every judicial district must receive compensation for their services in an annual amount that is not less than the compensation earned by a full-time district court judge within the state of Colorado at the time the four-year district attorney term begins.'
           citation: 'C.R.S. 20-1-301(1)(a)(VI)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'tue'
+            year_offset: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'A person elected or appointed to an office shall hold office until the successor is elected, qualified, and takes office on the second Tuesday of January, unless otherwise provided by law.'
+          citation: 'C.R.S. 1-1-203'
         schedule: 'co_county_partisan'
         track_set: 'co_county_partisan'
         partisan:
@@ -1699,7 +2344,12 @@ government_types:
           source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
           quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
           citation: 'C.R.S. 1-4-101(3)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-16.pdf'
+            quote: 'it is the duty of the district attorney to file an information in the district court. If the district attorney determines in any such case that an information ought not to be filed, he or she shall file with the clerk of the district court having jurisdiction of the supposed offense a written statement containing his or her reasons, in fact and in law, for not filing an information in the case'
+            citation: 'C.R.S. 16-5-208'
         pay: null
         pay_range: null
         benefits: null
@@ -1741,6 +2391,17 @@ government_types:
           quote: 'the district attorney in every judicial district must receive compensation for their services in an annual amount that is not less than the compensation earned by a full-time district court judge within the state of Colorado at the time the four-year district attorney term begins.'
           citation: 'C.R.S. 20-1-301(1)(a)(VI)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'tue'
+            year_offset: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'A person elected or appointed to an office shall hold office until the successor is elected, qualified, and takes office on the second Tuesday of January, unless otherwise provided by law.'
+          citation: 'C.R.S. 1-1-203'
         schedule: 'co_county_partisan'
         track_set: 'co_county_partisan'
         partisan:
@@ -1748,7 +2409,12 @@ government_types:
           source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
           quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
           citation: 'C.R.S. 1-4-101(3)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-16.pdf'
+            quote: 'it is the duty of the district attorney to file an information in the district court. If the district attorney determines in any such case that an information ought not to be filed, he or she shall file with the clerk of the district court having jurisdiction of the supposed offense a written statement containing his or her reasons, in fact and in law, for not filing an information in the case'
+            citation: 'C.R.S. 16-5-208'
         pay: null
         pay_range: null
         benefits: null
@@ -1790,6 +2456,17 @@ government_types:
           quote: 'the district attorney in every judicial district must receive compensation for their services in an annual amount that is not less than the compensation earned by a full-time district court judge within the state of Colorado at the time the four-year district attorney term begins.'
           citation: 'C.R.S. 20-1-301(1)(a)(VI)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'tue'
+            year_offset: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'A person elected or appointed to an office shall hold office until the successor is elected, qualified, and takes office on the second Tuesday of January, unless otherwise provided by law.'
+          citation: 'C.R.S. 1-1-203'
         schedule: 'co_county_partisan'
         track_set: 'co_county_partisan'
         partisan:
@@ -1797,7 +2474,12 @@ government_types:
           source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
           quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
           citation: 'C.R.S. 1-4-101(3)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-16.pdf'
+            quote: 'it is the duty of the district attorney to file an information in the district court. If the district attorney determines in any such case that an information ought not to be filed, he or she shall file with the clerk of the district court having jurisdiction of the supposed offense a written statement containing his or her reasons, in fact and in law, for not filing an information in the case'
+            citation: 'C.R.S. 16-5-208'
         pay: null
         pay_range: null
         benefits: null
@@ -1841,6 +2523,17 @@ government_types:
           quote: 'the district attorney in every judicial district must receive compensation for their services in an annual amount that is not less than the compensation earned by a full-time district court judge within the state of Colorado at the time the four-year district attorney term begins.'
           citation: 'C.R.S. 20-1-301(1)(a)(VI)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'tue'
+            year_offset: 1
+          source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
+          quote: 'A person elected or appointed to an office shall hold office until the successor is elected, qualified, and takes office on the second Tuesday of January, unless otherwise provided by law.'
+          citation: 'C.R.S. 1-1-203'
         schedule: 'co_county_partisan'
         track_set: 'co_county_partisan'
         partisan:
@@ -1848,7 +2541,12 @@ government_types:
           source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-01.pdf'
           quote: 'All nominations by major political parties for candidates for United States senator, representative in congress, all elective state, district, and county officers, and members of the general assembly shall be made by primary elections;'
           citation: 'C.R.S. 1-4-101(3)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-16.pdf'
+            quote: 'it is the duty of the district attorney to file an information in the district court. If the district attorney determines in any such case that an information ought not to be filed, he or she shall file with the clerk of the district court having jurisdiction of the supposed offense a written statement containing his or her reasons, in fact and in law, for not filing an information in the case'
+            citation: 'C.R.S. 16-5-208'
         pay: null
         pay_range: null
         benefits: null
@@ -1901,7 +2599,12 @@ government_types:
           source_url: 'https://www.denvergov.org/Government/Legislation-and-Transparency/How-City-Government-Works'
           quote: 'A non-partisan elected mayor, auditor, clerk and recorder, and 13-member city council govern Denver.'
           citation: 'City and County of Denver, How City Government Works'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 3
+            source_url: 'https://www.denvergov.org/files/assets/public/v/1/city-council/documents/denvercitycharter.pdf'
+            quote: 'The conduct, management, and control of the registration of voters, and of the holding of elections, canvassing the returns thereof and issuing certificates of election, and of all other matters pertaining to elections in the City and County of Denver shall be vested exclusively in and exercised by the Clerk and Recorder.'
+            citation: 'Denver Charter § 8.1.2 (Elections)'
         pay:
           local: true
         pay_range: null

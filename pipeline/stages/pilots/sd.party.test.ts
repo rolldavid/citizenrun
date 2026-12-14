@@ -7,12 +7,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { sdRules } from '@citizenrun/rules/states/sd';
 import { sdPartyPart } from '@citizenrun/rules/states/sd/party';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
 import type { PartyCommittee } from '../../templates/schema.ts';
-import { fragmentTemplateForTest } from '../../templates/testing.ts';
+import { asWritten, fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
@@ -24,6 +26,7 @@ const TODAY = '2026-12-04';
 const NOW = new Date('2026-12-04T12:00:00.000Z');
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'sd', 'party.yaml');
 const UNITS = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'sd', 'party');
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'sd');
 
 /** Minnehaha County and Pennington County, the two counties of the saved capture. */
 const COUNTIES = [
@@ -251,5 +254,102 @@ describe('South Dakota party family', () => {
       [['party_primary', '2026-01-01', '2026-03-31', '17:00', 'the county auditor']],
       [['party_primary', '2028-01-01', '2028-03-21', '17:00', 'the county auditor']],
     ]);
+  });
+});
+
+// The statute pass (D-941, D-942) on the merged folder data/templates/sd, expanded with the state's
+// module over the family's saved Minnehaha and Pennington counties. Chapters 12-5 and 12-6 fix no day
+// on which a precinct committee member's or a delegate's term begins (12-5-13 states only the length);
+// the qualifications they state are 12-5-4's and 12-6-3.2's. The harness grounds nothing, so every
+// template quote reaches an office as low (PIPE-templates step 5).
+describe('South Dakota statute pass, party', () => {
+  const STATEMENT = 'https://sdlegislature.gov/api/Statutes/12-5-4.html';
+  const PARTY_REGISTRATION = 'https://sdlegislature.gov/api/Statutes/12-6-3.2.html';
+  const RESIDENT = {
+    kind: 'residency',
+    value: 'resident of the precinct',
+    quote: 'Is a resident of the precinct',
+    source_url: STATEMENT,
+    confidence: 'low',
+  };
+  const MEMBER = {
+    kind: 'party_member',
+    value: 'registered as a member of the party named in the statement of candidacy',
+    quote: 'Is registered as a member of the political party named in the statement',
+    source_url: STATEMENT,
+    confidence: 'low',
+  };
+  const AFFILIATED = {
+    kind: 'party_member',
+    value: 'a registered voter affiliated with the party',
+    quote:
+      'No person may sign a declaration of candidacy or be nominated as a political candidate for a party unless that person is a registered voter with that party affiliation.',
+    source_url: PARTY_REGISTRATION,
+    confidence: 'low',
+  };
+  let merged: PilotRun;
+  let mergedCommittee: PartyCommittee;
+
+  beforeAll(async () => {
+    const text = await readTemplateFile(TEMPLATE);
+    mergedCommittee = (parseYaml(text, 'sd') as { party_committee: PartyCommittee })
+      .party_committee;
+    merged = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: sdRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  /** An office's eligibility rows that cite chapters 12-5 and 12-6 of the election code. */
+  function partyChapterRows(slug: string, key: string) {
+    const office = officesOf(merged, key).find((o) => o.slug === slug);
+    return (office?.eligibility ?? []).filter((row) =>
+      /^https:\/\/sdlegislature\.gov\/api\/Statutes\/12-[56]-[\d.]+\.html$/.test(
+        row.source_url ?? '',
+      ),
+    );
+  }
+
+  it('party offices carry their statute fields', () => {
+    // The merged folder holds the fragment's block unchanged.
+    expect(asWritten(mergedCommittee)).toEqual(asWritten(committee));
+    // O-D: no term start on either entry; the committee seats keep 12-5-13's two years.
+    const normalised = merged.template.template.party_committee;
+    expect(
+      normalised.offices.map((o) => [o.key, o.term_start, o.term_years?.value ?? null]),
+    ).toEqual([
+      [COMMITTEE_KEY, null, 2],
+      [DELEGATE_KEY, null, null],
+    ]);
+    expect(
+      normalised.offices.map((o) => [o.key, o.eligibility.map((e) => [e.kind, e.citation])]),
+    ).toEqual([
+      [
+        COMMITTEE_KEY,
+        [
+          ['residency', 'SDCL 12-5-4(1)'],
+          ['party_member', 'SDCL 12-5-4(2)'],
+        ],
+      ],
+      [DELEGATE_KEY, [['party_member', 'SDCL 12-6-3.2']]],
+    ]);
+    let seen = 0;
+    for (const [geoid, county] of COUNTIES) {
+      const key = `party:SD:${geoid}:republican`;
+      for (const office of officesOf(merged, key)) {
+        const committeeSeat =
+          office.title === `${county} Republican Party Precinct Committeeman and Committeewoman`;
+        expect(partyChapterRows(office.slug, key), office.title).toEqual(
+          committeeSeat ? [RESIDENT, MEMBER] : [AFFILIATED],
+        );
+        expect(office.office_type_id, office.title).toBe('party-precinct-committee');
+        expect(office.term_years, office.title).toBe(committeeSeat ? 2 : null);
+        seen += 1;
+      }
+    }
+    expect(seen).toBe(4);
   });
 });

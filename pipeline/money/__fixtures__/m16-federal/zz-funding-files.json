@@ -1,0 +1,47 @@
+{
+  "scopes": [
+    {
+      "scope": "federal",
+      "topic_lines_live": false,
+      "window_rule": "fec_period",
+      "cycles": [2022, 2024, 2026]
+    }
+  ],
+  "form3lThresholds": [
+    { "year": 2025, "threshold_cents": 2330000 },
+    { "year": 2026, "threshold_cents": 2400000 }
+  ],
+  "ldaRegistrants": [
+    {
+      "entity": "fec:C99999701",
+      "registrant_ids": ["31866"],
+      "decided_on": "2026-11-20"
+    }
+  ],
+  "links": [
+    {
+      "person": "bioguide:Z000001",
+      "scope": "federal",
+      "decision": "link",
+      "cycle": 2026,
+      "fec_candidate_id": null,
+      "fec_committee_id": "C99999601",
+      "state_filer_id": null,
+      "link_kind": "leadership_pac",
+      "decided_on": "2026-11-20"
+    }
+  ],
+  "platforms": [
+    {
+      "entity": "fec:C99999801",
+      "basis": "recipient_count",
+      "recipient_count": 1500,
+      "cycle": 2026,
+      "quote": null,
+      "quote_url": null,
+      "read_on": null,
+      "saved_copy_sha256": null,
+      "decided_on": "2026-11-20"
+    }
+  ]
+}

@@ -40,6 +40,13 @@ import { parseCommCosts } from '../sources/fec/comm-costs.ts';
 import { EcParsedRowSchema, parseElectioneering } from '../sources/fec/ec.ts';
 import { parseIeNotices } from '../sources/fec/ie-csv.ts';
 import { parseLeadership } from '../sources/fec/leadership.ts';
+import {
+  LOBBYIST_BUNDLE_COLUMNS,
+  LobbyistBundleRowSchema,
+  lobbyistBundleRecords,
+  parseLobbyistBundle,
+} from '../sources/fec/lobbyist-bundle.ts';
+import type { LobbyistBundleColumns } from '../sources/fec/lobbyist-bundle.ts';
 import { parseLobbyist } from '../sources/fec/lobbyist.ts';
 import { parseCommitteeTxns } from '../sources/fec/oth.ts';
 import {
@@ -79,6 +86,11 @@ export const MONEY_BULK_SCOPE = 'US';
 export type MoneyBulkOptions = {
   readonly datasets: readonly string[] | null;
   readonly cycle: number | null;
+  /**
+   * The columns `fec-lobbyist-bundle` is read with; LOBBYIST_BUNDLE_COLUMNS when absent. Null makes
+   * no request for the dataset and reports it `columns_unrecorded`. Only the integration test sets it.
+   */
+  readonly lobbyistBundleColumns?: LobbyistBundleColumns | null;
 };
 
 /** Every bulk download stops at this size: `oth26.zip` is 219 MB, past the 200 MB default. */
@@ -103,11 +115,14 @@ export const MONEY_BULK_DATASETS = [
   'fec-ec',
   'fec-leadership',
   'fec-lobbyist',
+  'fec-lobbyist-bundle',
 ] as const;
 export type MoneyBulkDataset = (typeof MONEY_BULK_DATASETS)[number];
 
-/** The one dataset with no cycle: read once per run. */
-const UNCYCLED = 'fec-lobbyist' as const;
+/** The datasets with no cycle: each read once per run. */
+const UNCYCLED: readonly MoneyBulkDataset[] = ['fec-lobbyist', 'fec-lobbyist-bundle'];
+/** The Form 3L report totals, read with the columns recorded for them (PIPE-money-3l). */
+const LOBBYIST_BUNDLE = 'fec-lobbyist-bundle' as const;
 /** 08's dataset: kept current with the same conditional request and not parsed here. */
 const UNPARSED = 'fec-weball' as const;
 
@@ -217,6 +232,8 @@ export const MoneyBulkRunReportSchema = z.strictObject({
   bad_position: CountMap,
   not_modified: z.array(z.string().max(60)).max(100),
   carried_over: z.array(z.string().max(60)).max(100),
+  /** A dataset this run did not request, and why: `fec-lobbyist-bundle` with no recorded columns. */
+  datasets_skipped: z.record(z.string().regex(/^[a-z0-9-]+$/), z.enum(['columns_unrecorded'])),
   failures: z
     .array(
       z.strictObject({
@@ -361,7 +378,29 @@ function csvSpec<T extends Readonly<Record<string, unknown>>>(
   };
 }
 
-const SPECS: Readonly<Record<Exclude<MoneyBulkDataset, 'fec-weball'>, Spec>> = {
+/** `fec-lobbyist-bundle` with its columns; the header must equal `recordedFields` when it is not null. */
+function lobbyistBundleSpec(
+  columns: LobbyistBundleColumns,
+  recordedFields: readonly string[] | null,
+): Spec {
+  return {
+    schema: LobbyistBundleRowSchema,
+    parse: async (input, _cycle, counts, sink) => {
+      for await (const row of parseLobbyistBundle(
+        lobbyistBundleRecords(input.body),
+        columns,
+        recordedFields,
+        counts,
+      )) {
+        await sink(row);
+      }
+    },
+  };
+}
+
+type ParsedDataset = Exclude<MoneyBulkDataset, 'fec-weball'>;
+
+const SPECS: Readonly<Record<Exclude<ParsedDataset, typeof LOBBYIST_BUNDLE>, Spec>> = {
   'fec-cm': pipeSpec(CmRowSchema, (lines, cycle, fields, counts) =>
     parseCm(lines, cycle, fields, counts),
   ),
@@ -427,6 +466,8 @@ type RunState = {
   readonly files: { name: string; rows: number; sha256: string }[];
   readonly tempDir: string;
   readonly currentCycle: number;
+  /** The `fec-lobbyist-bundle` reader of this run; null when its columns are not recorded. */
+  readonly lobbyistBundle: Spec | null;
   /** The SUB_IDs of each cycle's `pas2` parse accepted this run. */
   readonly pas2SubIds: Map<number, Set<string>>;
 };
@@ -449,6 +490,7 @@ function emptyReport(): MoneyBulkRunReport {
     bad_position: {},
     not_modified: [],
     carried_over: [],
+    datasets_skipped: {},
     failures: [],
     rss_read: false,
     rss_items: 0,
@@ -478,11 +520,19 @@ function failure(state: RunState, dataset: string, cycle: number | null, reason:
   state.ctx.log.warn('money.bulk_failed', { dataset, cycle, reason });
 }
 
+/** The reader of a parsed dataset in this run; undefined for one this run does not parse. */
+function specOf(state: RunState, dataset: string): Spec | undefined {
+  if (dataset === LOBBYIST_BUNDLE) {
+    return state.lobbyistBundle ?? undefined;
+  }
+  return (SPECS as Readonly<Record<string, Spec | undefined>>)[dataset];
+}
+
 /** Rewrites a dataset's previous parse, unchanged, into this run's output; false when there is none. */
 async function carryOver(state: RunState, dataset: string, cycle: number | null): Promise<boolean> {
   const name = bulkFileName(dataset, cycle);
   const listed = state.previousMeta?.files.find((file) => file.name === name);
-  const spec = (SPECS as Readonly<Record<string, Spec | undefined>>)[dataset];
+  const spec = specOf(state, dataset);
   if (listed === undefined || spec === undefined) {
     return false;
   }
@@ -618,13 +668,16 @@ type Parsed = { rows: TempRows; counts: ReadCounts } | { failed: string };
 /** Parses a stored file into a temporary file; a file of the wrong shape is a failure, never rows. */
 async function parseStored(
   state: RunState,
-  dataset: Exclude<MoneyBulkDataset, 'fec-weball'>,
+  dataset: ParsedDataset,
   cycle: number | null,
   key: string,
   extra: { onSubId?: (subId: string) => void; skipSubIds?: ReadonlySet<string> },
 ): Promise<Parsed> {
-  const fields = state.sources.get(dataset)?.fields;
-  if (fields === undefined) {
+  const spec = specOf(state, dataset);
+  // The Form 3L report totals are read by their recorded columns; their `fields` may be absent.
+  const fields =
+    state.sources.get(dataset)?.fields ?? (dataset === LOBBYIST_BUNDLE ? [] : undefined);
+  if (fields === undefined || spec === undefined) {
     throw new MoneyBulkSourceError(`no verified field list for ${dataset}`);
   }
   const found = await state.ctx.bucket.getStream(key);
@@ -634,13 +687,7 @@ async function parseStored(
   const rows = TempRows.create(state.tempDir, bulkFileName(dataset, cycle));
   const counts = newReadCounts();
   try {
-    await SPECS[dataset].parse(
-      { body: found.body, fields },
-      cycle,
-      counts,
-      (row) => rows.write(row),
-      extra,
-    );
+    await spec.parse({ body: found.body, fields }, cycle, counts, (row) => rows.write(row), extra);
     await rows.end();
     return { rows, counts };
   } catch (error) {
@@ -752,7 +799,7 @@ async function runDataset(
 
 async function parseAndWrite(
   state: RunState,
-  dataset: Exclude<MoneyBulkDataset, 'fec-weball'>,
+  dataset: ParsedDataset,
   cycle: number | null,
   fileKey: string,
   url: string,
@@ -800,7 +847,10 @@ async function parseAndWrite(
     passed: true,
     detail: `${String(rows)} rows after ${String(previous?.rows ?? 0)}`,
   });
-  const spec = SPECS[dataset];
+  const spec = specOf(state, dataset);
+  if (spec === undefined) {
+    throw new MoneyBulkSourceError(`no reader for ${dataset}`);
+  }
   const written = await writeStageRows(
     state.out,
     bulkFileName(dataset, cycle),
@@ -949,6 +999,9 @@ async function runBulk(
   });
 
   const sources = new Map((await loadSources()).map((entry) => [entry.id, entry] as const));
+  const bundleColumns =
+    opts.lobbyistBundleColumns === undefined ? LOBBYIST_BUNDLE_COLUMNS : opts.lobbyistBundleColumns;
+  const bundleFields = sources.get(LOBBYIST_BUNDLE)?.fields;
   const tempDir = await mkdtemp(join(tmpdir(), 'money-bulk-'));
   const state: RunState = {
     ctx,
@@ -963,15 +1016,27 @@ async function runBulk(
     tempDir,
     currentCycle: cycleOfDate(ctx.today),
     pas2SubIds: new Map(),
+    lobbyistBundle:
+      bundleColumns === null
+        ? null
+        : lobbyistBundleSpec(bundleColumns, bundleFields === undefined ? null : [...bundleFields]),
   };
   try {
     for (const cycle of loaded) {
       for (const dataset of MONEY_BULK_DATASETS) {
-        if (dataset === UNCYCLED) continue;
+        if (UNCYCLED.includes(dataset)) continue;
         await runDataset(state, dataset, cycle, selected.has(dataset) && runCycles.has(cycle));
       }
     }
-    await runDataset(state, UNCYCLED, null, selected.has(UNCYCLED));
+    for (const dataset of UNCYCLED) {
+      if (dataset === LOBBYIST_BUNDLE && state.lobbyistBundle === null) {
+        // No recorded columns: no request, no parse and no datasets entry (PIPE-money-3l).
+        report.datasets_skipped[LOBBYIST_BUNDLE] = 'columns_unrecorded';
+        ctx.log.warn('money.bulk_skipped', { dataset, reason: 'columns_unrecorded' });
+        continue;
+      }
+      await runDataset(state, dataset, null, selected.has(dataset));
+    }
   } finally {
     await rm(tempDir, { recursive: true, force: true });
   }

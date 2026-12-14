@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { coRules } from '@citizenrun/rules/states/co';
 import {
   CO_COUNTY_DENVER,
   CO_COUNTY_PARTISAN,
@@ -17,7 +18,9 @@ import {
 } from '@citizenrun/rules/states/co/counties';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
 import type { StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
@@ -436,5 +439,260 @@ describe('Colorado counties fragment', () => {
       ['nonpartisan', '2026-12-16', '2027-01-21'],
       ['write_in', null, '2027-03-22'],
     ]);
+  });
+});
+
+// The statute pass (D-942): powers and term starts of the county offices, read on the merged
+// template (data/templates/co/) and expanded with the composed Colorado module over the same saved
+// units. Every expected value is written by hand from the fragment and the cited sections.
+describe('Colorado statute pass, county', () => {
+  const TITLE = (n: string) =>
+    `https://content.leg.colorado.gov/sites/default/files/images/olls/crs2024-title-${n}.pdf`;
+  const CHARTER =
+    'https://www.denvergov.org/files/assets/public/v/1/city-council/documents/denvercitycharter.pdf';
+  /** C.R.S. 1-1-201 and 1-1-203: the second Tuesday of January next after the election. */
+  const SECOND_TUESDAY_OF_JANUARY = {
+    month: 1,
+    day: null,
+    nth_weekday: { n: 2, weekday: 'tue' },
+    year_offset: 1,
+  };
+  const COMMISSION_POWERS: [string, number, string][] = [
+    ['zoning-land-use', 3, TITLE('30')],
+    ['building-energy-codes', 2, TITLE('30')],
+    ['tax-abatements', 3, TITLE('30')],
+    ['local-wage-labor-standards', 3, TITLE('08')],
+    ['police-jail-budget', 2, TITLE('30')],
+    ['public-health-programs', 2, TITLE('25')],
+    ['local-transport-funding', 2, TITLE('43')],
+    ['property-tax-levy', 2, TITLE('39')],
+    ['public-employee-bargaining', 2, TITLE('30')],
+    ['assessment-appeals', 2, TITLE('39')],
+  ];
+  const TEMPLATE_FOLDER = join(repoRoot(), 'data', 'templates', 'co');
+
+  let merged: StateTemplate;
+  let fourCounties: PilotRun;
+  let denverCity: PilotRun;
+
+  beforeAll(async () => {
+    const text = await readTemplateFile(TEMPLATE_FOLDER);
+    const { officeTypeIds, powerIds } = await loadReferenceIds(repoRoot());
+    const result = validateTemplateText(text, {
+      state: 'CO',
+      officeTypeIds,
+      powerIds,
+      rules: coRules,
+      isFixture: false,
+    });
+    if (!result.ok) {
+      throw new Error(result.errors.map((e) => `${e.path} ${e.message}`).join('\n'));
+    }
+    merged = result.template;
+    const run = async (folder: string) =>
+      runPilotExpansion({
+        templatePath: TEMPLATE_FOLDER,
+        rules: coRules,
+        units: await loadPilotUnits(join(UNITS, folder)),
+        today: TODAY,
+        now: NOW,
+      });
+    fourCounties = await run('four-counties');
+    denverCity = await run('denver');
+  }, 120_000);
+
+  function mergedEntry(key: string) {
+    const found = merged.government_types.flatMap((t) => t.offices).filter((o) => o.key === key);
+    expect(found, key).toHaveLength(1);
+    const [only] = found;
+    if (only === undefined) {
+      throw new Error(`no entry ${key}`);
+    }
+    return only;
+  }
+
+  const byPower = (a: readonly unknown[], b: readonly unknown[]) =>
+    String(a[0]).localeCompare(String(b[0]));
+
+  /**
+   * The power rows the expansion wrote for one office, as `[power, relevance, quote, source]`,
+   * ordered by power id as the stage writes them.
+   */
+  function powerRowsOf(run: PilotRun, unit: string, title: string) {
+    const office = officeTitled(run, unit, title);
+    return run.expand.officePowers
+      .filter((p) => p.office_key === office.slug)
+      .map((p) => [p.power_id, p.relevance, p.quote, p.source_url])
+      .sort(byPower);
+  }
+
+  /** The entry's powers in the same shape and order. */
+  function entryRows(key: string) {
+    return mergedEntry(key)
+      .powers.map((p) => [p.power, p.relevance, p.quote, p.source_url])
+      .sort(byPower);
+  }
+
+  it('statute powers carry their quotes', () => {
+    // Every board of county commissioners carries the same ten sections, in the order written.
+    for (const key of [
+      'county-commission',
+      'county-commission-adams',
+      'county-commission-el-paso',
+      'county-commission-other',
+    ]) {
+      expect(
+        mergedEntry(key).powers.map((p) => [p.power, p.relevance, p.source_url]),
+        key,
+      ).toEqual(COMMISSION_POWERS);
+    }
+    expect(
+      powerRowsOf(fourCounties, GILPIN, 'Gilpin County Board of County Commissioners'),
+    ).toEqual(entryRows('county-commission'));
+    expect(powerRowsOf(fourCounties, ADAMS, 'Adams County Commissioner, District 3')).toEqual(
+      entryRows('county-commission-adams'),
+    );
+    // One office of each other core type of the family, on Gilpin's unit and Denver's.
+    const single: [PilotRun, string, string, string, string, number, string][] = [
+      [fourCounties, GILPIN, 'Gilpin County Sheriff', 'sheriff', 'jail-and-patrol', 3, TITLE('30')],
+      [
+        fourCounties,
+        GILPIN,
+        'Gilpin County Clerk and Recorder',
+        'county-clerk-and-recorder',
+        'election-administration',
+        3,
+        TITLE('01'),
+      ],
+      [
+        fourCounties,
+        GILPIN,
+        'Gilpin County Treasurer',
+        'county-treasurer',
+        'public-fund-investment',
+        2,
+        TITLE('30'),
+      ],
+      [
+        fourCounties,
+        GILPIN,
+        'Gilpin County Assessor',
+        'county-assessor',
+        'property-assessment',
+        3,
+        TITLE('39'),
+      ],
+      [
+        fourCounties,
+        GILPIN,
+        'District Attorney, 1st Judicial District',
+        'district-attorney-1',
+        'charging-decisions',
+        3,
+        TITLE('16'),
+      ],
+      [
+        denverCity,
+        DENVER,
+        'District Attorney, 2nd Judicial District',
+        'district-attorney-2',
+        'charging-decisions',
+        3,
+        TITLE('16'),
+      ],
+      [
+        denverCity,
+        DENVER,
+        'Denver Clerk and Recorder',
+        'denver-clerk-and-recorder',
+        'election-administration',
+        3,
+        CHARTER,
+      ],
+    ];
+    for (const [run, unit, title, key, power, relevance, source] of single) {
+      const rows = powerRowsOf(run, unit, title);
+      expect(
+        rows.map(([id, rel, , url]) => [id, rel, url]),
+        title,
+      ).toEqual([[power, relevance, source]]);
+      expect(rows, title).toEqual(entryRows(key));
+    }
+    // The sheriff's row quotes C.R.S. 30-10-511 itself.
+    expect(powerRowsOf(fourCounties, GILPIN, 'Gilpin County Sheriff')[0]?.[2]).toBe(
+      'the sheriff shall have charge and custody of the jails of the county, and of the prisoners in the jails, and shall supervise them himself or herself or through a deputy or jailer.',
+    );
+    // Every district attorney carries the same section of title 16.
+    const attorneys = merged.government_types
+      .flatMap((t) => t.offices)
+      .filter((o) => o.office_type === 'district-attorney');
+    expect(attorneys).toHaveLength(23);
+    for (const office of attorneys) {
+      expect(
+        office.powers.map((p) => [p.power, p.relevance, p.citation]),
+        office.key,
+      ).toEqual([['charging-decisions', 3, 'C.R.S. 16-5-208']]);
+    }
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The coroner and the surveyor (county-row-other) have no statute power any id names and their
+    // type has no national default, so they have no rows at all.
+    for (const title of ['Gilpin County Coroner', 'Gilpin County Surveyor']) {
+      expect(powerRowsOf(fourCounties, GILPIN, title), title).toEqual([]);
+    }
+    expect(mergedEntry('county-coroner').powers).toEqual([]);
+    expect(mergedEntry('county-surveyor').powers).toEqual([]);
+    // The clerk's list replaces the type's two defaults: election-rules-enforcement, which no county
+    // section grants, is not carried.
+    const clerk = powerRowsOf(fourCounties, GILPIN, 'Gilpin County Clerk and Recorder');
+    expect(clerk.map(([id]) => id)).toEqual(['election-administration']);
+    // A placeholder office carries no powers, whatever its entry lists (PIPE-expand).
+    const placeholder = officesOf(fourCounties, JEFFERSON).filter((o) => o.placeholder);
+    expect(placeholder).toHaveLength(1);
+    expect(
+      fourCounties.expand.officePowers.filter((p) => p.office_key === placeholder[0]?.slug),
+    ).toEqual([]);
+  });
+
+  it('terms start as the law says', () => {
+    // C.R.S. 1-1-201: county officers' terms begin on the second Tuesday of January next after the
+    // election; 1-1-203 the same day for every office the law gives no other.
+    for (const key of [
+      'county-commission',
+      'county-commission-adams',
+      'county-commission-el-paso',
+      'county-commission-other',
+      'county-clerk-and-recorder',
+      'county-treasurer',
+      'county-assessor',
+      'sheriff',
+      'county-coroner',
+      'county-surveyor',
+    ]) {
+      const start = mergedEntry(key).term_start;
+      expect([start?.value, start?.citation, start?.source_url], key).toEqual([
+        SECOND_TUESDAY_OF_JANUARY,
+        'C.R.S. 1-1-201',
+        TITLE('01'),
+      ]);
+    }
+    const sheriff = mergedEntry('sheriff').term_start;
+    // The 2026 general elects the row officers; the terms begin on Tuesday 12 January 2027.
+    expect(sheriff === null ? null : termStartDate(sheriff.value, 2026)).toBe('2027-01-12');
+    for (const n of Array.from({ length: 23 }, (_, i) => i + 1)) {
+      const key = `district-attorney-${String(n)}`;
+      const start = mergedEntry(key).term_start;
+      expect([start?.value, start?.citation], key).toEqual([
+        SECOND_TUESDAY_OF_JANUARY,
+        'C.R.S. 1-1-203',
+      ]);
+    }
+    // The attorneys elected in 2028 take office on Tuesday 9 January 2029.
+    const attorney = mergedEntry('district-attorney-1').term_start;
+    expect(attorney === null ? null : termStartDate(attorney.value, 2028)).toBe('2029-01-09');
+    // Denver's Clerk and Recorder: the city's posted charter predates the amendment that moved the
+    // city's election, so its term start is not written.
+    expect(mergedEntry('denver-clerk-and-recorder').term_start).toBeNull();
   });
 });

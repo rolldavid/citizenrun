@@ -1,0 +1,349 @@
+import { users } from '@citizenrun/db';
+import { idAt, insertPost, insertUpload, insertUser } from '@citizenrun/db/testing';
+import {
+  ERROR_CODES,
+  KillSwitchesSchema,
+  LEGAL_VERSIONS,
+  ModerateTextPayloadSchema,
+} from '@citizenrun/shared';
+import type { ErrorCode, KillSwitches } from '@citizenrun/shared';
+import { eq, sql } from 'drizzle-orm';
+import { describe, expect, it } from 'vitest';
+import { createTestApp } from '../testing/app.ts';
+import type { TestApp } from '../testing/app.ts';
+import { signIn } from '../testing/auth.ts';
+import { queuedJobs } from '../testing/jobs.ts';
+import type { TestAuth, TestResponse } from '../testing/request.ts';
+
+// TEST-flags (CTL-56): each kill switch, turned off as the admin toggle (E-ADM-39) writes
+// its app_flags row, refuses its action on the server once the 30-second flag cache has passed,
+// and GET /v1/me carries the switch off with its message.
+
+const SECOND_MS = 1000;
+const DAY_MS = 24 * 60 * 60 * SECOND_MS;
+// The server flag helper's cache (T-app_flags).
+const FLAG_CACHE_MS = 30_000;
+const IOS = 'ios/1.4.0';
+const WEB = 'web/1.4.0';
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+const POST_VIDEO = {
+  kind: 'video',
+  purpose: 'post',
+  contentType: 'video/mp4',
+  size: 5_000_000,
+} as const;
+const POST_PHOTO = {
+  kind: 'photo',
+  purpose: 'post',
+  contentType: 'image/jpeg',
+  size: 500_000,
+} as const;
+
+type FlagKey =
+  'signups_open' | 'posting_open' | 'uploads_open' | 'web_video_open' | 'ai_screening_on';
+
+// Each request comes from an address of its own (TEST-NET-3), so no per-address window is shared.
+let nextHost = 1;
+function freshIp(): string {
+  const ip = `203.0.113.${String(nextHost)}`;
+  nextHost = (nextHost % 254) + 1;
+  return ip;
+}
+
+type Member = { id: string; auth: TestAuth; cookie: TestAuth };
+
+/** An onboarded user `ageMs` old, signed in by bearer (an ios phone) and by cookie (the web). */
+async function member(testApp: TestApp, ageMs = 30 * DAY_MS): Promise<Member> {
+  const { db, clock } = testApp.deps;
+  const createdAt = new Date(clock.now().getTime() - ageMs);
+  const user = await insertUser(db, { createdAt, onboardedAt: createdAt });
+  return {
+    id: user.id,
+    auth: await signIn(db, user, 'bearer'),
+    cookie: await signIn(db, user, 'cookie'),
+  };
+}
+
+/** The admin toggle's write of E-ADM-39, by a factory admin, bound to the test clock. */
+async function setFlag(
+  testApp: TestApp,
+  adminId: string,
+  key: FlagKey,
+  enabled: boolean,
+  message: string | null,
+): Promise<void> {
+  const now = testApp.deps.clock.now();
+  await testApp.deps.db.execute(
+    sql`update app_flags
+        set enabled = ${enabled}, message = ${message}, updated_by = ${adminId}::uuid,
+            updated_at = ${now.toISOString()}::timestamptz
+        where key = ${key}`,
+  );
+}
+
+async function expectRefused(response: TestResponse, code: ErrorCode): Promise<void> {
+  expect(response.status).toBe(ERROR_CODES[code].status);
+  expect(response.headers.get('x-request-id')).toMatch(UUID_PATTERN);
+  expect(await response.json()).toEqual({
+    error: { code, message: ERROR_CODES[code].message, fields: expect.any(Object) },
+  });
+}
+
+async function createPost(testApp: TestApp, viewer: Member): Promise<TestResponse> {
+  const upload = await insertUpload(testApp.deps.db, { userId: viewer.id, purpose: 'post' });
+  return testApp.request.post('/v1/posts', {
+    auth: viewer.auth,
+    client: IOS,
+    ip: freshIp(),
+    body: {
+      id: idAt(testApp.deps.clock.now()),
+      caption: 'Fixture caption.',
+      media: [{ uploadKey: upload.key }],
+    },
+  });
+}
+
+async function createComment(
+  testApp: TestApp,
+  viewer: Member,
+  postId: string,
+): Promise<TestResponse> {
+  return testApp.request.post(`/v1/posts/${postId}/comments`, {
+    auth: viewer.auth,
+    client: IOS,
+    ip: freshIp(),
+    body: { body: 'Fixture comment.' },
+  });
+}
+
+async function createUpload(
+  testApp: TestApp,
+  auth: TestAuth,
+  body: Record<string, unknown>,
+  client: string,
+): Promise<TestResponse> {
+  return testApp.request.post('/v1/uploads', { auth, client, ip: freshIp(), body });
+}
+
+/** A sign-up through the email code (E-AUTH-01 and E-AUTH-02) for an address with no account. */
+async function signUp(testApp: TestApp, email: string): Promise<TestResponse> {
+  const started = await testApp.request.post('/v1/auth/email/start', {
+    client: IOS,
+    ip: freshIp(),
+    body: { email },
+  });
+  expect(started.status).toBe(200);
+  const { pendingToken } = await started.json<{ pendingToken: string }>();
+  const code = testApp.fakes.mailer.codeFor(email) ?? '';
+  expect(code).toMatch(/^[0-9]{6}$/);
+  return testApp.request.post('/v1/auth/email/verify', {
+    client: IOS,
+    ip: freshIp(),
+    body: {
+      pendingToken,
+      code,
+      signup: {
+        age: { method: 'none', sourceTier: null },
+        agreements: {
+          termsVersion: LEGAL_VERSIONS.terms,
+          contentPolicyVersion: LEGAL_VERSIONS.content_policy,
+          privacyPolicyVersion: LEGAL_VERSIONS.privacy_policy,
+        },
+        state: 'TX',
+      },
+    },
+  });
+}
+
+async function accountCount(testApp: TestApp, email: string): Promise<number> {
+  const rows = await testApp.deps.db
+    .select({ id: users.id })
+    .from(users)
+    .where(eq(users.email, email));
+  return rows.length;
+}
+
+/** GET /v1/me's text and its `flags`. */
+async function meFlags(
+  testApp: TestApp,
+  viewer: Member,
+): Promise<{ text: string; flags: KillSwitches; keys: string[] }> {
+  const response = await testApp.request.get('/v1/me', {
+    auth: viewer.auth,
+    client: IOS,
+    ip: freshIp(),
+  });
+  expect(response.status).toBe(200);
+  const text = await response.text();
+  const parsed = JSON.parse(text) as { flags: unknown }; // checked by the schema below
+  return {
+    text,
+    flags: KillSwitchesSchema.parse(parsed.flags),
+    keys: Object.keys(parsed.flags as Record<string, unknown>).sort(), // an object the schema admitted
+  };
+}
+
+type SwitchCase = {
+  key: FlagKey;
+  /** The key of `Me.flags` that carries the switch; null for a switch `Me` never sends. */
+  meKey: keyof KillSwitches | null;
+  /** While the switch is off: its action is refused, and what it does not stop goes on. */
+  whileOff: (viewer: Member) => Promise<void>;
+  /** Once it is on again: the action is accepted. */
+  whenOn: (viewer: Member) => Promise<void>;
+};
+
+let nextAddress = 1;
+function freshAddress(): string {
+  const address = `fixture.signup.${String(nextAddress)}@example.test`;
+  nextAddress += 1;
+  return address;
+}
+
+function switchCases(testApp: TestApp, postId: string): SwitchCase[] {
+  return [
+    {
+      key: 'signups_open',
+      meKey: 'signupsOpen',
+      whileOff: async () => {
+        const email = freshAddress();
+        await expectRefused(await signUp(testApp, email), 'signups_closed');
+        expect(await accountCount(testApp, email)).toBe(0);
+      },
+      whenOn: async () => {
+        const email = freshAddress();
+        expect((await signUp(testApp, email)).status).toBe(200);
+        expect(await accountCount(testApp, email)).toBe(1);
+      },
+    },
+    {
+      key: 'posting_open',
+      meKey: 'postingOpen',
+      whileOff: async (viewer) => {
+        await expectRefused(await createPost(testApp, viewer), 'posting_paused');
+        await expectRefused(await createComment(testApp, viewer, postId), 'posting_paused');
+      },
+      whenOn: async (viewer) => {
+        expect((await createPost(testApp, viewer)).status).toBe(201);
+        expect((await createComment(testApp, viewer, postId)).status).toBe(201);
+      },
+    },
+    {
+      key: 'uploads_open',
+      meKey: 'uploadsOpen',
+      whileOff: async (viewer) => {
+        await expectRefused(
+          await createUpload(testApp, viewer.auth, POST_PHOTO, IOS),
+          'uploads_paused',
+        );
+        await expectRefused(
+          await createUpload(testApp, viewer.cookie, POST_VIDEO, WEB),
+          'uploads_paused',
+        );
+      },
+      whenOn: async (viewer) => {
+        expect((await createUpload(testApp, viewer.auth, POST_PHOTO, IOS)).status).toBe(201);
+      },
+    },
+    {
+      key: 'web_video_open',
+      meKey: 'webVideoOpen',
+      whileOff: async (viewer) => {
+        await expectRefused(
+          await createUpload(testApp, viewer.cookie, POST_VIDEO, WEB),
+          'web_video_paused',
+        );
+        // A phone's video and a web photo are still accepted.
+        expect((await createUpload(testApp, viewer.auth, POST_VIDEO, IOS)).status).toBe(201);
+        expect((await createUpload(testApp, viewer.cookie, POST_PHOTO, WEB)).status).toBe(201);
+      },
+      whenOn: async (viewer) => {
+        expect((await createUpload(testApp, viewer.cookie, POST_VIDEO, WEB)).status).toBe(201);
+      },
+    },
+    {
+      // The API refuses nothing: a new account's caption is still taken and queued for screening,
+      // and the worker makes no AI call while the switch is off (its own suite). Me never sends it.
+      key: 'ai_screening_on',
+      meKey: null,
+      whileOff: async () => {
+        const fresh = await member(testApp, DAY_MS);
+        const response = await createPost(testApp, fresh);
+        expect(response.status).toBe(201);
+        const post = await response.json<{ id: string }>();
+        const screens = (await queuedJobs(testApp.deps.db, 'moderate.text')).map((job) =>
+          ModerateTextPayloadSchema.parse(job.data),
+        );
+        expect(screens).toContainEqual({
+          kind: 'caption',
+          targetId: post.id,
+          reason: 'new_account',
+        });
+      },
+      whenOn: async (viewer) => {
+        expect((await createPost(testApp, viewer)).status).toBe(201);
+      },
+    },
+  ];
+}
+
+const ME_KEYS = ['dmsOpen', 'postingOpen', 'signupsOpen', 'uploadsOpen', 'webVideoOpen'];
+
+describe('the kill switches', () => {
+  it('kill switches', async () => {
+    const testApp = await createTestApp();
+    const { db, clock } = testApp.deps;
+    const admin = await insertUser(db, { role: 'admin' });
+    const viewer = await member(testApp);
+    const post = await insertPost(db, { caption: 'Fixture post.' });
+
+    for (const entry of switchCases(testApp, post.id)) {
+      const message = `Fixture pause of ${entry.key}.`;
+      await setFlag(testApp, admin.id, entry.key, false, message);
+      clock.advance(FLAG_CACHE_MS);
+
+      await entry.whileOff(viewer);
+
+      const me = await meFlags(testApp, viewer);
+      expect(me.keys, entry.key).toEqual(ME_KEYS);
+      for (const key of ME_KEYS) {
+        const state = me.flags[key as keyof KillSwitches]; // one of the five keys checked above
+        if (key === entry.meKey) {
+          expect(state, entry.key).toEqual({ enabled: false, message });
+        } else {
+          expect(state, `${entry.key}: ${key}`).toEqual({ enabled: true, message: null });
+        }
+      }
+      if (entry.meKey === null) {
+        // The switch and its message are not in Me at all.
+        expect(me.text).not.toContain(message);
+      }
+
+      await setFlag(testApp, admin.id, entry.key, true, null);
+      clock.advance(FLAG_CACHE_MS);
+      await entry.whenOn(viewer);
+      if (entry.meKey !== null) {
+        expect((await meFlags(testApp, viewer)).flags[entry.meKey]).toEqual({
+          enabled: true,
+          message: null,
+        });
+      }
+    }
+  });
+
+  it('cache', async () => {
+    const testApp = await createTestApp();
+    const { db, clock } = testApp.deps;
+    const admin = await insertUser(db, { role: 'admin' });
+    const viewer = await member(testApp);
+
+    // An accepted post loads the flag cache at the clock's current time.
+    expect((await createPost(testApp, viewer)).status).toBe(201);
+    await setFlag(testApp, admin.id, 'posting_open', false, 'Fixture pause.');
+
+    clock.advance(FLAG_CACHE_MS - 1);
+    expect((await createPost(testApp, viewer)).status).toBe(201);
+    clock.advance(1);
+    await expectRefused(await createPost(testApp, viewer), 'posting_paused');
+  });
+});

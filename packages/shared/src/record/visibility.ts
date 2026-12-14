@@ -14,7 +14,13 @@ type PersonRecordCoverage =
 
 /** The switches, scope rules and money scopes a request reads once (the record context). */
 export type RecordContext = {
-  switches: { fundingOn: boolean; recordsOn: boolean; topicLinesOn: boolean };
+  /** `disclosuresOn` is `disclosures_on`; a context built without it reads it as off. */
+  switches: {
+    fundingOn: boolean;
+    recordsOn: boolean;
+    topicLinesOn: boolean;
+    disclosuresOn?: boolean;
+  };
   /** Keyed by record scope: `US` and state codes. */
   scopeRules: ReadonlyMap<string, { lists: 'on' | 'off'; directions: 'on' | 'off' }>;
   /** Keyed by money scope: `federal` and, later, state codes. */
@@ -58,6 +64,11 @@ export function replyShown(
   candidateToolsOn: boolean,
 ): boolean {
   return recordShownForScope(ctx, recordScope) && candidateToolsOn;
+}
+
+/** A person's disclosures and ethics documents: `disclosures_on` is on and the person resolved. */
+export function documentsShown(ctx: RecordContext, personResolved: boolean): boolean {
+  return ctx.switches.disclosuresOn === true && personResolved;
 }
 
 /** True when `funding_on` is on and the money scope has at least one loaded cycle. */

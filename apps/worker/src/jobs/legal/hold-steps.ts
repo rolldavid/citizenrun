@@ -1,0 +1,531 @@
+import { GetObjectCommand } from '@aws-sdk/client-s3';
+import { createHash } from 'node:crypto';
+import { createReadStream } from 'node:fs';
+import { mkdir, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import {
+  AUTOMATIC_ADMIN_ID,
+  authIdentities,
+  comments,
+  legalHolds,
+  postMedia,
+  posts,
+  recordSystemAdminAction,
+  uploads,
+  users,
+} from '@citizenrun/db';
+import type { Db, Enqueue, Tx } from '@citizenrun/db';
+import { VIDEO_MAX_BYTES_WEB, assertNever } from '@citizenrun/shared';
+import type { JobPayload } from '@citizenrun/shared';
+import { avatarUserPrefix, postPrefix } from '@citizenrun/shared/storage';
+import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm';
+import type { JobContext } from '../../context.ts';
+import { deleteKeys, headObject, listKeys, putObject } from '../../lib/bucket-ops.ts';
+import { applyRepostCounter } from '../../lib/media/decide-post.ts';
+import { downloadToFile } from '../../lib/media/video-io.ts';
+import type { Bucket } from '../../lib/storage.ts';
+
+// The steps of J-legal.hold (D-281), in its order: remove the item from every surface, collect its
+// objects, copy and verify each into the `legal` bucket before deleting it from `media`, snapshot
+// the account, then one transaction for the hold row, the silent suspension, the audit row and the
+// jobs. Nothing here hands out a link to an object, logs a key or sends material anywhere.
+
+export const NIL_ADMIN_ID = AUTOMATIC_ADMIN_ID; // T-admin_actions: the nil admin id
+
+/** The largest object an item can hold: a web video original. */
+const HELD_OBJECT_MAX_BYTES = VIDEO_MAX_BYTES_WEB;
+
+const DAY_MS = 86_400_000;
+
+/** What a hold names; a message hold arrives with the messages. */
+export type HoldTarget = { type: 'post' | 'post_media' | 'comment' | 'user'; id: string };
+
+/** What step 2 found: the hold's user, and the post or comment it moved to `removed`, if any. */
+export type HoldRemoval = {
+  userId: string | null;
+  removedPostId: string | null;
+  removedCommentId: string | null;
+};
+
+/** `legal_holds.user_snapshot` (02 section 4.3, D-281). */
+export type LegalHoldSnapshot = {
+  user: { id: string; handle: string | null; email: string | null; created_at: string } | null;
+  identities: { provider: string; subject: string }[];
+  uploads: {
+    id: string;
+    key: string;
+    content_type: string;
+    bytes: number | null;
+    sha256: string | null;
+    created_at: string;
+  }[];
+  content: { caption: string | null } | { body: string } | { bio: string | null } | null;
+};
+
+/** The copy read back from `legal` differs from the source; the job is retried. */
+export class HoldCopyMismatchError extends Error {
+  override readonly name = 'HoldCopyMismatchError';
+
+  constructor() {
+    super('The held copy does not match its source.');
+  }
+}
+
+const NOTHING_REMOVED: HoldRemoval = { userId: null, removedPostId: null, removedCommentId: null };
+
+/** `holds/<hold id>/`, the prefix of a hold's objects in the `legal` bucket (L-object-keys). */
+export function holdPrefix(holdId: string): string {
+  return `holds/${holdId}/`;
+}
+
+// The post's comment counters for one comment, moved by `delta`: the ranked one only for an author
+// 7 days old at the comment's time (T-posts).
+async function moveCommentCounters(tx: Tx, commentId: string, delta: 1 | -1): Promise<void> {
+  await tx.execute(
+    sql`update posts p
+        set comment_count = p.comment_count + ${delta},
+            ranked_comment_count = p.ranked_comment_count
+              + ${delta} * (c.created_at >= u.created_at + interval '7 days')::int
+        from comments c join users u on u.id = c.author_id
+        where c.id = ${commentId}::uuid and p.id = c.post_id`,
+  );
+}
+
+async function removePost(tx: Tx, postId: string, now: Date): Promise<HoldRemoval> {
+  const [post] = await tx.execute<{
+    author_id: string;
+    status: string;
+    kind: string;
+    repost_of: string | null;
+  }>(
+    sql`select author_id, status, kind, repost_of from posts where id = ${postId}::uuid for update`,
+    'objects',
+  );
+  if (post === undefined) {
+    return NOTHING_REMOVED;
+  }
+  if (post.status === 'removed' || post.status === 'failed') {
+    return { userId: post.author_id, removedPostId: null, removedCommentId: null };
+  }
+  await tx.update(posts).set({ status: 'removed', removedAt: now }).where(eq(posts.id, postId));
+  // A live repost leaves its original's counters (L-moderation-apply's statement, INV-61).
+  if (post.status === 'live' && post.kind === 'repost' && post.repost_of !== null) {
+    await applyRepostCounter(tx, postId, -1);
+  }
+  return { userId: post.author_id, removedPostId: postId, removedCommentId: null };
+}
+
+async function removeComment(tx: Tx, commentId: string, now: Date): Promise<HoldRemoval> {
+  const [comment] = await tx.execute<{ author_id: string; status: string }>(
+    sql`select author_id, status from comments where id = ${commentId}::uuid for update`,
+    'objects',
+  );
+  if (comment === undefined) {
+    return NOTHING_REMOVED;
+  }
+  if (comment.status === 'removed') {
+    return { userId: comment.author_id, removedPostId: null, removedCommentId: null };
+  }
+  await tx
+    .update(comments)
+    .set({ status: 'removed', removedAt: now })
+    .where(eq(comments.id, commentId));
+  if (comment.status === 'live') {
+    await moveCommentCounters(tx, commentId, -1);
+  }
+  return { userId: comment.author_id, removedPostId: null, removedCommentId: commentId };
+}
+
+/**
+ * Step 2: removes the item from every surface in `tx`. A post, or a post media item's post, that
+ * is not already `removed` or `failed` becomes `removed` (a live repost lowers its original's
+ * counters); a comment not already `removed` becomes `removed` (a live one lowers its post's
+ * counters). A user target changes nothing here. Returns the hold's user and what moved.
+ */
+export async function removeHoldTarget(
+  tx: Tx,
+  target: HoldTarget,
+  now: Date,
+): Promise<HoldRemoval> {
+  switch (target.type) {
+    case 'post':
+      return removePost(tx, target.id, now);
+    case 'post_media': {
+      const [media] = await tx
+        .select({ postId: postMedia.postId })
+        .from(postMedia)
+        .where(eq(postMedia.id, target.id));
+      return media === undefined ? NOTHING_REMOVED : removePost(tx, media.postId, now);
+    }
+    case 'comment':
+      return removeComment(tx, target.id, now);
+    case 'user': {
+      const [user] = await tx.select({ id: users.id }).from(users).where(eq(users.id, target.id));
+      return { userId: user?.id ?? null, removedPostId: null, removedCommentId: null };
+    }
+    default:
+      return assertNever(target.type);
+  }
+}
+
+async function listedKeys(media: Bucket, prefix: string): Promise<string[]> {
+  const keys: string[] = [];
+  for await (const item of listKeys(media, prefix)) {
+    keys.push(item.key);
+  }
+  return keys;
+}
+
+// The listed objects of each media row and the originals of their uploads not yet deleted.
+async function mediaObjects(
+  db: Db,
+  media: Bucket,
+  rows: readonly { id: string; postId: string; uploadId: string | null }[],
+): Promise<{ keys: string[]; uploadIds: string[] }> {
+  const keys: string[] = [];
+  for (const row of rows) {
+    keys.push(...(await listedKeys(media, `${postPrefix(row.postId)}${row.id}/`)));
+  }
+  const ids = rows.flatMap((row) => (row.uploadId === null ? [] : [row.uploadId]));
+  if (ids.length === 0) {
+    return { keys, uploadIds: [] };
+  }
+  const originals = await db
+    .select({ id: uploads.id, key: uploads.key })
+    .from(uploads)
+    .where(and(inArray(uploads.id, ids), isNull(uploads.objectDeletedAt)))
+    .orderBy(asc(uploads.id));
+  return {
+    keys: [...keys, ...originals.map((upload) => upload.key)],
+    uploadIds: originals.map((upload) => upload.id),
+  };
+}
+
+/**
+ * Step 3: the `media` keys a hold copies and the uploads whose originals are among them. A post:
+ * every object under `posts/<post id>/<media id>/` of each media row, and the originals of their
+ * uploads not yet deleted; a post media item: the same for that row only; a user: every object
+ * under `avatars/<user id>/` and every original of the user's uploads not yet deleted; a comment:
+ * none.
+ */
+export async function collectHoldObjects(
+  db: Db,
+  media: Bucket,
+  target: HoldTarget,
+): Promise<{ keys: string[]; uploadIds: string[] }> {
+  switch (target.type) {
+    case 'post': {
+      const rows = await db
+        .select({ id: postMedia.id, postId: postMedia.postId, uploadId: postMedia.uploadId })
+        .from(postMedia)
+        .where(eq(postMedia.postId, target.id))
+        .orderBy(asc(postMedia.position));
+      return mediaObjects(db, media, rows);
+    }
+    case 'post_media': {
+      const rows = await db
+        .select({ id: postMedia.id, postId: postMedia.postId, uploadId: postMedia.uploadId })
+        .from(postMedia)
+        .where(eq(postMedia.id, target.id));
+      return mediaObjects(db, media, rows);
+    }
+    case 'user': {
+      const avatars = await listedKeys(media, avatarUserPrefix(target.id));
+      // index: uploads_user
+      const originals = await db
+        .select({ id: uploads.id, key: uploads.key })
+        .from(uploads)
+        .where(and(eq(uploads.userId, target.id), isNull(uploads.objectDeletedAt)))
+        .orderBy(asc(uploads.id));
+      return {
+        keys: [...avatars, ...originals.map((upload) => upload.key)],
+        uploadIds: originals.map((upload) => upload.id),
+      };
+    }
+    case 'comment':
+      return { keys: [], uploadIds: [] };
+    default:
+      return assertNever(target.type);
+  }
+}
+
+function isAsyncIterable(value: unknown): value is AsyncIterable<Uint8Array | string> {
+  return typeof value === 'object' && value !== null && Symbol.asyncIterator in value;
+}
+
+/**
+ * Step 4 for one object: copies `key` from `media` to `legal` at `holds/<holdId>/<key>` through a
+ * scratch file, checks the copy's length and SHA-256 against the source, and only then deletes the
+ * key from `media`. `already_held` when `legal` has it and `media` no longer does; `missing` when
+ * neither has it (logged with the hold id only). A mismatch throws HoldCopyMismatchError, so the
+ * job is retried and `media` keeps the object. The read back from `legal` here is the only read of
+ * that bucket in the code base (D-491).
+ */
+export async function copyAndVerify(
+  ctx: JobContext,
+  holdId: string,
+  key: string,
+): Promise<'copied' | 'already_held' | 'missing'> {
+  const legal = ctx.storage.legal;
+  if (legal === null) {
+    throw new Error('legal bucket not configured');
+  }
+  const media = ctx.storage.media;
+  const heldKey = `${holdPrefix(holdId)}${key}`;
+  const absent = async (): Promise<'already_held' | 'missing'> => {
+    if ((await headObject(legal, heldKey, ctx.signal)) !== null) {
+      return 'already_held';
+    }
+    ctx.log.warn('legal.hold.object_missing', { holdId });
+    return 'missing';
+  };
+  const source = await headObject(media, key, ctx.signal);
+  if (source === null) {
+    return absent();
+  }
+  const dir = join(tmpdir(), 'legal', ctx.job.id);
+  const file = join(dir, 'object');
+  try {
+    await mkdir(dir, { recursive: true });
+    const read = await downloadToFile(media, key, file, HELD_OBJECT_MAX_BYTES, ctx.signal);
+    if (read === null) {
+      return await absent();
+    }
+    await putObject(
+      legal,
+      heldKey,
+      createReadStream(file),
+      { contentType: source.contentType ?? 'application/octet-stream', contentLength: read.bytes },
+      ctx.signal,
+    );
+    const head = await headObject(legal, heldKey, ctx.signal);
+    if (head === null || head.size !== read.bytes) {
+      throw new HoldCopyMismatchError();
+    }
+    const copy = await legal.client.send(
+      new GetObjectCommand({ Bucket: legal.bucket, Key: heldKey }),
+      { abortSignal: ctx.signal },
+    );
+    const body: unknown = copy.Body;
+    const hash = createHash('sha256');
+    if (body !== undefined && body !== null) {
+      if (!isAsyncIterable(body)) {
+        throw new TypeError('The object body is not a stream.');
+      }
+      for await (const chunk of body) {
+        hash.update(typeof chunk === 'string' ? Buffer.from(chunk) : chunk);
+      }
+    }
+    if (hash.digest('hex') !== read.sha256) {
+      throw new HoldCopyMismatchError();
+    }
+    await deleteKeys(media, [key], { signal: ctx.signal });
+    return 'copied';
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}
+
+/** Marks an original copied into `legal` as gone from `media` (D-075: it is no longer processed). */
+export async function markOriginalHeld(db: Db, uploadId: string, now: Date): Promise<void> {
+  await db
+    .update(uploads)
+    .set({ objectDeletedAt: now })
+    .where(and(eq(uploads.id, uploadId), isNull(uploads.objectDeletedAt)));
+}
+
+async function targetText(db: Db, target: HoldTarget): Promise<LegalHoldSnapshot['content']> {
+  switch (target.type) {
+    case 'post': {
+      const [post] = await db
+        .select({ caption: posts.caption })
+        .from(posts)
+        .where(eq(posts.id, target.id));
+      return post === undefined ? null : { caption: post.caption };
+    }
+    case 'post_media': {
+      const [post] = await db
+        .select({ caption: posts.caption })
+        .from(postMedia)
+        .innerJoin(posts, eq(posts.id, postMedia.postId))
+        .where(eq(postMedia.id, target.id));
+      return post === undefined ? null : { caption: post.caption };
+    }
+    case 'comment': {
+      const [comment] = await db
+        .select({ body: comments.body })
+        .from(comments)
+        .where(eq(comments.id, target.id));
+      return comment === undefined ? null : { body: comment.body };
+    }
+    case 'user': {
+      const [user] = await db.select({ bio: users.bio }).from(users).where(eq(users.id, target.id));
+      return user === undefined ? null : { bio: user.bio };
+    }
+    default:
+      return assertNever(target.type);
+  }
+}
+
+/**
+ * Step 5: the account and upload metadata as it stands, and the target's text (a post's caption,
+ * a comment's body, a user's bio). It goes into `legal_holds.user_snapshot` and nowhere else.
+ */
+export async function buildUserSnapshot(
+  db: Db,
+  userId: string | null,
+  uploadIds: readonly string[],
+  target: HoldTarget,
+): Promise<LegalHoldSnapshot> {
+  const [user] =
+    userId === null
+      ? []
+      : await db
+          .select({
+            id: users.id,
+            handle: users.handle,
+            email: users.email,
+            createdAt: users.createdAt,
+          })
+          .from(users)
+          .where(eq(users.id, userId));
+  const identities =
+    userId === null
+      ? []
+      : await db
+          .select({ provider: authIdentities.provider, subject: authIdentities.subject })
+          .from(authIdentities)
+          .where(eq(authIdentities.userId, userId))
+          .orderBy(asc(authIdentities.provider), asc(authIdentities.subject));
+  const held =
+    uploadIds.length === 0
+      ? []
+      : await db
+          .select({
+            id: uploads.id,
+            key: uploads.key,
+            contentType: uploads.contentType,
+            bytes: uploads.bytes,
+            sha256: uploads.sha256,
+            createdAt: uploads.createdAt,
+          })
+          .from(uploads)
+          .where(inArray(uploads.id, [...uploadIds]))
+          .orderBy(asc(uploads.id));
+  return {
+    user:
+      user === undefined
+        ? null
+        : {
+            id: user.id,
+            handle: user.handle,
+            email: user.email,
+            created_at: user.createdAt.toISOString(),
+          },
+    identities,
+    uploads: held.map((upload) => ({
+      id: upload.id,
+      key: upload.key,
+      content_type: upload.contentType,
+      bytes: upload.bytes,
+      sha256: upload.sha256,
+      created_at: upload.createdAt.toISOString(),
+    })),
+    content: await targetText(db, target),
+  };
+}
+
+/**
+ * Step 6, in `tx`: the hold row, expiring LEGAL_HOLD_DAYS after `now`; the account suspended with
+ * reason `legal` and no notice (an earlier `suspended_at` kept; a `deleting` account left to its
+ * deletion, D-407), a user target's avatar keys cleared; the `legal_hold.create` audit row; one
+ * `replay.log` job per change, carrying that row's id; and for a CyberTipline report the
+ * `cybertip_task` alert.
+ */
+export async function recordHold(
+  tx: Tx,
+  enqueue: Enqueue,
+  input: {
+    payload: JobPayload<'legal.hold'>;
+    target: HoldTarget;
+    removal: HoldRemoval;
+    snapshot: LegalHoldSnapshot;
+    objectKeys: readonly string[];
+    days: number;
+    now: Date;
+  },
+): Promise<void> {
+  const { payload, target, removal, now } = input;
+  const userId = removal.userId;
+  await tx.insert(legalHolds).values({
+    id: payload.holdId,
+    reason: payload.reason,
+    status: 'active',
+    targetType: payload.targetType,
+    targetId: payload.targetId,
+    userId,
+    userSnapshot: input.snapshot,
+    objectKeys: [...input.objectKeys],
+    expiresAt: new Date(now.getTime() + input.days * DAY_MS),
+    createdBy: payload.adminId,
+    createdAt: now,
+  });
+  let suspended = false;
+  if (userId !== null) {
+    const [user] = await tx.execute<{ status: string }>(
+      sql`select status from users where id = ${userId}::uuid for update`,
+      'objects',
+    );
+    if (user !== undefined && (user.status === 'active' || user.status === 'suspended')) {
+      suspended = user.status === 'active';
+      await tx
+        .update(users)
+        .set({
+          status: 'suspended',
+          suspendedAt: sql`coalesce(${users.suspendedAt}, ${now.toISOString()}::timestamptz)`,
+          suspendedReason: 'legal',
+          ...(target.type === 'user' ? { avatarKey: null, avatarPendingKey: null } : {}),
+        })
+        .where(eq(users.id, userId));
+    }
+  }
+  const adminActionId = await recordSystemAdminAction(tx, {
+    adminId: payload.adminId ?? NIL_ADMIN_ID,
+    action: 'legal_hold.create',
+    target: { type: payload.targetType, id: payload.targetId, hold_id: payload.holdId },
+  });
+  if (suspended && userId !== null) {
+    await enqueue(
+      'replay.log',
+      { kind: 'user_suspended', targetId: userId, adminActionId, reason: 'legal' },
+      { tx },
+    );
+  }
+  if (removal.removedPostId !== null) {
+    await enqueue(
+      'replay.log',
+      { kind: 'post_removed', targetId: removal.removedPostId, adminActionId, reason: null },
+      { tx },
+    );
+  }
+  if (removal.removedCommentId !== null) {
+    await enqueue(
+      'replay.log',
+      { kind: 'comment_removed', targetId: removal.removedCommentId, adminActionId, reason: null },
+      { tx },
+    );
+  }
+  if (payload.reason === 'ncmec_report') {
+    await enqueue(
+      'notify.event',
+      {
+        event: 'admin_alert',
+        kind: 'cybertip_task',
+        subjectType: 'legal_hold',
+        subjectId: payload.holdId,
+      },
+      { tx },
+    );
+  }
+}

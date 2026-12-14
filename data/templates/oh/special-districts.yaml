@@ -79,8 +79,19 @@ special_districts:
         schedule: 'oh_swcd'
         track_set: 'oh_swcd'
         partisan: null
-        powers: []
-        pay: null
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-940.06'
+            quote: 'The board of supervisors of a soil and water conservation district have the following powers in addition to its other powers: (A) To conduct surveys, investigations, and research relating to the character of soil erosion, floodwater and sediment damages, and the preventive and control measures and works of improvement for flood prevention and the conservation, development, utilization, and disposal of water needed within the district, and to publish the results of those surveys, investigations, or research, provided that no district shall initiate any research program except in cooperation or after consultation with the Ohio agricultural research and development center; (B) To develop plans for the conservation of soil resources, for the control and prevention of soil erosion, and for works of improvement for flood prevention and the conservation, development, utilization, and disposal of water within the district, and to publish those plans and information;'
+            citation: 'R.C. 940.06(B)'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-940.05'
+          quote: "A supervisor shall receive no compensation for the supervisor's services, except when both of the following occur:"
+          citation: 'R.C. 940.05(B)'
         pay_range: null
         benefits: null
         eligibility: []
@@ -225,8 +236,19 @@ special_districts:
         schedule: 'oh_swcd'
         track_set: 'oh_swcd'
         partisan: null
-        powers: []
-        pay: null
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://codes.ohio.gov/ohio-revised-code/section-940.06'
+            quote: 'The board of supervisors of a soil and water conservation district have the following powers in addition to its other powers: (A) To conduct surveys, investigations, and research relating to the character of soil erosion, floodwater and sediment damages, and the preventive and control measures and works of improvement for flood prevention and the conservation, development, utilization, and disposal of water needed within the district, and to publish the results of those surveys, investigations, or research, provided that no district shall initiate any research program except in cooperation or after consultation with the Ohio agricultural research and development center; (B) To develop plans for the conservation of soil resources, for the control and prevention of soil erosion, and for works of improvement for flood prevention and the conservation, development, utilization, and disposal of water within the district, and to publish those plans and information;'
+            citation: 'R.C. 940.06(B)'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://codes.ohio.gov/ohio-revised-code/section-940.05'
+          quote: "A supervisor shall receive no compensation for the supervisor's services, except when both of the following occur:"
+          citation: 'R.C. 940.05(B)'
         pay_range: null
         benefits: null
         eligibility: []

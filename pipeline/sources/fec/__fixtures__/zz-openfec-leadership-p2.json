@@ -1,0 +1,22 @@
+{
+  "api_version": "1.0",
+  "pagination": { "count": 5, "page": 2, "pages": 2, "per_page": 3, "is_count_exact": true },
+  "results": [
+    {
+      "committee_id": "C99999103",
+      "name": "ZZ FORM1 PAC",
+      "designation": "D",
+      "committee_type": "Q",
+      "cycles": [2026],
+      "sponsor_candidate_ids": null
+    },
+    {
+      "committee_id": "C99999107",
+      "name": "ZZ REVIEWED PAC",
+      "designation": "D",
+      "committee_type": "Q",
+      "cycles": [2026],
+      "sponsor_candidate_ids": ["S6ZZ00002"]
+    }
+  ]
+}

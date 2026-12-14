@@ -46,6 +46,11 @@ statewide:
       quote: 'hold office for four years beginning on the first Monday of January next after their election;'
       citation: 'Utah Const. art. VII, sec. 1(2)(a)'
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://le.utah.gov/xcode/ArticleVII/UC_AVII_S1_1800010118000101.html'
+      quote: 'hold office for four years beginning on the first Monday of January next after their election;'
+      citation: 'Utah Const. art. VII, sec. 1(2)(a)'
     schedule: 'ut_state_executive'
     track_set: 'ut_qpp'
     partisan:
@@ -53,7 +58,27 @@ statewide:
       source_url: 'https://le.utah.gov/xcode/ArticleVII/UC_AVII_S2_1800010118000101.html'
       quote: 'In the election the names of the candidates for Governor and Lieutenant Governor for each political party shall appear together on the ballot and the votes cast for a candidate for Governor shall be considered as also cast for the candidate for Lieutenant Governor.'
       citation: 'Utah Const. art. VII, sec. 2(2)'
-    powers: []
+    powers:
+      - power: 'oil-gas-permits'
+        relevance: 1
+        source_url: 'https://le.utah.gov/xcode/Title40/Chapter6/C40-6-S4_2025050720250507.html'
+        quote: 'The board shall consist of seven members appointed by the governor with the advice and consent of the Senate in accordance with Title 63G, Chapter 24, Part 2, Vacancies.'
+        citation: 'Utah Code 40-6-4(2)(a) (the Board of Oil, Gas, and Mining)'
+      - power: 'pension-investment'
+        relevance: 1
+        source_url: 'https://le.utah.gov/xcode/Title49/Chapter11/C49-11-S202_2020051220200512.html'
+        quote: 'Four board members, with experience in investments or banking, shall be appointed by the governor from the general public.'
+        citation: 'Utah Code 49-11-202(1)(a) (the Utah State Retirement Board)'
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://le.utah.gov/xcode/ArticleVII/UC_AVII_S8_1800010118000101.html'
+        quote: "If the bill is approved, the governor shall sign it, and thereupon it shall become a law. If the bill is disapproved, it shall be returned with the governor's objections to the house in which it originated."
+        citation: 'Utah Const. art. VII, sec. 8(1)'
+      - power: 'utility-rates'
+        relevance: 1
+        source_url: 'https://le.utah.gov/xcode/Title54/Chapter1/C54-1-S1.5_2023120120240208.html'
+        quote: 'The commission shall be composed of three members appointed by the governor with the advice and consent of the Senate and in accordance with Title 63G, Chapter 24, Part 2, Vacancies.'
+        citation: 'Utah Code 54-1-1.5(1) (the Public Service Commission)'
     pay: null
     pay_range: null
     benefits: null
@@ -106,6 +131,11 @@ statewide:
       quote: 'hold office for four years beginning on the first Monday of January next after their election;'
       citation: 'Utah Const. art. VII, sec. 1(2)(a)'
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://le.utah.gov/xcode/ArticleVII/UC_AVII_S1_1800010118000101.html'
+      quote: 'hold office for four years beginning on the first Monday of January next after their election;'
+      citation: 'Utah Const. art. VII, sec. 1(2)(a)'
     schedule: 'ut_state_executive'
     track_set: 'ut_qpp'
     partisan:
@@ -113,7 +143,17 @@ statewide:
       source_url: 'https://le.utah.gov/xcode/ArticleVII/UC_AVII_S2_1800010118000101.html'
       quote: 'In the election the names of the candidates for Governor and Lieutenant Governor for each political party shall appear together on the ballot and the votes cast for a candidate for Governor shall be considered as also cast for the candidate for Lieutenant Governor.'
       citation: 'Utah Const. art. VII, sec. 2(2)'
-    powers: []
+    powers:
+      - power: 'election-administration'
+        relevance: 2
+        source_url: 'https://le.utah.gov/xcode/Title67/Chapter1A/C67-1a-S2_2026050620260506.html'
+        quote: 'As the chief election officer, the lieutenant governor shall: (i) exercise oversight, and general supervisory authority, over all elections; (ii) exercise direct authority over the conduct of elections for federal, state, and multicounty officers and statewide or multicounty ballot propositions and any recounts involving those races;'
+        citation: 'Utah Code 67-1a-2(2)(a)'
+      - power: 'election-rules-enforcement'
+        relevance: 2
+        source_url: 'https://le.utah.gov/xcode/Title20A/Chapter11/C20A-11-S206_2025050720250507.html'
+        quote: 'The lieutenant governor shall disqualify a state office candidate and inform the county clerk and other appropriate election officials that the state office candidate is disqualified if the state office candidate fails to file an interim report described in Subsections 20A-11-204(2)(b) through (d) within 24 hours after the deadline for filing the report.'
+        citation: 'Utah Code 20A-11-206(3)(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -171,6 +211,11 @@ statewide:
       quote: 'hold office for four years beginning on the first Monday of January next after their election;'
       citation: 'Utah Const. art. VII, sec. 1(2)(a)'
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://le.utah.gov/xcode/ArticleVII/UC_AVII_S1_1800010118000101.html'
+      quote: 'hold office for four years beginning on the first Monday of January next after their election;'
+      citation: 'Utah Const. art. VII, sec. 1(2)(a)'
     schedule: 'ut_state_executive'
     track_set: 'ut_qpp'
     partisan:
@@ -178,7 +223,12 @@ statewide:
       source_url: 'https://le.utah.gov/xcode/Title20A/Chapter9/C20A-9-S403_2026050620260506.html'
       quote: "Each registered political party that chooses to have the names of the registered political party's candidates for elective office featured with party affiliation on the ballot at a regular general election shall comply with the requirements of this section and shall nominate the registered political party's candidates for elective office in the manner described in this section."
       citation: 'Utah Code 20A-9-403(1)(b)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 2
+        source_url: 'https://le.utah.gov/xcode/Title67/Chapter5/C67-5-S1_2025110620251206.html'
+        quote: 'The attorney general may review investigation results de novo and file criminal charges, if warranted, in any case involving a first degree felony, if:'
+        citation: 'Utah Code 67-5-1(2)(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -236,6 +286,11 @@ statewide:
       quote: 'hold office for four years beginning on the first Monday of January next after their election;'
       citation: 'Utah Const. art. VII, sec. 1(2)(a)'
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://le.utah.gov/xcode/ArticleVII/UC_AVII_S1_1800010118000101.html'
+      quote: 'hold office for four years beginning on the first Monday of January next after their election;'
+      citation: 'Utah Const. art. VII, sec. 1(2)(a)'
     schedule: 'ut_state_executive'
     track_set: 'ut_qpp'
     partisan:
@@ -296,6 +351,11 @@ statewide:
       quote: 'hold office for four years beginning on the first Monday of January next after their election;'
       citation: 'Utah Const. art. VII, sec. 1(2)(a)'
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+      source_url: 'https://le.utah.gov/xcode/ArticleVII/UC_AVII_S1_1800010118000101.html'
+      quote: 'hold office for four years beginning on the first Monday of January next after their election;'
+      citation: 'Utah Const. art. VII, sec. 1(2)(a)'
     schedule: 'ut_state_executive'
     track_set: 'ut_qpp'
     partisan:
@@ -303,7 +363,17 @@ statewide:
       source_url: 'https://le.utah.gov/xcode/Title20A/Chapter9/C20A-9-S403_2026050620260506.html'
       quote: "Each registered political party that chooses to have the names of the registered political party's candidates for elective office featured with party affiliation on the ballot at a regular general election shall comply with the requirements of this section and shall nominate the registered political party's candidates for elective office in the manner described in this section."
       citation: 'Utah Code 20A-9-403(1)(b)'
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 2
+        source_url: 'https://le.utah.gov/xcode/Title49/Chapter11/C49-11-S202_2020051220200512.html'
+        quote: 'One board member shall be the state treasurer.'
+        citation: 'Utah Code 49-11-202(1)(d) (the Utah State Retirement Board)'
+      - power: 'public-fund-investment'
+        relevance: 3
+        source_url: 'https://le.utah.gov/xcode/Title67/Chapter4/C67-4-S1_2019051420190514.html'
+        quote: "unless otherwise provided by law, invest all funds delivered into the state treasurer's custody according to the procedures and requirements of Title 51, Chapter 7, State Money Management Act"
+        citation: 'Utah Code 67-4-1(1)(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -347,6 +417,11 @@ legislature:
       quote: 'Their term of office shall be four years from the first day of January next after their election.'
       citation: 'Utah Const. art. VI, sec. 4(2)'
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: 'https://le.utah.gov/xcode/ArticleVI/UC_AVI_S4_1800010118000101.html'
+      quote: 'Their term of office shall be four years from the first day of January next after their election.'
+      citation: 'Utah Const. art. VI, sec. 4(2)'
     partisan:
       value: true
       source_url: 'https://le.utah.gov/xcode/Title20A/Chapter9/C20A-9-S403_2026050620260506.html'
@@ -388,6 +463,11 @@ legislature:
         source_url: 'https://le.utah.gov/xcode/ArticleVI/UC_AVI_S6_1800010118000101.html'
         quote: 'No person holding any public office of profit or trust under authority of the United States, or of this State, shall be a member of the Legislature:'
         citation: 'Utah Const. art. VI, sec. 6'
+      - kind: 'outside_employment_ban'
+        value: 'during the term, may not be appointed or elected to a civil office of profit under Utah created, or whose pay was raised, during that term'
+        source_url: 'https://le.utah.gov/xcode/ArticleVI/UC_AVI_S7_2020051220210101.html'
+        quote: 'No member of the Legislature, during the term for which the member was elected, shall be appointed or elected to any civil office of profit under this State, which shall have been created, or the emoluments of which shall have been increased, during the term for which the member was elected.'
+        citation: 'Utah Const. art. VI, sec. 7'
   - office_type: 'state-house'
     title: 'Utah State Representative, District {label}'
     seats_per_district: null
@@ -402,6 +482,11 @@ legislature:
       quote: 'Their term of office shall be two years from the first day of January next after their election.'
       citation: 'Utah Const. art. VI, sec. 3(2)'
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+      source_url: 'https://le.utah.gov/xcode/ArticleVI/UC_AVI_S3_1800010118000101.html'
+      quote: 'Their term of office shall be two years from the first day of January next after their election.'
+      citation: 'Utah Const. art. VI, sec. 3(2)'
     partisan:
       value: true
       source_url: 'https://le.utah.gov/xcode/Title20A/Chapter9/C20A-9-S403_2026050620260506.html'
@@ -443,6 +528,11 @@ legislature:
         source_url: 'https://le.utah.gov/xcode/ArticleVI/UC_AVI_S6_1800010118000101.html'
         quote: 'No person holding any public office of profit or trust under authority of the United States, or of this State, shall be a member of the Legislature:'
         citation: 'Utah Const. art. VI, sec. 6'
+      - kind: 'outside_employment_ban'
+        value: 'during the term, may not be appointed or elected to a civil office of profit under Utah created, or whose pay was raised, during that term'
+        source_url: 'https://le.utah.gov/xcode/ArticleVI/UC_AVI_S7_2020051220210101.html'
+        quote: 'No member of the Legislature, during the term for which the member was elected, shall be appointed or elected to any civil office of profit under this State, which shall have been created, or the emoluments of which shall have been increased, during the term for which the member was elected.'
+        citation: 'Utah Const. art. VI, sec. 7'
 federal:
   us_house:
     partisan:

@@ -6,6 +6,9 @@
 # are selected by the committee itself at its organizational meeting (1-3-103(1)(c)), not at the
 # caucus, so they are no office of this fragment. The election calendar that lists the caucus dates
 # is on a host whose terms refuse automated reading, so no calendar page is listed here.
+# A committeeperson takes office immediately after the caucus (1-3-102(2)(d)), whose day each
+# county central committee fixes within a window of the first week of March (1-3-102(1)(a)(I)),
+# so no entry has a term-start rule: the code fixes no calendar day (O-D).
 schema_version: 1
 state: CO
 party_committee:
@@ -86,7 +89,7 @@ party_committee:
       roster_url: null
     # Delegates to the county assembly, elected at the same caucus; the number from each precinct
     # follows the procedure the party's bylaws or rules establish (1-3-103(9)(a)), so no count is
-    # written.
+    # written. Who may be a delegate is 1-4-602(5)'s definition.
     - key: county-assembly-delegate
       office_type: party-precinct-committee
       applies_to: null
@@ -111,7 +114,22 @@ party_committee:
       pay: null
       pay_range: null
       benefits: null
-      eligibility: []
+      eligibility:
+        - kind: residency
+          value: resident of the precinct for twenty-two days before the caucus
+          source_url: https://olls.info/crs/crs2026-title-01.htm
+          quote: 'As used in this section, "delegate" means a person who is a registered elector, has been a resident of the precinct for twenty-two days prior to the caucus, and has been affiliated with the political party holding the caucus for at least twenty-two days, as shown in the statewide voter registration system;'
+          citation: C.R.S. 1-4-602(5)
+        - kind: registered_voter
+          value: registered elector
+          source_url: https://olls.info/crs/crs2026-title-01.htm
+          quote: 'As used in this section, "delegate" means a person who is a registered elector, has been a resident of the precinct for twenty-two days prior to the caucus, and has been affiliated with the political party holding the caucus for at least twenty-two days, as shown in the statewide voter registration system;'
+          citation: C.R.S. 1-4-602(5)
+        - kind: party_member
+          value: affiliated with the party holding the caucus for at least twenty-two days
+          source_url: https://olls.info/crs/crs2026-title-01.htm
+          quote: 'As used in this section, "delegate" means a person who is a registered elector, has been a resident of the precinct for twenty-two days prior to the caucus, and has been affiliated with the political party holding the caucus for at least twenty-two days, as shown in the statewide voter registration system;'
+          citation: C.R.S. 1-4-602(5)
       job_restrictions: []
       district: null
       wikidata_position: null

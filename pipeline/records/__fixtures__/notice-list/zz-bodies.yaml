@@ -1,0 +1,37 @@
+# DATA-records-bodies (fixture)
+- key: us-house
+  name: Fixture House
+  tier: congress
+  scope: US
+  state: null
+  office_type_ids: [us-house]
+  jurisdiction: null
+  legistar_client: null
+  source: voteview
+  screen: null
+  clerk_contact_url: https://clerk.example.test/contact
+  coverage: votes
+  coverage_reason: null
+  stage_target: directed
+  window_from: 2023-01-03
+  minutes_url: null
+  official_hosts: [clerk.example.test]
+  sort: 10
+- key: zz-house
+  name: Fixture State House
+  tier: state
+  scope: ZZ
+  state: ZZ
+  office_type_ids: [state-house]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: 'on'
+  clerk_contact_url: null
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2023-01-01
+  minutes_url: null
+  official_hosts: [legislature.example.test]
+  sort: 30

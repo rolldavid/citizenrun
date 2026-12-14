@@ -6,12 +6,25 @@ on:
     - cron: '41 5 * * *' # daily: known, people (D-945); housekeeping on Mondays
     - cron: '13 4 1 * *' # monthly: coops, registration, budgets (D-942)
     - cron: '29 7 * * *' # daily before the nightly bundle: pay registers and statute pages (D-945)
+    - cron: '29 8 * * *' # daily before the nightly bundle: finance report deadlines and campaign links (D-945)
   workflow_dispatch:
     inputs:
       command:
         description: Job to run
         type: choice
-        options: [base, known, coops, people, housekeeping, lean, registration, budgets, pay]
+        options:
+          [
+            base,
+            known,
+            coops,
+            people,
+            housekeeping,
+            lean,
+            registration,
+            budgets,
+            pay,
+            finance-links,
+          ]
         default: base
       states:
         description: State codes separated by commas, or all
@@ -92,6 +105,15 @@ jobs:
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 120
+    # The nation's union of the state boundaries runs in a scratch database on this PostGIS server.
+    services:
+      postgres:
+        image: postgis/postgis:17-3.7@sha256:d09654ba11d2a091e220e561c32b17ad00b0858045bc29741e7bcedcd9c4ee60
+        env: { POSTGRES_DB: citizenrun, POSTGRES_USER: citizenrun, POSTGRES_PASSWORD: citizenrun }
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U citizenrun -d citizenrun" --health-interval 10s
+          --health-timeout 5s --health-retries 10 --shm-size 512m
     env:
       DATA_BUCKET: ${{ vars.DATA_BUCKET }}
       DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
@@ -104,6 +126,10 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
+      # The PostgreSQL 17 client, so psql matches the server.
+      - run: sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+      - run: sudo apt-get install -y --no-install-recommends postgresql-client-17
+      - run: echo /usr/lib/postgresql/17/bin >> "$GITHUB_PATH"
       - run: pnpm run pipeline base --state US
 
   lean:
@@ -149,6 +175,10 @@ jobs:
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 180
+    container: mcr.microsoft.com/playwright:v1.65.1-noble
+    defaults:
+      run:
+        shell: bash
     env:
       DATA_BUCKET: ${{ vars.DATA_BUCKET }}
       DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
@@ -157,6 +187,7 @@ jobs:
       DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
       PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
       PIPELINE_HOST_DAILY_CAP: '0'
+      PIPELINE_BROWSER: '1'
       STATES: ${{ inputs.states || 'all' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -213,6 +244,10 @@ jobs:
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 300
+    container: mcr.microsoft.com/playwright:v1.65.1-noble
+    defaults:
+      run:
+        shell: bash
     env:
       DATA_BUCKET: ${{ vars.DATA_BUCKET }}
       DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
@@ -221,6 +256,7 @@ jobs:
       DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
       PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
       PIPELINE_HOST_DAILY_CAP: '0'
+      PIPELINE_BROWSER: '1'
       STATES: ${{ inputs.states || 'all' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -232,6 +268,10 @@ jobs:
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 120
+    container: mcr.microsoft.com/playwright:v1.65.1-noble
+    defaults:
+      run:
+        shell: bash
     env:
       DATA_BUCKET: ${{ vars.DATA_BUCKET }}
       DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
@@ -240,6 +280,7 @@ jobs:
       DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
       PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
       PIPELINE_HOST_DAILY_CAP: '0'
+      PIPELINE_BROWSER: '1'
       STATES: ${{ inputs.states || 'all' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -253,6 +294,10 @@ jobs:
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 300
+    container: mcr.microsoft.com/playwright:v1.65.1-noble
+    defaults:
+      run:
+        shell: bash
     env:
       DATA_BUCKET: ${{ vars.DATA_BUCKET }}
       DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
@@ -261,6 +306,7 @@ jobs:
       DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
       PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
       PIPELINE_HOST_DAILY_CAP: '0'
+      PIPELINE_BROWSER: '1'
       STATES: ${{ inputs.states || 'all' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -275,6 +321,33 @@ jobs:
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 180
+    container: mcr.microsoft.com/playwright:v1.65.1-noble
+    defaults:
+      run:
+        shell: bash
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      PIPELINE_HOST_DAILY_CAP: '0'
+      PIPELINE_BROWSER: '1'
+      STATES: ${{ inputs.states || 'all' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - run: pnpm run pipeline pay --state "$STATES" --fetch
+
+  # The finance report deadlines of every state, with a conditional request of each statute and
+  # calendar page, then the campaign websites and their own donate and volunteer links. The plan
+  # writes the states of each stage; finance-links runs one job per state of either (D-1006).
+  finance-links-plan:
+    if: vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '29 8 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'finance-links'))
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 15
     env:
       DATA_BUCKET: ${{ vars.DATA_BUCKET }}
       DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
@@ -284,7 +357,53 @@ jobs:
       PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
       PIPELINE_HOST_DAILY_CAP: '0'
       STATES: ${{ inputs.states || 'all' }}
+    outputs:
+      states: ${{ steps.plan.outputs.states }}
+      finance: ${{ steps.plan.outputs.finance }}
+      links: ${{ steps.plan.outputs.links }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
-      - run: pnpm run pipeline pay --state "$STATES" --fetch
+      # The matrix is the union of both stages' states; each step runs only for its own stage's.
+      - id: plan
+        run: |
+          pnpm run pipeline finance-reports --state "$STATES" --plan-out "$RUNNER_TEMP/finance.json"
+          pnpm run pipeline campaign-links --state "$STATES" --plan-out "$RUNNER_TEMP/links.json"
+          echo "finance=$(jq -c .states "$RUNNER_TEMP/finance.json")" >> "$GITHUB_OUTPUT"
+          echo "links=$(jq -c .states "$RUNNER_TEMP/links.json")" >> "$GITHUB_OUTPUT"
+          echo "states=$(jq -cn --slurpfile f "$RUNNER_TEMP/finance.json" --slurpfile l "$RUNNER_TEMP/links.json" '$f[0].states + $l[0].states | unique')" >> "$GITHUB_OUTPUT"
+
+  finance-links:
+    needs: finance-links-plan
+    if: vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '29 8 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'finance-links')) && needs.finance-links-plan.outputs.states != '[]'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 180
+    container: mcr.microsoft.com/playwright:v1.65.1-noble
+    defaults:
+      run:
+        shell: bash
+    strategy:
+      matrix:
+        state: ${{ fromJSON(needs.finance-links-plan.outputs.states) }}
+      max-parallel: 4
+      fail-fast: false
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      PIPELINE_HOST_DAILY_CAP: '0'
+      PIPELINE_BROWSER: '1'
+      STATES: ${{ inputs.states || 'all' }}
+      FEC_API_KEY: ${{ secrets.FEC_API_KEY }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - if: ${{ contains(fromJSON(needs.finance-links-plan.outputs.finance), matrix.state) }}
+        run: pnpm run pipeline finance-reports --state "${{ matrix.state }}"
+      # The links step runs even when the reports step failed.
+      - if: ${{ !cancelled() && contains(fromJSON(needs.finance-links-plan.outputs.links), matrix.state) }}
+        run: pnpm run pipeline campaign-links --state "${{ matrix.state }}"

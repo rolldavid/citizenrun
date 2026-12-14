@@ -45,6 +45,17 @@ statewide:
       source_url: 'https://sdlegislature.gov/api/Statutes/0N-4-2.html'
       quote: 'Commencing with the 1974 general election, no person shall be elected to more than two consecutive terms as Governor or as lieutenant governor.'
       citation: 'S.D. Const. art. IV, § 2'
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://sdlegislature.gov/api/Statutes/3-1-2.html'
+      quote: 'Except as otherwise expressly provided, all state, district, and county officers shall qualify and enter upon the duties of their office on the first Monday of January succeeding their election or within twenty days thereafter.'
+      citation: 'SDCL 3-1-2'
     schedule: 'sd_gubernatorial'
     track_set: 'sd_partisan'
     partisan:
@@ -52,7 +63,22 @@ statewide:
       source_url: 'https://sdlegislature.gov/api/Statutes/12-6-4.html'
       quote: "a candidate for nomination or election to any office, other than a presidential election, may not have the candidate's name printed on the official primary election ballot of the candidate's political party, unless a petition has been filed on the candidate's behalf after December thirty-first, but before five p.m. local time on the third Tuesday of March before the date of the primary election."
       citation: 'SDCL 12-6-4'
-    powers: []
+    powers:
+      - power: 'oil-gas-permits'
+        relevance: 1
+        source_url: 'https://sdlegislature.gov/api/Statutes/1-41-19.html'
+        quote: 'The Board of Minerals and Environment consists of nine members appointed by the Governor, not all of whom may be from the same political party.'
+        citation: 'SDCL 1-41-19'
+      - power: 'state-education-policy'
+        relevance: 1
+        source_url: 'https://sdlegislature.gov/api/Statutes/1-45-6.1.html'
+        quote: 'The South Dakota Board of Education Standards shall consist of seven members. The members shall be appointed by the Governor with the advice and consent of the Senate.'
+        citation: 'SDCL 1-45-6.1'
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://sdlegislature.gov/api/Statutes/0N-4-4.html'
+        quote: 'Whenever the Legislature is in session, any bill presented to the Governor for signature shall become law when the Governor signs the bill or fails to veto the bill within five days, not including Saturdays, Sundays, or holidays, of presentation.'
+        citation: 'S.D. Const. art. IV, § 4'
     pay: null
     pay_range: null
     benefits: null
@@ -109,10 +135,26 @@ statewide:
       source_url: 'https://sdlegislature.gov/api/Statutes/0N-4-2.html'
       quote: 'Commencing with the 1974 general election, no person shall be elected to more than two consecutive terms as Governor or as lieutenant governor.'
       citation: 'S.D. Const. art. IV, § 2'
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://sdlegislature.gov/api/Statutes/3-1-2.html'
+      quote: 'Except as otherwise expressly provided, all state, district, and county officers shall qualify and enter upon the duties of their office on the first Monday of January succeeding their election or within twenty days thereafter.'
+      citation: 'SDCL 3-1-2'
     schedule: 'sd_running_mate'
     track_set: 'sd_no_filing'
     partisan: null
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 1
+        source_url: 'https://sdlegislature.gov/api/Statutes/0N-4-5.html'
+        quote: 'The lieutenant governor shall be president of the senate but shall have no vote unless the senators be equally divided.'
+        citation: 'S.D. Const. art. IV, § 5'
     pay: null
     pay_range: null
     benefits: null
@@ -169,6 +211,17 @@ statewide:
       source_url: 'https://sdlegislature.gov/api/Statutes/0N-4-7.html'
       quote: 'Commencing with the 1992 general election, no person may be elected to more than two consecutive terms as attorney general, secretary of state, auditor, treasurer, or commissioner of school and public lands.'
       citation: 'S.D. Const. art. IV, § 7'
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://sdlegislature.gov/api/Statutes/3-1-2.html'
+      quote: 'Except as otherwise expressly provided, all state, district, and county officers shall qualify and enter upon the duties of their office on the first Monday of January succeeding their election or within twenty days thereafter.'
+      citation: 'SDCL 3-1-2'
     schedule: 'sd_convention'
     track_set: 'sd_convention'
     partisan:
@@ -176,7 +229,17 @@ statewide:
       source_url: 'https://sdlegislature.gov/api/Statutes/12-5-21.html'
       quote: 'In a year when the Governor is to be elected, the delegates selected to participate in the state convention shall nominate candidates for attorney general, secretary of state, state auditor, state treasurer, commissioner of school and public lands, and public utilities commissioner.'
       citation: 'SDCL 12-5-21'
-    powers: []
+    powers:
+      - power: 'election-administration'
+        relevance: 2
+        source_url: 'https://sdlegislature.gov/api/Statutes/12-4-37.html'
+        quote: 'The secretary of state shall establish and maintain a computerized system for maintaining and utilizing the voter registration file.'
+        citation: 'SDCL 12-4-37'
+      - power: 'election-rules-enforcement'
+        relevance: 2
+        source_url: 'https://sdlegislature.gov/api/Statutes/12-27-29.1.html'
+        quote: 'In addition to any other penalty or relief provided under this chapter, the secretary of state, may impose a civil penalty for the failure to timely file any statement, amendment, or correction required to be filed by this chapter.'
+        citation: 'SDCL 12-27-29.1'
     pay: null
     pay_range: null
     benefits: null
@@ -218,6 +281,17 @@ statewide:
       source_url: 'https://sdlegislature.gov/api/Statutes/0N-4-7.html'
       quote: 'Commencing with the 1992 general election, no person may be elected to more than two consecutive terms as attorney general, secretary of state, auditor, treasurer, or commissioner of school and public lands.'
       citation: 'S.D. Const. art. IV, § 7'
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://sdlegislature.gov/api/Statutes/3-1-2.html'
+      quote: 'Except as otherwise expressly provided, all state, district, and county officers shall qualify and enter upon the duties of their office on the first Monday of January succeeding their election or within twenty days thereafter.'
+      citation: 'SDCL 3-1-2'
     schedule: 'sd_convention'
     track_set: 'sd_convention'
     partisan:
@@ -225,7 +299,12 @@ statewide:
       source_url: 'https://sdlegislature.gov/api/Statutes/12-5-21.html'
       quote: 'In a year when the Governor is to be elected, the delegates selected to participate in the state convention shall nominate candidates for attorney general, secretary of state, state auditor, state treasurer, commissioner of school and public lands, and public utilities commissioner.'
       citation: 'SDCL 12-5-21'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 2
+        source_url: 'https://sdlegislature.gov/api/Statutes/1-11-1.html'
+        quote: 'When requested by the Governor or either branch of the Legislature, or whenever, in the judgment of the attorney general, the welfare of the state demands, to appear for the state and prosecute or defend, in any court or before any officer, any cause or matter, civil or criminal, in which the state may be a party or interested;'
+        citation: 'SDCL 1-11-1(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -267,6 +346,17 @@ statewide:
       source_url: 'https://sdlegislature.gov/api/Statutes/0N-4-7.html'
       quote: 'Commencing with the 1992 general election, no person may be elected to more than two consecutive terms as attorney general, secretary of state, auditor, treasurer, or commissioner of school and public lands.'
       citation: 'S.D. Const. art. IV, § 7'
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://sdlegislature.gov/api/Statutes/3-1-2.html'
+      quote: 'Except as otherwise expressly provided, all state, district, and county officers shall qualify and enter upon the duties of their office on the first Monday of January succeeding their election or within twenty days thereafter.'
+      citation: 'SDCL 3-1-2'
     schedule: 'sd_convention'
     track_set: 'sd_convention'
     partisan:
@@ -316,6 +406,17 @@ statewide:
       source_url: 'https://sdlegislature.gov/api/Statutes/0N-4-7.html'
       quote: 'Commencing with the 1992 general election, no person may be elected to more than two consecutive terms as attorney general, secretary of state, auditor, treasurer, or commissioner of school and public lands.'
       citation: 'S.D. Const. art. IV, § 7'
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://sdlegislature.gov/api/Statutes/3-1-2.html'
+      quote: 'Except as otherwise expressly provided, all state, district, and county officers shall qualify and enter upon the duties of their office on the first Monday of January succeeding their election or within twenty days thereafter.'
+      citation: 'SDCL 3-1-2'
     schedule: 'sd_convention'
     track_set: 'sd_convention'
     partisan:
@@ -323,7 +424,17 @@ statewide:
       source_url: 'https://sdlegislature.gov/api/Statutes/12-5-21.html'
       quote: 'In a year when the Governor is to be elected, the delegates selected to participate in the state convention shall nominate candidates for attorney general, secretary of state, state auditor, state treasurer, commissioner of school and public lands, and public utilities commissioner.'
       citation: 'SDCL 12-5-21'
-    powers: []
+    powers:
+      - power: 'public-fund-investment'
+        relevance: 2
+        source_url: 'https://sdlegislature.gov/api/Statutes/1-10-1.html'
+        quote: 'The state treasurer shall have charge of and safely keep all public moneys which shall be paid into the state treasury, and pay out the same as directed by law, and perform such other duties as are required of him by law.'
+        citation: 'SDCL 1-10-1'
+      - power: 'pension-investment'
+        relevance: 2
+        source_url: 'https://sdlegislature.gov/api/Statutes/4-5-13.html'
+        quote: 'In addition to those members appointed by the executive board, the state treasurer, the commissioner of school and public lands, and the executive director of the South Dakota Retirement System shall serve as ex officio voting members.'
+        citation: 'SDCL 4-5-13'
     pay: null
     pay_range: null
     benefits: null
@@ -365,6 +476,17 @@ statewide:
       source_url: 'https://sdlegislature.gov/api/Statutes/0N-4-7.html'
       quote: 'Commencing with the 1992 general election, no person may be elected to more than two consecutive terms as attorney general, secretary of state, auditor, treasurer, or commissioner of school and public lands.'
       citation: 'S.D. Const. art. IV, § 7'
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://sdlegislature.gov/api/Statutes/3-1-2.html'
+      quote: 'Except as otherwise expressly provided, all state, district, and county officers shall qualify and enter upon the duties of their office on the first Monday of January succeeding their election or within twenty days thereafter.'
+      citation: 'SDCL 3-1-2'
     schedule: 'sd_convention'
     track_set: 'sd_convention'
     partisan:
@@ -372,7 +494,22 @@ statewide:
       source_url: 'https://sdlegislature.gov/api/Statutes/12-5-21.html'
       quote: 'In a year when the Governor is to be elected, the delegates selected to participate in the state convention shall nominate candidates for attorney general, secretary of state, state auditor, state treasurer, commissioner of school and public lands, and public utilities commissioner.'
       citation: 'SDCL 12-5-21'
-    powers: []
+    powers:
+      - power: 'state-land-leasing'
+        relevance: 3
+        source_url: 'https://sdlegislature.gov/api/Statutes/5-7-1.html'
+        quote: 'The commissioner of school and public lands shall conduct all leasing of mineral interests owned by the state, or held in trust by the state, including school, indemnity, and endowment lands, rural credit lands, lands owned by the state and administered by the Department of Game, Fish and Parks, the Board of Regents or any other mineral interest of any kind in the state or any of its departments or institutions.'
+        citation: 'SDCL 5-7-1'
+      - power: 'public-fund-investment'
+        relevance: 2
+        source_url: 'https://sdlegislature.gov/api/Statutes/4-5-13.html'
+        quote: 'In addition to those members appointed by the executive board, the state treasurer, the commissioner of school and public lands, and the executive director of the South Dakota Retirement System shall serve as ex officio voting members.'
+        citation: 'SDCL 4-5-13'
+      - power: 'pension-investment'
+        relevance: 2
+        source_url: 'https://sdlegislature.gov/api/Statutes/4-5-13.html'
+        quote: 'In addition to those members appointed by the executive board, the state treasurer, the commissioner of school and public lands, and the executive director of the South Dakota Retirement System shall serve as ex officio voting members.'
+        citation: 'SDCL 4-5-13'
     pay: null
     pay_range: null
     benefits: null
@@ -425,7 +562,22 @@ statewide:
       source_url: 'https://sdlegislature.gov/api/Statutes/12-5-21.html'
       quote: 'In a year when the Governor is to be elected, the delegates selected to participate in the state convention shall nominate candidates for attorney general, secretary of state, state auditor, state treasurer, commissioner of school and public lands, and public utilities commissioner.'
       citation: 'SDCL 12-5-21'
-    powers: []
+    powers:
+      - power: 'utility-rates'
+        relevance: 3
+        source_url: 'https://sdlegislature.gov/api/Statutes/49-34A-6.html'
+        quote: 'The Public Utilities Commission is hereby authorized, empowered and directed to regulate all rates, fees and charges for the public utility service of all public utilities, including penalty for late payments, to the end that the public shall pay only just and reasonable rates for service rendered.'
+        citation: 'SDCL 49-34A-6'
+      - power: 'utility-resource-plans'
+        relevance: 3
+        source_url: 'https://sdlegislature.gov/api/Statutes/49-41B-4.html'
+        quote: 'No utility may begin construction of a facility in the state on or after July 1, 1979, without first having obtained a permit issued with respect to such facility by the Public Utilities Commission pursuant to this chapter.'
+        citation: 'SDCL 49-41B-4'
+      - power: 'large-load-contracts'
+        relevance: 3
+        source_url: 'https://sdlegislature.gov/api/Statutes/49-34A-8.3.html'
+        quote: 'In addition to any other rate authorized by this chapter, the commission may approve business development rates authorizing a utility to negotiate and agree with a customer for specific rates which differ from standard rates otherwise applicable to the customer.'
+        citation: 'SDCL 49-34A-8.3'
     pay: null
     pay_range: null
     benefits: null
@@ -483,7 +635,12 @@ statewide:
     schedule: 'sd_pension_board'
     track_set: 'sd_no_filing'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 1
+        source_url: 'https://sdlegislature.gov/api/Statutes/3-12C-209.html'
+        quote: 'The board shall appoint an executive director, qualified by training and experience, to serve at the pleasure of the board.'
+        citation: 'SDCL 3-12C-209'
     pay: null
     pay_range: null
     benefits: null
@@ -546,12 +703,22 @@ legislature:
         source_url: 'https://sdlegislature.gov/api/Statutes/0N-3-3.html'
         quote: 'No person is eligible for the office of senator who is not a qualified elector in the district from which such person is chosen, a citizen of the United States, and who has not attained the age of twenty-one years, and who has not been a resident of the state for two years next preceding election.'
         citation: 'S.D. Const. art. III, § 3'
+      - kind: 'other'
+        value: 'not convicted of bribery, perjury or another infamous crime, and not a collector or holder of public money who has failed to account for and pay over all of it'
+        source_url: 'https://sdlegislature.gov/api/Statutes/0N-3-4.html'
+        quote: 'No person who has been, or hereafter shall be, convicted of bribery, perjury, or other infamous crime, nor any person who has been, or may be collector or holder of public moneys, who shall not have accounted for and paid over, according to law, all such moneys due from him, shall be eligible to the Legislature or to any office in either branch thereof.'
+        citation: 'S.D. Const. art. III, § 4'
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: "may not be a judge or court clerk, secretary of state, attorney general, state's attorney, recorder, sheriff, collector of public moneys or member of Congress, or hold any lucrative office under the United States, South Dakota or a foreign government"
         source_url: 'https://sdlegislature.gov/api/Statutes/0N-3-3.html'
         quote: "No judge or clerk of any court, secretary of state, attorney general, state's attorney, recorder, sheriff or collector of public moneys, member of either house of Congress, or person holding any lucrative office under the United States, or this state, or any foreign government, shall be a member of the Legislature:"
         citation: 'S.D. Const. art. III, § 3'
+      - kind: 'outside_employment_ban'
+        value: 'during the term, may not be appointed or elected to a civil office created, or whose pay was raised, during that term, or receive a civil appointment from the Governor, the Governor and Senate or the Legislature'
+        source_url: 'https://sdlegislature.gov/api/Statutes/0N-3-12.html'
+        quote: 'No member of the Legislature shall, during the term for which he was elected, be appointed or elected to any civil office in the state which shall have been created, or the emoluments of which shall have been increased during the term for which he was elected, nor shall any member receive any civil appointment from the Governor, the Governor and senate, or from the Legislature during the term for which he shall have been elected, and all such appointments and all votes given for any such members for any such office or appointment shall be void;'
+        citation: 'S.D. Const. art. III, § 12'
   - office_type: 'state-house'
     title: 'State Representative, District {label}'
     seats_per_district:
@@ -623,12 +790,22 @@ legislature:
         source_url: 'https://sdlegislature.gov/api/Statutes/0N-3-3.html'
         quote: 'No person is eligible for the office of representative who is not a qualified elector in the district from which such person is chosen, and a citizen of the United States, and who has not been a resident of the state for two years next preceding election, and who has not attained the age of twenty-one years.'
         citation: 'S.D. Const. art. III, § 3'
+      - kind: 'other'
+        value: 'not convicted of bribery, perjury or another infamous crime, and not a collector or holder of public money who has failed to account for and pay over all of it'
+        source_url: 'https://sdlegislature.gov/api/Statutes/0N-3-4.html'
+        quote: 'No person who has been, or hereafter shall be, convicted of bribery, perjury, or other infamous crime, nor any person who has been, or may be collector or holder of public moneys, who shall not have accounted for and paid over, according to law, all such moneys due from him, shall be eligible to the Legislature or to any office in either branch thereof.'
+        citation: 'S.D. Const. art. III, § 4'
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: "may not be a judge or court clerk, secretary of state, attorney general, state's attorney, recorder, sheriff, collector of public moneys or member of Congress, or hold any lucrative office under the United States, South Dakota or a foreign government"
         source_url: 'https://sdlegislature.gov/api/Statutes/0N-3-3.html'
         quote: "No judge or clerk of any court, secretary of state, attorney general, state's attorney, recorder, sheriff or collector of public moneys, member of either house of Congress, or person holding any lucrative office under the United States, or this state, or any foreign government, shall be a member of the Legislature:"
         citation: 'S.D. Const. art. III, § 3'
+      - kind: 'outside_employment_ban'
+        value: 'during the term, may not be appointed or elected to a civil office created, or whose pay was raised, during that term, or receive a civil appointment from the Governor, the Governor and Senate or the Legislature'
+        source_url: 'https://sdlegislature.gov/api/Statutes/0N-3-12.html'
+        quote: 'No member of the Legislature shall, during the term for which he was elected, be appointed or elected to any civil office in the state which shall have been created, or the emoluments of which shall have been increased during the term for which he was elected, nor shall any member receive any civil appointment from the Governor, the Governor and senate, or from the Legislature during the term for which he shall have been elected, and all such appointments and all votes given for any such members for any such office or appointment shall be void;'
+        citation: 'S.D. Const. art. III, § 12'
 federal:
   us_house:
     partisan:

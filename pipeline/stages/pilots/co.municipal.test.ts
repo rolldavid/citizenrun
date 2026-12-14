@@ -7,12 +7,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { coRules } from '@citizenrun/rules/states/co';
 import { coHolidays } from '@citizenrun/rules/states/co/holidays';
 import { coMunicipalPart } from '@citizenrun/rules/states/co/municipal';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
@@ -302,5 +304,275 @@ describe('CO municipal family', () => {
     expect(tracksOf(statutory, city?.source_key ?? '').map((t) => [t.track, t.closes_on])).toEqual([
       ['nonpartisan', '2027-08-23'],
     ]);
+  });
+});
+
+// The statute pass (D-942): the governing body's powers under C.R.S. title 31 (with 8-6-101(3)
+// and, for a home rule municipality, 1-45-116) on every statutory town's and statutory city's
+// mayor and council and on the charter cities' councils and the mayors who sit on them; Denver's
+// from its charter; Denver's term start from its charter. Run on the merged template with the
+// registered module over this family's saved units. Expected values are written by hand from the
+// fragment and its cited sections.
+type PowerRow = [power: string, relevance: number];
+
+const CRS = 'https://olls.info/crs/';
+const DENVER_CHARTER =
+  'https://www.denvergov.org/files/assets/public/v/1/city-council/documents/denvercitycharter.pdf';
+const MERGED = join(repoRoot(), 'data', 'templates', 'co');
+
+const GOVERNING_BODY: readonly PowerRow[] = [
+  ['zoning-land-use', 3],
+  ['building-energy-codes', 2],
+  ['property-tax-levy', 2],
+  ['public-employee-bargaining', 3],
+  ['police-jail-budget', 2],
+  ['public-health-programs', 2],
+  ['local-transport-funding', 2],
+  ['tax-abatements', 3],
+  ['water-supply-rates', 3],
+  ['public-power-governance', 2],
+  ['public-hospital-governance', 2],
+  ['local-wage-labor-standards', 2],
+  ['poll-worker-appointments', 2],
+];
+const HOME_RULE_BODY: readonly PowerRow[] = [...GOVERNING_BODY, ['local-campaign-finance', 2]];
+const DENVER_COUNCIL: readonly PowerRow[] = [
+  ['zoning-land-use', 3],
+  ['property-tax-levy', 2],
+  ['police-jail-budget', 2],
+  ['public-employee-bargaining', 2],
+  ['building-energy-codes', 2],
+  ['local-transport-funding', 2],
+  ['tax-abatements', 3],
+  ['local-wage-labor-standards', 2],
+  ['local-campaign-finance', 2],
+];
+const DENVER_MAYOR: readonly PowerRow[] = [
+  ['zoning-land-use', 2],
+  ['police-jail-budget', 2],
+  ['water-supply-rates', 1],
+];
+
+function expectedPowers(): Record<string, readonly PowerRow[]> {
+  const out: Record<string, readonly PowerRow[]> = {
+    'denver-mayor': DENVER_MAYOR,
+    'denver-council-district': DENVER_COUNCIL,
+    'denver-council-at-large': DENVER_COUNCIL,
+    'statutory-city-mayor': GOVERNING_BODY,
+    'statutory-city-council': GOVERNING_BODY,
+  };
+  for (let n = 1; n <= 8; n += 1) {
+    out[`town-mayor-${String(n)}`] = GOVERNING_BODY;
+    out[`town-trustees-${String(n)}`] = GOVERNING_BODY;
+  }
+  for (const key of [
+    'colorado-springs-council-district',
+    'colorado-springs-council-at-large',
+    'aurora-mayor',
+    'aurora-council-ward-i',
+    'aurora-council-ward-ii',
+    'aurora-council-ward-iii',
+    'aurora-council-ward-iv',
+    'aurora-council-ward-v',
+    'aurora-council-ward-vi',
+    'aurora-council-at-large',
+    'fort-collins-mayor',
+    'fort-collins-council-district',
+    'lakewood-mayor',
+    'lakewood-council',
+    'thornton-mayor',
+    'thornton-council',
+    'broomfield-mayor',
+    'broomfield-council',
+  ]) {
+    out[key] = HOME_RULE_BODY;
+  }
+  return out;
+}
+
+/** Rows sorted by their first item, the power id. */
+function byPower<T extends readonly [string, ...unknown[]]>(list: readonly T[]): T[] {
+  return [...list].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+}
+
+const ZONING_QUOTE =
+  'the governing body of each municipality is empowered to regulate and restrict the height, number of stories, and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts, and other open spaces, the density of population, the height and location of trees and other vegetation, and the location and use of buildings, structures, and land for trade, industry, residence, or other purposes';
+
+describe('Colorado statute pass, municipal', () => {
+  let mergedStatutory: PilotRun;
+  let mergedCharter: PilotRun;
+  let template: StateTemplate;
+
+  beforeAll(async () => {
+    const run = async (folder: string) =>
+      runPilotExpansion({
+        templatePath: MERGED,
+        rules: coRules,
+        units: await loadPilotUnits(join(UNITS, folder)),
+        today: TODAY,
+        now: NOW,
+      });
+    mergedStatutory = await run('statutory-and-consolidated');
+    mergedCharter = await run('charter');
+    template = mergedStatutory.template.template;
+  }, 120_000);
+
+  function entry(key: string): OfficeEntry {
+    const found = template.government_types.flatMap((t) => t.offices).filter((o) => o.key === key);
+    expect(found, key).toHaveLength(1);
+    const [one] = found;
+    if (one === undefined) throw new Error(key);
+    return one;
+  }
+
+  /** An office's power rows, as the expansion writes them. */
+  function powerRows(run: PilotRun, unit: string, title: string) {
+    const office = only(run, unit, title);
+    return byPower(
+      run.expand.officePowers
+        .filter((p) => p.office_key === office.slug)
+        .map((p) => [p.power_id, p.relevance, p.quote, p.source_url] as const),
+    );
+  }
+
+  /** The rows an entry's list gives, in the expansion's shape. */
+  function entryRows(key: string) {
+    return byPower(
+      entry(key).powers.map((p) => [p.power, p.relevance, p.quote, p.source_url] as const),
+    );
+  }
+
+  it('statute powers carry their quotes', () => {
+    const own = new Set(
+      fragment.template.government_types.flatMap((t) => t.offices.map((o) => o.key)),
+    );
+    const found: Record<string, PowerRow[]> = {};
+    for (const o of template.government_types.flatMap((t) => t.offices)) {
+      if (!own.has(o.key) || o.powers.length === 0) continue;
+      found[o.key] = o.powers.map((p): PowerRow => [p.power, p.relevance]);
+      for (const p of o.powers) {
+        expect(p.quote.trim(), `${o.key} ${p.power}`).not.toBe('');
+        expect(p.citation.trim(), `${o.key} ${p.power}`).not.toBe('');
+        expect(p.source_url.startsWith(CRS) || p.source_url === DENVER_CHARTER, p.source_url).toBe(
+          true,
+        );
+      }
+    }
+    expect(found).toEqual(expectedPowers());
+
+    // A statutory town's mayor and board, a statutory city's mayor, Denver's mayor and council
+    // and the charter cities' councils carry their entries' quoted rows in place of the defaults.
+    const lyonsMayor = powerRows(mergedStatutory, LYONS, 'Lyons town Mayor');
+    expect(lyonsMayor.map(([power, relevance]) => [power, relevance])).toEqual(
+      byPower([...GOVERNING_BODY]),
+    );
+    expect(lyonsMayor.find(([power]) => power === 'zoning-land-use')).toEqual([
+      'zoning-land-use',
+      3,
+      ZONING_QUOTE,
+      `${CRS}crs2026-title-31.htm`,
+    ]);
+    expect(powerRows(mergedStatutory, LYONS, 'Lyons town Board of Trustees')).toEqual(lyonsMayor);
+    expect(powerRows(mergedStatutory, FORT_LUPTON, 'Fort Lupton city Mayor')).toEqual(
+      entryRows('statutory-city-mayor'),
+    );
+    expect(powerRows(mergedStatutory, DENVER, 'Denver city Mayor')).toEqual(
+      entryRows('denver-mayor'),
+    );
+    expect(powerRows(mergedStatutory, DENVER, 'Denver city Council, District 4')).toEqual(
+      entryRows('denver-council-district'),
+    );
+    expect(
+      powerRows(mergedStatutory, DENVER, 'Denver city Mayor').find(
+        ([power]) => power === 'police-jail-budget',
+      ),
+    ).toEqual([
+      'police-jail-budget',
+      2,
+      'There shall be and hereby is created a Department of Safety which shall have, subject to the supervision and control of the Mayor, full charge and control of the departments of sheriff, fire and police.',
+      DENVER_CHARTER,
+    ]);
+    expect(powerRows(mergedStatutory, BROOMFIELD, 'Broomfield city Council, Ward 1')).toEqual(
+      entryRows('broomfield-council'),
+    );
+    expect(powerRows(mergedStatutory, BROOMFIELD, 'Broomfield city Mayor')).toEqual(
+      entryRows('broomfield-mayor'),
+    );
+    expect(powerRows(mergedCharter, AURORA, 'Aurora city Council, Ward III')).toEqual(
+      entryRows('aurora-council-ward-iii'),
+    );
+    expect(powerRows(mergedCharter, LAKEWOOD, 'Lakewood city Mayor')).toEqual(
+      entryRows('lakewood-mayor'),
+    );
+    const springs = powerRows(
+      mergedCharter,
+      COLORADO_SPRINGS,
+      'Colorado Springs city Council, At Large',
+    );
+    expect(springs).toEqual(entryRows('colorado-springs-council-at-large'));
+    expect(springs.find(([power]) => power === 'local-campaign-finance')).toEqual([
+      'local-campaign-finance',
+      2,
+      'Any home rule county or municipality may adopt ordinances or charter provisions with respect to its local elections that are more stringent than any of the provisions contained in this act.',
+      `${CRS}crs2026-title-01.htm`,
+    ]);
+    // C.R.S. 38-12-301 forbids a municipality to control rent: no entry carries rent-tenant-rules.
+    expect(lyonsMayor.some(([power]) => power === 'rent-tenant-rules')).toBe(false);
+    // The statutory cities' council is the placeholder entry, whose office gets no power rows.
+    expect(powerRows(mergedStatutory, FORT_LUPTON, 'Fort Lupton city City Council')).toEqual([]);
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // Colorado Springs' mayor does not sit on the council and its charter was not read, and a
+    // clerk, treasurer or auditor (`city-officer`) is no core type: each keeps its type's national
+    // defaults (data/relevance-defaults.yaml), with no quote.
+    expect(entry('colorado-springs-mayor').powers).toEqual([]);
+    expect(powerRows(mergedCharter, COLORADO_SPRINGS, 'Colorado Springs city Mayor')).toEqual([
+      ['public-employee-bargaining', 2, null, null],
+      ['rent-tenant-rules', 3, null, null],
+      ['zoning-land-use', 3, null, null],
+    ]);
+    expect(powerRows(mergedStatutory, FORT_LUPTON, 'Fort Lupton city Clerk')).toEqual([
+      ['public-fund-investment', 2, null, null],
+    ]);
+    expect(powerRows(mergedStatutory, DENVER, 'Denver city Auditor')).toEqual([
+      ['public-fund-investment', 2, null, null],
+    ]);
+  });
+
+  it('terms start as the law says', () => {
+    // Denver Charter § 8.2.5: "The term of all elective offices shall commence on the third Monday
+    // of July following the election".
+    for (const key of [
+      'denver-mayor',
+      'denver-council-district',
+      'denver-council-at-large',
+      'denver-auditor',
+    ]) {
+      const start = entry(key).term_start;
+      expect([start?.value, start?.citation, start?.source_url], key).toEqual([
+        { month: 7, day: null, nth_weekday: { n: 3, weekday: 'mon' }, year_offset: 0 },
+        'Denver Charter § 8.2.5',
+        DENVER_CHARTER,
+      ]);
+    }
+    // 1 July 2027 is a Thursday: the third Monday is 19 July.
+    const denver = entry('denver-mayor').term_start?.value;
+    expect(denver === undefined ? null : termStartDate(denver, 2027)).toBe('2027-07-19');
+    // C.R.S. 31-4-105 starts a statutory city's terms at the first meeting after the survey of
+    // returns (or a day each council may set), title 31 fixes no day for a town's, and Lakewood's
+    // charter (§ 2.6(a)) starts its terms at the first regular meeting: no rule.
+    for (const key of [
+      'statutory-city-mayor',
+      'statutory-city-clerk',
+      'statutory-city-council',
+      'town-mayor-1',
+      'town-trustees-1',
+      'lakewood-mayor',
+      'lakewood-council',
+      'aurora-mayor',
+    ]) {
+      expect(entry(key).term_start, key).toBeNull();
+    }
   });
 });

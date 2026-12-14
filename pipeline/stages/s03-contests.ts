@@ -31,6 +31,7 @@ import type { LocalContestRule } from './contests/rules.ts';
 import { medslKind } from './s07-results-aggregate.ts';
 import { readTemplateOutput } from '../templates/output.ts';
 import { listStageStates, loadStageRows } from './shared/stage-io.ts';
+import { appendAll } from '../lib/arrays.ts';
 
 /** This stage reads no outside host of its own: MEDSL's module declares the datasets it opens. */
 export const SOURCE_IDS = [] as const;
@@ -382,7 +383,7 @@ export function makeS03Contests(overrides: Partial<S03ContestsDeps> = {}): Stage
           continue;
         }
         try {
-          groups.push(...(await medslGroups(source, state, counts)));
+          appendAll(groups, await medslGroups(source, state, counts));
           counts.medsl_years += 1;
         } catch (error) {
           if (error instanceof MedslFormatError) {
@@ -413,7 +414,7 @@ export function makeS03Contests(overrides: Partial<S03ContestsDeps> = {}): Stage
             throw error;
           }
           counts.exports += 1;
-          groups.push(...exportGroups(ctx, state, source, stored, tallies, counts));
+          appendAll(groups, exportGroups(ctx, state, source, stored, tallies, counts));
         }
       }
 

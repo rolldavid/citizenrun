@@ -9,6 +9,7 @@ import { GILPIN_OFFICES } from '../__fixtures__/co/counties/offices.ts';
 import {
   CO_COURTS_DECLARED_RULES,
   CO_COURTS_STATUTE_CASES,
+  COURT_OFFICES,
 } from '../__fixtures__/co/courts/index.ts';
 import { CO_FIXTURES } from '../__fixtures__/co/index.ts';
 import { CO_SCHOOLS_DECLARED_RULES } from '../__fixtures__/co/schools/index.ts';
@@ -18,7 +19,7 @@ import { partRulesForTest } from '../testing/part.ts';
 import type { ContestRef, OfficeRef, RulesFixture, TrackKind, TrackOut } from '../types.ts';
 import { coRules } from './co.ts';
 import { coCountiesPart } from './co/counties.ts';
-import { coCourtsPart } from './co/courts.ts';
+import { coCourtsPart, DENVER_COUNTY_COURT_KEY } from './co/courts.ts';
 import { coHolidays } from './co/holidays.ts';
 import { coMunicipalPart } from './co/municipal.ts';
 import { coPartyPart } from './co/party.ts';
@@ -286,6 +287,113 @@ describe('Colorado composed rules', () => {
       [['2027-05-04', 'general']],
       [],
       [['2029-05-08', 'general']],
+    ]);
+  });
+});
+
+// The courts' statute pass through the composed module (D-942, D-950): every justice and
+// judge outside Denver's county court stands for retention under Colo. Const. art. VI, sec. 25, on
+// the general election ballot of each even year (1-4-201); Denver's county judges under Denver
+// Charter 4.1.5. Colorado elects no judge in a contested election, so no contested cycle is tested.
+describe('Colorado statute pass, composed rules', () => {
+  const courtOffices = COURT_OFFICES.map((office) =>
+    fixtureOffice('CO', office, `statute-pass-${office.templateKey}`),
+  );
+  const denver: OfficeRef = {
+    state: 'CO',
+    templateKey: DENVER_COUNTY_COURT_KEY,
+    officeTypeId: 'trial-judge',
+    jurisdictionKind: 'state',
+    countyGeoid: null,
+    partisan: false,
+    schedule: 'co_court_retention',
+    trackSet: 'co_court_retention',
+    staggerGroup: null,
+    termYears: 4,
+    payAnnualCents: null,
+    population: null,
+    derivedCycle: null,
+  };
+  // The general election (the Tuesday after the first Monday in November), the declaration's first
+  // day (six months before, a Sunday moved to the Monday under 1-1-106(4); the 2026 calendar gives
+  // 4 May) and its last day (three months before, always a Monday; the 2026 calendar gives 3 August).
+  const YEARS = [
+    { year: 2022, general: '2022-11-08', opens: '2022-05-09', closes: '2022-08-08' },
+    { year: 2024, general: '2024-11-05', opens: '2024-05-06', closes: '2024-08-05' },
+    { year: 2026, general: '2026-11-03', opens: '2026-05-04', closes: '2026-08-03' },
+  ] as const;
+
+  it('retention contests are retention', () => {
+    for (const office of courtOffices) {
+      for (const { year, general, opens, closes } of YEARS) {
+        const contests = coRules.contests({ office, year });
+        expect(
+          contests.map((c) => [c.date, c.kind, c.party, c.electsOutright]),
+          `${office.templateKey} ${String(year)}`,
+        ).toEqual([[general, 'retention', null, false]]);
+        const tracks = coRules.filingTracks({
+          office,
+          contest: { date: general, kind: 'retention', party: null },
+        });
+        expect(
+          tracks.map((t) => [t.track, t.opensOn?.value ?? null, t.closesOn.value]),
+          `${office.templateKey} ${String(year)}`,
+        ).toEqual([['incumbent', opens, closes]]);
+        expect(tracks[0]?.whereToFile?.value).toBe('the secretary of state');
+      }
+    }
+  });
+
+  it('no retention without an anchored year', () => {
+    // No general election is held in an odd year (1-4-201), so no retention question.
+    for (const office of [...courtOffices, denver]) {
+      for (const year of [2023, 2025, 2027]) {
+        expect(coRules.contests({ office, year }), `${office.templateKey} ${String(year)}`).toEqual(
+          [],
+        );
+      }
+    }
+  });
+
+  it('a general on the retention date files no declaration', () => {
+    for (const office of [...courtOffices, denver]) {
+      expect(
+        coRules.filingTracks({
+          office,
+          contest: { date: '2026-11-03', kind: 'general', party: null },
+        }),
+        office.templateKey,
+      ).toEqual([]);
+    }
+  });
+
+  it("a Denver county judge files the declaration with Denver's Election Commission", () => {
+    // Denver Charter 4.1.5: "not more than six months nor less than three months prior to the next
+    // biennial November state election"; the last day is three months before, a Monday, and no text
+    // read moves the Sunday first day, so it is not known.
+    expect(
+      coRules.contests({ office: denver, year: 2026 }).map((c) => [c.date, c.kind, c.party]),
+    ).toEqual([['2026-11-03', 'retention', null]]);
+    const tracks = coRules.filingTracks({
+      office: denver,
+      contest: { date: '2026-11-03', kind: 'retention', party: null },
+    });
+    expect(
+      tracks.map((t) => [
+        t.track,
+        t.opensOn,
+        t.closesOn.value,
+        t.closesOn.citation.citation,
+        t.whereToFile?.value,
+      ]),
+    ).toEqual([
+      [
+        'incumbent',
+        null,
+        '2026-08-03',
+        'Denver Charter 4.1.5',
+        'the Election Commission of the City and County of Denver',
+      ],
     ]);
   });
 });

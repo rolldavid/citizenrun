@@ -1,0 +1,2 @@
+- family: data-centers-ai.data-center-incentives
+  patterns: ['\bdata ?cent(er|re)s?\b']

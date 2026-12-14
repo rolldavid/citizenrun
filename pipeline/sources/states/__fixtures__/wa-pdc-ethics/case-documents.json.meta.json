@@ -1,0 +1,6 @@
+{
+  "url": "https://data.wa.gov/resource/ub89-7wbv.json?$select=case,document_type,url,case_url&$where=case%20in(%27196198%27,%27194511%27,%27191267%27,%27198843%27)&$order=case",
+  "fetchedAt": "2026-12-09T22:55:25.112Z",
+  "sha256": "f112615ea84ea6e937f2dc6485f2069064fc3766eea40401b751bc52073f4765",
+  "contentType": "application/json;charset=utf-8"
+}

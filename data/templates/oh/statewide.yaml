@@ -44,6 +44,17 @@ statewide:
       source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
       quote: 'No person shall hold the office of governor for a period longer than two successive terms of four years.'
       citation: 'Ohio Const. art. III, sec. 2'
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
+      quote: 'The governor, lieutenant governor, secretary of state, treasurer of state, and attorney general shall hold their offices for four years commencing on the second Monday of January, 1959.'
+      citation: 'Ohio Const. art. III, sec. 2'
     schedule: 'oh_general'
     track_set: 'oh_partisan'
     partisan:
@@ -51,7 +62,32 @@ statewide:
       source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
       quote: 'for the purpose of nominating persons as candidates of political parties'
       citation: 'R.C. 3513.01(A)'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://codes.ohio.gov/ohio-constitution/section-2.16'
+        quote: 'If he does not approve it, he shall return it with his objections in writing, to the house in which it originated, which shall enter the objections at large upon its journal, and may then reconsider the vote on its passage.'
+        citation: 'Ohio Const. art. II, sec. 16'
+      - power: 'utility-rates'
+        relevance: 1
+        source_url: 'https://codes.ohio.gov/ohio-revised-code/section-4901.02'
+        quote: 'The commission shall consist of five public utilities commissioners appointed by the governor with the advice and consent of the senate.'
+        citation: 'R.C. 4901.02(A)'
+      - power: 'state-education-policy'
+        relevance: 1
+        source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3301.01'
+        quote: 'There is hereby created the state board of education consisting of seven members to be appointed by the governor with the advice and consent of the senate.'
+        citation: 'R.C. 3301.01'
+      - power: 'insurance-rate-review'
+        relevance: 1
+        source_url: 'https://codes.ohio.gov/ohio-revised-code/section-121.03'
+        quote: 'The following administrative department heads shall be appointed by the governor, with the advice and consent of the senate, and shall hold their offices during the term of the appointing governor, and are subject to removal at the pleasure of the governor. (A) The director of budget and management; (B) The director of commerce; (C) The director of transportation; (D) The director of agriculture; (E) The director of job and family services; (F) The director of children and youth; (G) The director of public safety; (H) The superintendent of insurance;'
+        citation: 'R.C. 121.03(H)'
+      - power: 'pension-investment'
+        relevance: 1
+        source_url: 'https://codes.ohio.gov/ohio-revised-code/section-145.04'
+        quote: 'One investment expert member shall be appointed by the governor, and one investment expert member shall be jointly appointed by the speaker of the house of representatives and the president of the senate.'
+        citation: 'R.C. 145.04(A)(5)(b)'
     pay: null
     pay_range: null
     benefits: null
@@ -97,6 +133,17 @@ statewide:
       value: 2
       source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
       quote: 'treasurer of state, attorney general, or auditor of state for a period longer than two successive terms of four years.'
+      citation: 'Ohio Const. art. III, sec. 2'
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
+      quote: 'The governor, lieutenant governor, secretary of state, treasurer of state, and attorney general shall hold their offices for four years commencing on the second Monday of January, 1959.'
       citation: 'Ohio Const. art. III, sec. 2'
     schedule: 'oh_general'
     track_set: 'oh_partisan'
@@ -147,6 +194,17 @@ statewide:
       source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
       quote: 'treasurer of state, attorney general, or auditor of state for a period longer than two successive terms of four years.'
       citation: 'Ohio Const. art. III, sec. 2'
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
+      quote: 'The governor, lieutenant governor, secretary of state, treasurer of state, and attorney general shall hold their offices for four years commencing on the second Monday of January, 1959.'
+      citation: 'Ohio Const. art. III, sec. 2'
     schedule: 'oh_general'
     track_set: 'oh_partisan'
     partisan:
@@ -154,7 +212,22 @@ statewide:
       source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
       quote: 'for the purpose of nominating persons as candidates of political parties'
       citation: 'R.C. 3513.01(A)'
-    powers: []
+    powers:
+      - power: 'election-administration'
+        relevance: 3
+        source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3501.04'
+        quote: 'The secretary of state is the chief election officer of the state, with such powers and duties relating to the registration of voters and the conduct of elections as are prescribed in Title XXXV of the Revised Code.'
+        citation: 'R.C. 3501.04'
+      - power: 'election-rules-enforcement'
+        relevance: 2
+        source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3501.05'
+        quote: 'Prepare rules and instructions for the conduct of elections;'
+        citation: 'R.C. 3501.05(C)'
+      - power: 'poll-worker-appointments'
+        relevance: 2
+        source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3501.05'
+        quote: 'The secretary of state shall do all of the following: (A) Appoint all members of boards of elections;'
+        citation: 'R.C. 3501.05(A)'
     pay: null
     pay_range: null
     benefits: null
@@ -196,6 +269,17 @@ statewide:
       source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
       quote: 'treasurer of state, attorney general, or auditor of state for a period longer than two successive terms of four years.'
       citation: 'Ohio Const. art. III, sec. 2'
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
+      quote: 'The governor, lieutenant governor, secretary of state, treasurer of state, and attorney general shall hold their offices for four years commencing on the second Monday of January, 1959.'
+      citation: 'Ohio Const. art. III, sec. 2'
     schedule: 'oh_general'
     track_set: 'oh_partisan'
     partisan:
@@ -203,7 +287,17 @@ statewide:
       source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
       quote: 'for the purpose of nominating persons as candidates of political parties'
       citation: 'R.C. 3513.01(A)'
-    powers: []
+    powers:
+      - power: 'labor-law-enforcement'
+        relevance: 2
+        source_url: 'https://codes.ohio.gov/ohio-constitution/section-2.34a'
+        quote: 'An action for equitable and monetary relief may be brought against an employer by the attorney general and/or an employee or person acting on behalf of an employee or all similarly situated employees in any court of competent jurisdiction'
+        citation: 'Ohio Const. art. II, sec. 34a'
+      - power: 'public-fund-investment'
+        relevance: 2
+        source_url: 'https://codes.ohio.gov/ohio-revised-code/section-135.12'
+        quote: 'the state board of deposit shall meet on the third Monday of March for the purpose of designating the public depositories of the public moneys of the state, and at such meeting or any adjourned session thereof shall designate such public depositories and award the public moneys of the state to and among the public depositories so designated'
+        citation: 'R.C. 135.12(A); the state board of deposit of R.C. 135.02 is the treasurer of state, the auditor of state and the attorney general'
     pay: null
     pay_range: null
     benefits: null
@@ -245,6 +339,17 @@ statewide:
       source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
       quote: 'treasurer of state, attorney general, or auditor of state for a period longer than two successive terms of four years.'
       citation: 'Ohio Const. art. III, sec. 2'
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
+      quote: 'The governor, lieutenant governor, secretary of state, treasurer of state, and attorney general shall hold their offices for four years commencing on the second Monday of January, 1959.'
+      citation: 'Ohio Const. art. III, sec. 2'
     schedule: 'oh_general'
     track_set: 'oh_partisan'
     partisan:
@@ -252,7 +357,17 @@ statewide:
       source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
       quote: 'for the purpose of nominating persons as candidates of political parties'
       citation: 'R.C. 3513.01(A)'
-    powers: []
+    powers:
+      - power: 'public-fund-investment'
+        relevance: 3
+        source_url: 'https://codes.ohio.gov/ohio-revised-code/section-135.143'
+        quote: 'The treasurer of state may invest or execute transactions for any part or all of the interim funds of the state in the following classifications of obligations:'
+        citation: 'R.C. 135.143(A)'
+      - power: 'pension-investment'
+        relevance: 1
+        source_url: 'https://codes.ohio.gov/ohio-revised-code/section-145.04'
+        quote: "One member, known as the treasurer of state's investment designee, who shall be appointed by the treasurer of state for a term of four years and have the following qualifications:"
+        citation: 'R.C. 145.04(A)(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -294,6 +409,17 @@ statewide:
       source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
       quote: 'treasurer of state, attorney general, or auditor of state for a period longer than two successive terms of four years.'
       citation: 'Ohio Const. art. III, sec. 2'
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://codes.ohio.gov/ohio-constitution/section-3.2'
+      quote: 'The auditor of state shall hold his office for a term of two years from the second Monday of January, 1961 to the second Monday of January, 1963 and thereafter shall hold his office for a four year term.'
+      citation: 'Ohio Const. art. III, sec. 2'
     schedule: 'oh_general'
     track_set: 'oh_partisan'
     partisan:
@@ -301,7 +427,12 @@ statewide:
       source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
       quote: 'for the purpose of nominating persons as candidates of political parties'
       citation: 'R.C. 3513.01(A)'
-    powers: []
+    powers:
+      - power: 'public-fund-investment'
+        relevance: 2
+        source_url: 'https://codes.ohio.gov/ohio-revised-code/section-135.12'
+        quote: 'the state board of deposit shall meet on the third Monday of March for the purpose of designating the public depositories of the public moneys of the state, and at such meeting or any adjourned session thereof shall designate such public depositories and award the public moneys of the state to and among the public depositories so designated'
+        citation: 'R.C. 135.12(A); the state board of deposit of R.C. 135.02 is the treasurer of state, the auditor of state and the attorney general'
     pay: null
     pay_range: null
     benefits: null
@@ -331,10 +462,24 @@ statewide:
       quote: 'The terms of office of employee members of the public employees retirement board shall be for four years each'
       citation: 'R.C. 145.05(A)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-145.05'
+      quote: 'The terms of office of employee members of the public employees retirement board shall be for four years each beginning on the first day of January following election.'
+      citation: 'R.C. 145.05(A)'
     schedule: 'oh_pension_board'
     track_set: 'oh_pension_board'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://codes.ohio.gov/ohio-revised-code/section-145.11'
+        quote: 'The members of the public employees retirement board shall be the trustees of the funds created by section 145.23 of the Revised Code. The board shall have full power to invest the funds.'
+        citation: 'R.C. 145.11(A)'
     pay: null
     pay_range: null
     benefits: null
@@ -364,10 +509,24 @@ statewide:
       quote: 'The term of office of the retirant members of the public employees retirement board shall be for four years'
       citation: 'R.C. 145.05(B)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-145.05'
+      quote: 'The term of office of the retirant members of the public employees retirement board shall be for four years beginning on the first day of January following the election.'
+      citation: 'R.C. 145.05(B)'
     schedule: 'oh_pension_board'
     track_set: 'oh_pension_board'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://codes.ohio.gov/ohio-revised-code/section-145.11'
+        quote: 'The members of the public employees retirement board shall be the trustees of the funds created by section 145.23 of the Revised Code. The board shall have full power to invest the funds.'
+        citation: 'R.C. 145.11(A)'
     pay: null
     pay_range: null
     benefits: null
@@ -397,10 +556,24 @@ statewide:
       quote: 'shall serve for a term of four years.'
       citation: 'R.C. 3307.06(A)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 9
+        day: 1
+        nth_weekday: null
+        year_offset: 0
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3307.06'
+      quote: 'Elected contributing members shall begin their respective terms of office on the first day of September following their election and shall serve for a term of four years.'
+      citation: 'R.C. 3307.06(A)'
     schedule: 'oh_pension_board'
     track_set: 'oh_pension_board'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3307.15'
+        quote: 'The members of the state teachers retirement board shall be the trustees of the funds created by section 3307.14 of the Revised Code. The board shall have full power to invest the funds.'
+        citation: 'R.C. 3307.15(A)'
     pay: null
     pay_range: null
     benefits: null
@@ -430,10 +603,24 @@ statewide:
       quote: 'shall be elected for a term of four years.'
       citation: 'R.C. 3307.06(B)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 9
+        day: 1
+        nth_weekday: null
+        year_offset: 0
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3307.06'
+      quote: "The retired teacher member shall begin the member's term of office on the first day of September following the member's election."
+      citation: 'R.C. 3307.06(B)'
     schedule: 'oh_pension_board'
     track_set: 'oh_pension_board'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3307.15'
+        quote: 'The members of the state teachers retirement board shall be the trustees of the funds created by section 3307.14 of the Revised Code. The board shall have full power to invest the funds.'
+        citation: 'R.C. 3307.15(A)'
     pay: null
     pay_range: null
     benefits: null
@@ -463,10 +650,24 @@ statewide:
       quote: 'Terms of office of the employee and retirant members of the board shall be for four years each.'
       citation: 'R.C. 3309.06(A)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 7
+        day: 1
+        nth_weekday: null
+        year_offset: 0
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3309.06'
+      quote: 'Terms of office of the employee and retirant members of the board shall be for four years each, commencing on the first day of July following the election and ending on the thirtieth day of June.'
+      citation: 'R.C. 3309.06(A)'
     schedule: 'oh_pension_board'
     track_set: 'oh_pension_board'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3309.15'
+        quote: 'The members of the school employees retirement board shall be the trustees of the funds created by section 3309.60 of the Revised Code. The board shall have full power to invest the funds.'
+        citation: 'R.C. 3309.15(A)'
     pay: null
     pay_range: null
     benefits: null
@@ -496,10 +697,24 @@ statewide:
       quote: 'Terms of office of the employee and retirant members of the board shall be for four years each.'
       citation: 'R.C. 3309.06(A)'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 7
+        day: 1
+        nth_weekday: null
+        year_offset: 0
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3309.06'
+      quote: 'Terms of office of the employee and retirant members of the board shall be for four years each, commencing on the first day of July following the election and ending on the thirtieth day of June.'
+      citation: 'R.C. 3309.06(A)'
     schedule: 'oh_pension_board'
     track_set: 'oh_pension_board'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3309.15'
+        quote: 'The members of the school employees retirement board shall be the trustees of the funds created by section 3309.60 of the Revised Code. The board shall have full power to invest the funds.'
+        citation: 'R.C. 3309.15(A)'
     pay: null
     pay_range: null
     benefits: null
@@ -529,10 +744,26 @@ statewide:
       quote: 'Employee members of the board shall be elected for terms of four years as provided by section 742.04 of the Revised Code.'
       citation: 'R.C. 742.03'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 6
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 0
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-742.04'
+      quote: 'the person receiving the highest number of votes shall be elected as an employee member of the board for a term of four years beginning on the first Monday in June following such election.'
+      citation: 'R.C. 742.04'
     schedule: 'oh_pension_board'
     track_set: 'oh_pension_board'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://codes.ohio.gov/ohio-revised-code/section-742.11'
+        quote: 'The members of the board of trustees of the Ohio police and fire pension fund shall be the trustees of the funds created by section 742.59 of the Revised Code. The board shall have full power to invest the funds.'
+        citation: 'R.C. 742.11(A)'
     pay: null
     pay_range: null
     benefits: null
@@ -562,10 +793,26 @@ statewide:
       quote: 'Employee members of the board shall be elected for terms of four years as provided by section 742.04 of the Revised Code.'
       citation: 'R.C. 742.03'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 6
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 0
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-742.04'
+      quote: 'the person receiving the highest number of votes shall be elected as an employee member of the board for a term of four years beginning on the first Monday in June following such election.'
+      citation: 'R.C. 742.04'
     schedule: 'oh_pension_board'
     track_set: 'oh_pension_board'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://codes.ohio.gov/ohio-revised-code/section-742.11'
+        quote: 'The members of the board of trustees of the Ohio police and fire pension fund shall be the trustees of the funds created by section 742.59 of the Revised Code. The board shall have full power to invest the funds.'
+        citation: 'R.C. 742.11(A)'
     pay: null
     pay_range: null
     benefits: null
@@ -595,10 +842,26 @@ statewide:
       quote: 'The police retirant member shall be elected for a term of four years as provided by section 742.04 of the Revised Code.'
       citation: 'R.C. 742.03'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 6
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 0
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-742.04'
+      quote: 'the person receiving the highest number of votes shall be elected as the police retirant member or the firefighter retirant member of the board for a term of four years beginning on the first Monday in June following the election.'
+      citation: 'R.C. 742.04'
     schedule: 'oh_pension_board'
     track_set: 'oh_pension_board'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://codes.ohio.gov/ohio-revised-code/section-742.11'
+        quote: 'The members of the board of trustees of the Ohio police and fire pension fund shall be the trustees of the funds created by section 742.59 of the Revised Code. The board shall have full power to invest the funds.'
+        citation: 'R.C. 742.11(A)'
     pay: null
     pay_range: null
     benefits: null
@@ -628,10 +891,26 @@ statewide:
       quote: 'The firefighter retirant member shall be elected for a term of four years as provided by section 742.04 of the Revised Code.'
       citation: 'R.C. 742.03'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 6
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 0
+      source_url: 'https://codes.ohio.gov/ohio-revised-code/section-742.04'
+      quote: 'the person receiving the highest number of votes shall be elected as the police retirant member or the firefighter retirant member of the board for a term of four years beginning on the first Monday in June following the election.'
+      citation: 'R.C. 742.04'
     schedule: 'oh_pension_board'
     track_set: 'oh_pension_board'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://codes.ohio.gov/ohio-revised-code/section-742.11'
+        quote: 'The members of the board of trustees of the Ohio police and fire pension fund shall be the trustees of the funds created by section 742.59 of the Revised Code. The board shall have full power to invest the funds.'
+        citation: 'R.C. 742.11(A)'
     pay: null
     pay_range: null
     benefits: null
@@ -664,7 +943,12 @@ statewide:
     schedule: 'oh_pension_board'
     track_set: 'oh_pension_board'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://codes.ohio.gov/ohio-revised-code/section-5505.06'
+        quote: 'The members of the state highway patrol retirement board shall be the trustees of the funds created by section 5505.03 of the Revised Code. The board shall have full power to invest the funds.'
+        citation: 'R.C. 5505.06(A)'
     pay: null
     pay_range: null
     benefits: null
@@ -697,7 +981,12 @@ statewide:
     schedule: 'oh_pension_board'
     track_set: 'oh_pension_board'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://codes.ohio.gov/ohio-revised-code/section-5505.06'
+        quote: 'The members of the state highway patrol retirement board shall be the trustees of the funds created by section 5505.03 of the Revised Code. The board shall have full power to invest the funds.'
+        citation: 'R.C. 5505.06(A)'
     pay: null
     pay_range: null
     benefits: null
@@ -729,6 +1018,15 @@ legislature:
       source_url: 'https://codes.ohio.gov/ohio-constitution/section-2.2'
       quote: 'No person shall hold the office of State Senator for a period of longer than two successive terms of four years.'
       citation: 'Ohio Const. art. II, sec. 2'
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://codes.ohio.gov/ohio-constitution/section-2.2'
+      quote: 'Senators shall be elected by the electors of the respective senate districts; their terms of office shall commence on the first day of January next after their election.'
+      citation: 'Ohio Const. art. II, sec. 2'
     partisan:
       value: true
       source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
@@ -750,6 +1048,26 @@ legislature:
         source_url: 'https://codes.ohio.gov/ohio-constitution/section-2.3'
         quote: 'Senators and representatives shall have resided in their respective districts one year next preceding their election'
         citation: 'Ohio Const. art. II, sec. 3'
+      - kind: 'registered_voter'
+        value: 'has the qualifications of an elector of Ohio'
+        source_url: 'https://codes.ohio.gov/ohio-constitution/section-15.4'
+        quote: 'No person shall be elected or appointed to any office in this state unless possessed of the qualifications of an elector.'
+        citation: 'Ohio Const. art. XV, sec. 4'
+      - kind: 'min_age'
+        value: '18'
+        source_url: 'https://codes.ohio.gov/ohio-constitution/section-5.1'
+        quote: 'Only a citizen of the United States, of the age of eighteen years'
+        citation: 'Ohio Const. art. V, sec. 1; art. XV, sec. 4'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://codes.ohio.gov/ohio-constitution/section-5.1'
+        quote: 'Only a citizen of the United States, of the age of eighteen years'
+        citation: 'Ohio Const. art. V, sec. 1; art. XV, sec. 4'
+      - kind: 'other'
+        value: 'not convicted of embezzlement of public funds, and holding no public money for disbursement that has not been accounted for and paid into the treasury'
+        source_url: 'https://codes.ohio.gov/ohio-constitution/section-2.5'
+        quote: 'No person hereafter convicted of an embezzlement of the public funds, shall hold any office in this state; nor shall any person, holding public money for disbursement, or otherwise, have a seat in the general assembly, until he shall have accounted for, and paid such money into the treasury.'
+        citation: 'Ohio Const. art. II, sec. 5'
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not hold any public office under the United States, Ohio or a political subdivision during the term unless the member resigns'
@@ -774,6 +1092,15 @@ legislature:
       source_url: 'https://codes.ohio.gov/ohio-constitution/section-2.2'
       quote: 'No person shall hold the office of State Representative for a period longer than four successive terms of two years.'
       citation: 'Ohio Const. art. II, sec. 2'
+    term_start:
+      value:
+        month: 1
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://codes.ohio.gov/ohio-constitution/section-2.2'
+      quote: 'their term of office shall commence on the first day of January next thereafter and continue two years.'
+      citation: 'Ohio Const. art. II, sec. 2'
     partisan:
       value: true
       source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3513.01'
@@ -795,6 +1122,26 @@ legislature:
         source_url: 'https://codes.ohio.gov/ohio-constitution/section-2.3'
         quote: 'Senators and representatives shall have resided in their respective districts one year next preceding their election'
         citation: 'Ohio Const. art. II, sec. 3'
+      - kind: 'registered_voter'
+        value: 'has the qualifications of an elector of Ohio'
+        source_url: 'https://codes.ohio.gov/ohio-constitution/section-15.4'
+        quote: 'No person shall be elected or appointed to any office in this state unless possessed of the qualifications of an elector.'
+        citation: 'Ohio Const. art. XV, sec. 4'
+      - kind: 'min_age'
+        value: '18'
+        source_url: 'https://codes.ohio.gov/ohio-constitution/section-5.1'
+        quote: 'Only a citizen of the United States, of the age of eighteen years'
+        citation: 'Ohio Const. art. V, sec. 1; art. XV, sec. 4'
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://codes.ohio.gov/ohio-constitution/section-5.1'
+        quote: 'Only a citizen of the United States, of the age of eighteen years'
+        citation: 'Ohio Const. art. V, sec. 1; art. XV, sec. 4'
+      - kind: 'other'
+        value: 'not convicted of embezzlement of public funds, and holding no public money for disbursement that has not been accounted for and paid into the treasury'
+        source_url: 'https://codes.ohio.gov/ohio-constitution/section-2.5'
+        quote: 'No person hereafter convicted of an embezzlement of the public funds, shall hold any office in this state; nor shall any person, holding public money for disbursement, or otherwise, have a seat in the general assembly, until he shall have accounted for, and paid such money into the treasury.'
+        citation: 'Ohio Const. art. II, sec. 5'
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not hold any public office under the United States, Ohio or a political subdivision during the term unless the member resigns'

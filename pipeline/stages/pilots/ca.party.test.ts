@@ -14,7 +14,9 @@ import { caBaseRules } from '@citizenrun/rules/states/ca/base';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
 import { StateTemplateSchema } from '../../templates/schema.ts';
+import type { PartyCommittee } from '../../templates/schema.ts';
 import { asWritten, fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
@@ -119,6 +121,22 @@ function only<T>(items: readonly T[]): T {
   return item;
 }
 
+/** The citations of the eligibility rows the statute pass added to the committee member's entry. */
+const STATUTE_PASS_ELIGIBILITY = ['Cal. Elections Code § 8001'];
+
+/** The party block as the wave moved it: the statute pass's eligibility rows taken out. */
+function withoutStatutePass(block: PartyCommittee): PartyCommittee {
+  return {
+    ...block,
+    offices: block.offices.map((office) => ({
+      ...office,
+      eligibility: office.eligibility.filter(
+        (item) => !STATUTE_PASS_ELIGIBILITY.includes(item.citation),
+      ),
+    })),
+  };
+}
+
 describe('California party family', () => {
   it('the fragment checks alone', async () => {
     const { officeTypeIds, powerIds } = await loadReferenceIds(repoRoot());
@@ -152,10 +170,11 @@ describe('California party family', () => {
         .party_committee,
     );
     const fragmentBlock = parseYaml(await readFile(FRAGMENT, 'utf8'), 'party.yaml') as {
-      party_committee: unknown;
+      party_committee: PartyCommittee;
     };
-    expect(fragmentBlock.party_committee).toEqual(single);
-    expect(asWritten(fragment.template.party_committee)).toEqual(single);
+    // The statute pass only adds eligibility rows; without them the block is the one moved.
+    expect(withoutStatutePass(fragmentBlock.party_committee)).toEqual(single);
+    expect(withoutStatutePass(asWritten(fragment.template.party_committee))).toEqual(single);
   });
 
   it('each saved unit expands to its offices', () => {
@@ -265,5 +284,102 @@ describe('California party family', () => {
       'primary_ballot',
       'Cal. Elections Code § 7225',
     ]);
+  });
+});
+
+describe('California statute pass, party', () => {
+  // The merged template (every family's fragment) expanded with the state's module over the wave's
+  // saved Colusa and Los Angeles counties. The harness counts every quote as unchecked, so each
+  // eligibility row is low.
+  let merged: PilotRun;
+  let mergedScratch: string;
+
+  beforeAll(async () => {
+    mergedScratch = await mkdtemp(join(tmpdir(), 'ca-party-statute-'));
+    const templatePath = join(mergedScratch, 'ca.yaml');
+    await writeFile(
+      templatePath,
+      await readTemplateFile(join(repoRoot(), 'data', 'templates', 'ca')),
+    );
+    merged = await runPilotExpansion({
+      templatePath,
+      rules: caRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  afterAll(async () => {
+    await rm(mergedScratch, { recursive: true, force: true });
+  });
+
+  it('party offices carry their statute fields', () => {
+    const member = only(merged.template.template.party_committee.offices);
+    // Elections Code § 8001(a) and (c): the party preference a county central committee candidate
+    // shows on the affidavit of registration, for every party; written after the wave's § 7227 row.
+    expect(member.eligibility.map((e) => [e.kind, e.citation, e.source_url])).toEqual([
+      [
+        'other',
+        'Cal. Elections Code § 7227',
+        'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=ELEC&sectionNum=7227',
+      ],
+      [
+        'party_member',
+        'Cal. Elections Code § 8001',
+        'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=ELEC&sectionNum=8001',
+      ],
+    ]);
+    const preference = member.eligibility[1];
+    if (preference === undefined) {
+      throw new Error('expected the party preference row');
+    }
+    // The quote is the section's whole text: the three-month rule, the newly qualified party's
+    // exception and the committee's own periods.
+    expect(
+      preference.quote.startsWith(
+        '(a)A declaration of candidacy for membership on a county central committee shall not be filed by a candidate unless',
+      ),
+    ).toBe(true);
+    expect(preference.quote).toContain(
+      'continuously for not less than three months immediately prior to that time',
+    );
+    expect(preference.quote).toContain(
+      '(c)Notwithstanding subdivision (a), a county central committee, subject to the bylaws of the state central committee, may establish the length of time',
+    );
+    // No section of Division 7 fixes the day a committee member's term begins (§§ 7242, 7443, 7692
+    // and 7882 keep a committee until its successors qualify), so no term start is written.
+    expect(member.term_start).toBeNull();
+
+    for (const [geoid] of COUNTIES) {
+      for (const [party] of PARTIES) {
+        const key = `party:CA:${geoid}:${party}`;
+        // Ordered by kind (B-offices): party_member before other.
+        expect(only(officesOf(merged, key)).eligibility, key).toEqual([
+          {
+            kind: 'party_member',
+            value:
+              "a preference for the committee's party on the affidavit of registration for the three months before the declaration of candidacy is filed, and none for another qualified party within 12 months, unless the county central committee sets other periods",
+            quote: preference.quote,
+            source_url:
+              'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=ELEC&sectionNum=8001',
+            confidence: 'low',
+          },
+          {
+            kind: 'other',
+            value: 'nominated by the voters of the Assembly or supervisorial district',
+            quote:
+              'In each county the name of each candidate for member of a committee shall appear upon the ballot only upon the filing of a nomination paper',
+            source_url:
+              'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=ELEC&sectionNum=7227',
+            confidence: 'low',
+          },
+        ]);
+      }
+    }
+    // The merged template carries the fragment's block unchanged.
+    expect(asWritten(merged.template.template.party_committee)).toEqual(
+      asWritten(fragment.template.party_committee),
+    );
   });
 });

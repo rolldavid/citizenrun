@@ -1,27 +1,36 @@
 // Collect of the label call kinds (PIPE-ai-label "Collect"): grounding of every quote against the
 // exact text sent (D-286), the clean-or-mixed flag (PC12B-59), the max_tokens retry (PC12B-57),
-// pass B queued only after a pass A direction, and the two-pass agreement. A findings file holds
-// ids, enums and grounded quotes only; no sentence the model writes is kept (INV-72).
+// pass B queued only after a pass A direction, and the two-pass agreement; own words; and the
+// local tags, grounded in the matter's text part only. A findings file holds ids, enums and
+// grounded quotes only; no sentence the model writes is kept (INV-72).
 import { gunzipSync } from 'node:zlib';
 import {
   AI_MODEL,
   LABEL_QUOTE_MAX,
   costMicroUsd,
   parseIssueScreen,
+  parseJsonOutput,
   parseLabelA,
   parseLabelB,
+  parseOwnWordsResult,
+  parseTagOnlyResult,
+  splitTagDocument,
 } from '@citizenrun/ai';
 import type { AiBatchResult, AiOutcome, AiUsage } from '@citizenrun/ai';
-import { IsoInstantSchema } from '@citizenrun/shared';
+import { ISSUE_IDS, IsoInstantSchema, SafeUrlSchema, SourceKeySchema } from '@citizenrun/shared';
+import { BMeasureLabelSchema, IssueIdSchema, Sha256Schema } from '@citizenrun/shared/kinds';
+import type { BMeasureLabel } from '@citizenrun/shared/kinds';
+import { measureLabelKey } from '@citizenrun/shared/record';
 import { z } from 'zod';
-import { isQuoteGrounded, textKeys } from '../extract/grounding.ts';
+import { isQuoteGrounded, textKeys, tightKey } from '../extract/grounding.ts';
 import type { TextKeys } from '../extract/grounding.ts';
 import type { LabelManifest, LabelManifestItem } from '../extract/manifest.ts';
 import { bucketKeys } from '../lib/bucket.ts';
+import type { DataBucket } from '../lib/bucket.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { Sha256 } from './label-queue-entry.ts';
 import type { LabelQueueEntry } from './label-queue-entry.ts';
-import { findingsPassOf } from './label-queue.ts';
+import { labelFindingsKey } from './label-queue.ts';
 
 const Quote = z.string().max(600);
 
@@ -93,6 +102,23 @@ function keysOf(text: string): TextKeys {
   return lastKeys.keys;
 }
 
+/** Each run of control characters becomes one space; the tight key collapses it like whitespace. */
+function storedQuote(quote: string): string {
+  let out = '';
+  let inRun = false;
+  for (const char of quote) {
+    const code = char.charCodeAt(0);
+    if (code <= 0x1f || code === 0x7f) {
+      if (!inRun) out += ' ';
+      inRun = true;
+    } else {
+      out += char;
+      inRun = false;
+    }
+  }
+  return out.trim();
+}
+
 /**
  * PIPE-grounding rules 1, 2 and 4 for a label quote: too long above LABEL_QUOTE_MAX characters
  * (PC12B-58), otherwise grounded by the tight key or a skeleton of at least 20 characters.
@@ -144,6 +170,10 @@ function count(dropped: Record<string, number>, key: string): void {
 
 type CollectedItem = {
   findings: LabelFindingsFile | null;
+  /** The `W` findings of an own-words item; null for every other kind. */
+  ownWords: OwnWordsFindings | null;
+  /** The `T` findings of a tag item; null for every other kind. */
+  tags: TagFindings | null;
   requeue: readonly LabelQueueEntry[];
   settle: { microUsd: number; usage: AiUsage };
 };
@@ -152,6 +182,8 @@ type CollectedItem = {
  * One label batch item, after 08's handling of each result type: errored, canceled and expired
  * settle at 0 and go back in the queue; a succeeded item settles from its usage and writes its
  * findings file to `labels/findings/<text_sha256>/<pass>.json` (a repeated collect writes the same).
+ * An own-words item writes `W.json` by PIPE-own-words' strict grounding; a tag item writes
+ * `T.json`, grounded in the matter's text part, with no retry.
  */
 export async function collectLabelItem(
   ctx: RunContext,
@@ -160,14 +192,29 @@ export async function collectLabelItem(
   result: AiBatchResult,
 ): Promise<CollectedItem> {
   if (result.type !== 'succeeded') {
-    return { findings: null, requeue: [item.entry], settle: { microUsd: 0, usage: ZERO_USAGE } };
+    return {
+      findings: null,
+      ownWords: null,
+      tags: null,
+      requeue: [item.entry],
+      settle: { microUsd: 0, usage: ZERO_USAGE },
+    };
   }
   if (m.batch_id === null) {
     throw new Error('a label manifest without its batch id cannot be collected');
   }
   const outcome = result.outcome;
   const settle = { microUsd: costMicroUsd(AI_MODEL, 'batch', outcome.usage), usage: outcome.usage };
-  const pass = findingsPassOf(item.kind);
+  if (item.kind === 'own_words') {
+    const ownWords = await collectOwnWords(ctx, m, item, outcome);
+    return { findings: null, ownWords, tags: null, requeue: [], settle };
+  }
+  if (item.kind === 'tag_only') {
+    const tags = await collectTagOnly(ctx, m, item, outcome);
+    return { findings: null, ownWords: null, tags, requeue: [], settle };
+  }
+  const pass: LabelFindingsFile['pass'] =
+    item.kind === 'label_a' ? 'LA' : item.kind === 'label_b' ? 'LB' : 'S';
   const isScreen = item.kind === 'issue_screen';
   const dropped: Record<string, number> = {};
   const usage = outcome.usage;
@@ -181,7 +228,8 @@ export async function collectLabelItem(
     custom_id: item.custom_id,
     model: m.model,
     prompt_version: isScreen ? m.prompt_versions.screen : m.prompt_versions.label,
-    rubric_versions: isScreen ? {} : { ...m.vocabulary.rubric_versions },
+    // The family versions of the rubric block the request was sent with.
+    rubric_versions: isScreen ? {} : { ...(item.family_versions ?? m.vocabulary.rubric_versions) },
     attempt: item.attempt,
     collected_at: ctx.now.toISOString(),
     usage: {
@@ -248,7 +296,7 @@ export async function collectLabelItem(
     );
     findings = checked;
   }
-  return { findings, requeue, settle };
+  return { findings, ownWords: null, tags: null, requeue, settle };
 }
 
 type Base = Omit<
@@ -289,19 +337,26 @@ function passAFindings(
       count(dropped, 'not_grounded');
       continue;
     }
+    const quote = storedQuote(label.quote);
+    if (quote === '') {
+      count(dropped, 'not_grounded');
+      continue;
+    }
     labels.push({
       issue: label.issue,
       family: label.family,
       country: label.country,
       yes_means: label.yesMeans,
-      quote: label.quote,
+      quote,
       method,
     });
   }
   // Step 4 (PC12B-59): the flag stands whether or not its quote grounds; only a grounded quote is kept.
   const flagQuote = parsed.unrelated.quote;
   const keptQuote =
-    flagQuote !== null && groundLabelQuote(flagQuote, sentText) === 'grounded' ? flagQuote : null;
+    flagQuote !== null && groundLabelQuote(flagQuote, sentText) === 'grounded'
+      ? storedQuote(flagQuote) || null
+      : null;
   if (parsed.unrelated.value && keptQuote === null) {
     count(dropped, 'mixed_flag_ungrounded');
   }
@@ -347,13 +402,18 @@ function passBFindings(
       count(dropped, 'no_citation');
       continue;
     }
+    const quote = storedQuote(kept.quote);
+    if (quote === '') {
+      count(dropped, 'no_citation');
+      continue;
+    }
     lines.push({
       issue: line.issue,
       family: line.family,
       country: line.country,
       direction: line.direction,
       clean: line.clean,
-      quote: kept.quote,
+      quote,
       ...(kept.cut ? { quote_cut: true as const } : {}),
     });
   }
@@ -472,4 +532,524 @@ export function versionAgrees(
     const line = lineFor(lb, label);
     return line !== undefined && line.direction === label.yes_means && line.clean === clean;
   });
+}
+
+// --- own words: the strict grounding and the `W` findings (PIPE-own-words steps 3 and 4) -------
+
+/** An own-words quote is 20 to 500 characters of the page's own text (PC12B-50). */
+const OWN_WORDS_QUOTE_MIN = 20;
+const OWN_WORDS_QUOTE_MAX = 500;
+
+export const OwnWordsFindingsSchema = z.strictObject({
+  kind: z.literal('own_words'),
+  page_url: SafeUrlSchema,
+  text_sha256: Sha256Schema,
+  model: z.string().max(60),
+  stop: z.enum(['end_turn', 'refusal', 'truncated', 'invalid']),
+  quotes: z
+    .array(
+      z.strictObject({
+        issue: IssueIdSchema,
+        quote: z.string().min(OWN_WORDS_QUOTE_MIN).max(OWN_WORDS_QUOTE_MAX),
+      }),
+    )
+    .max(19),
+  dropped: z.strictObject({
+    ungrounded: z.int().min(0),
+    length: z.int().min(0),
+    unknown_issue: z.int().min(0),
+  }),
+});
+export type OwnWordsFindings = z.infer<typeof OwnWordsFindingsSchema>;
+
+/** The `W` findings of a page text; null when absent; throws naming the key when invalid. */
+export async function readOwnWordsFindings(
+  bucket: DataBucket,
+  textSha256: string,
+): Promise<OwnWordsFindings | null> {
+  return bucket.getJson(labelFindingsKey(textSha256, 'W'), OwnWordsFindingsSchema);
+}
+
+/** A tight key with, for each of its UTF-16 units, the span of the source text it came from. */
+type MappedKey = { readonly key: string; readonly start: number[]; readonly end: number[] };
+
+/** One base character with its combining marks, or a run of marks with no base. */
+const SEGMENT = /\P{M}\p{M}*|\p{M}+/gu;
+const SPACE = /^\s+$/u;
+
+/**
+ * PIPE-grounding rule 2's tight key, built one character (with its marks) at a time so every
+ * key unit maps back to the source span it came from: each character's own tight key, and a run
+ * of whitespace as one space, none at either end. The quote and the page are keyed the same way.
+ */
+function mappedTightKey(text: string): MappedKey {
+  let key = '';
+  const start: number[] = [];
+  const end: number[] = [];
+  let pendingSpace: { start: number; end: number } | null = null;
+  for (const match of text.matchAll(SEGMENT)) {
+    const segment = match[0];
+    const from = match.index;
+    const to = from + segment.length;
+    if (SPACE.test(segment.normalize('NFKC'))) {
+      if (key !== '' && pendingSpace === null) pendingSpace = { start: from, end: to };
+      continue;
+    }
+    const piece = tightKey(segment);
+    if (piece === '') continue;
+    if (pendingSpace !== null) {
+      key += ' ';
+      start.push(pendingSpace.start);
+      end.push(pendingSpace.end);
+      pendingSpace = null;
+    }
+    for (let i = 0; i < piece.length; i += 1) {
+      start.push(from);
+      end.push(to);
+    }
+    key += piece;
+  }
+  return { key, start, end };
+}
+
+type OwnWordsGrounding =
+  | { readonly ok: true; readonly span: string }
+  | { readonly ok: false; readonly reason: 'ungrounded' | 'length' };
+
+function groundOwnWords(pageText: string, quote: string): OwnWordsGrounding {
+  const needle = mappedTightKey(quote).key;
+  if (needle === '') return { ok: false, reason: 'ungrounded' };
+  const page = mappedTightKey(pageText);
+  const at = page.key.indexOf(needle);
+  if (at === -1) return { ok: false, reason: 'ungrounded' };
+  const span = storedQuote(pageText.slice(page.start[at], page.end[at + needle.length - 1]));
+  if (span.length < OWN_WORDS_QUOTE_MIN || span.length > OWN_WORDS_QUOTE_MAX) {
+    return { ok: false, reason: 'length' };
+  }
+  return { ok: true, span };
+}
+
+/**
+ * PIPE-own-words step 4 (PC12B-50): the page's own span from the first to the last character of
+ * the quote's tight-key match in the page's tight key, 20 to 500 characters; no skeleton match and
+ * never the model's string. Null otherwise.
+ */
+export function groundOwnWordsQuote(pageText: string, quote: string): string | null {
+  const grounded = groundOwnWords(pageText, quote);
+  return grounded.ok ? grounded.span : null;
+}
+
+/** Any issue string, so a quote of an unknown issue is dropped and counted, not the whole answer. */
+const OwnWordsAnswerSchema = z.strictObject({
+  quotes: z.array(z.strictObject({ issue: z.string(), quote: z.string() })),
+});
+
+const KNOWN_ISSUES: ReadonlySet<string> = new Set(ISSUE_IDS);
+
+/**
+ * An own-words result: the stop reason first; an end_turn's quotes of the 19 issues grounded
+ * against the exact text sent (D-286), at most one a issue. No retry: a max_tokens stop is
+ * `truncated` (PC12B-57 is the label kinds').
+ */
+async function collectOwnWords(
+  ctx: RunContext,
+  m: LabelManifest,
+  item: LabelManifestItem,
+  outcome: AiOutcome,
+): Promise<OwnWordsFindings> {
+  const pageUrl = item.entry.page_url;
+  if (pageUrl === null) {
+    throw new Error('an own-words item without its page URL cannot be collected');
+  }
+  const dropped = { ungrounded: 0, length: 0, unknown_issue: 0 };
+  const quotes: { issue: string; quote: string }[] = [];
+  let stop: OwnWordsFindings['stop'];
+  const stopped = parseOwnWordsResult(outcome, ISSUE_IDS);
+  const answer =
+    outcome.kind === 'end_turn' ? parseJsonOutput(outcome, OwnWordsAnswerSchema) : null;
+  if (stopped.kind === 'refusal' || stopped.kind === 'truncated') {
+    stop = stopped.kind;
+  } else if (answer === null || !answer.ok) {
+    stop = 'invalid';
+  } else {
+    stop = 'end_turn';
+    const sent = (await readSentText(ctx, item.text_sha256)) ?? '';
+    const seen = new Set<string>();
+    for (const found of answer.value.quotes) {
+      if (!KNOWN_ISSUES.has(found.issue)) {
+        dropped.unknown_issue += 1;
+        continue;
+      }
+      if (seen.has(found.issue)) continue;
+      const grounded = groundOwnWords(sent, found.quote);
+      if (!grounded.ok) {
+        dropped[grounded.reason] += 1;
+        continue;
+      }
+      seen.add(found.issue);
+      quotes.push({ issue: found.issue, quote: grounded.span });
+    }
+  }
+  const findings = OwnWordsFindingsSchema.parse({
+    kind: 'own_words',
+    page_url: pageUrl,
+    text_sha256: item.text_sha256,
+    model: m.model,
+    stop,
+    quotes,
+    dropped,
+  });
+  await ctx.bucket.putJson(
+    labelFindingsKey(item.text_sha256, 'W'),
+    findings,
+    OwnWordsFindingsSchema,
+  );
+  return findings;
+}
+
+// --- local tags: grounding in the text part, the `T` findings and their rows (PIPE-ai-label) ----
+
+export const TagFindingsSchema = z.strictObject({
+  kind: z.literal('tag_only'),
+  version_key: SourceKeySchema,
+  text_sha256: Sha256Schema,
+  model: z.string().max(60),
+  stop: z.enum(['end_turn', 'refusal', 'truncated', 'schema_error']),
+  tags: z
+    .array(z.strictObject({ issue: IssueIdSchema, quote: z.string().min(1).max(600) }))
+    .max(19),
+  dropped: z.strictObject({
+    ungrounded: z.int().min(0),
+    title_only: z.int().min(0),
+    too_long: z.int().min(0),
+    duplicate_issue: z.int().min(0),
+  }),
+});
+export type TagFindings = z.infer<typeof TagFindingsSchema>;
+
+type TagGrounding =
+  | { readonly ok: true; readonly quote: string }
+  | { readonly ok: false; readonly reason: 'ungrounded' | 'title_only' | 'too_long' };
+
+/**
+ * A tag quote against the exact document sent: kept only when it grounds in the text part by the
+ * label rule (the tight key, or a skeleton of at least 20 characters; D-286), at most
+ * LABEL_QUOTE_MAX characters once stored (PC12B-58). One that grounds only in the title is
+ * `title_only`: the title is not evidence.
+ */
+function groundTag(doc: string, quote: string): TagGrounding {
+  const { title, text } = splitTagDocument(doc);
+  if (text !== '' && isQuoteGrounded(quote, textKeys(text))) {
+    const stored = storedQuote(quote);
+    if (stored === '') return { ok: false, reason: 'ungrounded' };
+    if (stored.length > LABEL_QUOTE_MAX) return { ok: false, reason: 'too_long' };
+    return { ok: true, quote: stored };
+  }
+  if (title !== '' && isQuoteGrounded(quote, textKeys(title))) {
+    return { ok: false, reason: 'title_only' };
+  }
+  return { ok: false, reason: 'ungrounded' };
+}
+
+/** The stored quote of a tag that grounds in the document's text part; null otherwise. */
+export function groundTagQuote(doc: string, quote: string): string | null {
+  const grounded = groundTag(doc, quote);
+  return grounded.ok ? grounded.quote : null;
+}
+
+/** The `T` findings of a tag document; null when absent; throws naming the key when invalid. */
+export async function readTagFindings(
+  ctx: RunContext,
+  textSha256: string,
+): Promise<TagFindings | null> {
+  return ctx.bucket.getJson(labelFindingsKey(textSha256, 'T'), TagFindingsSchema);
+}
+
+/**
+ * A tag result: the stop reason first (a refusal, a max_tokens stop and a schema error keep no
+ * tag, with no retry); an end_turn's tags grounded against the cached document, never re-fetched,
+ * at most one an issue.
+ */
+async function collectTagOnly(
+  ctx: RunContext,
+  m: LabelManifest,
+  item: LabelManifestItem,
+  outcome: AiOutcome,
+): Promise<TagFindings> {
+  const versionKey = item.version_key ?? item.entry.version_key;
+  if (versionKey === null) {
+    throw new Error('a tag item without its version key cannot be collected');
+  }
+  const dropped = { ungrounded: 0, title_only: 0, too_long: 0, duplicate_issue: 0 };
+  const tags: { issue: string; quote: string }[] = [];
+  const parsed = parseTagOnlyResult(outcome, ISSUE_IDS);
+  let stop: TagFindings['stop'];
+  if (parsed.kind === 'ok') {
+    stop = 'end_turn';
+    // Grounding reads only the document that was sent; without it nothing grounds.
+    const doc = (await readSentText(ctx, item.text_sha256)) ?? '';
+    const kept = new Set<string>();
+    for (const tag of parsed.tags) {
+      if (kept.has(tag.issue)) {
+        dropped.duplicate_issue += 1;
+        continue;
+      }
+      const grounded = groundTag(doc, tag.quote);
+      if (!grounded.ok) {
+        dropped[grounded.reason] += 1;
+        continue;
+      }
+      kept.add(tag.issue);
+      tags.push({ issue: tag.issue, quote: grounded.quote });
+    }
+  } else {
+    stop = parsed.kind === 'max_tokens' ? 'truncated' : parsed.kind;
+  }
+  const findings = TagFindingsSchema.parse({
+    kind: 'tag_only',
+    version_key: versionKey,
+    text_sha256: item.text_sha256,
+    model: m.model,
+    stop,
+    tags,
+    dropped,
+  });
+  await ctx.bucket.putJson(labelFindingsKey(item.text_sha256, 'T'), findings, TagFindingsSchema);
+  return findings;
+}
+
+/** T-measure_labels' measure_labels_method_shape_check for a `tag_only` row. */
+function tagRowShapeHolds(row: BMeasureLabel): boolean {
+  return (
+    row.method === 'tag_only' &&
+    row.family_id === null &&
+    row.yes_means === null &&
+    row.clean === null &&
+    row.country === null &&
+    row.model !== null &&
+    row.quote_source !== 'title'
+  );
+}
+
+/**
+ * The `measure_labels` rows of one local matter's version: one `tag_only` row per kept tag, with
+ * no family, direction, clean flag or country (L-19); none for null findings or findings with no
+ * tag. A row that fails BMeasureLabelSchema or the tag shape throws RangeError: a builder fault.
+ */
+export function assembleTags(input: {
+  readonly versionKey: string;
+  readonly measureKey: string;
+  readonly findings: TagFindings | null;
+  readonly checkedAt: string;
+}): BMeasureLabel[] {
+  if (input.findings === null) return [];
+  const rows: BMeasureLabel[] = [];
+  for (const tag of input.findings.tags) {
+    let row: BMeasureLabel;
+    try {
+      row = BMeasureLabelSchema.parse({
+        // The measure-label key `<version key>|<issue id>|`, family empty. Written here, not by
+        // measureLabelKey, whose parser takes Congress and Open States version keys only; the
+        // schema checks the key against its fields.
+        source_key: `${input.versionKey}|${tag.issue}|`,
+        version_key: input.versionKey,
+        measure_key: input.measureKey,
+        issue_id: tag.issue,
+        family_id: null,
+        country: null,
+        yes_means: null,
+        clean: null,
+        clean_quote: null,
+        binding: null,
+        quote: tag.quote,
+        quote_source: 'text',
+        method: 'tag_only',
+        status: 'tagged',
+        rubric_version: null,
+        model: input.findings.model,
+        audited_on: null,
+        checked_at: input.checkedAt,
+      });
+    } catch {
+      throw new RangeError('a tag row failed the measure label schema');
+    }
+    if (!tagRowShapeHolds(row)) {
+      throw new RangeError('a tag row failed the tag_only shape');
+    }
+    rows.push(row);
+  }
+  return rows;
+}
+
+// --- the assembled labels and re-labelling (PIPE-ai-label) --------------------------------------
+
+export type LabelAFindings = LabelFindingsFile;
+export type LabelBFindings = LabelFindingsFile;
+
+export type AssembleInput = {
+  readonly version: {
+    readonly key: string;
+    readonly measureKey: string;
+    readonly textBasis: 'whole' | 'abstract' | 'capped' | 'title';
+    readonly units: number;
+    readonly unitsFromSummary: boolean;
+    readonly codeHalf: { readonly mixed: boolean; readonly quote: string | null };
+  };
+  /** Grounded pass A findings, one per unit, in document order. */
+  readonly passA: readonly LabelAFindings[];
+  /** Per unit; null where pass B did not run. */
+  readonly passB: readonly (LabelBFindings | null)[];
+  readonly familyVersions: ReadonlyMap<string, string>;
+  /** Each family's country in the current rubric; null for a family that takes none. */
+  readonly familyCountries: ReadonlyMap<string, string | null>;
+  readonly model: string;
+  readonly checkedAt: string;
+};
+
+type QuoteSource = BMeasureLabel['quote_source'];
+
+function quoteSourceOf(version: AssembleInput['version']): QuoteSource {
+  if (version.textBasis === 'title') return 'title';
+  if (version.unitsFromSummary) return 'summary';
+  return version.textBasis === 'abstract' ? 'abstract' : 'text';
+}
+
+/**
+ * The `measure_labels` rows of one version by PIPE-ai-label's agreement table: per issue and family the
+ * first unit in document order with a grounded pass A label gives it; a direction only where pass
+ * B's line of the same issue, family and country agrees, the version is binding, and no mixed
+ * signal lacks a grounded quote (PC12B-59); mixed when the code half, pass A's flag or pass B's
+ * line says so, with the quote of pass B's line, pass A's flag, or the code half, in that order.
+ * A pass A label whose country is not its family's in the current rubric gives no row. A `title`
+ * basis gives one `title_only` label per issue. Every row passes BMeasureLabelSchema.
+ */
+export function assembleLabels(input: AssembleInput): BMeasureLabel[] {
+  const { version } = input;
+  const title = version.textBasis === 'title';
+  const quoteSource = quoteSourceOf(version);
+  // A version labelled by divisions is mixed, with the code half's quote.
+  const codeMixed = version.codeHalf.mixed || version.units > 1;
+  const codeQuote = version.codeHalf.quote;
+  const seen = new Set<string>();
+  const rows: BMeasureLabel[] = [];
+  const row = (
+    fields: Omit<
+      BMeasureLabel,
+      'source_key' | 'version_key' | 'measure_key' | 'status' | 'audited_on' | 'checked_at'
+    > & { family_id: string | null },
+  ) =>
+    BMeasureLabelSchema.parse({
+      source_key: measureLabelKey({
+        versionKey: version.key,
+        issueId: fields.issue_id,
+        familyId: fields.family_id,
+      }),
+      version_key: version.key,
+      measure_key: version.measureKey,
+      ...fields,
+      status: 'tagged',
+      audited_on: null,
+      checked_at: input.checkedAt,
+    });
+
+  input.passA.forEach((la, unit) => {
+    if (la.status !== 'ok') return;
+    const lb = input.passB[unit] ?? null;
+    for (const label of la.labels) {
+      const labelQuote = storedQuote(label.quote);
+      if (labelQuote === '' || labelQuote.length > LABEL_QUOTE_MAX) continue;
+      const key = title ? label.issue : `${label.issue}|${label.family}`;
+      if (seen.has(key)) continue;
+      if (title) {
+        seen.add(key);
+        rows.push(
+          row({
+            issue_id: label.issue,
+            family_id: null,
+            country: null,
+            yes_means: null,
+            clean: null,
+            clean_quote: null,
+            binding: null,
+            quote: labelQuote,
+            quote_source: 'title',
+            method: 'title_only',
+            rubric_version: null,
+            model: input.model,
+          }),
+        );
+        continue;
+      }
+      const rubricVersion = input.familyVersions.get(label.family);
+      // A family the current rubric no longer holds has no version to store.
+      if (rubricVersion === undefined) continue;
+      // A country answer that is not the family's is no label of that family (records_gate_09);
+      // a later unit's label of the family can still give it.
+      if (input.familyCountries.get(label.family) !== label.country) continue;
+      seen.add(key);
+      const line = lineFor(lb, label);
+      const lineMixed = line?.clean === 'mixed';
+      const flag = la.unrelated?.value === true;
+      const flagQuote = flag ? (la.unrelated?.quote ?? null) : null;
+      // The quote of each mixed signal, in this order: pass B's line, pass A's flag, the code half.
+      const lineQuote = line !== undefined && lineMixed ? line.quote : null;
+      const rawMixedQuote = lineQuote ?? flagQuote ?? (codeMixed ? codeQuote : null);
+      const mixedQuote = rawMixedQuote === null ? null : storedQuote(rawMixedQuote) || null;
+      const mixed = lineMixed || flag || codeMixed;
+      let yesMeans: 'advances' | 'reverses' | null =
+        la.binding !== false &&
+        label.yes_means !== 'unclear' &&
+        line !== undefined &&
+        line.direction === label.yes_means
+          ? label.yes_means
+          : null;
+      let clean: 'clean' | 'mixed' = 'clean';
+      let cleanQuote: string | null = null;
+      if (mixed && mixedQuote !== null) {
+        clean = 'mixed';
+        cleanQuote = mixedQuote;
+      } else if (mixed) {
+        // PC12B-59: a mixed signal with no grounded quote keeps the measure out of counts with
+        // no direction; a mixed label needs a grounded clean_quote (T-measure_labels).
+        yesMeans = null;
+      }
+      rows.push(
+        row({
+          issue_id: label.issue,
+          family_id: label.family,
+          country: label.country,
+          yes_means: yesMeans,
+          clean,
+          clean_quote: cleanQuote,
+          binding: la.binding ?? true,
+          quote: labelQuote,
+          quote_source: quoteSource,
+          method: 'two_pass',
+          rubric_version: rubricVersion,
+          model: input.model,
+        }),
+      );
+    }
+  });
+  return rows;
+}
+
+/**
+ * Re-labelling (PIPE-ai-label): a label keeps its status when its issue, family and direction
+ * are unchanged and its previous quote still grounds in the new text by the tight key; otherwise
+ * it changed.
+ */
+export function compareRelabelled(
+  previous: BMeasureLabel,
+  next: BMeasureLabel,
+  nextText: string,
+): 'keep_status' | 'changed' {
+  const quote = tightKey(previous.quote);
+  const same =
+    previous.issue_id === next.issue_id &&
+    previous.family_id === next.family_id &&
+    previous.yes_means === next.yes_means &&
+    quote !== '' &&
+    tightKey(nextText).includes(quote);
+  return same ? 'keep_status' : 'changed';
 }

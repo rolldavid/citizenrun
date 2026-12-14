@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { PA_COURTS_FIXTURES } from '../../__fixtures__/pa/courts/index.ts';
+import {
+  PA_COURTS_FIXTURES,
+  PA_COURTS_RETENTION_FIXTURES,
+} from '../../__fixtures__/pa/courts/index.ts';
 import {
   COMMON_PLEAS_ALLEGHENY,
   DISTRICT_JUDGE_ALLEGHENY,
@@ -69,13 +72,37 @@ const declaredRules: readonly RuleDeclaration[] = [
       direction: 'next_business_day',
     },
   },
+  // The declaration of candidacy for retention: the first Monday of January, 2 January 2023 (the
+  // New Year's holiday), was published as Friday, 30 December 2022.
+  {
+    id: 'pa.pa_court_partisan.incumbent',
+    trackSet: PA_COURT_PARTISAN,
+    track: 'incumbent',
+    rolled: {
+      caseId: 'pa-2023-retention-declaration-superior-court',
+      field: 'closesOn',
+      unrolled: '2023-01-02',
+      direction: 'previous_business_day',
+    },
+  },
+  {
+    id: 'pa.pa_court_cross_file.incumbent',
+    trackSet: PA_COURT_CROSS_FILE,
+    track: 'incumbent',
+    rolled: {
+      caseId: 'pa-2023-retention-declaration-common-pleas-allegheny',
+      field: 'closesOn',
+      unrolled: '2023-01-02',
+      direction: 'previous_business_day',
+    },
+  },
 ];
 
 describe('the courts part', () => {
   runStateRulesSuite({
     state: 'PA',
     rules,
-    fixtures: PA_COURTS_FIXTURES,
+    fixtures: [...PA_COURTS_FIXTURES, ...PA_COURTS_RETENTION_FIXTURES],
     declaredRules,
     officialHosts: ['pa.gov', 'palegis.us', 'legis.state.pa.us'],
     // Every judge is nominated at a party primary or by nomination papers (Election Code §§ 902, 951).
@@ -341,12 +368,28 @@ describe('Pennsylvania courts part', () => {
     expect(superior.trackSet).toBe(PA_COURT_PARTISAN);
   });
 
-  it('retention has no track', () => {
+  it('a retention question takes the judge declaration of candidacy for retention', () => {
     const out = rules.contests({ office: superior, year: 2027 });
     const retention = out.find((c) => c.kind === 'retention');
     expect(retention).toMatchObject({ date: ELECTION_2027, kind: 'retention', party: null });
     expect(retention?.dateCitation.citation).toBe('Pa. Const. art. V, § 15(b)');
-    expect(tracks(superior, { date: ELECTION_2027, kind: 'retention', party: null })).toEqual([]);
+    const declared = tracks(superior, { date: ELECTION_2027, kind: 'retention', party: null });
+    expect(declared.map((t) => [t.track, t.closesOn.value, t.withdrawalDeadline?.value])).toEqual([
+      ['incumbent', '2027-01-04', '2027-02-16'],
+    ]);
+    expect(declared[0]?.closesOn.citation.citation).toBe('Pa. Const. art. V, § 15(b)');
+    expect(declared[0]?.whereToFile).toMatchObject({
+      value: 'the Secretary of the Commonwealth',
+      citation: { citation: '42 Pa.C.S. § 3153(a)' },
+    });
+    expect(declared[0]?.withdrawalDeadline?.citation.citation).toBe('25 P.S. § 2938.2');
+    // Nothing else is filed: no fee, no signatures, no opening day, no hour.
+    expect([
+      declared[0]?.opensOn,
+      declared[0]?.fee,
+      declared[0]?.signatures,
+      declared[0]?.closesTime,
+    ]).toEqual([null, null, null, null]);
     // A magisterial district judge stands for re-election, never for retention.
     expect(rules.contests({ office: districtJudge, year: 2027 }).map((c) => c.kind)).toEqual([
       'primary',
@@ -501,3 +544,95 @@ describe('Pennsylvania courts part', () => {
 });
 
 const noHolidays = (year: number) => ({ state: 'PA', year, holidays: [] });
+
+// The statute pass's rules cases (D-923): a court's retention question and its contested seats
+// come only at the municipal election of an odd year, the only election at which the Constitution
+// and the Election Code put a judge to the voters; which odd year is a seat's follows each judge's
+// own term, which the pipeline's expansion leaves unknown.
+describe('Pennsylvania statute pass, court rules', () => {
+  it('retention contests are retention', () => {
+    for (const [ref, year, election, due, revoke] of [
+      [superior, 2025, '2025-11-04', '2025-01-06', '2025-02-18'],
+      [allegheny, 2023, '2023-11-07', '2022-12-30', '2023-02-14'],
+      [municipalCourt, 2021, '2021-11-02', '2021-01-04', '2021-02-16'],
+    ] as const) {
+      const retention = rules.contests({ office: ref, year }).filter((c) => c.kind === 'retention');
+      expect(
+        retention.map((c) => [c.date, c.kind, c.party, c.electsOutright]),
+        ref.templateKey,
+      ).toEqual([[election, 'retention', null, false]]);
+      const [contest] = retention;
+      if (contest === undefined) {
+        throw new Error('no retention contest');
+      }
+      expect(
+        tracks(ref, contest).map((t) => [
+          t.track,
+          t.closesOn.value,
+          t.withdrawalDeadline?.value,
+          t.whereToFile?.value,
+        ]),
+        ref.templateKey,
+      ).toEqual([['incumbent', due, revoke, 'the Secretary of the Commonwealth']]);
+    }
+    // The published fixtures: each year's declaration day and last day to revoke.
+    expect(
+      PA_COURTS_RETENTION_FIXTURES.flatMap((f) =>
+        f.cases.map((c) => [c.id, c.contest.kind, c.expect[0]?.closesOn]),
+      ),
+    ).toEqual([
+      ['pa-2021-retention-declaration-superior-court', 'retention', '2021-01-04'],
+      ['pa-2021-retention-declaration-common-pleas-allegheny', 'retention', '2021-01-04'],
+      ['pa-2023-retention-declaration-superior-court', 'retention', '2022-12-30'],
+      ['pa-2023-retention-declaration-common-pleas-allegheny', 'retention', '2022-12-30'],
+      ['pa-2025-retention-declaration-superior-court', 'retention', '2025-01-06'],
+      ['pa-2025-retention-declaration-common-pleas-allegheny', 'retention', '2025-01-06'],
+    ]);
+    for (const fixture of PA_COURTS_RETENTION_FIXTURES) {
+      expect(new URL(fixture.source.url).hostname).toBe('www.pa.gov');
+      // Each is a calendar the courts family already fixtures, read again with the same hash.
+      expect(
+        PA_COURTS_FIXTURES.find((f) => f.source.url === fixture.source.url)?.source.sha256,
+      ).toBe(fixture.source.sha256);
+    }
+  });
+
+  it('a first Monday of January that is a holiday moves the declaration to the day before', () => {
+    // 1 January 2029 is a Monday and the New Year's holiday: the Friday before, as in 2023.
+    const [declared] = tracks(superior, { date: '2029-11-06', kind: 'retention', party: null });
+    expect(declared?.closesOn.value).toBe('2028-12-29');
+    expect(declared?.closesOn.citation.citation).toBe(
+      'Department of State, 2023 Municipal Election Calendar',
+    );
+    // A magisterial district judge has no retention question, and so no declaration.
+    expect(tracks(districtJudge, { date: '2029-11-06', kind: 'retention', party: null })).toEqual(
+      [],
+    );
+  });
+
+  it('no retention without an anchored year', () => {
+    for (const ref of [supreme, superior, allegheny, snyderUnion, municipalCourt]) {
+      for (const year of [2024, 2026, 2028]) {
+        expect(
+          rules.contests({ office: ref, year }).filter((c) => c.kind === 'retention'),
+          `${ref.templateKey} ${String(year)}`,
+        ).toEqual([]);
+      }
+    }
+  });
+
+  it('judicial contests follow their cycle', () => {
+    for (const ref of [superior, allegheny, districtJudge]) {
+      const anchored = rules.contests({ office: ref, year: 2027 });
+      expect(
+        anchored.filter((c) => c.kind !== 'retention').map((c) => [c.date, c.kind, c.party]),
+        ref.templateKey,
+      ).toEqual([
+        [PRIMARY_2027, 'primary', 'democratic'],
+        [PRIMARY_2027, 'primary', 'republican'],
+        [ELECTION_2027, 'general', null],
+      ]);
+      expect(rules.contests({ office: ref, year: 2028 }), ref.templateKey).toEqual([]);
+    }
+  });
+});

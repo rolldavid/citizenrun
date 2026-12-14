@@ -3,12 +3,17 @@
 // the write-in declaration with the board of elections of the district's most populous county
 // (R.C. 3513.05, 3513.257, 3513.041), and needs the signers of a district office, not of a statewide
 // one. The contests are the base module's `oh_judicial` schedule; the Supreme Court, the courts of
-// common pleas and the municipal courts file on the base module's track sets.
+// common pleas and the municipal courts file on the base module's track sets. The county courts'
+// judges are elected at the general of each even year and nominated only by petition (R.C. 1907.13(C)),
+// so their schedule `oh_court_county` gives the general alone (D-923: the template's stagger names the
+// years each seat is up). The judges of a municipal court whose territory is one city are nominated as
+// that city's charter or R.C. 1901.07(B) provides; `oh_court_municipal` gives them no track yet.
 import {
   addDays,
   daysBefore,
   firstWeekdayAfter,
   MONDAY,
+  novemberElectionDay,
   nthWeekdayOfMonth,
   selectVersion,
   SUNDAY,
@@ -20,14 +25,20 @@ import type { StateHolidays, StateRulesPart } from '../../compose.ts';
 import type {
   Citation,
   Computed,
+  ContestOut,
   ContestRef,
   IsoDate,
   OfficeRef,
   SignatureRule,
   TrackOut,
 } from '../../types.ts';
+import { ohBaseRules } from './base.ts';
 
 export const OH_COURT_APPEALS = 'oh_court_appeals';
+/** The county courts' schedule: the general election of each even year (R.C. 1907.13(C)). */
+export const OH_COURT_COUNTY = 'oh_court_county';
+/** The judges of a municipal court of one city: no filing track is computed yet (R.C. 1901.07(B)). */
+export const OH_COURT_MUNICIPAL = 'oh_court_municipal';
 
 const ORC = 'https://codes.ohio.gov/ohio-revised-code';
 
@@ -94,6 +105,33 @@ export function primaryDay(year: number): { readonly date: IsoDate; readonly cit
   }
   const date = firstWeekdayAfter(nthWeekdayOfMonth(year, 5, MONDAY, 1), TUESDAY);
   return { date, citation: selectVersion(PRIMARY_DATE, date) };
+}
+
+const STATE_GENERAL = versions(
+  'R.C. 3501.01(C)',
+  'section-3501.01',
+  'means the election held on the first Tuesday after the first Monday in November in each even-numbered year',
+  R3501_01_SPANS,
+);
+
+/**
+ * A county court's contest: the general of an even year, and no primary, because "All candidates for
+ * county court judge shall be nominated by petition" (R.C. 1907.13(C)).
+ */
+function countyCourtContests(year: number): readonly ContestOut[] {
+  if (year % 2 !== 0) {
+    return [];
+  }
+  const date = novemberElectionDay(year);
+  return [
+    {
+      date,
+      kind: 'general',
+      party: null,
+      dateCitation: selectVersion(STATE_GENERAL, date),
+      electsOutright: false,
+    },
+  ];
 }
 
 // --- the declaration of candidacy: R.C. 3513.05 (the 2014 and 2026 texts read alike here) ---
@@ -289,6 +327,11 @@ function filingTracks(
   contest: ContestRef,
   holidays: StateHolidays,
 ): readonly TrackOut[] {
+  if (office.trackSet === OH_COURT_MUNICIPAL) {
+    // The petition follows the city's charter or R.C. 1901.07(B); no published calendar of such a
+    // court was read, so no track is given and the filing reads "not known yet".
+    return [];
+  }
   if (office.trackSet !== OH_COURT_APPEALS) {
     throw new RangeError(`OH courts: unknown track set ${office.trackSet}`);
   }
@@ -307,15 +350,19 @@ function filingTracks(
 
 export const ohCourtsPart: StateRulesPart = {
   family: 'courts',
-  // The courts' elections are the base module's `oh_judicial` and `oh_municipal_general`.
-  schedules: [],
-  trackSets: [OH_COURT_APPEALS],
+  // The other courts' elections are the base module's `oh_judicial` and `oh_municipal_general`.
+  schedules: [OH_COURT_COUNTY],
+  trackSets: [OH_COURT_APPEALS, OH_COURT_MUNICIPAL],
   runPlanOfficeTypes: [],
-  contests: ({ office }) => {
-    throw new RangeError(`OH courts: unknown schedule ${office.schedule}`);
+  contests: ({ office, year }) => {
+    if (office.schedule !== OH_COURT_COUNTY) {
+      throw new RangeError(`OH courts: unknown schedule ${office.schedule}`);
+    }
+    return countyCourtContests(year);
   },
   filingTracks: ({ office, contest }, holidays) => filingTracks(office, contest, holidays),
-  // Certification follows the contest's schedule, the base module's.
-  certificationDate: () => null,
+  // The county courts' general is certified as every general is (R.C. 3505.32), by the base module.
+  certificationDate: (input) =>
+    input.office.schedule === OH_COURT_COUNTY ? ohBaseRules.certificationDate(input) : null,
   runPlan: () => null,
 };

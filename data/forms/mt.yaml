@@ -1,0 +1,85 @@
+# Montana's official candidate forms (PIPE-forms, D-334): the Secretary of State's write-in
+# declaration of intent and its independent, minor party and indigent candidate declaration, oath
+# and petition, for the offices whose candidates file with the Secretary of State (MCA
+# 13-10-201(2)(a)), and the Commissioner of Political Practices' statements of candidate. A county,
+# municipal, precinct or single-county district candidate files the declaration with the county
+# election administrator (MCA 13-10-201(2)(b)), and a school trustee candidate with the district,
+# so those papers have no entry. The Secretary of State's host answers automated requests with a
+# 403, and the Commissioner's host serves an incomplete certificate chain, so every entry is link
+# only until the owner seeds the file.
+- id: mt-write-in-declaration
+  kind: declaration
+  title: Write-In Candidate Declaration of Intent and Oath of Candidacy
+  office_types:
+    - us-house
+    - us-senate
+    - governor
+    - statewide-executive-other
+    - secretary-of-state
+    - attorney-general
+    - utility-commission
+    - state-education-board
+    - state-senate
+    - state-house
+    - state-appellate-judge
+    - trial-judge
+  jurisdiction_key: null
+  ballot_line: write_in
+  source_url: https://sosmt.gov/wp-content/uploads/wpfd/preview_files/Write-In-Candidate-Declaration-of-Intent-and-Oath-of-Candidacy(a572772b0aa1dfef269ea764887f3562).pdf
+  field_map: null
+- id: mt-independent-minor-party-indigent-petition
+  kind: petition
+  title: Independent, Minor Party and Indigent Candidate Declaration, Oath and Petition
+  office_types:
+    - us-house
+    - us-senate
+    - governor
+    - statewide-executive-other
+    - secretary-of-state
+    - attorney-general
+    - utility-commission
+    - state-education-board
+    - state-senate
+    - state-house
+  jurisdiction_key: null
+  ballot_line: independent
+  source_url: https://sosmt.gov/wp-content/uploads/wpfd/preview_files/Independent-Minor-Party-Indigent-Candidate-Declaration-Oath-Petition(726c44e5b573700a55d76d4e8dde9044).pdf
+  field_map: null
+- id: mt-statement-of-candidate-c1
+  kind: finance_registration
+  title: Statement of Candidate (Form C-1)
+  office_types:
+    - governor
+    - statewide-executive-other
+    - secretary-of-state
+    - attorney-general
+    - utility-commission
+    - state-education-board
+    - state-senate
+    - state-house
+    - state-appellate-judge
+    - trial-judge
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://politicalpractices.mt.gov/_docs/2018forms/C-1-Form.pdf
+  field_map: null
+- id: mt-statement-of-candidate-c1a
+  kind: finance_registration
+  title: Statement of Candidate (Form C-1A)
+  office_types:
+    - county-commission
+    - district-attorney
+    - county-clerk
+    - sheriff
+    - county-treasurer
+    - county-assessor
+    - county-row-other
+    - school-superintendent
+    - trial-judge
+    - mayor
+    - city-council
+    - school-board
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://politicalpractices.mt.gov/_docs/2018forms/C-1A-form-updated.pdf
+  field_map: null

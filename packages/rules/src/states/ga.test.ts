@@ -252,8 +252,9 @@ describe('Georgia composed rules', () => {
     expect(gaRules.state).toBe('GA');
     expect(gaRules.schedules).toEqual(PARTS.flatMap((part) => part.schedules));
     expect(gaRules.trackSets).toEqual(PARTS.flatMap((part) => part.trackSets));
-    // Statewide 3, counties 2, municipal 1, schools 2, special districts 1, courts 2, party 1;
-    // the schools part names `ga_school_nonpartisan` as a schedule and as a track set.
+    // Statewide 3, counties 2, municipal 2, schools 2, special districts 1, courts 2, party 1;
+    // the schools part names `ga_school_nonpartisan` and the municipal part `ga_muni_consolidated`
+    // as a schedule and as a track set.
     expect(gaRules.schedules).toEqual([
       'ga_gubernatorial',
       'ga_biennial',
@@ -261,6 +262,7 @@ describe('Georgia composed rules', () => {
       'ga_county_partisan',
       'ga_county_clec',
       'ga_muni_general',
+      'ga_muni_consolidated',
       'ga_school_nonpartisan',
       'ga_school_superintendent',
       'ga_district_swcd',
@@ -273,6 +275,7 @@ describe('Georgia composed rules', () => {
       'ga_county_partisan',
       'ga_county_clec',
       'ga_muni_nonpartisan',
+      'ga_muni_consolidated',
       'ga_school_nonpartisan',
       'ga_school_partisan',
       'ga_district_swcd_petition',

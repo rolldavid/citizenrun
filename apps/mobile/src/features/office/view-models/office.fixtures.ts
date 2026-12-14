@@ -6,11 +6,20 @@ import type {
   FilingTrack,
   OfficeDetail,
   PersonSummary,
+  PostView,
   PublicDeclarationView,
   ResultView,
   UserSummary,
 } from '@citizenrun/shared';
 
+import {
+  fixtureBlockFlow,
+  fixtureItemMenu,
+  fixturePhotoMedia,
+  fixturePost,
+  fixtureReportFlow,
+  fixtureShareMenu,
+} from '@/lib/view-models/__fixtures__/social';
 import { runStateFor } from '@/lib/view-models/run-state';
 
 import { declaredRunnerEntry } from './office.build';
@@ -515,6 +524,7 @@ const OFFICE: OfficeDetail = {
   candidatesCount: 0,
   declaredRunners: [],
   declaredRunnersCount: 0,
+  financeReports: [],
   changedAt: CHECKED_AT,
   fieldMeta: {
     payAnnualCents: proof(PAY_SOURCE, 'The treasurer is paid $52,900 a year.'),
@@ -630,8 +640,14 @@ const officeReadyData: OfficeReadyData = {
       entry: { person: CAROL_WYNN, href: '/c/carol-wynn', onToggleFollow: null },
     },
   ],
+  posts: null,
   mapRow: { onOpen: noop },
   fieldReport: FIELD_REPORT_IDLE,
+  share: noop,
+  shareMenu: fixtureShareMenu(),
+  menu: fixtureItemMenu({ onShare: noop }),
+  report: fixtureReportFlow(),
+  block: fixtureBlockFlow(),
   onOpenSource: noop,
   onRefresh: noop,
 };
@@ -730,6 +746,7 @@ function candidacy(
     statusHistory: [{ status, on, sourceUrl: FILING_SOURCE }],
     filedOn,
     sourceUrl: FILING_SOURCE,
+    campaignLinks: [],
     fundingPointer: null,
     recordPointer: null,
   };
@@ -1192,6 +1209,47 @@ export const officeSingleIssue: OfficeViewModel = ready({
   singleIssue: { issueId: 'property-taxes', onSelect: noop },
 });
 
+/** Six live posts that tag the fixture office, each with one photo. */
+const OFFICE_POSTS: readonly PostView[] = Array.from({ length: 6 }, (_each, index) =>
+  fixturePost({
+    id: `01890000-0000-7000-8000-${String(1860 + index).padStart(12, '0')}`,
+    media: [fixturePhotoMedia(index)],
+    tags: [
+      {
+        targetType: 'office',
+        id: OFFICE.id,
+        label: OFFICE.title,
+        slug: OFFICE.slug,
+        handle: null,
+      },
+    ],
+  }),
+);
+
+// Block 16 with its first page of six and more to load.
+export const officePosts: OfficeViewModel = ready({
+  ...officeReadyData,
+  posts: {
+    items: OFFICE_POSTS.map((post) => ({ post, href: `/p/${post.id}` })),
+    status: 'ready',
+    onEndReached: noop,
+    onRetryMore: noop,
+  },
+});
+
+// The report sheet open on a declared runner, chosen from the runner's row.
+export const officeReportSheet: OfficeViewModel = (() => {
+  const data = dataOf(officeDeclaredRunners);
+  const [first] = data.declaredRunners.entries;
+  if (first === undefined) {
+    throw new Error('expected a declared runner');
+  }
+  return ready({
+    ...data,
+    report: fixtureReportFlow({ target: { type: 'declaration', id: first.declaration.id } }),
+  });
+})();
+
 export const officeLongName: OfficeViewModel = ready(longNameData);
 
 export const officeTextScale: OfficeViewModel = ready(longNameData);
@@ -1284,3 +1342,29 @@ export const officeFundingPointers: OfficeViewModel = ready({
 
 // Funding off: every pointer null, the page as before.
 export const officePointersOff: OfficeViewModel = officeCandidates;
+
+/** The incumbent's record line: her votes counted on the topics the viewer follows. */
+const RECORD_POINTER = { countedVotes: 48, issuesCounted: 3 };
+
+/** The federal office of the Funding pointers, its incumbent carrying the record pointer given. */
+function withRecordPointer(pointer: Officeholder['recordPointer']): OfficeViewModel {
+  const base = dataOf(officeFundingPointers);
+  const holder: Officeholder = { ...POINTED_HOLDER, recordPointer: pointer };
+  return ready({
+    ...base,
+    office: { ...base.office, officeholders: [holder] },
+    officeholders: [
+      { holder, entry: { person: CAROL_WYNN, href: '/c/carol-wynn', onToggleFollow: null } },
+    ],
+  });
+}
+
+// Records on: the incumbent's record line above her funding line; the two filed candidates have no
+// record line and the same funding line.
+export const officeRecordPointer: OfficeViewModel = withRecordPointer(RECORD_POINTER);
+
+// A viewer with no issue picks: the record line without the count of issues.
+export const officeRecordPointerNoIssues: OfficeViewModel = withRecordPointer({
+  ...RECORD_POINTER,
+  issuesCounted: null,
+});

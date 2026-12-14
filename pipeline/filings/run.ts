@@ -74,6 +74,7 @@ import type {
 } from './types.ts';
 import { dueThisRun, openWindows } from './windows.ts';
 import type { OpenWindows } from './windows.ts';
+import { appendAll } from '../lib/arrays.ts';
 
 export type FilingsRunOptions = {
   readonly sources: readonly string[] | null;
@@ -91,7 +92,24 @@ export type FilingsRunOptions = {
   readonly open?: OpenWindows;
   /** BUNDLE_SCHEMA_REVISION; only tests set it. */
   readonly writerRevision?: number;
+  /**
+   * The sources the pipeline may never fetch (`localOnlySources`, D-1005): a `disallowed` outcome
+   * of one is left for local collection and does not fail the run. None when not given.
+   */
+  readonly localOnly?: ReadonlySet<string>;
 };
+
+/** True when a source's `none` outcome is a refusal of a source left for local collection. */
+export function leftForLocalCollection(
+  outcome: Pick<SourceOutcome, 'source' | 'outcome' | 'reason'>,
+  localOnly: ReadonlySet<string> | undefined,
+): boolean {
+  return (
+    outcome.outcome === 'none' &&
+    outcome.reason === 'disallowed' &&
+    (localOnly?.has(outcome.source) ?? false)
+  );
+}
 
 export type SourceOutcome = {
   readonly source: string;
@@ -243,7 +261,7 @@ export function buildFilingRows(
     }
     seen.add(key);
     rows.push(checked.data);
-    facts.push(...parsed.facts);
+    appendAll(facts, parsed.facts);
   }
   return { rows, facts, dropped };
 }
@@ -617,7 +635,9 @@ async function runSource(
       durationMs: Date.now() - started,
       ...extra,
     };
-    if (outcome.outcome === 'none') {
+    if (leftForLocalCollection(outcome, opts.localOnly)) {
+      ctx.log.info('filings.source_local_only', fields);
+    } else if (outcome.outcome === 'none') {
       ctx.log.warn('filings.source_failed', fields);
     } else {
       ctx.log.info('filings.source_done', fields);
@@ -894,19 +914,20 @@ export async function runFilingsDetailed(
       };
     }
     outcomes.push(run.outcome);
-    failed ||= run.outcome.outcome === 'none';
+    failed ||=
+      run.outcome.outcome === 'none' && !leftForLocalCollection(run.outcome, opts.localOnly);
     const recorded = records.get(adapter.state) ?? [];
     recorded.push(runSourceRecord(ctx, run));
     records.set(adapter.state, recorded);
     const entry = states.get(adapter.state) ?? { files: [], checks: [] };
-    entry.files.push(...run.files);
-    entry.checks.push(...run.checks);
+    appendAll(entry.files, run.files);
+    appendAll(entry.checks, run.checks);
     states.set(adapter.state, entry);
     // A national source's files are each state's; its checks are in each state's `_meta.json`.
     for (const [state, files] of run.byState ?? []) {
       const into = states.get(state) ?? { files: [], checks: [] };
-      into.files.push(...files);
-      into.checks.push(...run.checks);
+      appendAll(into.files, files);
+      appendAll(into.checks, run.checks);
       states.set(state, into);
     }
   }
@@ -1042,7 +1063,11 @@ async function publish(
   return publishSources(ctx, toPublish, opts.writerRevision ?? BUNDLE_SCHEMA_REVISION);
 }
 
-/** Runs every selected adapter that is due, one at a time; exit code 1 when any due source ended `none` (PIPE-runner rule 4). */
+/**
+ * Runs every selected adapter that is due, one at a time; exit code 1 when any due source ended
+ * `none` (PIPE-runner rule 4), except a refused source the pipeline may never fetch, which is left
+ * for local collection (D-1005).
+ */
 export async function runFilings(
   ctx: RunContext,
   opts: FilingsRunOptions,
@@ -1052,7 +1077,11 @@ export async function runFilings(
   // PIPE-run-records: the run's record counts the sources it ran and what they read.
   addRunCounts({
     sources_run: due.length,
-    sources_failed: due.filter((outcome) => outcome.outcome === 'none').length,
+    sources_failed: due.filter(
+      (outcome) => outcome.outcome === 'none' && !leftForLocalCollection(outcome, opts.localOnly),
+    ).length,
+    sources_local_only: due.filter((outcome) => leftForLocalCollection(outcome, opts.localOnly))
+      .length,
     sources_not_modified: due.filter((outcome) => outcome.outcome === 'not_modified').length,
     sources_changed: changedSources.length,
     rows_read: due.reduce((sum, outcome) => sum + outcome.rows, 0),

@@ -7,10 +7,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { utRules } from '@citizenrun/rules/states/ut';
 import { utSchoolsPart } from '@citizenrun/rules/states/ut/schools';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import { StateTemplateSchema } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries, validateTemplateText } from '../../templates/validate.ts';
@@ -21,6 +26,8 @@ import type { PilotRun, PilotUnits } from './harness.ts';
 
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'ut', 'schools.yaml');
 const FIXTURE = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'ut', 'schools');
+const MERGED = join(repoRoot(), 'data', 'templates', 'ut');
+const XCODE = 'https://le.utah.gov/xcode/';
 const TODAY = '2026-12-01';
 const NOW = new Date('2026-12-01T12:00:00.000Z');
 
@@ -199,5 +206,150 @@ describe('UT school and education boards', () => {
     expect(
       tracksOf(run, primary2028?.source_key ?? '').map((t) => [t.track, t.opens_on, t.closes_on]),
     ).toEqual([['nonpartisan', '2028-01-03', '2028-01-07']]);
+  });
+});
+
+describe('Utah statute pass, school', () => {
+  // The merged template (every family's fragment) with the state's registered module, expanded over
+  // the same saved units of Salt Lake (49035) and Daggett (49009) counties and the state.
+  let merged: PilotRun;
+  let entries: Map<string, OfficeEntry>;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: utRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+    const template = StateTemplateSchema.parse(parseYaml(await readTemplateFile(MERGED), 'ut'));
+    entries = new Map(
+      [...template.government_types.flatMap((g) => g.offices), ...template.statewide].map((o) => [
+        o.key,
+        o,
+      ]),
+    );
+  }, 120_000);
+
+  function mergedOffice(jurisdictionKey: string, title: string) {
+    const office = officesOf(merged, jurisdictionKey).find((o) => o.title === title);
+    expect(office, title).toBeDefined();
+    return office;
+  }
+
+  function powerRows(slug: string | undefined) {
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => [p.power_id, p.relevance, p.quote, p.source_url]);
+  }
+
+  function listed(key: string) {
+    return (entries.get(key)?.powers ?? []).map((p) => [
+      p.power,
+      p.relevance,
+      p.quote,
+      p.source_url,
+    ]);
+  }
+
+  it('statute powers carry their quotes', () => {
+    // Utah Code 53E-3-401(2) for each of the fifteen State Board of Education seats: the board's
+    // control is general, the funding rules the Legislature's, so the national default's 2 stands.
+    const stateBoard = [
+      [
+        'state-education-policy',
+        2,
+        "The state board has general control and supervision of the state's public education system.",
+        `${XCODE}Title53E/Chapter3/C53E-3-S401_2026050620260506.html`,
+      ],
+    ];
+    for (let n = 1; n <= 15; n += 1) {
+      expect(listed(`state-board-of-education-district-${String(n)}`), String(n)).toEqual(
+        stateBoard,
+      );
+    }
+    for (const n of [1, 7, 15]) {
+      const office = mergedOffice(STATE, `State Board of Education, District ${String(n)}`);
+      expect(powerRows(office?.slug)).toEqual(stateBoard);
+    }
+    // The budget (53G-7-303), tax increment (17C-5-204), levy (53F-8-302) and bargaining
+    // (53G-11-207) sections for every local board of education.
+    expect(listed('local-board-of-education').map((p) => [p[0], p[1], p[3]])).toEqual([
+      ['school-governance', 3, `${XCODE}Title53G/Chapter7/C53G-7-S303_2025110620251206.html`],
+      ['school-tax-abatements', 2, `${XCODE}Title17C/Chapter5/C17C-5-S204_2019051420190514.html`],
+      ['property-tax-levy', 2, `${XCODE}Title53F/Chapter8/C53F-8-S302_2018050820180508.html`],
+      [
+        'public-employee-bargaining',
+        2,
+        `${XCODE}Title53G/Chapter11/C53G-11-S207_2019051420190514.html`,
+      ],
+    ]);
+    expect(listed('local-board-of-education')[0]?.[2]).toBe(
+      'For a school district, before June 30 of each year, a local school board shall adopt a budget and make appropriations for the next fiscal year.',
+    );
+    // The local board is a `placeholder: true` entry: its office in each district is a placeholder,
+    // which carries no powers (PIPE-expand step 2), so the statute's list stays in the template.
+    for (const [key, title] of [
+      [SALT_LAKE_CITY, 'Salt Lake City School District Board of Education'],
+      [DAGGETT, 'Daggett School District Board of Education'],
+    ] as const) {
+      const board = mergedOffice(key, title);
+      expect(board?.placeholder).toBe(true);
+      expect(powerRows(board?.slug)).toEqual([]);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    const local = merged.template.template.government_types
+      .find((g) => g.key === 'school-district')
+      ?.offices.find((o) => o.key === 'local-board-of-education');
+    // Utah Code 20A-14-203(2)(a): "four years, beginning on the first Monday in January after the
+    // election".
+    expect(local?.term_start?.value).toEqual({
+      month: 1,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'mon' },
+      year_offset: 1,
+    });
+    expect(local?.term_start?.citation).toBe('Utah Code 20A-14-203(2)(a)');
+    if (local?.term_start) {
+      // 1 January 2027 is a Friday; 1 January 2029 is itself a Monday.
+      expect(termStartDate(local.term_start.value, 2026)).toBe('2027-01-04');
+      expect(termStartDate(local.term_start.value, 2028)).toBe('2029-01-01');
+    }
+    // No section read fixes the State Board of Education's day (20A-14-103, 20A-14-104.1,
+    // 53E-3-201): no rule.
+    for (const entry of merged.template.template.statewide.filter(
+      (o) => o.office_type === 'state-education-board',
+    )) {
+      expect(entry.term_start, entry.key).toBeNull();
+    }
+  });
+
+  it('school and district pay and ceilings', () => {
+    // Utah Code 53G-4-204(1): each board pays its members by schedules it adopts itself, with no
+    // statutory amount or maximum, so the entry keeps `{ local: true }` and no office has a figure.
+    expect(entries.get('local-board-of-education')?.pay).toEqual({ local: true });
+    for (const [key, title] of [
+      [SALT_LAKE_CITY, 'Salt Lake City School District Board of Education'],
+      [DAGGETT, 'Daggett School District Board of Education'],
+      [STATE, 'State Board of Education, District 7'],
+    ] as const) {
+      const office = mergedOffice(key, title);
+      expect(
+        [
+          office?.pay_kind,
+          office?.pay_amount_cents,
+          office?.pay_period,
+          office?.pay_max_cents,
+          office?.pay_max_period,
+        ],
+        title,
+      ).toEqual([null, null, null, null, null]);
+    }
+    // The State Board's salary follows the Legislature's (53E-3-202(1), 36-2-3(4)): no amount in
+    // statute, so its pay stays null.
+    expect(entries.get('state-board-of-education-district-7')?.pay).toBeNull();
   });
 });

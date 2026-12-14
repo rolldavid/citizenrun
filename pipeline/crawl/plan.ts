@@ -16,8 +16,11 @@ import { RegistryStateSchema } from './registry-schema.ts';
 import { DISCOVERY_DAY_REQUESTS, HOSTS_IN_FLIGHT, REQUEST_SECONDS } from './sizing.ts';
 import { discoveryDue, fnv1a32 } from './watch.ts';
 
-/** The matrix's `max-parallel` on the Free plan's 20 concurrent jobs (OI-crawl-capacity). */
-export const MAX_SHARDS = 12;
+/**
+ * The matrix's `max-parallel`: the 20 concurrent jobs GitHub gives a public repository (D-1006). A
+ * host is in one shard only, so the shards never share a host's two-second lane.
+ */
+export const MAX_SHARDS = 20;
 /** A shard's run budget; its job's `timeout-minutes` stays 345 (11.2). */
 export const SHARD_MINUTES = 105;
 /** The matrix's window, 04:32 to 06:17 UTC, beside the other scheduled workflows. */

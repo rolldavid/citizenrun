@@ -46,6 +46,14 @@ export const WV_COURT_FAMILY = 'wv_court_family';
 export const WV_COURT_MAGISTRATE = 'wv_court_magistrate';
 /** The certificate of announcement and the write-in certificate of every judicial candidate. */
 export const WV_COURT_NONPARTISAN = 'wv_court_nonpartisan';
+/**
+ * A municipal judge a charter makes elective (§ 8-10-2(a)), on the municipality's own election day:
+ * set by its agreement with the county commission or its charter (§ 8-5-5), never computed, so no
+ * contest (D-330).
+ */
+export const WV_COURT_MUNICIPAL_LOCAL = 'wv_court_municipal_local';
+/** The municipal judge's filing under the municipality's own rules: no track without a contest. */
+export const WV_COURT_MUNICIPAL_LOCAL_FILING = 'wv_court_municipal_local_filing';
 
 const SCHEDULES: readonly string[] = [
   WV_COURT_SUPREME,
@@ -53,6 +61,7 @@ const SCHEDULES: readonly string[] = [
   WV_COURT_CIRCUIT,
   WV_COURT_FAMILY,
   WV_COURT_MAGISTRATE,
+  WV_COURT_MUNICIPAL_LOCAL,
 ];
 
 /** The office types this part answers the run plan of. */
@@ -307,6 +316,8 @@ function electionCitation(schedule: string, year: number): Citation | null {
       return since(year, 2024, 8) ? FAMILY_YEARS : null;
     case WV_COURT_MAGISTRATE:
       return since(year, 2016, 4) ? MAGISTRATE_YEARS : null;
+    case WV_COURT_MUNICIPAL_LOCAL:
+      return null;
     default:
       throw new RangeError(`WV courts: unknown schedule ${schedule}`);
   }
@@ -440,6 +451,9 @@ function filingTracks(
   contest: ContestRef,
   holidays: StateHolidays,
 ): readonly TrackOut[] {
+  if (office.trackSet === WV_COURT_MUNICIPAL_LOCAL_FILING) {
+    return [];
+  }
   if (office.trackSet !== WV_COURT_NONPARTISAN) {
     throw new RangeError(`WV courts: unknown track set ${office.trackSet}`);
   }
@@ -511,7 +525,7 @@ function runPlan(
 export const wvCourtsPart: StateRulesPart = {
   family: 'courts',
   schedules: SCHEDULES,
-  trackSets: [WV_COURT_NONPARTISAN],
+  trackSets: [WV_COURT_NONPARTISAN, WV_COURT_MUNICIPAL_LOCAL_FILING],
   runPlanOfficeTypes: WV_COURT_OFFICE_TYPES,
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest }, holidays) => filingTracks(office, contest, holidays),

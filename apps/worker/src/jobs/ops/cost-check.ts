@@ -21,7 +21,13 @@ export function createCostCheckJob(
     async handle(_payload, ctx) {
       const results: CostLineResult[] = [];
       for (const line of lines) {
-        results.push(await line.compute(ctx));
+        const result = await line.compute(ctx);
+        if (result === null) {
+          // The worker's AI line without an AI budget: no alert, every other line as before.
+          ctx.log.debug('cost.check.line_skipped', { line: line.line, reason: 'no_budget' });
+        } else {
+          results.push(result);
+        }
         await ctx.touch();
       }
       let alerts = 0;

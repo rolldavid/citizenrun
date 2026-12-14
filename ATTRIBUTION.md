@@ -46,15 +46,37 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Federal Election Commission: https://www.fec.gov/
 - Federal Election Commission: https://www.fec.gov/
 - Federal Election Commission: https://www.fec.gov/
+- Lobbying disclosure filings, Office of the Clerk, U.S. House of Representatives. Senate Office of Public Records cannot vouch for the data or analyses derived from these data after the data have been retrieved from LDA.gov: https://disclosurespreview.house.gov/
+- Meeting and vote records of the City of St. Joseph, Missouri, and Pender County, North Carolina, through CivicClerk: https://stjosephmo.api.civicclerk.com/
+- City of Austin Open Data Portal: https://datahub.austintexas.gov/
+- City of Dallas: https://www.dallasopendata.com/
+- Washington State Public Disclosure Commission: https://data.wa.gov/
+- Washington State Public Disclosure Commission: https://data.wa.gov/
+- Texas Ethics Commission: https://prd.tecprd.ethicsefile.com/
+- Virginia Department of Elections: https://apps.elections.virginia.gov/
+- North Carolina State Board of Elections: https://cf.ncsbe.gov/
+- Louisiana Board of Ethics: https://www.ethics.la.gov/
+- Federal Election Commission: https://www.fec.gov/
+- Lewis, Poole, Rosenthal, Boche, Rudkin and Sonnet (2026), Voteview: Congressional Roll-Call Votes Database: https://voteview.com/
+- Lewis, Poole, Rosenthal, Boche, Rudkin and Sonnet (2026), Voteview: Congressional Roll-Call Votes Database: https://voteview.com/
+- Lewis, Poole, Rosenthal, Boche, Rudkin and Sonnet (2026), Voteview: Congressional Roll-Call Votes Database: https://voteview.com/
+- Office of the Clerk, U.S. House of Representatives: https://clerk.house.gov/
+- U.S. Senate: https://www.senate.gov/
+- Office of the Federal Register, FederalRegister.gov: https://www.federalregister.gov/
+- U.S. Immigration and Customs Enforcement: https://www.ice.gov/
+- U.S. Government Publishing Office, GovInfo: https://www.govinfo.gov/
+- U.S. Government Publishing Office, GovInfo: https://www.govinfo.gov/
+- Open States: https://data.openstates.org/
 - Voting and Election Science Team, 2020, "2020 Precinct-Level Election Results", https://doi.org/10.7910/DVN/K7760H, Harvard Dataverse, V49; CC BY 4.0: https://doi.org/
 - MIT Election Data and Science Lab, 2018, "County Presidential Election Returns 2000-2024", https://doi.org/10.7910/DVN/VOQCHQ, Harvard Dataverse, V20: https://doi.org/
 - Texas Ethics Commission: https://prd.tecprd.ethicsefile.com/
 - California Secretary of State: https://campaignfinance.cdn.sos.ca.gov/
+- Massachusetts Office of Campaign and Political Finance: https://ocpf2.blob.core.windows.net/
 - North Carolina State Board of Elections: https://s3.amazonaws.com/
 - Washington Secretary of State: https://results.vote.wa.gov/
 - Louisiana Secretary of State: https://voterportal.sos.la.gov/
 - Virginia Department of Elections: https://historical.elections.virginia.gov/
-- Granicus, for each government client: https://webapi.legistar.com/
+- Local governments' meeting and vote records, through the Granicus Legistar Web API: https://webapi.legistar.com/
 - The unitedstates project, images: https://unitedstates.github.io/
 - Library of Congress: https://api.congress.gov/
 - Wikimedia Foundation: https://en.wikipedia.org/
@@ -62,3 +84,16 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Florida Legislature, Office of Economic and Demographic Research: https://edr.state.fl.us/
 - City of Cambridge: https://data.cambridgema.gov/
 - Macoupin County: https://data.macoupincountyil.gov/
+- Office of the Clerk, U.S. House of Representatives: https://disclosures-clerk.house.gov/
+- Committee on Ethics and Office of Congressional Conduct, U.S. House of Representatives: https://ethics.house.gov/
+- Select Committee on Ethics, U.S. Senate: https://www.ethics.senate.gov/
+- Washington State Public Disclosure Commission: https://data.wa.gov/
+- Washington State Public Disclosure Commission: https://data.wa.gov/
+- Washington State Public Disclosure Commission: https://data.wa.gov/
+- Washington State Public Disclosure Commission: https://data.wa.gov/
+- Washington State Public Disclosure Commission: https://data.wa.gov/
+- Washington State Public Disclosure Commission: https://data.wa.gov/
+- New York State Commission on Ethics and Lobbying in Government: https://data.ny.gov/
+- New York State Commission on Ethics and Lobbying in Government: https://data.ny.gov/
+- Texas Ethics Commission: https://prd.tecprd.ethicsefile.com/
+- California Secretary of State: https://campaignfinance.cdn.sos.ca.gov/

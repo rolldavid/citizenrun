@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRulesPart } from '@citizenrun/rules';
+import { tnRules } from '@citizenrun/rules/states/tn';
 import { tnMunicipalPart } from '@citizenrun/rules/states/tn/municipal';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
@@ -208,5 +209,167 @@ describe('Tennessee municipal family', () => {
   it('the placeholder governing body has no seat count and no proof', () => {
     const body = officeTyped(MEMPHIS, 'city-council');
     expect([body?.placeholder, body?.seats, body?.term_years]).toEqual([true, 1, null]);
+  });
+});
+
+// The statute pass (D-941, D-942): the merged template `data/templates/tn` expanded with the
+// registered module over the same saved city units. Powers come from the private-act charters the
+// cities' code publisher hosts for them (Bartlett, Millington, East Ridge) and from the general-law
+// mayor-aldermanic charter (Tenn. Code Ann. 6-2-201) as the Code Commission's 2017 reenactment prints
+// it (Arlington). Tennessee has no townships, so no township case is written.
+const MERGED = join(repoRoot(), 'data', 'templates', 'tn');
+const MTAS = 'https://www.mtas.tennessee.edu/sites/default/files/private/charters/';
+const BARTLETT_CHARTER = `${MTAS}bartlett_cht.pdf`;
+const MILLINGTON_CHARTER = `${MTAS}Millington_cht.pdf`;
+const EAST_RIDGE_CHARTER = `${MTAS}EASTRIDG_CHT.pdf`;
+const CODE_2017 =
+  'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2017/TNCodeBill_Volume1_2017.pdf';
+
+type QuotedRow = {
+  power: string;
+  relevance: number;
+  source_url: string | null;
+  quote: string | null;
+};
+
+function byPower(a: QuotedRow, b: QuotedRow): number {
+  return a.power < b.power ? -1 : a.power > b.power ? 1 : 0;
+}
+
+describe('Tennessee statute pass, municipal', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: tnRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function entry(key: string) {
+    const found = merged.template.template.government_types
+      .filter((t) => t.key === 'municipality')
+      .flatMap((t) => t.offices)
+      .find((o) => o.key === key);
+    expect(found, key).toBeDefined();
+    return found;
+  }
+
+  function powerRows(unit: string, type: string): QuotedRow[] {
+    const office = officesOf(merged, unit).find((o) => o.office_type_id === type);
+    expect(office, `${unit} ${type}`).toBeDefined();
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === office?.slug)
+      .map((p) => ({
+        power: p.power_id,
+        relevance: p.relevance,
+        source_url: p.source_url,
+        quote: p.quote,
+      }))
+      .sort(byPower);
+  }
+
+  function quoted(key: string): QuotedRow[] {
+    return (entry(key)?.powers ?? [])
+      .map((p) => ({
+        power: p.power,
+        relevance: p.relevance,
+        source_url: p.source_url,
+        quote: p.quote,
+      }))
+      .sort(byPower);
+  }
+
+  it('statute powers carry their quotes', () => {
+    const ids = (unit: string, type: string) =>
+      powerRows(unit, type).map((r) => [r.power, r.relevance, r.source_url]);
+    // Bartlett's board holds every corporate and legislative power (art. III, sec. 8); its mayor
+    // votes on every item before the board (art. IV, sec. 1).
+    expect(ids(BARTLETT, 'city-council')).toEqual([
+      ['building-energy-codes', 3, BARTLETT_CHARTER],
+      ['local-transport-funding', 2, BARTLETT_CHARTER],
+      ['property-tax-levy', 3, BARTLETT_CHARTER],
+      ['public-employee-bargaining', 2, BARTLETT_CHARTER],
+      ['water-supply-rates', 3, BARTLETT_CHARTER],
+      ['zoning-land-use', 3, BARTLETT_CHARTER],
+    ]);
+    expect(ids(BARTLETT, 'mayor')).toEqual([
+      ['property-tax-levy', 2, BARTLETT_CHARTER],
+      ['zoning-land-use', 2, BARTLETT_CHARTER],
+    ]);
+    // Millington's mayor may disapprove an ordinance, which five members can override (sec. 4.10).
+    expect(ids(MILLINGTON, 'city-council')).toEqual([
+      ['building-energy-codes', 3, MILLINGTON_CHARTER],
+      ['local-transport-funding', 2, MILLINGTON_CHARTER],
+      ['property-tax-levy', 3, MILLINGTON_CHARTER],
+      ['public-employee-bargaining', 2, MILLINGTON_CHARTER],
+      ['zoning-land-use', 3, MILLINGTON_CHARTER],
+    ]);
+    expect(ids(MILLINGTON, 'mayor')).toEqual([
+      ['property-tax-levy', 2, MILLINGTON_CHARTER],
+      ['zoning-land-use', 2, MILLINGTON_CHARTER],
+    ]);
+    // Arlington holds the general-law mayor-aldermanic charter.
+    expect(ids(ARLINGTON, 'city-council')).toEqual([
+      ['building-energy-codes', 3, CODE_2017],
+      ['local-transport-funding', 2, CODE_2017],
+      ['property-tax-levy', 3, CODE_2017],
+      ['zoning-land-use', 3, CODE_2017],
+    ]);
+    // Every expanded row carries its entry's quote and page, never the national default's null.
+    expect(powerRows(BARTLETT, 'city-council')).toEqual(quoted('bartlett-aldermen'));
+    expect(powerRows(BARTLETT, 'mayor')).toEqual(quoted('bartlett-mayor'));
+    expect(powerRows(MILLINGTON, 'city-council')).toEqual(quoted('millington-aldermen'));
+    expect(powerRows(MILLINGTON, 'mayor')).toEqual(quoted('millington-mayor'));
+    expect(powerRows(ARLINGTON, 'city-council')).toEqual(quoted('arlington-aldermen'));
+    const levy = powerRows(ARLINGTON, 'city-council').find((r) => r.power === 'property-tax-levy');
+    expect(levy?.quote).toBe(
+      'Every municipality incorporated under this charter may: (1) Assess, levy and collect taxes for all general and special purposes on all subjects or objects of taxation, and privileges taxable by law for municipal purposes;',
+    );
+    // East Ridge has no saved unit here: its entry carries the mayor's vote on all questions.
+    expect(quoted('east-ridge-mayor').map((p) => [p.power, p.relevance, p.source_url])).toEqual([
+      ['property-tax-levy', 2, EAST_RIDGE_CHARTER],
+      ['zoning-land-use', 2, EAST_RIDGE_CHARTER],
+    ]);
+    expect(quoted('east-ridge-mayor')[0]?.quote).toBe(
+      'The Mayor shall have no veto power and may vote on all questions.',
+    );
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // Germantown's charter was not read: its mayor keeps the national defaults, unquoted.
+    expect(entry('germantown-mayor')?.powers).toEqual([]);
+    expect(powerRows(GERMANTOWN, 'mayor')).toEqual([
+      { power: 'public-employee-bargaining', relevance: 2, source_url: null, quote: null },
+      { power: 'rent-tenant-rules', relevance: 3, source_url: null, quote: null },
+      { power: 'zoning-land-use', relevance: 3, source_url: null, quote: null },
+    ]);
+    // The governing body each charter sizes for itself stays a placeholder with no powers at all
+    // (PIPE-expand step 2), and its entry gains none.
+    expect(entry('municipal-governing-body')?.powers).toEqual([]);
+    expect(powerRows(MEMPHIS, 'city-council')).toEqual([]);
+  });
+
+  it('terms start as the law says', () => {
+    // Millington: "shall take office on January 1 following certification of their election"
+    // (sec. 4.02), after the November election.
+    const january = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+    expect(entry('millington-mayor')?.term_start?.value).toEqual(january);
+    expect(entry('millington-aldermen')?.term_start?.value).toEqual(january);
+    expect(entry('millington-aldermen')?.term_start?.citation).toContain('sec. 4.02');
+    // East Ridge: "the second Monday of the month following the date of the City election", which
+    // is held in November of each even year (sec. 5): the second Monday of December.
+    expect(entry('east-ridge-mayor')?.term_start?.value).toEqual({
+      month: 12,
+      day: null,
+      nth_weekday: { n: 2, weekday: 'mon' },
+      year_offset: 0,
+    });
+    // A charter not read gives no term start.
+    expect(entry('bartlett-mayor')?.term_start).toBeNull();
+    expect(entry('municipal-governing-body')?.term_start).toBeNull();
   });
 });

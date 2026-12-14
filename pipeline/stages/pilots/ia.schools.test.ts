@@ -7,11 +7,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { iaRules } from '@citizenrun/rules/states/ia';
 import { iaSchoolsPart } from '@citizenrun/rules/states/ia/schools';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import { StateTemplateSchema } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries } from '../../templates/validate.ts';
@@ -236,5 +239,193 @@ describe('IA school and education boards', () => {
         officeTitled('Kirkwood Community College Board of Trustees, District 1').slug,
       ),
     ).toEqual([]);
+  });
+});
+
+describe('Iowa statute pass, school', () => {
+  // The merged template (every family's fragment) with the state's registered module, expanded over
+  // the same saved units of counties 19013, 19083, 19113 and 19153 and their school units.
+  const MERGED = join(repoRoot(), 'data', 'templates', 'ia');
+  const CODE = 'https://www.legis.iowa.gov/docs/code/';
+  const COLLEGE_KEYS = [
+    'dmacc-board-of-directors',
+    'kirkwood-board-of-trustees',
+    'community-college-board-placeholder',
+  ] as const;
+  let merged: PilotRun;
+  let entries: Map<string, OfficeEntry>;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: iaRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+    const template = StateTemplateSchema.parse(parseYaml(await readTemplateFile(MERGED), 'ia'));
+    entries = new Map(
+      [
+        ...template.government_types.flatMap((g) => g.offices),
+        ...template.statewide,
+        ...template.special_districts.flatMap((b) => b.offices),
+      ].map((o) => [o.key, o]),
+    );
+  }, 120_000);
+
+  function mergedOffice(title: string) {
+    const found = merged.expand.offices.find((o) => o.title === title);
+    if (found === undefined) {
+      throw new Error(`no office ${title}`);
+    }
+    return found;
+  }
+
+  /** The expansion keeps rows in source-key order; the cases compare them by power id. */
+  function byPower(a: readonly unknown[], b: readonly unknown[]): number {
+    return String(a[0]) < String(b[0]) ? -1 : String(a[0]) > String(b[0]) ? 1 : 0;
+  }
+
+  function powersOf(title: string) {
+    const slug = mergedOffice(title).slug;
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => [p.power_id, p.relevance, p.quote, p.source_url])
+      .sort(byPower);
+  }
+
+  function listed(key: string) {
+    return (entries.get(key)?.powers ?? [])
+      .map((p) => [p.power, p.relevance, p.quote, p.source_url])
+      .sort(byPower);
+  }
+
+  it('statute powers carry their quotes', () => {
+    // A district board operates, controls and supervises its schools (274.3(1)), certifies its
+    // district management levy for the county to levy (298.4(1)), elects its teachers and makes
+    // its contracts (279.12(1)) and selects the depository of its funds (12C.4).
+    expect(
+      entries.get('school-board')?.powers.map((p) => [p.power, p.relevance, p.source_url]),
+    ).toEqual([
+      ['school-governance', 3, `${CODE}274.3.pdf`],
+      ['property-tax-levy', 2, `${CODE}298.4.pdf`],
+      ['public-employee-bargaining', 2, `${CODE}279.12.pdf`],
+      ['public-fund-investment', 3, `${CODE}12C.4.pdf`],
+    ]);
+    expect(entries.get('school-board')?.powers[0]?.quote).toBe(
+      'The board of directors of a school district shall operate, control, and supervise all public schools located within its district boundaries and may exercise any broad and implied power, not inconsistent with the laws of the general assembly and administrative rules adopted by state agencies pursuant thereto, related to the operation, control, and supervision of those public schools.',
+    );
+    // A merged area's board makes policy within the state board's (260C.14(5)), certifies an
+    // equipment levy under a cap (260C.28(1)) and sets the area superintendent's salary
+    // (260C.14(8)); the type has no national default.
+    for (const key of COLLEGE_KEYS) {
+      expect(
+        entries.get(key)?.powers.map((p) => [p.power, p.relevance, p.citation]),
+        key,
+      ).toEqual([
+        ['school-governance', 2, 'Iowa Code § 260C.14(5)'],
+        ['property-tax-levy', 2, 'Iowa Code § 260C.28(1)'],
+        ['public-employee-bargaining', 2, 'Iowa Code § 260C.14(8)'],
+      ]);
+    }
+    expect(entries.get('kirkwood-board-of-trustees')?.powers[1]?.quote).toBe(
+      'Annually, the board of directors may certify for levy a tax on taxable property in the merged area at a rate not exceeding three cents per thousand dollars of assessed valuation for equipment replacement for the community college.',
+    );
+    // Every office of an entry gets the entry's rows, each with its quote and source.
+    for (const title of [
+      'North Linn Community School District Board of Directors',
+      'Alden Community School District Board of Directors',
+    ]) {
+      const rows = powersOf(title);
+      expect(rows, title).toEqual(listed('school-board'));
+      expect(
+        rows.map((p) => [p[0], p[1]]),
+        title,
+      ).toEqual([
+        ['property-tax-levy', 2],
+        ['public-employee-bargaining', 2],
+        ['public-fund-investment', 3],
+        ['school-governance', 3],
+      ]);
+    }
+    expect(powersOf('Des Moines Area Community College Board of Directors, District 4')).toEqual(
+      listed('dmacc-board-of-directors'),
+    );
+    expect(powersOf('Kirkwood Community College Board of Trustees, District 9')).toEqual(
+      listed('kirkwood-board-of-trustees'),
+    );
+    // A placeholder board carries no rows (PIPE-expand step 2), its entry's list notwithstanding.
+    const hawkeye = mergedOffice('Hawkeye Community College Board of Directors');
+    expect(hawkeye.placeholder).toBe(true);
+    expect(merged.expand.officePowers.filter((p) => p.office_key === hawkeye.slug)).toEqual([]);
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The listed powers replace the type's defaults: the school-tax-abatements default is not
+    // carried, since no section of chapters 274, 279 and 298 gives a board a say over an
+    // abatement, and no row is left without its quote.
+    const rows = powersOf('North Linn Community School District Board of Directors');
+    expect(rows.map((p) => p[0])).not.toContain('school-tax-abatements');
+    expect(rows.filter((p) => p[2] === null)).toEqual([]);
+  });
+
+  it('terms start as the law says', () => {
+    // A district board organizes at its first regular meeting after the canvass, or a special
+    // meeting before it (279.1(1)), and a merged area director's term "commences at the
+    // organizational meeting" (260C.11(1)): a day each board sets, so no entry has a term start.
+    for (const key of ['school-board', ...COLLEGE_KEYS]) {
+      expect(entries.get(key)?.term_start, key).toBeNull();
+    }
+  });
+
+  it('school and district pay and ceilings', () => {
+    // 277.27: a director receives no compensation from the board, so the district boards carry
+    // none, 0 a year; 260C.12(2): a merged area director "may be eligible to receive per diem
+    // compensation" with no amount and no cap, so the college boards keep { local: true }. No
+    // statute read sets a maximum, so no office has one.
+    expect(entries.get('school-board')?.pay).toMatchObject({
+      kind: 'none',
+      amount_cents: 0,
+      period: 'year',
+    });
+    expect(entries.get('dmacc-board-of-directors')?.pay).toEqual({ local: true });
+    expect(entries.get('kirkwood-board-of-trustees')?.pay).toEqual({ local: true });
+    const pay = (title: string) => {
+      const office = mergedOffice(title);
+      return [
+        office.pay_kind,
+        office.pay_amount_cents,
+        office.pay_period,
+        office.pay_annual_cents,
+        office.pay_max_cents,
+        office.pay_max_period,
+      ];
+    };
+    expect(pay('North Linn Community School District Board of Directors')).toEqual([
+      'none',
+      0,
+      'year',
+      0,
+      null,
+      null,
+    ]);
+    expect(pay('Kirkwood Community College Board of Trustees, District 1')).toEqual([
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+    ]);
+  });
+
+  it('elected superintendents, regents and township officers', () => {
+    // A district's board employs its superintendent (279.20(1)), an area education agency's board
+    // its administrator (273.3), and the Governor appoints the Director of the Department of
+    // Education (256.8), the State Board of Education (256.3(1)) and the Board of Regents (262.2):
+    // no entry and no office of these types.
+    const types = new Set(['school-superintendent', 'university-regent', 'state-education-board']);
+    expect([...entries.values()].filter((o) => types.has(o.office_type))).toEqual([]);
+    expect(merged.expand.offices.filter((o) => types.has(o.office_type_id))).toEqual([]);
   });
 });

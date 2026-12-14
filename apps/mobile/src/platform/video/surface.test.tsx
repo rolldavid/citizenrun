@@ -59,7 +59,8 @@ const lab = vi.hoisted(() => ({
   appState: [] as ((state: string) => void)[],
 }));
 
-vi.mock('expo-video', async () => {
+/** expo-video as every test sees it; a test that swaps it is put back after it (see afterEach). */
+const fakeExpoVideo = vi.hoisted(() => async () => {
   const { createElement } = await import('react');
   return {
     createVideoPlayer: () => {
@@ -73,6 +74,8 @@ vi.mock('expo-video', async () => {
     },
   };
 });
+
+vi.mock('expo-video', fakeExpoVideo);
 
 vi.mock('react-native', async (importOriginal) => {
   const actual = await importOriginal<Record<string, unknown>>();
@@ -150,6 +153,8 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
+  // Puts the fake back after a test that made the library fail to load, whatever the order.
+  vi.doMock('expo-video', fakeExpoVideo);
 });
 
 describe('video.Surface', () => {
@@ -446,6 +451,5 @@ describe('the web loads its player on demand', () => {
     });
     expect(onError.mock.calls).toEqual([['video.playback_failed']]);
     expect(screen.queryByTestId('video.surface-a')).toBeNull();
-    vi.doUnmock('expo-video');
   });
 });

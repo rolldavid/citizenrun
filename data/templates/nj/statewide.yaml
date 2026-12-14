@@ -66,7 +66,22 @@ statewide:
       source_url: 'https://nj.gov/state/dos-statutes-elections-19-01-09.shtml'
       quote: 'Primary elections for delegates and alternates to national conventions of political parties and for the general election shall be held in each year on the Tuesday next after the first Monday in June'
       citation: 'N.J.S.A. 19:2-1'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.njleg.state.nj.us/constitution'
+        quote: 'If any bill presented to the Governor shall contain one or more items of appropriation of money, he may object in whole or in part to any such item or items while approving the other portions of the bill.'
+        citation: 'N.J. Const. art. V, § I, ¶ 15'
+      - power: 'charging-decisions'
+        relevance: 1
+        source_url: 'https://www.njleg.state.nj.us/constitution'
+        quote: 'County prosecutors shall be nominated and appointed by the Governor with the advice and consent of the Senate.'
+        citation: 'N.J. Const. art. VII, § II, ¶ 1'
+      - power: 'bail-and-sentencing'
+        relevance: 1
+        source_url: 'https://www.njleg.state.nj.us/constitution'
+        quote: 'The Governor shall nominate and appoint, with the advice and consent of the Senate, the Chief Justice and associate justices of the Supreme Court, the Judges of the Superior Court, and the judges of the inferior courts with jurisdiction extending to more than one municipality;'
+        citation: 'N.J. Const. art. VI, § VI, ¶ 1'
     pay:
       kind: 'salary'
       amount_cents: 21000000
@@ -242,7 +257,7 @@ statewide:
     term_years:
       value: 3
       source_url: 'https://www.nj.gov/treasury/pensions/board-meetings.shtml'
-      quote: 'The current election is to fill a trustee position from Group A, for a three-year term commencing on January 1, 2027.'
+      quote: 'for a three-year term commencing on January 1'
       citation: 'N.J.A.C. 17:3-1.4'
     term_limit_terms: null
     schedule: 'nj_pension_board'
@@ -266,11 +281,15 @@ statewide:
       count:
         value: 3
         source_url: 'https://www.nj.gov/treasury/pensions/board-meetings.shtml'
-        quote: 'Three (3) active Police Representatives: One (1) elected by the active members of the system, … Three (3) active Fire Representatives: One (1) elected by the active members of the system, … One (1) retiree elected from the retirees of the system.'
+        quote: 'Three (3) active Police Representatives: One (1) elected by the active members of the system, one (1) appointed by the president of the New Jersey State Policemen’s Benevolent Association (PBA), and one (1) appointed by the President of the New Jersey State Fraternal Order of Police (FOP) . Three (3) active Fire Representatives: One (1) elected by the active members of the system, one (1) appointed by the president of the New Jersey State Firefighters Mutual Benevolent Association (NJFMBA), and one (1) appointed by the President of the Professional Firefighter’s Association of New Jersey (PFANJ). One (1) retiree elected from the retirees of the system. Five (5) Trustees appointed by the Governor.'
         citation: 'P.L.2018, c.55'
       district_count: null
       label_pattern: null
-    body_size: null
+    body_size:
+      value: 12
+      source_url: 'https://pub.njleg.gov/Bills/2018/PL18/55_.HTM'
+      quote: 'The board shall consist of 12 trustees as follows:'
+      citation: 'N.J.S.A. 43:16A-13(a)(2) (P.L.2018, c.55, s.15)'
     stagger: []
     term_years:
       value: 4
@@ -281,7 +300,12 @@ statewide:
     schedule: 'nj_pension_board'
     track_set: 'nj_pension_board'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://pub.njleg.gov/Bills/2018/PL18/55_.HTM'
+        quote: 'The board of trustees shall have authority to formulate and establish, amend, modify or repeal such policies as it may deem necessary or proper, which shall govern the methods, practices or procedures for investment, reinvestment, purchase, sale or exchange transactions to be followed by the Division of Investment.'
+        citation: 'N.J.S.A. 43:16A-13(a)(19) (P.L.2018, c.55, s.15)'
     pay: null
     pay_range: null
     benefits: null
@@ -331,7 +355,29 @@ legislature:
       citation: 'N.J.S.A. 52:10A-1(a) (P.L.2023, c.349, s.2)'
     schedule: 'nj_senate'
     track_set: 'nj_partisan'
-    powers: []
+    # D-942: the Senate's advice and consent to the county prosecutors and the judges is a power
+    # beyond lawmaking, so the list replaces the type's defaults and repeats them with their quote.
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.njleg.state.nj.us/constitution'
+        quote: 'The legislative power shall be vested in a Senate and General Assembly.'
+        citation: 'N.J. Const. art. IV, § I, ¶ 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://www.njleg.state.nj.us/constitution'
+        quote: 'The legislative power shall be vested in a Senate and General Assembly.'
+        citation: 'N.J. Const. art. IV, § I, ¶ 1'
+      - power: 'charging-decisions'
+        relevance: 1
+        source_url: 'https://www.njleg.state.nj.us/constitution'
+        quote: 'County prosecutors shall be nominated and appointed by the Governor with the advice and consent of the Senate.'
+        citation: 'N.J. Const. art. VII, § II, ¶ 1'
+      - power: 'bail-and-sentencing'
+        relevance: 1
+        source_url: 'https://www.njleg.state.nj.us/constitution'
+        quote: 'The Governor shall nominate and appoint, with the advice and consent of the Senate, the Chief Justice and associate justices of the Supreme Court, the Judges of the Superior Court, and the judges of the inferior courts with jurisdiction extending to more than one municipality;'
+        citation: 'N.J. Const. art. VI, § VI, ¶ 1'
     eligibility:
       - kind: 'min_age'
         value: '30'
@@ -343,17 +389,27 @@ legislature:
         source_url: 'https://www.njleg.state.nj.us/constitution'
         quote: 'No person shall be a member of the Senate who shall not have attained the age of thirty years, and have been a citizen and resident of the State for four years, and of the district for which he shall be elected one year, next before his election.'
         citation: 'N.J. Const. art. IV, § I, ¶ 2'
-      - kind: 'other'
-        value: 'a citizen for four years before the election, and entitled to vote'
+      - kind: 'registered_voter'
+        value: 'entitled to vote in New Jersey'
         source_url: 'https://www.njleg.state.nj.us/constitution'
-        quote: 'No person shall be a member of the Senate who shall not have attained the age of thirty years, and have been a citizen and resident of the State for four years, … No person shall be eligible for membership in the Legislature unless he be entitled to the right of suffrage.'
+        quote: 'No person shall be eligible for membership in the Legislature unless he be entitled to the right of suffrage.'
+        citation: 'N.J. Const. art. IV, § I, ¶ 2'
+      - kind: 'other'
+        value: 'a citizen for four years before the election'
+        source_url: 'https://www.njleg.state.nj.us/constitution'
+        quote: 'No person shall be a member of the Senate who shall not have attained the age of thirty years, and have been a citizen and resident of the State for four years, and of the district for which he shall be elected one year, next before his election.'
         citation: 'N.J. Const. art. IV, § I, ¶ 2'
     job_restrictions:
       - kind: 'outside_employment_ban'
-        value: 'a member who becomes a member of Congress or accepts a federal or state office or position of profit vacates the seat; no such officer or judge may sit in the Legislature'
+        value: 'a member who becomes a member of Congress or accepts a federal or state office or position of profit vacates the seat'
         source_url: 'https://www.njleg.state.nj.us/constitution'
-        quote: 'If any member of the Legislature shall become a member of Congress or shall accept any Federal or State office or position, of profit, his seat shall thereupon become vacant. … No member of Congress, no person holding any Federal or State office or position, of profit, and no judge of any court shall be entitled to a seat in the Legislature.'
-        citation: 'N.J. Const. art. IV, § V, ¶¶ 3, 4'
+        quote: 'If any member of the Legislature shall become a member of Congress or shall accept any Federal or State office or position, of profit, his seat shall thereupon become vacant.'
+        citation: 'N.J. Const. art. IV, § V, ¶ 3'
+      - kind: 'outside_employment_ban'
+        value: 'no member of Congress, holder of a federal or state office or position of profit, or judge of any court may sit in the Legislature'
+        source_url: 'https://www.njleg.state.nj.us/constitution'
+        quote: 'No member of Congress, no person holding any Federal or State office or position, of profit, and no judge of any court shall be entitled to a seat in the Legislature.'
+        citation: 'N.J. Const. art. IV, § V, ¶ 4'
   - office_type: 'state-house'
     title: 'Member of the General Assembly, District {label}'
     seats_per_district:
@@ -412,17 +468,27 @@ legislature:
         source_url: 'https://www.njleg.state.nj.us/constitution'
         quote: 'No person shall be a member of the General Assembly who shall not have attained the age of twenty-one years and have been a citizen and resident of the State for two years, and of the district for which he shall be elected one year, next before his election.'
         citation: 'N.J. Const. art. IV, § I, ¶ 2'
-      - kind: 'other'
-        value: 'a citizen for two years before the election, and entitled to vote'
+      - kind: 'registered_voter'
+        value: 'entitled to vote in New Jersey'
         source_url: 'https://www.njleg.state.nj.us/constitution'
-        quote: 'No person shall be a member of the General Assembly who shall not have attained the age of twenty-one years and have been a citizen and resident of the State for two years, … No person shall be eligible for membership in the Legislature unless he be entitled to the right of suffrage.'
+        quote: 'No person shall be eligible for membership in the Legislature unless he be entitled to the right of suffrage.'
+        citation: 'N.J. Const. art. IV, § I, ¶ 2'
+      - kind: 'other'
+        value: 'a citizen for two years before the election'
+        source_url: 'https://www.njleg.state.nj.us/constitution'
+        quote: 'No person shall be a member of the General Assembly who shall not have attained the age of twenty-one years and have been a citizen and resident of the State for two years, and of the district for which he shall be elected one year, next before his election.'
         citation: 'N.J. Const. art. IV, § I, ¶ 2'
     job_restrictions:
       - kind: 'outside_employment_ban'
-        value: 'a member who becomes a member of Congress or accepts a federal or state office or position of profit vacates the seat; no such officer or judge may sit in the Legislature'
+        value: 'a member who becomes a member of Congress or accepts a federal or state office or position of profit vacates the seat'
         source_url: 'https://www.njleg.state.nj.us/constitution'
-        quote: 'If any member of the Legislature shall become a member of Congress or shall accept any Federal or State office or position, of profit, his seat shall thereupon become vacant. … No member of Congress, no person holding any Federal or State office or position, of profit, and no judge of any court shall be entitled to a seat in the Legislature.'
-        citation: 'N.J. Const. art. IV, § V, ¶¶ 3, 4'
+        quote: 'If any member of the Legislature shall become a member of Congress or shall accept any Federal or State office or position, of profit, his seat shall thereupon become vacant.'
+        citation: 'N.J. Const. art. IV, § V, ¶ 3'
+      - kind: 'outside_employment_ban'
+        value: 'no member of Congress, holder of a federal or state office or position of profit, or judge of any court may sit in the Legislature'
+        source_url: 'https://www.njleg.state.nj.us/constitution'
+        quote: 'No member of Congress, no person holding any Federal or State office or position, of profit, and no judge of any court shall be entitled to a seat in the Legislature.'
+        citation: 'N.J. Const. art. IV, § V, ¶ 4'
 federal:
   us_house:
     partisan:

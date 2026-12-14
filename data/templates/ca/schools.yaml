@@ -46,7 +46,22 @@ government_types:
           source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
           quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
           citation: Cal. Const. art. II, § 6(a)
-        powers: []
+        powers:
+          - power: school-governance
+            relevance: 3
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=EDC&sectionNum=35160
+            quote: 'the governing board of any school district may initiate and carry on any program, activity, or may otherwise act in any manner which is not in conflict with or inconsistent with, or preempted by, any law and which is not in conflict with the purposes for which school districts are established.'
+            citation: Cal. Education Code § 35160
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=50079
+            quote: '(a)Subject to Section 4 of Article XIII A of the California Constitution, any school district may impose qualified special taxes within the district pursuant to the procedures established in Article 3.5 (commencing with Section 50075) and any other applicable procedures provided by law.'
+            citation: Cal. Government Code § 50079(a)
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=3543.3
+            quote: 'A public school employer or such representatives as it may designate who may, but need not be, subject to either certification requirements or requirements for classified employees set forth in the Education Code, shall meet and negotiate with and only with representatives of employee organizations selected as exclusive representatives of appropriate units upon request with regard to matters within the scope of representation.'
+            citation: Cal. Government Code § 3543.3
         pay:
           local: true
         pay_range: null
@@ -102,8 +117,24 @@ government_types:
           source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
           quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
           citation: Cal. Const. art. II, § 6(a)
-        powers: []
-        pay: null
+        powers:
+          - power: school-governance
+            relevance: 3
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=EDC&sectionNum=70902
+            quote: 'The governing board of each community college district shall establish, maintain, operate, and govern one or more community colleges in accordance with law.'
+            citation: Cal. Education Code § 70902(a)(1)
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=EDC&sectionNum=70902
+            quote: 'The district governing board shall determine the need for elections for override tax levies and bond measures and request that those elections be called.'
+            citation: Cal. Education Code § 70902(b)(5)
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=EDC&sectionNum=70902
+            quote: 'Employ and assign all personnel not inconsistent with the minimum standards adopted by the board of governors and establish employment practices, salaries, and benefits for all employees not inconsistent with the laws of this state.'
+            citation: Cal. Education Code § 70902(b)(4)
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility: []
@@ -134,8 +165,14 @@ government_types:
           source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
           quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
           citation: Cal. Const. art. II, § 6(a)
-        powers: []
-        pay: null
+        powers:
+          - power: school-governance
+            relevance: 2
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=EDC&sectionNum=1040
+            quote: 'Approve the annual budget of the county superintendent of schools before its submission to the county board of supervisors.'
+            citation: Cal. Education Code § 1040(c)
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -189,7 +226,12 @@ government_types:
           source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
           quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
           citation: Cal. Const. art. II, § 6(a)
-        powers: []
+        powers:
+          - power: school-governance
+            relevance: 2
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=EDC&sectionNum=1240
+            quote: 'Maintain responsibility for the fiscal oversight of each school district in that county pursuant to the authority granted by this code.'
+            citation: Cal. Education Code § 1240(b)
         pay:
           local: true
         pay_range: null
@@ -246,7 +288,12 @@ statewide:
       source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
       quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
       citation: Cal. Const. art. II, § 6(a)
-    powers: []
+    powers:
+      - power: state-education-policy
+        relevance: 2
+        source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=EDC&sectionNum=33112
+        quote: 'Superintend the schools of this state.'
+        citation: Cal. Education Code § 33112(a)
     pay:
       kind: salary
       amount_cents: 21361700

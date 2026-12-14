@@ -1,7 +1,8 @@
 // PIPE-promote, "The artifact": the folder a publishing run hands to the `promote` job. It mirrors
 // bucket keys (`<dir>/<key>`) and ends with `promote.json`, written last. It holds open data only
-// (D-116; INV-86): the bundle folders of the promoted kinds, the photo and form assets and the
-// month totals of the AI ledger, never a key under a private or pipeline-only prefix.
+// (D-116; INV-86): the bundle folders of the promoted kinds (`money` and `records` among them),
+// the photo and form assets and the month totals of the AI ledger, never a key under a private or
+// pipeline-only prefix (`raw/`, `funding-private/`, `notices-private/`).
 import { createHash } from 'node:crypto';
 import { createWriteStream } from 'node:fs';
 import { mkdir, rename, rm, writeFile } from 'node:fs/promises';
@@ -23,9 +24,9 @@ import type { RunContext } from '../lib/runner.ts';
 /** The file every artifact ends with. */
 export const PROMOTE_FILE = 'promote.json';
 
-export type ArtifactKind = 'full' | 'filings' | 'money';
+export type ArtifactKind = 'full' | 'filings' | 'money' | 'records';
 
-const VERSION = /^\d{8}T\d{6}Z-(full|filings|money)$/;
+const VERSION = /^\d{8}T\d{6}Z-(full|filings|money|records)$/;
 
 /** A published version of a kind the artifact can carry (never `sample-`, never `geometry` alone). */
 export const PromotableVersionSchema: z.ZodType<string> = z.string().regex(VERSION);
@@ -33,7 +34,7 @@ export const PromotableVersionSchema: z.ZodType<string> = z.string().regex(VERSI
 // Each pattern is one allowed family of keys; a key matching none is refused.
 const PROMOTABLE_KEYS: readonly RegExp[] = [
   /^bundles\/\d{8}T\d{6}Z-(full|filings|geometry)\/(?!.*\.\.)[A-Za-z0-9_./-]+$/,
-  /^bundles\/\d{8}T\d{6}Z-money\/(?!.*\.\.)[A-Za-z0-9_./-]+$/,
+  /^bundles\/\d{8}T\d{6}Z-(money|records)\/(?!.*\.\.)[A-Za-z0-9_./-]+$/,
   /^assets\/photos\/[0-9a-f]{64}\.jpg$/,
   /^assets\/forms\/[0-9a-f]{64}\.pdf$/,
   /^ai-ledger\/\d{4}-(0[1-9]|1[0-2])\/pipeline-total\.json$/,
@@ -53,28 +54,37 @@ function byteOrder(a: string, b: string): number {
   return Buffer.compare(Buffer.from(a, 'utf8'), Buffer.from(b, 'utf8'));
 }
 
-const ArtifactFileSchema = z.strictObject({
-  key: z.string().min(1).max(600).refine(isPromotableKey, 'not a promotable key'),
-  sha256: Hex64Schema,
-  bytes: z.int().min(0),
-});
+const ArtifactKeySchema = z.string().min(1).max(600);
+
+function artifactSchema(key: z.ZodType<string>) {
+  return z
+    .strictObject({
+      format: z.literal('citizenrun-promote'),
+      kind: z.enum(['full', 'filings', 'money', 'records']),
+      version: PromotableVersionSchema,
+      created_at: IsoInstantSchema,
+      complete: z.boolean(),
+      files: z.array(z.strictObject({ key, sha256: Hex64Schema, bytes: z.int().min(0) })),
+    })
+    .refine((a) => a.version.endsWith(`-${a.kind}`), 'the version must end with the kind')
+    .refine(
+      (a) => a.files.every((f, i) => i === 0 || byteOrder(a.files[i - 1]?.key ?? '', f.key) < 0),
+      'files are sorted by key in byte order, each key once',
+    );
+}
 
 /** `<dir>/promote.json`. */
-export const PromoteArtifactSchema = z
-  .strictObject({
-    format: z.literal('citizenrun-promote'),
-    kind: z.enum(['full', 'filings', 'money']),
-    version: PromotableVersionSchema,
-    created_at: IsoInstantSchema,
-    complete: z.boolean(),
-    files: z.array(ArtifactFileSchema),
-  })
-  .refine((a) => a.version.endsWith(`-${a.kind}`), 'the version must end with the kind')
-  .refine(
-    (a) => a.files.every((f, i) => i === 0 || byteOrder(a.files[i - 1]?.key ?? '', f.key) < 0),
-    'files are sorted by key in byte order, each key once',
-  );
+export const PromoteArtifactSchema = artifactSchema(
+  ArtifactKeySchema.refine(isPromotableKey, 'not a promotable key'),
+);
 export type PromoteArtifact = z.infer<typeof PromoteArtifactSchema>;
+
+/**
+ * `promote.json` with any key: `promote` reads the file with it, so a listed key outside the
+ * allow-list (a private prefix among them) is refused by step 2 as `promote_unexpected_file`,
+ * before anything is written, rather than read as an invalid artifact.
+ */
+export const PromoteArtifactShapeSchema = artifactSchema(ArtifactKeySchema);
 
 /** A key the artifact may not hold. Names the key's first segment only. */
 export class ArtifactKeyError extends Error {
@@ -119,7 +129,7 @@ export function resolveBundlePath(version: string, path: string): string {
 }
 
 /**
- * Every key a money bundle's manifest needs, in byte order: `bundles/<version>/<path>` for each
+ * Every key a money or records bundle's manifest needs, in byte order: `bundles/<version>/<path>` for each
  * manifest file, `bundles/<version>/ATTRIBUTION.md` and `bundles/<version>/manifest.json`.
  */
 export function requiredKindKeys(version: string, manifest: KindManifest): string[] {
@@ -169,7 +179,7 @@ async function monthTotals(ctx: RunContext, kind: ArtifactKind): Promise<string[
   if ((await ctx.bucket.readIndexFile(total, AiMonthTotalSchema)) !== null) {
     out.push(total);
   }
-  if (kind === 'money') {
+  if (kind === 'money' || kind === 'records') {
     const labels = bucketKeys.aiLabelsTotal(month);
     if ((await ctx.bucket.readIndexFile(labels, AiLabelsTotalSchema)) !== null) {
       out.push(labels);

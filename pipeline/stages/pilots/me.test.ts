@@ -6,8 +6,12 @@ import { join } from 'node:path';
 import { rulesFor } from '@citizenrun/rules';
 import { meRules } from '@citizenrun/rules/states/me';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { readStatutePayFile } from '../../pay/data-files.ts';
+import type { StatutePayRow } from '../../pay/schema.ts';
 import { readTemplateFile } from '../../templates/load.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
+import { officePay } from '../expand/pay.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
@@ -46,6 +50,7 @@ const CUMBERLAND_SWCD = 'census:206593';
 const PORTLAND_HOUSING = 'census:149265';
 const YARMOUTH_WATER = 'census:127986';
 const BUSTINS_ISLAND = 'census:149269';
+const CUMBERLAND_PARTY = 'party:ME:23005:republican';
 
 type Row = [string, string, number, boolean, string];
 type ElectionRow = [string, string, string | null];
@@ -441,5 +446,258 @@ describe('Maine, the merged template', () => {
     for (const [name, r] of runs) {
       expect(r.expand.checks.filter((c) => !c.passed).map((c) => `${name}: ${c.name}`)).toEqual([]);
     }
+  });
+});
+
+describe('Maine statute pass, merged', () => {
+  // The seven families' fragments merged (D-950) and expanded with the composed module over each
+  // family's saved units: one value each family's pass wrote, worked by hand from its fragment and
+  // the cited sections of the Maine Revised Statutes and Constitution.
+  const STATUTES = 'https://legislature.maine.gov/statutes/';
+  const CONSTITUTION = 'https://legislature.maine.gov/doc/10674';
+  const JANUARY_FIRST_NEXT_YEAR = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+
+  type PowerRow = [string, number, string | null];
+
+  function powers(run: PilotRun, jurisdictionKey: string, title: string) {
+    const slug = officeByTitle(run, jurisdictionKey, title).slug;
+    return run.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .sort((a, b) => (a.power_id < b.power_id ? -1 : a.power_id > b.power_id ? 1 : 0));
+  }
+
+  const ids = (found: ReturnType<typeof powers>): PowerRow[] =>
+    found.map((p): PowerRow => [p.power_id, p.relevance, p.source_url]);
+
+  function entry(run: PilotRun, key: string) {
+    const { template } = run.template;
+    const found = [
+      ...template.government_types.flatMap((t) => t.offices),
+      ...template.statewide,
+      ...template.special_districts.flatMap((b) => b.offices),
+    ].find((o) => o.key === key);
+    if (found === undefined) {
+      throw new Error(`no entry ${key}`);
+    }
+    return found;
+  }
+
+  it("statewide: the Governor's veto and appointments, and no term start the schema cannot state", () => {
+    const r = family('statewide');
+    // Me. Const. art. IV, pt. 3, sec. 2; art. V, pt. 1, sec. 8; 4 M.R.S. 157; 35-A M.R.S. 105;
+    // 24-A M.R.S. 201; 26 M.R.S. 1401-A and 979-A; 20-A M.R.S. 401; 5 M.R.S. 17102.
+    expect(ids(powers(r, STATE, 'Governor of Maine'))).toEqual([
+      ['bail-and-sentencing', 1, CONSTITUTION],
+      ['housing-court', 1, `${STATUTES}4/title4sec157.html`],
+      ['insurance-rate-review', 1, `${STATUTES}24-A/title24-Asec201.html`],
+      ['labor-law-enforcement', 1, `${STATUTES}26/title26sec1401-A.html`],
+      ['pension-investment', 1, `${STATUTES}5/title5sec17102.html`],
+      ['public-employee-bargaining', 2, `${STATUTES}26/title26sec979-A.html`],
+      ['state-education-policy', 1, `${STATUTES}20-A/title20-Asec401.html`],
+      ['state-legislation', 2, CONSTITUTION],
+      ['utility-rates', 1, `${STATUTES}35-A/title35-Asec105.html`],
+    ]);
+    // Art. V, pt. 1, sec. 2: "the first Wednesday after the first Tuesday of January" is neither a
+    // fixed day nor an nth weekday in every year, so the entry keeps no term start.
+    expect(entry(r, 'governor').term_start).toBeNull();
+  });
+
+  it('counties: the sheriff directs the department and takes office on 1 January', () => {
+    const r = family('counties');
+    // 30-A M.R.S. 401(1): the type's one default, now quoted.
+    expect(
+      powers(r, CUMBERLAND_COUNTY, 'Cumberland County Sheriff').map((p) => [
+        p.power_id,
+        p.relevance,
+        p.source_url,
+        p.quote,
+      ]),
+    ).toEqual([
+      [
+        'jail-and-patrol',
+        3,
+        `${STATUTES}30-A/title30-Asec401.html`,
+        "The sheriff shall act as the chief county law enforcement officer and is responsible for administering and directing the sheriff's department as authorized by the county budget.",
+      ],
+    ]);
+    // Me. Const. art. IX, sec. 10: elected 3 November 2026, in office from 1 January 2027.
+    const start = entry(r, 'sheriff').term_start;
+    expect(start?.value).toEqual(JANUARY_FIRST_NEXT_YEAR);
+    expect(start?.source_url).toBe(CONSTITUTION);
+    expect(start === null ? null : termStartDate(start.value, 2026)).toBe('2027-01-01');
+  });
+
+  it("municipal: a town's select board holds the municipal officers' powers", () => {
+    const r = family('municipal');
+    // 30-A M.R.S. 4301, 2671 and 5706; 36 M.R.S. 703 and 841; 23 M.R.S. 2701; 21-A M.R.S. 503-A
+    // and 631-A. The township-board type has no national default.
+    expect(ids(powers(r, APPLETON_TOWN, 'Appleton town Select Board'))).toEqual([
+      ['assessment-appeals', 2, `${STATUTES}36/title36sec841.html`],
+      ['election-administration', 2, `${STATUTES}21-A/title21-Asec631-A.html`],
+      ['local-transport-funding', 2, `${STATUTES}23/title23sec2701.html`],
+      ['police-jail-budget', 2, `${STATUTES}30-A/title30-Asec2671.html`],
+      ['poll-worker-appointments', 3, `${STATUTES}21-A/title21-Asec503-A.html`],
+      ['property-assessment', 2, `${STATUTES}36/title36sec703.html`],
+      ['public-employee-bargaining', 2, `${STATUTES}30-A/title30-Asec2671.html`],
+      ['public-fund-investment', 2, `${STATUTES}30-A/title30-Asec5706.html`],
+      ['zoning-land-use', 2, `${STATUTES}30-A/title30-Asec4301.html`],
+    ]);
+    // 21-A M.R.S. 505: the clerk's compensation "as determined by the municipal officers".
+    expect(entry(r, 'plantation-clerk').pay).toEqual({ local: true });
+    expect(ids(powers(r, MATINICUS_ISLE_PLANTATION, 'Matinicus Isle plantation Clerk'))).toEqual([
+      ['election-administration', 2, `${STATUTES}21-A/title21-Asec505.html`],
+    ]);
+  });
+
+  it('schools: the SAD board elects the superintendent; its $25 a meeting cap waits on a board size', async () => {
+    const r = family('schools');
+    // 20-A M.R.S. 1051(2), 1310(1) and 13201(1).
+    expect(
+      entry(r, 'sad-board-of-directors').powers.map((p) => [p.power, p.relevance, p.source_url]),
+    ).toEqual([
+      ['school-governance', 3, `${STATUTES}20-A/title20-Asec1051.html`],
+      ['property-tax-levy', 2, `${STATUTES}20-A/title20-Asec1310.html`],
+      ['public-employee-bargaining', 2, `${STATUTES}20-A/title20-Asec13201.html`],
+    ]);
+    // Each unit sizes its own board, so its office is a placeholder: no rows (PIPE-expand step 2).
+    const board = officeByTitle(r, SAD_11, 'School Administrative District 11 Board of Directors');
+    expect(board.placeholder).toBe(true);
+    expect(r.expand.officePowers.filter((p) => p.office_key === board.slug)).toEqual([]);
+    // 20-A M.R.S. 1251(4) and 1471(3): the statute pay file's maxima, joined as stage 4 joins them.
+    const { officeTypeIds } = await loadReferenceIds(repoRoot());
+    const file = await readStatutePayFile(
+      join(repoRoot(), 'data', 'pay', 'statutes', 'me.yaml'),
+      officeTypeIds,
+    );
+    expect(
+      file.entries.map((e) => [e.key, e.pay, e.pay_max?.amount_cents, e.pay_max?.period]),
+    ).toEqual([
+      ['me-sad-directors', null, 2500, 'meeting'],
+      ['me-rsu-directors', null, 2500, 'meeting'],
+    ]);
+    const statute: StatutePayRow[] = file.entries.map((row) => ({
+      ...row,
+      state: 'ME',
+      grounded: {
+        pay_max: { grounded: true, checked_at: NOW.toISOString(), reason: 'grounded' as const },
+      },
+    }));
+    const joined = (key: string, unitName: string, title: string, placeholder: boolean) => {
+      const office = officeByTitle(r, key, title);
+      const pay = officePay({
+        office: {
+          source_key: office.slug,
+          jurisdiction_key: key,
+          jurisdiction_kind: 'school_district',
+          special_district_function: null,
+          unit_name: unitName,
+          population: null,
+          office_type_id: office.office_type_id,
+          title,
+          placeholder,
+        },
+        template: [],
+        county: null,
+        inputs: { register: [], statute },
+        now: NOW,
+      });
+      return [
+        pay.columns.pay_kind,
+        pay.columns.pay_max_cents,
+        pay.columns.pay_max_period,
+        pay.meta['pay_max_cents']?.source_url ?? null,
+      ];
+    };
+    const SAD_TITLE = 'School Administrative District 11 Board of Directors';
+    const RSU_TITLE = 'Regional School Unit 02 Board of Directors';
+    // As the placeholder it is today, the office takes no maximum.
+    expect(joined(SAD_11, 'School Administrative District 11', SAD_TITLE, true)).toEqual([
+      null,
+      null,
+      null,
+      null,
+    ]);
+    // As an ordinary office (once a sourced board size makes it one), each unit takes its own
+    // statute's maximum and no pay; a town's school committee takes neither.
+    expect(joined(SAD_11, 'School Administrative District 11', SAD_TITLE, false)).toEqual([
+      null,
+      2500,
+      'meeting',
+      `${STATUTES}20-A/title20-Asec1251.html`,
+    ]);
+    expect(joined(RSU_02, 'Regional School Unit 02', RSU_TITLE, false)).toEqual([
+      null,
+      2500,
+      'meeting',
+      `${STATUTES}20-A/title20-Asec1471.html`,
+    ]);
+    expect(joined(WINTHROP_SCHOOLS, 'Winthrop', 'Winthrop School Committee', false)).toEqual([
+      null,
+      null,
+      null,
+      null,
+    ]);
+  });
+
+  it('special districts: the supervisors conserve soil and water, at pay their board sets', () => {
+    const r = family('special-districts');
+    // 12 M.R.S. 6(6): the supervisors' comprehensive plans.
+    expect(
+      powers(
+        r,
+        CUMBERLAND_SWCD,
+        'Cumberland County Soil and Water Conservation District Board of Supervisors',
+      ).map((p) => [p.power_id, p.relevance, p.source_url, p.quote]),
+    ).toEqual([
+      [
+        'soil-water-conservation',
+        3,
+        `${STATUTES}12/title12sec6.html`,
+        'To develop comprehensive plans for the conservation of soil resources, for the control and prevention of soil erosion, and for flood prevention or the conservation, development, utilization and disposal of water within the district',
+      ],
+    ]);
+    expect(entry(r, 'swcd-supervisors').pay).toEqual({ local: true });
+  });
+
+  it('courts: a judge of probate takes office on 1 January and keeps the type defaults', () => {
+    const r = family('courts');
+    // 4 M.R.S. 301: "they enter upon the discharge of their duties on the first day of January
+    // following their election"; Cumberland's judge is elected in 2026.
+    const start = entry(r, 'cumberland-judge-of-probate').term_start;
+    expect(start?.value).toEqual(JANUARY_FIRST_NEXT_YEAR);
+    expect(start?.source_url).toBe(`${STATUTES}4/title4sec301.html`);
+    expect(start === null ? null : termStartDate(start.value, 2026)).toBe('2027-01-01');
+    // No power id covers probate jurisdiction (4 M.R.S. 251), so the list stays empty and the
+    // type's national defaults stay, unquoted.
+    expect(
+      powers(r, CUMBERLAND_COUNTY, 'Cumberland County Judge of Probate').map((p) => [
+        p.power_id,
+        p.relevance,
+        p.quote,
+      ]),
+    ).toEqual([
+      ['bail-and-sentencing', 3, null],
+      ['housing-court', 2, null],
+    ]);
+  });
+
+  it('party: the committees keep their terms to the party and the caucus nomination rule', () => {
+    const r = family('party');
+    // 21-A M.R.S. 315 and 322(3): terms are the party's and its bylaws'.
+    expect(
+      r.template.template.party_committee.offices.map((o) => [o.key, o.term_start ?? null]),
+    ).toEqual([
+      ['municipal-committee-member', null],
+      ['county-committee-member', null],
+    ]);
+    // 21-A M.R.S. 321(2)(F).
+    const member = officeByTitle(
+      r,
+      CUMBERLAND_PARTY,
+      'Cumberland County Republican Party County Committee Member',
+    );
+    expect(member.eligibility?.map((e) => [e.kind, e.source_url])).toEqual([
+      ['other', `${STATUTES}21-A/title21-Asec321.html`],
+    ]);
   });
 });

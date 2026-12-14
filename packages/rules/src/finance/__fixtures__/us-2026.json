@@ -1,0 +1,1674 @@
+{
+  "jurisdiction": "US",
+  "cycle": 2026,
+  "calendar": "read",
+  "sources": [
+    {
+      "id": "statute",
+      "title": "52 U.S.C. 30104: Reporting requirements",
+      "url": "https://uscode.house.gov/us/usc/t52/s30104/",
+      "retrievedOn": "2026-12-08",
+      "sha256": "fb71ede63d281d44762534b16d2bf9fd6d60bff7c2f33e5bb9ac79dce23dcb20"
+    },
+    {
+      "id": "quarterly",
+      "title": "2026 Quarterly reports",
+      "url": "https://www.fec.gov/help-candidates-and-committees/dates-and-deadlines/2026-reporting-dates/2026-quarterly-filers/",
+      "retrievedOn": "2026-12-08",
+      "sha256": "9e5c4af5fe556ccd60efea1ebc2b1faec7dbf62d493f1e26330313b4451de8ec"
+    },
+    {
+      "id": "pre_election",
+      "title": "Congressional pre-election reporting dates (2026)",
+      "url": "https://www.fec.gov/help-candidates-and-committees/dates-and-deadlines/2026-reporting-dates/congressional-pre-election-reporting-dates-2026/",
+      "retrievedOn": "2026-12-08",
+      "sha256": "e1e6cf404e104f7d945580b1e08798b147b49c2b1c7c18b87fa9c472ea6161f5"
+    },
+    {
+      "id": "pre_post_general",
+      "title": "Pre- and Post-General Reports (2026)",
+      "url": "https://www.fec.gov/help-candidates-and-committees/dates-and-deadlines/2026-reporting-dates/pre-and-post-general-reports-2026/",
+      "retrievedOn": "2026-12-08",
+      "sha256": "e10f03bad64ef3f43b9750f177f2e84dd7d0d09befe42dd73368ff19dafdc208"
+    }
+  ],
+  "reports": [
+    {
+      "source": "quarterly",
+      "label": "Year-End 2025",
+      "state": null,
+      "rule": "fec_year_end_other_year",
+      "election": null,
+      "dueOn": "2026-01-31",
+      "periodEnd": "2025-12-31",
+      "recorded": {}
+    },
+    {
+      "source": "quarterly",
+      "label": "April Quarterly",
+      "state": null,
+      "rule": "fec_april_quarterly_election_year",
+      "election": null,
+      "dueOn": "2026-04-15",
+      "periodEnd": "2026-03-31",
+      "recorded": {}
+    },
+    {
+      "source": "quarterly",
+      "label": "July Quarterly",
+      "state": null,
+      "rule": "fec_july_quarterly_election_year",
+      "election": null,
+      "dueOn": "2026-07-15",
+      "periodEnd": "2026-06-30",
+      "recorded": {}
+    },
+    {
+      "source": "quarterly",
+      "label": "October Quarterly",
+      "state": null,
+      "rule": "fec_october_quarterly_election_year",
+      "election": null,
+      "dueOn": "2026-10-15",
+      "periodEnd": "2026-09-30",
+      "recorded": {}
+    },
+    {
+      "source": "quarterly",
+      "label": "Year-End 2026",
+      "state": null,
+      "rule": "fec_year_end_election_year",
+      "election": null,
+      "dueOn": "2027-01-31",
+      "periodEnd": "2026-12-31",
+      "recorded": {}
+    },
+    {
+      "source": "quarterly",
+      "label": "Pre-General",
+      "state": null,
+      "rule": "fec_pre_general",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-10-22",
+      "periodEnd": "2026-10-14",
+      "recorded": {
+        "mailingDeadline": "2026-10-19"
+      }
+    },
+    {
+      "source": "quarterly",
+      "label": "Post-General",
+      "state": null,
+      "rule": "fec_post_general",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-12-03",
+      "periodEnd": "2026-11-23",
+      "recorded": {}
+    },
+    {
+      "source": "pre_post_general",
+      "label": "Pre-General",
+      "state": null,
+      "rule": "fec_pre_general",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-10-22",
+      "periodEnd": "2026-10-14",
+      "recorded": {
+        "periodStart": "2026-10-01",
+        "mailingDeadline": "2026-10-19"
+      }
+    },
+    {
+      "source": "pre_post_general",
+      "label": "Post-General",
+      "state": null,
+      "rule": "fec_post_general",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-12-03",
+      "periodEnd": "2026-11-23",
+      "recorded": {
+        "periodStart": "2026-10-15"
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "Alabama Primary Senate and Congressional Districts 3, 4 and 5",
+      "state": "AL",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-05-19",
+        "kind": "primary"
+      },
+      "dueOn": "2026-05-07",
+      "periodEnd": "2026-04-29",
+      "recorded": {
+        "mailingDeadline": "2026-05-04",
+        "fortyEightHourNotices": [
+          "2026-04-30",
+          "2026-05-16"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "Alabama Runoff Senate and Congressional Districts 3, 4 and 5",
+      "state": "AL",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-06-16",
+        "kind": "primary_runoff"
+      },
+      "dueOn": "2026-06-04",
+      "periodEnd": "2026-05-27",
+      "recorded": {
+        "mailingDeadline": "2026-06-01",
+        "fortyEightHourNotices": [
+          "2026-05-28",
+          "2026-06-13"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "Alabama Primary Congressional Districts 1, 2, 6 and 7",
+      "state": "AL",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-08-11",
+        "kind": "primary"
+      },
+      "dueOn": "2026-07-30",
+      "periodEnd": "2026-07-22",
+      "recorded": {
+        "mailingDeadline": "2026-07-27",
+        "fortyEightHourNotices": [
+          "2026-07-23",
+          "2026-08-08"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "Alaska Primary",
+      "state": "AK",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-08-18",
+        "kind": "primary"
+      },
+      "dueOn": "2026-08-06",
+      "periodEnd": "2026-07-29",
+      "recorded": {
+        "mailingDeadline": "2026-08-03",
+        "fortyEightHourNotices": [
+          "2026-07-30",
+          "2026-08-15"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "American Samoa General",
+      "state": "AS",
+      "rule": "fec_pre_general",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-10-22",
+      "periodEnd": "2026-10-14",
+      "recorded": {
+        "mailingDeadline": "2026-10-19",
+        "fortyEightHourNotices": [
+          "2026-10-15",
+          "2026-10-31"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "Arizona Primary",
+      "state": "AZ",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-07-21",
+        "kind": "primary"
+      },
+      "dueOn": "2026-07-09",
+      "periodEnd": "2026-07-01",
+      "recorded": {
+        "mailingDeadline": "2026-07-06",
+        "fortyEightHourNotices": [
+          "2026-07-02",
+          "2026-07-18"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "Arkansas Primary",
+      "state": "AR",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-03-03",
+        "kind": "primary"
+      },
+      "dueOn": "2026-02-19",
+      "periodEnd": "2026-02-11",
+      "recorded": {
+        "mailingDeadline": "2026-02-16",
+        "fortyEightHourNotices": [
+          "2026-02-12",
+          "2026-02-28"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "Arkansas Runoff",
+      "state": "AR",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-03-31",
+        "kind": "primary_runoff"
+      },
+      "dueOn": "2026-03-19",
+      "periodEnd": "2026-03-11",
+      "recorded": {
+        "mailingDeadline": "2026-03-16",
+        "fortyEightHourNotices": [
+          "2026-03-12",
+          "2026-03-28"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "California Primary",
+      "state": "CA",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-06-02",
+        "kind": "primary"
+      },
+      "dueOn": "2026-05-21",
+      "periodEnd": "2026-05-13",
+      "recorded": {
+        "mailingDeadline": "2026-05-18",
+        "fortyEightHourNotices": [
+          "2026-05-14",
+          "2026-05-30"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "Colorado Primary",
+      "state": "CO",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-06-30",
+        "kind": "primary"
+      },
+      "dueOn": "2026-06-18",
+      "periodEnd": "2026-06-10",
+      "recorded": {
+        "mailingDeadline": "2026-06-15",
+        "fortyEightHourNotices": [
+          "2026-06-11",
+          "2026-06-27"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "Connecticut Primary",
+      "state": "CT",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-08-11",
+        "kind": "primary"
+      },
+      "dueOn": "2026-07-30",
+      "periodEnd": "2026-07-22",
+      "recorded": {
+        "mailingDeadline": "2026-07-27",
+        "fortyEightHourNotices": [
+          "2026-07-23",
+          "2026-08-08"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "Delaware Primary",
+      "state": "DE",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-09-15",
+        "kind": "primary"
+      },
+      "dueOn": "2026-09-03",
+      "periodEnd": "2026-08-26",
+      "recorded": {
+        "mailingDeadline": "2026-08-31",
+        "fortyEightHourNotices": [
+          "2026-08-27",
+          "2026-09-12"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "District of Columbia Primary",
+      "state": "DC",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-06-16",
+        "kind": "primary"
+      },
+      "dueOn": "2026-06-04",
+      "periodEnd": "2026-05-27",
+      "recorded": {
+        "mailingDeadline": "2026-06-01",
+        "fortyEightHourNotices": [
+          "2026-05-28",
+          "2026-06-13"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "Florida Primary",
+      "state": "FL",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-08-18",
+        "kind": "primary"
+      },
+      "dueOn": "2026-08-06",
+      "periodEnd": "2026-07-29",
+      "recorded": {
+        "mailingDeadline": "2026-08-03",
+        "fortyEightHourNotices": [
+          "2026-07-30",
+          "2026-08-15"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "Georgia Primary",
+      "state": "GA",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-05-19",
+        "kind": "primary"
+      },
+      "dueOn": "2026-05-07",
+      "periodEnd": "2026-04-29",
+      "recorded": {
+        "mailingDeadline": "2026-05-04",
+        "fortyEightHourNotices": [
+          "2026-04-30",
+          "2026-05-16"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "Georgia Runoff",
+      "state": "GA",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-06-16",
+        "kind": "primary_runoff"
+      },
+      "dueOn": "2026-06-04",
+      "periodEnd": "2026-05-27",
+      "recorded": {
+        "mailingDeadline": "2026-06-01",
+        "fortyEightHourNotices": [
+          "2026-05-28",
+          "2026-06-13"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "Georgia General Runoff",
+      "state": "GA",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-12-01",
+        "kind": "general_runoff"
+      },
+      "dueOn": "2026-11-19",
+      "periodEnd": "2026-11-11",
+      "recorded": {
+        "mailingDeadline": "2026-11-16",
+        "fortyEightHourNotices": [
+          "2026-11-12",
+          "2026-11-28"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "Guam Primary",
+      "state": "GU",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-08-01",
+        "kind": "primary"
+      },
+      "dueOn": "2026-07-20",
+      "periodEnd": "2026-07-12",
+      "recorded": {
+        "mailingDeadline": "2026-07-17",
+        "fortyEightHourNotices": [
+          "2026-07-13",
+          "2026-07-29"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "Guam General Runoff",
+      "state": "GU",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-11-17",
+        "kind": "general_runoff"
+      },
+      "dueOn": "2026-11-05",
+      "periodEnd": "2026-10-28",
+      "recorded": {
+        "mailingDeadline": "2026-11-05",
+        "fortyEightHourNotices": [
+          "2026-10-29",
+          "2026-11-14"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "Hawaii Primary",
+      "state": "HI",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-08-08",
+        "kind": "primary"
+      },
+      "dueOn": "2026-07-27",
+      "periodEnd": "2026-07-19",
+      "recorded": {
+        "mailingDeadline": "2026-07-24",
+        "fortyEightHourNotices": [
+          "2026-07-20",
+          "2026-08-05"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "Idaho Primary",
+      "state": "ID",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-05-19",
+        "kind": "primary"
+      },
+      "dueOn": "2026-05-07",
+      "periodEnd": "2026-04-29",
+      "recorded": {
+        "mailingDeadline": "2026-05-04",
+        "fortyEightHourNotices": [
+          "2026-04-30",
+          "2026-05-16"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "Illinois Primary",
+      "state": "IL",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-03-17",
+        "kind": "primary"
+      },
+      "dueOn": "2026-03-05",
+      "periodEnd": "2026-02-25",
+      "recorded": {
+        "mailingDeadline": "2026-03-02",
+        "fortyEightHourNotices": [
+          "2026-02-26",
+          "2026-03-14"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "Indiana Primary",
+      "state": "IN",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-05-05",
+        "kind": "primary"
+      },
+      "dueOn": "2026-04-23",
+      "periodEnd": "2026-04-15",
+      "recorded": {
+        "mailingDeadline": "2026-04-20",
+        "fortyEightHourNotices": [
+          "2026-04-16",
+          "2026-05-02"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "Iowa Primary",
+      "state": "IA",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-06-02",
+        "kind": "primary"
+      },
+      "dueOn": "2026-05-21",
+      "periodEnd": "2026-05-13",
+      "recorded": {
+        "mailingDeadline": "2026-05-18",
+        "fortyEightHourNotices": [
+          "2026-05-14",
+          "2026-05-30"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "Kansas Primary",
+      "state": "KS",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-08-04",
+        "kind": "primary"
+      },
+      "dueOn": "2026-07-23",
+      "periodEnd": "2026-07-15",
+      "recorded": {
+        "mailingDeadline": "2026-07-20",
+        "fortyEightHourNotices": [
+          "2026-07-16",
+          "2026-08-01"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "Kentucky Primary",
+      "state": "KY",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-05-19",
+        "kind": "primary"
+      },
+      "dueOn": "2026-05-07",
+      "periodEnd": "2026-04-29",
+      "recorded": {
+        "mailingDeadline": "2026-05-04",
+        "fortyEightHourNotices": [
+          "2026-04-30",
+          "2026-05-16"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "Louisiana Senate Primary",
+      "state": "LA",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-05-16",
+        "kind": "primary"
+      },
+      "dueOn": "2026-05-04",
+      "periodEnd": "2026-04-26",
+      "recorded": {
+        "mailingDeadline": "2026-05-01",
+        "fortyEightHourNotices": [
+          "2026-04-27",
+          "2026-05-13"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "Louisiana Senate Runoff",
+      "state": "LA",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-06-27",
+        "kind": "primary_runoff"
+      },
+      "dueOn": "2026-06-15",
+      "periodEnd": "2026-06-07",
+      "recorded": {
+        "mailingDeadline": "2026-06-12",
+        "fortyEightHourNotices": [
+          "2026-06-08",
+          "2026-06-24"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "Louisiana House Primary",
+      "state": "LA",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-08-07",
+        "kind": "primary"
+      },
+      "dueOn": "2026-07-26",
+      "periodEnd": "2026-07-18",
+      "recorded": {
+        "mailingDeadline": "2026-07-23",
+        "fortyEightHourNotices": [
+          "2026-07-19",
+          "2026-08-04"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "Louisiana General",
+      "state": "LA",
+      "rule": "fec_pre_general",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-10-22",
+      "periodEnd": "2026-10-14",
+      "recorded": {
+        "mailingDeadline": "2026-10-19",
+        "fortyEightHourNotices": [
+          "2026-10-15",
+          "2026-10-31"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "Louisiana General Runoff",
+      "state": "LA",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-12-12",
+        "kind": "general_runoff"
+      },
+      "dueOn": "2026-11-30",
+      "periodEnd": "2026-11-22",
+      "recorded": {
+        "mailingDeadline": "2026-11-27",
+        "fortyEightHourNotices": [
+          "2026-11-23",
+          "2026-12-09"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "Maine Primary",
+      "state": "ME",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-06-09",
+        "kind": "primary"
+      },
+      "dueOn": "2026-05-28",
+      "periodEnd": "2026-05-20",
+      "recorded": {
+        "mailingDeadline": "2026-05-25",
+        "fortyEightHourNotices": [
+          "2026-05-21",
+          "2026-06-06"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "Maryland Primary",
+      "state": "MD",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-06-23",
+        "kind": "primary"
+      },
+      "dueOn": "2026-06-11",
+      "periodEnd": "2026-06-03",
+      "recorded": {
+        "mailingDeadline": "2026-06-08",
+        "fortyEightHourNotices": [
+          "2026-06-04",
+          "2026-06-20"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "Massachusetts Primary",
+      "state": "MA",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-09-01",
+        "kind": "primary"
+      },
+      "dueOn": "2026-08-20",
+      "periodEnd": "2026-08-12",
+      "recorded": {
+        "mailingDeadline": "2026-08-17",
+        "fortyEightHourNotices": [
+          "2026-08-13",
+          "2026-08-29"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "Michigan Primary",
+      "state": "MI",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-08-04",
+        "kind": "primary"
+      },
+      "dueOn": "2026-07-23",
+      "periodEnd": "2026-07-15",
+      "recorded": {
+        "mailingDeadline": "2026-07-20",
+        "fortyEightHourNotices": [
+          "2026-07-16",
+          "2026-08-01"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "Minnesota Primary",
+      "state": "MN",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-08-11",
+        "kind": "primary"
+      },
+      "dueOn": "2026-07-30",
+      "periodEnd": "2026-07-22",
+      "recorded": {
+        "mailingDeadline": "2026-07-27",
+        "fortyEightHourNotices": [
+          "2026-07-23",
+          "2026-08-08"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "Mississippi Primary",
+      "state": "MS",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-03-10",
+        "kind": "primary"
+      },
+      "dueOn": "2026-02-26",
+      "periodEnd": "2026-02-18",
+      "recorded": {
+        "mailingDeadline": "2026-02-23",
+        "fortyEightHourNotices": [
+          "2026-02-19",
+          "2026-03-07"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "Mississippi Runoff",
+      "state": "MS",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-04-07",
+        "kind": "primary_runoff"
+      },
+      "dueOn": "2026-03-26",
+      "periodEnd": "2026-03-18",
+      "recorded": {
+        "mailingDeadline": "2026-03-23",
+        "fortyEightHourNotices": [
+          "2026-03-19",
+          "2026-04-04"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "Missouri Primary",
+      "state": "MO",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-08-04",
+        "kind": "primary"
+      },
+      "dueOn": "2026-07-23",
+      "periodEnd": "2026-07-15",
+      "recorded": {
+        "mailingDeadline": "2026-07-20",
+        "fortyEightHourNotices": [
+          "2026-07-16",
+          "2026-08-01"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "Montana Primary",
+      "state": "MT",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-06-02",
+        "kind": "primary"
+      },
+      "dueOn": "2026-05-21",
+      "periodEnd": "2026-05-13",
+      "recorded": {
+        "mailingDeadline": "2026-05-18",
+        "fortyEightHourNotices": [
+          "2026-05-14",
+          "2026-05-30"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "Nebraska Primary",
+      "state": "NE",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-05-12",
+        "kind": "primary"
+      },
+      "dueOn": "2026-04-30",
+      "periodEnd": "2026-04-22",
+      "recorded": {
+        "mailingDeadline": "2026-04-27",
+        "fortyEightHourNotices": [
+          "2026-04-23",
+          "2026-05-09"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "Nevada Primary",
+      "state": "NV",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-06-09",
+        "kind": "primary"
+      },
+      "dueOn": "2026-05-28",
+      "periodEnd": "2026-05-20",
+      "recorded": {
+        "mailingDeadline": "2026-05-25",
+        "fortyEightHourNotices": [
+          "2026-05-21",
+          "2026-06-06"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "New Hampshire Primary",
+      "state": "NH",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-09-08",
+        "kind": "primary"
+      },
+      "dueOn": "2026-08-27",
+      "periodEnd": "2026-08-19",
+      "recorded": {
+        "mailingDeadline": "2026-08-24",
+        "fortyEightHourNotices": [
+          "2026-08-20",
+          "2026-09-05"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "New Jersey Primary",
+      "state": "NJ",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-06-02",
+        "kind": "primary"
+      },
+      "dueOn": "2026-05-21",
+      "periodEnd": "2026-05-13",
+      "recorded": {
+        "mailingDeadline": "2026-05-18",
+        "fortyEightHourNotices": [
+          "2026-05-14",
+          "2026-05-30"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "New Mexico Primary",
+      "state": "NM",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-06-02",
+        "kind": "primary"
+      },
+      "dueOn": "2026-05-21",
+      "periodEnd": "2026-05-13",
+      "recorded": {
+        "mailingDeadline": "2026-05-18",
+        "fortyEightHourNotices": [
+          "2026-05-14",
+          "2026-05-30"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "New York Primary",
+      "state": "NY",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-06-23",
+        "kind": "primary"
+      },
+      "dueOn": "2026-06-11",
+      "periodEnd": "2026-06-03",
+      "recorded": {
+        "mailingDeadline": "2026-06-08",
+        "fortyEightHourNotices": [
+          "2026-06-04",
+          "2026-06-20"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "North Carolina Primary",
+      "state": "NC",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-03-03",
+        "kind": "primary"
+      },
+      "dueOn": "2026-02-19",
+      "periodEnd": "2026-02-11",
+      "recorded": {
+        "mailingDeadline": "2026-02-16",
+        "fortyEightHourNotices": [
+          "2026-02-12",
+          "2026-02-28"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "North Carolina Runoff",
+      "state": "NC",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-05-12",
+        "kind": "primary_runoff"
+      },
+      "dueOn": "2026-04-30",
+      "periodEnd": "2026-04-22",
+      "recorded": {
+        "mailingDeadline": "2026-04-27",
+        "fortyEightHourNotices": [
+          "2026-04-23",
+          "2026-05-09"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "North Dakota Primary",
+      "state": "ND",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-06-09",
+        "kind": "primary"
+      },
+      "dueOn": "2026-05-28",
+      "periodEnd": "2026-05-20",
+      "recorded": {
+        "mailingDeadline": "2026-05-25",
+        "fortyEightHourNotices": [
+          "2026-05-21",
+          "2026-06-06"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "Northern Mariana Islands",
+      "state": "MP",
+      "rule": "fec_pre_general",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-10-22",
+      "periodEnd": "2026-10-14",
+      "recorded": {
+        "mailingDeadline": "2026-10-19",
+        "fortyEightHourNotices": [
+          "2026-10-15",
+          "2026-10-31"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "Ohio Primary",
+      "state": "OH",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-05-05",
+        "kind": "primary"
+      },
+      "dueOn": "2026-04-23",
+      "periodEnd": "2026-04-15",
+      "recorded": {
+        "mailingDeadline": "2026-04-20",
+        "fortyEightHourNotices": [
+          "2026-04-16",
+          "2026-05-02"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "Oklahoma Primary",
+      "state": "OK",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-06-16",
+        "kind": "primary"
+      },
+      "dueOn": "2026-06-04",
+      "periodEnd": "2026-05-27",
+      "recorded": {
+        "mailingDeadline": "2026-06-01",
+        "fortyEightHourNotices": [
+          "2026-05-28",
+          "2026-06-13"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "Oklahoma Runoff",
+      "state": "OK",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-08-25",
+        "kind": "primary_runoff"
+      },
+      "dueOn": "2026-08-13",
+      "periodEnd": "2026-08-05",
+      "recorded": {
+        "mailingDeadline": "2026-08-10",
+        "fortyEightHourNotices": [
+          "2026-08-06",
+          "2026-08-22"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "Oregon Primary",
+      "state": "OR",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-05-19",
+        "kind": "primary"
+      },
+      "dueOn": "2026-05-07",
+      "periodEnd": "2026-04-29",
+      "recorded": {
+        "mailingDeadline": "2026-05-04",
+        "fortyEightHourNotices": [
+          "2026-04-30",
+          "2026-05-16"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "Pennsylvania Primary",
+      "state": "PA",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-05-19",
+        "kind": "primary"
+      },
+      "dueOn": "2026-05-07",
+      "periodEnd": "2026-04-29",
+      "recorded": {
+        "mailingDeadline": "2026-05-04",
+        "fortyEightHourNotices": [
+          "2026-04-30",
+          "2026-05-16"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "Rhode Island Primary",
+      "state": "RI",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-09-09",
+        "kind": "primary"
+      },
+      "dueOn": "2026-08-28",
+      "periodEnd": "2026-08-20",
+      "recorded": {
+        "mailingDeadline": "2026-08-25",
+        "fortyEightHourNotices": [
+          "2026-08-21",
+          "2026-09-06"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "South Carolina Primary",
+      "state": "SC",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-06-09",
+        "kind": "primary"
+      },
+      "dueOn": "2026-05-28",
+      "periodEnd": "2026-05-20",
+      "recorded": {
+        "mailingDeadline": "2026-05-25",
+        "fortyEightHourNotices": [
+          "2026-05-21",
+          "2026-06-06"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "South Carolina Runoff",
+      "state": "SC",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-06-23",
+        "kind": "primary_runoff"
+      },
+      "dueOn": "2026-06-11",
+      "periodEnd": "2026-06-03",
+      "recorded": {
+        "mailingDeadline": "2026-06-08",
+        "fortyEightHourNotices": [
+          "2026-06-04",
+          "2026-06-20"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "South Carolina Republican Party Senate Primary",
+      "state": "SC",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-08-11",
+        "kind": "primary"
+      },
+      "dueOn": "2026-07-30",
+      "periodEnd": "2026-07-22",
+      "recorded": {
+        "mailingDeadline": "2026-07-27",
+        "fortyEightHourNotices": [
+          "2026-07-23",
+          "2026-08-08"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "South Carolina Republican Party Senate Runoff",
+      "state": "SC",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-08-25",
+        "kind": "primary_runoff"
+      },
+      "dueOn": "2026-08-13",
+      "periodEnd": "2026-08-05",
+      "recorded": {
+        "mailingDeadline": "2026-08-10",
+        "fortyEightHourNotices": [
+          "2026-08-06",
+          "2026-08-22"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "South Dakota Primary",
+      "state": "SD",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-06-02",
+        "kind": "primary"
+      },
+      "dueOn": "2026-05-21",
+      "periodEnd": "2026-05-13",
+      "recorded": {
+        "mailingDeadline": "2026-05-18",
+        "fortyEightHourNotices": [
+          "2026-05-14",
+          "2026-05-30"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "South Dakota Runoff",
+      "state": "SD",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-07-28",
+        "kind": "primary_runoff"
+      },
+      "dueOn": "2026-07-16",
+      "periodEnd": "2026-07-08",
+      "recorded": {
+        "mailingDeadline": "2026-07-13",
+        "fortyEightHourNotices": [
+          "2026-07-09",
+          "2026-07-25"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "Tennessee Primary",
+      "state": "TN",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-08-06",
+        "kind": "primary"
+      },
+      "dueOn": "2026-07-25",
+      "periodEnd": "2026-07-17",
+      "recorded": {
+        "mailingDeadline": "2026-07-22",
+        "fortyEightHourNotices": [
+          "2026-07-18",
+          "2026-08-03"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "Texas Primary",
+      "state": "TX",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-03-03",
+        "kind": "primary"
+      },
+      "dueOn": "2026-02-19",
+      "periodEnd": "2026-02-11",
+      "recorded": {
+        "mailingDeadline": "2026-02-16",
+        "fortyEightHourNotices": [
+          "2026-02-12",
+          "2026-02-28"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "Texas Runoff",
+      "state": "TX",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-05-26",
+        "kind": "primary_runoff"
+      },
+      "dueOn": "2026-05-14",
+      "periodEnd": "2026-05-06",
+      "recorded": {
+        "mailingDeadline": "2026-05-11",
+        "fortyEightHourNotices": [
+          "2026-05-07",
+          "2026-05-23"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "Utah Primary",
+      "state": "UT",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-06-23",
+        "kind": "primary"
+      },
+      "dueOn": "2026-06-11",
+      "periodEnd": "2026-06-03",
+      "recorded": {
+        "mailingDeadline": "2026-06-08",
+        "fortyEightHourNotices": [
+          "2026-06-04",
+          "2026-06-20"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "Vermont Primary",
+      "state": "VT",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-08-11",
+        "kind": "primary"
+      },
+      "dueOn": "2026-07-30",
+      "periodEnd": "2026-07-22",
+      "recorded": {
+        "mailingDeadline": "2026-07-27",
+        "fortyEightHourNotices": [
+          "2026-07-23",
+          "2026-08-08"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "Virgin Islands Primary",
+      "state": "VI",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-08-01",
+        "kind": "primary"
+      },
+      "dueOn": "2026-07-20",
+      "periodEnd": "2026-07-12",
+      "recorded": {
+        "mailingDeadline": "2026-07-17",
+        "fortyEightHourNotices": [
+          "2026-07-13",
+          "2026-07-29"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "Virgin Islands General Runoff",
+      "state": "VI",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-11-17",
+        "kind": "general_runoff"
+      },
+      "dueOn": "2026-11-05",
+      "periodEnd": "2026-10-28",
+      "recorded": {
+        "mailingDeadline": "2026-11-05",
+        "fortyEightHourNotices": [
+          "2026-10-29",
+          "2026-11-14"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "Virginia Primary",
+      "state": "VA",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-08-04",
+        "kind": "primary"
+      },
+      "dueOn": "2026-07-23",
+      "periodEnd": "2026-07-15",
+      "recorded": {
+        "mailingDeadline": "2026-07-20",
+        "fortyEightHourNotices": [
+          "2026-07-16",
+          "2026-08-01"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "Washington Primary",
+      "state": "WA",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-08-04",
+        "kind": "primary"
+      },
+      "dueOn": "2026-07-23",
+      "periodEnd": "2026-07-15",
+      "recorded": {
+        "mailingDeadline": "2026-07-20",
+        "fortyEightHourNotices": [
+          "2026-07-16",
+          "2026-08-01"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "West Virginia Primary",
+      "state": "WV",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-05-12",
+        "kind": "primary"
+      },
+      "dueOn": "2026-04-30",
+      "periodEnd": "2026-04-22",
+      "recorded": {
+        "mailingDeadline": "2026-04-27",
+        "fortyEightHourNotices": [
+          "2026-04-23",
+          "2026-05-09"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "Wisconsin Primary",
+      "state": "WI",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-08-11",
+        "kind": "primary"
+      },
+      "dueOn": "2026-07-30",
+      "periodEnd": "2026-07-22",
+      "recorded": {
+        "mailingDeadline": "2026-07-27",
+        "fortyEightHourNotices": [
+          "2026-07-23",
+          "2026-08-08"
+        ]
+      }
+    },
+    {
+      "source": "pre_election",
+      "label": "Wyoming Primary",
+      "state": "WY",
+      "rule": "fec_pre_election",
+      "election": {
+        "date": "2026-08-18",
+        "kind": "primary"
+      },
+      "dueOn": "2026-08-06",
+      "periodEnd": "2026-07-29",
+      "recorded": {
+        "mailingDeadline": "2026-08-03",
+        "fortyEightHourNotices": [
+          "2026-07-30",
+          "2026-08-15"
+        ]
+      }
+    }
+  ],
+  "notModeled": [
+    {
+      "label": "Connecticut Convention - Democratic Party",
+      "date": "2026-05-11",
+      "dueOn": "2026-04-29",
+      "periodEnd": "2026-04-21",
+      "reason": "A nominating convention is not an election kind the pipeline generates."
+    },
+    {
+      "label": "Connecticut Convention - Republican Party",
+      "date": "2026-05-15",
+      "dueOn": "2026-05-03",
+      "periodEnd": "2026-04-25",
+      "reason": "A nominating convention is not an election kind the pipeline generates."
+    },
+    {
+      "label": "Indiana Convention - Libertarian Party",
+      "date": "2026-03-21",
+      "dueOn": "2026-03-09",
+      "periodEnd": "2026-03-01",
+      "reason": "A nominating convention is not an election kind the pipeline generates."
+    },
+    {
+      "label": "Kansas Convention - Libertarian Party",
+      "date": "2026-04-25",
+      "dueOn": "2026-04-13",
+      "periodEnd": "2026-04-05",
+      "reason": "A nominating convention is not an election kind the pipeline generates."
+    },
+    {
+      "label": "Maine Democratic Party Senate Convention",
+      "date": "2026-07-25",
+      "dueOn": "2026-07-13",
+      "periodEnd": "2026-07-05",
+      "reason": "A nominating convention is not an election kind the pipeline generates."
+    },
+    {
+      "label": "Michigan Convention - Green Party",
+      "date": "2026-02-21",
+      "dueOn": "2026-02-09",
+      "periodEnd": "2026-02-01",
+      "reason": "A nominating convention is not an election kind the pipeline generates."
+    },
+    {
+      "label": "South Carolina Convention - Libertarian Party",
+      "date": "2026-04-11",
+      "dueOn": "2026-03-30",
+      "periodEnd": "2026-03-22",
+      "reason": "A nominating convention is not an election kind the pipeline generates."
+    },
+    {
+      "label": "Texas Convention - Green Party",
+      "date": "2026-04-11",
+      "dueOn": "2026-03-30",
+      "periodEnd": "2026-03-22",
+      "reason": "A nominating convention is not an election kind the pipeline generates."
+    },
+    {
+      "label": "Texas Convention - Libertarian Party",
+      "date": "2026-04-11",
+      "dueOn": "2026-03-30",
+      "periodEnd": "2026-03-22",
+      "reason": "A nominating convention is not an election kind the pipeline generates."
+    },
+    {
+      "label": "Utah Convention - Constitution Party",
+      "date": "2026-04-25",
+      "dueOn": "2026-04-13",
+      "periodEnd": "2026-04-05",
+      "reason": "A nominating convention is not an election kind the pipeline generates."
+    },
+    {
+      "label": "Utah Convention - Democratic Party",
+      "date": "2026-04-25",
+      "dueOn": "2026-04-13",
+      "periodEnd": "2026-04-05",
+      "reason": "A nominating convention is not an election kind the pipeline generates."
+    },
+    {
+      "label": "Utah Convention - Forward Party",
+      "date": "2026-04-11",
+      "dueOn": "2026-03-30",
+      "periodEnd": "2026-03-22",
+      "reason": "A nominating convention is not an election kind the pipeline generates."
+    },
+    {
+      "label": "Utah Convention - Green Party",
+      "date": "2026-04-25",
+      "dueOn": "2026-04-13",
+      "periodEnd": "2026-04-05",
+      "reason": "A nominating convention is not an election kind the pipeline generates."
+    },
+    {
+      "label": "Utah Convention - Independent American Party",
+      "date": "2026-04-10",
+      "dueOn": "2026-03-29",
+      "periodEnd": "2026-03-21",
+      "reason": "A nominating convention is not an election kind the pipeline generates."
+    },
+    {
+      "label": "Utah Convention - Libertarian Party",
+      "date": "2026-04-18",
+      "dueOn": "2026-04-06",
+      "periodEnd": "2026-03-29",
+      "reason": "A nominating convention is not an election kind the pipeline generates."
+    },
+    {
+      "label": "Utah Convention - Republican Party",
+      "date": "2026-04-25",
+      "dueOn": "2026-04-13",
+      "periodEnd": "2026-04-05",
+      "reason": "A nominating convention is not an election kind the pipeline generates."
+    },
+    {
+      "label": "West Virginia Convention - Libertarian Party",
+      "date": "2026-03-14",
+      "dueOn": "2026-03-02",
+      "periodEnd": "2026-02-22",
+      "reason": "A nominating convention is not an election kind the pipeline generates."
+    }
+  ],
+  "conflicts": []
+}

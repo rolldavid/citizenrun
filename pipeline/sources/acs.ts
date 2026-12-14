@@ -5,8 +5,10 @@ import { z } from 'zod';
 import { readDelimited } from '../lib/csv.ts';
 import type { RunContext } from '../lib/runner.ts';
 import {
+  DirectoryPageError,
   fetchDirectoryLinks,
   readDatasetRows,
+  readEditionRecord,
   requireDatasetFile,
   writeDatasetRows,
 } from './dataset.ts';
@@ -76,10 +78,31 @@ export function pickB01001(names: readonly string[]): string {
   return found[0];
 }
 
-/** Fetches the 5YRData directory page and picks the B01001 file. */
+/**
+ * Fetches the 5YRData directory page and picks the B01001 file. When the page cannot be read or
+ * lists no single B01001 file (the host has answered a rejection page in place of the listing),
+ * the file the edition record already lists is used, so its own address is still asked for with a
+ * conditional request. With no such record the listing's error stands.
+ */
 export async function listAcsFile(ctx: RunContext): Promise<{ name: string; url: string }> {
-  const name = pickB01001(await fetchDirectoryLinks(ctx, ACS_DIRECTORY));
-  return { name, url: `${ACS_DIRECTORY}${name}` };
+  let listingError: AcsFileError | DirectoryPageError;
+  try {
+    const name = pickB01001(await fetchDirectoryLinks(ctx, ACS_DIRECTORY));
+    return { name, url: `${ACS_DIRECTORY}${name}` };
+  } catch (error) {
+    if (!(error instanceof AcsFileError) && !(error instanceof DirectoryPageError)) {
+      throw error;
+    }
+    listingError = error;
+  }
+  const record = await readEditionRecord(ctx, ACS_DATASET, ACS_EDITION);
+  const listed = (record?.files ?? []).filter((file) => B01001_FILE.test(file.name));
+  const known = listed.length === 1 ? listed[0] : undefined;
+  if (known === undefined) {
+    throw listingError;
+  }
+  ctx.log.warn('acs.listing_unread', { file: known.name });
+  return { name: known.name, url: known.url ?? `${ACS_DIRECTORY}${known.name}` };
 }
 
 /** Downloads (or confirms) the B01001 file into `datasets/acs5/2020-2024/`; returns its key. */

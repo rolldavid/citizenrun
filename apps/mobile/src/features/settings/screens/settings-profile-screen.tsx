@@ -89,10 +89,18 @@ export function SettingsProfileScreenView({ vm }: { vm: SettingsProfileViewModel
 
   /** The line under a name or a bio the last save refused. */
   const tooLongText = (code: string | undefined, tooLong: string): string | undefined => {
-    if (code === undefined) {
-      return undefined;
+    switch (code) {
+      case undefined:
+        return undefined;
+      case 'too_long':
+        return tooLong;
+      case 'text_not_allowed':
+        return t('errors:text_not_allowed');
+      case 'link_not_allowed_yet':
+        return t('errors:link_not_allowed_yet');
+      default:
+        return t('errors:invalid_request');
     }
-    return code === 'too_long' ? tooLong : t('errors:invalid_request');
   };
 
   const handleBlock = (data: ProfileData): JSX.Element => {
@@ -207,18 +215,27 @@ export function SettingsProfileScreenView({ vm }: { vm: SettingsProfileViewModel
               {...(nameError === undefined ? {} : { status: 'error', statusText: nameError })}
               testID="settings.profile-name"
             />
-            <TextField
-              label={t('settings:profile.bio')}
-              kind="multiline"
-              value={values.bio}
-              onChangeText={(bio) => {
-                change({ bio });
-              }}
-              maxLength={BIO_MAX}
-              showCount={true}
-              {...(bioError === undefined ? {} : { status: 'error', statusText: bioError })}
-              testID="settings.profile-bio"
-            />
+            <View>
+              <TextField
+                label={t('settings:profile.bio')}
+                kind="multiline"
+                value={values.bio}
+                onChangeText={(bio) => {
+                  change({ bio });
+                }}
+                maxLength={BIO_MAX}
+                showCount={true}
+                {...(bioError === undefined ? {} : { status: 'error', statusText: bioError })}
+                testID="settings.profile-bio"
+              />
+              {data.me.bioHeld ? (
+                <View style={HELPER}>
+                  <Text role="caption" tone="secondary">
+                    {t('profile:own.bioHeld')}
+                  </Text>
+                </View>
+              ) : null}
+            </View>
             <TextField
               label={t('settings:profile.link')}
               kind="url"

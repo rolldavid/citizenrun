@@ -24,14 +24,19 @@ import type {
 import type {
   CorrectionsPage,
   ErrorEnvelope,
+  ExecutiveActionRowPage,
   GetRecordCoverageParams,
   ListCorrectionsParams,
+  ListOfficeExecutiveActionsParams,
+  ListPersonExecutiveActionsParams,
   ListPersonQuotesParams,
   ListPersonRecordVotesParams,
   MeasureDetail,
+  PersonDocuments,
   PersonQuotePage,
   PersonRecord,
   PersonReply,
+  PersonService,
   PutPersonReplyBody,
   RecordCoverage,
   RecordReportCreated,
@@ -495,6 +500,803 @@ export function useGetMeasure<
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
   const queryOptions = getGetMeasureQueryOptions(idOrSlug, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getListOfficeExecutiveActionsUrl = (
+  id: string,
+  params?: ListOfficeExecutiveActionsParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/v1/offices/${id}/executive-actions?${stringifiedParams}`
+    : `/v1/offices/${id}/executive-actions`;
+};
+
+export const listOfficeExecutiveActions = async (
+  id: string,
+  params?: ListOfficeExecutiveActionsParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<ExecutiveActionRowPage> => {
+  return apiFetch<ExecutiveActionRowPage>(getListOfficeExecutiveActionsUrl(id, params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getListOfficeExecutiveActionsInfiniteQueryKey = (
+  id: string,
+  params?: ListOfficeExecutiveActionsParams,
+) => {
+  return ['infinite', `/v1/offices/${id}/executive-actions`, ...(params ? [params] : [])] as const;
+};
+
+export const getListOfficeExecutiveActionsQueryKey = (
+  id: string,
+  params?: ListOfficeExecutiveActionsParams,
+) => {
+  return [`/v1/offices/${id}/executive-actions`, ...(params ? [params] : [])] as const;
+};
+
+export const getListOfficeExecutiveActionsInfiniteQueryOptions = <
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof listOfficeExecutiveActions>>,
+    ListOfficeExecutiveActionsParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListOfficeExecutiveActionsParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listOfficeExecutiveActions>>,
+        TError,
+        TData,
+        QueryKey,
+        ListOfficeExecutiveActionsParams['cursor']
+      >
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListOfficeExecutiveActionsInfiniteQueryKey(id, params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listOfficeExecutiveActions>>,
+    QueryKey,
+    ListOfficeExecutiveActionsParams['cursor']
+  > = ({ signal, pageParam }) =>
+    listOfficeExecutiveActions(
+      id,
+      { ...params, ...(pageParam != null ? { cursor: pageParam } : {}) },
+      { signal, ...requestOptions },
+    );
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseInfiniteQueryOptions<
+    Awaited<ReturnType<typeof listOfficeExecutiveActions>>,
+    TError,
+    TData,
+    QueryKey,
+    ListOfficeExecutiveActionsParams['cursor']
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListOfficeExecutiveActionsInfiniteQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listOfficeExecutiveActions>>
+>;
+export type ListOfficeExecutiveActionsInfiniteQueryError = ErrorType<ErrorEnvelope>;
+
+export function useListOfficeExecutiveActionsInfinite<
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof listOfficeExecutiveActions>>,
+    ListOfficeExecutiveActionsParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params: undefined | ListOfficeExecutiveActionsParams,
+  options: {
+    query: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listOfficeExecutiveActions>>,
+        TError,
+        TData,
+        QueryKey,
+        ListOfficeExecutiveActionsParams['cursor']
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listOfficeExecutiveActions>>,
+          TError,
+          Awaited<ReturnType<typeof listOfficeExecutiveActions>>,
+          QueryKey
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListOfficeExecutiveActionsInfinite<
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof listOfficeExecutiveActions>>,
+    ListOfficeExecutiveActionsParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListOfficeExecutiveActionsParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listOfficeExecutiveActions>>,
+        TError,
+        TData,
+        QueryKey,
+        ListOfficeExecutiveActionsParams['cursor']
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listOfficeExecutiveActions>>,
+          TError,
+          Awaited<ReturnType<typeof listOfficeExecutiveActions>>,
+          QueryKey
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListOfficeExecutiveActionsInfinite<
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof listOfficeExecutiveActions>>,
+    ListOfficeExecutiveActionsParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListOfficeExecutiveActionsParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listOfficeExecutiveActions>>,
+        TError,
+        TData,
+        QueryKey,
+        ListOfficeExecutiveActionsParams['cursor']
+      >
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListOfficeExecutiveActionsInfinite<
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof listOfficeExecutiveActions>>,
+    ListOfficeExecutiveActionsParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListOfficeExecutiveActionsParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listOfficeExecutiveActions>>,
+        TError,
+        TData,
+        QueryKey,
+        ListOfficeExecutiveActionsParams['cursor']
+      >
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListOfficeExecutiveActionsInfiniteQueryOptions(id, params, options);
+
+  const query = useInfiniteQuery(queryOptions, queryClient) as UseInfiniteQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getListOfficeExecutiveActionsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listOfficeExecutiveActions>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListOfficeExecutiveActionsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listOfficeExecutiveActions>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListOfficeExecutiveActionsQueryKey(id, params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listOfficeExecutiveActions>>> = ({
+    signal,
+  }) => listOfficeExecutiveActions(id, params, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof listOfficeExecutiveActions>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type ListOfficeExecutiveActionsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listOfficeExecutiveActions>>
+>;
+export type ListOfficeExecutiveActionsQueryError = ErrorType<ErrorEnvelope>;
+
+export function useListOfficeExecutiveActions<
+  TData = Awaited<ReturnType<typeof listOfficeExecutiveActions>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params: undefined | ListOfficeExecutiveActionsParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listOfficeExecutiveActions>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listOfficeExecutiveActions>>,
+          TError,
+          Awaited<ReturnType<typeof listOfficeExecutiveActions>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListOfficeExecutiveActions<
+  TData = Awaited<ReturnType<typeof listOfficeExecutiveActions>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListOfficeExecutiveActionsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listOfficeExecutiveActions>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listOfficeExecutiveActions>>,
+          TError,
+          Awaited<ReturnType<typeof listOfficeExecutiveActions>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListOfficeExecutiveActions<
+  TData = Awaited<ReturnType<typeof listOfficeExecutiveActions>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListOfficeExecutiveActionsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listOfficeExecutiveActions>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListOfficeExecutiveActions<
+  TData = Awaited<ReturnType<typeof listOfficeExecutiveActions>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListOfficeExecutiveActionsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listOfficeExecutiveActions>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListOfficeExecutiveActionsQueryOptions(id, params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getGetPersonDocumentsUrl = (id: string) => {
+  return `/v1/people/${id}/documents`;
+};
+
+export const getPersonDocuments = async (
+  id: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<PersonDocuments> => {
+  return apiFetch<PersonDocuments>(getGetPersonDocumentsUrl(id), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getGetPersonDocumentsQueryKey = (id: string) => {
+  return [`/v1/people/${id}/documents`] as const;
+};
+
+export const getGetPersonDocumentsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getPersonDocuments>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPersonDocuments>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetPersonDocumentsQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getPersonDocuments>>> = ({ signal }) =>
+    getPersonDocuments(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getPersonDocuments>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type GetPersonDocumentsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getPersonDocuments>>
+>;
+export type GetPersonDocumentsQueryError = ErrorType<ErrorEnvelope>;
+
+export function useGetPersonDocuments<
+  TData = Awaited<ReturnType<typeof getPersonDocuments>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPersonDocuments>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPersonDocuments>>,
+          TError,
+          Awaited<ReturnType<typeof getPersonDocuments>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetPersonDocuments<
+  TData = Awaited<ReturnType<typeof getPersonDocuments>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getPersonDocuments>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPersonDocuments>>,
+          TError,
+          Awaited<ReturnType<typeof getPersonDocuments>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetPersonDocuments<
+  TData = Awaited<ReturnType<typeof getPersonDocuments>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPersonDocuments>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetPersonDocuments<
+  TData = Awaited<ReturnType<typeof getPersonDocuments>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPersonDocuments>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetPersonDocumentsQueryOptions(id, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getListPersonExecutiveActionsUrl = (
+  id: string,
+  params?: ListPersonExecutiveActionsParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/v1/people/${id}/executive-actions?${stringifiedParams}`
+    : `/v1/people/${id}/executive-actions`;
+};
+
+export const listPersonExecutiveActions = async (
+  id: string,
+  params?: ListPersonExecutiveActionsParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<ExecutiveActionRowPage> => {
+  return apiFetch<ExecutiveActionRowPage>(getListPersonExecutiveActionsUrl(id, params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getListPersonExecutiveActionsInfiniteQueryKey = (
+  id: string,
+  params?: ListPersonExecutiveActionsParams,
+) => {
+  return ['infinite', `/v1/people/${id}/executive-actions`, ...(params ? [params] : [])] as const;
+};
+
+export const getListPersonExecutiveActionsQueryKey = (
+  id: string,
+  params?: ListPersonExecutiveActionsParams,
+) => {
+  return [`/v1/people/${id}/executive-actions`, ...(params ? [params] : [])] as const;
+};
+
+export const getListPersonExecutiveActionsInfiniteQueryOptions = <
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof listPersonExecutiveActions>>,
+    ListPersonExecutiveActionsParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListPersonExecutiveActionsParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listPersonExecutiveActions>>,
+        TError,
+        TData,
+        QueryKey,
+        ListPersonExecutiveActionsParams['cursor']
+      >
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListPersonExecutiveActionsInfiniteQueryKey(id, params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listPersonExecutiveActions>>,
+    QueryKey,
+    ListPersonExecutiveActionsParams['cursor']
+  > = ({ signal, pageParam }) =>
+    listPersonExecutiveActions(
+      id,
+      { ...params, ...(pageParam != null ? { cursor: pageParam } : {}) },
+      { signal, ...requestOptions },
+    );
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseInfiniteQueryOptions<
+    Awaited<ReturnType<typeof listPersonExecutiveActions>>,
+    TError,
+    TData,
+    QueryKey,
+    ListPersonExecutiveActionsParams['cursor']
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListPersonExecutiveActionsInfiniteQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listPersonExecutiveActions>>
+>;
+export type ListPersonExecutiveActionsInfiniteQueryError = ErrorType<ErrorEnvelope>;
+
+export function useListPersonExecutiveActionsInfinite<
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof listPersonExecutiveActions>>,
+    ListPersonExecutiveActionsParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params: undefined | ListPersonExecutiveActionsParams,
+  options: {
+    query: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listPersonExecutiveActions>>,
+        TError,
+        TData,
+        QueryKey,
+        ListPersonExecutiveActionsParams['cursor']
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listPersonExecutiveActions>>,
+          TError,
+          Awaited<ReturnType<typeof listPersonExecutiveActions>>,
+          QueryKey
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListPersonExecutiveActionsInfinite<
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof listPersonExecutiveActions>>,
+    ListPersonExecutiveActionsParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListPersonExecutiveActionsParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listPersonExecutiveActions>>,
+        TError,
+        TData,
+        QueryKey,
+        ListPersonExecutiveActionsParams['cursor']
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listPersonExecutiveActions>>,
+          TError,
+          Awaited<ReturnType<typeof listPersonExecutiveActions>>,
+          QueryKey
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListPersonExecutiveActionsInfinite<
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof listPersonExecutiveActions>>,
+    ListPersonExecutiveActionsParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListPersonExecutiveActionsParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listPersonExecutiveActions>>,
+        TError,
+        TData,
+        QueryKey,
+        ListPersonExecutiveActionsParams['cursor']
+      >
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListPersonExecutiveActionsInfinite<
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof listPersonExecutiveActions>>,
+    ListPersonExecutiveActionsParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListPersonExecutiveActionsParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listPersonExecutiveActions>>,
+        TError,
+        TData,
+        QueryKey,
+        ListPersonExecutiveActionsParams['cursor']
+      >
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListPersonExecutiveActionsInfiniteQueryOptions(id, params, options);
+
+  const query = useInfiniteQuery(queryOptions, queryClient) as UseInfiniteQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getListPersonExecutiveActionsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listPersonExecutiveActions>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListPersonExecutiveActionsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listPersonExecutiveActions>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListPersonExecutiveActionsQueryKey(id, params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listPersonExecutiveActions>>> = ({
+    signal,
+  }) => listPersonExecutiveActions(id, params, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof listPersonExecutiveActions>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type ListPersonExecutiveActionsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listPersonExecutiveActions>>
+>;
+export type ListPersonExecutiveActionsQueryError = ErrorType<ErrorEnvelope>;
+
+export function useListPersonExecutiveActions<
+  TData = Awaited<ReturnType<typeof listPersonExecutiveActions>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params: undefined | ListPersonExecutiveActionsParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listPersonExecutiveActions>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listPersonExecutiveActions>>,
+          TError,
+          Awaited<ReturnType<typeof listPersonExecutiveActions>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListPersonExecutiveActions<
+  TData = Awaited<ReturnType<typeof listPersonExecutiveActions>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListPersonExecutiveActionsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listPersonExecutiveActions>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listPersonExecutiveActions>>,
+          TError,
+          Awaited<ReturnType<typeof listPersonExecutiveActions>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListPersonExecutiveActions<
+  TData = Awaited<ReturnType<typeof listPersonExecutiveActions>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListPersonExecutiveActionsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listPersonExecutiveActions>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListPersonExecutiveActions<
+  TData = Awaited<ReturnType<typeof listPersonExecutiveActions>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListPersonExecutiveActionsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listPersonExecutiveActions>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListPersonExecutiveActionsQueryOptions(id, params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>;
@@ -1846,6 +2648,123 @@ export const useDeletePersonReply = <TError = ErrorType<ErrorEnvelope>, TContext
 > => {
   return useMutation(getDeletePersonReplyMutationOptions(options), queryClient);
 };
+export const getGetPersonServiceUrl = (id: string) => {
+  return `/v1/people/${id}/service`;
+};
+
+export const getPersonService = async (
+  id: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<PersonService> => {
+  return apiFetch<PersonService>(getGetPersonServiceUrl(id), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getGetPersonServiceQueryKey = (id: string) => {
+  return [`/v1/people/${id}/service`] as const;
+};
+
+export const getGetPersonServiceQueryOptions = <
+  TData = Awaited<ReturnType<typeof getPersonService>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPersonService>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetPersonServiceQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getPersonService>>> = ({ signal }) =>
+    getPersonService(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getPersonService>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type GetPersonServiceQueryResult = NonNullable<Awaited<ReturnType<typeof getPersonService>>>;
+export type GetPersonServiceQueryError = ErrorType<ErrorEnvelope>;
+
+export function useGetPersonService<
+  TData = Awaited<ReturnType<typeof getPersonService>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPersonService>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPersonService>>,
+          TError,
+          Awaited<ReturnType<typeof getPersonService>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetPersonService<
+  TData = Awaited<ReturnType<typeof getPersonService>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPersonService>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPersonService>>,
+          TError,
+          Awaited<ReturnType<typeof getPersonService>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetPersonService<
+  TData = Awaited<ReturnType<typeof getPersonService>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPersonService>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetPersonService<
+  TData = Awaited<ReturnType<typeof getPersonService>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPersonService>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetPersonServiceQueryOptions(id, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
 export const getCreateRecordReportUrl = () => {
   return `/v1/record-reports`;
 };

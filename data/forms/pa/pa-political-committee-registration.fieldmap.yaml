@@ -1,0 +1,37 @@
+form_id: pa-political-committee-registration
+sha256: 30193fdb798f168d83ccb1384efa649489cb501a2cb345bc3d61f4b2dd865864
+flatten: true
+rows_per_sheet: null
+never_fill:
+  [
+    'SIGNATURE OF CHAIRPERSON',
+    'SIGNATURE OF TREASURER',
+    'SIGNATURE OF PERSON SUBMITTING THIS STATEMENT',
+    'FOR OFFICE USE ONLY',
+    'FILER ID NUMBER',
+  ]
+fields:
+  - {
+      pdf_name: 'Name of Candidates 1',
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'First row of the candidates the committee supports.',
+    }
+  - {
+      pdf_name: 'Address 1',
+      type: text,
+      source: address,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
+  - {
+      pdf_name: 'Office Sought 1',
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }

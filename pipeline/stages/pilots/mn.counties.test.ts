@@ -5,10 +5,12 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
+import { mnRules } from '@citizenrun/rules/states/mn';
 import { mnCountiesPart } from '@citizenrun/rules/states/mn/counties';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
@@ -212,5 +214,195 @@ describe('MN counties family', () => {
     ]);
     const writeIn = tracksOf(run, general?.source_key ?? '');
     expect(writeIn.map((t) => [t.track, t.closes_on])).toEqual([['write_in', '2026-10-15']]);
+  });
+});
+
+// The statute pass (D-942): the merged template, data/templates/mn/, expanded with the registered
+// module over the same saved county units. Every expected power, relevance, URL and rule below is
+// written by hand from the cited sections of the Minnesota Statutes.
+const MERGED = join(repoRoot(), 'data', 'templates', 'mn');
+const STATUTES = 'https://www.revisor.mn.gov/statutes/cite/';
+
+type PowerRow = readonly [string, number, string];
+
+/** The county board's powers every board entry carries. */
+const BOARD: readonly PowerRow[] = [
+  ['building-energy-codes', 2, `${STATUTES}326B.121`],
+  ['tax-abatements', 3, `${STATUTES}469.1813`],
+  ['police-jail-budget', 2, `${STATUTES}641.01`],
+  ['public-health-programs', 2, `${STATUTES}145A.03`],
+  ['local-transport-funding', 2, `${STATUTES}163.02`],
+  ['property-tax-levy', 2, `${STATUTES}275.07`],
+  ['public-employee-bargaining', 2, `${STATUTES}179A.03`],
+  ['assessment-appeals', 2, `${STATUTES}274.13`],
+];
+/** Minn. Stat. 394.21, subd. 1: county zoning, written where the entry's counties all qualify. */
+const ZONING: PowerRow = ['zoning-land-use', 3, `${STATUTES}394.21`];
+
+describe('Minnesota statute pass, county', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: mnRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function countyEntry(key: string): OfficeEntry {
+    const county = merged.template.template.government_types.find((t) => t.key === 'county');
+    const entry = county?.offices.find((o) => o.key === key);
+    if (entry === undefined) {
+      throw new Error(`no county entry ${key}`);
+    }
+    return entry;
+  }
+
+  function mergedOffice(jurisdictionKey: string, title: string) {
+    const found = officesOf(merged, jurisdictionKey).filter((o) => o.title === title);
+    const [first] = found;
+    if (first === undefined || found.length !== 1) {
+      throw new Error(`expected one office ${title}, got ${String(found.length)}`);
+    }
+    return first;
+  }
+
+  function powerRows(jurisdictionKey: string, title: string) {
+    const slug = mergedOffice(jurisdictionKey, title).slug;
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .sort((a, b) => (a.power_id < b.power_id ? -1 : a.power_id > b.power_id ? 1 : 0));
+  }
+
+  function sorted(rows: readonly PowerRow[]): PowerRow[] {
+    return [...rows].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+  }
+
+  it('statute powers carry their quotes', () => {
+    const cases: readonly (readonly [string, string, string, readonly PowerRow[]])[] = [
+      [
+        TRAVERSE,
+        'Traverse County Commissioner, District 1',
+        'county-commissioner',
+        [ZONING, ...BOARD],
+      ],
+      [
+        OLMSTED,
+        'Olmsted County Commissioner, District 7',
+        'county-commissioner-olmsted',
+        [ZONING, ...BOARD],
+      ],
+      // Hennepin's board is the seven-member entry, which also covers Ramsey: 394.21, subd. 1
+      // authorizes only counties under 300,000 in the 1950 census, so zoning is not written there.
+      [HENNEPIN, 'Hennepin County Commissioner, District 3', 'county-commissioner-seven', BOARD],
+      [RAMSEY, 'Ramsey County Commissioner, District 7', 'county-commissioner-seven', BOARD],
+      [
+        TRAVERSE,
+        'Traverse County Sheriff',
+        'county-sheriff',
+        [['jail-and-patrol', 3, `${STATUTES}387.03`]],
+      ],
+      [
+        HENNEPIN,
+        'Hennepin County Attorney',
+        'county-attorney',
+        [['charging-decisions', 3, `${STATUTES}388.051`]],
+      ],
+      [
+        OLMSTED,
+        'Olmsted County Auditor',
+        'county-auditor',
+        [['election-administration', 2, `${STATUTES}201.021`]],
+      ],
+      [
+        TRAVERSE,
+        'Traverse County Treasurer',
+        'county-treasurer',
+        [['public-fund-investment', 2, `${STATUTES}385.07`]],
+      ],
+    ];
+    for (const [jurisdiction, title, key, expected] of cases) {
+      const rows = powerRows(jurisdiction, title);
+      expect(
+        rows.map((p) => [p.power_id, p.relevance, p.source_url]),
+        title,
+      ).toEqual(sorted(expected));
+      // Each row carries its entry's own quote, never a national default's empty one.
+      const quotes = new Map(countyEntry(key).powers.map((p) => [p.power, p.quote]));
+      for (const row of rows) {
+        expect(row.quote, `${title} ${row.power_id}`).not.toBeNull();
+        expect(row.quote, `${title} ${row.power_id}`).toBe(quotes.get(row.power_id));
+      }
+    }
+    // Two quotes as the Minnesota Statutes give them.
+    const sheriff = powerRows(TRAVERSE, 'Traverse County Sheriff');
+    expect(sheriff[0]?.quote).toBe(
+      'The sheriff shall keep and preserve the peace of the county, for which purpose the sheriff may require the aid of such persons or power of the county as the sheriff deems necessary.',
+    );
+    const levy = powerRows(TRAVERSE, 'Traverse County Commissioner, District 2').find(
+      (p) => p.power_id === 'property-tax-levy',
+    );
+    expect(levy?.quote).toBe(
+      'the taxes voted by cities, counties, school districts, and special districts shall be certified by the proper authorities to the county auditor on or before five working days after December 20 in each year.',
+    );
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The recorder's entry gives no powers and its type has no national default, so it has none.
+    expect(countyEntry('county-recorder').powers).toEqual([]);
+    expect(powerRows(TRAVERSE, 'Traverse County Recorder')).toEqual([]);
+    // A board entry with statute powers carries no default the statute pass could not quote: the
+    // national county-commission defaults zoning-land-use (seven-member entry) and
+    // local-wage-labor-standards (every entry) are gone, and no row is left without its quote.
+    const hennepin = powerRows(HENNEPIN, 'Hennepin County Commissioner, District 1');
+    expect(hennepin.map((p) => p.power_id)).not.toContain('zoning-land-use');
+    expect(hennepin.map((p) => p.power_id)).not.toContain('local-wage-labor-standards');
+    expect(hennepin.every((p) => p.quote !== null && p.source_url !== null)).toBe(true);
+    // The auditor's default election-rules-enforcement (statewide rules) is not carried either.
+    expect(powerRows(TRAVERSE, 'Traverse County Auditor').map((p) => p.power_id)).toEqual([
+      'election-administration',
+    ]);
+  });
+
+  it('terms start as the law says', () => {
+    const firstMondayOfJanuaryNextYear = {
+      month: 1,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'mon' },
+      year_offset: 1,
+    };
+    const board = countyEntry('county-commissioner').term_start;
+    expect(board?.value).toEqual(firstMondayOfJanuaryNextYear);
+    expect([board?.source_url, board?.citation]).toEqual([
+      `${STATUTES}204D.02`,
+      'Minn. Stat. 204D.02, subd. 2',
+    ]);
+    for (const key of [
+      'county-auditor',
+      'county-treasurer',
+      'county-recorder',
+      'county-sheriff',
+      'county-attorney',
+    ]) {
+      const rule = countyEntry(key).term_start;
+      expect(rule?.value, key).toEqual(firstMondayOfJanuaryNextYear);
+      expect([rule?.source_url, rule?.citation], key).toEqual([
+        `${STATUTES}382.01`,
+        'Minn. Stat. 382.01',
+      ]);
+    }
+    for (const key of [
+      'county-commissioner-seven',
+      'county-commissioner-dakota',
+      'county-commissioner-olmsted',
+    ]) {
+      expect(countyEntry(key).term_start?.value, key).toEqual(firstMondayOfJanuaryNextYear);
+    }
+    // A sheriff elected on 2026-11-03 takes office on the first Monday of January 2027.
+    const rule = countyEntry('county-sheriff').term_start;
+    expect(rule === null ? null : termStartDate(rule.value, 2026)).toBe('2027-01-04');
   });
 });

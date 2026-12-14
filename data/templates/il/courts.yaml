@@ -79,8 +79,24 @@ statewide:
       quote: 'The terms of office of Supreme and Appellate Court Judges shall be ten years; of Circuit Judges, six years; and of Associate Judges, four years.'
       citation: 'Ill. Const. art. VI, sec. 10'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 12
+        day: null
+        nth_weekday: { n: 1, weekday: 'mon' }
+        year_offset: 0
+      source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+      quote: 'The affirmative vote of three-fifths of the electors voting on the question shall elect the Judge to the office for a term commencing on the first Monday in December following his election.'
+      citation: 'Ill. Const. art. VI, sec. 12(d)'
+    retention:
+      threshold_pct:
+        value: 60
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'The affirmative vote of three-fifths of the electors voting on the question shall elect the Judge to the office for a term commencing on the first Monday in December following his election.'
+        citation: 'Ill. Const. art. VI, sec. 12(d)'
+      comparison: 'at_least'
     schedule: 'il_judicial_retention'
-    track_set: 'il_no_filing'
+    track_set: 'il_court_retention'
     partisan:
       value: false
       source_url: 'https://ilga.gov/commission/lrb/con6.htm'
@@ -198,8 +214,24 @@ statewide:
       quote: 'The terms of office of Supreme and Appellate Court Judges shall be ten years; of Circuit Judges, six years; and of Associate Judges, four years.'
       citation: 'Ill. Const. art. VI, sec. 10'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 12
+        day: null
+        nth_weekday: { n: 1, weekday: 'mon' }
+        year_offset: 0
+      source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+      quote: 'The affirmative vote of three-fifths of the electors voting on the question shall elect the Judge to the office for a term commencing on the first Monday in December following his election.'
+      citation: 'Ill. Const. art. VI, sec. 12(d)'
+    retention:
+      threshold_pct:
+        value: 60
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'The affirmative vote of three-fifths of the electors voting on the question shall elect the Judge to the office for a term commencing on the first Monday in December following his election.'
+        citation: 'Ill. Const. art. VI, sec. 12(d)'
+      comparison: 'at_least'
     schedule: 'il_judicial_retention'
-    track_set: 'il_no_filing'
+    track_set: 'il_court_retention'
     partisan:
       value: false
       source_url: 'https://ilga.gov/commission/lrb/con6.htm'
@@ -317,8 +349,24 @@ statewide:
       quote: 'The terms of office of Supreme and Appellate Court Judges shall be ten years; of Circuit Judges, six years; and of Associate Judges, four years.'
       citation: 'Ill. Const. art. VI, sec. 10'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 12
+        day: null
+        nth_weekday: { n: 1, weekday: 'mon' }
+        year_offset: 0
+      source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+      quote: 'The affirmative vote of three-fifths of the electors voting on the question shall elect the Judge to the office for a term commencing on the first Monday in December following his election.'
+      citation: 'Ill. Const. art. VI, sec. 12(d)'
+    retention:
+      threshold_pct:
+        value: 60
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'The affirmative vote of three-fifths of the electors voting on the question shall elect the Judge to the office for a term commencing on the first Monday in December following his election.'
+        citation: 'Ill. Const. art. VI, sec. 12(d)'
+      comparison: 'at_least'
     schedule: 'il_judicial_retention'
-    track_set: 'il_no_filing'
+    track_set: 'il_court_retention'
     partisan:
       value: false
       source_url: 'https://ilga.gov/commission/lrb/con6.htm'
@@ -436,8 +484,24 @@ statewide:
       quote: 'The terms of office of Supreme and Appellate Court Judges shall be ten years; of Circuit Judges, six years; and of Associate Judges, four years.'
       citation: 'Ill. Const. art. VI, sec. 10'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 12
+        day: null
+        nth_weekday: { n: 1, weekday: 'mon' }
+        year_offset: 0
+      source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+      quote: 'The affirmative vote of three-fifths of the electors voting on the question shall elect the Judge to the office for a term commencing on the first Monday in December following his election.'
+      citation: 'Ill. Const. art. VI, sec. 12(d)'
+    retention:
+      threshold_pct:
+        value: 60
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'The affirmative vote of three-fifths of the electors voting on the question shall elect the Judge to the office for a term commencing on the first Monday in December following his election.'
+        citation: 'Ill. Const. art. VI, sec. 12(d)'
+      comparison: 'at_least'
     schedule: 'il_judicial_retention'
-    track_set: 'il_no_filing'
+    track_set: 'il_court_retention'
     partisan:
       value: false
       source_url: 'https://ilga.gov/commission/lrb/con6.htm'
@@ -555,8 +619,24 @@ statewide:
       quote: 'The terms of office of Supreme and Appellate Court Judges shall be ten years; of Circuit Judges, six years; and of Associate Judges, four years.'
       citation: 'Ill. Const. art. VI, sec. 10'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 12
+        day: null
+        nth_weekday: { n: 1, weekday: 'mon' }
+        year_offset: 0
+      source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+      quote: 'The affirmative vote of three-fifths of the electors voting on the question shall elect the Judge to the office for a term commencing on the first Monday in December following his election.'
+      citation: 'Ill. Const. art. VI, sec. 12(d)'
+    retention:
+      threshold_pct:
+        value: 60
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'The affirmative vote of three-fifths of the electors voting on the question shall elect the Judge to the office for a term commencing on the first Monday in December following his election.'
+        citation: 'Ill. Const. art. VI, sec. 12(d)'
+      comparison: 'at_least'
     schedule: 'il_judicial_retention'
-    track_set: 'il_no_filing'
+    track_set: 'il_court_retention'
     partisan:
       value: false
       source_url: 'https://ilga.gov/commission/lrb/con6.htm'
@@ -674,8 +754,24 @@ statewide:
       quote: 'The terms of office of Supreme and Appellate Court Judges shall be ten years; of Circuit Judges, six years; and of Associate Judges, four years.'
       citation: 'Ill. Const. art. VI, sec. 10'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 12
+        day: null
+        nth_weekday: { n: 1, weekday: 'mon' }
+        year_offset: 0
+      source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+      quote: 'The affirmative vote of three-fifths of the electors voting on the question shall elect the Judge to the office for a term commencing on the first Monday in December following his election.'
+      citation: 'Ill. Const. art. VI, sec. 12(d)'
+    retention:
+      threshold_pct:
+        value: 60
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'The affirmative vote of three-fifths of the electors voting on the question shall elect the Judge to the office for a term commencing on the first Monday in December following his election.'
+        citation: 'Ill. Const. art. VI, sec. 12(d)'
+      comparison: 'at_least'
     schedule: 'il_judicial_retention'
-    track_set: 'il_no_filing'
+    track_set: 'il_court_retention'
     partisan:
       value: false
       source_url: 'https://ilga.gov/commission/lrb/con6.htm'
@@ -793,8 +889,24 @@ statewide:
       quote: 'The terms of office of Supreme and Appellate Court Judges shall be ten years; of Circuit Judges, six years; and of Associate Judges, four years.'
       citation: 'Ill. Const. art. VI, sec. 10'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 12
+        day: null
+        nth_weekday: { n: 1, weekday: 'mon' }
+        year_offset: 0
+      source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+      quote: 'The affirmative vote of three-fifths of the electors voting on the question shall elect the Judge to the office for a term commencing on the first Monday in December following his election.'
+      citation: 'Ill. Const. art. VI, sec. 12(d)'
+    retention:
+      threshold_pct:
+        value: 60
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'The affirmative vote of three-fifths of the electors voting on the question shall elect the Judge to the office for a term commencing on the first Monday in December following his election.'
+        citation: 'Ill. Const. art. VI, sec. 12(d)'
+      comparison: 'at_least'
     schedule: 'il_judicial_retention'
-    track_set: 'il_no_filing'
+    track_set: 'il_court_retention'
     partisan:
       value: false
       source_url: 'https://ilga.gov/commission/lrb/con6.htm'
@@ -912,8 +1024,24 @@ statewide:
       quote: 'The terms of office of Supreme and Appellate Court Judges shall be ten years; of Circuit Judges, six years; and of Associate Judges, four years.'
       citation: 'Ill. Const. art. VI, sec. 10'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 12
+        day: null
+        nth_weekday: { n: 1, weekday: 'mon' }
+        year_offset: 0
+      source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+      quote: 'The affirmative vote of three-fifths of the electors voting on the question shall elect the Judge to the office for a term commencing on the first Monday in December following his election.'
+      citation: 'Ill. Const. art. VI, sec. 12(d)'
+    retention:
+      threshold_pct:
+        value: 60
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'The affirmative vote of three-fifths of the electors voting on the question shall elect the Judge to the office for a term commencing on the first Monday in December following his election.'
+        citation: 'Ill. Const. art. VI, sec. 12(d)'
+      comparison: 'at_least'
     schedule: 'il_judicial_retention'
-    track_set: 'il_no_filing'
+    track_set: 'il_court_retention'
     partisan:
       value: false
       source_url: 'https://ilga.gov/commission/lrb/con6.htm'
@@ -1031,8 +1159,24 @@ statewide:
       quote: 'The terms of office of Supreme and Appellate Court Judges shall be ten years; of Circuit Judges, six years; and of Associate Judges, four years.'
       citation: 'Ill. Const. art. VI, sec. 10'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 12
+        day: null
+        nth_weekday: { n: 1, weekday: 'mon' }
+        year_offset: 0
+      source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+      quote: 'The affirmative vote of three-fifths of the electors voting on the question shall elect the Judge to the office for a term commencing on the first Monday in December following his election.'
+      citation: 'Ill. Const. art. VI, sec. 12(d)'
+    retention:
+      threshold_pct:
+        value: 60
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'The affirmative vote of three-fifths of the electors voting on the question shall elect the Judge to the office for a term commencing on the first Monday in December following his election.'
+        citation: 'Ill. Const. art. VI, sec. 12(d)'
+      comparison: 'at_least'
     schedule: 'il_judicial_retention'
-    track_set: 'il_no_filing'
+    track_set: 'il_court_retention'
     partisan:
       value: false
       source_url: 'https://ilga.gov/commission/lrb/con6.htm'
@@ -1150,8 +1294,24 @@ statewide:
       quote: 'The terms of office of Supreme and Appellate Court Judges shall be ten years; of Circuit Judges, six years; and of Associate Judges, four years.'
       citation: 'Ill. Const. art. VI, sec. 10'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 12
+        day: null
+        nth_weekday: { n: 1, weekday: 'mon' }
+        year_offset: 0
+      source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+      quote: 'The affirmative vote of three-fifths of the electors voting on the question shall elect the Judge to the office for a term commencing on the first Monday in December following his election.'
+      citation: 'Ill. Const. art. VI, sec. 12(d)'
+    retention:
+      threshold_pct:
+        value: 60
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'The affirmative vote of three-fifths of the electors voting on the question shall elect the Judge to the office for a term commencing on the first Monday in December following his election.'
+        citation: 'Ill. Const. art. VI, sec. 12(d)'
+      comparison: 'at_least'
     schedule: 'il_judicial_retention'
-    track_set: 'il_no_filing'
+    track_set: 'il_court_retention'
     partisan:
       value: false
       source_url: 'https://ilga.gov/commission/lrb/con6.htm'
@@ -1219,7 +1379,17 @@ statewide:
       source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-12.htm'
       quote: 'where the nomination is to be made for a State, congressional, or judicial office, or for any office a nomination for which is made for a territorial division or district which comprises more than one county or is partly in one county and partly in another county or counties'
       citation: '10 ILCS 5/7-12(1)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/072500050K110-2.htm'
+        quote: 'while authorizing the court, upon motion of a prosecutor, to order pretrial detention of the person under Section 110-6.1 when it finds clear and convincing evidence that no condition or combination of conditions can reasonably ensure the effectuation of these goals.'
+        citation: '725 ILCS 5/110-2(e)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/073500050K9-106.htm'
+        quote: 'On complaint by the party or parties entitled to the possession of such premises being filed in the circuit court for the county where such premises are situated, stating that such party is entitled to the possession of such premises (describing the same with reasonable certainty), and that the defendant (naming the defendant) unlawfully withholds the possession thereof from him, her or them, the clerk of the court shall issue a summons.'
+        citation: '735 ILCS 5/9-106(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -1269,14 +1439,40 @@ statewide:
       quote: 'The terms of office of Supreme and Appellate Court Judges shall be ten years; of Circuit Judges, six years; and of Associate Judges, four years.'
       citation: 'Ill. Const. art. VI, sec. 10'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 12
+        day: null
+        nth_weekday: { n: 1, weekday: 'mon' }
+        year_offset: 0
+      source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+      quote: 'The affirmative vote of three-fifths of the electors voting on the question shall elect the Judge to the office for a term commencing on the first Monday in December following his election.'
+      citation: 'Ill. Const. art. VI, sec. 12(d)'
+    retention:
+      threshold_pct:
+        value: 60
+        source_url: 'https://ilga.gov/commission/lrb/con6.htm'
+        quote: 'The affirmative vote of three-fifths of the electors voting on the question shall elect the Judge to the office for a term commencing on the first Monday in December following his election.'
+        citation: 'Ill. Const. art. VI, sec. 12(d)'
+      comparison: 'at_least'
     schedule: 'il_judicial_retention'
-    track_set: 'il_no_filing'
+    track_set: 'il_court_retention'
     partisan:
       value: false
       source_url: 'https://ilga.gov/commission/lrb/con6.htm'
       quote: 'The names of Judges seeking retention shall be submitted to the electors, separately and without party designation, on the sole question whether each Judge shall be retained in office for another term.'
       citation: 'Ill. Const. art. VI, sec. 12(d)'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/072500050K110-2.htm'
+        quote: 'while authorizing the court, upon motion of a prosecutor, to order pretrial detention of the person under Section 110-6.1 when it finds clear and convincing evidence that no condition or combination of conditions can reasonably ensure the effectuation of these goals.'
+        citation: '725 ILCS 5/110-2(e)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/073500050K9-106.htm'
+        quote: 'On complaint by the party or parties entitled to the possession of such premises being filed in the circuit court for the county where such premises are situated, stating that such party is entitled to the possession of such premises (describing the same with reasonable certainty), and that the defendant (naming the defendant) unlawfully withholds the possession thereof from him, her or them, the clerk of the court shall issue a summons.'
+        citation: '735 ILCS 5/9-106(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -1480,7 +1676,17 @@ government_types:
           source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-12.htm'
           quote: 'where the nomination is to be made for a State, congressional, or judicial office, or for any office a nomination for which is made for a territorial division or district which comprises more than one county or is partly in one county and partly in another county or counties'
           citation: '10 ILCS 5/7-12(1)'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/072500050K110-2.htm'
+            quote: 'while authorizing the court, upon motion of a prosecutor, to order pretrial detention of the person under Section 110-6.1 when it finds clear and convincing evidence that no condition or combination of conditions can reasonably ensure the effectuation of these goals.'
+            citation: '725 ILCS 5/110-2(e)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/073500050K9-106.htm'
+            quote: 'On complaint by the party or parties entitled to the possession of such premises being filed in the circuit court for the county where such premises are situated, stating that such party is entitled to the possession of such premises (describing the same with reasonable certainty), and that the defendant (naming the defendant) unlawfully withholds the possession thereof from him, her or them, the clerk of the court shall issue a summons.'
+            citation: '735 ILCS 5/9-106(a)'
         pay: null
         pay_range: null
         benefits: null

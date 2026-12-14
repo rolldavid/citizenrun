@@ -2,7 +2,6 @@
 // publishes the deadlines of non-party candidates for district and county offices: the same days as
 // the party candidates' (PIPE-rules-fixtures). One independent case per partisan county office type.
 import type { RulesFixture } from '../../../types.ts';
-import { GUIDE_2022 } from './calendars.ts';
 import { NORFOLK_OFFICES } from './offices.ts';
 
 const DEADLINES =
@@ -10,7 +9,12 @@ const DEADLINES =
 
 export const fixture: RulesFixture = {
   state: 'MA',
-  source: GUIDE_2022,
+  source: {
+    title: "Secretary of the Commonwealth of Massachusetts, A Candidate's Guide to the 2022 State Election",
+    url: 'https://www.sec.state.ma.us/divisions/elections/download/getting-on-the-ballot/Candidates-Guide-22.pdf',
+    retrievedOn: '2026-12-07',
+    sha256: '58a620a7c5451563b71e06bc9fde81b0c0e5565e054ac834781813b24f54b6a1',
+  },
   contests: [],
   cases: NORFOLK_OFFICES.map((office) => ({
     id: `ma-2022-general-${office.officeTypeId}`,

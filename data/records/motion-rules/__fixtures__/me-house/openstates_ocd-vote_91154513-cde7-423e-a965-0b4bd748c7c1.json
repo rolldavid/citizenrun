@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-04 03:45:48.844124+00",
+      "2024-10-04 17:30:01.797371+00",
+      "{}",
+      "ocd-vote/91154513-cde7-423e-a965-0b4bd748c7c1",
+      "",
+      "INSIST/ASK COM OF CONF",
+      "{passage}",
+      "2023-05-04",
+      "fail",
+      "ocd-bill/31b33912-0e8e-4f82-9150-415d901066b7",
+      null,
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "ocd-organization/a26314f0-dc6f-4cfc-99ca-dee4bafc9d4c",
+      "0",
+      "https://legislature.maine.gov/LawMakerWeb/rollcall.asp?ID=280086456&chamber=House&serialnumber=47"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "86d791d1-3e11-48b3-bc1f-ba3f202c01f0",
+        "yes",
+        "63",
+        "ocd-vote/91154513-cde7-423e-a965-0b4bd748c7c1"
+      ],
+      [
+        "ece26e97-1b3f-4648-ab00-c52bd31b5799",
+        "no",
+        "76",
+        "ocd-vote/91154513-cde7-423e-a965-0b4bd748c7c1"
+      ],
+      [
+        "b6430afa-f901-42b6-92f9-c411764b5273",
+        "other",
+        "11",
+        "ocd-vote/91154513-cde7-423e-a965-0b4bd748c7c1"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-02-16 03:48:27.583782+00",
+      "2023-05-09 18:35:30.690533+00",
+      "{\"ld_number\": \"LD 668\"}",
+      "ocd-bill/31b33912-0e8e-4f82-9150-415d901066b7",
+      "LD 668",
+      "An Act To Protect Maine Taxpayers By Requiring A Person To Be A United States Citizen To Receive General Assistance Benefits And To Ensure Municipal Compliance With Federal Immigration Laws",
+      "{bill}",
+      "{CITIZENSHIP,ELIGIBILITY,\"GENERAL ASSISTANCE\"}",
+      "ocd-organization/a26314f0-dc6f-4cfc-99ca-dee4bafc9d4c",
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "2023-02-16",
+      "2023-05-09",
+      "Placed in Legislative Files (DEAD)",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "a8acf3ae-271b-4bdf-b579-9405f0e1d505",
+        "Documents and Disposition",
+        "",
+        "ocd-bill/31b33912-0e8e-4f82-9150-415d901066b7",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

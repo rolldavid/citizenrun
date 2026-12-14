@@ -1,0 +1,139 @@
+{
+  "jurisdiction": "UT",
+  "cycle": 2026,
+  "calendar": "read",
+  "sources": [
+    {
+      "id": "statute",
+      "title": "Utah Code Title 20A, Chapter 11: Campaign and Financial Reporting Requirements",
+      "url": "https://le.utah.gov/xcode/Title20A/Chapter11/C20A-11_1800010118000101.pdf",
+      "retrievedOn": "2026-12-09",
+      "sha256": "4f1877224b25e18a606d71e65ca0ed893b9516ee657512fc44b35eabf2a48abe"
+    },
+    {
+      "id": "calendar",
+      "title": "State of Utah 2026 Financial Disclosure Dates",
+      "url": "https://disclosures.utah.gov/File/308",
+      "retrievedOn": "2026-12-09",
+      "sha256": "f299c134febc5fcd8d9f3999fd80ec31e54ace56a3bd7f9d2bd0192e7826190e"
+    }
+  ],
+  "reports": [
+    {
+      "source": "calendar",
+      "label": "Primary Report",
+      "state": null,
+      "rule": "ut_primary_state_office",
+      "election": {
+        "date": "2026-06-23",
+        "kind": "primary"
+      },
+      "dueOn": "2026-06-16",
+      "periodEnd": "2026-06-11",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "September 30th Report",
+      "state": null,
+      "rule": "ut_september_30_state_office",
+      "election": null,
+      "dueOn": "2026-09-30",
+      "periodEnd": "2026-09-25",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "General Report",
+      "state": null,
+      "rule": "ut_general_state_office",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-10-27",
+      "periodEnd": "2026-10-22",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "Year End Report",
+      "state": null,
+      "rule": "ut_year_end_state_office",
+      "election": null,
+      "dueOn": "2027-01-10",
+      "periodEnd": "2026-12-31",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "Primary Report",
+      "state": null,
+      "rule": "ut_primary_legislative",
+      "election": {
+        "date": "2026-06-23",
+        "kind": "primary"
+      },
+      "dueOn": "2026-06-16",
+      "periodEnd": "2026-06-11",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "September 30th Report",
+      "state": null,
+      "rule": "ut_september_30_legislative",
+      "election": null,
+      "dueOn": "2026-09-30",
+      "periodEnd": "2026-09-25",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "General Report",
+      "state": null,
+      "rule": "ut_general_legislative",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-10-27",
+      "periodEnd": "2026-10-22",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "Year End Report",
+      "state": null,
+      "rule": "ut_year_end_legislative",
+      "election": null,
+      "dueOn": "2027-01-10",
+      "periodEnd": "2026-12-31",
+      "recorded": {}
+    }
+  ],
+  "notModeled": [
+    {
+      "label": "Unaffiliated Candidate Report",
+      "date": "2026-03-28",
+      "dueOn": "2026-03-28",
+      "periodEnd": "2026-03-23",
+      "reason": "Due on the fourth Saturday in March, a weekday rule the finance rules do not express."
+    },
+    {
+      "label": "State Convention Report (Constitution, Democratic and Republican Party conventions)",
+      "date": "2026-04-25",
+      "dueOn": "2026-04-18",
+      "periodEnd": "2026-04-13",
+      "reason": "A party convention is not an election kind the pipeline generates."
+    },
+    {
+      "label": "May 15th Report",
+      "date": "2026-05-15",
+      "dueOn": "2026-05-15",
+      "periodEnd": "2026-05-10",
+      "reason": "The calendar marks a May 15 report that sections 20A-11-204 and 20A-11-303, as read, do not name."
+    }
+  ],
+  "conflicts": []
+}

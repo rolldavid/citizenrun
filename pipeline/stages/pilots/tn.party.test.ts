@@ -8,10 +8,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { tnRules } from '@citizenrun/rules/states/tn';
 import { tnPartyPart } from '@citizenrun/rules/states/tn/party';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { OfficeEntry } from '../../templates/schema.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import type { OfficeEntry, PartyCommittee } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
@@ -24,6 +27,7 @@ const TODAY = '2026-01-15';
 const NOW = new Date('2026-01-15T12:00:00.000Z');
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'tn', 'party.yaml');
 const FIXTURE = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'tn', 'party');
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'tn');
 const PARTY_KEYS = ['state-executive-committeeman', 'state-executive-committeewoman'];
 
 const DAVIDSON_DEMOCRATIC = 'party:TN:47037:democratic';
@@ -149,6 +153,7 @@ describe('Tennessee party family', () => {
       expect(office.eligibility.map((e) => [e.kind, e.citation])).toEqual([
         ['party_member', 'Tenn. Code Ann. 2-13-104'],
         ['other', 'Tenn. Code Ann. 2-13-103'],
+        ['other', 'Tenn. Code Ann. 8-18-101'],
       ]);
     }
     expect(entry('state-executive-committeeman').eligibility[1]?.value).toBe('a man');
@@ -252,5 +257,89 @@ describe('Tennessee party family', () => {
         "the county election commission of the candidate's county of residence, with a certified copy in each other county of the senatorial district",
       ],
     ]);
+  });
+});
+
+describe('Tennessee statute pass, party', () => {
+  // The merged folder (every family's fragment) expanded with the registered module over the
+  // family's saved units, Davidson and Moore.
+  let merged: PilotRun;
+  let mergedCommittee: PartyCommittee;
+  let fragmentCommittee: PartyCommittee;
+
+  beforeAll(async () => {
+    const text = await readTemplateFile(TEMPLATE);
+    mergedCommittee = (parseYaml(text, 'tn') as { party_committee: PartyCommittee })
+      .party_committee;
+    fragmentCommittee = (
+      parseYaml(await readFile(FRAGMENT, 'utf8'), 'tn/party.yaml') as {
+        party_committee: PartyCommittee;
+      }
+    ).party_committee;
+    merged = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: tnRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  it('party offices carry their statute fields', () => {
+    // The merged template holds the fragment's committee unchanged.
+    expect(mergedCommittee).toEqual(fragmentCommittee);
+    // O-D: no source read fixes the day a committee member's term begins.
+    const normalised = merged.template.template.party_committee;
+    expect(normalised.offices.map((o) => [o.key, o.term_start, o.term_years?.value])).toEqual([
+      ['state-executive-committeeman', null, 4],
+      ['state-executive-committeewoman', null, 4],
+    ]);
+    // The harness grounds nothing, so every template quote is low here (PIPE-templates step 5).
+    const guide =
+      'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx';
+    const qualifications =
+      'https://elect.hamiltontn.gov/Portals/12/Candidate/12%20Qualifications%20for%20Office%20Updated%202017.pdf';
+    const general =
+      'All persons 18 years of age who are US and TN citizens and have met the residency period required are qualified to hold office';
+    const seats =
+      "In each party's primary, its voters in each senatorial district shall elect one (1) man and one (1) woman as members of the state executive committee.";
+    const rows = (who: string) => [
+      // Tenn. Code Ann. 8-18-101's age, from the state's common rules.
+      { kind: 'min_age', value: '18', quote: general, source_url: guide, confidence: 'low' },
+      {
+        kind: 'party_member',
+        value: 'a bona fide member of the political party whose election the candidate seeks',
+        quote:
+          'T.C.A. § 2-13-104 dictates that all candidates for the general assembly and state executive committee must be bona fide members of the political party whose election they seek',
+        source_url: guide,
+        confidence: 'low',
+      },
+      { kind: 'other', value: who, quote: seats, source_url: qualifications, confidence: 'low' },
+      // The entry's own citizenship row: its `other` rows replace the common one.
+      {
+        kind: 'other',
+        value: 'United States and Tennessee citizen',
+        quote: general,
+        source_url: guide,
+        confidence: 'low',
+      },
+    ];
+    for (const key of [
+      DAVIDSON_DEMOCRATIC,
+      DAVIDSON_REPUBLICAN,
+      MOORE_DEMOCRATIC,
+      MOORE_REPUBLICAN,
+    ]) {
+      const offices = officesOf(merged, key);
+      expect(
+        offices.map((o) => [o.office_type_id, o.term_years]),
+        key,
+      ).toEqual([
+        ['party-committee', 4],
+        ['party-committee', 4],
+      ]);
+      expect(offices[0]?.eligibility, key).toEqual(rows('a man'));
+      expect(offices[1]?.eligibility, key).toEqual(rows('a woman'));
+    }
   });
 });

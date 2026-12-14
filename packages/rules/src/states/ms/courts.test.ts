@@ -340,3 +340,43 @@ describe('Mississippi courts part', () => {
     ).toBe('2026-12-03');
   });
 });
+
+// Mississippi elects every judge in a contested nonpartisan election (§§ 23-15-974 to 23-15-985)
+// and puts none to a yes-or-no retention vote, so the statute pass changes no schedule.
+describe('Mississippi courts part, statute pass', () => {
+  const kinds = (ref: OfficeRef, year: number) =>
+    rules.contests({ office: ref, year }).map(({ date, kind, party }) => [date, kind, party]);
+
+  it('judicial contests follow their cycle', () => {
+    // The circuit, chancery and county courts: 2026, every fourth year (§§ 23-15-1015, 9-9-5).
+    for (const ref of [circuit, chancellor('chancellor-district-1'), countyCourt]) {
+      expect(kinds(ref, 2026), ref.templateKey).toEqual([
+        ['2026-11-03', 'general', null],
+        ['2026-12-01', 'general_runoff', null],
+      ]);
+      expect(kinds(ref, 2027), ref.templateKey).toEqual([]);
+      expect(kinds(ref, 2028), ref.templateKey).toEqual([]);
+    }
+    // The Court of Appeals' Third District: 2024 and 2030, not 2026 (§ 9-4-5(2)).
+    const third = office({ templateKey: 'court-of-appeals-judge-district-3' });
+    expect(kinds(third, 2024)).toEqual([
+      ['2024-11-05', 'general', null],
+      ['2024-11-26', 'general_runoff', null],
+    ]);
+    expect(kinds(third, 2026)).toEqual([]);
+    // The justice courts: 2027, not 2026.
+    expect(kinds(justice, 2026)).toEqual([]);
+    expect(kinds(justice, 2027).map(([, kind]) => kind)).toEqual(['general', 'general_runoff']);
+  });
+
+  it('no judge stands for retention', () => {
+    for (const ref of [circuit, supreme, appeals, countyCourt, justice]) {
+      for (let year = 2022; year <= 2034; year++) {
+        expect(
+          rules.contests({ office: ref, year }).filter((c) => c.kind === 'retention'),
+          `${ref.templateKey} ${String(year)}`,
+        ).toEqual([]);
+      }
+    }
+  });
+});

@@ -7,9 +7,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { sdRules } from '@citizenrun/rules/states/sd';
 import { sdSpecialDistrictsPart } from '@citizenrun/rules/states/sd/special-districts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
@@ -231,5 +233,103 @@ describe('South Dakota special districts', () => {
       expect(elections(key), key).toEqual([]);
     }
     expect(run.expand.elections.length).toBe(0);
+  });
+});
+
+// D-942: the statute pass on the merged template (the folder data/templates/sd), expanded with the
+// registered South Dakota module over this family's saved units. Every expected value is written by
+// hand from the fragment's cited statutes.
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'sd');
+const SDCL = 'https://sdlegislature.gov/api/Statutes/';
+
+// An office's power rows, compared sorted by power id.
+type PowerRow = [string, number, string | null, string | null];
+
+const SUPERVISOR_POWERS: readonly PowerRow[] = [
+  [
+    'public-employee-bargaining',
+    3,
+    'The supervisors of a conservation district may employ such agents and employees, permanent and temporary, as they may require, and shall determine their qualifications, duties, and compensation.',
+    `${SDCL}38-8-47.html`,
+  ],
+  [
+    'soil-water-conservation',
+    3,
+    'A conservation district, and the supervisors thereof, shall have the power, in addition to others granted in other sections of this chapter, to carry out soil erosion preventive and control measures and works of improvement for flood prevention or the conservation development, utilization, and disposal of water within the districts on lands owned or controlled by this state or any of its agencies, with the cooperation of the agency administering and having jurisdiction thereof, and on any other lands within the district upon obtaining the consent of the occupier of such lands or the necessary rights or interest in such lands.',
+    `${SDCL}38-8-61.html`,
+  ],
+];
+
+describe('South Dakota statute pass, special-district', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: sdRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  function powersOf(jurisdictionKey: string): PowerRow[][] {
+    return officesOf(merged, jurisdictionKey).map((office) =>
+      merged.expand.officePowers
+        .filter((p) => p.office_key === office.slug)
+        .map((p): PowerRow => [p.power_id, p.relevance, p.quote, p.source_url])
+        .sort((x, y) => (x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : 0)),
+    );
+  }
+
+  function supervisorsEntry() {
+    const block = merged.template.template.special_districts.find(
+      (b) => b.key === 'conservation-district',
+    );
+    return block?.offices.find((o) => o.key === 'conservation-district-supervisors');
+  }
+
+  it('statute powers carry their quotes', () => {
+    // 38-8-61 and 38-8-47: the supervisors' statute list replaces the type's default, which it
+    // carries (soil-water-conservation, 3) now with its quote. The district does not levy: the
+    // counties fund it from their general funds (38-8-49.1), so property-tax-levy is not given.
+    expect(powersOf(FALL_RIVER_CONSERVATION)).toEqual([SUPERVISOR_POWERS]);
+    // A placeholder of special-district-other, a type with no default, gets no power row.
+    expect(powersOf(HOT_SPRINGS_RURAL_FIRE)).toEqual([[]]);
+    expect(powersOf(LAKE_MADISON_SANITARY)).toEqual([[]]);
+  });
+
+  it('terms start as the law says', () => {
+    // 38-8-42: four-year terms "commencing the following January first", after the general
+    // election at which supervisors are elected (38-8-39).
+    const entry = supervisorsEntry();
+    expect(entry?.term_start).toEqual({
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 },
+      source_url: `${SDCL}38-8-42.html`,
+      quote:
+        'In succeeding elections all supervisors shall be elected for four-year terms commencing the following January first.',
+      citation: 'SDCL 38-8-42',
+    });
+    if (entry?.term_start) {
+      expect(termStartDate(entry.term_start.value, 2026)).toBe('2027-01-01');
+      expect(termStartDate(entry.term_start.value, 2028)).toBe('2029-01-01');
+    }
+  });
+
+  it('school and district pay and ceilings', () => {
+    // 38-8-46 lets a supervisor "receive compensation" and states no amount and no cap, so each
+    // district's pay is its own: { local: true }, and the office's pay and maximum are not known yet.
+    expect(supervisorsEntry()?.pay).toEqual({ local: true });
+    const offices = officesOf(merged, FALL_RIVER_CONSERVATION);
+    expect(offices).toHaveLength(1);
+    for (const office of offices) {
+      expect([
+        office.pay_kind,
+        office.pay_amount_cents,
+        office.pay_period,
+        office.pay_max_cents,
+        office.pay_max_period,
+      ]).toEqual([null, null, null, null, null]);
+    }
   });
 });

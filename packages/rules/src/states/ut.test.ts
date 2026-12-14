@@ -7,6 +7,8 @@ import { eachZone } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
 import { UT_COUNTIES_DECLARED_RULES } from '../__fixtures__/ut/counties/declarations.ts';
 import { UT_COUNTIES_STATE_TEST_CASES } from '../__fixtures__/ut/counties/index.ts';
+import { UT_COURTS_FIXTURES } from '../__fixtures__/ut/courts/index.ts';
+import { DISTRICT_COURT_JUDGE, SUPREME_COURT_JUSTICE } from '../__fixtures__/ut/courts/offices.ts';
 import {
   UT_FIXTURES,
   UT_MUNICIPAL_STATE_TEST_FIXTURES,
@@ -31,7 +33,7 @@ import type { ContestRef, OfficeRef, RulesFixture, TrackKind, TrackOut } from '.
 import { assertRunPlanTemplate } from './run-plan-table.ts';
 import { utRules } from './ut.ts';
 import { utCountiesPart } from './ut/counties.ts';
-import { utCourtsPart } from './ut/courts.ts';
+import { UT_COURT_RETENTION, utCourtsPart } from './ut/courts.ts';
 import { utHolidays } from './ut/holidays.ts';
 import { WRITE_IN_2025, WRITE_IN_2025_FROM, utMunicipalPart } from './ut/municipal.ts';
 import { utPartyPart } from './ut/party.ts';
@@ -651,5 +653,84 @@ describe('result-derived cycles in the other uncited branches (D-942)', () => {
       expect(generalYears(utRules, office, [2026, 2028])).toEqual([]);
       expect(generalYears(utRules, derived, [2026, 2028])).toEqual([2028]);
     });
+  });
+});
+
+// The courts part as the statute pass left it (D-942, D-950), through the registered composition:
+// every justice and judge stands unopposed for retention on the regular general election ballot
+// (20A-12-201(1)), held in each even year (20A-1-201(1)); more yes than no votes retains the judge
+// (20A-12-201(5)(a)); the sitting judge declares from July 1 to 5 p.m. on July 15
+// (20A-12-201(2)(a)(i)). No court is filled by a contested election.
+describe('Utah courts through the composed module, statute pass', () => {
+  const supreme = fixtureOffice('UT', SUPREME_COURT_JUSTICE, 'supreme court');
+  const district = fixtureOffice('UT', DISTRICT_COURT_JUDGE, 'district court');
+
+  it("the composition exports the courts part's ids", () => {
+    expect(utRules.schedules).toContain(UT_COURT_RETENTION);
+    expect(utRules.trackSets).toContain(UT_COURT_RETENTION);
+  });
+
+  it('retention contests are retention', async () => {
+    await eachZone(() => {
+      // The regular general elections of 8 November 2022, 5 November 2024 and 3 November 2026,
+      // each with the declaration track of the Lieutenant Governor's notice of that year.
+      const anchored: [number, string][] = [
+        [2022, '2022-11-08'],
+        [2024, '2024-11-05'],
+        [2026, '2026-11-03'],
+      ];
+      for (const office of [supreme, district]) {
+        for (const [year, date] of anchored) {
+          expect(
+            utRules
+              .contests({ office, year })
+              .map((c) => [c.date, c.kind, c.party, c.electsOutright]),
+            `${office.templateKey} ${String(year)}`,
+          ).toEqual([[date, 'retention', null, false]]);
+          const fixtureCase = UT_COURTS_FIXTURES.flatMap((f) => f.cases).find(
+            (c) => c.office.templateKey === office.templateKey && c.contest.date === date,
+          );
+          expect(fixtureCase, `${office.templateKey} ${String(year)}`).toBeDefined();
+          expect(
+            utRules
+              .filingTracks({ office, contest: { date, kind: 'retention', party: null } })
+              .map((t) => ({
+                track: t.track,
+                opensOn: t.opensOn?.value,
+                closesOn: t.closesOn.value,
+              })),
+            `${office.templateKey} ${String(year)}`,
+          ).toEqual(fixtureCase?.expect);
+        }
+      }
+      // July 1 to July 15, 2026: the 2026 notice's period, on two business days.
+      const [track] = utRules.filingTracks({
+        office: district,
+        contest: { date: '2026-11-03', kind: 'retention', party: null },
+      });
+      expect([track?.track, track?.opensOn?.value, track?.closesOn.value]).toEqual([
+        'incumbent',
+        '2026-07-01',
+        '2026-07-15',
+      ]);
+      // A candidates' general on the same day is not the retention question: no track.
+      expect(
+        utRules.filingTracks({
+          office: district,
+          contest: { date: '2026-11-03', kind: 'general', party: null },
+        }),
+      ).toEqual([]);
+    });
+  });
+
+  it('no retention without an anchored year', () => {
+    // No regular general election is held in an odd year (20A-1-201(1)).
+    for (const office of [supreme, district]) {
+      for (const year of [2023, 2025, 2027, 2029]) {
+        expect(utRules.contests({ office, year }), `${office.templateKey} ${String(year)}`).toEqual(
+          [],
+        );
+      }
+    }
   });
 });

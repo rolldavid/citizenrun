@@ -154,6 +154,49 @@ describe('useOnboardingHandleViewModel', () => {
     expect(puts()).toEqual([]);
   });
 
+  it('a refused handle says it is not allowed', async () => {
+    stub.use([
+      FREE_CHECK,
+      setHandleRoute(apiError(422, 'text_not_allowed', { fields: { handle: 'not_allowed' } })),
+    ]);
+    const hook = mount(NEW_PERSON);
+
+    await typed(hook, 'test_new');
+    await pressContinue(hook);
+
+    expect(hook.result.current.check).toBe('invalid');
+    expect(hook.result.current.invalidReason).toBe('not_allowed');
+    expect(hook.result.current.submit).toEqual({
+      status: 'idle',
+      errorCode: null,
+      changeAvailableAt: null,
+    });
+    expect(routerCalls).toEqual([]);
+  });
+
+  it('a keyword term from the live check reads reserved', async () => {
+    stub.use([
+      {
+        method: 'GET',
+        path: '/v1/handles/check',
+        reply: (request) =>
+          json(200, {
+            handle: request.query['handle'] ?? '',
+            available: false,
+            reason: 'reserved',
+          }),
+      },
+    ]);
+    const hook = mount(NEW_PERSON);
+
+    await typed(hook, 'test_new');
+
+    expect(hook.result.current.check).toBe('reserved');
+    expect(hook.result.current.invalidReason).toBeNull();
+    await pressContinue(hook);
+    expect(puts()).toEqual([]);
+  });
+
   it('returns the field to taken when someone else took it first', async () => {
     stub.use([FREE_CHECK, setHandleRoute(apiError(409, 'handle_taken'))]);
     const hook = mount(NEW_PERSON);

@@ -29,6 +29,20 @@ vi.mock('expo-constants', () => ({
   default: { expoConfig: { extra: { variant: 'development' } } },
 }));
 
+// The build's variants, changed per test (D-455).
+const build = vi.hoisted(() => {
+  const value: { variants: { variant: string; apiVariant: string | null } } = {
+    variants: { variant: 'development', apiVariant: null },
+  };
+  return value;
+});
+vi.mock('@/lib/env', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  get buildVariants() {
+    return build.variants;
+  },
+}));
+
 const PENDING = 'p'.repeat(43);
 const START = {
   pendingToken: PENDING,
@@ -123,6 +137,34 @@ afterEach(() => {
   vi.unstubAllGlobals();
   resetNavigationState();
   resetSessionPresence();
+  build.variants = { variant: 'development', apiVariant: null };
+});
+
+describe('the Apple rule on the re-authentication sheet', () => {
+  it("Apple is hidden when the build calls another variant's API", async () => {
+    build.variants = { variant: 'production', apiVariant: 'staging' };
+    const hook = render(fixtureMe({ signInMethods: ['email', 'apple', 'google'] }));
+    act(() => {
+      hook.result.current.openFor(action);
+    });
+    await settle();
+    expect(hook.result.current.vm.googleButton).not.toBeNull();
+    expect(hook.result.current.vm.appleButton).toBeNull();
+  });
+
+  it("Apple stays when the API is the build's own", async () => {
+    for (const apiVariant of [null, 'production']) {
+      build.variants = { variant: 'production', apiVariant };
+      const hook = render(fixtureMe({ signInMethods: ['email', 'apple', 'google'] }));
+      act(() => {
+        hook.result.current.openFor(action);
+      });
+      await settle();
+      expect(hook.result.current.vm.appleButton).not.toBeNull();
+      expect(hook.result.current.vm.googleButton).not.toBeNull();
+      hook.unmount();
+    }
+  });
 });
 
 describe('useReauth', () => {

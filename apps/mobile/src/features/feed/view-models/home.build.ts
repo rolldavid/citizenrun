@@ -1,7 +1,8 @@
-import type { Me, OfficeListPage, OfficeSummary } from '@citizenrun/shared';
+import type { Me, OfficeListPage, OfficeSummary, PostView } from '@citizenrun/shared';
 
 import type { OfficeToggles, RunOffice } from '@/features/office';
-import type { OfficeEntry, Paged } from '@/lib/view-models/common.types';
+import { buildPostEntry, postMenu } from '@/features/post';
+import type { OfficeEntry, Paged, PostEntry } from '@/lib/view-models/common.types';
 import { runStateFor } from '@/lib/view-models/run-state';
 
 import type { HomeOfficesData } from './home.types';
@@ -70,7 +71,55 @@ function uniqueOffices(pages: readonly OfficeListPage[]): OfficeSummary[] {
   return offices;
 }
 
-/** SCR-home's ready data. */
+/** The upload row and the viewer's new posts on Home (SCR-home). */
+export type HomeSocial = Pick<
+  HomeOfficesData,
+  'upload' | 'ownPosts' | 'postedSeq' | 'shareMenu' | 'confirmDelete' | 'notice' | 'onRetryMedia'
+>;
+
+function nothing(): void {
+  // the author's own post offers no report, block or tag removal
+}
+
+/**
+ * The posts this session created, as Home lists them: the author's menu offers Share while a post
+ * is live, and Delete; the comment control opens the post page.
+ */
+export function ownPostEntries(
+  posts: readonly PostView[],
+  ctx: {
+    viewerId: string;
+    onToggleLike: (post: PostView) => void;
+    onOpenComments: (postId: string) => void;
+    onShare: (post: PostView) => void;
+    onDelete: (post: PostView) => void;
+  },
+): PostEntry[] {
+  return posts.map((post) =>
+    buildPostEntry(post, {
+      onToggleLike: ctx.onToggleLike,
+      onOpenComments: ctx.onOpenComments,
+      onShare: ctx.onShare,
+      menu: postMenu(post, {
+        viewerId: ctx.viewerId,
+        onShare: () => {
+          ctx.onShare(post);
+        },
+        onReport: nothing,
+        onBlock: nothing,
+        onRemoveTag: nothing,
+        onDelete: () => {
+          ctx.onDelete(post);
+        },
+      }),
+    }),
+  );
+}
+
+/** Home's offices, built apart from the upload row and the new posts so the office entries keep their identity. */
+export type HomeOfficesBase = Omit<HomeOfficesData, keyof HomeSocial>;
+
+/** SCR-home's offices. */
 export function buildHomeOffices(input: {
   me: Me;
   pages: readonly OfficeListPage[];
@@ -80,7 +129,7 @@ export function buildHomeOffices(input: {
   onEndReached: () => void;
   onRetryMore: () => void;
   onRefresh: () => void;
-}): HomeOfficesData {
+}): HomeOfficesBase {
   return {
     kind: 'offices',
     scope: homeScopeOf(input.me),

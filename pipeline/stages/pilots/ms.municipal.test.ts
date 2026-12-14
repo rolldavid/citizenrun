@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRulesPart } from '@citizenrun/rules';
+import { msRules } from '@citizenrun/rules/states/ms';
 import { msMunicipalPart } from '@citizenrun/rules/states/ms/municipal';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
@@ -20,6 +21,7 @@ import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } f
 import type { PilotRun } from './harness.ts';
 
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'ms', 'municipal.yaml');
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'ms');
 const FIXTURE = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'ms', 'municipal');
 const TODAY = '2026-12-01';
 const NOW = new Date('2026-12-01T12:00:00.000Z');
@@ -176,5 +178,91 @@ describe('Mississippi municipal family', () => {
       ['independent', null, '2029-02-02', '17:00'],
     ]);
     expect(shape(at('2029-04-24', 'primary_runoff', 'democratic'))).toEqual([]);
+  });
+});
+
+// The statute pass (D-942): the merged template, data/templates/ms/, expanded with the registered
+// module over the same saved units. The powers below are written by hand from the fragment's entries
+// and the sections they quote.
+describe('Mississippi statute pass, municipal', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: msRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function entry(key: string) {
+    const found = merged.template.template.government_types
+      .flatMap((t) => t.offices)
+      .find((o) => o.key === key);
+    expect(found, key).toBeDefined();
+    return found;
+  }
+
+  function mergedOffice(key: string, type: string) {
+    const found = officesOf(merged, key).find((o) => o.office_type_id === type);
+    expect(found, `${key} ${type}`).toBeDefined();
+    return found;
+  }
+
+  type PowerRow = [power: string, relevance: number, quote: string | null, url: string | null];
+
+  function byPower(a: PowerRow, b: PowerRow): number {
+    return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0;
+  }
+
+  /** The office's power rows, by power id (the stage output holds them by source key). */
+  function powersOf(slug: string): PowerRow[] {
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p): PowerRow => [p.power_id, p.relevance, p.quote, p.source_url])
+      .sort(byPower);
+  }
+
+  it('statute powers carry their quotes', () => {
+    // The mayor: the veto of 21-3-15(2)(b) shares every ordinance, zoning among them; 21-3-5 gives the
+    // mayor and board together the employees' pay. The rent default is not carried: 21-17-5(2)(h)
+    // bars a municipality from regulating rent without the Legislature's approval.
+    const mayorEntry = entry('municipal-mayor');
+    expect(mayorEntry?.powers.map((p) => [p.power, p.relevance])).toEqual([
+      ['zoning-land-use', 2],
+      ['public-employee-bargaining', 2],
+    ]);
+    for (const key of [JACKSON, CLINTON, EDWARDS, LEARNED]) {
+      const mayor = mergedOffice(key, 'mayor');
+      expect(powersOf(mayor?.slug ?? ''), key).toEqual(
+        (mayorEntry?.powers ?? [])
+          .map((p): PowerRow => [p.power, p.relevance, p.quote, p.source_url])
+          .sort(byPower),
+      );
+    }
+    const zoning = powersOf(mergedOffice(JACKSON, 'mayor')?.slug ?? '').find(
+      (p) => p[0] === 'zoning-land-use',
+    );
+    expect(zoning?.[3]).toBe(
+      'https://billstatus.ls.state.ms.us/documents/2023/html/SB/2700-2799/SB2735PS.htm',
+    );
+
+    // The board: 17-1-3(1) zoning, 21-19-25(1) codes, 21-33-45 the levy, 27-31-101(1) exemptions,
+    // 21-35-5 the budget of the municipal expenses, and 21-3-5 the employees' pay. Its office is the
+    // body's placeholder, which carries no powers (PIPE-expand step 2), so the list stays in the
+    // template.
+    expect(entry('municipal-governing-board')?.powers.map((p) => [p.power, p.relevance])).toEqual([
+      ['zoning-land-use', 3],
+      ['building-energy-codes', 3],
+      ['property-tax-levy', 3],
+      ['tax-abatements', 3],
+      ['police-jail-budget', 2],
+      ['public-employee-bargaining', 2],
+    ]);
+    const board = mergedOffice(JACKSON, 'city-council');
+    expect(board?.placeholder).toBe(true);
+    expect(powersOf(board?.slug ?? '')).toEqual([]);
   });
 });

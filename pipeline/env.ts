@@ -8,6 +8,11 @@ export { EnvError };
 /** The highest monthly `labels` sub-cap in dollars the schema accepts. */
 export const LABELS_BUDGET_MAX_USD = 15; // D-414; O-42
 
+/** Corpus Law's monthly quota of calls per key; the cap leaves the rest to the owner (D-1005). */
+export const CORPUS_LAW_MONTHLY_QUOTA = 1000;
+/** The pipeline's share of the month's Corpus Law calls when CORPUS_LAW_MONTHLY_CAP is unset. */
+export const CORPUS_LAW_MONTHLY_CAP_DEFAULT = 900;
+
 /** api.data.gov's shared demonstration key, refused: it allowed about 10 calls an hour. */
 const DEMO_KEY = 'DEMO_KEY';
 
@@ -96,6 +101,23 @@ export const PipelineEnvSchema = z.object({
     .string()
     .regex(/^\d{1,9}$/)
     .optional(),
+  // D-1005: '1' in a job that has a browser; any other value is refused.
+  PIPELINE_BROWSER: z.literal('1').optional(),
+  // D-1005: page loads per host per process on the browser path; 0 means no cap.
+  PIPELINE_BROWSER_HOST_CAP: z
+    .string()
+    .regex(/^\d{1,9}$/)
+    .optional(),
+  // D-1005: the Corpus Law key, sent only in its Authorization header and never logged.
+  CORPUS_LAW_KEY: z.string().max(MAX_VALUE_LENGTH).optional(),
+  // D-1005: the pipeline's Corpus Law calls in one month, at most the API's monthly quota.
+  CORPUS_LAW_MONTHLY_CAP: z
+    .string()
+    .regex(/^\d{1,4}$/)
+    .refine((value) => Number(value) <= CORPUS_LAW_MONTHLY_QUOTA)
+    .optional(),
+  // D-945: the Open States API v3 key, sent only in its X-API-KEY header and never logged.
+  OPENSTATES_API_KEY: z.string().max(MAX_VALUE_LENGTH).optional(),
 });
 
 export type PipelineEnv = Readonly<{
@@ -134,6 +156,16 @@ export type PipelineEnv = Readonly<{
   OWNER_SAVES_DIR?: string | undefined;
   /** Requests to one host in one UTC day (D-996): 0 means no cap; unset keeps DAILY_CAP. */
   PIPELINE_HOST_DAILY_CAP?: number | undefined;
+  /** True in a job that has a browser (PIPELINE_BROWSER=1, D-1005). */
+  PIPELINE_BROWSER?: boolean | undefined;
+  /** Page loads per host per process on the browser path: 0 means no cap; unset is no cap. */
+  PIPELINE_BROWSER_HOST_CAP?: number | undefined;
+  /** The Corpus Law key (OI-corpus-key-ci); unset skips the Corpus Law mirror. */
+  CORPUS_LAW_KEY?: string | undefined;
+  /** The pipeline's Corpus Law calls in one month; CORPUS_LAW_MONTHLY_CAP_DEFAULT when unset. */
+  CORPUS_LAW_MONTHLY_CAP?: number | undefined;
+  /** The Open States API v3 key (OI-openstates-key); unset reads no state from the API. */
+  OPENSTATES_API_KEY?: string | undefined;
 }>;
 
 /**
@@ -183,6 +215,17 @@ export function loadEnv(
       parsed.PIPELINE_HOST_DAILY_CAP === undefined
         ? undefined
         : Number(parsed.PIPELINE_HOST_DAILY_CAP),
+    PIPELINE_BROWSER: parsed.PIPELINE_BROWSER === '1',
+    PIPELINE_BROWSER_HOST_CAP:
+      parsed.PIPELINE_BROWSER_HOST_CAP === undefined
+        ? undefined
+        : Number(parsed.PIPELINE_BROWSER_HOST_CAP),
+    CORPUS_LAW_KEY: parsed.CORPUS_LAW_KEY,
+    CORPUS_LAW_MONTHLY_CAP:
+      parsed.CORPUS_LAW_MONTHLY_CAP === undefined
+        ? CORPUS_LAW_MONTHLY_CAP_DEFAULT
+        : Number(parsed.CORPUS_LAW_MONTHLY_CAP),
+    OPENSTATES_API_KEY: parsed.OPENSTATES_API_KEY,
   });
   const missing: { variable: string; ownerInput: string }[] = [];
   if (env.FEC_API_KEY === null) {

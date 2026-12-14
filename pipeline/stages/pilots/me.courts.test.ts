@@ -7,11 +7,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { meRules } from '@citizenrun/rules/states/me';
 import { meCourtsPart } from '@citizenrun/rules/states/me/courts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { FAMILY_OFFICE_TYPES } from '../../templates/families.ts';
 import { checkFragment } from '../../templates/fragments.ts';
 import type { OfficeEntry } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries, validateTemplateText } from '../../templates/validate.ts';
@@ -24,6 +26,7 @@ const TODAY = '2026-02-02';
 const NOW = new Date('2026-02-02T12:00:00.000Z');
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'me', 'courts.yaml');
 const FIXTURE = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'me', 'courts');
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'me');
 
 const CUMBERLAND = 'census:166151';
 const SOMERSET = 'census:105827';
@@ -262,6 +265,104 @@ describe('Maine courts family', () => {
     expect(tracksOf(run, somerset.source_key).map((t) => [t.track, t.closes_on])).toEqual([
       ['nonpartisan', '2028-06-01'],
       ['write_in', '2028-08-29'],
+    ]);
+  });
+});
+
+// The statute pass (D-942 O-D, D-950): the merged template expanded with the registered module over
+// the family's saved county rows. Maine elects no court by a union of counties and puts no judge to a
+// retention vote (Me. Const. art. V, pt. 1, §8; art. VI, §§4 and 6), so those cases have no subject.
+describe('Maine statute pass, court', () => {
+  let merged: PilotRun;
+  const TERM_START = {
+    value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 },
+    source_url: 'https://legislature.maine.gov/statutes/4/title4sec301.html',
+    quote:
+      'they enter upon the discharge of their duties on the first day of January following their election',
+    citation: '4 M.R.S. §301',
+  };
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: meRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  /** The merged template's judges of probate, as stage 3 normalised them. */
+  function mergedJudges(): readonly OfficeEntry[] {
+    return only(
+      merged.template.template.government_types.filter((t) => t.key === 'county'),
+    ).offices.filter((e) => e.office_type === 'trial-judge');
+  }
+
+  function mergedJudgeOf(jurisdiction: string) {
+    return only(officesOf(merged, jurisdiction).filter((o) => o.office_type_id === 'trial-judge'));
+  }
+
+  it('courts of one county are county offices', () => {
+    // Me. Const. art. VI, §6: judges of probate are elected by the people of their counties.
+    const cumberland = mergedJudgeOf(CUMBERLAND);
+    expect([
+      cumberland.title,
+      cumberland.jurisdiction_key,
+      cumberland.district_key,
+      cumberland.seats,
+      cumberland.term_years,
+      cumberland.partisan,
+    ]).toEqual([
+      'Cumberland County Judge of Probate',
+      CUMBERLAND,
+      'tiger:county:23005',
+      1,
+      4,
+      true,
+    ]);
+    expect(mergedJudgeOf(YORK).district_key).toBe('tiger:county:23031');
+    expect(mergedJudgeOf(SOMERSET).partisan).toBe(false);
+    // No judge sits on the state or on a county union.
+    const judges = merged.expand.offices.filter((o) => o.office_type_id === 'trial-judge');
+    expect(judges).toHaveLength(3);
+    expect(judges.filter((o) => o.district_key.startsWith('county_union:'))).toEqual([]);
+    expect(mergedJudges().every((e) => e.district === null)).toBe(true);
+    expect(
+      merged.template.template.statewide.filter((e) => e.office_type === 'trial-judge'),
+    ).toEqual([]);
+  });
+
+  it('terms start as the law says', () => {
+    // 4 M.R.S. §301: a judge of probate takes office on the first day of January after the election.
+    const judges = mergedJudges();
+    expect(judges).toHaveLength(16);
+    for (const entry of judges) {
+      expect(entry.term_start, entry.key).toEqual(TERM_START);
+    }
+    const rule = only(judges.filter((e) => e.key === 'cumberland-judge-of-probate')).term_start
+      ?.value;
+    if (rule === undefined) {
+      throw new Error('no term start');
+    }
+    // Cumberland's judge, elected on 3 November 2026, takes office on 1 January 2027; York's,
+    // elected in 2028, on 1 January 2029.
+    expect(termStartDate(rule, 2026)).toBe('2027-01-01');
+    expect(termStartDate(rule, 2028)).toBe('2029-01-01');
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // No power id names probate jurisdiction (4 M.R.S. §251; 18-C M.R.S. §1-302), so the entries
+    // keep an empty list and the national defaults of the type apply, at low with no quote.
+    expect(mergedJudges().every((e) => e.powers.length === 0)).toBe(true);
+    const slug = mergedJudgeOf(CUMBERLAND).slug;
+    expect(
+      merged.expand.officePowers
+        .filter((p) => p.office_key === slug)
+        .map((p) => [p.power_id, p.relevance, p.quote, p.source_url, p.confidence]),
+    ).toEqual([
+      ['bail-and-sentencing', 3, null, null, 'low'],
+      ['housing-court', 2, null, null, 'low'],
     ]);
   });
 });

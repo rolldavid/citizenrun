@@ -7,7 +7,13 @@ import { eachZone } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
 import { IN_COUNTIES_STATE_TEST_CASES } from '../__fixtures__/in/counties/index.ts';
 import { PROSECUTING_ATTORNEY, SHERIFF } from '../__fixtures__/in/counties/offices.ts';
-import { APPEALS_FOURTH_DISTRICT_JUDGE } from '../__fixtures__/in/courts/offices.ts';
+import {
+  APPEALS_FOURTH_DISTRICT_JUDGE,
+  CIRCUIT_JUDGE,
+  LAKE_SUPERIOR_JUDGE,
+  inYear,
+} from '../__fixtures__/in/courts/offices.ts';
+import { MARION_SUPERIOR_JUDGE } from '../__fixtures__/in/courts/retention-offices.ts';
 import { IN_FIXTURES } from '../__fixtures__/in/index.ts';
 import { MUNICIPAL_OFFICES } from '../__fixtures__/in/municipal/offices.ts';
 import { IN_PARTY_STATE_TEST_CASES } from '../__fixtures__/in/party/index.ts';
@@ -48,6 +54,9 @@ const PARTS = [
 // February 3 to 10. No holiday of IC 1-1-9 falls on those days, so IC 3-5-4-1.5 never moves them.
 const WINDOW_REASON =
   'IC 3-8-2-4: 118 and 88 days before a Tuesday primary from May 2 to 8 give a Wednesday from January 4 to 11 and a Friday from February 3 to 10, days no Indiana holiday takes, so IC 3-5-4-1.5 never moves them';
+
+const JULY_15_REASON =
+  'IC 33-24-2-2, IC 33-25-2-2, IC 33-33-45-42 and IC 33-33-71-43 put the retention statement at noon July 15 of the election year, a day whose weekday varies; the 2022, 2024 and 2026 calendars publish it on a Friday, a Monday and a Wednesday, so no published year shows a move, and the courts part rolls a weekend or holiday to the next business day as it rolls its other July deadlines (IC 3-5-4-1.5)';
 
 /** The union of the families' declarations, as each family test wrote it. */
 const declaredRules: readonly RuleDeclaration[] = [
@@ -262,6 +271,27 @@ const declaredRules: readonly RuleDeclaration[] = [
       direction: 'next_business_day',
     },
   },
+  // Courts: the retention statements. Noon July 15 falls on a Friday, a Monday and a Wednesday in
+  // the published years, so no calendar shows a move; the Marion statement is the declaration window.
+  {
+    id: 'in.in_court_retention.incumbent',
+    trackSet: 'in_court_retention',
+    track: 'incumbent',
+    rolled: {
+      published: false,
+      fields: [{ field: 'closesOn', weekday: null }],
+      direction: 'next_business_day',
+      searchedYears: [2022, 2024, 2026],
+      rollCase: { year: 2034, field: 'closesOn', unrolled: '2034-07-15', expected: '2034-07-17' },
+      reason: JULY_15_REASON,
+    },
+  },
+  {
+    id: 'in.in_court_marion_retention.incumbent',
+    trackSet: 'in_court_marion_retention',
+    track: 'incumbent',
+    rolled: { never: true, fields: ['opensOn', 'closesOn'], reason: WINDOW_REASON },
+  },
   // Party: the precinct committeemen's declaration, in the same window.
   {
     id: 'in.in_party_precinct_committee.party_primary',
@@ -308,6 +338,11 @@ runStateRulesSuite(SUITE);
 
 const PRIMARY_2026: ContestRef = { date: '2026-05-05', kind: 'primary', party: 'democratic' };
 const GENERAL_2026: ContestRef = { date: '2026-11-03', kind: 'general', party: null };
+const ELECTED_2026: [string, string, string | null][] = [
+  ['2026-05-05', 'primary', 'democratic'],
+  ['2026-05-05', 'primary', 'republican'],
+  ['2026-11-03', 'general', null],
+];
 
 type Fields = Parameters<typeof fixtureOffice>[1];
 
@@ -519,17 +554,88 @@ describe('Indiana composed rules', () => {
     });
   });
 
-  it('retention has no track', async () => {
+  it('retention contests are retention', async () => {
     await eachZone(() => {
-      // The Court of Appeals' Fourth District stands for retention statewide on 3 November 2026.
+      // The Court of Appeals' Fourth District stands for retention statewide on 3 November 2026: one
+      // yes-or-no question with no party, and the judge's statement with the Secretary of State by
+      // noon Wednesday 15 July (IC 33-24-2-2, IC 33-25-2-2; the 2026 calendar).
       const appeals = office(APPEALS_FOURTH_DISTRICT_JUDGE, 'appeals');
       expect(contests(appeals, 2026)).toEqual([['2026-11-03', 'retention', null]]);
-      expect(
-        inRules.filingTracks({
-          office: appeals,
-          contest: { date: '2026-11-03', kind: 'retention', party: null },
-        }),
-      ).toEqual([]);
+      const [question] = inRules.contests({ office: appeals, year: 2026 });
+      expect(question?.electsOutright).toBe(false);
+      const statement = (of: OfficeRef, date: string) =>
+        inRules
+          .filingTracks({ office: of, contest: { date, kind: 'retention', party: null } })
+          .map((t) => [
+            t.track,
+            t.opensOn?.value ?? null,
+            t.closesOn.value,
+            t.closesTime?.value ?? null,
+            t.whereToFile?.value ?? null,
+          ]);
+      expect(statement(appeals, '2026-11-03')).toEqual([
+        ['incumbent', null, '2026-07-15', '12:00', 'the Indiana Secretary of State'],
+      ]);
+      // A Lake Superior Court judge files with the Secretary of State by the same day.
+      const lake = office(inYear(LAKE_SUPERIOR_JUDGE, 2026), 'lake');
+      expect(contests(lake, 2026)).toEqual([['2026-11-03', 'retention', null]]);
+      expect(statement(lake, '2026-11-03')).toEqual([
+        ['incumbent', null, '2026-07-15', '12:00', 'the Indiana Secretary of State'],
+      ]);
+      // A Marion Superior Court judge files with the clerk and the Secretary of State in the
+      // primary's declaration window: 118 and 88 days before Tuesday 5 May 2026 (IC 33-33-49-13.3).
+      const marion = office(inYear(MARION_SUPERIOR_JUDGE, 2026), 'marion');
+      expect(contests(marion, 2026)).toEqual([['2026-11-03', 'retention', null]]);
+      expect(statement(marion, '2026-11-03')).toEqual([
+        [
+          'incumbent',
+          '2026-01-07',
+          '2026-02-06',
+          '12:00',
+          'the Indiana Secretary of State and the Marion County circuit court clerk',
+        ],
+      ]);
+      // 15 July 2034 is a Saturday, and no Indiana holiday falls on Monday 17 July.
+      expect(statement(appeals, '2034-11-07')[0]?.[2]).toBe('2034-07-17');
+      // A retention track set gives nothing for a contest that is not a retention question.
+      expect(inRules.filingTracks({ office: appeals, contest: GENERAL_2026 })).toEqual([]);
+    });
+  });
+
+  it('no retention without an anchored year', async () => {
+    await eachZone(() => {
+      // The Fourth District has no calendar year but 2026 and no derived cycle; the Marion Superior
+      // Court with no derived cycle has none at all: no question, so the year reads "not known yet".
+      const appeals = office(APPEALS_FOURTH_DISTRICT_JUDGE, 'appeals');
+      const marion = office(MARION_SUPERIOR_JUDGE, 'marion');
+      for (let year = 2022; year <= 2040; year += 1) {
+        expect(contests(appeals, year).length, `appeals ${String(year)}`).toBe(
+          year === 2026 ? 1 : 0,
+        );
+        expect(contests(marion, year), `marion ${String(year)}`).toEqual([]);
+      }
+    });
+  });
+
+  it('judicial contests follow their cycle', async () => {
+    await eachZone(() => {
+      // A circuit seat elected in 2026 and every sixth year: both party primaries and the general in
+      // 2026 and 2032 (4 May and 2 November 2032, each the first Tuesday after the first Monday),
+      // none in between.
+      const circuit = office(inYear(CIRCUIT_JUDGE, 2026), 'circuit');
+      expect(contests(circuit, 2026)).toEqual(ELECTED_2026);
+      expect(contests(circuit, 2032)).toEqual([
+        ['2032-05-04', 'primary', 'democratic'],
+        ['2032-05-04', 'primary', 'republican'],
+        ['2032-11-02', 'general', null],
+      ]);
+      for (const year of [2024, 2028, 2030]) {
+        expect(contests(circuit, year), String(year)).toEqual([]);
+      }
+      // A Lake Superior Court seat on the same cycle stands for retention in those years only.
+      const lake = office(inYear(LAKE_SUPERIOR_JUDGE, 2026), 'lake');
+      expect(contests(lake, 2032)).toEqual([['2032-11-02', 'retention', null]]);
+      expect(contests(lake, 2028)).toEqual([]);
     });
   });
 

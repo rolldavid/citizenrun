@@ -1,12 +1,17 @@
 import { eachZone } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
+import {
+  APPEALS_TENTH,
+  COMMON_PLEAS_FRANKLIN,
+  SUPREME_COURT_JUSTICE,
+} from '../__fixtures__/oh/courts/offices.ts';
 import { OH_FAMILY_FIXTURES, OH_FIXTURES } from '../__fixtures__/oh/index.ts';
 import { runStateRulesSuite } from '../testing/check-fixtures.ts';
 import type { RuleDeclaration, StateSuiteInput } from '../testing/check-fixtures.ts';
 import type { Computed, OfficeRef, TrackOut } from '../types.ts';
 import { ohRules } from './oh.ts';
 import { ohBaseRules } from './oh/base.ts';
-import { OH_COURT_APPEALS } from './oh/courts.ts';
+import { OH_COURT_APPEALS, OH_COURT_COUNTY, OH_COURT_MUNICIPAL } from './oh/courts.ts';
 import { assertRunPlanTemplate } from './run-plan-table.ts';
 import {
   PROBE_CYCLES,
@@ -698,5 +703,84 @@ describe('result-derived cycles in the other uncited branches (D-942)', () => {
       expect(generalYears(ohRules, office, [2027, 2029])).toEqual([]);
       expect(generalYears(ohRules, derived, [2027, 2029])).toEqual([2029]);
     });
+  });
+});
+
+// The courts part as the statute pass left it (D-942, D-950), through the registered composition:
+// the county courts' even-year general (R.C. 1907.13(C)), the municipal courts of one city with no
+// track yet, and no retention contest anywhere (Ohio Const. art. IV, sec. 6(A) elects every judge).
+describe('Ohio courts through the composed module, statute pass', () => {
+  const countyCourt = office({
+    templateKey: 'county-court-judge-a',
+    officeTypeId: 'trial-judge',
+    countyGeoid: '39067',
+    partisan: false,
+    schedule: OH_COURT_COUNTY,
+    trackSet: 'oh_nonpartisan',
+  });
+  const cityCourt = office({
+    templateKey: 'municipal-court-judge-lakewood',
+    officeTypeId: 'trial-judge',
+    jurisdictionKind: 'city',
+    countyGeoid: '39035',
+    partisan: false,
+    schedule: 'oh_municipal_general',
+    trackSet: OH_COURT_MUNICIPAL,
+  });
+
+  it("the composition exports the courts part's ids", () => {
+    expect(ohRules.schedules).toContain(OH_COURT_COUNTY);
+    expect(ohRules.trackSets).toEqual(
+      expect.arrayContaining([OH_COURT_APPEALS, OH_COURT_MUNICIPAL]),
+    );
+  });
+
+  it('judicial contests follow their cycle', () => {
+    // "at the general election in even-numbered years", nominated only by petition: no primary.
+    expect(
+      ohRules
+        .contests({ office: countyCourt, year: 2026 })
+        .map(({ date, kind, party }) => [date, kind, party]),
+    ).toEqual([['2026-11-03', 'general', null]]);
+    expect(ohRules.contests({ office: countyCourt, year: 2027 })).toEqual([]);
+    expect(ohRules.contests({ office: countyCourt, year: 2028 }).map((c) => c.date)).toEqual([
+      '2028-11-07',
+    ]);
+    // R.C. 3513.041's write-in declaration is its only paper.
+    expect(
+      ohRules
+        .filingTracks({
+          office: countyCourt,
+          contest: { date: '2026-11-03', kind: 'general', party: null },
+        })
+        .map((t) => t.track),
+    ).toEqual(['write_in']);
+  });
+
+  it('a municipal court of one city gets no track yet', () => {
+    const general = { date: '2027-11-02', kind: 'general', party: null } as const;
+    expect(
+      ohRules.contests({ office: cityCourt, year: 2027 }).map(({ date, kind }) => [date, kind]),
+    ).toEqual([['2027-11-02', 'general']]);
+    expect(ohRules.filingTracks({ office: cityCourt, contest: general })).toEqual([]);
+  });
+
+  it('no judge stands for retention', () => {
+    const judges = [
+      office({ ...SUPREME_COURT_JUSTICE }),
+      office({ ...APPEALS_TENTH }),
+      office({ ...COMMON_PLEAS_FRANKLIN }),
+      countyCourt,
+      cityCourt,
+    ];
+    const kinds = new Set<string>();
+    for (const judge of judges) {
+      for (const year of [2024, 2025, 2026, 2027, 2028, 2029]) {
+        for (const contest of ohRules.contests({ office: judge, year })) {
+          kinds.add(contest.kind);
+        }
+      }
+    }
+    expect([...kinds].sort()).toEqual(['general', 'primary']);
   });
 });

@@ -1,7 +1,7 @@
 import { gunzipSync } from 'node:zlib';
 import { BJurisdictionSchema, BOfficeSchema } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
-import { BundleRowInvalid, encodeFile } from './files.ts';
+import { BundleRowInvalid, encodeFile, encodeFileAsync } from './files.ts';
 import { jurisdiction, office, proof } from './testing/rows.ts';
 
 function lines(bytes: Uint8Array): string[] {
@@ -72,5 +72,25 @@ describe('encodeFile', () => {
     } catch (error) {
       expect(error).toMatchObject({ file: 'offices', key: 'zz-bad' });
     }
+  });
+
+  it('encodeFileAsync streams multi-batch files byte-identically to encodeFile', async () => {
+    const rows = Array.from({ length: 1500 }, (_, i) =>
+      jurisdiction(`census:${String(1500 - i).padStart(4, '0')}`),
+    );
+    const sync = encodeFile(rows, BJurisdictionSchema, 'jurisdictions');
+    const streamed = await encodeFileAsync(rows, BJurisdictionSchema, 'jurisdictions');
+    expect(streamed.rows).toBe(sync.rows);
+    expect(streamed.sha256).toBe(sync.sha256);
+    expect(Buffer.from(streamed.bytes).equals(Buffer.from(sync.bytes))).toBe(true);
+  });
+
+  it('encodeFileAsync handles empty input and rejects invalid rows', async () => {
+    const empty = await encodeFileAsync([], BJurisdictionSchema);
+    expect(empty.rows).toBe(0);
+    expect(gunzipSync(empty.bytes).toString('utf8')).toBe('');
+    await expect(
+      encodeFileAsync([office('zz-bad', { seats: 0 })], BOfficeSchema, 'offices'),
+    ).rejects.toThrow(BundleRowInvalid);
   });
 });

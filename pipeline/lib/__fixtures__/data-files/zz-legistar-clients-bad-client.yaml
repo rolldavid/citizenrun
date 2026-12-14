@@ -1,0 +1,8 @@
+- client: Fixture_City
+  jurisdiction: census:999999
+  body: legistar:fixture-city
+  office_type_ids: [city-council]
+  action_rules:
+    - { action_name: Adopted, final: true }
+    - { action_name: Approved as amended, final: true }
+  from: 2023-01-01

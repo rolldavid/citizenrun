@@ -9,6 +9,8 @@ import { HostRegistry, queueForLocalFetch, readQueue } from './fetch/hosts.ts';
 import { TestClock, makeFetcher, robotsAnswer } from './fetch/test-fakes.ts';
 import type { Scripted } from './fetch/test-fakes.ts';
 import type { BrowserSession } from './fetch/browser.ts';
+import { storeRawBody } from './fetch/cache.ts';
+import type { BrowserPath, FetchRequest, FetchResult } from './fetch/types.ts';
 import { runLocalFetch } from './local-fetch.ts';
 import { createRunContext } from './runner.ts';
 
@@ -226,5 +228,85 @@ describe('a queued posted filing', () => {
     }
     expect(keys).toEqual([]);
     expect(await readQueue(bucket, host)).toEqual([]);
+  });
+});
+
+describe('collect-local: queued pages through the headed browser path', () => {
+  /** A headed path that renders every page as `answer` says and records what it was asked for. */
+  function headedPath(
+    bucket: DataBucket,
+    answer: (req: FetchRequest) => FetchResult | 'page',
+  ): { pages: () => Promise<BrowserPath>; rendered: string[] } {
+    const rendered: string[] = [];
+    const path: BrowserPath = {
+      async render(req) {
+        rendered.push(req.url);
+        const given = answer(req);
+        if (given !== 'page') {
+          return given;
+        }
+        const body = new Uint8Array(Buffer.from('<html><p>rendered fixture</p></html>', 'utf8'));
+        const stored = await storeRawBody(bucket, body, 'text/html');
+        return {
+          kind: 'ok',
+          finalUrl: req.url,
+          status: 200,
+          contentType: 'text/html',
+          etag: null,
+          lastModified: null,
+          sha256: stored.sha256,
+          bytes: body.byteLength,
+          cacheKey: stored.key,
+          via: 'browser',
+        };
+      },
+      download: () => Promise.reject(new Error('a queued file is read by the fetcher')),
+      form: () => Promise.reject(new Error('no form session here')),
+      close: () => Promise.resolve(),
+    };
+    return { pages: () => Promise.resolve(path), rendered };
+  }
+
+  it('a queued page is rendered by the headed path, and a queued file is read by the fetcher', async () => {
+    const { bucket } = await getTestBucket('data');
+    await blockHost(bucket, [`https://${HOST}/council`, `https://${HOST}/minutes.pdf`]);
+    const { ctx, transport } = await context(bucket, () => ({
+      status: 200,
+      headers: { 'content-type': 'application/pdf' },
+      body: '%PDF-1.4 fixture',
+    }));
+    const headed = headedPath(bucket, () => 'page');
+    expect(await runLocalFetch(ctx, { state: null, ...NO_SNAPSHOTS, pages: headed.pages })).toEqual(
+      { exitCode: 0, fetched: 2, left: 0 },
+    );
+    expect(headed.rendered).toEqual([`https://${HOST}/council`]);
+    expect(transport.pages().map((req) => req.path)).toEqual(['/minutes.pdf']);
+    expect(await readQueue(bucket, HOST)).toEqual([]);
+    const cached: string[] = [];
+    for await (const info of bucket.list(bucketKeys.rawCachePrefix())) {
+      cached.push(info.key);
+    }
+    expect(cached.filter((key) => key.endsWith('.html'))).toHaveLength(1);
+    expect(cached.filter((key) => key.endsWith('.pdf'))).toHaveLength(1);
+  });
+
+  it('a challenge on the headed path stops the host and keeps its queue', async () => {
+    const { bucket } = await getTestBucket('data');
+    await blockHost(bucket, [`https://${HOST}/a`, `https://${HOST}/b`]);
+    const { ctx, transport } = await context(bucket, () => ({ status: 200, body: 'x' }));
+    const headed = headedPath(bucket, () => ({
+      kind: 'challenge',
+      status: 403,
+      marker: 'cloudflare',
+    }));
+    expect(await runLocalFetch(ctx, { state: null, ...NO_SNAPSHOTS, pages: headed.pages })).toEqual(
+      { exitCode: 1, fetched: 0, left: 2 },
+    );
+    expect(headed.rendered).toEqual([`https://${HOST}/a`]);
+    expect(transport.pages()).toHaveLength(0);
+    expect((await readQueue(bucket, HOST)).map((entry) => entry.url)).toEqual([
+      `https://${HOST}/a`,
+      `https://${HOST}/b`,
+    ]);
   });
 });

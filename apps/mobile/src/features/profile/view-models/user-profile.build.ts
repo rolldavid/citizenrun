@@ -1,0 +1,88 @@
+import type { PostView, UserProfile, UserSummary } from '@citizenrun/shared';
+
+import type {
+  BlockFlow,
+  ItemMenu,
+  Paged,
+  ReportFlow,
+  ShareMenuViewModel,
+} from '@/lib/view-models/common.types';
+
+import type { FollowListViewModel, PostCell, UserProfileViewModel } from './user-profile.types';
+
+type ReadyData = Extract<UserProfileViewModel, { status: 'ready' }>['data'];
+
+export type UserProfileHandlers = {
+  toggleFollow: (user: UserSummary) => void; // E-USR-05 / E-USR-06, optimistic
+  onUnblock: () => void;
+  share: () => void;
+  shareMenu: ShareMenuViewModel;
+  report: ReportFlow;
+  block: BlockFlow;
+  followList: FollowListViewModel | null;
+  onOpenFollowers: (() => void) | null;
+  onOpenFollowing: (() => void) | null;
+  onRefresh: () => void;
+};
+
+/** The cells of a post grid: posts with a finished first media item (the author's processing posts have none). */
+export function postCells(posts: readonly PostView[]): PostCell[] {
+  return posts
+    .filter((post) => post.media.length > 0)
+    .map((post) => ({ post, href: `/p/${post.id}` }));
+}
+
+/** SCR-u-handle's ready data. Running is what the API sends: public open declarations only (INV-18). */
+export function buildUserProfile(input: {
+  profile: UserProfile;
+  posts: readonly PostView[];
+  postsPaging: Pick<Paged<never>, 'status' | 'onEndReached' | 'onRetryMore'>;
+  viewerId: string | null;
+  blockedByViewer: boolean;
+  handlers: UserProfileHandlers;
+}): ReadyData {
+  const { profile, viewerId, handlers } = input;
+  const other = viewerId !== null && !profile.isSelf;
+  const menu: ItemMenu = {
+    onShare: handlers.share,
+    onWhy: null,
+    onHide: null,
+    onReport: other
+      ? () => {
+          handlers.report.onOpen({ type: 'user', id: profile.id });
+        }
+      : null,
+    onBlock: other
+      ? () => {
+          handlers.block.onOpen({ userId: profile.id, handle: profile.handle });
+        }
+      : null,
+    onRemoveTag: null,
+    onDelete: null,
+  };
+  return {
+    profile,
+    onToggleFollow: other
+      ? () => {
+          handlers.toggleFollow(profile);
+        }
+      : null,
+    running: profile.running.map((entry) => ({
+      entry,
+      officeHref: `/office/${entry.office.slug}`,
+    })),
+    posts: { items: postCells(input.posts), ...input.postsPaging },
+    blockedByViewer: input.blockedByViewer,
+    onUnblock: handlers.onUnblock,
+    followList: handlers.followList,
+    onOpenFollowers: handlers.onOpenFollowers,
+    onOpenFollowing: handlers.onOpenFollowing,
+    editHref: profile.isSelf ? '/settings/profile' : null,
+    share: handlers.share,
+    shareMenu: handlers.shareMenu,
+    menu,
+    report: handlers.report,
+    block: handlers.block,
+    onRefresh: handlers.onRefresh,
+  };
+}

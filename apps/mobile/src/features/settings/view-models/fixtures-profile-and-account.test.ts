@@ -63,12 +63,23 @@ describe('the settings fixtures of the list, profile, issues, account and appear
         'profileEditFieldErrors',
         'profileEditHandleLocked',
         'profileEditAvatarPending',
+        'profileEditBioHeld',
+        'profileEditTextNotAllowed',
+        'profileEditLinkNotAllowedYet',
         'profileEditLoading',
         'profileEditError',
         'profileEditOffline',
         'profileEditStale',
       ].sort(),
     );
+    expect(dataOf(profileFixtures.profileEditBioHeld).me.bioHeld).toBe(true);
+    expect(dataOf(profileFixtures.profileEdit).me.bioHeld).toBe(false);
+    expect(dataOf(profileFixtures.profileEditTextNotAllowed).save.fields).toEqual({
+      bio: 'text_not_allowed',
+    });
+    expect(dataOf(profileFixtures.profileEditLinkNotAllowedYet).save.fields).toEqual({
+      bio: 'link_not_allowed_yet',
+    });
     expect(dataOf(profileFixtures.profileEditDirty).photo.status).toBe('ready');
     expect(dataOf(profileFixtures.profileEditFieldErrors).save.fields).toEqual({
       name: 'too_long',

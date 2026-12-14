@@ -4,10 +4,21 @@ import type {
   FieldReportInput,
   Issue,
   OfficeDetail,
+  PostView,
   PublicDeclarationView,
 } from '@citizenrun/shared';
 
-import type { OfficeActions, PersonEntry, UserEntry } from '@/lib/view-models/common.types';
+import type {
+  BlockFlow,
+  Href,
+  ItemMenu,
+  OfficeActions,
+  Paged,
+  PersonEntry,
+  ReportFlow,
+  ShareMenuViewModel,
+  UserEntry,
+} from '@/lib/view-models/common.types';
 import type { ViewState } from '@/lib/view-state';
 
 export type OfficeFieldReport = {
@@ -34,10 +45,19 @@ export type OfficeReadyData = {
     onShowAll: (() => void) | null;
   };
   officeholders: readonly { holder: OfficeDetail['officeholders'][number]; entry: PersonEntry }[];
+  posts: Paged<{ post: PostView; href: Href }> | null; // SCR-office-slug block 16; null while the first page loads, fails or is empty
   mapRow: { onOpen: (() => void) | null }; // MAP-mini-map: opens Explore's map on the district; null with no outline
   fieldReport: OfficeFieldReport | null; // null when logged out
+  share: (() => void) | null; // SCR-office-slug: opens the share menu on the office's link
+  shareMenu: ShareMenuViewModel; // SCR-office-slug: the open share menu, or its closed state
+  menu: ItemMenu; // SCR-office-slug: onShare set, every other member null; a declaration is reported from its row
+  report: ReportFlow; // SCR-office-slug: a declared runner's row opens it with { type: 'declaration', id }
+  block: BlockFlow; // SCR-office-slug
   onOpenSource: (url: string) => void; // links.openExternal
   onRefresh: () => void;
 };
+
+/** The members of the ready data the social layer adds: built by the hook, not by buildOffice. */
+export type OfficeSocialKey = 'posts' | 'share' | 'shareMenu' | 'menu' | 'report' | 'block';
 
 export type OfficeViewModel = ViewState<OfficeReadyData>;

@@ -77,7 +77,8 @@ export type OfficeBlockId =
   | 'filing'
   | 'effort'
   | 'sources'
-  | 'running';
+  | 'running'
+  | 'posts';
 
 /** What a block can open or move on the page. */
 export type OfficePageActions = {
@@ -1584,8 +1585,8 @@ function presentDeclared(
         {
           kind: 'declaration',
           declaration,
-          // An account's own page is not built yet: only a runner who claimed a person is a link.
-          href: declaration.user.claimedPerson === null ? null : entry.href,
+          // The account's page, or the page of the person the account owns.
+          href: entry.href,
           testID: `${OFFICE_TEST_IDS.declaredRunner}-${String(index)}`,
         },
         t,

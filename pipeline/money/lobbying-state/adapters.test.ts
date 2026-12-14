@@ -1,0 +1,47 @@
+import { describe, expect, it } from 'vitest';
+import { loadSources } from '../../lib/data-files.ts';
+import {
+  DuplicateLobbyingAdapterError,
+  STATE_LOBBYING_ADAPTERS,
+  checkLobbyingAdapters,
+  lobbyingAdapterFor,
+} from './adapters.ts';
+
+describe('state lobbying adapters', () => {
+  it('four adapters, one per state, in rank order', async () => {
+    // Washington first, then the survey's ranks 1, 2 and 3.
+    expect(STATE_LOBBYING_ADAPTERS.map((entry) => [entry.id, entry.state])).toEqual([
+      ['wa-pdc-lobby', 'WA'],
+      ['ny-lobby', 'NY'],
+      ['tx-lobby', 'TX'],
+      ['ca-lobby', 'CA'],
+    ]);
+    const registered = new Set((await loadSources()).map((source) => source.id));
+    for (const entry of STATE_LOBBYING_ADAPTERS) {
+      const adapter = entry.create();
+      expect([adapter.id, adapter.state]).toEqual([entry.id, entry.state]);
+      // Every dataset the adapter reads, and every dataset its source keys name, is registered.
+      for (const dataset of [...adapter.datasets, ...Object.values(adapter.keyDatasets)]) {
+        expect(registered.has(dataset)).toBe(true);
+      }
+      expect(adapter.datasets).toContain(adapter.keyDatasets.employerYears);
+      expect(adapter.datasets).toContain(adapter.keyDatasets.officialRecords);
+    }
+    expect(lobbyingAdapterFor('NY')?.id).toBe('ny-lobby');
+    expect(lobbyingAdapterFor('TX')?.id).toBe('tx-lobby');
+    expect(lobbyingAdapterFor('CA')?.id).toBe('ca-lobby');
+    expect(lobbyingAdapterFor('CO')).toBeNull();
+  });
+
+  it('two entries for one state, or one id twice, fail at load', () => {
+    const [wa, ny] = STATE_LOBBYING_ADAPTERS;
+    if (wa === undefined || ny === undefined) throw new Error('the registry is empty');
+    expect(() => checkLobbyingAdapters([wa, { ...ny, state: 'WA' }])).toThrow(
+      DuplicateLobbyingAdapterError,
+    );
+    expect(() => checkLobbyingAdapters([wa, { ...ny, id: wa.id }])).toThrow(
+      DuplicateLobbyingAdapterError,
+    );
+    expect(checkLobbyingAdapters([wa, ny])).toHaveLength(2);
+  });
+});

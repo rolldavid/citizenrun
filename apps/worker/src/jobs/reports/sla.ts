@@ -5,8 +5,8 @@ import { recordDigestCounts } from '../records/digest-counts.ts';
 import type { JobDefinition } from '../types.ts';
 
 // J-reports.sla: the moderation clocks' hourly alerts and the daily count digest. It writes no
-// row; every alert goes through J-notify.event or J-ops.alert. Built ahead of the moderation queue
-// (D-976): the steps over reports, legal holds and stuck deletions join with the tables they read.
+// row; every alert goes through J-notify.event or J-ops.alert, whose dedupe keys and throttles
+// absorb a repeated run. Every "now" is the job clock's.
 
 // A removal request due within this window gets its first reminder (CTL-69).
 const REMOVAL_DUE_WINDOW_MS = 12 * 60 * 60 * 1000; // J-reports.sla step 2
@@ -14,6 +14,14 @@ const REMOVAL_DUE_WINDOW_MS = 12 * 60 * 60 * 1000; // J-reports.sla step 2
 const REMOVAL_DUE_SHORT_MS = 2 * 60 * 60 * 1000; // J-reports.sla step 2
 // One digest a day, whatever the schedule's catch-up does.
 const DIGEST_THROTTLE_SECONDS = 72_000; // J-ops.alert: moderation_digest
+// A report open this long alerts, ahead of the 24-hour decision target (T:963, D-352).
+const REPORT_SLA_MS = 20 * 60 * 60 * 1000; // J-reports.sla step 1
+// An unfiled CyberTipline report this old alerts once a day (R09 section 4).
+const CYBERTIP_TASK_MS = 24 * 60 * 60 * 1000; // J-reports.sla step 3
+// An account deleting for longer than this with no open report is stuck (T:534).
+const STUCK_DELETION_MS = 24 * 60 * 60 * 1000; // J-reports.sla step 4
+// At most one stuck-deletion email in six hours.
+const STUCK_THROTTLE_SECONDS = 21_600; // J-ops.alert: stuck_items
 
 // The UTC calendar date of `now`, which the daily alerts carry.
 function utcDateOf(now: Date): string {
@@ -68,14 +76,115 @@ async function removalClock(ctx: JobContext, now: Date): Promise<{ due: number; 
   return { due, overdue };
 }
 
-type DigestCounts = { filings: number; field_reports: number; removals: number; links: number };
+type Id = { id: string };
+
+// Step 1: open reports past 20 hours, one `report_sla` alert each. index: reports_queue
+async function reportClock(ctx: JobContext, now: Date): Promise<number> {
+  const cutoff = new Date(now.getTime() - REPORT_SLA_MS);
+  const reports = await ctx.db.execute<Id>(
+    sql`select id from reports
+        where status = 'open' and created_at < ${cutoff.toISOString()}::timestamptz
+        order by id`,
+    'objects',
+  );
+  for (const report of reports) {
+    await ctx.enqueue('notify.event', {
+      event: 'admin_alert',
+      kind: 'report_sla',
+      subjectType: 'report',
+      subjectId: report.id,
+    });
+  }
+  return reports.length;
+}
+
+// Step 3: active CyberTipline holds with no report filed after 24 hours, one `cybertip_task`
+// alert each; J-notify.event dates the dedupe key, so each admin gets one a day. The active holds
+// are few. index: legal_holds_expires
+async function cybertipClock(ctx: JobContext, now: Date): Promise<number> {
+  const cutoff = new Date(now.getTime() - CYBERTIP_TASK_MS);
+  const holds = await ctx.db.execute<Id>(
+    sql`select id from legal_holds
+        where reason = 'ncmec_report' and status = 'active' and reported_at is null
+          and created_at < ${cutoff.toISOString()}::timestamptz
+        order by id`,
+    'objects',
+  );
+  for (const hold of holds) {
+    await ctx.enqueue('notify.event', {
+      event: 'admin_alert',
+      kind: 'cybertip_task',
+      subjectType: 'legal_hold',
+      subjectId: hold.id,
+    });
+  }
+  return holds.length;
+}
+
+// Step 4: accounts deleting for more than 24 hours that no open report on the user, their posts,
+// comments or declarations defers; one `stuck_items` alert in six hours when there are any.
+// index: users_not_active
+async function stuckDeletions(ctx: JobContext, now: Date): Promise<number> {
+  const cutoff = new Date(now.getTime() - STUCK_DELETION_MS);
+  const [row] = await ctx.db.execute<{ count: number }>(
+    sql`select count(*)::int as count from users u
+        where u.status = 'deleting'
+          and u.deletion_requested_at < ${cutoff.toISOString()}::timestamptz
+          and not exists (
+            select 1 from reports r
+            where r.status = 'open' and r.target_type = 'user' and r.target_id = u.id)
+          and not exists (
+            select 1 from posts p
+            join reports r on r.target_type = 'post' and r.target_id = p.id and r.status = 'open'
+            where p.author_id = u.id)
+          and not exists (
+            select 1 from comments c
+            join reports r on r.target_type = 'comment' and r.target_id = c.id and r.status = 'open'
+            where c.author_id = u.id)
+          and not exists (
+            select 1 from declarations d
+            join reports r
+              on r.target_type = 'declaration' and r.target_id = d.id and r.status = 'open'
+            where d.user_id = u.id)`,
+    'objects',
+  );
+  const count = row?.count ?? 0;
+  if (count > 0) {
+    await ctx.enqueue(
+      'ops.alert',
+      { kind: 'stuck_items', values: { what: 'deletion', count } },
+      { throttle: { seconds: STUCK_THROTTLE_SECONDS, key: 'stuck_items:deletion' } },
+    );
+  }
+  return count;
+}
+
+type DigestCounts = {
+  reports: number;
+  held_media: number;
+  held_text: number;
+  filings: number;
+  field_reports: number;
+  removals: number;
+  links: number;
+};
 
 // The daily digest: counts only, each under its placeholder name in opsAlert.moderationDigest.
-// The report, held-media, held-text and claim queues have no rows before their tables exist, so
-// they count 0 until the stages that add them extend this query.
+// `reports` is every open report, all reasons together; the held counts are the admin queue's
+// held-media and held-text tabs. No claims table exists yet, so `claims` is a true zero.
 async function digest(ctx: JobContext, now: Date): Promise<void> {
+  // index: reports_queue, moderation_flags_open, unmatched_filings_open, field_reports_queue,
+  // removal_requests_queue, people_pending_links
   const [counts] = await ctx.db.execute<DigestCounts>(
     sql`select
+          (select count(*)::int from reports where status = 'open') as reports,
+          (select count(*)::int from moderation_flags
+            where resolved_at is null and verdict = 'hold' and source <> 'reports'
+              and (target_type = 'post_media' or field in ('avatar', 'photo'))) as held_media,
+          (select count(*)::int from moderation_flags
+            where resolved_at is null and verdict = 'hold' and source <> 'reports'
+              and (target_type in ('post', 'comment') or field in ('bio', 'name', 'handle')))
+            as held_text,
           (select count(*)::int from unmatched_filings where resolved_at is null) as filings,
           (select count(*)::int from field_reports where status = 'open') as field_reports,
           (select count(*)::int from removal_requests where status = 'open') as removals,
@@ -88,9 +197,9 @@ async function digest(ctx: JobContext, now: Date): Promise<void> {
     {
       kind: 'moderation_digest',
       values: {
-        reports: 0,
-        heldMedia: 0,
-        heldText: 0,
+        reports: counts?.reports ?? 0,
+        heldMedia: counts?.held_media ?? 0,
+        heldText: counts?.held_text ?? 0,
         claims: 0,
         filings: counts?.filings ?? 0,
         fieldReports: counts?.field_reports ?? 0,
@@ -104,14 +213,16 @@ async function digest(ctx: JobContext, now: Date): Promise<void> {
     { throttle: { seconds: DIGEST_THROTTLE_SECONDS, key: 'moderation_digest' } },
   );
   ctx.log.info('reports.sla.digest', {
+    reports: counts?.reports ?? 0,
     removals: counts?.removals ?? 0,
     recordReports: record.recordReports,
   });
 }
 
 /**
- * J-reports.sla: `hourly` raises the removal requests' due and overdue alerts; `digest` sends the
- * day's moderation counts. Logs counts only.
+ * J-reports.sla: `hourly` raises the open reports' clock, the removal requests' due and overdue
+ * alerts, the unfiled CyberTipline reports' daily task and the stuck deletions' alert; `digest`
+ * sends the day's moderation counts. Logs counts only.
  */
 export const reportsSla: JobDefinition<'reports.sla'> = {
   name: 'reports.sla',
@@ -123,7 +234,10 @@ export const reportsSla: JobDefinition<'reports.sla'> = {
       await digest(ctx, now);
       return;
     }
-    const counts = await removalClock(ctx, now);
-    ctx.log.info('reports.sla.hourly', counts);
+    const reports = await reportClock(ctx, now);
+    const removals = await removalClock(ctx, now);
+    const cybertip = await cybertipClock(ctx, now);
+    const stuck = await stuckDeletions(ctx, now);
+    ctx.log.info('reports.sla.hourly', { reports, ...removals, cybertip, stuck });
   },
 };

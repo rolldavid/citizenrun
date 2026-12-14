@@ -328,3 +328,72 @@ export const unmatchedFilings = pgTable(
 
 export type UnmatchedFilingRow = typeof unmatchedFilings.$inferSelect;
 export type NewUnmatchedFilingRow = typeof unmatchedFilings.$inferInsert;
+
+/** A state legislative committee or subcommittee (T-legislative_committees). */
+export const legislativeCommittees = pgTable(
+  'legislative_committees',
+  {
+    id: uuid('id').primaryKey(),
+    sourceKey: text('source_key').notNull(),
+    state: char('state', { length: 2 }).notNull(),
+    chamber: text('chamber').notNull(),
+    name: text('name').notNull(),
+    parentCommitteeId: uuid('parent_committee_id'),
+    website: text('website'),
+    sourceUrl: text('source_url'),
+    retiredAt: timestamp('retired_at', { withTimezone: true, mode: 'date' }),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    foreignKey({
+      name: 'legislative_committees_parent_committee_id_fkey',
+      columns: [table.parentCommitteeId],
+      foreignColumns: [table.id],
+    }),
+    unique('legislative_committees_source_key_key').on(table.sourceKey),
+    check('legislative_committees_state_check', sql`${table.state} ~ '^[A-Z]{2}$'`),
+    check(
+      'legislative_committees_chamber_check',
+      sql`${table.chamber} in ('upper', 'lower', 'legislature')`,
+    ),
+    check('legislative_committees_website_check', sql`${table.website} like 'https://%'`),
+    check('legislative_committees_source_url_check', sql`${table.sourceUrl} like 'https://%'`),
+    index('legislative_committees_state_chamber')
+      .on(table.state, table.chamber)
+      .where(sql`${table.retiredAt} is null`),
+  ],
+);
+
+export type LegislativeCommitteeRow = typeof legislativeCommittees.$inferSelect;
+export type NewLegislativeCommitteeRow = typeof legislativeCommittees.$inferInsert;
+
+/** A legislator's membership and role on a legislative committee (T-committee_memberships). */
+export const committeeMemberships = pgTable(
+  'committee_memberships',
+  {
+    committeeId: uuid('committee_id').notNull(),
+    personId: uuid('person_id').notNull(),
+    role: text('role').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({
+      name: 'committee_memberships_pkey',
+      columns: [table.committeeId, table.personId],
+    }),
+    foreignKey({
+      name: 'committee_memberships_committee_id_fkey',
+      columns: [table.committeeId],
+      foreignColumns: [legislativeCommittees.id],
+    }).onDelete('cascade'),
+    foreignKey({
+      name: 'committee_memberships_person_id_fkey',
+      columns: [table.personId],
+      foreignColumns: [people.id],
+    }).onDelete('cascade'),
+    index('committee_memberships_person').on(table.personId),
+  ],
+);
+
+export type CommitteeMembershipRow = typeof committeeMemberships.$inferSelect;
+export type NewCommitteeMembershipRow = typeof committeeMemberships.$inferInsert;

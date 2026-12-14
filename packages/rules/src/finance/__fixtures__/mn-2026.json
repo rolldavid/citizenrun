@@ -1,0 +1,152 @@
+{
+  "jurisdiction": "MN",
+  "cycle": 2026,
+  "calendar": "read",
+  "sources": [
+    {
+      "id": "statute",
+      "title": "Minn. Stat. § 10A.20 (2026)",
+      "url": "https://www.revisor.mn.gov/statutes/cite/10A.20",
+      "retrievedOn": "2026-12-09",
+      "sha256": "3be9bf31a590ce4a52e89a3b92d965e17dd5d651c3cd5c1976907b4acee76ed1"
+    },
+    {
+      "id": "legislative",
+      "title": "2026 Disclosure Calendar for Candidates for Senate, House, and District Courts",
+      "url": "https://cfb.mn.gov/pdf/calendars/2026_senate_house_district_court.pdf",
+      "retrievedOn": "2026-12-09",
+      "sha256": "4289c2746febe052555ef3f5986ba5325f4ff9d1a2ca62932398e802068ac8f4"
+    },
+    {
+      "id": "constitutional",
+      "title": "2026 Disclosure Calendar for Candidates for Constitutional Offices and Appellate Courts",
+      "url": "https://cfb.mn.gov/pdf/calendars/2026_const_offices_appellate_court.pdf",
+      "retrievedOn": "2026-12-09",
+      "sha256": "ea6917199de427661924ebc01d4572220788a3385f468dfba7e4edf94ef207ea"
+    }
+  ],
+  "reports": [
+    {
+      "source": "legislative",
+      "label": "2025 year-end report of receipts and expenditures",
+      "state": "MN",
+      "rule": "mn_year_end",
+      "election": null,
+      "dueOn": "2026-02-02",
+      "periodEnd": "2025-12-31",
+      "recorded": {}
+    },
+    {
+      "source": "legislative",
+      "label": "Pre-primary report of receipts and expenditures",
+      "state": "MN",
+      "rule": "mn_pre_primary_legislative",
+      "election": {
+        "date": "2026-08-11",
+        "kind": "primary"
+      },
+      "dueOn": "2026-07-27",
+      "periodEnd": "2026-07-20",
+      "recorded": {}
+    },
+    {
+      "source": "legislative",
+      "label": "Pre-general report of receipts and expenditures",
+      "state": "MN",
+      "rule": "mn_pre_general_legislative",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-10-26",
+      "periodEnd": "2026-10-19",
+      "recorded": {}
+    },
+    {
+      "source": "legislative",
+      "label": "2026 year-end report of receipts and expenditures",
+      "state": "MN",
+      "rule": "mn_year_end",
+      "election": null,
+      "dueOn": "2027-02-01",
+      "periodEnd": "2026-12-31",
+      "recorded": {}
+    },
+    {
+      "source": "constitutional",
+      "label": "2025 year-end report of receipts and expenditures",
+      "state": "MN",
+      "rule": "mn_year_end",
+      "election": null,
+      "dueOn": "2026-02-02",
+      "periodEnd": "2025-12-31",
+      "recorded": {}
+    },
+    {
+      "source": "constitutional",
+      "label": "Third report of receipts and expenditures – Pre-primary-election",
+      "state": "MN",
+      "rule": "mn_pre_primary_constitutional",
+      "election": {
+        "date": "2026-08-11",
+        "kind": "primary"
+      },
+      "dueOn": "2026-07-27",
+      "periodEnd": "2026-07-20",
+      "recorded": {}
+    },
+    {
+      "source": "constitutional",
+      "label": "Fourth report of receipts and expenditures",
+      "state": "MN",
+      "rule": "mn_pre_general_42_day",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-09-22",
+      "periodEnd": "2026-09-15",
+      "recorded": {}
+    },
+    {
+      "source": "constitutional",
+      "label": "Fifth report of receipts and expenditures – Pre-general-election",
+      "state": "MN",
+      "rule": "mn_pre_general_constitutional",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-10-26",
+      "periodEnd": "2026-10-19",
+      "recorded": {}
+    },
+    {
+      "source": "constitutional",
+      "label": "2026 year-end report of receipts and expenditures",
+      "state": "MN",
+      "rule": "mn_year_end",
+      "election": null,
+      "dueOn": "2027-02-01",
+      "periodEnd": "2026-12-31",
+      "recorded": {}
+    }
+  ],
+  "notModeled": [
+    {
+      "label": "First report of receipts and expenditures",
+      "date": "2026-11-03",
+      "dueOn": "2026-04-14",
+      "periodEnd": "2026-03-31",
+      "reason": "Due only in the years a constitutional office or appellate seat is on the ballot, which a rule's year parity cannot state."
+    },
+    {
+      "label": "Second report of receipts and expenditures",
+      "date": "2026-11-03",
+      "dueOn": "2026-06-15",
+      "periodEnd": "2026-05-31",
+      "reason": "Due only in the years a constitutional office or appellate seat is on the ballot, which a rule's year parity cannot state."
+    }
+  ],
+  "conflicts": []
+}

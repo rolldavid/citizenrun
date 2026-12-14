@@ -1,0 +1,17 @@
+{
+  "jurisdiction": "ME",
+  "cycle": 2026,
+  "calendar": "refused",
+  "sources": [
+    {
+      "id": "statute",
+      "title": "21-A M.R.S. § 1017",
+      "url": "https://legislature.maine.gov/statutes/21-A/title21-Asec1017.html",
+      "retrievedOn": "2026-12-09",
+      "sha256": "2dae575987ec7ce978dc7ba609b8539fb8d985b8d445bca70e8e661456c8f9ea"
+    }
+  ],
+  "reports": [],
+  "notModeled": [],
+  "conflicts": []
+}

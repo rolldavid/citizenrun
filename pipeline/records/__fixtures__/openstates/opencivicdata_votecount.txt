@@ -1,0 +1,37 @@
+COPY public.opencivicdata_votecount (id, option, value, vote_event_id) FROM stdin;
+6422c156-61ea-4966-bcb4-d06836ab1626	yes	12	ocd-vote/e92de8cc-8f74-4351-8ba3-5b2719e4b7c8
+0b2a4c1c-ad0b-4894-8f59-a55027c61336	no	0	ocd-vote/e92de8cc-8f74-4351-8ba3-5b2719e4b7c8
+836ade10-de8c-4ce9-a087-2f410a6f8c5e	absent	1	ocd-vote/e92de8cc-8f74-4351-8ba3-5b2719e4b7c8
+86a054a7-84b9-44ef-8376-56b042a2d6e9	abstain	0	ocd-vote/e92de8cc-8f74-4351-8ba3-5b2719e4b7c8
+f93e383d-37a4-43a7-ae1c-7ee040111f59	other	0	ocd-vote/e92de8cc-8f74-4351-8ba3-5b2719e4b7c8
+5ea67510-a96f-4a60-8e05-f8e5f166a859	yes	126	ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa
+9c142bd8-62e4-4ea2-b9d4-e95896064276	no	12	ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa
+1160ea08-95f6-4e7b-b794-00fa6de25f74	not voting	2	ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa
+664930f2-7fdf-4e58-908e-39d8884faa07	yes	34	ocd-vote/96b6d2db-d97d-48b2-ae4d-6d3adc64a965
+5e5e88cb-9d58-40ca-a037-92851745b385	no	3	ocd-vote/96b6d2db-d97d-48b2-ae4d-6d3adc64a965
+bd114553-4bed-4214-871a-2a6ad5cb6d20	not voting	0	ocd-vote/96b6d2db-d97d-48b2-ae4d-6d3adc64a965
+51a20800-b565-4a2e-93dc-b6eab8a77ecb	absent	13	ocd-vote/96b6d2db-d97d-48b2-ae4d-6d3adc64a965
+8e5725cf-2bf4-4e8f-a84c-6a97b091d36a	excused	0	ocd-vote/96b6d2db-d97d-48b2-ae4d-6d3adc64a965
+7b149d27-7562-4db8-904f-b6188cdebcdc	yes	70	ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1
+d8ecfa75-b861-4661-ae34-990239e12b24	no	43	ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1
+d82d825b-a413-43f9-80a2-cd8d8c665f72	not voting	1	ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1
+f456b26a-1547-4da6-822d-1f599cd40fa4	absent	6	ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1
+92d219e1-7d6b-409f-ab49-3e3ddcf0b0b2	excused	0	ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1
+a685efce-836b-4352-a653-e390bf7d8835	yes	62	ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede
+ae2892a2-d6de-4408-ba79-5402c944018d	no	40	ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede
+880a7583-6e9e-4dfe-a82d-6e725e5a263a	not voting	11	ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede
+552d0173-bec3-4957-815d-d8bd649b069e	absent	7	ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede
+e1a6ac5b-ad38-48e9-abaf-250f0d384628	excused	0	ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede
+5a397ddf-3ffe-4be3-9564-93b7d8857590	yes	26	ocd-vote/1cd87371-a8d6-4ee0-9b49-0e35764129ed
+ddc4a9a9-9746-4f20-86ef-32b0487f3147	no	11	ocd-vote/1cd87371-a8d6-4ee0-9b49-0e35764129ed
+db9a19bd-4ba6-438a-9c30-911f116563c7	not voting	0	ocd-vote/1cd87371-a8d6-4ee0-9b49-0e35764129ed
+9aa202dd-9a8f-44e2-bb61-3e80d61dfccf	absent	13	ocd-vote/1cd87371-a8d6-4ee0-9b49-0e35764129ed
+d6f781fd-8aac-4000-88b3-edaeb517c77f	excused	0	ocd-vote/1cd87371-a8d6-4ee0-9b49-0e35764129ed
+882f9405-9a3f-4175-b2fc-30702a223679	yes	18	ocd-vote/d57a37ea-5c53-4989-8bd6-8fae6b23be5b
+9c52c6bc-1013-44fc-8b0e-2593d7ed1392	no	8	ocd-vote/d57a37ea-5c53-4989-8bd6-8fae6b23be5b
+4f2d9c50-36a8-4dd6-9f54-e4d837a96815	not voting	0	ocd-vote/d57a37ea-5c53-4989-8bd6-8fae6b23be5b
+d1eabb20-5963-4cb3-b54a-33a4f22acfc4	absent	4	ocd-vote/d57a37ea-5c53-4989-8bd6-8fae6b23be5b
+af689b06-6b52-43d1-a499-b506446c97cf	yes	79	ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8
+24d53fdb-db09-47b5-9a5d-12c72a563603	no	47	ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8
+56f6f47e-c336-4f41-9692-9d2787244710	not voting	1	ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8
+05e3cc9e-678c-411f-ab80-cd3b52944ef5	absent	23	ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8

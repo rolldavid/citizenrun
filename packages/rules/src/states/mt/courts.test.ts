@@ -393,3 +393,52 @@ describe('Montana courts part', () => {
     ).toBeNull();
   });
 });
+
+describe('Montana statute pass, court rules', () => {
+  const anchored = [
+    chief,
+    justice4,
+    ...[
+      'district-court-judge-1-3',
+      'district-court-judge-4-5',
+      'district-court-judge-7-2',
+      'district-court-judge-8-4',
+      'district-court-judge-13-4',
+      'district-court-judge-13-5',
+      'district-court-judge-13-9',
+      'district-court-judge-13-10',
+      'district-court-judge-18-2',
+      'district-court-judge-20-1',
+      'district-court-judge-21-2',
+    ].map(district),
+  ];
+
+  it('judicial contests follow their cycle', () => {
+    // Department 4 of the 13th district was elected in 2026 for six years (Mont. Const. art. VII,
+    // sec. 7): its contests are in 2032, none in 2030; Justice No. 4's eight-year seat is next in
+    // 2034.
+    const dept = district('district-court-judge-13-4');
+    expect(rules.contests({ office: dept, year: 2032 }).map((c) => [c.date, c.kind])).toEqual([
+      ['2032-06-08', 'primary'],
+      ['2032-11-02', 'general'],
+    ]);
+    expect(rules.contests({ office: dept, year: 2030 })).toEqual([]);
+    expect(rules.contests({ office: justice4, year: 2034 }).map((c) => c.kind)).toEqual([
+      'primary',
+      'general',
+    ]);
+    expect(rules.contests({ office: justice4, year: 2030 })).toEqual([]);
+  });
+
+  it('no retention without a filing-independent rule', () => {
+    // An incumbent with no opponent is placed on the general ballot to be retained (Mont. Const.
+    // art. VII, sec. 8(3); MCA 13-14-212), but only the filings tell whether a seat is opposed, so
+    // the part never gives a retention contest, and never both a general and a retention one.
+    for (const seat of [...anchored, jp]) {
+      for (let year = 2022; year <= 2060; year++) {
+        const kinds = rules.contests({ office: seat, year }).map((c) => c.kind);
+        expect(kinds.includes('retention'), `${seat.templateKey} ${String(year)}`).toBe(false);
+      }
+    }
+  });
+});

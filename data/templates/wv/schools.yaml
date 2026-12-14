@@ -50,7 +50,22 @@ government_types:
           source_url: 'https://code.wvlegislature.gov/3-5-6/'
           quote: 'An election for the purpose of electing members of the county board of education shall be held on the same date as the primary elections, as provided by law, but upon a nonpartisan ballot printed for the purpose.'
           citation: 'W. Va. Code § 3-5-6(a)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/18-5-13/'
+            quote: 'Subject to the provisions of this chapter and the rules of the state board, each county board may: (a) Control and manage all of the schools and school interests for all school activities and upon all school property owned or leased by the county, including:'
+            citation: 'W. Va. Code § 18-5-13(a)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/11-8-16/'
+            quote: 'If at least a majority of voters cast their ballot in favor of the additional levy, the county board of education may impose the additional levy:'
+            citation: 'W. Va. Code § 11-8-16'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/18A-4-5a/'
+            quote: 'County boards of education in fixing the salaries of teachers shall use at least the state minimum salaries established under the provisions of this article. The board may establish salary schedules which shall be in excess of the state minimums fixed by this article'
+            citation: 'W. Va. Code § 18A-4-5a(a)'
         pay:
           kind: 'per_meeting'
           amount_cents: 26000

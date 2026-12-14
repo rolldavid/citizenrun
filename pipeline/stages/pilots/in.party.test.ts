@@ -7,11 +7,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, daysBefore, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { inRules } from '@citizenrun/rules/states/in';
 import { inPartyPart } from '@citizenrun/rules/states/in/party';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { PartyCommittee } from '../../templates/schema.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import { StateTemplateSchema } from '../../templates/schema.ts';
+import type { PartyCommittee, StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
@@ -267,5 +270,91 @@ describe('Indiana party family', () => {
       '12:00',
       'County election board',
     ]);
+  });
+});
+
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'in');
+const GUIDE_2026 = 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1';
+/** IC 3-8-1-32 as the 2026 Candidate Guide quotes it, the entries' one eligibility row. */
+const PARTY_RULES_QUOTE =
+  'of a political party in the state whose nominee received at least ten percent (10%) of the total vote cast for secretary of state at the last election must comply with any candidate requirement set by state party rules.';
+/** The order of an office's merged eligibility kinds (B-offices). */
+const KIND_ORDER = [
+  'min_age',
+  'residency',
+  'registered_voter',
+  'party_member',
+  'outside_employment_ban',
+  'resign_to_run',
+  'other',
+];
+
+describe('Indiana statute pass, party', () => {
+  let merged: PilotRun;
+  let mergedCommittee: PartyCommittee;
+  let common: StateTemplate['eligibility_common'];
+
+  beforeAll(async () => {
+    const text = await readTemplateFile(TEMPLATE);
+    const template = StateTemplateSchema.parse(parseYaml(text, 'in'));
+    mergedCommittee = template.party_committee;
+    common = template.eligibility_common;
+    merged = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: inRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  it('party offices carry their statute fields', () => {
+    // The merged template keeps the family's two entries. Each carries the one qualification the
+    // election code states for a precinct committeeman candidate, that state party rules set the
+    // candidate requirements (IC 3-8-1-32), and no term start: no text read fixes the day a
+    // committeeman's term begins (D-942).
+    expect(mergedCommittee.offices.map((o) => o.key)).toEqual([DEMOCRATIC_KEY, REPUBLICAN_KEY]);
+    for (const entry of mergedCommittee.offices) {
+      expect(entry.term_start, entry.key).toBeNull();
+      expect(entry.job_restrictions, entry.key).toEqual([]);
+      expect(
+        entry.eligibility.map((e) => [e.kind, e.source_url, e.quote, e.citation]),
+        entry.key,
+      ).toEqual([['party_member', GUIDE_2026, PARTY_RULES_QUOTE, 'IC 3-8-1-32']]);
+    }
+
+    // Lake and Marion: each county party's one committeeman office carries its own entry's row,
+    // with the fragment's value, quote and page. The expansion also gives it the state's common
+    // rows (the statewide family's `eligibility_common`; today IC 3-8-1-1(b)'s registered-voter
+    // row) of every kind the entry does not set, entry rows first within a kind, in kind order
+    // (PIPE-expand step 2).
+    const entryKinds = new Set(
+      mergedCommittee.offices.flatMap((o) => o.eligibility.map((e) => e.kind)),
+    );
+    const commonRows = common.filter((e) => !entryKinds.has(e.kind));
+    const expected = (rows: StateTemplate['eligibility_common']) =>
+      [...rows, ...commonRows]
+        .map((e, index) => ({ e, index, rank: KIND_ORDER.indexOf(e.kind) }))
+        .sort((a, b) => a.rank - b.rank || a.index - b.index)
+        .map(({ e }) => [e.kind, e.value, e.quote, e.source_url]);
+    for (const [geoid] of COUNTIES) {
+      for (const [party, key] of [
+        ['democratic', DEMOCRATIC_KEY],
+        ['republican', REPUBLICAN_KEY],
+      ] as const) {
+        const jurisdiction = `party:IN:${geoid}:${party}`;
+        const offices = officesOf(merged, jurisdiction);
+        expect(
+          offices.map((o) => o.office_type_id),
+          jurisdiction,
+        ).toEqual(['party-precinct-committee']);
+        const own = mergedCommittee.offices.find((o) => o.key === key)?.eligibility ?? [];
+        expect(own.map((e) => e.kind)).toEqual(['party_member']);
+        expect(
+          (offices[0]?.eligibility ?? []).map((e) => [e.kind, e.value, e.quote, e.source_url]),
+          jurisdiction,
+        ).toEqual(expected(own));
+      }
+    }
   });
 });

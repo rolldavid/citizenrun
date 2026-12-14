@@ -6,16 +6,21 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { coRules } from '@citizenrun/rules/states/co';
 import { coCourtsPart } from '@citizenrun/rules/states/co/courts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { parse as parseYaml } from 'yaml';
 import { FAMILY_OFFICE_TYPES } from '../../templates/families.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import { StateTemplateSchema } from '../../templates/schema.ts';
+import type { StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries, validateTemplateText } from '../../templates/validate.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
-import { electionsOf, loadPilotUnits, runPilotExpansion } from './harness.ts';
+import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
 import type { PilotRun } from './harness.ts';
 
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'co', 'courts.yaml');
@@ -123,9 +128,10 @@ describe('Colorado courts family', () => {
   it('every schedule and track set of the fragment is the part’s', () => {
     const courts = courtEntries();
     // The Supreme Court, the Court of Appeals, the district courts of the 23 judicial districts,
-    // Denver's probate and juvenile courts, and the county courts of the 63 counties other than
-    // Denver, whose county judges the city's charter governs (Colo. Const. art. VI, sec. 26).
-    expect(courts).toHaveLength(90);
+    // Denver's probate and juvenile courts, the county courts of the 63 counties other than Denver,
+    // and Denver's county court, whose judges the city's charter governs (Colo. Const. art. VI,
+    // sec. 26; Denver Charter 4.1.1 and 4.1.5).
+    expect(courts).toHaveLength(91);
     expect(new Set(courts.map((e) => `${e.schedule}/${e.track_set}`))).toEqual(
       new Set(['co_court_retention/co_court_retention']),
     );
@@ -135,9 +141,12 @@ describe('Colorado courts family', () => {
       // Retention is a yes-or-no question with no party (art. VI, sec. 25).
       expect(entry.partisan?.value, entry.key).toBe(false);
       expect(entry.stagger, entry.key).toEqual([]);
-      // A majority of yes votes retains the judge (art. VI, sec. 25).
+      // A majority of yes votes retains the judge (art. VI, sec. 25); Denver's county judge, at least
+      // fifty percent (Denver Charter 4.1.5).
       expect(entry.retention?.threshold_pct.value, entry.key).toBe(50);
-      expect(entry.retention?.comparison, entry.key).toBe('more_than');
+      expect(entry.retention?.comparison, entry.key).toBe(
+        entry.key === 'denver-county-court-judge' ? 'at_least' : 'more_than',
+      );
     }
     expect(fragment.template.statewide.map((e) => e.key)).not.toContain(
       'county-court-judge-denver',
@@ -204,7 +213,7 @@ describe('Colorado courts family', () => {
     }
   });
 
-  it('the rules give the retention general and the sitting judge’s declaration', () => {
+  it('the rules give the retention question and the sitting judge’s declaration', () => {
     const office = {
       state: 'CO',
       templateKey: 'county-court-judge-el-paso',
@@ -221,12 +230,12 @@ describe('Colorado courts family', () => {
       derivedCycle: null,
     };
     expect(rules.contests({ office, year: 2026 }).map((c) => [c.date, c.kind, c.party])).toEqual([
-      ['2026-11-03', 'general', null],
+      ['2026-11-03', 'retention', null],
     ]);
     expect(rules.contests({ office, year: 2027 })).toEqual([]);
     expect(
       rules
-        .filingTracks({ office, contest: { date: '2026-11-03', kind: 'general', party: null } })
+        .filingTracks({ office, contest: { date: '2026-11-03', kind: 'retention', party: null } })
         .map((t) => [t.track, t.opensOn?.value, t.closesOn.value, t.fee]),
     ).toEqual([['incumbent', '2026-05-04', '2026-08-03', null]]);
   });
@@ -296,5 +305,253 @@ describe('Colorado courts family', () => {
       expect(electionsOf(run, office.slug), office.title).toEqual([]);
       expect(office.jurisdiction_key).toBe('state:CO');
     }
+  });
+});
+
+describe('Colorado statute pass, court', () => {
+  // The merged template (data/templates/co/) with the registered module, over the family's capture.
+  let merged: PilotRun;
+  let template: StateTemplate;
+
+  beforeAll(async () => {
+    const folder = join(repoRoot(), 'data', 'templates', 'co');
+    template = StateTemplateSchema.parse(parseYaml(await readTemplateFile(folder)));
+    merged = await runPilotExpansion({
+      templatePath: folder,
+      rules: coRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  const CONSTITUTION = 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm';
+  const TITLE_13 = 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm';
+  const CHARTER =
+    'https://www.denvergov.org/files/assets/public/v/1/city-council/documents/denvercitycharter.pdf';
+  const DISTRICT_CRIMINAL = {
+    power_id: 'bail-and-sentencing',
+    relevance: 3,
+    quote:
+      'The district courts shall be trial courts of record with general jurisdiction, and shall have original jurisdiction in all civil, probate, and criminal cases, except as otherwise provided herein, and shall have such appellate jurisdiction as may be prescribed by law.',
+    source_url: CONSTITUTION,
+  };
+  const DISTRICT_EVICTIONS = {
+    power_id: 'housing-court',
+    relevance: 2,
+    quote:
+      'The district courts in their respective districts and county courts in their respective counties have jurisdiction of all cases of forcible entry, forcible detainer, or unlawful detainer arising pursuant to this article 40,',
+    source_url: TITLE_13,
+  };
+  const COUNTY_CRIMINAL = {
+    power_id: 'bail-and-sentencing',
+    relevance: 2,
+    quote:
+      'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:',
+    source_url: TITLE_13,
+  };
+  const COUNTY_EVICTIONS = {
+    power_id: 'housing-court',
+    relevance: 2,
+    quote:
+      'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,',
+    source_url: TITLE_13,
+  };
+
+  function courtEntries() {
+    return template.statewide.filter((e) => COURT_TYPES.has(e.office_type));
+  }
+
+  function entry(key: string) {
+    const found = courtEntries().find((e) => e.key === key);
+    if (found === undefined) {
+      throw new Error(`no court entry ${key}`);
+    }
+    return found;
+  }
+
+  function office(title: string) {
+    const found = officesOf(merged, 'state:CO').filter((o) => o.title === title);
+    const [only] = found;
+    if (only === undefined || found.length !== 1) {
+      throw new Error(`expected one office ${title}, got ${String(found.length)}`);
+    }
+    return only;
+  }
+
+  function powersOf(title: string) {
+    const slug = office(title).slug;
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => ({
+        power_id: p.power_id,
+        relevance: p.relevance,
+        quote: p.quote,
+        source_url: p.source_url,
+      }));
+  }
+
+  it('statute powers carry their quotes', () => {
+    // Art. VI, sec. 9(1) gives the district courts every criminal case, felonies alone among the
+    // trial courts (sec. 17); 13-40-109 gives evictions to the district and county courts alike.
+    for (const title of [
+      'Judge of the District Court, Fourth Judicial District',
+      'Judge of the District Court, Seventh Judicial District',
+    ]) {
+      expect(powersOf(title), title).toEqual([DISTRICT_CRIMINAL, DISTRICT_EVICTIONS]);
+    }
+    // 13-6-106(1) and 13-6-104(2): the county court's criminal and eviction cases, each concurrent
+    // with the district court's.
+    for (const title of [
+      'Judge of the County Court, El Paso County',
+      'Judge of the County Court, Hinsdale County',
+    ]) {
+      expect(powersOf(title), title).toEqual([COUNTY_CRIMINAL, COUNTY_EVICTIONS]);
+    }
+    const district = courtEntries().filter((e) => e.key.startsWith('district-court-judge-'));
+    expect(district).toHaveLength(23);
+    for (const e of district) {
+      expect(
+        e.powers.map((p) => [p.power, p.relevance, p.citation]),
+        e.key,
+      ).toEqual([
+        ['bail-and-sentencing', 3, 'Colo. Const. art. VI, sec. 9(1)'],
+        ['housing-court', 2, 'C.R.S. 13-40-109'],
+      ]);
+    }
+    const county = courtEntries().filter(
+      (e) => e.key.startsWith('county-court-judge-') || e.key === 'denver-county-court-judge',
+    );
+    expect(county).toHaveLength(64);
+    for (const e of county) {
+      expect(
+        e.powers.map((p) => [p.power, p.relevance, p.citation]),
+        e.key,
+      ).toEqual([
+        ['bail-and-sentencing', 2, 'C.R.S. 13-6-106(1)'],
+        ['housing-court', 2, 'C.R.S. 13-6-104(2)'],
+      ]);
+    }
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The appellate type has no national default, and no id covers appellate review, rule-making
+    // (art. VI, sec. 21) or the review of redistricting plans: no rows.
+    expect(powersOf('Justice of the Colorado Supreme Court')).toEqual([]);
+    expect(powersOf('Judge of the Colorado Court of Appeals')).toEqual([]);
+    // Denver's probate and juvenile courts get no statute powers (no id covers estates or the
+    // children's code), so the trial judge's national defaults stand for them, unquoted.
+    for (const key of ['denver-probate-court-judge', 'denver-juvenile-court-judge']) {
+      expect(entry(key).powers, key).toEqual([]);
+    }
+  });
+
+  it('trial courts sit on their county unions', () => {
+    // 13-5-105(1): the fourth judicial district is El Paso and Teller; 13-5-105(2): 26 judges. The
+    // Judicial Branch's list of trial courts by district gives the same two counties.
+    const fourth = office('Judge of the District Court, Fourth Judicial District');
+    expect([fourth.office_type_id, fourth.seats, fourth.term_years, fourth.district_key]).toEqual([
+      'trial-judge',
+      26,
+      6,
+      'county_union:CO:court-judicial-district-4',
+    ]);
+    expect(
+      template.county_sets.find((s) => s.id === 'court-judicial-district-4')?.counties,
+    ).toEqual(['08041', '08119']);
+    expect(
+      merged.expand.districts.some(
+        (d) => d.source_key === 'county_union:CO:court-judicial-district-4',
+      ),
+    ).toBe(true);
+    // Hinsdale lies in the Seventh Judicial District, with six district judges.
+    const seventh = office('Judge of the District Court, Seventh Judicial District');
+    expect([seventh.seats, seventh.term_years, seventh.district_key]).toEqual([
+      6,
+      6,
+      'county_union:CO:court-judicial-district-7',
+    ]);
+  });
+
+  it('courts of one county are county offices', () => {
+    // Art. VI, sec. 25: the electors of the county vote on a county judge, so each county court sits
+    // on its own one-county union; 13-6-202(1): ten judges in El Paso County, one in Hinsdale.
+    const elPaso = office('Judge of the County Court, El Paso County');
+    expect([elPaso.seats, elPaso.term_years, elPaso.district_key]).toEqual([
+      10,
+      4,
+      'county_union:CO:court-county-08041',
+    ]);
+    const hinsdale = office('Judge of the County Court, Hinsdale County');
+    expect([hinsdale.seats, hinsdale.district_key]).toEqual([
+      1,
+      'county_union:CO:court-county-08053',
+    ]);
+    // Denver's county court: 19 judges on the court's own page, four-year terms and a retention vote
+    // of Denver's electors under the city's charter, on Denver's one-county union.
+    const denver = entry('denver-county-court-judge');
+    expect([
+      denver.title,
+      denver.seats.count?.value,
+      denver.term_years?.value,
+      denver.district?.county_union,
+      denver.retention?.comparison,
+    ]).toEqual([
+      'Judge of the County Court of the City and County of Denver',
+      19,
+      4,
+      'court-county-08031',
+      'at_least',
+    ]);
+  });
+
+  it('terms start as the law says', () => {
+    // Art. VI, sec. 20(1): an appointed justice or judge holds office until the second Tuesday in
+    // January after the general election at which the seat is put to the voters, so a retained full
+    // term begins then; sections 14 and 15 put Denver's probate and juvenile courts under sec. 20.
+    const SECOND_TUESDAY = {
+      month: 1,
+      day: null,
+      nth_weekday: { n: 2, weekday: 'tue' },
+      year_offset: 1,
+    };
+    const courts = courtEntries();
+    expect(courts).toHaveLength(91);
+    for (const e of courts) {
+      expect(e.term_start?.value, e.key).toEqual(SECOND_TUESDAY);
+      const [citation, sourceUrl] =
+        e.key === 'denver-county-court-judge'
+          ? ['Denver Charter 4.1.5', CHARTER]
+          : ['Colo. Const. art. VI, sec. 20(1)', CONSTITUTION];
+      expect([e.term_start?.citation, e.term_start?.source_url], e.key).toEqual([
+        citation,
+        sourceUrl,
+      ]);
+    }
+  });
+
+  it('the registered rules give the court a retention question and no seat a year', () => {
+    const judge = office('Judge of the County Court, El Paso County');
+    const ref = {
+      state: 'CO',
+      templateKey: 'county-court-judge-el-paso',
+      officeTypeId: 'trial-judge',
+      jurisdictionKind: 'state' as const,
+      countyGeoid: null,
+      partisan: false,
+      schedule: 'co_court_retention',
+      trackSet: 'co_court_retention',
+      staggerGroup: null,
+      termYears: 4,
+      payAnnualCents: null,
+      population: null,
+      derivedCycle: null,
+    };
+    expect(
+      coRules.contests({ office: ref, year: 2026 }).map((c) => [c.date, c.kind, c.party]),
+    ).toEqual([['2026-11-03', 'retention', null]]);
+    expect(coRules.contests({ office: ref, year: 2027 })).toEqual([]);
+    // Still no seat's year from the sources (D-923): no election in the expansion.
+    expect(electionsOf(merged, judge.slug)).toEqual([]);
   });
 });

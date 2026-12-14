@@ -67,7 +67,57 @@ government_types:
           source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
           quote: 'Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.'
           citation: '25 P.S. § 2754 (Election Code sec. 604)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1968/0/0247..HTM'
+            quote: "The powers of the governing bodies of counties to enact, amend and repeal zoning ordinances shall be limited to land in those municipalities, wholly or partly within the county, which have no zoning ordinance in effect at the time a zoning ordinance is introduced before the governing body of the county and until the municipality's zoning ordinance is in effect."
+            citation: 'Municipalities Planning Code (1968 Act 247) sec. 602'
+          - power: 'tax-abatements'
+            relevance: 2
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1977/0/0076..HTM'
+            quote: 'Each local taxing authority may by ordinance or resolution exempt from real property taxation the assessed valuation of improvements to deteriorated properties and the assessed valuation of new construction within the respective municipal governing bodies designated deteriorated areas of economically depressed communities in the amounts and in accordance with the provisions and limitations hereinafter set forth.'
+            citation: 'Local Economic Revitalization Tax Assistance Act (1977 Act 76) sec. 4(a); a county is a local taxing authority (sec. 3)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/61/61.HTM'
+            quote: 'In counties of the third, fourth and fifth class, the persons now holding the following offices and their successors in each county of the third, fourth or fifth class shall compose a board to be known as the board of inspectors of the jail or county prison. (2) The following persons shall be members of the board: (i) The president judge of the court of common pleas or a judge designated by him. (ii) The district attorney. (iii) The sheriff. (iv) The controller. (v) The county commissioners.'
+            citation: '61 Pa.C.S. § 1731(a)(1), (2) (third to fifth class); in the sixth to eighth class the salary board fixes the prison staff and its pay (§ 1741(c))'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/16/16.HTM'
+            quote: 'The county commissioners may provide and annually appropriate from money in the county treasury not otherwise appropriated an amount deemed necessary for the protection of the health, cleanliness, convenience, comfort and safety of the people of the county.'
+            citation: '16 Pa.C.S. § 15701'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/16/16.HTM'
+            quote: 'The county commissioners may levy, assess and collect annual taxes upon all real and personal property within the county taxable for county purposes to acquire and secure a fund from which to pay all costs, damages and expenses required in the locating, opening, building, improving, widening, straightening, extending, maintaining, repairing or vacating of roads or parts of the road'
+            citation: '16 Pa.C.S. § 16907'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/16/16.HTM'
+            quote: 'The county commissioners shall fix, by resolution, the rate of taxation for each year.'
+            citation: '16 Pa.C.S. § 14970(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/16/16.HTM'
+            quote: 'At each annual meeting, the salary board, subject to limitations imposed by law, shall fix the compensation of each appointed county officer and the number and compensation of the following who are paid from the county treasury:'
+            citation: '16 Pa.C.S. § 14723(a)(1); the salary board is the commissioners with the controller, or the treasurer where there is none (§ 14722(1))'
+          - power: 'pension-investment'
+            relevance: 2
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1971/0/0096..HTM'
+            quote: 'The system, when established, shall be administered by a county retirement board, consisting of five members, three of whom shall be the county commissioners, the county controller and the county treasurer.'
+            citation: 'County Pension Law (1971 Act 96) sec. 4(b); the board manages and invests the fund (sec. 9)'
+          - power: 'election-administration'
+            relevance: 3
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+            quote: 'There shall be a county board of elections in and for each county of this Commonwealth, which shall have jurisdiction over the conduct of primaries and elections in such county, in accordance with the provisions of this act. (b) In each county of the Commonwealth, the county board of elections shall consist of the county commissioners of such county ex officio'
+            citation: 'Election Code (1937 Act 320) sec. 301(a), (b)'
+          - power: 'poll-worker-appointments'
+            relevance: 2
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+            quote: 'To appoint their own employes, voting machine custodians, and machine inspectors.'
+            citation: 'Election Code (1937 Act 320) sec. 302(d), a power of the county board of elections (sec. 301(b))'
         pay:
           local: true
         pay_range: null
@@ -134,7 +184,12 @@ government_types:
           source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
           quote: 'Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.'
           citation: '25 P.S. § 2754 (Election Code sec. 604)'
-        powers: []
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 2
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/61/61.HTM'
+            quote: 'In counties of the third, fourth and fifth class, the persons now holding the following offices and their successors in each county of the third, fourth or fifth class shall compose a board to be known as the board of inspectors of the jail or county prison. (2) The following persons shall be members of the board: (i) The president judge of the court of common pleas or a judge designated by him. (ii) The district attorney. (iii) The sheriff. (iv) The controller. (v) The county commissioners.'
+            citation: '61 Pa.C.S. § 1731(a)(1), (2) (third to fifth class); in the sixth to eighth class the prison is vested in the sheriff (§ 1741(a))'
         pay:
           local: true
         pay_range: null
@@ -201,7 +256,12 @@ government_types:
           source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
           quote: 'Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.'
           citation: '25 P.S. § 2754 (Election Code sec. 604)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/16/16.HTM'
+            quote: 'The district attorney shall sign each bill of indictment and conduct in court each criminal and other prosecution, in the name of the Commonwealth or, if the Commonwealth is a party, that arises in the county for which the district attorney is elected'
+            citation: '16 Pa.C.S. § 14302'
         pay:
           local: true
         pay_range: null
@@ -273,7 +333,17 @@ government_types:
           source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
           quote: 'Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.'
           citation: '25 P.S. § 2754 (Election Code sec. 604)'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/16/16.HTM'
+            quote: "In counties of the third, fourth, fifth, sixth, seventh or eighth class, the county commissioners or any individual other than a county commissioner who serves in an elective county office, shall invest money not otherwise required by law to be invested that the individual's office is required to collect, administer or disburse, consistent with sound business practice"
+            citation: '16 Pa.C.S. § 14906(a)(2); in the second class A, the treasurer invests the general and special funds (§ 14906(a)(1))'
+          - power: 'pension-investment'
+            relevance: 2
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1971/0/0096..HTM'
+            quote: 'The system, when established, shall be administered by a county retirement board, consisting of five members, three of whom shall be the county commissioners, the county controller and the county treasurer.'
+            citation: 'County Pension Law (1971 Act 96) sec. 4(b); the board manages and invests the fund (sec. 9)'
         pay:
           local: true
         pay_range: null
@@ -407,7 +477,17 @@ government_types:
           source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
           quote: 'Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.'
           citation: '25 P.S. § 2754 (Election Code sec. 604)'
-        powers: []
+        powers:
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/16/16.HTM'
+            quote: 'The salary board shall consist of the three individual members of the county commissioners and: (i) the county controller; or'
+            citation: '16 Pa.C.S. § 14722(1); the salary board fixes the number and compensation of county employees (§ 14723(a)(1))'
+          - power: 'pension-investment'
+            relevance: 2
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1971/0/0096..HTM'
+            quote: 'The system, when established, shall be administered by a county retirement board, consisting of five members, three of whom shall be the county commissioners, the county controller and the county treasurer.'
+            citation: 'County Pension Law (1971 Act 96) sec. 4(b); the board manages and invests the fund (sec. 9)'
         pay:
           local: true
         pay_range: null
@@ -474,7 +554,17 @@ government_types:
           source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
           quote: 'Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.'
           citation: '25 P.S. § 2754 (Election Code sec. 604)'
-        powers: []
+        powers:
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/16/16.HTM'
+            quote: 'The salary board shall consist of the three individual members of the county commissioners and: (i) the county controller; or'
+            citation: '16 Pa.C.S. § 14722(1); the salary board fixes the number and compensation of county employees (§ 14723(a)(1))'
+          - power: 'pension-investment'
+            relevance: 2
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1971/0/0096..HTM'
+            quote: 'The system, when established, shall be administered by a county retirement board, consisting of five members, three of whom shall be the county commissioners, the county controller and the county treasurer.'
+            citation: 'County Pension Law (1971 Act 96) sec. 4(b); the board manages and invests the fund (sec. 9)'
         pay:
           local: true
         pay_range: null
@@ -1598,7 +1688,12 @@ government_types:
           source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
           quote: 'Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.'
           citation: '25 P.S. § 2754 (Election Code sec. 604)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1980/0/0164..HTM'
+            quote: 'the district attorney shall be the chief law enforcement officer for the county in which he is elected.'
+            citation: 'Commonwealth Attorneys Act (1980 Act 164) sec. 206(a)'
         pay:
           local: true
         pay_range: null
@@ -1796,7 +1891,17 @@ government_types:
           source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
           quote: 'Candidates for all offices to be filled at the ensuing municipal election shall be nominated at the Municipal primary.'
           citation: '25 P.S. § 2754 (Election Code sec. 604)'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 3
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+            quote: 'In each county of the Commonwealth, the county board of elections shall consist of the county commissioners of such county ex officio, or any officials or board who are performing or may perform the duties of the county commissioners, who shall serve without additional compensation as such.'
+            citation: "Election Code (1937 Act 320) sec. 301(b); Philadelphia's city commissioners are its county commissioners (Pa. Const. Schedule No. 1, sec. 33)"
+          - power: 'poll-worker-appointments'
+            relevance: 2
+            source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
+            quote: 'To appoint their own employes, voting machine custodians, and machine inspectors.'
+            citation: 'Election Code (1937 Act 320) sec. 302(d), a power of the county board of elections (sec. 301(b))'
         pay:
           local: true
         pay_range: null

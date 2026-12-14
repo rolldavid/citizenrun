@@ -9,6 +9,7 @@ import {
   resolveCaCalaccessOffice,
 } from './ca-calaccess.ts';
 import type { FinanceAdapter } from './finance.ts';
+import { ensureMaOcpfEdition, maOcpfFinance, resolveMaOcpfOffice } from './ma-ocpf.ts';
 import { ensureTxTecEdition, resolveTxTecOffice, txTecFinance } from './tx-tec.ts';
 
 export type RegisteredFinanceAdapter = {
@@ -23,6 +24,11 @@ export const FINANCE_ADAPTERS: readonly RegisteredFinanceAdapter[] = [
     adapter: caCalaccessFinance,
     resolveOffice: resolveCaCalaccessOffice,
     ensureEdition: ensureCaCalaccessEdition,
+  },
+  {
+    adapter: maOcpfFinance,
+    resolveOffice: resolveMaOcpfOffice,
+    ensureEdition: ensureMaOcpfEdition,
   },
   { adapter: txTecFinance, resolveOffice: resolveTxTecOffice, ensureEdition: ensureTxTecEdition },
 ];

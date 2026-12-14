@@ -1,0 +1,18 @@
+{
+  "kind": "own_words",
+  "page_url": "https://www.fm1.example.test/press-releases/2026-03-02-transit.html",
+  "text_sha256": "b3cbb9c97d3b9a3504fa1c7bb37bb24c8a6c247b0c9851aecbc8ce07940c14ff",
+  "model": "claude-haiku-5-5",
+  "stop": "end_turn",
+  "quotes": [
+    {
+      "issue": "transit",
+      "quote": "“Our region’s buses must run every ten minutes, and I will fund that service,”"
+    },
+    {
+      "issue": "schools",
+      "quote": "Every child deserves a public school with a full‑time nurse."
+    }
+  ],
+  "dropped": { "ungrounded": 0, "length": 0, "unknown_issue": 0 }
+}

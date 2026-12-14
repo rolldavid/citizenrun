@@ -8,10 +8,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { mtRules } from '@citizenrun/rules/states/mt';
 import { mtCourtsPart } from '@citizenrun/rules/states/mt/courts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { parse as parseYaml } from 'yaml';
 import { FAMILY_OFFICE_TYPES } from '../../templates/families.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries, validateTemplateText } from '../../templates/validate.ts';
@@ -25,6 +29,8 @@ const TODAY = '2026-12-07';
 const NOW = new Date('2026-12-07T12:00:00.000Z');
 
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'mt', 'courts.yaml');
+/** The merged template: every family's fragment of the folder. */
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'mt');
 
 /** Montana's 56 counties by GEOID (the Census listing's 54 county governments, Deer Lodge 30023 and Silver Bow 30093). */
 const COUNTY_GEOIDS = [
@@ -88,6 +94,8 @@ const COURT_TYPES: ReadonlySet<string> = new Set(FAMILY_OFFICE_TYPES.courts);
 let fragment: FragmentTemplate;
 let rules: StateRules;
 let run: PilotRun;
+/** The merged template expanded with the registered module over the same saved units. */
+let merged: PilotRun;
 let tmp: string;
 
 beforeAll(async () => {
@@ -107,7 +115,14 @@ beforeAll(async () => {
     today: TODAY,
     now: NOW,
   });
-}, 60_000);
+  merged = await runPilotExpansion({
+    templatePath: TEMPLATE,
+    rules: mtRules,
+    units: await loadPilotUnits(UNITS),
+    today: TODAY,
+    now: NOW,
+  });
+}, 120_000);
 
 afterAll(async () => {
   await rm(tmp, { recursive: true, force: true });
@@ -337,5 +352,176 @@ describe('Montana courts family', () => {
     );
     const placeholders = [...officesOf(run, 'census:169404'), ...officesOf(run, 'census:169433')];
     expect(placeholders.flatMap((o) => electionsOf(run, o.slug))).toEqual([]);
+  });
+});
+
+describe('Montana statute pass, court', () => {
+  const MCA = 'https://mca.legmt.gov/bills/mca';
+  const THIRTEENTH_4 = 'Montana District Court Judge, 13th Judicial District, Department 4';
+  const FIFTH_1 = 'Montana District Court Judge, 5th Judicial District, Department 1';
+  // MCA 3-5-302(1)(a) and 70-27-101(2), as every district department of the fragment writes them.
+  const FELONY = {
+    power_id: 'bail-and-sentencing',
+    relevance: 3,
+    quote:
+      '(1) The district court has original jurisdiction in: (a) all criminal cases amounting to felony;',
+    source_url: `${MCA}/title_0030/chapter_0050/part_0030/section_0020/0030-0050-0030-0020.html`,
+  };
+  const EVICTION = {
+    power_id: 'housing-court',
+    relevance: 2,
+    quote:
+      "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction.",
+    source_url: `${MCA}/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html`,
+  };
+  /** The judicial branch's court locator names each district by its ordinal. */
+  const ORDINALS = [
+    '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th', '11th',
+    '12th', '13th', '14th', '15th', '16th', '17th', '18th', '19th', '20th', '21st', '22nd',
+  ]; // prettier-ignore
+
+  function mergedOffice(jurisdictionKey: string, title: string) {
+    const found = officesOf(merged, jurisdictionKey).filter((o) => o.title === title);
+    expect(found, title).toHaveLength(1);
+    const [office] = found;
+    if (office === undefined) {
+      throw new Error(`no office ${title}`);
+    }
+    return office;
+  }
+
+  function powersOf(slug: string) {
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => ({
+        power_id: p.power_id,
+        relevance: p.relevance,
+        quote: p.quote,
+        source_url: p.source_url,
+      }));
+  }
+
+  it('trial courts sit on their county unions', async () => {
+    // Yellowstone (30111) is the 13th district and Beaverhead (30001) one county of the 5th (MCA
+    // 3-5-101); each department is one office on its district's union, with its one seat (MCA
+    // 13-14-211(2)), the constitution's six-year term and the nonpartisan ballot.
+    const template = parseYaml(await readTemplateFile(TEMPLATE)) as {
+      county_sets: { id: string; counties: string[] }[];
+    };
+    const setsOf = (geoid: string) =>
+      template.county_sets.filter((set) => set.counties.includes(geoid)).map((set) => set.id);
+    expect([setsOf('30111'), setsOf('30001')]).toEqual([
+      ['court-district-13'],
+      ['court-district-5'],
+    ]);
+    expect(
+      [mergedOffice('state:MT', THIRTEENTH_4), mergedOffice('state:MT', FIFTH_1)].map((o) => [
+        o.title,
+        o.office_type_id,
+        o.seats,
+        o.term_years,
+        o.partisan,
+        o.district_key,
+      ]),
+    ).toEqual([
+      [THIRTEENTH_4, 'trial-judge', 1, 6, false, 'county_union:MT:court-district-13'],
+      [FIFTH_1, 'trial-judge', 1, 6, false, 'county_union:MT:court-district-5'],
+    ]);
+    // The 13th district's ten departments (MCA 3-5-102) sit on the one union, none on the county.
+    expect(
+      officesOf(merged, 'state:MT').filter(
+        (o) => o.district_key === 'county_union:MT:court-district-13',
+      ),
+    ).toHaveLength(10);
+    expect(
+      officesOf(merged, 'census:169433').filter(
+        (o) => o.office_type_id === 'trial-judge' && !o.placeholder,
+      ),
+    ).toEqual([]);
+    // Each department's roster is its district's page on the judicial branch's court locator.
+    const departments = fragment.template.statewide.filter((e) => e.office_type === 'trial-judge');
+    expect(departments).toHaveLength(53);
+    for (const entry of departments) {
+      const district = Number(
+        /^court-district-(\d+)$/.exec(entry.district?.county_union ?? '')?.[1],
+      );
+      expect(entry.roster_url, entry.key).toBe(
+        `https://courts.mt.gov/CourtLocator/${String(ORDINALS[district - 1])}JudicialDistrict`,
+      );
+    }
+  });
+
+  it('courts of one county are county offices', () => {
+    // The justices of the peace are elected by the county (MCA 3-10-201(1)); the board sets their
+    // number (3-10-101(1)), so each county holds the entry's placeholder office on its own district.
+    expect(
+      officesOf(merged, 'census:169404')
+        .filter((o) => o.office_type_id === 'trial-judge')
+        .map((o) => [o.title, o.seats, o.placeholder, o.partisan, o.district_key]),
+    ).toEqual([['Beaverhead County Justice of the Peace', 1, true, false, 'tiger:county:30001']]);
+  });
+
+  it('statute powers carry their quotes', () => {
+    // A department's statute powers replace trial-judge's defaults (bail-and-sentencing 3,
+    // housing-court 2): felonies are the district court's, evictions shared with the justices'
+    // courts.
+    for (const title of [THIRTEENTH_4, FIFTH_1]) {
+      expect(powersOf(mergedOffice('state:MT', title).slug), title).toEqual([FELONY, EVICTION]);
+    }
+    // The justice of the peace's entry is quoted too, but its placeholder office has no row
+    // (PIPE-expand step 2); a supreme court seat has none: no power id fits its appellate
+    // jurisdiction (Mont. Const. art. VII, sec. 2) and state-appellate-judge has no default.
+    const jp = mergedOffice('census:169404', 'Beaverhead County Justice of the Peace');
+    expect(powersOf(jp.slug)).toEqual([]);
+    const county = fragment.template.government_types.find((t) => t.key === 'county');
+    expect(
+      county?.offices
+        .find((o) => o.key === 'justice-of-the-peace')
+        ?.powers.map((p) => [p.power, p.relevance, p.citation]),
+    ).toEqual([
+      ['bail-and-sentencing', 2, 'MCA 3-10-303(1)(a)'],
+      ['housing-court', 2, 'MCA 70-27-101(2)'],
+    ]);
+    const justice = mergedOffice('state:MT', 'Montana Supreme Court Justice No. 4');
+    expect(powersOf(justice.slug)).toEqual([]);
+  });
+
+  it('terms start as the law says', () => {
+    // The stage 3 output of the merged template: a justice's and a department's term begins on the
+    // first Monday of January after the election (MCA 3-2-101, 3-5-203), a justice of the peace's
+    // on 1 January (MCA 7-4-2205).
+    const { statewide, government_types: types } = merged.template.template;
+    const entries = [
+      statewide.find((e) => e.key === 'supreme-court-chief-justice'),
+      statewide.find((e) => e.key === 'district-court-judge-13-4'),
+      types.find((t) => t.key === 'county')?.offices.find((o) => o.key === 'justice-of-the-peace'),
+    ];
+    const firstMonday = {
+      month: 1,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'mon' },
+      year_offset: 1,
+    };
+    expect(entries.map((e) => [e?.term_start?.value, e?.term_start?.citation])).toEqual([
+      [firstMonday, 'MCA 3-2-101'],
+      [firstMonday, 'MCA 3-5-203'],
+      [{ month: 1, day: 1, nth_weekday: null, year_offset: 1 }, 'MCA 7-4-2205'],
+    ]);
+    expect(
+      entries.map((e) =>
+        e?.term_start === null || e === undefined ? null : termStartDate(e.term_start.value, 2026),
+      ),
+    ).toEqual(['2027-01-04', '2027-01-04', '2027-01-01']);
+  });
+
+  it('an unopposed incumbent is retained on the general, never in a contest of its own', () => {
+    // Mont. Const. art. VII, sec. 8(3) and MCA 13-14-212 put an incumbent with no opponent on the
+    // general ballot as a yes-or-no question; whether a seat is contested is known only from the
+    // filings, so the merged expansion gives no retention contest, and no section read states the
+    // yes share that retains, so no court entry carries a threshold.
+    expect(merged.expand.elections.filter((e) => e.kind === 'retention')).toEqual([]);
+    const courts = courtEntries();
+    expect(courts).toHaveLength(61);
+    expect(courts.every((e) => e.retention === null)).toBe(true);
   });
 });

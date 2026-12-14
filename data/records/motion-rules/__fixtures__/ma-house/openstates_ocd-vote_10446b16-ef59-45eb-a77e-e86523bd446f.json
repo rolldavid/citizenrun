@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-03-04 20:09:16.68286+00",
+      "2026-10-27 00:12:50.170664+00",
+      "{}",
+      "ocd-vote/10446b16-ef59-45eb-a77e-e86523bd446f",
+      "",
+      "H. 57 On Engrossment",
+      "{passage}",
+      "2025-02-06T22:03:00+00:00",
+      "pass",
+      "ocd-bill/30ddf47e-0047-4227-8096-9dda96853467",
+      null,
+      "88ad3f15-bf8e-4ff3-b28b-d75399ee07be",
+      "ocd-organization/ca38ad9c-c3d5-4c4f-bc2f-d885218ed802",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "6efe67b8-8187-4a0b-86e2-31585c97747a",
+        "yes",
+        "126",
+        "ocd-vote/10446b16-ef59-45eb-a77e-e86523bd446f"
+      ],
+      [
+        "bc3aaec6-d78a-4c6d-b3dd-0d32106bf8e8",
+        "no",
+        "26",
+        "ocd-vote/10446b16-ef59-45eb-a77e-e86523bd446f"
+      ],
+      [
+        "ba420dfb-46ee-4065-8db2-b0e2e74f93d3",
+        "not voting",
+        "7",
+        "ocd-vote/10446b16-ef59-45eb-a77e-e86523bd446f"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-02-05 21:12:00.996885+00",
+      "2026-04-11 20:34:47.103781+00",
+      "{}",
+      "ocd-bill/30ddf47e-0047-4227-8096-9dda96853467",
+      "H 57",
+      "An Act making appropriations for fiscal year 2025 to provide for supplementing certain existing appropriations and for certain other activities and projects",
+      "{bill}",
+      "{}",
+      "ocd-organization/ca38ad9c-c3d5-4c4f-bc2f-d885218ed802",
+      "88ad3f15-bf8e-4ff3-b28b-d75399ee07be",
+      "2025-02-06",
+      "2025-02-06",
+      "Published as amended, see H58",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "790daeff-d856-4f27-91ea-c2eec14bce56",
+        "Bill Text",
+        "",
+        "ocd-bill/30ddf47e-0047-4227-8096-9dda96853467",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -19,6 +19,7 @@ import type {
 import { normalizePosition, unitByPid6 } from '../../pay/units.ts';
 import type { UnitIndex } from '../../pay/units.ts';
 import { ensureDatasetFile, readEditionRecord } from '../dataset.ts';
+import { appendAll } from '../../lib/arrays.ts';
 
 /** The data/sources.yaml ids of data/pay/socrata-payroll.yaml's datasets (a test holds them equal). */
 export const SOURCE_IDS = [
@@ -352,7 +353,7 @@ export function makeSocrataPayrollRegister(dir?: string): PayRegister {
         load().then(async (list) => {
           const out: RegisterRecord[] = [];
           for (const dataset of list) {
-            out.push(...(await datasetRecords(ctx, dataset, units)));
+            appendAll(out, await datasetRecords(ctx, dataset, units));
           }
           return out;
         }),

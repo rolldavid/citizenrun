@@ -1,11 +1,17 @@
-import type { PersonDetail } from '@citizenrun/shared';
+import type { Page, PersonDetail, PostView } from '@citizenrun/shared';
 import { act, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { writeMeToCache } from '@/features/system';
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
+import { resetSessionPresence } from '@/lib/session-state';
+import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
+import { fixturePost } from '@/lib/view-models/__fixtures__/social';
+import { queryClient } from '@/platform/query-client';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, StubReply, StubRoute } from '@/test/api-stub';
 import { linksFake } from '@/test/platform/links';
+import { shareFake } from '@/test/platform/share';
 import { renderHookWithClient } from '@/test/render-hook';
 import { resetRouterMock, routerCalls } from '@/test/router-mock';
 
@@ -15,6 +21,7 @@ import { usePersonViewModel } from './use-person-view-model';
 
 vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
 vi.mock('expo-constants', () => ({ default: { expoConfig: null } }));
+vi.mock('expo-splash-screen', () => ({ hideAsync: () => Promise.resolve() }));
 // The page reads the Funding section through the funding feature's index, which also exports its
 // screens. react-native-safe-area-context 5.11.1 names its CommonJS build as `main`, which loads the
 // phone's React Native; the module build is the one that runs on the web.
@@ -62,7 +69,21 @@ afterEach(() => {
   vi.unstubAllGlobals();
   resetRouterMock();
   resetNavigationState();
+  resetSessionPresence();
 });
+
+const POSTS_PATH = `/v1/people/${CAROL.id}/posts`;
+const TAGGED = fixturePost({ id: '01890000-0000-7000-8000-000000009401' });
+const PROCESSING = fixturePost({
+  id: '01890000-0000-7000-8000-000000009402',
+  status: 'processing',
+  media: [],
+});
+const POSTS_PAGE: Page<PostView> = { items: [TAGGED, PROCESSING], nextCursor: null };
+
+function postsRoute(reply: StubReply): StubRoute {
+  return { method: 'GET', path: POSTS_PATH, reply };
+}
 
 function requests(path: string) {
   return stub.requests.filter((request) => request.method === 'GET' && request.path === path);
@@ -231,5 +252,89 @@ describe('usePersonViewModel', () => {
     });
     expect(readyOf(hook.result.current).soliciting).toBe(false);
     expect(stub.requests.some((request) => request.path.endsWith('/money'))).toBe(false);
+  });
+
+  it('tagged posts fill the grid', async () => {
+    stub.use([
+      personRoute(SLUG, json(200, CAROL)),
+      officeRoute(json(200, { partisan: true })),
+      postsRoute(json(200, POSTS_PAGE)),
+    ]);
+    const hook = await loaded();
+    await waitFor(() => {
+      expect(readyOf(hook.result.current).posts).not.toBeNull();
+    });
+    expect(requests(POSTS_PATH).map((request) => request.query)).toEqual([{ limit: '24' }]);
+    expect(readyOf(hook.result.current).posts).toMatchObject({
+      items: [{ post: TAGGED, href: `/p/${TAGGED.id}` }],
+      status: 'end',
+    });
+  });
+
+  it('the page does not wait for its posts', async () => {
+    stub.use([
+      personRoute(SLUG, json(200, CAROL)),
+      officeRoute(json(200, { partisan: true })),
+      postsRoute({ kind: 'hang' }),
+    ]);
+    const hook = await loaded();
+    expect(readyOf(hook.result.current).posts).toBeNull();
+  });
+
+  it('a signed-in viewer can report the profile', async () => {
+    writeMeToCache(queryClient.get(), fixtureMe());
+    stub.use([
+      personRoute(SLUG, json(200, CAROL)),
+      officeRoute(json(200, { partisan: true })),
+      postsRoute(json(200, POSTS_PAGE)),
+    ]);
+    const hook = await loaded();
+    const { menu } = readyOf(hook.result.current);
+    expect(menu.onShare).not.toBeNull();
+    act(() => {
+      menu.onReport?.();
+    });
+    expect(readyOf(hook.result.current).report.target).toEqual({ type: 'person', id: CAROL.id });
+  });
+
+  it('a visitor can only share', async () => {
+    stub.use([
+      personRoute(SLUG, json(200, CAROL)),
+      officeRoute(json(200, { partisan: true })),
+      postsRoute(json(200, POSTS_PAGE)),
+    ]);
+    const hook = await loaded();
+    const { menu } = readyOf(hook.result.current);
+    expect(menu.onShare).not.toBeNull();
+    expect(menu.onReport).toBeNull();
+  });
+
+  it('a person cannot be blocked', async () => {
+    writeMeToCache(queryClient.get(), fixtureMe());
+    stub.use([
+      personRoute(SLUG, json(200, CAROL)),
+      officeRoute(json(200, { partisan: true })),
+      postsRoute(json(200, POSTS_PAGE)),
+    ]);
+    const hook = await loaded();
+    expect(readyOf(hook.result.current).menu.onBlock).toBeNull();
+    expect(readyOf(hook.result.current).block.target).toBeNull();
+  });
+
+  it("sharing prepares the person's link", async () => {
+    stub.use([
+      personRoute(SLUG, json(200, CAROL)),
+      officeRoute(json(200, { partisan: true })),
+      postsRoute(json(200, POSTS_PAGE)),
+    ]);
+    const hook = await loaded();
+    act(() => {
+      readyOf(hook.result.current).share?.();
+    });
+    await waitFor(() => {
+      expect(readyOf(hook.result.current).shareMenu.open).toBe(true);
+    });
+    const prepared = shareFake.calls.filter((call) => call.op === 'prepare');
+    expect(prepared.map((call) => call.url.endsWith('/c/carol-wynn'))).toEqual([true]);
   });
 });

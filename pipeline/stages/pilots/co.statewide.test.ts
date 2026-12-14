@@ -7,14 +7,19 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { coRules } from '@citizenrun/rules/states/co';
 import { coHolidays } from '@citizenrun/rules/states/co/holidays';
 import { coStatewidePart } from '@citizenrun/rules/states/co/statewide';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import type { OfficeEntry, PowerEntry } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
+import { chamberEligibility } from '../expand/eligibility.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
@@ -322,5 +327,186 @@ describe('CO statewide family', () => {
       ['independent', '2026-07-09', '17:00'],
       ['write_in', '2026-07-16', null],
     ]);
+  });
+});
+
+// The statute pass (D-941, D-942) on the merged folder data/templates/co, expanded with the
+// registered module over this family's saved state unit. Every expected value is written by hand
+// from the fragment's entries and the sections they quote.
+describe('Colorado statute pass, statewide', () => {
+  const FOLDER = join(repoRoot(), 'data', 'templates', 'co');
+  const CRS = (title: string) => `https://olls.info/crs/crs2026-title-${title}.pdf`;
+
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: FOLDER,
+      rules: coRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function entry(key: string): OfficeEntry {
+    const found = merged.template.template.statewide.find((e) => e.key === key);
+    if (found === undefined) {
+      throw new Error(`no statewide entry ${key}`);
+    }
+    return found;
+  }
+
+  function slugOf(title: string): string {
+    const found = officesOf(merged, STATE).filter((o) => o.title === title);
+    const [only] = found;
+    if (only === undefined || found.length !== 1) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    return only.slug;
+  }
+
+  function powerRows(title: string): (readonly [string, number, string | null, string | null])[] {
+    const slug = slugOf(title);
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => [p.power_id, p.relevance, p.source_url, p.quote] as const);
+  }
+
+  /** An entry's powers as rows, in the expansion's order (by power id). */
+  const asRows = (powers: readonly PowerEntry[]) =>
+    powers
+      .map((p) => [p.power, p.relevance, p.source_url, p.quote] as const)
+      .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+
+  it('the merged folder carries this fragment', async () => {
+    const text = await readTemplateFile(FOLDER);
+    expect(text).toContain('C.R.S. 24-51-206(1)');
+  });
+
+  it('statute powers carry their quotes', () => {
+    // The veto (Const. art. IV, sec. 11), and the appointment of three PERA trustees
+    // (24-51-203(1)(g)), the public utilities commission (40-2-101(1)(b)), the commissioner of
+    // insurance (10-1-104(1)), the energy and carbon management commission (34-60-104.3(2)(a)),
+    // the state land board (Const. art. IX, sec. 9(1)) and the labor department's head
+    // (24-1-121(1)).
+    expect(powerRows('Governor of Colorado').map((r) => [r[0], r[1], r[2]])).toEqual([
+      ['insurance-rate-review', 1, CRS('10')],
+      ['labor-law-enforcement', 1, CRS('24')],
+      ['oil-gas-permits', 1, CRS('34')],
+      ['pension-investment', 1, CRS('24')],
+      ['state-land-leasing', 1, CRS('00')],
+      ['state-legislation', 2, CRS('00')],
+      ['utility-rates', 1, CRS('40')],
+    ]);
+    // The Secretary supervises the elections the county clerks conduct and alone makes the
+    // election rules (1-1-107(1)(a), (2)(a)).
+    expect(powerRows('Colorado Secretary of State').map((r) => [r[0], r[1], r[2]])).toEqual([
+      ['election-administration', 2, CRS('01')],
+      ['election-rules-enforcement', 3, CRS('01')],
+    ]);
+    // The wage act among the laws the Attorney General may enforce (24-31-101(1)(i)(X)).
+    expect(powerRows('Colorado Attorney General').map((r) => [r[0], r[1], r[2]])).toEqual([
+      ['labor-law-enforcement', 2, CRS('24')],
+    ]);
+    // The Treasurer invests the state's idle money (24-36-113(1)(a)) and sits on the PERA board
+    // (24-51-203(1)(a)).
+    expect(powerRows('Colorado State Treasurer').map((r) => [r[0], r[1], r[2]])).toEqual([
+      ['pension-investment', 2, CRS('24')],
+      ['public-fund-investment', 3, CRS('24')],
+    ]);
+    // The PERA board has complete control of the fund's investment (24-51-206(1)).
+    for (const [title] of TRUSTEES) {
+      expect(
+        powerRows(title).map((r) => [r[0], r[1], r[2]]),
+        title,
+      ).toEqual([['pension-investment', 3, CRS('24')]]);
+    }
+    // Each row carries its entry's quote and source.
+    for (const [title, key] of [
+      ['Governor of Colorado', 'governor'],
+      ['Colorado Secretary of State', 'secretary-of-state'],
+      ['Colorado Attorney General', 'attorney-general'],
+      ['Colorado State Treasurer', 'state-treasurer'],
+      ['Colorado PERA Board of Trustees, School Division Trustee', 'pera-trustee-school-division'],
+    ] as const) {
+      expect(powerRows(title), key).toEqual(asRows(entry(key).powers));
+    }
+    expect(
+      powerRows('Colorado State Treasurer').find((r) => r[0] === 'public-fund-investment')?.[3],
+    ).toBe(
+      'Whenever there are moneys in the state treasury that are not immediately required to be disbursed, the state treasurer is authorized to invest the same in fixed income securities denominated in United States dollars.',
+    );
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // No section read gives the Lieutenant Governor a power an id names, and the type
+    // (statewide-executive-other) has no national default, so the office has no power rows.
+    expect(entry('lieutenant-governor').powers).toEqual([]);
+    const lieutenant = slugOf('Lieutenant Governor of Colorado');
+    expect(merged.expand.officePowers.filter((p) => p.office_key === lieutenant)).toEqual([]);
+    // The chambers keep their national defaults: the constitution gives them no power an id
+    // names beyond lawmaking (Q4 item 7).
+    expect(merged.template.template.legislature.map((c) => c.powers)).toEqual([[], []]);
+  });
+
+  it("legislators carry the constitution's qualifications", () => {
+    // Const. art. V, sec. 4 (age, citizenship, a year in the district), art. VII, sec. 6 (a
+    // qualified elector), art. XII, sec. 4 (the conviction bar) and art. V, sec. 8 (no other
+    // office). The chambers set every kind of the state's common rows, so none merges in.
+    const expected = [
+      ['min_age', '25'],
+      ['residency', 'resident of the district for the twelve months before the election'],
+      ['registered_voter', 'qualified elector'],
+      [
+        'outside_employment_ban',
+        'may not hold another office under the United States or Colorado, except attorney-at-law, notary public or in the militia',
+      ],
+      ['other', 'United States citizen'],
+      [
+        'other',
+        'not convicted of embezzlement of public moneys, bribery, perjury, solicitation of bribery or subornation of perjury',
+      ],
+    ];
+    for (const type of ['state-senate', 'state-house']) {
+      expect(
+        chamberEligibility(merged.template, type, `${STATE}|${type}`)?.map((e) => [
+          e.kind,
+          e.value,
+        ]),
+        type,
+      ).toEqual(expected);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // Const. art. IV, sec. 1(1): the executive officers' terms commence on the second Tuesday of
+    // January after the election, so the 2026 winners take office on 12 January 2027.
+    for (const key of [
+      'governor',
+      'lieutenant-governor',
+      'secretary-of-state',
+      'attorney-general',
+      'state-treasurer',
+    ]) {
+      const rule = entry(key).term_start;
+      expect(rule?.value, key).toEqual({
+        month: 1,
+        day: null,
+        nth_weekday: { n: 2, weekday: 'tue' },
+        year_offset: 1,
+      });
+      expect(rule?.citation, key).toBe('Colo. Const. art. IV, sec. 1(1)');
+      expect(rule === null ? null : termStartDate(rule.value, 2026), key).toBe('2027-01-12');
+    }
+    // Const. art. V, sec. 7 starts a legislator's term "on the convening of the first regular
+    // session" after the election, a day the assembly sets "no later than the second Wednesday of
+    // January", so no chamber has a rule; no section read fixes a PERA trustee's term start.
+    expect(merged.template.template.legislature.map((c) => c.term_start)).toEqual([null, null]);
+    expect(
+      merged.template.template.statewide
+        .filter((e) => e.office_type === 'pension-board')
+        .map((e) => e.term_start),
+    ).toEqual([null, null, null, null, null, null]);
   });
 });

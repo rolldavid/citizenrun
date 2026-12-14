@@ -1,0 +1,18 @@
+# DATA-records-daily (Massachusetts). Sessions: the rows of the Open States monthly dump of 2026-12
+# (opencivicdata_legislativesession) for 2025 to 2027, read 2026-12-09. Own source: the
+# legislature's roll-call listing, opened 2026-12-09.
+state: MA
+openstates:
+  jurisdiction: 'ocd-jurisdiction/country:us/state:ma/government'
+  sessions:
+    - id: '194th'
+      name: '194th Legislature (2025-2026)'
+      start: 2025-01-01
+      end: 2026-07-31
+own_source:
+  host: malegislature.gov
+  listing_url: 'https://malegislature.gov/Journal/House'
+  format: pdf
+  parser: null
+  reason: "pdf journals: the House journal index links each year's roll calls as one PDF"
+chambers: [ma-house, ma-senate]

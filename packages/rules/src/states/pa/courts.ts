@@ -8,14 +8,19 @@
 // 913(d)); a common pleas, Philadelphia Municipal Court or magisterial district judge candidate may
 // file in more than one party's primary (§ 910(f)); an independent or minor-party candidate files
 // nomination papers from the tenth Wednesday before the primary to the Department of State's August
-// deadline (§ 953(b) and the Department's calendars).
+// deadline (§ 953(b) and the Department's calendars). A justice or judge who seeks retention files a
+// declaration of candidacy for retention with the Secretary of the Commonwealth on or before the
+// first Monday of January of the election year (art. V, § 15(b); 42 Pa.C.S. § 3153(a)), and may
+// revoke it on or before the thirteenth Tuesday before the primary (Election Code § 978.2).
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
 import {
+  MONDAY,
   TUESDAY,
   addDays,
   isBusinessDay,
   novemberElectionDay,
   nthWeekdayOfMonth,
+  roll,
 } from '../../dates.ts';
 import type { HolidayCalendar } from '../../dates.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
@@ -67,6 +72,8 @@ const CONST =
   'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=00&div=0&chapter=5&iFrame=true';
 const TITLE_1 =
   'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=01&div=0&chapter=19&iFrame=true';
+const TITLE_42_CHAPTER_31 =
+  'https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=31&iFrame=true';
 const ELECTION_CODE = 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM';
 const CALENDARS =
   'https://www.pa.gov/content/dam/copapwp-pagov/en/dos/programs/voting-and-elections/running-for-office';
@@ -455,6 +462,64 @@ function independentTrack(office: OfficeRef, election: IsoDate, holidays: StateH
   };
 }
 
+// --- the declaration of candidacy for retention (incumbent) ---
+
+const RETENTION_DECLARATION = cite(
+  'Pa. Const. art. V, § 15(b)',
+  CONST,
+  'A justice or judge elected under section 13(a), appointed under section 13(d) or retained under this section 15(b) may file a declaration of candidacy for retention election with the officer of the Commonwealth who under law shall have supervision over elections on or before the first Monday of January of the year preceding the year in which his term of office expires.',
+);
+const RETENTION_DECLARATION_FILED = cite(
+  '42 Pa.C.S. § 3153(a)',
+  TITLE_42_CHAPTER_31,
+  'A judge elected under section 3131 (relating to selection of judicial officers for regular terms) or retained under this section may file a declaration of candidacy for retention election with the Secretary of the Commonwealth on or before the first Monday of January of the year preceding the year in which his term of office expires.',
+);
+/**
+ * The only published move of the declaration's day: in 2023 the first Monday of January was the
+ * New Year's holiday, and the Department of State's calendar gave the Friday before. No section
+ * states the move, so a moved day cites that calendar's statement of it.
+ */
+const RETENTION_DECLARATION_MOVED = cite(
+  'Department of State, 2023 Municipal Election Calendar',
+  `${CALENDARS}/election-calendars-archive/2023%20Municipal%20Election%20Calendar%20FINAL.pdf`,
+  'DECEMBER 30, 2022 On or before this day, elected judges seeking retention in 2023 must file their declarations of candidacy for retention election in the office of the SECRETARY OF THE COMMONWEALTH.',
+);
+const RETENTION_REVOKED = code(
+  '2938.2',
+  'In the event a justice or a judge had filed a declaration of candidacy for retention under the provisions of section 15 of the Constitution of the Commonwealth of Pennsylvania and thereafter, but on or before the thirteenth Tuesday preceding the primary election, revoked the declaration by notifying the Secretary of the Commonwealth in writing of the same, the Secretary of the Commonwealth shall include such office in certifications under provisions of section 905.',
+);
+
+/**
+ * The retention question's year is the year before the term expires (art. V, § 15(b)), so the
+ * declaration is due on or before the first Monday of January of the election's own year; a first
+ * Monday that is not a business day moves to the business day before, as the 2023 calendar did.
+ */
+function retentionDeclarationTrack(election: IsoDate, holidays: StateHolidays): TrackOut {
+  const year = yearOf(election);
+  const firstMonday = nthWeekdayOfMonth(year, 1, MONDAY, 1);
+  const due = roll(firstMonday, 'previous_business_day', calendarAround(firstMonday, holidays));
+  return {
+    track: 'incumbent',
+    opensOn: null,
+    closesOn: {
+      value: due,
+      citation: due === firstMonday ? RETENTION_DECLARATION : RETENTION_DECLARATION_MOVED,
+    },
+    closesTime: null,
+    petitionOpens: null,
+    petitionDue: null,
+    fee: null,
+    signatures: null,
+    alternatives: [],
+    whereToFile: { value: SECRETARY, citation: RETENTION_DECLARATION_FILED },
+    // The thirteenth Tuesday before the municipal primary.
+    withdrawalDeadline: {
+      value: addDays(municipalPrimaryDay(year), -91),
+      citation: RETENTION_REVOKED,
+    },
+  };
+}
+
 function filingTracks(
   office: OfficeRef,
   contestRef: ContestRef,
@@ -471,9 +536,11 @@ function filingTracks(
       return [partyPrimaryTrack(office, contestRef.date)];
     case 'general':
       return [independentTrack(office, contestRef.date, holidays)];
-    // A retention question names only the judge who filed the declaration (art. V, § 15(b)): no track.
+    // A retention question names only the judge who filed the declaration (art. V, § 15(b)).
     case 'retention':
-      return [];
+      return office.schedule === PA_COURT_JUDICIAL
+        ? [retentionDeclarationTrack(contestRef.date, holidays)]
+        : [];
     // The part gives no runoff and no special contest.
     case 'primary_runoff':
     case 'general_runoff':

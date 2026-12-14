@@ -9,9 +9,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { wvRules } from '@citizenrun/rules/states/wv';
 import { wvSpecialDistrictsPart } from '@citizenrun/rules/states/wv/special-districts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
@@ -395,5 +397,153 @@ describe('West Virginia special districts', () => {
         null,
       ],
     ]);
+  });
+});
+
+// D-942: the statute pass on the merged template (the folder data/templates/wv), expanded with the
+// registered West Virginia module over this family's saved units of folder a (Berkeley, Cabell,
+// Greenbrier and Kanawha counties). Every expected value is written by hand from the fragment's
+// cited statutes.
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'wv');
+const CODE = 'https://code.wvlegislature.gov/';
+const PARK_ACT_2011 =
+  'https://www.wvlegislature.gov/Bill_Status/bills_text.cfm?billdoc=HB3004%20SUB%20ENR.htm&yr=2011&sesstype=RS&i=3004';
+const PARK_ACT_2022 =
+  'https://www.wvlegislature.gov/Bill_Status/bills_text.cfm?billdoc=HB4301+ENR.htm&yr=2022&sesstype=RS&i=4301';
+
+// An office's power rows, compared sorted by power id.
+type PowerRow = [string, number, string | null, string | null];
+
+const SUPERVISOR_POWERS: readonly PowerRow[] = [
+  [
+    'public-employee-bargaining',
+    2,
+    'The supervisors may, with the approval of the State Conservation Committee, employ a secretary, technical experts and any other officers, agents and employees, permanent and temporary, either with or without compensation, as they may require and shall determine their qualifications, duties and compensation, if any.',
+    `${CODE}19-21A-7/`,
+  ],
+  [
+    'soil-water-conservation',
+    3,
+    'To carry out preventive and control measures within the district, including, but not limited to, engineering operations, methods of cultivation, the growing of vegetation, changes in use of land; drainage, irrigation, and other agricultural water management operations, or for the control and abatement of nonpoint sources of water pollution',
+    `${CODE}19-21A-8/`,
+  ],
+];
+
+const PARK_POWERS: readonly PowerRow[] = [
+  [
+    'property-tax-levy',
+    3,
+    'Annually levy on each $100 of the assessed valuation of the property taxable in the Park District, within the corporate boundaries of the City of Huntington according to the last assessment for state and county purposes, as follows: (A) On Class I property, 1.5¢; on Class II property, 3¢; on Class IV property, 6¢. The Park Board may levy a lesser amount, in which case the above levies shall be reduced proportionately.',
+    PARK_ACT_2011,
+  ],
+  [
+    'public-employee-bargaining',
+    3,
+    'Employ persons as, in its opinion, may be necessary for the establishment, construction, improvement, extension, development, maintenance, operation or management of the property under its control, at wages, salaries or fees as it considers proper, and the Park Board shall have full control of all employees;',
+    PARK_ACT_2011,
+  ],
+];
+
+type PayRow = [string | null, number | null, string | null, number | null, string | null];
+
+describe('West Virginia statute pass, special-district', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: wvRules,
+      units: await loadPilotUnits(join(FIXTURES, 'a')),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function powersOf(jurisdictionKey: string): PowerRow[][] {
+    return officesOf(merged, jurisdictionKey).map((office) =>
+      merged.expand.officePowers
+        .filter((p) => p.office_key === office.slug)
+        .map((p): PowerRow => [p.power_id, p.relevance, p.quote, p.source_url])
+        .sort((x, y) => (x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : 0)),
+    );
+  }
+
+  function payOf(jurisdictionKey: string): PayRow[] {
+    return officesOf(merged, jurisdictionKey).map((office): PayRow => [
+      office.pay_kind,
+      office.pay_amount_cents,
+      office.pay_period,
+      office.pay_max_cents,
+      office.pay_max_period,
+    ]);
+  }
+
+  function entriesOf(blockKey: string) {
+    const block = merged.template.template.special_districts.find((b) => b.key === blockKey);
+    return block?.offices ?? [];
+  }
+
+  it('statute powers carry their quotes', () => {
+    // 19-21A-8(3) and 19-21A-7(d): the supervisors' list replaces the type's default, which it
+    // carries (soil-water-conservation, 3) now with its quote; hiring needs the State Conservation
+    // Committee's approval, so it is shared (2). Capitol serves Kanawha alone, Guyan six counties.
+    const c = CONSERVATION;
+    expect(powersOf(c.capitol)).toEqual([SUPERVISOR_POWERS]);
+    expect(powersOf(c.guyan)).toEqual([1, 2, 3, 4, 5, 6].map(() => SUPERVISOR_POWERS));
+    expect(powersOf(c.easternPanhandle)).toEqual([1, 2, 3].map(() => SUPERVISOR_POWERS));
+    expect(powersOf(c.greenbrierValley)).toEqual([1, 2, 3].map(() => SUPERVISOR_POWERS));
+    // 1925 Acts ch. 26, §§ 6(b)(10) and 7(a)(5), as reenacted in 2011: special-district-other has
+    // no default, so these rows are the commissioners' only powers.
+    expect(powersOf(PARK_DISTRICT)).toEqual([1, 2, 3].map(() => PARK_POWERS));
+    // A placeholder of a type with no default gets no power row.
+    expect(powersOf(GREENBRIER_VALLEY_EDC)).toEqual([[]]);
+  });
+
+  it('terms start as the law says', () => {
+    // 19-21A-6(b): supervisors' terms "begin on July 1, next following the primary election at
+    // which they were elected", the May primary of the same year.
+    const supervisors = entriesOf('guyan-conservation-district');
+    expect(supervisors).toHaveLength(6);
+    for (const entry of supervisors) {
+      expect(entry.term_start, entry.key).toEqual({
+        value: { month: 7, day: 1, nth_weekday: null, year_offset: 0 },
+        source_url: `${CODE}19-21A-6/`,
+        quote:
+          'The provisions of §3-1-1 et seq. of this code apply to the election of supervisors, and the terms of such members shall begin on July 1, next following the primary election at which they were elected',
+        citation: 'W. Va. Code § 19-21A-6(b)',
+      });
+    }
+    const [first] = supervisors;
+    if (first?.term_start) {
+      expect(termStartDate(first.term_start.value, 2026)).toBe('2026-07-01');
+      expect(termStartDate(first.term_start.value, 2028)).toBe('2028-07-01');
+    }
+    // The park district's act (as reenacted in 2011 and amended in 2022) fixes six-year terms
+    // but no day a term begins.
+    const park = entriesOf('greater-huntington-park-and-recreation-district');
+    expect(park).toHaveLength(3);
+    for (const entry of park) {
+      expect(entry.term_start, entry.key).toBeNull();
+    }
+  });
+
+  it('school and district pay and ceilings', () => {
+    // 1925 Acts ch. 26, § 2(d), as amended in 2022: "Commissioners may receive no compensation".
+    expect(payOf(PARK_DISTRICT)).toEqual(
+      [1, 2, 3].map((): PayRow => ['none', 0, 'year', null, null]),
+    );
+    for (const entry of entriesOf('greater-huntington-park-and-recreation-district')) {
+      expect(entry.pay, entry.key).toMatchObject({ kind: 'none', source_url: PARK_ACT_2022 });
+    }
+    // 19-21A-7(c): a per diem "of not more than $150 nor less than $30", its rate set by the state
+    // committee, not the board. No statute amount, so the supervisors' pay is not known yet, and no
+    // West Virginia statute pay file holds the per-day maximum, so no maximum column is written.
+    expect(payOf(CONSERVATION.capitol)).toEqual([[null, null, null, null, null]]);
+    expect(payOf(CONSERVATION.guyan)).toEqual(
+      [1, 2, 3, 4, 5, 6].map((): PayRow => [null, null, null, null, null]),
+    );
+    for (const entry of entriesOf('guyan-conservation-district')) {
+      expect(entry.pay, entry.key).toBeNull();
+    }
   });
 });

@@ -1,0 +1,11 @@
+{
+  "url": "https://voteidaho.gov/data-and-dashboards/voter-registration-totals/",
+  "fetchedAt": "2026-12-09T22:46:45.162Z",
+  "sha256": "977fff20102ce160e3d3a9b4eafdfcc29a9e6217ff52ab95aa91829fab9e1665",
+  "contentType": "text/html",
+  "originalSha256": "dcb8ae17a9f25fb96862a2f800e64301bbe87b4ba9a960c923549c315f28cfd9",
+  "transformations": [
+    "the page's DOM as the pipeline's browser path rendered it (one development read, headless Chromium, the pipeline's user agent), after choosing the congressional grouping and pressing Load Data",
+    "kept the table element and dropped everything else"
+  ]
+}

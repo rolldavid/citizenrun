@@ -65,7 +65,12 @@ special_districts:
         schedule: 'ms_district_levee'
         track_set: 'ms_district_levee_petition'
         partisan: null
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+            quote: 'the Legislature, by the act imposing said tax, shall authorize said levee boards to fix the annual rate of taxation per acre within the limits aforesaid, and thereby require said levee boards, whenever a reduction is made by them in their other taxes, to make a proportionate reduction in the acreage tax hereinbefore mentioned'
+            citation: 'Miss. Const. 1890, Art. 11, section 236'
         pay: null
         pay_range: null
         benefits: null
@@ -109,7 +114,12 @@ special_districts:
         schedule: 'ms_district_levee'
         track_set: 'ms_district_levee_petition'
         partisan: null
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+            quote: 'the Legislature, by the act imposing said tax, shall authorize said levee boards to fix the annual rate of taxation per acre within the limits aforesaid, and thereby require said levee boards, whenever a reduction is made by them in their other taxes, to make a proportionate reduction in the acreage tax hereinbefore mentioned'
+            citation: 'Miss. Const. 1890, Art. 11, section 236'
         pay: null
         pay_range: null
         benefits: null
@@ -152,7 +162,12 @@ special_districts:
         schedule: 'ms_district_levee'
         track_set: 'ms_district_levee_petition'
         partisan: null
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+            quote: 'the Legislature, by the act imposing said tax, shall authorize said levee boards to fix the annual rate of taxation per acre within the limits aforesaid, and thereby require said levee boards, whenever a reduction is made by them in their other taxes, to make a proportionate reduction in the acreage tax hereinbefore mentioned'
+            citation: 'Miss. Const. 1890, Art. 11, section 236'
         pay: null
         pay_range: null
         benefits: null
@@ -195,7 +210,12 @@ special_districts:
         schedule: 'ms_district_levee'
         track_set: 'ms_district_levee_petition'
         partisan: null
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+            quote: 'the Legislature, by the act imposing said tax, shall authorize said levee boards to fix the annual rate of taxation per acre within the limits aforesaid, and thereby require said levee boards, whenever a reduction is made by them in their other taxes, to make a proportionate reduction in the acreage tax hereinbefore mentioned'
+            citation: 'Miss. Const. 1890, Art. 11, section 236'
         pay: null
         pay_range: null
         benefits: null
@@ -238,7 +258,12 @@ special_districts:
         schedule: 'ms_district_levee'
         track_set: 'ms_district_levee_petition'
         partisan: null
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+            quote: 'the Legislature, by the act imposing said tax, shall authorize said levee boards to fix the annual rate of taxation per acre within the limits aforesaid, and thereby require said levee boards, whenever a reduction is made by them in their other taxes, to make a proportionate reduction in the acreage tax hereinbefore mentioned'
+            citation: 'Miss. Const. 1890, Art. 11, section 236'
         pay: null
         pay_range: null
         benefits: null
@@ -299,7 +324,17 @@ special_districts:
           source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
           quote: 'This election year, the Yazoo-Mississippi Delta Levee District party nominees and independent candidates will qualify for election no later than January 12, 2024. Primary elections will be held on March 12, 2024. Section 8, Ch.12, Laws of 1928.'
           citation: 'Section 8, Chapter 12, Laws of 1928, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+            quote: 'the Legislature, by the act imposing said tax, shall authorize said levee boards to fix the annual rate of taxation per acre within the limits aforesaid, and thereby require said levee boards, whenever a reduction is made by them in their other taxes, to make a proportionate reduction in the acreage tax hereinbefore mentioned'
+            citation: 'Miss. Const. 1890, Art. 11, section 236'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2002/html/SB/2500-2599/SB2542SG.htm'
+            quote: 'The salaries or compensation of the president of the board and all employees shall be fixed by the board at such amounts and within such limits as, in the opinion of the board, shall be proper for the services rendered.'
+            citation: 'Section 2, Chapter 170, Laws of 1922, as amended by S.B. 2542, 2002 Regular Session'
         pay: null
         pay_range: null
         benefits: null
@@ -345,7 +380,17 @@ special_districts:
           source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
           quote: 'This election year, the Yazoo-Mississippi Delta Levee District party nominees and independent candidates will qualify for election no later than January 12, 2024. Primary elections will be held on March 12, 2024. Section 8, Ch.12, Laws of 1928.'
           citation: 'Section 8, Chapter 12, Laws of 1928, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+            quote: 'the Legislature, by the act imposing said tax, shall authorize said levee boards to fix the annual rate of taxation per acre within the limits aforesaid, and thereby require said levee boards, whenever a reduction is made by them in their other taxes, to make a proportionate reduction in the acreage tax hereinbefore mentioned'
+            citation: 'Miss. Const. 1890, Art. 11, section 236'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2002/html/SB/2500-2599/SB2542SG.htm'
+            quote: 'The salaries or compensation of the president of the board and all employees shall be fixed by the board at such amounts and within such limits as, in the opinion of the board, shall be proper for the services rendered.'
+            citation: 'Section 2, Chapter 170, Laws of 1922, as amended by S.B. 2542, 2002 Regular Session'
         pay: null
         pay_range: null
         benefits: null
@@ -391,7 +436,17 @@ special_districts:
           source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
           quote: 'This election year, the Yazoo-Mississippi Delta Levee District party nominees and independent candidates will qualify for election no later than January 12, 2024. Primary elections will be held on March 12, 2024. Section 8, Ch.12, Laws of 1928.'
           citation: 'Section 8, Chapter 12, Laws of 1928, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+            quote: 'the Legislature, by the act imposing said tax, shall authorize said levee boards to fix the annual rate of taxation per acre within the limits aforesaid, and thereby require said levee boards, whenever a reduction is made by them in their other taxes, to make a proportionate reduction in the acreage tax hereinbefore mentioned'
+            citation: 'Miss. Const. 1890, Art. 11, section 236'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2002/html/SB/2500-2599/SB2542SG.htm'
+            quote: 'The salaries or compensation of the president of the board and all employees shall be fixed by the board at such amounts and within such limits as, in the opinion of the board, shall be proper for the services rendered.'
+            citation: 'Section 2, Chapter 170, Laws of 1922, as amended by S.B. 2542, 2002 Regular Session'
         pay: null
         pay_range: null
         benefits: null
@@ -437,7 +492,17 @@ special_districts:
           source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
           quote: 'This election year, the Yazoo-Mississippi Delta Levee District party nominees and independent candidates will qualify for election no later than January 12, 2024. Primary elections will be held on March 12, 2024. Section 8, Ch.12, Laws of 1928.'
           citation: 'Section 8, Chapter 12, Laws of 1928, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+            quote: 'the Legislature, by the act imposing said tax, shall authorize said levee boards to fix the annual rate of taxation per acre within the limits aforesaid, and thereby require said levee boards, whenever a reduction is made by them in their other taxes, to make a proportionate reduction in the acreage tax hereinbefore mentioned'
+            citation: 'Miss. Const. 1890, Art. 11, section 236'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2002/html/SB/2500-2599/SB2542SG.htm'
+            quote: 'The salaries or compensation of the president of the board and all employees shall be fixed by the board at such amounts and within such limits as, in the opinion of the board, shall be proper for the services rendered.'
+            citation: 'Section 2, Chapter 170, Laws of 1922, as amended by S.B. 2542, 2002 Regular Session'
         pay: null
         pay_range: null
         benefits: null
@@ -483,7 +548,17 @@ special_districts:
           source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
           quote: 'This election year, the Yazoo-Mississippi Delta Levee District party nominees and independent candidates will qualify for election no later than January 12, 2024. Primary elections will be held on March 12, 2024. Section 8, Ch.12, Laws of 1928.'
           citation: 'Section 8, Chapter 12, Laws of 1928, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+            quote: 'the Legislature, by the act imposing said tax, shall authorize said levee boards to fix the annual rate of taxation per acre within the limits aforesaid, and thereby require said levee boards, whenever a reduction is made by them in their other taxes, to make a proportionate reduction in the acreage tax hereinbefore mentioned'
+            citation: 'Miss. Const. 1890, Art. 11, section 236'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2002/html/SB/2500-2599/SB2542SG.htm'
+            quote: 'The salaries or compensation of the president of the board and all employees shall be fixed by the board at such amounts and within such limits as, in the opinion of the board, shall be proper for the services rendered.'
+            citation: 'Section 2, Chapter 170, Laws of 1922, as amended by S.B. 2542, 2002 Regular Session'
         pay: null
         pay_range: null
         benefits: null
@@ -529,7 +604,17 @@ special_districts:
           source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
           quote: 'This election year, the Yazoo-Mississippi Delta Levee District party nominees and independent candidates will qualify for election no later than January 12, 2024. Primary elections will be held on March 12, 2024. Section 8, Ch.12, Laws of 1928.'
           citation: 'Section 8, Chapter 12, Laws of 1928, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+            quote: 'the Legislature, by the act imposing said tax, shall authorize said levee boards to fix the annual rate of taxation per acre within the limits aforesaid, and thereby require said levee boards, whenever a reduction is made by them in their other taxes, to make a proportionate reduction in the acreage tax hereinbefore mentioned'
+            citation: 'Miss. Const. 1890, Art. 11, section 236'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2002/html/SB/2500-2599/SB2542SG.htm'
+            quote: 'The salaries or compensation of the president of the board and all employees shall be fixed by the board at such amounts and within such limits as, in the opinion of the board, shall be proper for the services rendered.'
+            citation: 'Section 2, Chapter 170, Laws of 1922, as amended by S.B. 2542, 2002 Regular Session'
         pay: null
         pay_range: null
         benefits: null
@@ -575,7 +660,17 @@ special_districts:
           source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
           quote: 'This election year, the Yazoo-Mississippi Delta Levee District party nominees and independent candidates will qualify for election no later than January 12, 2024. Primary elections will be held on March 12, 2024. Section 8, Ch.12, Laws of 1928.'
           citation: 'Section 8, Chapter 12, Laws of 1928, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+            quote: 'the Legislature, by the act imposing said tax, shall authorize said levee boards to fix the annual rate of taxation per acre within the limits aforesaid, and thereby require said levee boards, whenever a reduction is made by them in their other taxes, to make a proportionate reduction in the acreage tax hereinbefore mentioned'
+            citation: 'Miss. Const. 1890, Art. 11, section 236'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2002/html/SB/2500-2599/SB2542SG.htm'
+            quote: 'The salaries or compensation of the president of the board and all employees shall be fixed by the board at such amounts and within such limits as, in the opinion of the board, shall be proper for the services rendered.'
+            citation: 'Section 2, Chapter 170, Laws of 1922, as amended by S.B. 2542, 2002 Regular Session'
         pay: null
         pay_range: null
         benefits: null
@@ -621,7 +716,17 @@ special_districts:
           source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
           quote: 'This election year, the Yazoo-Mississippi Delta Levee District party nominees and independent candidates will qualify for election no later than January 12, 2024. Primary elections will be held on March 12, 2024. Section 8, Ch.12, Laws of 1928.'
           citation: 'Section 8, Chapter 12, Laws of 1928, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+            quote: 'the Legislature, by the act imposing said tax, shall authorize said levee boards to fix the annual rate of taxation per acre within the limits aforesaid, and thereby require said levee boards, whenever a reduction is made by them in their other taxes, to make a proportionate reduction in the acreage tax hereinbefore mentioned'
+            citation: 'Miss. Const. 1890, Art. 11, section 236'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2002/html/SB/2500-2599/SB2542SG.htm'
+            quote: 'The salaries or compensation of the president of the board and all employees shall be fixed by the board at such amounts and within such limits as, in the opinion of the board, shall be proper for the services rendered.'
+            citation: 'Section 2, Chapter 170, Laws of 1922, as amended by S.B. 2542, 2002 Regular Session'
         pay: null
         pay_range: null
         benefits: null
@@ -667,7 +772,17 @@ special_districts:
           source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
           quote: 'This election year, the Yazoo-Mississippi Delta Levee District party nominees and independent candidates will qualify for election no later than January 12, 2024. Primary elections will be held on March 12, 2024. Section 8, Ch.12, Laws of 1928.'
           citation: 'Section 8, Chapter 12, Laws of 1928, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+            quote: 'the Legislature, by the act imposing said tax, shall authorize said levee boards to fix the annual rate of taxation per acre within the limits aforesaid, and thereby require said levee boards, whenever a reduction is made by them in their other taxes, to make a proportionate reduction in the acreage tax hereinbefore mentioned'
+            citation: 'Miss. Const. 1890, Art. 11, section 236'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2002/html/SB/2500-2599/SB2542SG.htm'
+            quote: 'The salaries or compensation of the president of the board and all employees shall be fixed by the board at such amounts and within such limits as, in the opinion of the board, shall be proper for the services rendered.'
+            citation: 'Section 2, Chapter 170, Laws of 1922, as amended by S.B. 2542, 2002 Regular Session'
         pay: null
         pay_range: null
         benefits: null
@@ -713,7 +828,17 @@ special_districts:
           source_url: 'https://www.sos.ms.gov/content/documents/elections/2024%20Candidate%20Qualifying%20Guide.pdf'
           quote: 'This election year, the Yazoo-Mississippi Delta Levee District party nominees and independent candidates will qualify for election no later than January 12, 2024. Primary elections will be held on March 12, 2024. Section 8, Ch.12, Laws of 1928.'
           citation: 'Section 8, Chapter 12, Laws of 1928, as the Secretary of State’s 2024 Candidate Qualifying Guide applies it'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://sos.ms.gov/content/documents/ed_pubs/pubs/Mississippi_Constitution.pdf'
+            quote: 'the Legislature, by the act imposing said tax, shall authorize said levee boards to fix the annual rate of taxation per acre within the limits aforesaid, and thereby require said levee boards, whenever a reduction is made by them in their other taxes, to make a proportionate reduction in the acreage tax hereinbefore mentioned'
+            citation: 'Miss. Const. 1890, Art. 11, section 236'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2002/html/SB/2500-2599/SB2542SG.htm'
+            quote: 'The salaries or compensation of the president of the board and all employees shall be fixed by the board at such amounts and within such limits as, in the opinion of the board, shall be proper for the services rendered.'
+            citation: 'Section 2, Chapter 170, Laws of 1922, as amended by S.B. 2542, 2002 Regular Session'
         pay: null
         pay_range: null
         benefits: null

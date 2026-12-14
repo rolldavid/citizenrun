@@ -1,0 +1,116 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-27 00:12:29.534815+00",
+      "2026-10-27 00:12:29.534834+00",
+      "{}",
+      "ocd-vote/f29c7b98-785d-4341-9788-3cbc9c20f78b",
+      "188",
+      "Acceptance of the report of the committee of conference",
+      "{}",
+      "2026-06-04",
+      "pass",
+      "ocd-bill/8b5cc6ee-cf93-4f97-a762-2f5424729300",
+      null,
+      "88ad3f15-bf8e-4ff3-b28b-d75399ee07be",
+      "ocd-organization/1a75ab3a-669b-43fe-ac8d-31a2d6923d9a",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "6455cad0-0fd8-40e1-8cae-0f95d8a5f894",
+        "yes",
+        "37",
+        "ocd-vote/f29c7b98-785d-4341-9788-3cbc9c20f78b"
+      ],
+      [
+        "ca3f0d85-24ce-4b35-b1de-69c17bc3ff2d",
+        "no",
+        "3",
+        "ocd-vote/f29c7b98-785d-4341-9788-3cbc9c20f78b"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-06-02 23:39:24.718168+00",
+      "2026-11-20 00:10:03.453272+00",
+      "{}",
+      "ocd-bill/8b5cc6ee-cf93-4f97-a762-2f5424729300",
+      "H 5470",
+      "An Act making appropriations for the fiscal year 2026 to provide for supplementing certain existing appropriations and for certain other activities and projects",
+      "{bill}",
+      "{}",
+      "ocd-organization/ca38ad9c-c3d5-4c4f-bc2f-d885218ed802",
+      "88ad3f15-bf8e-4ff3-b28b-d75399ee07be",
+      "2026-06-02",
+      "2026-06-12",
+      "Signed by the Governor, Chapter 101 of the Acts of 2026",
+      "2026-06-04",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "ee3b6e88-7a92-410d-b5f5-961cdf36253c",
+        "Bill Text",
+        "",
+        "ocd-bill/8b5cc6ee-cf93-4f97-a762-2f5424729300",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

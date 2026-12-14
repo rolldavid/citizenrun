@@ -8,10 +8,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { paRules } from '@citizenrun/rules/states/pa';
 import { paCourtsPart } from '@citizenrun/rules/states/pa/courts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { parseYaml } from '../../lib/yaml.ts';
 import { FAMILY_OFFICE_TYPES } from '../../templates/families.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import { StateTemplateSchema } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries, validateTemplateText } from '../../templates/validate.ts';
@@ -471,6 +476,176 @@ describe('Pennsylvania courts family', () => {
     // schedule would elect a seat more often than its term, so no year is guessed (D-923).
     for (const o of officesOf(run, 'state:PA')) {
       expect(electionsOf(run, o.slug), o.title).toEqual([]);
+    }
+  });
+});
+
+// The statute pass over the merged template (data/templates/pa) with the registered module,
+// expanded over the family's saved units (Allegheny, the Fifth Judicial District alone, and Snyder,
+// of the Seventeenth with Union). Every expected value is written by hand from the fragment and the
+// sections it cites (42 Pa.C.S. §§ 722, 901, 911, 1123, 9721; the Landlord and Tenant Act of 1951,
+// § 513).
+describe('Pennsylvania statute pass, court', () => {
+  const TITLE_42 = (chapter: number) =>
+    `https://www.palegis.us/statutes/consolidated/view-statute?txtType=HTM&ttl=42&div=0&chapter=${String(chapter)}&iFrame=true`;
+  const LANDLORD_TENANT = 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1951/0/0020..HTM';
+  const COMMON_PLEAS_POWERS = [
+    ['bail-and-sentencing', 3, '42 Pa.C.S. § 9721(a)', TITLE_42(97)],
+    ['housing-court', 2, 'Landlord and Tenant Act of 1951, § 513(b)', LANDLORD_TENANT],
+  ];
+
+  let merged: StateTemplate;
+  let statute: PilotRun;
+
+  beforeAll(async () => {
+    const template = join(repoRoot(), 'data', 'templates', 'pa');
+    merged = StateTemplateSchema.parse(parseYaml(await readTemplateFile(template), 'pa.yaml'));
+    statute = await runPilotExpansion({
+      templatePath: template,
+      rules: paRules,
+      units: await loadPilotUnits(UNITS),
+      today: '2026-12-07',
+      now: new Date('2026-12-07T12:00:00.000Z'),
+    });
+  }, 120_000);
+
+  function entry(key: string): OfficeEntry {
+    const all = [...merged.statewide, ...merged.government_types.flatMap((t) => t.offices)];
+    const found = all.find((e) => e.key === key && COURT_TYPES.has(e.office_type));
+    if (found === undefined) {
+      throw new Error(`no court entry ${key}`);
+    }
+    return found;
+  }
+
+  function office(jurisdictionKey: string, title: string) {
+    const found = officesOf(statute, jurisdictionKey).filter((o) => o.title === title);
+    const [one] = found;
+    if (one === undefined || found.length !== 1) {
+      throw new Error(`expected one office ${title}, got ${String(found.length)}`);
+    }
+    return one;
+  }
+
+  const powersOf = (e: OfficeEntry) =>
+    e.powers.map((p) => [p.power, p.relevance, p.citation, p.source_url]);
+
+  it('statute powers carry their quotes', () => {
+    // Every court of common pleas sentences (§ 9721(a)) and hears the landlord-tenant appeals
+    // (Landlord and Tenant Act of 1951, § 513(b)); the Philadelphia Municipal Court fixes bail and
+    // decides the city's landlord-tenant matters (§ 1123(a)(5), (3)); the Supreme Court reviews
+    // death sentences on direct appeal (§ 722(4)). The Superior and Commonwealth Courts keep none:
+    // no power id names their appellate review.
+    const commonPleas = merged.statewide.filter((e) => e.key.startsWith('common-pleas-court-'));
+    expect(commonPleas).toHaveLength(60);
+    for (const e of commonPleas) {
+      expect(powersOf(e), e.key).toEqual(COMMON_PLEAS_POWERS);
+    }
+    expect(powersOf(entry('philadelphia-municipal-court'))).toEqual([
+      ['bail-and-sentencing', 3, '42 Pa.C.S. § 1123(a)(5)', TITLE_42(11)],
+      ['housing-court', 2, '42 Pa.C.S. § 1123(a)(3)', TITLE_42(11)],
+    ]);
+    expect(powersOf(entry('supreme-court'))).toEqual([
+      ['bail-and-sentencing', 2, '42 Pa.C.S. § 722(4)', TITLE_42(7)],
+    ]);
+    expect(entry('superior-court').powers).toEqual([]);
+    expect(entry('commonwealth-court').powers).toEqual([]);
+    // A placeholder entry's offices carry no powers (PIPE-expand), so none is written on it.
+    expect(entry('magisterial-district-judge').powers).toEqual([]);
+
+    // The expansion writes each entry's rows with its quote and source, in place of the defaults.
+    for (const [title, key] of [
+      ['Judge of the Court of Common Pleas of Allegheny County', 'common-pleas-court-5'],
+      ['Justice of the Supreme Court of Pennsylvania', 'supreme-court'],
+    ] as const) {
+      const slug = office('state:PA', title).slug;
+      const rows = statute.expand.officePowers.filter((p) => p.office_key === slug);
+      expect(
+        rows.map((p) => [p.power_id, p.relevance, p.quote, p.source_url]),
+        key,
+      ).toEqual(entry(key).powers.map((p) => [p.power, p.relevance, p.quote, p.source_url]));
+      for (const row of rows) {
+        expect(row.quote, key).not.toBeNull();
+      }
+    }
+    // The Superior Court has no default (data/relevance-defaults.yaml) and no statute power.
+    const superior = office('state:PA', 'Judge of the Superior Court of Pennsylvania').slug;
+    expect(statute.expand.officePowers.filter((p) => p.office_key === superior)).toEqual([]);
+  });
+
+  it('trial courts sit on their county unions', () => {
+    // 42 Pa.C.S. § 901(a): "Seventeenth.--Counties of Snyder and Union."; § 911(a): two judges.
+    expect(merged.county_sets.find((s) => s.id === 'court-district-17')?.counties).toEqual([
+      '42109',
+      '42119',
+    ]);
+    const judges = office(
+      'state:PA',
+      'Judge of the Court of Common Pleas of the Seventeenth Judicial District',
+    );
+    expect([
+      judges.office_type_id,
+      judges.seats,
+      judges.term_years,
+      judges.partisan,
+      judges.district_key,
+    ]).toEqual(['trial-judge', 2, 10, true, 'county_union:PA:court-district-17']);
+    expect(
+      statute.expand.districts.find((d) => d.source_key === 'county_union:PA:court-district-17'),
+    ).toBeDefined();
+    // The union's judges carry the entry's statute powers.
+    expect(
+      statute.expand.officePowers
+        .filter((p) => p.office_key === judges.slug)
+        .map((p) => [p.power_id, p.relevance, p.source_url]),
+    ).toEqual(COMMON_PLEAS_POWERS.map(([power, relevance, , url]) => [power, relevance, url]));
+  });
+
+  it('courts of one county are county offices', () => {
+    // The magisterial district judges are elected in the county's magisterial districts (42 Pa.C.S.
+    // § 1511): the county government type's placeholder entry, on the county's own district.
+    for (const [key, name, district] of [
+      [ALLEGHENY, 'Allegheny', 'tiger:county:42003'],
+      [SNYDER, 'Snyder', 'tiger:county:42109'],
+    ] as const) {
+      const judge = office(key, `${name} County Magisterial District Judge`);
+      expect([judge.office_type_id, judge.seats, judge.placeholder, judge.district_key]).toEqual([
+        'justice-of-the-peace',
+        1,
+        true,
+        district,
+      ]);
+      // A one-county judicial district's court of common pleas is the state's entry on a union of
+      // that one county, never a second county office.
+      expect(
+        officesOf(statute, key).filter((o) => o.office_type_id === 'trial-judge'),
+        key,
+      ).toEqual([]);
+    }
+    expect(merged.county_sets.find((s) => s.id === 'court-district-5')?.counties).toEqual([
+      '42003',
+    ]);
+  });
+
+  it('a court term start is written only where a section fixes it', () => {
+    // Pa. Const. art. V, §§ 13 and 15 and 42 Pa.C.S. §§ 3131, 3132, 3152 and 3153 fix the election
+    // ("the municipal election next preceding the commencement of their respective terms") and the
+    // ten- and six-year terms, never the day a term begins: no court entry has a term start.
+    for (const e of [
+      ...merged.statewide.filter((s) => COURT_TYPES.has(s.office_type)),
+      entry('magisterial-district-judge'),
+    ]) {
+      expect(e.term_start, e.key).toBeNull();
+    }
+  });
+
+  it('a retention question has no contest without an anchored year', () => {
+    // Every appellate and common pleas seat is retained or elected at an odd year's municipal
+    // election that follows the judge's own ten-year term, which no cited source gives (D-923).
+    const courts = officesOf(statute, 'state:PA').filter((o) => COURT_TYPES.has(o.office_type_id));
+    expect(courts).toHaveLength(5);
+    for (const o of courts) {
+      expect(electionsOf(statute, o.slug), o.title).toEqual([]);
     }
   });
 });

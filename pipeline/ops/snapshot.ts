@@ -1,6 +1,7 @@
 // PIPE-ops-snapshot: `pnpm pipeline ops-snapshot [--dry-run]` (D-986). Reads only the home and the
-// checkout, never makes a request, and writes `reports/ops/<stamp>.json` then
-// `reports/ops/latest.json`. A missing input gives its part null ("not known yet").
+// checkout (the host modes of D-1005 among them), never makes a request, and writes
+// `reports/ops/<stamp>.json` then `reports/ops/latest.json`. A missing input gives its part null
+// ("not known yet").
 import { join } from 'node:path';
 import {
   BLOCKER_KINDS,
@@ -21,8 +22,10 @@ import { BucketJsonError, bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 import { loadOwnerSaves } from '../lib/data-files-owner-saves.ts';
 import { loadSnapshotSources, loadSources } from '../lib/data-files.ts';
+import { HostModesFileSchema } from '../lib/fetch/host-modes.ts';
 import { HostRegistrySchema, readQueue } from '../lib/fetch/hosts.ts';
 import type { HostRegistryFile } from '../lib/fetch/hosts.ts';
+import type { HostModes } from '../lib/fetch/modes.ts';
 import { FreshnessReportSchema } from '../lib/freshness.ts';
 import type { FreshnessReport } from '../lib/freshness.ts';
 import { NdjsonLineError, readNdjsonGz } from '../lib/ndjson.ts';
@@ -265,6 +268,12 @@ export async function buildOpsSnapshot(
     (key) => ctx.bucket.getJson(key, HostRegistrySchema),
     'host_registry',
   );
+  const hostModes: HostModes | null = await readJson(
+    ctx,
+    bucketKeys.browserHostModes(),
+    (key) => ctx.bucket.getJson(key, HostModesFileSchema),
+    'host_modes',
+  );
   const ownerSaves = await ctx.bucket.readIndexFile(
     bucketKeys.ownerSavesIndex(),
     OwnerSavesIndexSchema,
@@ -280,6 +289,7 @@ export async function buildOpsSnapshot(
     crawlReports: await crawlReports(ctx),
     crawlHosts: await crawlHostCounts(ctx),
     hostRegistry,
+    hostModes,
     fetchQueues: await fetchQueueCounts(ctx.bucket),
     coverage: coverage?.stats ?? null,
     ownerItems,

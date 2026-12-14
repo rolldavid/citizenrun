@@ -1,9 +1,10 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { GuardResult } from '@/lib/navigation';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 
 import { agreementsNeeded, buildShell, guardSessionOf, systemScreenFor } from './root.build';
+import { markContinued, resetSuspensionVisit } from './suspension-visit';
 
 vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
 vi.mock('expo-constants', () => ({
@@ -51,6 +52,83 @@ describe('systemScreenFor', () => {
       systemScreenFor({ ...base, minorEnded: true, guard: { kind: 'system', screen: 'update' } }),
     ).toBe('update');
     expect(systemScreenFor({ ...base, guard: { kind: 'redirect', to: '/welcome' } })).toBeNull();
+  });
+});
+
+describe('the suspended screen and banner', () => {
+  const SUSPENSION = { reason: 'spam', since: '2027-02-01T00:00:00.000Z' } as const;
+  const base = { upgradeBlocked: false, guard: STAY, minorEnded: false, path: '/' };
+
+  function suspendedMe() {
+    return fixtureMe({ status: 'suspended', suspension: SUSPENSION });
+  }
+
+  afterEach(() => {
+    resetSuspensionVisit();
+  });
+
+  it('a suspended account sees the screen first, then the banner', () => {
+    const me = suspendedMe();
+    const session = guardSessionOf('present', me);
+    const first = systemScreenFor({ ...base, me });
+    expect(first).toBe('suspended');
+    expect(
+      buildShell({ path: '/', system: first, session, me, unreadActivity: 0 }).suspended,
+    ).toEqual(SUSPENSION);
+
+    markContinued(me.id);
+    const after = systemScreenFor({ ...base, me });
+    expect(after).toBeNull();
+    const shell = buildShell({ path: '/', system: after, session, me, unreadActivity: 0 });
+    expect(shell.suspended).toEqual(SUSPENSION);
+    expect(shell.mode).toBe('app');
+    expect(shell.active).toBe('home');
+  });
+
+  it('an active account has neither', () => {
+    const me = fixtureMe();
+    expect(systemScreenFor({ ...base, me })).toBeNull();
+    expect(
+      buildShell({
+        path: '/',
+        system: null,
+        session: guardSessionOf('present', me),
+        me,
+        unreadActivity: 0,
+      }).suspended,
+    ).toBeNull();
+  });
+
+  it('the update screen wins over the suspension', () => {
+    const me = suspendedMe();
+    expect(systemScreenFor({ ...base, me, upgradeBlocked: true })).toBe('update');
+    expect(systemScreenFor({ ...base, me, minorEnded: true })).toBe('adultsOnly');
+  });
+
+  it('the agreements screen wins over the suspension', () => {
+    const me = fixtureMe({
+      status: 'suspended',
+      suspension: SUSPENSION,
+      consents: { ...fixtureMe().consents, needed: ['terms'] },
+    });
+    expect(systemScreenFor({ ...base, me })).toBe('agreements');
+    // Agreeing leaves the suspended screen next.
+    expect(systemScreenFor({ ...base, me: suspendedMe() })).toBe('suspended');
+  });
+
+  it('the suspended screen takes the bare shell', () => {
+    const me = suspendedMe();
+    for (const path of ['/', '/settings', '/explore']) {
+      const shell = buildShell({
+        path,
+        system: 'suspended',
+        session: guardSessionOf('present', me),
+        me,
+        unreadActivity: 0,
+      });
+      expect(shell.mode).toBe('bare');
+      expect(shell.active).toBeNull();
+    }
   });
 });
 

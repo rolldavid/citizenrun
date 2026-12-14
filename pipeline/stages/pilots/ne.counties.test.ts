@@ -9,9 +9,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { neRules } from '@citizenrun/rules/states/ne';
 import { NE_COUNTY_PARTISAN, neCountiesPart } from '@citizenrun/rules/states/ne/counties';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
 import type { StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
@@ -328,6 +330,191 @@ describe('Nebraska counties fragment', () => {
           expect(['primary', 'general']).toContain(election.kind);
         }
       }
+    }
+  });
+});
+
+// The statute pass (D-941, D-942) on the merged template, data/templates/ne, expanded with the
+// registered Nebraska module over the same captured counties. A county board's powers are the
+// county's, which 23-103(1) gives to the board of commissioners or of supervisors.
+const STATUTE = 'https://nebraskalegislature.gov/laws/statutes.php?statute=';
+const BOARD_POWERS: [string, number, string][] = [
+  ['zoning-land-use', 3, '23-114'],
+  ['building-energy-codes', 2, '23-172'],
+  ['property-tax-levy', 2, '77-1601'],
+  ['assessment-appeals', 2, '77-1501'],
+  ['police-jail-budget', 2, '23-120'],
+  ['public-health-programs', 2, '71-1628'],
+  ['local-transport-funding', 3, '39-1402'],
+  ['public-employee-bargaining', 2, '23-1111'],
+];
+
+describe('Nebraska statute pass, county', () => {
+  let merged: StateTemplate;
+  let statuteRun: PilotRun;
+
+  beforeAll(async () => {
+    const text = await readTemplateFile(join(repoRoot(), 'data', 'templates', 'ne'));
+    const { officeTypeIds, powerIds } = await loadReferenceIds(repoRoot());
+    const result = validateTemplateText(text, {
+      state: 'NE',
+      officeTypeIds,
+      powerIds,
+      rules: neRules,
+      isFixture: false,
+    });
+    if (!result.ok) {
+      throw new Error(result.errors.map((e) => `${e.path} ${e.message}`).join('\n'));
+    }
+    merged = result.template;
+    statuteRun = await runPilotExpansion({
+      templatePath: join(repoRoot(), 'data', 'templates', 'ne'),
+      rules: neRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  function entry(key: string) {
+    const county = merged.government_types.find((t) => t.key === 'county');
+    const found = county?.offices.find((o) => o.key === key);
+    if (found === undefined) {
+      throw new Error(`no county entry ${key}`);
+    }
+    return found;
+  }
+
+  type PowerRow = [string, number, string | null, string | null];
+
+  /** Power rows ordered by power id: the expansion's order is not the template's. */
+  function byPower(rows: PowerRow[]): PowerRow[] {
+    return [...rows].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+  }
+
+  function powersOf(jurisdictionKey: string, title: string): PowerRow[] {
+    const found = officesOf(statuteRun, jurisdictionKey).filter((o) => o.title === title);
+    if (found.length !== 1 || found[0] === undefined) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    const slug = found[0].slug;
+    return byPower(
+      statuteRun.expand.officePowers
+        .filter((p) => p.office_key === slug)
+        .map((p): PowerRow => [p.power_id, p.relevance, p.source_url, p.quote]),
+    );
+  }
+
+  it('statute powers carry their quotes', () => {
+    // Each office of a core type whose statute grants a listed power, with the entry it comes from.
+    const cases: [string, string, string, [string, number, string][]][] = [
+      [
+        'county-commissioners',
+        ARTHUR_COUNTY,
+        'Arthur County Board of Commissioners, District 2',
+        BOARD_POWERS,
+      ],
+      [
+        'county-commissioners',
+        LANCASTER_COUNTY,
+        'Lancaster County Board of Commissioners, District 1',
+        BOARD_POWERS,
+      ],
+      [
+        'douglas-commissioner-district-5',
+        DOUGLAS_COUNTY,
+        'Douglas County Board of Commissioners, District 5',
+        BOARD_POWERS,
+      ],
+      [
+        'county-supervisors',
+        BUTLER_COUNTY,
+        'Butler County Board of Supervisors, District 7',
+        BOARD_POWERS,
+      ],
+      [
+        'county-clerk',
+        BUTLER_COUNTY,
+        'Butler County Clerk',
+        [['election-administration', 3, '32-218']],
+      ],
+      [
+        'county-treasurer',
+        DOUGLAS_COUNTY,
+        'Douglas County Treasurer',
+        [['public-fund-investment', 2, '77-2315']],
+      ],
+      ['sheriff', ARTHUR_COUNTY, 'Arthur County Sheriff', [['jail-and-patrol', 3, '23-1710']]],
+      [
+        'county-attorney',
+        LANCASTER_COUNTY,
+        'Lancaster County Attorney',
+        [['charging-decisions', 3, '23-1201']],
+      ],
+      [
+        'county-assessor',
+        BUTLER_COUNTY,
+        'Butler County Assessor',
+        [['property-assessment', 3, '77-1311']],
+      ],
+    ];
+    for (const [key, county, title, powers] of cases) {
+      const written = entry(key).powers;
+      expect(
+        written.map((p) => [p.power, p.relevance, p.source_url]),
+        key,
+      ).toEqual(powers.map(([power, relevance, section]) => [power, relevance, STATUTE + section]));
+      expect(powersOf(county, title), title).toEqual(
+        byPower(written.map((p): PowerRow => [p.power, p.relevance, p.source_url, p.quote])),
+      );
+    }
+    // Every Douglas County district and the supervisor boards carry the default board's powers.
+    for (let n = 1; n <= 7; n += 1) {
+      expect(entry(`douglas-commissioner-district-${String(n)}`).powers).toEqual(
+        entry('county-commissioners').powers,
+      );
+    }
+    expect(entry('county-supervisors').powers).toEqual(entry('county-commissioners').powers);
+    expect(entry('county-commissioners').powers[0]?.quote).toBe(
+      'The county board shall have power: (a) To create a planning commission with the powers and duties set forth in sections 23-114 to 23-114.05, 23-168.01 to 23-168.04, 23-172 to 23-174, 23-174.02, 23-373, and 23-376; (b) to make, adopt, amend, extend, and implement a county comprehensive development plan; (c) to adopt a zoning resolution, which shall have the force and effect of law;',
+    );
+    expect(powersOf(ARTHUR_COUNTY, 'Arthur County Sheriff')).toEqual([
+      [
+        'jail-and-patrol',
+        3,
+        `${STATUTE}23-1710`,
+        'It shall be the duty of the sheriff by himself or deputy to preserve the peace in his county, to ferret out crime, to apprehend and arrest all criminals',
+      ],
+    ]);
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The clerk of a county of more than 400,000 has no election power (32-218(1): the county has
+    // an election commissioner, 32-207), so its entry writes no powers and keeps the type's
+    // national defaults, unquoted.
+    expect(entry('county-clerk-over-400000').powers).toEqual([]);
+    expect(powersOf(DOUGLAS_COUNTY, 'Douglas County Clerk')).toEqual([
+      ['election-administration', 3, null, null],
+      ['election-rules-enforcement', 3, null, null],
+    ]);
+    // A county row office of no core type has no defaults and no statute powers.
+    expect(powersOf(DOUGLAS_COUNTY, 'Douglas County Register of Deeds')).toEqual([]);
+    // The statute list replaces the defaults: the board's tax-abatement and local wage defaults,
+    // which no section read grants, are not carried, and every row it gives is quoted.
+    const board = powersOf(DOUGLAS_COUNTY, 'Douglas County Board of Commissioners, District 1');
+    expect(board.map(([power]) => power)).not.toContain('tax-abatements');
+    expect(board.map(([power]) => power)).not.toContain('local-wage-labor-standards');
+    expect(board.every(([, , url, quote]) => url !== null && quote !== null)).toBe(true);
+  });
+
+  it('county terms start only where the rule can be stated exactly', () => {
+    // Art. XVII, sec. 5 starts a county term on "the first Thursday after the first Tuesday in
+    // January", which is the second Thursday in a year whose January 1 is a Wednesday or Thursday
+    // (2031); no form of the term-start rule states it, so no county entry carries one.
+    const county = merged.government_types.find((t) => t.key === 'county');
+    expect(county?.offices.length).toBe(21);
+    for (const office of county?.offices ?? []) {
+      expect(office.term_start, office.key).toBeNull();
     }
   });
 });

@@ -1,0 +1,12 @@
+{
+  "url": "https://voteidaho.gov/data-and-dashboards/voter-registration-totals/",
+  "fetchedAt": "2026-12-09T22:46:32.043Z",
+  "sha256": "d8125d4c25a9b19b19e2dc4d2412a24ce9f72db861f907761e0baee7db10bc90",
+  "contentType": "text/html",
+  "originalSha256": "51b0cc9abf9d212a608923b797e342c0368d6e5644788c1f83f3ba80dd49c3a7",
+  "transformations": [
+    "the page's DOM as the pipeline's browser path rendered it (one development read, headless Chromium, the pipeline's user agent), with the year, month and grouping it selects on load (counties)",
+    "kept the year, month and grouping selects and the county table, in page order, in a bare html body",
+    "dropped everything else: the head, the scripts, the navigation and the page text"
+  ]
+}

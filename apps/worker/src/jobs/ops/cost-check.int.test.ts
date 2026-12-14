@@ -1,20 +1,27 @@
-import { addUsage, dayPeriod, monthPeriod } from '@citizenrun/db';
+import { addUsage, aiSpend, dayPeriod, monthPeriod } from '@citizenrun/db';
 import {
   captureLogs,
   getTestBucket,
   getTestDb,
   idAt,
+  insertAiSpend,
   insertUpload,
   insertUsageCounter,
   putTestObject,
   resetStorage,
 } from '@citizenrun/db/testing';
 import { FakeClock } from '@citizenrun/shared/testing';
+import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Bucket } from '../../lib/storage.ts';
 import { peekQueue, runJob } from '../../testing/job.ts';
 import { costCheckJob, createCostCheckJob } from './cost-check.ts';
-import { STORAGE_THRESHOLD_CENTS, storageLine } from './cost-lines.ts';
+import {
+  AI_WORKER_ALERT_SHARE,
+  STORAGE_THRESHOLD_CENTS,
+  aiWorkerCostLine,
+  storageLine,
+} from './cost-lines.ts';
 import type { CostLine } from './cost-lines.ts';
 
 const DAY_SECONDS = 86_400;
@@ -69,7 +76,7 @@ describe('J-cost.check', () => {
     expect(await peekQueue('ops.alert')).toEqual([]);
     expect(
       captureLogs().lines.find((line) => line.parsed.event === 'cost.check.done')?.parsed,
-    ).toMatchObject({ lines: 8, alerts: 0 });
+    ).toMatchObject({ lines: 9, alerts: 0 });
   });
 
   it('the storage line sums every object of the backups bucket', async () => {
@@ -215,7 +222,7 @@ describe('J-cost.check, upload, email and sign-in lines', () => {
     ]);
     expect(
       captureLogs().lines.find((line) => line.parsed.event === 'cost.check.done')?.parsed,
-    ).toMatchObject({ lines: 8, alerts: 4 });
+    ).toMatchObject({ lines: 9, alerts: 4 });
   });
 
   it('stays quiet under the thresholds', async () => {
@@ -455,5 +462,104 @@ describe('J-cost.check, the tile build line', () => {
     expect((await runJob(costCheckJob, {}, { clock })).outcome).toBe('completed');
     const keys = (await peekQueue('ops.alert')).map((alert) => alert.singletonKey);
     expect(keys).not.toContain('cost:tile_builds');
+  });
+});
+
+// This month's (April 2027) screening spend: a settled row counts its cost, an unsettled one its
+// reservation, and a March row counts nothing.
+async function writeAiSpend(settledMicroUsd: number, reservedMicroUsd: number): Promise<void> {
+  const db = getTestDb();
+  await insertAiSpend(db, {
+    month: '2027-04-01',
+    settled: true,
+    reservedMicroUsd: settledMicroUsd,
+  });
+  // Settled below its reservation: the cost counts, not the reservation.
+  const below = await insertAiSpend(db, { month: '2027-04-01', reservedMicroUsd: 900_000 });
+  await db
+    .update(aiSpend)
+    .set({ costMicroUsd: 0, settledAt: new Date('2027-04-09T00:00:00Z') })
+    .where(eq(aiSpend.id, below.id));
+  if (reservedMicroUsd > 0) {
+    await insertAiSpend(db, { month: '2027-04-01', reservedMicroUsd });
+  }
+  await insertAiSpend(db, { month: '2027-03-01', settled: true, reservedMicroUsd: 50_000_000 });
+}
+
+describe('J-cost.check, the worker AI line', () => {
+  beforeEach(async () => {
+    await resetStorage();
+  });
+
+  it('ai_worker just under and just over 80% of AI_BUDGET_USD', async () => {
+    const clock = new FakeClock(DAY_10);
+    // AI_BUDGET_USD=8 puts the threshold at $6.40. 2,133,333 micro-USD on day 10 of 30 projects
+    // 6,399,999, just under it.
+    await writeAiSpend(2_000_000, 133_333);
+    expect((await runJob(costCheckJob, {}, { clock })).outcome).toBe('completed');
+    expect(await peekQueue('ops.alert')).toEqual([]);
+
+    // One micro-dollar more projects 6,400,002, just over.
+    await insertAiSpend(getTestDb(), { month: '2027-04-01', reservedMicroUsd: 1 });
+    expect((await runJob(costCheckJob, {}, { clock })).outcome).toBe('completed');
+    const alerts = await peekQueue('ops.alert');
+    expect(alerts.map((alert) => ({ data: alert.data, key: alert.singletonKey }))).toEqual([
+      {
+        // The values are dollars rounded to cents.
+        data: {
+          kind: 'cost_projection',
+          values: { line: 'ai_worker', value: 2.13, projected: 6.4, threshold: 6.4 },
+        },
+        key: 'cost:ai_worker',
+      },
+    ]);
+  });
+
+  it('a month with 10 of 30 days elapsed projects × 3', async () => {
+    const clock = new FakeClock(DAY_10);
+    await writeAiSpend(3_000_000, 0);
+    const { ctx } = await runJob(costCheckJob, {}, { clock });
+    expect(await aiWorkerCostLine.compute(ctx)).toEqual({
+      line: 'ai_worker',
+      value: 3,
+      projected: 9,
+      threshold: 6.4,
+      over: true,
+    });
+    expect(AI_WORKER_ALERT_SHARE).toBe(0.8);
+  });
+
+  it('ai_worker is skipped without a budget', async () => {
+    const clock = new FakeClock(DAY_10);
+    await writeAiSpend(50_000_000, 50_000_000);
+    // 800 emails on day 10 of 30 project 2,400, 80% of the default 3,000.
+    await insertUsageCounter(getTestDb(), {
+      name: 'email.month',
+      period: '2027-04-01',
+      count: 800,
+    });
+
+    const result = await runJob(
+      costCheckJob,
+      {},
+      { clock, env: { AI_BUDGET_USD: null, aiBudgetMicroUsd: null } },
+    );
+
+    expect(result.outcome).toBe('completed');
+    const lines = (await peekQueue('ops.alert')).map(
+      (alert) => (alert.data as { values: { line: string } }).values.line,
+    );
+    expect(lines).not.toContain('ai_worker');
+    // Every other line still runs: the email line alerts.
+    expect(lines).toEqual(['email_month']);
+    const skipped = captureLogs().lines.filter(
+      (line) => line.parsed.event === 'cost.check.line_skipped',
+    );
+    expect(skipped.map((line) => line.parsed)).toEqual([
+      expect.objectContaining({ level: 'debug', line: 'ai_worker', reason: 'no_budget' }),
+    ]);
+    expect(
+      captureLogs().lines.find((line) => line.parsed.event === 'cost.check.done')?.parsed,
+    ).toMatchObject({ lines: 8, alerts: 1 });
   });
 });

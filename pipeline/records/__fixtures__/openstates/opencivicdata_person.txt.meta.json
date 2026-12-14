@@ -1,0 +1,10 @@
+{
+  "url": "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump",
+  "fetchedAt": "2026-12-09T04:34:31.044Z",
+  "sha256": "a73ffe5030201aa5970ee88c1d7adafa7f8bed54c507c2f9b5e111bc6aea9487",
+  "contentType": "text/plain; charset=utf-8",
+  "originalSha256": "483ba35354a21cc332bb8058def56682fb7732efc5e1bdb8b321dd6e7bc1834f",
+  "transformations": [
+    "decoded opencivicdata_person and kept the COPY header and the 0 rows of the voters of the vote events listed in the test whose rows fill no contact column"
+  ]
+}

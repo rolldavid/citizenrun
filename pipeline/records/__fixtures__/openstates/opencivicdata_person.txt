@@ -1,0 +1,1 @@
+COPY public.opencivicdata_person (created_at, updated_at, extras, id, name, family_name, given_name, image, gender, biography, birth_date, death_date, primary_party, current_jurisdiction_id, "current_role", email) FROM stdin;

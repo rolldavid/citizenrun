@@ -1,0 +1,10 @@
+{
+  "url": "https://data.openstates.org/postgres/monthly/2026-11-public.pgdump",
+  "fetchedAt": "2026-12-09T04:34:31.044Z",
+  "sha256": "55698ca5eb1106a96033deb5c4754b38f0710c2d672d541a4e8daa2fe862b490",
+  "contentType": "text/plain; charset=utf-8",
+  "originalSha256": "87357863c530bac5fd79d3cb14bdf113c64d2a72c270555d966b9d2e211a6b94",
+  "transformations": [
+    "decoded opencivicdata_personidentifier and kept the COPY header and the 0 rows none: the stage reads no row of it"
+  ]
+}

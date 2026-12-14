@@ -55,6 +55,10 @@ The APIs:
 - We wait at most 15 seconds for a server to answer and 120 seconds for a whole page. A dataset download stops when nothing arrives for 60 seconds.
 - We stop reading a page past 20 MB and a dataset past 200 MB.
 
+## Pages read in a browser
+
+Some public pages show their content only after a browser has run the page's own scripts, or give a list only through a form or an export button. We read these pages with a standard headless browser that sends the same user agent as every other request and keeps the same pace, daily limit and stopping rules. It loads no images, fonts or media. It never solves, waits out or disguises itself past a challenge page, never signs in, and respects a site's terms. If you do not want us to read your site this way, tell us at the address under "How to reach us".
+
 ## Public pages only
 
 We read only what a visitor without an account can see. We never sign in, create an account, solve or get around a CAPTCHA, get past a paywall, click through a terms page, or use an undocumented API that needs a key. When we look for pages on a site, we stay on that site and never follow links to sign-in, account or password pages.

@@ -7,11 +7,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { inRules } from '@citizenrun/rules/states/in';
 import { inSchoolsPart } from '@citizenrun/rules/states/in/schools';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
 import type { StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries } from '../../templates/validate.ts';
@@ -22,6 +24,7 @@ import type { PilotRun, PilotUnits } from './harness.ts';
 
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'in', 'schools.yaml');
 const FIXTURE = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'in', 'schools');
+const MERGED = join(repoRoot(), 'data', 'templates', 'in');
 const TODAY = '2026-12-07';
 const NOW = new Date('2026-12-07T12:00:00.000Z');
 
@@ -203,5 +206,119 @@ describe('IN school and education boards', () => {
     ]) {
       expect(electionsOf(run, officeTitled(title).slug), title).toEqual([]);
     }
+  });
+});
+
+describe('Indiana statute pass, school', () => {
+  // The merged template (every family's fragment) with the state's registered module, expanded over
+  // the same saved units of Allen (18003), Lake (18089) and Marion (18097).
+  let merged: PilotRun;
+  let template: PilotRun['template']['template'];
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: inRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+    template = merged.template.template;
+  }, 120_000);
+
+  function boardEntry() {
+    const entry = template.government_types
+      .find((type) => type.key === 'school-corporation')
+      ?.offices.find((office) => office.key === 'school-board');
+    if (entry === undefined) {
+      throw new Error('no school-board entry');
+    }
+    return entry;
+  }
+
+  function board(key: string) {
+    const office = officesOf(merged, key).find((o) => o.office_type_id === 'school-board');
+    if (office === undefined) {
+      throw new Error(`no school board for ${key}`);
+    }
+    return office;
+  }
+
+  it('a placeholder board carries no statute powers and no defaults', () => {
+    // The board powers of IC 20-26-5 could not be read (the code site draws its text in a browser
+    // only), so the entry lists none; and a placeholder office gets no power rows at all
+    // (PIPE-expand step 2), so neither quoted powers nor the type's defaults reach a board.
+    expect(boardEntry().powers).toEqual([]);
+    expect(boardEntry().placeholder).toBe(true);
+    for (const key of [FORT_WAYNE, INDIANAPOLIS, EAST_CHICAGO]) {
+      const office = board(key);
+      expect(
+        merged.expand.officePowers.filter((p) => p.office_key === office.slug),
+        key,
+      ).toEqual([]);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // The Election Division's 2026 calendar, under Friday, January 1, 2027: "First day of term of
+    // individuals elected as a school board member in the 2026 general election except as otherwise
+    // provided in the school corporation's organizational plan."
+    const rule = boardEntry().term_start;
+    expect(rule?.value).toEqual({ month: 1, day: 1, nth_weekday: null, year_offset: 1 });
+    expect(rule?.citation).toBe('IC 3-5-4-11; IC 20-23-4-30');
+    expect(rule?.source_url).toBe(
+      'https://www.in.gov/sos/elections/files/2026-Election-Calendar-Election-Administrators-Edition-Revised-March-2026.pdf',
+    );
+    expect(rule?.quote.startsWith('FRIDAY, JANUARY 1, 2027 ')).toBe(true);
+    expect(
+      rule?.quote.endsWith(
+        'First day of term of individuals elected as a school board member in the 2026 general election except as otherwise provided in the school corporation’s organizational plan.',
+      ),
+    ).toBe(true);
+    if (rule) {
+      expect(termStartDate(rule.value, 2026)).toBe('2027-01-01');
+      expect(termStartDate(rule.value, 2028)).toBe('2029-01-01');
+    }
+  });
+
+  it('school and district pay and ceilings', () => {
+    // SEA 287 (P.L. 195-2025) caps a member's pay at ten percent of the lowest starting teacher
+    // salary of the corporation: a share of each corporation's own schedule, not an amount, so no
+    // maximum is written and the pay stays the body's.
+    expect(boardEntry().pay).toEqual({ local: true });
+    for (const key of [FORT_WAYNE, INDIANAPOLIS, EAST_CHICAGO]) {
+      const office = board(key);
+      expect(
+        [
+          office.pay_kind,
+          office.pay_amount_cents,
+          office.pay_period,
+          office.pay_annual_cents,
+          office.pay_max_cents,
+          office.pay_max_period,
+        ],
+        key,
+      ).toEqual([null, null, null, null, null, null]);
+    }
+  });
+
+  it('elected superintendents, regents and township officers', () => {
+    // Indiana's voters elect no state board of education, no superintendent of schools, no
+    // community college trustees and no university trustees: the merged template has no entry of
+    // those types, and no saved unit, the state included, gets an office of them.
+    const types = new Set([
+      'school-superintendent',
+      'university-regent',
+      'state-education-board',
+      'community-college-board',
+    ]);
+    const entries = [
+      ...template.government_types.flatMap((type) => type.offices),
+      ...template.statewide,
+      ...template.special_districts.flatMap((block) => block.offices),
+    ];
+    expect(entries.filter((entry) => types.has(entry.office_type))).toEqual([]);
+    expect(officesOf(merged, 'state:IN').length).toBeGreaterThan(0);
+    expect(merged.expand.offices.filter((office) => types.has(office.office_type_id))).toEqual([]);
   });
 });

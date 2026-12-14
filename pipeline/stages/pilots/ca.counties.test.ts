@@ -13,6 +13,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
 import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
@@ -59,6 +60,12 @@ const CHANGED: Readonly<Record<string, readonly (keyof OfficeEntry)[]>> = {
   'county-public-administrator': ['applies_to', 'eligibility'],
   'county-coroner': ['applies_to', 'eligibility'],
 };
+
+/**
+ * Fields the statute pass adds to moved entries (D-942: O-D's term start and the statutes'
+ * powers); the moved values themselves stay compared.
+ */
+const STATUTE_PASS_FIELDS: readonly (keyof OfficeEntry)[] = ['powers', 'term_start'];
 
 let units: PilotUnits;
 let run: PilotRun;
@@ -158,7 +165,7 @@ describe('CA counties family', () => {
     expect(fragment.map((e) => e.key)).toEqual([...moved.map((e) => e.key), ...ADDED]);
     for (const entry of moved) {
       const copy = fragment.find((e) => e.key === entry.key);
-      const changed = CHANGED[entry.key] ?? [];
+      const changed = [...(CHANGED[entry.key] ?? []), ...STATUTE_PASS_FIELDS];
       const keep = (e: OfficeEntry | undefined) =>
         Object.fromEntries(
           Object.entries(e ?? {}).filter(
@@ -281,5 +288,172 @@ describe('CA counties family', () => {
       'nonpartisan',
       'write_in',
     ]);
+  });
+});
+
+const MERGED = join(repoRoot(), 'data', 'templates', 'ca');
+const LEGINFO = 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml';
+const CHARTER = 'https://file.lacounty.gov/SDSInter/bos/supdocs/193728.pdf';
+
+describe('California statute pass, county', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: caRules,
+      units,
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function countyEntry(key: string): OfficeEntry {
+    const county = merged.template.template.government_types.find((type) => type.key === 'county');
+    const entry = county?.offices.find((e) => e.key === key);
+    if (entry === undefined) {
+      throw new Error(`no county entry ${key}`);
+    }
+    return entry;
+  }
+
+  function powersOf(title: string) {
+    const found = merged.expand.offices.find((o) => o.title === title);
+    if (found === undefined) {
+      throw new Error(`no office ${title}`);
+    }
+    return merged.expand.officePowers.filter((p) => p.office_key === found.slug);
+  }
+
+  it('statute powers carry their quotes', () => {
+    // Each office's rows, by hand from the statute each power cites: [entry key, power id,
+    // relevance, source].
+    const gov = (section: string) => `${LEGINFO}?lawCode=GOV&sectionNum=${section}`;
+    const board = 'board-of-supervisors';
+    const expected: Record<string, readonly (readonly [string, string, number, string])[]> = {
+      'Colusa County Supervisor, District 1': [
+        [board, 'zoning-land-use', 3, gov('65850')],
+        [board, 'building-energy-codes', 2, `${LEGINFO}?lawCode=HSC&sectionNum=17958.5`],
+        [board, 'tax-abatements', 3, gov('53083')],
+        [board, 'local-wage-labor-standards', 3, `${LEGINFO}?lawCode=LAB&sectionNum=1205`],
+        [board, 'police-jail-budget', 3, gov('25303')],
+        [board, 'public-health-programs', 3, `${LEGINFO}?lawCode=WIC&sectionNum=17001`],
+        [board, 'local-transport-funding', 2, `${LEGINFO}?lawCode=SHC&sectionNum=941`],
+        [board, 'property-tax-levy', 2, `${LEGINFO}?lawCode=RTC&sectionNum=2151`],
+        [board, 'public-employee-bargaining', 3, gov('25300')],
+        [
+          board,
+          'assessment-appeals',
+          2,
+          `${LEGINFO}?lawCode=CONS&sectionNum=SEC.%2016.&article=XIII`,
+        ],
+        [board, 'public-fund-investment', 2, gov('53607')],
+        [board, 'local-campaign-finance', 3, gov('85702.5')],
+      ],
+      'Colusa County Sheriff': [['county-sheriff', 'jail-and-patrol', 3, gov('26605')]],
+      'Colusa County District Attorney': [
+        ['county-district-attorney', 'charging-decisions', 3, gov('26500')],
+      ],
+      'Colusa County Assessor': [
+        ['county-assessor', 'property-assessment', 3, `${LEGINFO}?lawCode=RTC&sectionNum=405`],
+      ],
+      'Colusa County Clerk': [['county-clerk', 'election-administration', 2, gov('26802')]],
+      'Colusa County Treasurer': [
+        ['county-treasurer', 'public-fund-investment', 2, gov('27000.1')],
+      ],
+      'Los Angeles County Executive': [
+        ['los-angeles-county-executive', 'public-employee-bargaining', 2, CHARTER],
+        ['los-angeles-county-executive', 'police-jail-budget', 2, CHARTER],
+      ],
+    };
+    const byPower = (a: readonly unknown[], b: readonly unknown[]) =>
+      String(a[0]) < String(b[0]) ? -1 : String(a[0]) > String(b[0]) ? 1 : 0;
+    for (const [title, rows] of Object.entries(expected)) {
+      const powers = powersOf(title);
+      // The stage's rows come sorted by their source key, so both sides are compared by power.
+      expect(
+        powers.map((p) => [p.power_id, p.relevance, p.source_url]).sort(byPower),
+        title,
+      ).toEqual(rows.map(([, power, relevance, url]) => [power, relevance, url]).sort(byPower));
+      // Each row carries the template's own quote and source for that power.
+      for (const [key, power] of rows) {
+        const cited = countyEntry(key).powers.find((p) => p.power === power);
+        const row = powers.find((p) => p.power_id === power);
+        expect(cited, `${title} ${power}`).toBeDefined();
+        expect([row?.quote, row?.source_url], `${title} ${power}`).toEqual([
+          cited?.quote,
+          cited?.source_url,
+        ]);
+      }
+    }
+    // Two quotes as the sections read them (Gov. Code § 26605; Charter art. III-B, § 11.16).
+    expect(powersOf('Los Angeles County Sheriff')[0]?.quote).toBe(
+      'the sheriff shall take charge of and be the sole and exclusive authority to keep the county jail and the prisoners in it',
+    );
+    expect(
+      powersOf('Los Angeles County Executive').find(
+        (p) => p.power_id === 'public-employee-bargaining',
+      )?.quote,
+    ).toBe(
+      'Section 11.16. The County Executive or their designee shall be the sole representative of the public employer and shall have the duty to negotiate as such representative as required by federal or State law or County ordinance.',
+    );
+    // Every supervisor carries the board's list, Los Angeles County's included.
+    expect(
+      powersOf('Los Angeles County Supervisor, District 3')
+        .map((p) => p.power_id)
+        .sort(),
+    ).toEqual(expected['Colusa County Supervisor, District 1']?.map(([, power]) => power).sort());
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The clerk's statute list replaces both national defaults: no section read gives the county
+    // clerk a power to set election rules or enforce campaign finance law, so that one is gone.
+    expect(powersOf('Colusa County Clerk').map((p) => [p.power_id, p.quote === null])).toEqual([
+      ['election-administration', false],
+    ]);
+    // A county officer of a type with no national default and no statute power of the list keeps
+    // no rows (the record's "Powers with no id").
+    for (const title of [
+      'Colusa County Auditor',
+      'Colusa County Recorder',
+      'Colusa County Coroner',
+      'Colusa County Tax Collector',
+      'Colusa County Public Administrator',
+    ]) {
+      expect(powersOf(title), title).toEqual([]);
+    }
+    // A placeholder office has no power rows, whatever its type's defaults.
+    expect(powersOf('Los Angeles County Board of Retirement, member-elected trustees')).toEqual([]);
+  });
+
+  it('terms start as the law says', () => {
+    // Charter art. III-B, § 11.2: "whose term shall begin at noon on the first Monday in December
+    // after their election".
+    const rule = countyEntry('los-angeles-county-executive').term_start?.value;
+    expect(rule).toEqual({
+      month: 12,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'mon' },
+      year_offset: 0,
+    });
+    expect(rule === undefined ? null : termStartDate(rule, 2028)).toBe('2028-12-04');
+    expect(rule === undefined ? null : termStartDate(rule, 2032)).toBe('2032-12-06');
+    // Gov. Code § 24200's "first Monday after the January 1 succeeding their election" has no
+    // form in the term-start rule, so the general-law officers carry none (held).
+    for (const key of [
+      'board-of-supervisors',
+      'county-sheriff',
+      'county-district-attorney',
+      'county-assessor',
+      'county-clerk',
+      'county-auditor',
+      'county-treasurer',
+      'county-tax-collector',
+      'county-recorder',
+      'county-public-administrator',
+      'county-coroner',
+    ]) {
+      expect(countyEntry(key).term_start, key).toBeNull();
+    }
   });
 });

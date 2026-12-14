@@ -56,8 +56,13 @@ export class LayerArchiveError extends Error {
   override readonly name = 'LayerArchiveError';
 }
 
-/** The output geometry mapshaper writes: GeoJSON coordinates as decimal degrees. */
-const OUTPUT_PRECISION = 'precision=0.0000001';
+/**
+ * The output geometry mapshaper writes: GeoJSON coordinates as decimal degrees, rounded to seven
+ * places. `fix-geometry` gives back its unrounded coordinates to any vertex whose rounding makes two
+ * segments cross, so rounding never turns a valid cleaned shape (step 2) into an invalid one: a
+ * sliver narrower than the rounding step would otherwise cross itself.
+ */
+const OUTPUT_PRECISION = 'precision=0.0000001 fix-geometry';
 const SHAPEFILE_PARTS = ['shp', 'shx', 'dbf', 'prj', 'cpg'] as const;
 const REQUIRED_PARTS: ReadonlySet<string> = new Set(['shp', 'shx', 'dbf']);
 const FIPS = /^\d{2}$/;

@@ -9,6 +9,7 @@ import { captureLogger } from '../testing/capture-log.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import { fakeFetcher, fixtureContext } from './__fixtures__/zz-fake-fetcher.ts';
 import type { FakeAnswer } from './__fixtures__/zz-fake-fetcher.ts';
+import { ForbiddenHostError } from '../lib/fetch/errors.ts';
 import { groundCited } from './ground.ts';
 import type { GroundItem, PreviousMarks } from './ground.ts';
 
@@ -185,6 +186,33 @@ describe('groundCited', () => {
       'grounded',
       'not_found',
     ]);
+  });
+
+  it('a records host is fetched with its registered class', async () => {
+    const url = 'https://www.senate.gov/senators/SenateSalariesSince1789.htm';
+    const { ctx, fetcher } = setup({
+      [url]: { body: html, contentType: 'text/html; charset=utf-8' },
+    });
+    await groundCited(ctx, [item('pay', CODE_QUOTE, url)], { state: null, previous: null });
+    expect(fetcher.requests).toEqual([{ url, class: 'adapter', method: 'GET' }]);
+  });
+
+  it('a refused host leaves its quote refused instead of failing', async () => {
+    const { ctx, fetcher } = setup(htmlPage());
+    const refusing = {
+      ...fetcher,
+      fetch: () => Promise.reject(new ForbiddenHostError('example.test')),
+    };
+    const marks = await groundCited({ ...ctx, fetcher: refusing }, [item('a', CODE_QUOTE)], {
+      state: 'ZZ',
+      previous: null,
+    });
+    expect(marks['a']).toEqual({
+      grounded: false,
+      checked_at: null,
+      text_sha256: null,
+      reason: 'refused',
+    });
   });
 
   it('the PDF form of the section grounds the quote', async () => {

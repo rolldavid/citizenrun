@@ -273,6 +273,24 @@ describe('J-bundle.load', () => {
     expect(await alerts('bundle_held')).toHaveLength(1);
   });
 
+  it('autoApproveBundleHolds loads a new bundle past holds with no held alert', async () => {
+    const fault = HOLD_FAULTS.find((candidate) => candidate.label === 'offices-over');
+    if (fault === undefined) {
+      throw new Error('No offices-over fault.');
+    }
+    const files = fault.first(TODAY);
+    await loadFixture(getTestDb(), input(0, files), { now: NOW });
+    const bundleId = await publishLoading(fault.build(input(1, files), files));
+    const result = await runJob(
+      bundleLoad,
+      { bundleId, mode: 'new' },
+      { clock: new FakeClock(LATER), env: { autoApproveBundleHolds: true } },
+    );
+    expect(result.outcome).toBe('completed');
+    expect(await statusOf(bundleId)).toBe('loaded');
+    expect(await alerts('bundle_held')).toHaveLength(0);
+  });
+
   it('a reload of a rejected or reverted bundle loads', async () => {
     const db = getTestDb();
     const first = input(0);

@@ -1,0 +1,23 @@
+# Fixture DATA-funding-topics
+issue: defund-israel
+decisions:
+  - entity: fec:C99999301
+    status: listed
+    basis: name
+    term: FIXTURE
+    quote: null
+    quote_url: null
+    read_on: null
+    saved_copy_sha256: null
+    connected_org: null
+    decided_on: "2026-11-20"
+  - entity: fec:C99999302
+    status: listed
+    basis: own_statement
+    term: null
+    quote: "We support fixture peace work."
+    quote_url: https://fixture-committee-2.example.test/about
+    read_on: "2026-10-01"
+    saved_copy_sha256: "0000000000000000000000000000000000000000000000000000000000000002"
+    connected_org: null
+    decided_on: "2026-10-01"

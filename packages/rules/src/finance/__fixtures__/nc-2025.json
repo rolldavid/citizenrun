@@ -1,0 +1,245 @@
+{
+  "jurisdiction": "NC",
+  "cycle": 2025,
+  "calendar": "read",
+  "sources": [
+    {
+      "id": "statute",
+      "title": "G.S. Chapter 163, Article 22A: Regulating Contributions and Expenditures in Political Campaigns",
+      "url": "https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/ByArticle/Chapter_163/Article_22A.html",
+      "retrievedOn": "2026-12-08",
+      "sha256": "c3662c47f81ee6ca2e52740aabe53d5cd8f4ecefcb86c005e9655539c6a50149"
+    },
+    {
+      "id": "statute_time",
+      "title": "G.S. 103-5: Acts to be done on Sunday or holidays",
+      "url": "https://www.ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_103/GS_103-5.html",
+      "retrievedOn": "2026-12-08",
+      "sha256": "ac7b89f73440c4ca6e2c2ce9b27634b13a9ada0d1ec160ffa885f13c0bbd0feb"
+    },
+    {
+      "id": "municipal",
+      "title": "2025 Municipal Election Reporting Schedule",
+      "url": "https://www.ncsbe.gov/campaign-finance/reporting-schedules/municipal-election-reporting-schedule",
+      "retrievedOn": "2026-12-08",
+      "sha256": "15c678a291b0bd28c88ea51937881054551769ac7a809da4e2c5f032b50729f6"
+    },
+    {
+      "id": "schedules_pdf",
+      "title": "2025-26 Reporting Schedules (printer-friendly)",
+      "url": "https://s3.amazonaws.com/dl.ncsbe.gov/Campaign_Finance/2025-26-Reporting-Schedule.pdf",
+      "retrievedOn": "2026-12-08",
+      "sha256": "d65de15a81a24f9110ea2cc3daffa688603abcda3e1757d50eb714ef869be875"
+    }
+  ],
+  "reports": [
+    {
+      "source": "municipal",
+      "label": "Partisan: 2025 35-Day",
+      "state": null,
+      "rule": "nc_municipal_35_day_primary",
+      "election": {
+        "date": "2025-09-09",
+        "kind": "primary"
+      },
+      "dueOn": "2025-08-05",
+      "periodEnd": "2025-07-29",
+      "recorded": {}
+    },
+    {
+      "source": "municipal",
+      "label": "Partisan: 2025 Pre-Primary",
+      "state": null,
+      "rule": "nc_municipal_pre_primary",
+      "election": {
+        "date": "2025-09-09",
+        "kind": "primary"
+      },
+      "dueOn": "2025-09-02",
+      "periodEnd": null,
+      "recorded": {
+        "periodEnd": "2025-08-26"
+      }
+    },
+    {
+      "source": "municipal",
+      "label": "Partisan: 2025 Pre-Election",
+      "state": null,
+      "rule": "nc_municipal_pre_election",
+      "election": {
+        "date": "2025-11-04",
+        "kind": "general"
+      },
+      "dueOn": "2025-10-27",
+      "periodEnd": null,
+      "recorded": {
+        "periodEnd": "2025-10-20"
+      }
+    },
+    {
+      "source": "municipal",
+      "label": "Runoff method: 2025 35-Day",
+      "state": null,
+      "rule": "nc_municipal_35_day_election",
+      "election": {
+        "date": "2025-10-07",
+        "kind": "general"
+      },
+      "dueOn": "2025-09-02",
+      "periodEnd": "2025-08-26",
+      "recorded": {}
+    },
+    {
+      "source": "municipal",
+      "label": "Runoff method: 2025 Pre-Election",
+      "state": null,
+      "rule": "nc_municipal_pre_election",
+      "election": {
+        "date": "2025-10-07",
+        "kind": "general"
+      },
+      "dueOn": "2025-09-29",
+      "periodEnd": null,
+      "recorded": {
+        "periodEnd": "2025-09-22"
+      }
+    },
+    {
+      "source": "municipal",
+      "label": "Runoff method: 2025 Pre-Runoff",
+      "state": null,
+      "rule": "nc_municipal_pre_runoff",
+      "election": {
+        "date": "2025-11-04",
+        "kind": "general_runoff"
+      },
+      "dueOn": "2025-10-27",
+      "periodEnd": null,
+      "recorded": {
+        "periodEnd": "2025-10-20"
+      }
+    },
+    {
+      "source": "municipal",
+      "label": "Nonpartisan primary: 2025 35-Day Report",
+      "state": null,
+      "rule": "nc_municipal_35_day_primary",
+      "election": {
+        "date": "2025-10-07",
+        "kind": "primary"
+      },
+      "dueOn": "2025-09-02",
+      "periodEnd": "2025-08-26",
+      "recorded": {}
+    },
+    {
+      "source": "municipal",
+      "label": "Nonpartisan primary: 2025 Pre-Primary Report",
+      "state": null,
+      "rule": "nc_municipal_pre_primary",
+      "election": {
+        "date": "2025-10-07",
+        "kind": "primary"
+      },
+      "dueOn": "2025-09-29",
+      "periodEnd": null,
+      "recorded": {
+        "periodEnd": "2025-09-22"
+      }
+    },
+    {
+      "source": "municipal",
+      "label": "Nonpartisan primary: 2025 Pre-Election Report",
+      "state": null,
+      "rule": "nc_municipal_pre_election",
+      "election": {
+        "date": "2025-11-04",
+        "kind": "general"
+      },
+      "dueOn": "2025-10-27",
+      "periodEnd": null,
+      "recorded": {
+        "periodEnd": "2025-10-20"
+      }
+    },
+    {
+      "source": "municipal",
+      "label": "Nonpartisan primary, not in the primary: 2025 35-Day",
+      "state": null,
+      "rule": "nc_municipal_35_day_election",
+      "election": {
+        "date": "2025-11-04",
+        "kind": "general"
+      },
+      "dueOn": "2025-09-30",
+      "periodEnd": "2025-09-23",
+      "recorded": {}
+    },
+    {
+      "source": "municipal",
+      "label": "Plurality: 2025 35-Day",
+      "state": null,
+      "rule": "nc_municipal_35_day_election",
+      "election": {
+        "date": "2025-11-04",
+        "kind": "general"
+      },
+      "dueOn": "2025-09-30",
+      "periodEnd": "2025-09-23",
+      "recorded": {}
+    },
+    {
+      "source": "municipal",
+      "label": "Plurality: 2025 Pre-Election",
+      "state": null,
+      "rule": "nc_municipal_pre_election",
+      "election": {
+        "date": "2025-11-04",
+        "kind": "general"
+      },
+      "dueOn": "2025-10-27",
+      "periodEnd": null,
+      "recorded": {
+        "periodEnd": "2025-10-20"
+      }
+    }
+  ],
+  "notModeled": [
+    {
+      "label": "Partisan, second primary: 2025 Pre-Election",
+      "date": "2025-10-07",
+      "dueOn": "2025-09-29",
+      "periodEnd": "2025-09-22",
+      "reason": "Due 10 days before the second primary when the candidate is on its ballot (G.S. 163-278.40B(3)): whether a candidate is on a second primary ballot is not known from the office."
+    },
+    {
+      "label": "Municipal 2025 Mid-Year Semiannual",
+      "date": "2025-07-25",
+      "dueOn": "2025-07-25",
+      "periodEnd": "2025-06-30",
+      "reason": "Due the last Friday in July or January (G.S. 163-278.40B(4) to 163-278.40E(3)): the rule shape has no nth-weekday day."
+    },
+    {
+      "label": "Municipal 2025 Year-End Semiannual",
+      "date": "2026-01-30",
+      "dueOn": "2026-01-30",
+      "periodEnd": "2025-12-31",
+      "reason": "Due the last Friday in July or January (G.S. 163-278.40B(4) to 163-278.40E(3)): the rule shape has no nth-weekday day."
+    },
+    {
+      "label": "Municipal 2026 Mid-Year Semiannual",
+      "date": "2026-07-31",
+      "dueOn": "2026-07-31",
+      "periodEnd": "2026-06-30",
+      "reason": "Due the last Friday in July or January (G.S. 163-278.40B(4) to 163-278.40E(3)): the rule shape has no nth-weekday day."
+    },
+    {
+      "label": "Municipal 2026 Year-End Semiannual",
+      "date": "2027-01-29",
+      "dueOn": "2027-01-29",
+      "periodEnd": "2026-12-31",
+      "reason": "Due the last Friday in July or January (G.S. 163-278.40B(4) to 163-278.40E(3)): the rule shape has no nth-weekday day."
+    }
+  ],
+  "conflicts": []
+}

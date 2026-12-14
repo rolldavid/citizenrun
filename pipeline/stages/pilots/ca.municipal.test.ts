@@ -297,3 +297,185 @@ describe('CA municipal family', () => {
     }
   });
 });
+
+// The statute pass (D-942): the merged template, data/templates/ca/ read through readTemplateFile
+// as every family has written it, expanded with the state's composed module over the same saved
+// cities. Each power id and relevance below is written by hand from the statute or charter the
+// entry cites; quotes and sources are compared with the merged template's own entries.
+describe('California statute pass, municipal', () => {
+  const MERGED = join(repoRoot(), 'data', 'templates', 'ca');
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: caRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  /** The merged template's city entry with this key. */
+  function entry(key: string) {
+    const city = merged.template.template.government_types.find((t) => t.key === 'city');
+    const found = city?.offices.find((o) => o.key === key);
+    if (found === undefined) {
+      throw new Error(`no city entry ${key}`);
+    }
+    return found;
+  }
+
+  function mergedOffice(jurisdiction: string, title: string) {
+    const found = officesOf(merged, jurisdiction).find((o) => o.title === title);
+    if (found === undefined) {
+      throw new Error(`no office ${title}`);
+    }
+    return found;
+  }
+
+  type PowerRow = {
+    power: string;
+    relevance: number;
+    quote: string | null | undefined;
+    source_url: string | null | undefined;
+  };
+
+  /** Rows in power-id order, as the expansion writes them. */
+  const byPower = (rows: PowerRow[]): PowerRow[] =>
+    rows.sort((a, b) => (a.power < b.power ? -1 : a.power > b.power ? 1 : 0));
+
+  function powersOf(slug: string): PowerRow[] {
+    return byPower(
+      merged.expand.officePowers
+        .filter((p) => p.office_key === slug)
+        .map((p) => ({
+          power: p.power_id,
+          relevance: p.relevance,
+          quote: p.quote,
+          source_url: p.source_url,
+        })),
+    );
+  }
+
+  /** Every city council's powers: the state statutes that reach every city, charter or not. */
+  const COUNCIL_POWERS = [
+    ['zoning-land-use', 3], // Gov. Code § 65300 (charter cities too: § 65700(a))
+    ['rent-tenant-rules', 3], // Civ. Code § 1947.12(m)(2)
+    ['building-energy-codes', 2], // Health and Safety Code § 17958.5(a), within the state code
+    ['tax-abatements', 3], // Gov. Code § 53083(b); (g)(2): "a city, including a charter city"
+    ['local-wage-labor-standards', 3], // Labor Code § 1205(a) to (c)
+    ['public-health-programs', 2], // Health and Safety Code § 101460, unless the county acts
+    ['local-campaign-finance', 3], // Gov. Code § 85702.5(a)
+    ['public-employee-bargaining', 2], // Gov. Code § 3505, with any body the council designates
+  ] as const;
+
+  const LEGINFO = 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml';
+
+  it('statute powers carry their quotes', () => {
+    const expected = (key: string, ids: readonly (readonly [string, number])[]) => {
+      const own = entry(key).powers;
+      return byPower(
+        ids.map(([power, relevance], i) => ({
+          power,
+          relevance,
+          quote: own[i]?.quote,
+          source_url: own[i]?.source_url,
+        })),
+      );
+    };
+    // A council of each charter city in the saved units, and one district of each.
+    for (const [jurisdiction, title, key] of [
+      [
+        LOS_ANGELES,
+        'Los Angeles City Council Member, District 1',
+        'los-angeles-city-council-member',
+      ],
+      [LONG_BEACH, 'Long Beach City Council Member, District 9', 'long-beach-city-council-member'],
+      [OAKLAND, 'Oakland City Council Member, District 7', 'oakland-city-council-member'],
+      [OAKLAND, 'Oakland City Council Member, At Large', 'oakland-city-council-member-at-large'],
+      [SACRAMENTO, 'Sacramento City Council Member, District 8', 'sacramento-city-council-member'],
+      [SAN_DIEGO, 'San Diego City Council Member, District 4', 'san-diego-city-council-member'],
+    ] as const) {
+      const office = mergedOffice(jurisdiction, title);
+      expect(powersOf(office.slug), title).toEqual(expected(key, COUNCIL_POWERS));
+    }
+    // The council's sources: the Legislature's section pages, one a power.
+    expect(entry('los-angeles-city-council-member').powers.map((p) => p.source_url)).toEqual(
+      [
+        'GOV&sectionNum=65300',
+        'CIV&sectionNum=1947.12',
+        'HSC&sectionNum=17958.5',
+        'GOV&sectionNum=53083',
+        'LAB&sectionNum=1205',
+        'HSC&sectionNum=101460',
+        'GOV&sectionNum=85702.5',
+        'GOV&sectionNum=3505',
+      ].map((section) => `${LEGINFO}?lawCode=${section}`),
+    );
+    // San Diego's mayor holds the council's land-use and rent powers through the veto of every
+    // ordinance (Charter art. XV, § 280(a)) and the salary ordinance's veto (§ 290(a)).
+    const mayor = mergedOffice(SAN_DIEGO, 'Mayor of San Diego');
+    expect(powersOf(mayor.slug)).toEqual(
+      expected('san-diego-mayor', [
+        ['zoning-land-use', 2],
+        ['rent-tenant-rules', 2],
+        ['public-employee-bargaining', 2],
+      ]),
+    );
+    expect(entry('san-diego-mayor').powers.map((p) => [p.source_url, p.citation])).toEqual([
+      [
+        'https://docs.sandiego.gov/citycharter/Article%20XV.pdf',
+        'San Diego City Charter art. XV, § 280(a)',
+      ],
+      [
+        'https://docs.sandiego.gov/citycharter/Article%20XV.pdf',
+        'San Diego City Charter art. XV, § 280(a)',
+      ],
+      [
+        'https://docs.sandiego.gov/citycharter/Article%20XV.pdf',
+        'San Diego City Charter art. XV, § 290(a)',
+      ],
+    ]);
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // No charter of Los Angeles, Sacramento or Long Beach was readable, so their mayors keep the
+    // national defaults for the type, at low with no quote (D-319).
+    for (const [jurisdiction, title] of [
+      [LOS_ANGELES, 'Mayor of Los Angeles'],
+      [SACRAMENTO, 'Mayor of Sacramento'],
+      [LONG_BEACH, 'Mayor of Long Beach'],
+    ] as const) {
+      const office = mergedOffice(jurisdiction, title);
+      expect(
+        merged.expand.officePowers
+          .filter((p) => p.office_key === office.slug)
+          .map((p) => [p.power_id, p.relevance, p.quote, p.source_url, p.confidence]),
+        title,
+      ).toEqual([
+        ['public-employee-bargaining', 2, null, null, 'low'],
+        ['rent-tenant-rules', 3, null, null, 'low'],
+        ['zoning-land-use', 3, null, null, 'low'],
+      ]);
+    }
+    // The council placeholder carries the same statutes, but a placeholder office has no powers
+    // (PIPE-expand step 2).
+    expect(entry('city-council-member').powers.map((p) => [p.power, p.relevance])).toEqual(
+      COUNCIL_POWERS.map(([power, relevance]) => [power, relevance]),
+    );
+    const placeholder = mergedOffice(ISLETON, 'Isleton city Council Member');
+    expect(placeholder.placeholder).toBe(true);
+    expect(merged.expand.officePowers.filter((p) => p.office_key === placeholder.slug)).toEqual([]);
+  });
+
+  it("San Diego's charter terms reach its citywide offices", () => {
+    // Charter art. IV, § 24 and art. V, § 40: four-year terms for the mayor and the city attorney.
+    expect(
+      [
+        mergedOffice(SAN_DIEGO, 'Mayor of San Diego'),
+        mergedOffice(SAN_DIEGO, 'San Diego City Attorney'),
+      ].map((o) => o.term_years),
+    ).toEqual([4, 4]);
+  });
+});

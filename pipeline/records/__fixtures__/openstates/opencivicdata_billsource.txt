@@ -1,0 +1,13 @@
+COPY public.opencivicdata_billsource (id, note, url, bill_id) FROM stdin;
+fdd7299f-1374-41ed-98ab-c53e95012302		https://lims.dccouncil.gov/api/v2/PublicData/BulkData/1/25	ocd-bill/75bf2492-f82e-4ed6-ba44-82284ea403f4
+6acc9f9c-6436-4820-bd4b-a1ac3a759527		https://lims.dccouncil.gov/Legislation/B25-0910	ocd-bill/75bf2492-f82e-4ed6-ba44-82284ea403f4
+cedf7db3-748d-47ac-a6e0-797e8ab3d2e6		https://www.ncleg.gov/BillLookUp/2025/H377	ocd-bill/14115a1e-0a08-4f65-ba22-a7df139c3d69
+b2659d0e-d8ee-4f68-978c-0638690b2eb9		https://www.ncleg.gov/BillLookUp/2025/H562	ocd-bill/fc120490-1efe-4cb2-bac9-ecdb9b3b0828
+c86d5c53-8876-40fa-9cf8-8c3afd67fd0f		ftp://ftp.legis.state.tx.us/bills/89R/billhistory/senate_concurrent_resolutions/SCR00001_SCR00099/SCR 55.xml	ocd-bill/ac53221c-dd7c-4acb-9948-44eab5f9fdb8
+3d74f7c8-d02d-432c-8773-2934d03b80c1		https://capitol.texas.gov/BillLookup/History.aspx?LegSess=89R&Bill=SCR55	ocd-bill/ac53221c-dd7c-4acb-9948-44eab5f9fdb8
+a0ace4ef-3fa9-4503-bfaf-da6e3623f357		ftp://ftp.legis.state.tx.us/bills/892/billhistory/house_bills/HB00001_HB00099/HB 8.xml	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6
+52ec1fdb-2050-4382-b584-fcbd953c385b		https://capitol.texas.gov/BillLookup/History.aspx?LegSess=892&Bill=HB8	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6
+66f2514d-eb20-478c-aa21-6694d88b746c		ftp://ftp.legis.state.tx.us/bills/892/billhistory/house_bills/HB00001_HB00099/HB 18.xml	ocd-bill/f6c119aa-2d4c-4307-9e77-90b897d6c187
+84ab4d85-3f0e-481f-9640-8c9da8b010a2		https://capitol.texas.gov/BillLookup/History.aspx?LegSess=892&Bill=HB18	ocd-bill/f6c119aa-2d4c-4307-9e77-90b897d6c187
+c86a2404-9d4c-45e1-b796-4617181d03ec		https://www.ncleg.gov/BillLookUp/2025E1/H1	ocd-bill/325cf3b8-bc7a-484e-8d59-c19fa3bb34c8
+454a2d81-7f38-4124-930a-a1b3c2195436		https://www.ncleg.gov/BillLookUp/2025E1/H2	ocd-bill/3eb292d5-d705-454d-bf36-805f8b2faa16

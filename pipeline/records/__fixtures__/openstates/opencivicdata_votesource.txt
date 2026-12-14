@@ -1,0 +1,9 @@
+COPY public.opencivicdata_votesource (id, note, url, vote_event_id) FROM stdin;
+6a8c5b2f-5024-43ef-9544-fdb06c633e7e		https://lims.dccouncil.gov/api/v2/PublicData/BulkData/1/25	ocd-vote/e92de8cc-8f74-4351-8ba3-5b2719e4b7c8
+6bce9369-d30f-4b99-b6f0-3bca4e76a42b		https://journals.house.texas.gov/HJRNL/89R/HTML/89RDAY81FINAL.HTM	ocd-vote/801672b2-e9c9-4eb4-9a23-baaaacbee2aa
+e72a15b7-e5c5-4ca5-8ac0-1e31bebde0ed		https://www.ncleg.gov/Legislation/Votes/RollCallVoteTranscript/2025/S/697	ocd-vote/96b6d2db-d97d-48b2-ae4d-6d3adc64a965
+ef263a21-21fd-4522-b909-888e3ce490b1		https://www.ncleg.gov/Legislation/Votes/RollCallVoteTranscript/2025E1/H/2	ocd-vote/f9512d52-0e9c-4f1f-9a0e-815b5a444bc1
+a95a9417-d64a-41a9-ae95-d51c4566b238		https://www.ncleg.gov/Legislation/Votes/RollCallVoteTranscript/2025E1/H/7	ocd-vote/f56d9c66-6340-462a-9761-1b2951f58ede
+9913de83-1350-4d92-ae0f-63ed15f451de		https://www.ncleg.gov/Legislation/Votes/RollCallVoteTranscript/2025/S/702	ocd-vote/1cd87371-a8d6-4ee0-9b49-0e35764129ed
+62de514b-5d31-4d14-b800-a9d31f215d42		https://journals.senate.texas.gov/SJRNL/892/HTML/89S2SJ09-04-F.HTM	ocd-vote/d57a37ea-5c53-4989-8bd6-8fae6b23be5b
+6ee37ed4-2aa6-45fd-bc23-fd3b62a111a7		https://journals.house.texas.gov/HJRNL/892/HTML/89C2DAY11CFINAL.HTM	ocd-vote/f0f4d203-b418-4663-9276-f393b8824dc8

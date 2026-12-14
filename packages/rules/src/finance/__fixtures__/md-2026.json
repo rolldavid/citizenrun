@@ -1,0 +1,135 @@
+{
+  "jurisdiction": "MD",
+  "cycle": 2026,
+  "calendar": "read",
+  "sources": [
+    {
+      "id": "statute",
+      "title": "Md. Code, Election Law § 13-309",
+      "url": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gel&section=13-309&enactments=false",
+      "retrievedOn": "2026-12-09",
+      "sha256": "2177e92a4ef8ed60447808665a0045ead7b4394289bdc9894faf082db8519553"
+    },
+    {
+      "id": "calendar",
+      "title": "Reporting Schedule, Maryland State Board of Elections",
+      "url": "https://elections.maryland.gov/campaign_finance/reporting_schedule.html",
+      "retrievedOn": "2026-12-09",
+      "sha256": "23fe59d1660395a0fdb1509f806abe04938baac83e0734cbed3fb2ee2994ee8a"
+    },
+    {
+      "id": "election_dates",
+      "title": "Congressional pre-election reporting dates (2026), Federal Election Commission",
+      "url": "https://www.fec.gov/help-candidates-and-committees/dates-and-deadlines/2026-reporting-dates/congressional-pre-election-reporting-dates-2026/",
+      "retrievedOn": "2026-12-08",
+      "sha256": "e1e6cf404e104f7d945580b1e08798b147b49c2b1c7c18b87fa9c472ea6161f5"
+    },
+    {
+      "id": "general_date",
+      "title": "Pre- and Post-General Reports (2026), Federal Election Commission",
+      "url": "https://www.fec.gov/help-candidates-and-committees/dates-and-deadlines/2026-reporting-dates/pre-and-post-general-reports-2026/",
+      "retrievedOn": "2026-12-08",
+      "sha256": "e10f03bad64ef3f43b9750f177f2e84dd7d0d09befe42dd73368ff19dafdc208"
+    }
+  ],
+  "reports": [
+    {
+      "source": "calendar",
+      "label": "Pre-Primary Report 1",
+      "state": "MD",
+      "rule": "md_pre_primary_1",
+      "election": {
+        "date": "2026-06-23",
+        "kind": "primary"
+      },
+      "dueOn": "2026-05-19",
+      "periodEnd": null,
+      "recorded": {
+        "transactionEnd": "2026-05-12"
+      }
+    },
+    {
+      "source": "calendar",
+      "label": "Pre-Primary Report 2",
+      "state": "MD",
+      "rule": "md_pre_primary_2",
+      "election": {
+        "date": "2026-06-23",
+        "kind": "primary"
+      },
+      "dueOn": "2026-06-12",
+      "periodEnd": null,
+      "recorded": {
+        "transactionEnd": "2026-06-07"
+      }
+    },
+    {
+      "source": "calendar",
+      "label": "Pre-General Report 2",
+      "state": "MD",
+      "rule": "md_pre_general_2",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-10-23",
+      "periodEnd": null,
+      "recorded": {
+        "transactionEnd": "2026-10-18"
+      }
+    },
+    {
+      "source": "calendar",
+      "label": "Post-General Report",
+      "state": "MD",
+      "rule": "md_post_general",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-11-17",
+      "periodEnd": null,
+      "recorded": {
+        "transactionEnd": "2026-11-10"
+      }
+    }
+  ],
+  "notModeled": [
+    {
+      "label": "2026 Annual Report",
+      "date": "2026-11-03",
+      "dueOn": "2026-01-21",
+      "periodEnd": "2026-01-14",
+      "reason": "Due on an nth weekday of a month, which a fixed day or a fixed offset from an election cannot state. The January report fell on the third Wednesday in 2026; the section as read names the fourth."
+    },
+    {
+      "label": "Spring Report",
+      "date": "2026-06-23",
+      "dueOn": "2026-04-21",
+      "periodEnd": "2026-04-07",
+      "reason": "Due on an nth weekday of a month, which a fixed day or a fixed offset from an election cannot state."
+    },
+    {
+      "label": "Central Committee Report",
+      "date": "2026-06-23",
+      "dueOn": "2026-07-14",
+      "periodEnd": "2026-07-07",
+      "reason": "Filed only for candidates to a party central committee, a party office."
+    },
+    {
+      "label": "Pre-General Report 1",
+      "date": "2026-11-03",
+      "dueOn": "2026-08-25",
+      "periodEnd": "2026-08-18",
+      "reason": "Due on the last Tuesday in August: 70 days before the general election, except 63 when the general falls on November 2."
+    },
+    {
+      "label": "2027 Annual Report",
+      "date": "2026-11-03",
+      "dueOn": "2027-01-27",
+      "periodEnd": "2027-01-13",
+      "reason": "Due on an nth weekday of a month, which a fixed day or a fixed offset from an election cannot state."
+    }
+  ],
+  "conflicts": []
+}

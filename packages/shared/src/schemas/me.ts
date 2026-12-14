@@ -341,6 +341,56 @@ export const AccountDeletionViewSchema = z
 export type AccountDeletionView = z.infer<typeof AccountDeletionViewSchema>;
 
 /**
+ * The export file's sections for the social layer, spread into `ExportFileSchema` once the export job
+ * writes them. Every section is present and `[]` when it has no rows.
+ */
+export const ExportFileSocialSectionsSchema = z.object({
+  posts: z.array(
+    z.object({
+      id: z.uuid(),
+      kind: z.string(),
+      caption: z.string().nullable(),
+      status: z.string(),
+      createdAt: InstantSchema,
+      repostOf: z.uuid().nullable(),
+      sharedOfficeId: z.uuid().nullable(),
+      tags: z.array(z.object({ targetType: z.string(), targetId: z.uuid() })),
+      mediaUrls: z.array(z.string()),
+    }),
+  ),
+  comments: z.array(
+    z.object({
+      id: z.uuid(),
+      postId: z.uuid(),
+      body: z.string(),
+      status: z.string(),
+      createdAt: InstantSchema,
+    }),
+  ),
+  likes: z.array(z.object({ postId: z.uuid(), createdAt: InstantSchema })),
+  blocks: z.array(z.object({ handle: z.string().nullable(), createdAt: InstantSchema })),
+  reportsFiled: z.array(
+    z.object({
+      targetType: z.string(),
+      targetId: z.uuid(),
+      reason: z.string(),
+      note: z.string().nullable(),
+      status: z.string(),
+      createdAt: InstantSchema,
+    }),
+  ),
+  copyrightStrikes: z.array(
+    z.object({
+      noticeRef: z.string(),
+      upheldAt: InstantSchema,
+      withdrawnAt: InstantSchema.nullable(),
+    }),
+  ),
+});
+
+export type ExportFileSocialSections = z.infer<typeof ExportFileSocialSectionsSchema>;
+
+/**
  * The JSON file of a data export; every section is present and `[]` when it has no rows. The account
  * section never holds the calendar token hash, and sign-in methods never hold a subject, token or client id.
  */
@@ -408,6 +458,11 @@ export const ExportFileSchema = z
         endedAt: z.iso.datetime().nullable(),
       }),
     ),
+    posts: ExportFileSocialSectionsSchema.shape.posts,
+    comments: ExportFileSocialSectionsSchema.shape.comments,
+    likes: ExportFileSocialSectionsSchema.shape.likes,
+    blocks: ExportFileSocialSectionsSchema.shape.blocks,
+    reportsFiled: ExportFileSocialSectionsSchema.shape.reportsFiled,
     fieldReportsFiled: z.array(
       z.strictObject({
         officeId: z.uuid(),
@@ -418,6 +473,7 @@ export const ExportFileSchema = z
         createdAt: InstantSchema,
       }),
     ),
+    copyrightStrikes: ExportFileSocialSectionsSchema.shape.copyrightStrikes,
     // Every record report the user filed; never the deciding admin or the decision note.
     recordReportsFiled: z.array(
       z.strictObject({
@@ -446,56 +502,6 @@ export const ExportFileSchema = z
   .meta({ id: 'ExportFile' });
 
 export type ExportFile = z.infer<typeof ExportFileSchema>;
-
-/**
- * The export file's sections for the social layer, spread into `ExportFileSchema` once the export job
- * writes them. Every section is present and `[]` when it has no rows.
- */
-export const ExportFileSocialSectionsSchema = z.object({
-  posts: z.array(
-    z.object({
-      id: z.uuid(),
-      kind: z.string(),
-      caption: z.string().nullable(),
-      status: z.string(),
-      createdAt: InstantSchema,
-      repostOf: z.uuid().nullable(),
-      sharedOfficeId: z.uuid().nullable(),
-      tags: z.array(z.object({ targetType: z.string(), targetId: z.uuid() })),
-      mediaUrls: z.array(z.string()),
-    }),
-  ),
-  comments: z.array(
-    z.object({
-      id: z.uuid(),
-      postId: z.uuid(),
-      body: z.string(),
-      status: z.string(),
-      createdAt: InstantSchema,
-    }),
-  ),
-  likes: z.array(z.object({ postId: z.uuid(), createdAt: InstantSchema })),
-  blocks: z.array(z.object({ handle: z.string().nullable(), createdAt: InstantSchema })),
-  reportsFiled: z.array(
-    z.object({
-      targetType: z.string(),
-      targetId: z.uuid(),
-      reason: z.string(),
-      note: z.string().nullable(),
-      status: z.string(),
-      createdAt: InstantSchema,
-    }),
-  ),
-  copyrightStrikes: z.array(
-    z.object({
-      noticeRef: z.string(),
-      upheldAt: InstantSchema,
-      withdrawnAt: InstantSchema.nullable(),
-    }),
-  ),
-});
-
-export type ExportFileSocialSections = z.infer<typeof ExportFileSocialSectionsSchema>;
 
 /**
  * The body of `PATCH /v1/me` (E-ME-02): an omitted key leaves the value, `null` clears it. Lengths are as

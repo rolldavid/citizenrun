@@ -8,7 +8,9 @@ import { rulesFor } from '@citizenrun/rules';
 import { tnRules } from '@citizenrun/rules/states/tn';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { readTemplateFile } from '../../templates/load.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
+import { chamberEligibility } from '../expand/eligibility.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
@@ -641,5 +643,184 @@ describe('Tennessee, the merged template', () => {
         [],
       );
     }
+  });
+});
+
+describe('Tennessee statute pass, merged', () => {
+  // The seven families' fragments merged (D-950) and expanded with the composed module over each
+  // family's saved units: one value each family's pass wrote, worked by hand from its fragment and
+  // the cited sections. The special-district family wrote nothing to its fragment (no special
+  // district elects its board), so it has no case here.
+  const CODE_BILL = (year: number, volume = 1) =>
+    `https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/${String(year)}/TNCodeBill_Volume${String(volume)}_${String(year)}.pdf`;
+  const LEG_MANUAL =
+    'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf';
+  const RELEASE_76 = (title: string) =>
+    `https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.${title}.html`;
+  const BARTLETT_CHARTER =
+    'https://www.mtas.tennessee.edu/sites/default/files/private/charters/bartlett_cht.pdf';
+  const HAMILTON_GUIDE =
+    'https://elect.hamiltontn.gov/CandidateInfo/QualificationsforElectedOfficesinTN.aspx';
+  const GERMANTOWN = 'census:175825';
+
+  type PowerRow = [string, number, string | null, boolean];
+
+  /** The office's power rows: id, relevance, source and whether a quote is carried, by power id. */
+  function powers(run: PilotRun, jurisdictionKey: string, title: string): PowerRow[] {
+    const slug = officeByTitle(run, jurisdictionKey, title).slug;
+    return run.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p): PowerRow => [p.power_id, p.relevance, p.source_url, p.quote !== null])
+      .sort(byTitle);
+  }
+
+  function entry(run: PilotRun, key: string) {
+    const { template } = run.template;
+    const found = [
+      ...template.government_types.flatMap((t) => t.offices),
+      ...template.statewide,
+      ...template.special_districts.flatMap((b) => b.offices),
+    ].find((o) => o.key === key);
+    if (found === undefined) {
+      throw new Error(`no entry ${key}`);
+    }
+    return found;
+  }
+
+  function startIn(run: PilotRun, key: string, electionYear: number): string | null {
+    const start = entry(run, key).term_start;
+    return start === null ? null : termStartDate(start.value, electionYear);
+  }
+
+  it("statewide: the Governor signs bills and names the education board; the chambers' art. II rows", () => {
+    const r = capture('statewide');
+    // Art. III, sec. 18 and 49-1-301(a)(3)(A)(iii).
+    expect(powers(r, STATE, 'Governor of Tennessee')).toEqual([
+      ['state-education-policy', 1, CODE_BILL(2023), true],
+      ['state-legislation', 2, LEG_MANUAL, true],
+    ]);
+    // Art. II, secs. 3 and 8 fix no day a member or the Governor takes office: none written.
+    expect(entry(r, 'governor').term_start).toBeNull();
+    // Art. II, secs. 5a and 6a (a qualified voter of the district) and sec. 26 with sec. 10 (no
+    // other office), added to each chamber.
+    for (const chamber of ['state-senate', 'state-house'] as const) {
+      const rows = chamberEligibility(r.template, chamber, `state:TN|${chamber}`) ?? [];
+      expect(
+        rows.filter((e) => e.kind === 'registered_voter').map((e) => e.source_url),
+        chamber,
+      ).toEqual([LEG_MANUAL]);
+      expect(
+        rows.filter((e) => e.kind === 'outside_employment_ban').map((e) => e.source_url),
+        chamber,
+      ).toEqual([LEG_MANUAL, LEG_MANUAL]);
+    }
+  });
+
+  it("counties: the sheriff conveys prisoners; the trustee keeps its default; the commission's September start", () => {
+    const r = capture('counties');
+    // 41-4-121(a)(1), the type's one default, now quoted.
+    expect(powers(r, PICKETT_COUNTY, 'Pickett County Sheriff')).toEqual([
+      ['jail-and-patrol', 3, CODE_BILL(2023), true],
+    ]);
+    // No section read grants the trustee a power: the type's default stands, unquoted.
+    expect(powers(r, PICKETT_COUNTY, 'Pickett County Trustee')).toEqual([
+      ['public-fund-investment', 2, null, false],
+    ]);
+    // 5-5-102(g): a commission elected on 6 August 2026 begins on 1 September 2026.
+    expect(startIn(r, 'hamilton-county-commission', 2026)).toBe('2026-09-01');
+    expect(entry(r, 'hamilton-county-commission').term_start?.citation).toBe(
+      'Tenn. Code Ann. 5-5-102(g)',
+    );
+  });
+
+  it("municipal: Bartlett's board levies the tax; Germantown's mayor keeps the unquoted defaults", () => {
+    const r = capture('municipal');
+    // Bartlett Charter art. II, sec. 2(1) with art. III, sec. 8.
+    expect(
+      powers(r, BARTLETT, 'Bartlett city Board of Aldermen').find(
+        ([id]) => id === 'property-tax-levy',
+      ),
+    ).toEqual(['property-tax-levy', 3, BARTLETT_CHARTER, true]);
+    // Germantown's charter is unread: the mayor type's three defaults, no quote.
+    expect(powers(r, GERMANTOWN, 'Germantown city Mayor')).toEqual([
+      ['public-employee-bargaining', 2, null, false],
+      ['rent-tenant-rules', 3, null, false],
+      ['zoning-land-use', 3, null, false],
+    ]);
+    // Millington Charter sec. 4.02: aldermen elected on 3 November 2026 take office on 1 January
+    // 2027.
+    expect(startIn(r, 'millington-aldermen', 2026)).toBe('2027-01-01');
+  });
+
+  it('schools: the county board manages its schools; its own pay; the September start', () => {
+    const r = capture('schools');
+    // 49-2-203(a)(2) and (a)(1), on each of the nine districts.
+    expect(
+      powers(r, SHELBY_SCHOOLS, 'Shelby County Board of Education Member, District 4'),
+    ).toEqual([
+      ['public-employee-bargaining', 2, CODE_BILL(2025, 2), true],
+      ['school-governance', 3, CODE_BILL(2025, 2), true],
+    ]);
+    // 49-2-202(d): pay within the board's budget under a cap no statute states as a figure.
+    expect(entry(r, 'shelby-county-board-of-education').pay).toEqual({ local: true });
+    const member = officeByTitle(
+      r,
+      SHELBY_SCHOOLS,
+      'Shelby County Board of Education Member, District 4',
+    );
+    expect([member.pay_kind, member.pay_max_cents, member.pay_max_period]).toEqual([
+      null,
+      null,
+      null,
+    ]);
+    // Art. VII, sec. 5: elected on 6 August 2026, in office on 1 September 2026.
+    expect(startIn(r, 'shelby-county-board-of-education', 2026)).toBe('2026-09-01');
+  });
+
+  it('courts: the circuit court sentences and hears evictions; the attorneys general prosecute; retention by majority', () => {
+    const r = capture('courts');
+    // 40-35-203(a) and 29-18-108.
+    expect(powers(r, SHELBY_COUNTY, 'Shelby County Circuit Court Judge')).toEqual([
+      ['bail-and-sentencing', 3, RELEASE_76('40'), true],
+      ['housing-court', 2, RELEASE_76('29'), true],
+    ]);
+    // No section read grants the chancery court either default: they stand, unquoted.
+    expect(powers(r, SHELBY_COUNTY, 'Shelby County Chancery Court Chancellor')).toEqual([
+      ['bail-and-sentencing', 3, null, false],
+      ['housing-court', 2, null, false],
+    ]);
+    // 8-7-103(1), on the 13th district's union.
+    expect(powers(r, STATE, 'District Attorney General, Judicial District 13')).toEqual([
+      ['charging-decisions', 3, RELEASE_76('08'), true],
+    ]);
+    // Art. VII, sec. 5: elected on 6 August 2030, in office on 1 September 2030.
+    expect(startIn(r, 'district-attorney-general-30', 2030)).toBe('2030-09-01');
+    // 17-4-106(b)(1) and (c)(1): no party designation; retained by a majority voting to retain.
+    const justice = entry(r, 'supreme-court-justice');
+    expect([
+      justice.partisan?.value,
+      justice.retention?.threshold_pct.value,
+      justice.retention?.comparison,
+    ]).toEqual([false, 50, 'more_than']);
+  });
+
+  it("party: the committee members carry 8-18-101's citizenship beside 2-13-103's row", () => {
+    const r = capture('party');
+    const member = officeByTitle(
+      r,
+      DAVIDSON_DEMOCRATIC,
+      'Davidson County Democratic Party State Executive Committeewoman',
+    );
+    expect(
+      (member.eligibility ?? []).filter((e) => e.kind === 'other').map((e) => e.source_url),
+    ).toEqual([
+      'https://elect.hamiltontn.gov/Portals/12/Candidate/12%20Qualifications%20for%20Office%20Updated%202017.pdf',
+      HAMILTON_GUIDE,
+    ]);
+    // No read source fixes when a committee member's term begins.
+    expect(r.template.template.party_committee.offices.map((o) => [o.key, o.term_start])).toEqual([
+      ['state-executive-committeeman', null],
+      ['state-executive-committeewoman', null],
+    ]);
   });
 });

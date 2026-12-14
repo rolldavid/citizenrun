@@ -22,7 +22,11 @@ statewide:
       quote: 'The full term of office of justices of the supreme court shall be ten years.'
       citation: 'Colo. Const. art. VI, sec. 7'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -92,7 +96,11 @@ statewide:
       quote: 'term of office for a judge of the court of appeals is eight years.'
       citation: 'C.R.S. 13-4-104(1)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -167,7 +175,11 @@ statewide:
       quote: 'The full term of office of a district judge shall be six years.'
       citation: 'Colo. Const. art. VI, sec. 10(2)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -182,7 +194,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+        quote: 'The district courts shall be trial courts of record with general jurisdiction, and shall have original jurisdiction in all civil, probate, and criminal cases, except as otherwise provided herein, and shall have such appellate jurisdiction as may be prescribed by law.'
+        citation: 'Colo. Const. art. VI, sec. 9(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The district courts in their respective districts and county courts in their respective counties have jurisdiction of all cases of forcible entry, forcible detainer, or unlawful detainer arising pursuant to this article 40,'
+        citation: 'C.R.S. 13-40-109'
     pay: null
     pay_range: null
     benefits: null
@@ -243,7 +265,11 @@ statewide:
       quote: 'The full term of office of a district judge shall be six years.'
       citation: 'Colo. Const. art. VI, sec. 10(2)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -258,7 +284,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+        quote: 'The district courts shall be trial courts of record with general jurisdiction, and shall have original jurisdiction in all civil, probate, and criminal cases, except as otherwise provided herein, and shall have such appellate jurisdiction as may be prescribed by law.'
+        citation: 'Colo. Const. art. VI, sec. 9(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The district courts in their respective districts and county courts in their respective counties have jurisdiction of all cases of forcible entry, forcible detainer, or unlawful detainer arising pursuant to this article 40,'
+        citation: 'C.R.S. 13-40-109'
     pay: null
     pay_range: null
     benefits: null
@@ -319,7 +355,11 @@ statewide:
       quote: 'The full term of office of a district judge shall be six years.'
       citation: 'Colo. Const. art. VI, sec. 10(2)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -334,7 +374,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+        quote: 'The district courts shall be trial courts of record with general jurisdiction, and shall have original jurisdiction in all civil, probate, and criminal cases, except as otherwise provided herein, and shall have such appellate jurisdiction as may be prescribed by law.'
+        citation: 'Colo. Const. art. VI, sec. 9(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The district courts in their respective districts and county courts in their respective counties have jurisdiction of all cases of forcible entry, forcible detainer, or unlawful detainer arising pursuant to this article 40,'
+        citation: 'C.R.S. 13-40-109'
     pay: null
     pay_range: null
     benefits: null
@@ -395,7 +445,11 @@ statewide:
       quote: 'The full term of office of a district judge shall be six years.'
       citation: 'Colo. Const. art. VI, sec. 10(2)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -410,7 +464,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+        quote: 'The district courts shall be trial courts of record with general jurisdiction, and shall have original jurisdiction in all civil, probate, and criminal cases, except as otherwise provided herein, and shall have such appellate jurisdiction as may be prescribed by law.'
+        citation: 'Colo. Const. art. VI, sec. 9(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The district courts in their respective districts and county courts in their respective counties have jurisdiction of all cases of forcible entry, forcible detainer, or unlawful detainer arising pursuant to this article 40,'
+        citation: 'C.R.S. 13-40-109'
     pay: null
     pay_range: null
     benefits: null
@@ -471,7 +535,11 @@ statewide:
       quote: 'The full term of office of a district judge shall be six years.'
       citation: 'Colo. Const. art. VI, sec. 10(2)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -486,7 +554,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+        quote: 'The district courts shall be trial courts of record with general jurisdiction, and shall have original jurisdiction in all civil, probate, and criminal cases, except as otherwise provided herein, and shall have such appellate jurisdiction as may be prescribed by law.'
+        citation: 'Colo. Const. art. VI, sec. 9(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The district courts in their respective districts and county courts in their respective counties have jurisdiction of all cases of forcible entry, forcible detainer, or unlawful detainer arising pursuant to this article 40,'
+        citation: 'C.R.S. 13-40-109'
     pay: null
     pay_range: null
     benefits: null
@@ -547,7 +625,11 @@ statewide:
       quote: 'The full term of office of a district judge shall be six years.'
       citation: 'Colo. Const. art. VI, sec. 10(2)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -562,7 +644,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+        quote: 'The district courts shall be trial courts of record with general jurisdiction, and shall have original jurisdiction in all civil, probate, and criminal cases, except as otherwise provided herein, and shall have such appellate jurisdiction as may be prescribed by law.'
+        citation: 'Colo. Const. art. VI, sec. 9(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The district courts in their respective districts and county courts in their respective counties have jurisdiction of all cases of forcible entry, forcible detainer, or unlawful detainer arising pursuant to this article 40,'
+        citation: 'C.R.S. 13-40-109'
     pay: null
     pay_range: null
     benefits: null
@@ -623,7 +715,11 @@ statewide:
       quote: 'The full term of office of a district judge shall be six years.'
       citation: 'Colo. Const. art. VI, sec. 10(2)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -638,7 +734,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+        quote: 'The district courts shall be trial courts of record with general jurisdiction, and shall have original jurisdiction in all civil, probate, and criminal cases, except as otherwise provided herein, and shall have such appellate jurisdiction as may be prescribed by law.'
+        citation: 'Colo. Const. art. VI, sec. 9(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The district courts in their respective districts and county courts in their respective counties have jurisdiction of all cases of forcible entry, forcible detainer, or unlawful detainer arising pursuant to this article 40,'
+        citation: 'C.R.S. 13-40-109'
     pay: null
     pay_range: null
     benefits: null
@@ -699,7 +805,11 @@ statewide:
       quote: 'The full term of office of a district judge shall be six years.'
       citation: 'Colo. Const. art. VI, sec. 10(2)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -714,7 +824,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+        quote: 'The district courts shall be trial courts of record with general jurisdiction, and shall have original jurisdiction in all civil, probate, and criminal cases, except as otherwise provided herein, and shall have such appellate jurisdiction as may be prescribed by law.'
+        citation: 'Colo. Const. art. VI, sec. 9(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The district courts in their respective districts and county courts in their respective counties have jurisdiction of all cases of forcible entry, forcible detainer, or unlawful detainer arising pursuant to this article 40,'
+        citation: 'C.R.S. 13-40-109'
     pay: null
     pay_range: null
     benefits: null
@@ -775,7 +895,11 @@ statewide:
       quote: 'The full term of office of a district judge shall be six years.'
       citation: 'Colo. Const. art. VI, sec. 10(2)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -790,7 +914,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+        quote: 'The district courts shall be trial courts of record with general jurisdiction, and shall have original jurisdiction in all civil, probate, and criminal cases, except as otherwise provided herein, and shall have such appellate jurisdiction as may be prescribed by law.'
+        citation: 'Colo. Const. art. VI, sec. 9(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The district courts in their respective districts and county courts in their respective counties have jurisdiction of all cases of forcible entry, forcible detainer, or unlawful detainer arising pursuant to this article 40,'
+        citation: 'C.R.S. 13-40-109'
     pay: null
     pay_range: null
     benefits: null
@@ -851,7 +985,11 @@ statewide:
       quote: 'The full term of office of a district judge shall be six years.'
       citation: 'Colo. Const. art. VI, sec. 10(2)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -866,7 +1004,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+        quote: 'The district courts shall be trial courts of record with general jurisdiction, and shall have original jurisdiction in all civil, probate, and criminal cases, except as otherwise provided herein, and shall have such appellate jurisdiction as may be prescribed by law.'
+        citation: 'Colo. Const. art. VI, sec. 9(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The district courts in their respective districts and county courts in their respective counties have jurisdiction of all cases of forcible entry, forcible detainer, or unlawful detainer arising pursuant to this article 40,'
+        citation: 'C.R.S. 13-40-109'
     pay: null
     pay_range: null
     benefits: null
@@ -927,7 +1075,11 @@ statewide:
       quote: 'The full term of office of a district judge shall be six years.'
       citation: 'Colo. Const. art. VI, sec. 10(2)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -942,7 +1094,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+        quote: 'The district courts shall be trial courts of record with general jurisdiction, and shall have original jurisdiction in all civil, probate, and criminal cases, except as otherwise provided herein, and shall have such appellate jurisdiction as may be prescribed by law.'
+        citation: 'Colo. Const. art. VI, sec. 9(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The district courts in their respective districts and county courts in their respective counties have jurisdiction of all cases of forcible entry, forcible detainer, or unlawful detainer arising pursuant to this article 40,'
+        citation: 'C.R.S. 13-40-109'
     pay: null
     pay_range: null
     benefits: null
@@ -1003,7 +1165,11 @@ statewide:
       quote: 'The full term of office of a district judge shall be six years.'
       citation: 'Colo. Const. art. VI, sec. 10(2)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -1018,7 +1184,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+        quote: 'The district courts shall be trial courts of record with general jurisdiction, and shall have original jurisdiction in all civil, probate, and criminal cases, except as otherwise provided herein, and shall have such appellate jurisdiction as may be prescribed by law.'
+        citation: 'Colo. Const. art. VI, sec. 9(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The district courts in their respective districts and county courts in their respective counties have jurisdiction of all cases of forcible entry, forcible detainer, or unlawful detainer arising pursuant to this article 40,'
+        citation: 'C.R.S. 13-40-109'
     pay: null
     pay_range: null
     benefits: null
@@ -1079,7 +1255,11 @@ statewide:
       quote: 'The full term of office of a district judge shall be six years.'
       citation: 'Colo. Const. art. VI, sec. 10(2)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -1094,7 +1274,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+        quote: 'The district courts shall be trial courts of record with general jurisdiction, and shall have original jurisdiction in all civil, probate, and criminal cases, except as otherwise provided herein, and shall have such appellate jurisdiction as may be prescribed by law.'
+        citation: 'Colo. Const. art. VI, sec. 9(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The district courts in their respective districts and county courts in their respective counties have jurisdiction of all cases of forcible entry, forcible detainer, or unlawful detainer arising pursuant to this article 40,'
+        citation: 'C.R.S. 13-40-109'
     pay: null
     pay_range: null
     benefits: null
@@ -1155,7 +1345,11 @@ statewide:
       quote: 'The full term of office of a district judge shall be six years.'
       citation: 'Colo. Const. art. VI, sec. 10(2)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -1170,7 +1364,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+        quote: 'The district courts shall be trial courts of record with general jurisdiction, and shall have original jurisdiction in all civil, probate, and criminal cases, except as otherwise provided herein, and shall have such appellate jurisdiction as may be prescribed by law.'
+        citation: 'Colo. Const. art. VI, sec. 9(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The district courts in their respective districts and county courts in their respective counties have jurisdiction of all cases of forcible entry, forcible detainer, or unlawful detainer arising pursuant to this article 40,'
+        citation: 'C.R.S. 13-40-109'
     pay: null
     pay_range: null
     benefits: null
@@ -1231,7 +1435,11 @@ statewide:
       quote: 'The full term of office of a district judge shall be six years.'
       citation: 'Colo. Const. art. VI, sec. 10(2)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -1246,7 +1454,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+        quote: 'The district courts shall be trial courts of record with general jurisdiction, and shall have original jurisdiction in all civil, probate, and criminal cases, except as otherwise provided herein, and shall have such appellate jurisdiction as may be prescribed by law.'
+        citation: 'Colo. Const. art. VI, sec. 9(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The district courts in their respective districts and county courts in their respective counties have jurisdiction of all cases of forcible entry, forcible detainer, or unlawful detainer arising pursuant to this article 40,'
+        citation: 'C.R.S. 13-40-109'
     pay: null
     pay_range: null
     benefits: null
@@ -1307,7 +1525,11 @@ statewide:
       quote: 'The full term of office of a district judge shall be six years.'
       citation: 'Colo. Const. art. VI, sec. 10(2)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -1322,7 +1544,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+        quote: 'The district courts shall be trial courts of record with general jurisdiction, and shall have original jurisdiction in all civil, probate, and criminal cases, except as otherwise provided herein, and shall have such appellate jurisdiction as may be prescribed by law.'
+        citation: 'Colo. Const. art. VI, sec. 9(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The district courts in their respective districts and county courts in their respective counties have jurisdiction of all cases of forcible entry, forcible detainer, or unlawful detainer arising pursuant to this article 40,'
+        citation: 'C.R.S. 13-40-109'
     pay: null
     pay_range: null
     benefits: null
@@ -1383,7 +1615,11 @@ statewide:
       quote: 'The full term of office of a district judge shall be six years.'
       citation: 'Colo. Const. art. VI, sec. 10(2)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -1398,7 +1634,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+        quote: 'The district courts shall be trial courts of record with general jurisdiction, and shall have original jurisdiction in all civil, probate, and criminal cases, except as otherwise provided herein, and shall have such appellate jurisdiction as may be prescribed by law.'
+        citation: 'Colo. Const. art. VI, sec. 9(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The district courts in their respective districts and county courts in their respective counties have jurisdiction of all cases of forcible entry, forcible detainer, or unlawful detainer arising pursuant to this article 40,'
+        citation: 'C.R.S. 13-40-109'
     pay: null
     pay_range: null
     benefits: null
@@ -1459,7 +1705,11 @@ statewide:
       quote: 'The full term of office of a district judge shall be six years.'
       citation: 'Colo. Const. art. VI, sec. 10(2)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -1474,7 +1724,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+        quote: 'The district courts shall be trial courts of record with general jurisdiction, and shall have original jurisdiction in all civil, probate, and criminal cases, except as otherwise provided herein, and shall have such appellate jurisdiction as may be prescribed by law.'
+        citation: 'Colo. Const. art. VI, sec. 9(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The district courts in their respective districts and county courts in their respective counties have jurisdiction of all cases of forcible entry, forcible detainer, or unlawful detainer arising pursuant to this article 40,'
+        citation: 'C.R.S. 13-40-109'
     pay: null
     pay_range: null
     benefits: null
@@ -1535,7 +1795,11 @@ statewide:
       quote: 'The full term of office of a district judge shall be six years.'
       citation: 'Colo. Const. art. VI, sec. 10(2)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -1550,7 +1814,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+        quote: 'The district courts shall be trial courts of record with general jurisdiction, and shall have original jurisdiction in all civil, probate, and criminal cases, except as otherwise provided herein, and shall have such appellate jurisdiction as may be prescribed by law.'
+        citation: 'Colo. Const. art. VI, sec. 9(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The district courts in their respective districts and county courts in their respective counties have jurisdiction of all cases of forcible entry, forcible detainer, or unlawful detainer arising pursuant to this article 40,'
+        citation: 'C.R.S. 13-40-109'
     pay: null
     pay_range: null
     benefits: null
@@ -1611,7 +1885,11 @@ statewide:
       quote: 'The full term of office of a district judge shall be six years.'
       citation: 'Colo. Const. art. VI, sec. 10(2)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -1626,7 +1904,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+        quote: 'The district courts shall be trial courts of record with general jurisdiction, and shall have original jurisdiction in all civil, probate, and criminal cases, except as otherwise provided herein, and shall have such appellate jurisdiction as may be prescribed by law.'
+        citation: 'Colo. Const. art. VI, sec. 9(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The district courts in their respective districts and county courts in their respective counties have jurisdiction of all cases of forcible entry, forcible detainer, or unlawful detainer arising pursuant to this article 40,'
+        citation: 'C.R.S. 13-40-109'
     pay: null
     pay_range: null
     benefits: null
@@ -1687,7 +1975,11 @@ statewide:
       quote: 'The full term of office of a district judge shall be six years.'
       citation: 'Colo. Const. art. VI, sec. 10(2)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -1702,7 +1994,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+        quote: 'The district courts shall be trial courts of record with general jurisdiction, and shall have original jurisdiction in all civil, probate, and criminal cases, except as otherwise provided herein, and shall have such appellate jurisdiction as may be prescribed by law.'
+        citation: 'Colo. Const. art. VI, sec. 9(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The district courts in their respective districts and county courts in their respective counties have jurisdiction of all cases of forcible entry, forcible detainer, or unlawful detainer arising pursuant to this article 40,'
+        citation: 'C.R.S. 13-40-109'
     pay: null
     pay_range: null
     benefits: null
@@ -1763,7 +2065,11 @@ statewide:
       quote: 'The full term of office of a district judge shall be six years.'
       citation: 'Colo. Const. art. VI, sec. 10(2)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -1778,7 +2084,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+        quote: 'The district courts shall be trial courts of record with general jurisdiction, and shall have original jurisdiction in all civil, probate, and criminal cases, except as otherwise provided herein, and shall have such appellate jurisdiction as may be prescribed by law.'
+        citation: 'Colo. Const. art. VI, sec. 9(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The district courts in their respective districts and county courts in their respective counties have jurisdiction of all cases of forcible entry, forcible detainer, or unlawful detainer arising pursuant to this article 40,'
+        citation: 'C.R.S. 13-40-109'
     pay: null
     pay_range: null
     benefits: null
@@ -1839,7 +2155,11 @@ statewide:
       quote: 'The full term of office of a district judge shall be six years.'
       citation: 'Colo. Const. art. VI, sec. 10(2)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -1854,7 +2174,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+        quote: 'The district courts shall be trial courts of record with general jurisdiction, and shall have original jurisdiction in all civil, probate, and criminal cases, except as otherwise provided herein, and shall have such appellate jurisdiction as may be prescribed by law.'
+        citation: 'Colo. Const. art. VI, sec. 9(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The district courts in their respective districts and county courts in their respective counties have jurisdiction of all cases of forcible entry, forcible detainer, or unlawful detainer arising pursuant to this article 40,'
+        citation: 'C.R.S. 13-40-109'
     pay: null
     pay_range: null
     benefits: null
@@ -1915,7 +2245,11 @@ statewide:
       quote: 'The term of office of a probate judge shall be six years.'
       citation: 'C.R.S. 13-9-107(1)'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -1986,7 +2320,11 @@ statewide:
       quote: 'The term of office of a judge of the juvenile court of the city and county of Denver shall be six years.'
       citation: 'C.R.S. 13-8-107'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -2036,6 +2374,86 @@ statewide:
       county_union: 'court-county-08031'
     wikidata_position: null
     roster_url: null
+  - key: 'denver-county-court-judge'
+    office_type: 'trial-judge'
+    applies_to: null
+    title: 'Judge of the County Court of the City and County of Denver'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 19
+        source_url: 'https://www.denvercountycourt.org/'
+        quote: 'Presently, the Court consists of 19 judges, four full-time magistrates and nearly 270 staff.'
+        citation: 'Denver County Court, home page'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://www.denvergov.org/files/assets/public/v/1/city-council/documents/denvercitycharter.pdf'
+      quote: 'the term of Office of County Court Judges for the City and County of Denver shall be four years, whether by appointment or election.'
+      citation: 'Denver Charter 4.1.1'
+    term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://www.denvergov.org/files/assets/public/v/1/city-council/documents/denvercitycharter.pdf'
+      quote: 'the Judge is thereupon retained for a four year term commencing on the second Tuesday in January of the year next succeeding the year in which the election was held.'
+      citation: 'Denver Charter 4.1.5'
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://www.denvergov.org/files/assets/public/v/1/city-council/documents/denvercitycharter.pdf'
+        quote: 'If at least fifty percent of those voting on the question vote "Yes," the Judge is thereupon retained for a four year term'
+        citation: 'Denver Charter 4.1.5'
+      comparison: 'at_least'
+    schedule: 'co_court_retention'
+    track_set: 'co_court_retention'
+    partisan:
+      value: false
+      source_url: 'https://www.denvergov.org/files/assets/public/v/1/city-council/documents/denvercitycharter.pdf'
+      quote: 'Upon the filing of such declaration, a question shall be placed upon the appropriate ballot at such election as follows: "Shall Judge ________ of the County Court be retained in office? Yes ________ No ________."'
+      citation: 'Denver Charter 4.1.5'
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'registered_voter'
+        value: 'a qualified elector of the City and County of Denver'
+        source_url: 'https://www.denvergov.org/files/assets/public/v/1/city-council/documents/denvercitycharter.pdf'
+        quote: "Each County Judge shall be a qualified elector of the City and County of Denver, be licensed as an attorney at law in the State of Colorado, and have a minimum of five years' experience as a licensed practicing attorney."
+        citation: 'Denver Charter 4.1.1'
+      - kind: 'other'
+        value: 'licensed as an attorney in Colorado, with at least five years of practice'
+        source_url: 'https://www.denvergov.org/files/assets/public/v/1/city-council/documents/denvercitycharter.pdf'
+        quote: "Each County Judge shall be a qualified elector of the City and County of Denver, be licensed as an attorney at law in the State of Colorado, and have a minimum of five years' experience as a licensed practicing attorney."
+        citation: 'Denver Charter 4.1.1'
+    job_restrictions:
+      - kind: 'resign_to_run'
+        value: 'must resign the judicial office before accepting a nomination for any non-judicial public office'
+        source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+        quote: 'No justice or judge of a court of record shall accept designation or nomination for any public office other than judicial without first resigning from his judicial office,'
+        citation: 'Colo. Const. art. VI, sec. 18'
+      - kind: 'outside_employment_ban'
+        value: 'may not hold office in a political party organization or contribute to or campaign for a party or candidate'
+        source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+        quote: 'nor hold office in any political party organization, nor contribute to or campaign for any political party or candidate for political office.'
+        citation: 'Colo. Const. art. VI, sec. 18'
+    district:
+      county_union: 'court-county-08031'
+    wikidata_position: null
+    roster_url: 'https://www.denvercountycourt.org/judicial-officers/'
   - key: 'county-court-judge-adams'
     office_type: 'trial-judge'
     applies_to: null
@@ -2057,7 +2475,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -2072,7 +2494,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -2118,7 +2550,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -2133,7 +2569,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -2179,7 +2625,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -2194,7 +2644,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -2240,7 +2700,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -2255,7 +2719,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -2301,7 +2775,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -2316,7 +2794,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -2362,7 +2850,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -2377,7 +2869,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -2423,7 +2925,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -2438,7 +2944,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -2484,7 +3000,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -2499,7 +3019,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -2545,7 +3075,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -2560,7 +3094,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -2606,7 +3150,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -2621,7 +3169,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -2667,7 +3225,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -2682,7 +3244,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -2728,7 +3300,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -2743,7 +3319,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -2789,7 +3375,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -2804,7 +3394,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -2850,7 +3450,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -2865,7 +3469,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -2911,7 +3525,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -2926,7 +3544,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -2972,7 +3600,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -2987,7 +3619,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -3033,7 +3675,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -3048,7 +3694,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -3094,7 +3750,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -3109,7 +3769,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -3155,7 +3825,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -3170,7 +3844,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -3216,7 +3900,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -3231,7 +3919,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -3277,7 +3975,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -3292,7 +3994,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -3338,7 +4050,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -3353,7 +4069,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -3399,7 +4125,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -3414,7 +4144,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -3460,7 +4200,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -3475,7 +4219,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -3521,7 +4275,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -3536,7 +4294,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -3582,7 +4350,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -3597,7 +4369,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -3643,7 +4425,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -3658,7 +4444,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -3704,7 +4500,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -3719,7 +4519,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -3765,7 +4575,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -3780,7 +4594,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -3826,7 +4650,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -3841,7 +4669,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -3887,7 +4725,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -3902,7 +4744,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -3948,7 +4800,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -3963,7 +4819,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -4009,7 +4875,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -4024,7 +4894,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -4070,7 +4950,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -4085,7 +4969,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -4131,7 +5025,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -4146,7 +5044,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -4192,7 +5100,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -4207,7 +5119,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -4253,7 +5175,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -4268,7 +5194,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -4314,7 +5250,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -4329,7 +5269,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -4375,7 +5325,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -4390,7 +5344,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -4436,7 +5400,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -4451,7 +5419,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -4497,7 +5475,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -4512,7 +5494,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -4558,7 +5550,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -4573,7 +5569,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -4619,7 +5625,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -4634,7 +5644,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -4680,7 +5700,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -4695,7 +5719,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -4741,7 +5775,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -4756,7 +5794,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -4802,7 +5850,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -4817,7 +5869,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -4863,7 +5925,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -4878,7 +5944,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -4924,7 +6000,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -4939,7 +6019,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -4985,7 +6075,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -5000,7 +6094,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -5046,7 +6150,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -5061,7 +6169,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -5107,7 +6225,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -5122,7 +6244,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -5168,7 +6300,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -5183,7 +6319,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -5229,7 +6375,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -5244,7 +6394,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -5290,7 +6450,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -5305,7 +6469,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -5351,7 +6525,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -5366,7 +6544,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -5412,7 +6600,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -5427,7 +6619,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -5473,7 +6675,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -5488,7 +6694,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -5534,7 +6750,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -5549,7 +6769,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -5595,7 +6825,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -5610,7 +6844,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -5656,7 +6900,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -5671,7 +6919,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -5717,7 +6975,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -5732,7 +6994,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -5778,7 +7050,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -5793,7 +7069,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -5839,7 +7125,11 @@ statewide:
       quote: 'In each county there shall be one or more judges of the county court as may be provided by law, whose full term of office shall be four years, and whose qualifications shall be prescribed by law.'
       citation: 'Colo. Const. art. VI, sec. 16'
     term_limit_terms: null
-    term_start: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 2, weekday: tue }, year_offset: 1 }
+      source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
+      quote: 'A justice or judge appointed under the provisions of this section shall hold office for a provisional term of two years and then until the second Tuesday in January following the next general election.'
+      citation: 'Colo. Const. art. VI, sec. 20(1)'
     retention:
       threshold_pct:
         value: 50
@@ -5854,7 +7144,17 @@ statewide:
       source_url: 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm'
       quote: 'Upon the filing of such a declaration, a question shall be placed on the appropriate ballot at such general election, as follows: "Shall Justice (Judge) .... of the Supreme (or other) Court be retained in office? YES/..../NO/..../."'
       citation: 'Colo. Const. art. VI, sec. 25'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in the following criminal matters:'
+        citation: 'C.R.S. 13-6-106(1)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://olls.info/crs-archive/CRS-2026-TITLE-13.htm'
+        quote: 'The county court shall have concurrent original jurisdiction with the district court in actions to foreclose liens pursuant to article 20 of title 38 and in cases of forcible entry, forcible detainer, or unlawful detainer,'
+        citation: 'C.R.S. 13-6-104(2)'
     pay: null
     pay_range: null
     benefits: null

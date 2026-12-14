@@ -1,0 +1,560 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import { captureLogger } from '../../testing/capture-log.ts';
+import { bucketKeys } from '../bucket.ts';
+import type { DataBucket } from '../bucket.ts';
+import type {
+  ExportResult,
+  FormBrowserSession,
+  GateRequest,
+  GateRoute,
+  RouteGate,
+} from './browser.ts';
+import { createManifestWriter } from './browser-manifest.ts';
+import type { RunManifestWriter } from './browser-manifest.ts';
+import { openBrowserPath } from './browser-path.ts';
+import type { FileAnswer, PathDriver, PathPage, PathResponse } from './browser-path.ts';
+import { HostRegistrySchema } from './hosts.ts';
+import { readHostModes } from './host-modes.ts';
+import { MIN_GAP_MS } from './rate.ts';
+import { TestClock, makeFetcher, removeStateDirs, robotsAnswer } from './test-fakes.ts';
+import type { TestFetcher } from './test-fakes.ts';
+
+const HOST = 'a.example.test';
+const PAGE = `https://${HOST}/candidates`;
+const FORBIDDEN = 'forbidden.example.test';
+const INCAPSULA_PAGE =
+  '<html><head><script src="/_Incapsula_Resource?SWJIYLWA=1"></script></head></html>';
+
+afterEach(async () => {
+  await removeStateDirs();
+});
+
+/** One scripted answer of the fake browser. */
+type Scripted = {
+  readonly status: number;
+  readonly body?: string;
+  readonly contentType?: string;
+  readonly setCookies?: readonly string[];
+  /** The page reloads itself once it has loaded (a challenge's script). */
+  readonly reload?: boolean;
+  /** The rendered document; the body when absent. */
+  readonly dom?: string;
+  /** A navigation to it starts a download of these bytes. */
+  readonly download?: Uint8Array;
+};
+
+/** A request the fake page let through the gate, and when. */
+type Sent = { readonly url: string; readonly type: string; readonly at: number };
+
+/** A fake Playwright: each request is passed to the gate as the real route handler passes it. */
+class FakeBrowser {
+  readonly sent: Sent[] = [];
+  readonly aborted: string[] = [];
+  readonly presses: string[] = [];
+  closed = false;
+  gate: RouteGate | null = null;
+
+  readonly clock: TestClock;
+  readonly site: (url: string) => Scripted;
+  readonly exportResult: ExportResult | null;
+  readonly form: FormBrowserSession | null;
+
+  constructor(
+    clock: TestClock,
+    site: (url: string) => Scripted,
+    exportResult: ExportResult | null = null,
+    form: FormBrowserSession | null = null,
+  ) {
+    this.clock = clock;
+    this.site = site;
+    this.exportResult = exportResult;
+    this.form = form;
+  }
+
+  /** Passes one request through the gate; true when it was let through. */
+  async request(url: string, type: string, main: boolean, method = 'GET'): Promise<boolean> {
+    const gate = this.gate;
+    if (gate === null) {
+      throw new Error('no gate');
+    }
+    let pageClosed = false;
+    const request: GateRequest = {
+      url: () => url,
+      method: () => method,
+      resourceType: () => type,
+      isNavigationRequest: () => main,
+      frame: () => ({ parentFrame: () => null, page: () => ({ isClosed: () => pageClosed }) }),
+    };
+    const outcome: { value: 'continue' | 'abort' | null } = { value: null };
+    const route: GateRoute = {
+      request: () => request,
+      abort: () => {
+        outcome.value = 'abort';
+        return Promise.resolve();
+      },
+      continue: () => {
+        outcome.value = 'continue';
+        this.sent.push({ url, type, at: this.clock.now() });
+        return Promise.resolve();
+      },
+    };
+    await gate.handle(route);
+    if (outcome.value === 'continue') {
+      // The request finished.
+      gate.release(request);
+      return true;
+    }
+    pageClosed = true;
+    this.aborted.push(url);
+    return false;
+  }
+
+  response(url: string, answer: Scripted): PathResponse {
+    const headers = [
+      { name: 'content-type', value: answer.contentType ?? 'text/html' },
+      ...(answer.setCookies ?? []).map((value) => ({ name: 'set-cookie', value })),
+    ];
+    return {
+      status: () => answer.status,
+      url: () => url,
+      body: () => Promise.resolve(Buffer.from(answer.body ?? '', 'utf8')),
+      headersArray: () => Promise.resolve(headers),
+    };
+  }
+
+  page(): PathPage {
+    let at: string | null = null;
+    let shown: Scripted | null = null;
+    const loadDocument = async (url: string): Promise<PathResponse | null> => {
+      if (!(await this.request(url, 'document', true))) {
+        throw new Error('net::ERR_BLOCKED_BY_CLIENT');
+      }
+      at = url;
+      shown = this.site(url);
+      if (shown.reload === true) {
+        await this.request(url, 'document', true);
+      }
+      return this.response(url, shown);
+    };
+    return {
+      goto: (url) => loadDocument(url),
+      settle: () => Promise.resolve(),
+      content: () => Promise.resolve(shown?.dom ?? shown?.body ?? ''),
+      url: () => at ?? 'about:blank',
+      navigateForFile: async (url, maxBytes): Promise<FileAnswer> => {
+        const answer = this.site(url);
+        if (answer.download === undefined) {
+          try {
+            return {
+              kind: 'document',
+              response: (await loadDocument(url)) ?? this.response(url, answer),
+            };
+          } catch {
+            return { kind: 'failed' };
+          }
+        }
+        if (!(await this.request(url, 'document', true))) {
+          return { kind: 'failed' };
+        }
+        return {
+          kind: 'download',
+          bytes: answer.download.byteLength > maxBytes ? null : answer.download,
+          url,
+        };
+      },
+      pressForDownload: (text) => {
+        this.presses.push(text);
+        if (this.exportResult === null) {
+          return Promise.reject(new Error('no export'));
+        }
+        return Promise.resolve(this.exportResult);
+      },
+      fetchInPage: async (req) => {
+        if (!(await this.request(req.url, 'fetch', false, req.method))) {
+          throw new TypeError('Failed to fetch');
+        }
+        const answer = this.site(req.url);
+        return {
+          status: answer.status,
+          url: req.url,
+          contentType: answer.contentType ?? null,
+          body: Buffer.from(answer.body ?? '', 'utf8'),
+        };
+      },
+      close: () => Promise.resolve(),
+    };
+  }
+
+  driver(): PathDriver {
+    return {
+      newPage: () => Promise.resolve(this.page()),
+      formSession: () =>
+        this.form === null
+          ? Promise.reject(new Error('no form session in this fake'))
+          : Promise.resolve(this.form),
+      close: () => {
+        this.closed = true;
+        return Promise.resolve();
+      },
+    };
+  }
+}
+
+type Opened = TestFetcher & {
+  browser: FakeBrowser;
+  manifest: RunManifestWriter;
+  lines: { raw: string; parsed: Record<string, unknown> }[];
+  path: Awaited<ReturnType<typeof openBrowserPath>>;
+};
+
+async function open(opts: {
+  site: (url: string) => Scripted;
+  isCi?: boolean;
+  hostCap?: number;
+  bucket?: DataBucket;
+  exportResult?: ExportResult;
+  form?: FormBrowserSession;
+  refusePath?: (host: string, path: string) => boolean;
+}): Promise<Opened> {
+  const clock = new TestClock('2026-12-01T12:00:00.000Z');
+  const made = await makeFetcher({
+    clock,
+    isCi: opts.isCi ?? false,
+    hostDailyCap: 0,
+    hostRules: { forbiddenHosts: [FORBIDDEN], resultsHosts: [], keyedApis: [] },
+    ...(opts.bucket === undefined ? {} : { bucket: opts.bucket }),
+    // Only robots.txt goes through the transport; every page goes through the fake browser.
+    handler: (_req, url) => robotsAnswer(url),
+  });
+  const { log, lines } = captureLogger();
+  const browser = new FakeBrowser(clock, opts.site, opts.exportResult ?? null, opts.form ?? null);
+  const manifest = createManifestWriter(made.bucket, 'run-1');
+  const path = await openBrowserPath(made.fetcher, log, {
+    bucket: made.bucket,
+    manifest,
+    hostCap: opts.hostCap ?? 0,
+    runId: 'run-1',
+    clock,
+    sourceIdFor: () => 'fixture-source',
+    ...(opts.refusePath === undefined ? {} : { refusePath: opts.refusePath }),
+    driver: (_fetcher, gate) => {
+      browser.gate = gate;
+      return Promise.resolve(browser.driver());
+    },
+  });
+  return { ...made, browser, manifest, lines, path };
+}
+
+const okPage = (body = '<html><body><p>fixture</p></body></html>'): Scripted => ({
+  status: 200,
+  body,
+});
+
+describe('render', () => {
+  it('stores the rendered DOM in the raw cache as text/html, with via browser', async () => {
+    const { path, bucket } = await open({
+      site: () => ({ status: 200, body: '<html></html>', dom: '<html><p>rendered</p></html>' }),
+    });
+    const result = await path.render({ url: PAGE, class: 'crawl' });
+    expect(result).toMatchObject({
+      kind: 'ok',
+      status: 200,
+      contentType: 'text/html',
+      via: 'browser',
+    });
+    if (result.kind !== 'ok') {
+      throw new Error('not ok');
+    }
+    expect(Buffer.from((await bucket.getBytes(result.cacheKey)) ?? []).toString('utf8')).toBe(
+      '<html><p>rendered</p></html>',
+    );
+  });
+
+  it('a challenged first document ends render with challenge and its marker, and writes a strike', async () => {
+    const { path, bucket, fetcher } = await open({
+      isCi: true,
+      site: () => ({ status: 200, body: INCAPSULA_PAGE }),
+    });
+    expect(await path.render({ url: PAGE, class: 'crawl', purpose: 'cache' })).toEqual({
+      kind: 'challenge',
+      status: 200,
+      marker: 'incapsula',
+    });
+    const modes = await readHostModes(bucket);
+    expect(modes[HOST]).toMatchObject({ mode: 'browser', consecutive_challenges: 1 });
+    const registry = await bucket.getJson(bucketKeys.hosts(), HostRegistrySchema);
+    expect(registry?.[HOST]?.status).toBe('blocked_from_ci');
+    expect(fetcher.stoppedHosts()).toEqual([]);
+    // Nothing of the challenge page was stored.
+    const cached: string[] = [];
+    for await (const info of bucket.list('cache/raw/')) {
+      cached.push(info.key);
+    }
+    expect(cached).toEqual([]);
+  });
+
+  it("a 403 to the host's first document is forbidden_first; a later 403 is an error", async () => {
+    let status = 403;
+    const first = await open({ site: () => ({ status, body: 'Forbidden' }) });
+    expect(await first.path.render({ url: PAGE, class: 'crawl' })).toEqual({
+      kind: 'challenge',
+      status: 403,
+      marker: 'forbidden_first',
+    });
+    status = 200;
+    const later = await open({ site: () => ({ status, body: 'fine' }) });
+    expect((await later.path.render({ url: PAGE, class: 'crawl' })).kind).toBe('ok');
+    status = 403;
+    expect(await later.path.render({ url: `${PAGE}/2`, class: 'crawl' })).toEqual({
+      kind: 'error',
+      status: 403,
+      reason: 'http_status',
+    });
+  });
+
+  it('a reload of the same URL is reload_loop, and the reload is never let through', async () => {
+    const { path, browser, fetcher } = await open({
+      site: () => ({ status: 200, body: '<html>checking</html>', reload: true }),
+    });
+    expect(await path.render({ url: PAGE, class: 'crawl' })).toEqual({
+      kind: 'challenge',
+      status: 200,
+      marker: 'reload_loop',
+    });
+    expect(browser.sent.filter((sent) => sent.url === PAGE)).toHaveLength(1);
+    expect(browser.aborted).toEqual([PAGE]);
+    // Outside CI a challenge stops the host for the run.
+    expect(fetcher.stoppedHosts()).toEqual([HOST]);
+  });
+
+  it('two loads on one host start at least 2,000 ms apart (the shared host slot)', async () => {
+    const { path, browser } = await open({ site: () => okPage() });
+    await path.render({ url: PAGE, class: 'crawl' });
+    await path.render({ url: `${PAGE}?page=2`, class: 'crawl' });
+    const starts = browser.sent.map((sent) => sent.at);
+    expect(starts).toHaveLength(2);
+    expect((starts[1] ?? 0) - (starts[0] ?? 0)).toBeGreaterThanOrEqual(MIN_GAP_MS);
+  });
+
+  it('the 501st load on a host with cap 500 is host_cap, and no request is made for it', async () => {
+    const { path, browser } = await open({ site: () => okPage(), hostCap: 500 });
+    for (let i = 0; i < 500; i += 1) {
+      expect((await path.render({ url: `${PAGE}?n=${String(i)}`, class: 'crawl' })).kind).toBe(
+        'ok',
+      );
+    }
+    expect(await path.render({ url: `${PAGE}?n=500`, class: 'crawl' })).toEqual({
+      kind: 'disallowed',
+      reason: 'host_cap',
+    });
+    expect(browser.sent).toHaveLength(500);
+    // Another host has its own count.
+    expect((await path.render({ url: 'https://b.example.test/', class: 'crawl' })).kind).toBe('ok');
+  }, 30_000);
+
+  it('a refused main document is disallowed, never requested', async () => {
+    const { path, browser } = await open({
+      site: () => okPage(),
+      refusePath: (_host, p) => p.startsWith('/voters'),
+    });
+    expect(await path.render({ url: `https://${HOST}/voters/list`, class: 'crawl' })).toEqual({
+      kind: 'disallowed',
+      reason: 'blocked_host',
+    });
+    expect(browser.sent).toEqual([]);
+  });
+});
+
+describe('the manifest', () => {
+  it('every result writes a manifest row with no body', async () => {
+    const body = '<html><p>a body that never reaches the manifest</p></html>';
+    const { path, manifest, bucket, lines } = await open({
+      hostCap: 1,
+      site: (url) =>
+        url.includes('challenge') ? { status: 200, body: INCAPSULA_PAGE } : okPage(body),
+    });
+    await path.render({ url: PAGE, class: 'crawl' });
+    await path.render({ url: `${PAGE}/2`, class: 'crawl' });
+    await path.render({ url: 'https://b.example.test/challenge', class: 'crawl' });
+    const rows = manifest.rows();
+    expect(rows.map((row) => [row.status, row.key === null])).toEqual([
+      [200, false],
+      [null, true],
+      [200, true],
+    ]);
+    for (const row of rows) {
+      expect(Object.keys(row).sort()).toEqual(
+        [
+          'bytes',
+          'capture',
+          'content_type',
+          'fetched_at',
+          'final_url',
+          'key',
+          'run_id',
+          'sha256',
+          'source_id',
+          'status',
+          'url',
+          'user_agent',
+          'via',
+        ].sort(),
+      );
+      expect(JSON.stringify(row)).not.toContain('never reaches');
+      expect(row).toMatchObject({ via: 'browser', run_id: 'run-1', source_id: 'fixture-source' });
+    }
+    await path.close();
+    expect(await bucket.head(bucketKeys.browserManifest('run-1'))).not.toBeNull();
+    // The log lines carry the host, never a path or a query.
+    const pageLines = lines.filter((line) => line.parsed.event === 'browser.page');
+    expect(pageLines).toHaveLength(3);
+    for (const line of pageLines) {
+      expect(line.raw).not.toContain('/candidates');
+      expect(line.raw).not.toContain('/challenge');
+    }
+  });
+});
+
+describe('download', () => {
+  it('page_request uses the page routes: a forbidden host is aborted and nothing is stored', async () => {
+    const { path, browser, bucket, transport } = await open({
+      site: (url) =>
+        url.includes('/api/')
+          ? { status: 200, body: '[{"name":"Fixture"}]', contentType: 'application/json' }
+          : okPage(),
+    });
+    await expect(
+      path.download(
+        { url: `https://${HOST}/api/list`, class: 'adapter', from: 'page_request' },
+        'x',
+      ),
+    ).rejects.toThrow('page request');
+    await path.render({ url: PAGE, class: 'adapter' });
+    const refused = await path.download(
+      { url: `https://${FORBIDDEN}/api/list`, class: 'adapter', from: 'page_request' },
+      bucketKeys.collected('fixture-source', '20261201T120000Z', 'json'),
+    );
+    expect(refused).toEqual({ kind: 'disallowed', reason: 'blocked_host' });
+    expect(browser.aborted).toEqual([`https://${FORBIDDEN}/api/list`]);
+    expect(transport.requests.filter((req) => req.host === FORBIDDEN)).toEqual([]);
+    const key = bucketKeys.collected('fixture-source', '20261201T120000Z', 'json');
+    expect(await bucket.head(key)).toBeNull();
+    // The same request to the page's own host goes through the gate and is stored.
+    const stored = await path.download(
+      { url: `https://${HOST}/api/list`, class: 'adapter', from: 'page_request' },
+      key,
+    );
+    expect(stored).toMatchObject({ kind: 'ok', cacheKey: key, contentType: 'application/json' });
+    expect(browser.sent.map((sent) => sent.type)).toEqual(['document', 'fetch']);
+  });
+
+  it('a page request never sends a cookie', async () => {
+    const { path } = await open({ site: () => okPage() });
+    await path.render({ url: PAGE, class: 'adapter' });
+    await expect(
+      path.download(
+        { url: `${PAGE}/x`, class: 'adapter', from: 'page_request', headers: { Cookie: 'a=b' } },
+        'collected/fixture-source/20261201T120000Z.json',
+      ),
+    ).rejects.toThrow('cookie');
+  });
+
+  it('a voter-file answer is refused and nothing is written', async () => {
+    const { path, bucket } = await open({
+      site: (url) =>
+        url.endsWith('.csv')
+          ? { status: 200, body: 'Name,Voter ID\nFixture,1\n', contentType: 'text/csv' }
+          : okPage(),
+    });
+    const key = bucketKeys.collected('fixture-source', '20261201T120000Z', 'csv');
+    expect(await path.download({ url: `${PAGE}/list.csv`, class: 'adapter' }, key)).toEqual({
+      kind: 'disallowed',
+      reason: 'blocked_host',
+    });
+    expect(await bucket.head(key)).toBeNull();
+  });
+
+  it('a navigation download goes only to its key, never to the raw cache', async () => {
+    const { path, bucket } = await open({
+      site: () => ({ status: 200, download: new Uint8Array(Buffer.from('name,office\nA,B\n')) }),
+    });
+    const key = 'raw/filings/NC/fixture/20261201T120000Z.csv';
+    const result = await path.download({ url: `${PAGE}/export`, class: 'adapter' }, key);
+    expect(result).toMatchObject({ kind: 'ok', cacheKey: key, via: 'browser' });
+    const keys: string[] = [];
+    for await (const info of bucket.list('')) {
+      keys.push(info.key);
+    }
+    expect(keys.filter((k) => k.startsWith('cache/raw/'))).toEqual([]);
+    expect(keys).toContain(key);
+  });
+
+  it("an export's suggested name ../../x is never used", async () => {
+    const { path, bucket, browser } = await open({
+      site: () => okPage(),
+      exportResult: {
+        bytes: new Uint8Array(Buffer.from('name,office\nA,B\n')),
+        suggestedName: '../../x',
+        finalUrl: `${PAGE}/export`,
+        status: 200,
+      },
+    });
+    const key = bucketKeys.collected('fixture-source', '20261201T120000Z', 'csv');
+    const result = await path.download({ url: PAGE, class: 'adapter', control: 'Export' }, key);
+    expect(result).toMatchObject({ kind: 'ok', cacheKey: key });
+    expect(browser.presses).toEqual(['Export']);
+    const keys: string[] = [];
+    for await (const info of bucket.list('')) {
+      keys.push(info.key);
+    }
+    expect(keys.some((k) => k.includes('..') || k.endsWith('/x'))).toBe(false);
+    expect(keys).toContain(key);
+  });
+});
+
+describe('close', () => {
+  it('closes the browser and flushes the manifest', async () => {
+    const { path, browser, bucket } = await open({ site: () => okPage() });
+    await path.render({ url: PAGE, class: 'crawl' });
+    await path.close();
+    expect(browser.closed).toBe(true);
+    expect(await bucket.head(bucketKeys.browserManifest('run-1'))).not.toBeNull();
+  });
+
+  it('form steps count against the host cap, and each export writes a manifest row', async () => {
+    const calls: string[] = [];
+    const exported: ExportResult = {
+      bytes: new Uint8Array(Buffer.from('name,office\nA,B\n')),
+      suggestedName: 'list.csv',
+      finalUrl: `${PAGE}/export`,
+      status: 200,
+    };
+    const session: FormBrowserSession = {
+      readElectionIds: () => Promise.resolve([]),
+      exportDownload: () => {
+        calls.push('export');
+        return Promise.resolve(exported);
+      },
+      readSelectOptions: () => {
+        calls.push('options');
+        return Promise.resolve([]);
+      },
+      exportAfterChoices: () => Promise.resolve(exported),
+      readTablePages: () => Promise.resolve([]),
+      close: () => Promise.resolve(),
+    };
+    const { path, manifest } = await open({ site: () => okPage(), hostCap: 1, form: session });
+    const form = await path.form();
+    expect(await form.exportDownload({ pageUrl: PAGE, buttonText: 'Export', state: 'NC' })).toBe(
+      exported,
+    );
+    await expect(
+      form.readSelectOptions({ pageUrl: PAGE, state: 'NC', select: '#office' }),
+    ).rejects.toMatchObject({ result: 'disallowed', reason: 'host_cap' });
+    expect(calls).toEqual(['export']);
+    expect(manifest.rows()).toMatchObject([
+      { url: PAGE, final_url: `${PAGE}/export`, status: 200, bytes: 16, key: null },
+    ]);
+    expect(manifest.rows()[0]?.sha256).toMatch(/^[0-9a-f]{64}$/);
+  });
+});

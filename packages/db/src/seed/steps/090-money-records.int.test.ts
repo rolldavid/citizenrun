@@ -5,9 +5,12 @@ import { join } from 'node:path';
 import { createLogger } from '@citizenrun/shared';
 import { Table, getTableName, is, sql } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { ISSUE_IDS } from '@citizenrun/shared';
 import {
   baseMoneyRows,
   buildMoneyFixture,
+  replaceRow,
+  topicBundle,
   writeMoneyFixture,
 } from '../../bundle/__fixtures__/money/build.ts';
 import {
@@ -369,7 +372,7 @@ describe('seed step 090-money-records', () => {
       recordsManifestPath: RECORDS_SAMPLE_MANIFEST,
     });
     expect(result).toEqual({ loaded: true, recordsLoaded: false });
-    expect(RECORD_TABLES).toHaveLength(13);
+    expect(RECORD_TABLES).toHaveLength(14);
     expect(await recordRows()).toEqual({});
     expect(await count('record_scope_rules')).toBe(57);
     expect(await count('data_bundles', sql`where kind = 'records'`)).toBe(0);
@@ -419,6 +422,73 @@ describe('seed step 090-money-records', () => {
       'checksums',
     );
     expect(await recordRows()).toEqual({});
+  });
+
+  // The sample at the topic revision, as the builder writes it: every list approved with its queue
+  // closed, one committee listed by its name, topic lines live, the pipeline's money_gate_10 carried.
+  async function writeTopicSample(): Promise<string> {
+    await insertSeedUsers();
+    const world = await insertMoneyWorld(db);
+    const { rows, options } = topicBundle(world, (r) => {
+      replaceRow(r, 'money_scopes', 'federal', (row) => ({ ...row, topic_lines_live: true }));
+    });
+    return writeMoneyFixture(buildMoneyFixture(rows, { ...options, version: SAMPLE_VERSION }), dir);
+  }
+
+  it('loads the topic-revision money sample with its topic tables', async () => {
+    const money = await writeTopicSample();
+    const result = await seedMoneyRecords(db, ANCHOR, paths({ money }));
+    expect(result).toEqual({ loaded: true, recordsLoaded: false });
+    const bundles = await db.execute<{
+      kind: string;
+      version: string;
+      status: string;
+      gates: { name: string; passed: boolean }[];
+    }>(sql`select kind, version, status, stats -> 'gates' as gates from data_bundles`, 'objects');
+    expect(bundles.map(({ kind, version, status }) => ({ kind, version, status }))).toEqual([
+      { kind: 'money', version: SAMPLE_VERSION, status: 'loaded' },
+    ]);
+    // Every gate recorded passed, money_gate_10 and money_gate_11 among them.
+    const gates = bundles[0]?.gates ?? [];
+    expect(gates.filter((gate) => !gate.passed)).toEqual([]);
+    expect(gates.map((gate) => gate.name)).toEqual(
+      expect.arrayContaining(['money_gate_10', 'money_gate_11']),
+    );
+    expect(await count('issue_money_lists')).toBe(ISSUE_IDS.length);
+    expect(await count('issue_money_lists', sql`where approved_on is null`)).toBe(0);
+    expect(await count('entity_topic_links', sql`where status = 'listed'`)).toBe(1);
+    const [scope] = await db.execute<{ topic_lines_live: boolean }>(
+      sql`select topic_lines_live from money_scopes where scope = 'federal'`,
+      'objects',
+    );
+    expect(scope?.topic_lines_live).toBe(true);
+  });
+
+  it('topic lines are on for the seeded stack', async () => {
+    const money = await writeTopicSample();
+    expect(await flagOn('topic_lines_on')).toBe(false);
+    await seedMoneyRecords(db, ANCHOR, paths({ money }));
+    expect(await flagOn('topic_lines_on')).toBe(true);
+    expect(await flagOn('records_on')).toBe(true);
+    expect(await fundingOn()).toBe(true);
+  });
+
+  it('without the records folder the step loads money alone', async () => {
+    expect(existsSync(RECORDS_SAMPLE_MANIFEST)).toBe(false);
+    const money = await writeTopicSample();
+    const result = await seedMoneyRecords(db, ANCHOR, {
+      ...paths({ money }),
+      recordsManifestPath: RECORDS_SAMPLE_MANIFEST,
+    });
+    expect(result).toEqual({ loaded: true, recordsLoaded: false });
+    expect(await count('data_bundles', sql`where kind = 'records'`)).toBe(0);
+    expect(await count('record_bodies')).toBe(0);
+    expect(await recordRows()).toEqual({});
+    const [bundle] = await db.execute<{ status: string }>(
+      sql`select status from data_bundles where version = ${SAMPLE_VERSION} and kind = 'money'`,
+      'objects',
+    );
+    expect(bundle?.status).toBe('loaded');
   });
 
   // L-record-clock (12c 4.9) for the seeded report: weekdays and times of day are New York's.

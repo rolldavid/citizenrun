@@ -8,12 +8,16 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { dcRules } from '@citizenrun/rules/states/dc';
 import { dcHolidays } from '@citizenrun/rules/states/dc/holidays';
 import { dcStatewidePart } from '@citizenrun/rules/states/dc/statewide';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
 import { StateTemplateSchema } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
+import { chamberEligibility } from '../expand/eligibility.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { STATES_WITHOUT_SLDL, validateTemplateText } from '../../templates/validate.ts';
@@ -316,5 +320,201 @@ describe('DC statewide family', () => {
         'District of Columbia Board of Elections',
       ],
     ]);
+  });
+});
+
+const CODE = 'https://code.dccouncil.gov/us/dc/council/code/sections/';
+const MERGED = join(repoRoot(), 'data', 'templates', 'dc');
+
+/** The Council's powers (D.C. Code §§ 1-204.04(a), 1-204.46(a), 47-812(a)), on each of its entries. */
+const COUNCIL_POWERS = [
+  ['state-legislation', 2, `${CODE}1-204.04`],
+  ['state-health-law', 2, `${CODE}1-204.04`],
+  ['police-jail-budget', 2, `${CODE}1-204.46`],
+  ['property-tax-levy', 2, `${CODE}47-812`],
+];
+
+describe('District of Columbia statute pass, statewide', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    // The merged folder, validated and expanded with the registered module over this family's
+    // saved state unit.
+    const text = await readTemplateFile(MERGED);
+    const reference = await loadReferenceIds(repoRoot());
+    const result = validateTemplateText(text, {
+      state: 'DC',
+      ...reference,
+      rules: dcRules,
+      isFixture: false,
+    });
+    expect(result.ok ? [] : result.errors.map((error) => error.path)).toEqual([]);
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: dcRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  const mergedOffice = (title: string) => {
+    const found = officesOf(merged, STATE).filter((o) => o.title === title);
+    expect(found, title).toHaveLength(1);
+    const [only] = found;
+    if (only === undefined) {
+      throw new Error(`no office ${title}`);
+    }
+    return only;
+  };
+
+  const entry = (key: string) => {
+    const found = merged.template.template.statewide.find((e) => e.key === key);
+    if (found === undefined) {
+      throw new Error(`no statewide entry ${key}`);
+    }
+    return found;
+  };
+
+  it('statute powers carry their quotes', () => {
+    const rows = (title: string) =>
+      merged.expand.officePowers
+        .filter((p) => p.office_key === mergedOffice(title).slug)
+        .map((p) => [p.power_id, p.relevance, p.source_url]);
+    const cases: readonly (readonly [string, string, readonly (readonly unknown[])[]])[] = [
+      [CHAIR, 'council-chair', COUNCIL_POWERS],
+      [AT_LARGE, 'council-at-large', COUNCIL_POWERS],
+      [
+        MAYOR,
+        'dc-mayor',
+        [
+          // § 1-204.04(e): the Mayor approves or disapproves each act.
+          ['state-legislation', 2, `${CODE}1-204.04`],
+          // § 1-204.42(a): the Mayor prepares the annual budget the Council adopts.
+          ['police-jail-budget', 2, `${CODE}1-204.42`],
+          // § 1-617.17(b): the Mayor is one of the managements that bargain compensation.
+          ['public-employee-bargaining', 2, `${CODE}1-617.17`],
+          // § 6-621.01(a): the Mayor appoints 3 of the Zoning Commission's 5 members.
+          ['zoning-land-use', 1, `${CODE}6-621.01`],
+        ],
+      ],
+      [
+        ATTORNEY_GENERAL,
+        'attorney-general',
+        [
+          // § 32-1306(a)(2)(A): the Attorney General sues for wage violations, beside the Mayor.
+          ['labor-law-enforcement', 2, `${CODE}32-1306`],
+          // § 23-101(a): the Attorney General prosecutes the District's own offences; the United
+          // States Attorney prosecutes the rest (§ 23-101(c)).
+          ['charging-decisions', 2, `${CODE}23-101`],
+        ],
+      ],
+      [TRUSTEES, 'retirement-board-elected-trustees', [['pension-investment', 3, `${CODE}1-711`]]],
+    ];
+    // Stage 4 writes an office's rows in source-key order, that is by power id.
+    const byPower = (list: readonly (readonly unknown[])[]) =>
+      [...list].sort((a, b) => String(a[0]).localeCompare(String(b[0])));
+    for (const [title, key, expected] of cases) {
+      expect(byPower(rows(title)), title).toEqual(byPower(expected));
+      // Each row carries its entry's quote, not a national default with none.
+      const quotes = merged.expand.officePowers
+        .filter((p) => p.office_key === mergedOffice(title).slug)
+        .map((p) => [p.power_id, p.quote]);
+      expect(byPower(quotes), title).toEqual(
+        byPower(entry(key).powers.map((p) => [p.power, p.quote])),
+      );
+      expect(
+        quotes.every(([, q]) => typeof q === 'string' && q.length > 0),
+        title,
+      ).toBe(true);
+    }
+    // The chamber's list is the Council's, so stage 2's ward offices take the same powers.
+    expect(
+      merged.template.template.legislature[0]?.powers.map((p) => [
+        p.power,
+        p.relevance,
+        p.source_url,
+      ]),
+    ).toEqual(COUNCIL_POWERS);
+    // The quotes are the granting sentences.
+    expect(entry('council-chair').powers[0]?.quote).toBe(
+      'the legislative power granted to the District by this chapter is vested in and shall be exercised by the Council in accordance with this chapter.',
+    );
+    expect(entry('retirement-board-elected-trustees').powers[0]?.quote).toContain(
+      'which shall have exclusive authority and discretion (subject to the requirements of this chapter) to manage and control the Funds',
+    );
+  });
+
+  it("legislators carry the constitution's qualifications", () => {
+    // § 1-204.02: a qualified elector (18 by the next general election, § 1-1001.02(2)(A)),
+    // domiciled in the District and resident in the ward, 1 year's residence and domicile, no
+    // felony conviction while in office, and no other paid public office.
+    const ward = chamberEligibility(merged.template, 'state-senate', 'state:DC|state-senate');
+    expect(ward?.map((e) => [e.kind, e.value])).toEqual([
+      ['min_age', '18 by the next general election (a qualified elector)'],
+      [
+        'residency',
+        'domiciled in the District and resident in the ward, and resided and domiciled in the District for 1 year before the election',
+      ],
+      ['registered_voter', 'a qualified elector registered in the District'],
+      [
+        'outside_employment_ban',
+        'a member may hold no other public office paid beyond its expenses',
+      ],
+      ['other', 'not convicted of a felony while holding the office'],
+    ]);
+    expect(ward?.find((e) => e.kind === 'other')?.source_url).toBe(`${CODE}1-204.02`);
+    expect(ward?.find((e) => e.kind === 'min_age')?.source_url).toBe(`${CODE}1-1001.02`);
+    // The Chairman and the at-large members are Council members under the same section.
+    expect(mergedOffice(CHAIR).eligibility?.map((e) => e.kind)).toEqual([
+      'min_age',
+      'residency',
+      'registered_voter',
+      'outside_employment_ban',
+      'other',
+    ]);
+    expect(mergedOffice(AT_LARGE).eligibility?.map((e) => [e.kind, e.value])).toEqual([
+      ['min_age', '18 by the next general election (a qualified elector)'],
+      ['residency', 'resided and been domiciled in the District for 1 year before the election'],
+      ['registered_voter', 'a qualified elector registered in the District'],
+      [
+        'outside_employment_ban',
+        'a member may hold no other public office paid beyond its expenses',
+      ],
+      [
+        'other',
+        'no more than 3 members serving at large (the Chairman included) may be affiliated with the same party',
+      ],
+      ['other', 'not convicted of a felony while holding the office'],
+    ]);
+    // § 1-204.21(c)(1): the Mayor's own qualifications.
+    expect(mergedOffice(MAYOR).eligibility?.map((e) => [e.kind, e.value])).toEqual([
+      ['residency', 'resident and domiciled in the District for 1 year before the election'],
+      ['registered_voter', 'a qualified elector'],
+      ['outside_employment_ban', 'no other compensated employment, public office or position'],
+      ['other', 'not convicted of a felony while holding the office'],
+    ]);
+  });
+
+  it('terms start as the law says', () => {
+    // Noon on January 2nd of the year after the election: the Council (§ 1-204.01(b)(1)), the
+    // Mayor (§ 1-204.21(b)) and the Attorney General (§ 1-204.35(c)).
+    const january2 = { month: 1, day: 2, nth_weekday: null, year_offset: 1 };
+    const chamber = merged.template.template.legislature[0]?.term_start;
+    expect(chamber?.value).toEqual(january2);
+    expect(chamber?.source_url).toBe(`${CODE}1-204.01`);
+    for (const [key, section] of [
+      ['council-chair', '1-204.01'],
+      ['council-at-large', '1-204.01'],
+      ['dc-mayor', '1-204.21'],
+      ['attorney-general', '1-204.35'],
+    ] as const) {
+      expect(entry(key).term_start?.value, key).toEqual(january2);
+      expect(entry(key).term_start?.source_url, key).toBe(`${CODE}${section}`);
+    }
+    const rule = entry('dc-mayor').term_start?.value;
+    expect(rule === undefined ? null : termStartDate(rule, 2026)).toBe('2027-01-02');
+    // § 1-711(b)(3)(A) fixes the trustees' 4-year term but not the day it begins.
+    expect(entry('retirement-board-elected-trustees').term_start).toBeNull();
   });
 });

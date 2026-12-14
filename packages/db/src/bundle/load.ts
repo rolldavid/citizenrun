@@ -82,6 +82,8 @@ export const LOAD_ANALYZED_TABLES = [
   'forms',
   'parties',
   'elector_contests',
+  'finance_report_deadlines',
+  'campaign_links',
   'zip_centroids',
 ] as const;
 
@@ -284,6 +286,7 @@ async function record(
   prepared: PreparedLoad,
   opts: LoadOptions,
   parties: PartyCounts | null,
+  pendingLinks: number | null,
 ): Promise<BundleStats> {
   return db.transaction(async (tx) => {
     // index: bundle_changes_bundle
@@ -323,6 +326,7 @@ async function record(
         ...notices,
         deadline_changed: Math.max(notices.deadline_changed, stored?.n ?? 0),
       },
+      ...(pendingLinks === null ? {} : { pending_links: pendingLinks }),
     };
     await writeStats(tx, prepared.bundleId, 'loaded', stats, opts.now);
     // index: bundle_rows pkey (bundle_id prefix)
@@ -390,8 +394,9 @@ export async function loadBundle(
     prepared.manifest.files.map((file) => file.name).filter(isFullFile),
   );
   let parties: PartyCounts | null = null;
+  let pendingLinks: number | null = null;
   await db.transaction(async (tx) => {
-    await applyUpsert(tx, { bundleId, now: opts.now, files, photos });
+    ({ pendingLinks } = await applyUpsert(tx, { bundleId, now: opts.now, files, photos }));
     if (files.has('forms')) {
       await applyForms(tx, bundleId);
     }
@@ -417,6 +422,6 @@ export async function loadBundle(
   // After the merge has committed and before record() enqueues score.offices.
   await analyzeLoadedTables(db);
 
-  const stats = await record(db, prepared, opts, parties);
+  const stats = await record(db, prepared, opts, parties, pendingLinks);
   return { status: 'loaded', stats };
 }

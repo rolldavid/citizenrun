@@ -1,0 +1,63 @@
+{
+  "jurisdiction": "IL",
+  "cycle": 2026,
+  "calendar": "read",
+  "sources": [
+    {
+      "id": "statute",
+      "title": "10 ILCS 5/9-10: Disclosure of contributions and expenditures",
+      "url": "https://www.ilga.gov/Documents/legislation/ilcs/documents/001000050K9-10.htm",
+      "retrievedOn": "2026-12-08",
+      "sha256": "169716dcc64d171849faf3df4704a5fd7a0aa50417994edb43459f589cfc733a"
+    },
+    {
+      "id": "computation",
+      "title": "5 ILCS 70/1.11: computation of time",
+      "url": "https://www.ilga.gov/Documents/legislation/ilcs/documents/000500700K1.11.htm",
+      "retrievedOn": "2026-12-08",
+      "sha256": "ae0e86441701c64d1a63a7ffca9c0cb2855de596974e6a030060e956abc4f1ed"
+    },
+    {
+      "id": "june_quarterly",
+      "title": "Campaign Disclosure – June 2026 Quarterly Report Filing Deadline – Wednesday, July 15, 2026",
+      "url": "https://www.elections.il.gov/Main/NewsDetail.aspx?ID=pFyTcYF7F08%3d",
+      "retrievedOn": "2026-12-08",
+      "sha256": "a4ef11e056443666022f6e4b824139f6d78151d6a76f5e06e19dcc0ff0166f04"
+    },
+    {
+      "id": "september_quarterly",
+      "title": "Campaign Disclosure – September 2026 Quarterly Report Filing Deadline – Thursday, October 15, 2026",
+      "url": "https://www.elections.il.gov/Main/NewsDetail.aspx?ID=5wk8w%2fc%2b1Xs%3d",
+      "retrievedOn": "2026-12-08",
+      "sha256": "094a7f4b5f416e8b5c1f99b23dd2ade16e2a78a8578d71b87a138779e68e92c0"
+    }
+  ],
+  "reports": [
+    {
+      "source": "june_quarterly",
+      "label": "June 2026 Quarterly Report",
+      "state": null,
+      "rule": "il_quarterly_june",
+      "election": null,
+      "dueOn": "2026-07-15",
+      "periodEnd": "2026-06-30",
+      "recorded": {
+        "paperPostmarkBy": "2026-07-12"
+      }
+    },
+    {
+      "source": "september_quarterly",
+      "label": "September 2026 Quarterly Report",
+      "state": null,
+      "rule": "il_quarterly_september",
+      "election": null,
+      "dueOn": "2026-10-15",
+      "periodEnd": "2026-09-30",
+      "recorded": {
+        "paperPostmarkBy": "2026-10-12"
+      }
+    }
+  ],
+  "notModeled": [],
+  "conflicts": []
+}

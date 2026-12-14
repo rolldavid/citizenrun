@@ -37,6 +37,11 @@ statewide:
       quote: 'The term of office for the governor and lieutenant governor is four years and until a successor is chosen and qualified.'
       citation: 'Minn. Const. art. V, sec. 2'
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: 'mon' }, year_offset: 1 }
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/204D.02'
+      quote: 'The term of office of all elective state and county officers shall begin on the first Monday in January of the odd-numbered year following their election.'
+      citation: 'Minn. Stat. 204D.02, subd. 2'
     schedule: 'mn_state_primary_general'
     track_set: 'mn_partisan'
     partisan:
@@ -44,7 +49,47 @@ statewide:
       source_url: 'https://www.revisor.mn.gov/statutes/cite/200.02'
       quote: '"Partisan offices" means federal offices, presidential electors, constitutional offices, and legislative offices.'
       citation: 'Minn. Stat. 200.02, subd. 27'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.revisor.mn.gov/constitution/'
+        quote: 'If he approves a bill, he shall sign it, deposit it in the office of the secretary of state and notify the house in which it originated of that fact. If he vetoes a bill, he shall return it with his objections to the house in which it originated.'
+        citation: 'Minn. Const. art. IV, sec. 23'
+      - power: 'utility-rates'
+        relevance: 1
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/216A.03'
+        quote: 'The Public Utilities Commission shall consist of five members. The terms of members shall be six years and until their successors have been appointed and qualified. Each commissioner shall be appointed by the governor by and with the advice and consent of the senate.'
+        citation: 'Minn. Stat. 216A.03, subd. 1'
+      - power: 'public-fund-investment'
+        relevance: 2
+        source_url: 'https://www.revisor.mn.gov/constitution/'
+        quote: 'A board of investment consisting of the governor, the state auditor, the secretary of state, and the attorney general is constituted for the purpose of administering and directing the investment of all state funds.'
+        citation: 'Minn. Const. art. XI, sec. 8'
+      - power: 'pension-investment'
+        relevance: 2
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/11A.23'
+        quote: 'Retirement fund assets certified to the state board under subdivision 1 must be invested by the state board subject to the provisions of section 11A.24.'
+        citation: 'Minn. Stat. 11A.23, subd. 2 (the State Board of Investment of Minn. Const. art. XI, sec. 8)'
+      - power: 'state-land-leasing'
+        relevance: 2
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/93.25'
+        quote: 'All leases for nonferrous metallic minerals, gas, or oil must be approved by the Executive Council, and any other mineral lease issued pursuant to this section that covers 160 or more acres must be approved by the Executive Council.'
+        citation: 'Minn. Stat. 93.25, subd. 2 (the Executive Council of Minn. Stat. 9.011, subd. 1)'
+      - power: 'insurance-rate-review'
+        relevance: 1
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/45.012'
+        quote: 'The Department of Commerce is under the supervision and control of the commissioner of commerce. The commissioner is appointed by the governor in the manner provided by section 15.06.'
+        citation: 'Minn. Stat. 45.012 (the commissioner approves health plan rates under Minn. Stat. 62A.02, subd. 2)'
+      - power: 'labor-law-enforcement'
+        relevance: 1
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/175.001'
+        quote: 'The commissioner of labor and industry shall be appointed by the governor under the provisions of section 15.06.'
+        citation: 'Minn. Stat. 175.001, subd. 1 (the commissioner enforces wage law under Minn. Stat. 177.27)'
+      - power: 'state-education-policy'
+        relevance: 1
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/127A.05'
+        quote: 'The department shall be under the administrative control of the commissioner of education which office is established. The governor shall appoint the commissioner under the provisions of section 15.06.'
+        citation: 'Minn. Stat. 127A.05, subd. 1 (the commissioner adopts statewide academic standards under Minn. Stat. 120B.02, subd. 1)'
     pay: null
     pay_range: null
     benefits: null
@@ -97,6 +142,11 @@ statewide:
       quote: 'The term of office for the governor and lieutenant governor is four years and until a successor is chosen and qualified.'
       citation: 'Minn. Const. art. V, sec. 2'
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: 'mon' }, year_offset: 1 }
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/204D.02'
+      quote: 'The term of office of all elective state and county officers shall begin on the first Monday in January of the odd-numbered year following their election.'
+      citation: 'Minn. Stat. 204D.02, subd. 2'
     schedule: 'mn_state_primary_general'
     track_set: 'mn_partisan'
     partisan:
@@ -104,7 +154,12 @@ statewide:
       source_url: 'https://www.revisor.mn.gov/statutes/cite/200.02'
       quote: '"Partisan offices" means federal offices, presidential electors, constitutional offices, and legislative offices.'
       citation: 'Minn. Stat. 200.02, subd. 27'
-    powers: []
+    powers:
+      - power: 'state-land-leasing'
+        relevance: 2
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/93.25'
+        quote: 'All leases for nonferrous metallic minerals, gas, or oil must be approved by the Executive Council, and any other mineral lease issued pursuant to this section that covers 160 or more acres must be approved by the Executive Council.'
+        citation: 'Minn. Stat. 93.25, subd. 2 (the Executive Council of Minn. Stat. 9.011, subd. 1)'
     pay: null
     pay_range: null
     benefits: null
@@ -157,6 +212,11 @@ statewide:
       quote: 'The term of office of the secretary of state, attorney general and state auditor is four years and until a successor is chosen and qualified.'
       citation: 'Minn. Const. art. V, sec. 4'
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: 'mon' }, year_offset: 1 }
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/204D.02'
+      quote: 'The term of office of all elective state and county officers shall begin on the first Monday in January of the odd-numbered year following their election.'
+      citation: 'Minn. Stat. 204D.02, subd. 2'
     schedule: 'mn_state_primary_general'
     track_set: 'mn_partisan'
     partisan:
@@ -164,7 +224,32 @@ statewide:
       source_url: 'https://www.revisor.mn.gov/statutes/cite/200.02'
       quote: '"Partisan offices" means federal offices, presidential electors, constitutional offices, and legislative offices.'
       citation: 'Minn. Stat. 200.02, subd. 27'
-    powers: []
+    powers:
+      - power: 'election-administration'
+        relevance: 3
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/201.022'
+        quote: 'The secretary of state shall maintain a statewide voter registration system to facilitate voter registration and to provide a central database containing voter registration information from around the state.'
+        citation: 'Minn. Stat. 201.022, subd. 1'
+      - power: 'election-rules-enforcement'
+        relevance: 2
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/201.022'
+        quote: 'The secretary of state shall make permanent rules necessary to administer the system required in subdivision 1.'
+        citation: 'Minn. Stat. 201.022, subd. 2'
+      - power: 'public-fund-investment'
+        relevance: 2
+        source_url: 'https://www.revisor.mn.gov/constitution/'
+        quote: 'A board of investment consisting of the governor, the state auditor, the secretary of state, and the attorney general is constituted for the purpose of administering and directing the investment of all state funds.'
+        citation: 'Minn. Const. art. XI, sec. 8'
+      - power: 'pension-investment'
+        relevance: 2
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/11A.23'
+        quote: 'Retirement fund assets certified to the state board under subdivision 1 must be invested by the state board subject to the provisions of section 11A.24.'
+        citation: 'Minn. Stat. 11A.23, subd. 2 (the State Board of Investment of Minn. Const. art. XI, sec. 8)'
+      - power: 'state-land-leasing'
+        relevance: 2
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/93.25'
+        quote: 'All leases for nonferrous metallic minerals, gas, or oil must be approved by the Executive Council, and any other mineral lease issued pursuant to this section that covers 160 or more acres must be approved by the Executive Council.'
+        citation: 'Minn. Stat. 93.25, subd. 2 (the Executive Council of Minn. Stat. 9.011, subd. 1)'
     pay: null
     pay_range: null
     benefits: null
@@ -202,6 +287,11 @@ statewide:
       quote: 'The term of office of the secretary of state, attorney general and state auditor is four years and until a successor is chosen and qualified.'
       citation: 'Minn. Const. art. V, sec. 4'
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: 'mon' }, year_offset: 1 }
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/204D.02'
+      quote: 'The term of office of all elective state and county officers shall begin on the first Monday in January of the odd-numbered year following their election.'
+      citation: 'Minn. Stat. 204D.02, subd. 2'
     schedule: 'mn_state_primary_general'
     track_set: 'mn_partisan'
     partisan:
@@ -209,7 +299,32 @@ statewide:
       source_url: 'https://www.revisor.mn.gov/statutes/cite/200.02'
       quote: '"Partisan offices" means federal offices, presidential electors, constitutional offices, and legislative offices.'
       citation: 'Minn. Stat. 200.02, subd. 27'
-    powers: []
+    powers:
+      - power: 'labor-law-enforcement'
+        relevance: 2
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/177.45'
+        quote: 'In addition to the enforcement of this chapter by the department, the attorney general may enforce this chapter under section 8.31.'
+        citation: 'Minn. Stat. 177.45'
+      - power: 'charging-decisions'
+        relevance: 2
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/8.01'
+        quote: 'Whenever the governor shall so request, in writing, the attorney general shall prosecute any person charged with an indictable offense, and in all such cases may attend upon the grand jury and exercise the powers of a county attorney.'
+        citation: 'Minn. Stat. 8.01'
+      - power: 'public-fund-investment'
+        relevance: 2
+        source_url: 'https://www.revisor.mn.gov/constitution/'
+        quote: 'A board of investment consisting of the governor, the state auditor, the secretary of state, and the attorney general is constituted for the purpose of administering and directing the investment of all state funds.'
+        citation: 'Minn. Const. art. XI, sec. 8'
+      - power: 'pension-investment'
+        relevance: 2
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/11A.23'
+        quote: 'Retirement fund assets certified to the state board under subdivision 1 must be invested by the state board subject to the provisions of section 11A.24.'
+        citation: 'Minn. Stat. 11A.23, subd. 2 (the State Board of Investment of Minn. Const. art. XI, sec. 8)'
+      - power: 'state-land-leasing'
+        relevance: 2
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/93.25'
+        quote: 'All leases for nonferrous metallic minerals, gas, or oil must be approved by the Executive Council, and any other mineral lease issued pursuant to this section that covers 160 or more acres must be approved by the Executive Council.'
+        citation: 'Minn. Stat. 93.25, subd. 2 (the Executive Council of Minn. Stat. 9.011, subd. 1)'
     pay: null
     pay_range: null
     benefits: null
@@ -247,6 +362,11 @@ statewide:
       quote: 'The term of office of the secretary of state, attorney general and state auditor is four years and until a successor is chosen and qualified.'
       citation: 'Minn. Const. art. V, sec. 4'
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: 'mon' }, year_offset: 1 }
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/204D.02'
+      quote: 'The term of office of all elective state and county officers shall begin on the first Monday in January of the odd-numbered year following their election.'
+      citation: 'Minn. Stat. 204D.02, subd. 2'
     schedule: 'mn_state_primary_general'
     track_set: 'mn_partisan'
     partisan:
@@ -254,7 +374,22 @@ statewide:
       source_url: 'https://www.revisor.mn.gov/statutes/cite/200.02'
       quote: '"Partisan offices" means federal offices, presidential electors, constitutional offices, and legislative offices.'
       citation: 'Minn. Stat. 200.02, subd. 27'
-    powers: []
+    powers:
+      - power: 'public-fund-investment'
+        relevance: 2
+        source_url: 'https://www.revisor.mn.gov/constitution/'
+        quote: 'A board of investment consisting of the governor, the state auditor, the secretary of state, and the attorney general is constituted for the purpose of administering and directing the investment of all state funds.'
+        citation: 'Minn. Const. art. XI, sec. 8'
+      - power: 'pension-investment'
+        relevance: 2
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/11A.23'
+        quote: 'Retirement fund assets certified to the state board under subdivision 1 must be invested by the state board subject to the provisions of section 11A.24.'
+        citation: 'Minn. Stat. 11A.23, subd. 2 (the State Board of Investment of Minn. Const. art. XI, sec. 8)'
+      - power: 'state-land-leasing'
+        relevance: 2
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/93.25'
+        quote: 'All leases for nonferrous metallic minerals, gas, or oil must be approved by the Executive Council, and any other mineral lease issued pursuant to this section that covers 160 or more acres must be approved by the Executive Council.'
+        citation: 'Minn. Stat. 93.25, subd. 2 (the Executive Council of Minn. Stat. 9.011, subd. 1)'
     pay: null
     pay_range: null
     benefits: null
@@ -288,7 +423,13 @@ statewide:
     track_set: 'mn_pension_board'
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/353.03'
+      quote: 'The members of the board of trustees shall serve without compensation, but shall be reimbursed out of the retirement fund for expenses actually and necessarily paid or incurred in the performance of their duties.'
+      citation: 'Minn. Stat. 353.03, subd. 2'
     pay_range: null
     benefits: null
     eligibility: []
@@ -449,11 +590,22 @@ statewide:
       quote: 'In every odd-numbered year there shall be elected two members of the association to the board of trustees for terms of four years commencing on the first of July next succeeding their election.'
       citation: 'Minn. Stat. 354.06, subd. 1'
     term_limit_terms: null
+    term_start:
+      value: { month: 7, day: 1, nth_weekday: null, year_offset: 0 }
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/354.06'
+      quote: 'In every odd-numbered year there shall be elected two members of the association to the board of trustees for terms of four years commencing on the first of July next succeeding their election.'
+      citation: 'Minn. Stat. 354.06, subd. 1'
     schedule: 'mn_pension_board'
     track_set: 'mn_pension_board'
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/354.06'
+      quote: 'All members of the board shall serve without compensation.'
+      citation: 'Minn. Stat. 354.06, subd. 4'
     pay_range: null
     benefits: null
     eligibility: []
@@ -482,11 +634,22 @@ statewide:
       quote: 'In every other odd-numbered year one retiree of the association must be elected to the board of trustees for a term of four years commencing on the first of July next succeeding the election.'
       citation: 'Minn. Stat. 354.06, subd. 1'
     term_limit_terms: null
+    term_start:
+      value: { month: 7, day: 1, nth_weekday: null, year_offset: 0 }
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/354.06'
+      quote: 'In every other odd-numbered year one retiree of the association must be elected to the board of trustees for a term of four years commencing on the first of July next succeeding the election.'
+      citation: 'Minn. Stat. 354.06, subd. 1'
     schedule: 'mn_pension_board'
     track_set: 'mn_pension_board'
     partisan: null
     powers: []
-    pay: null
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/354.06'
+      quote: 'All members of the board shall serve without compensation.'
+      citation: 'Minn. Stat. 354.06, subd. 4'
     pay_range: null
     benefits: null
     eligibility: []
@@ -505,6 +668,11 @@ legislature:
         first: 2020
     term_years: null
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: 'mon' }, year_offset: 1 }
+      source_url: 'https://www.revisor.mn.gov/constitution/'
+      quote: 'The official year for the state of Minnesota commences on the first Monday in January in each year and all terms of office terminate at that time.'
+      citation: 'Minn. Const. art. VII, sec. 7'
     partisan:
       value: true
       source_url: 'https://www.revisor.mn.gov/statutes/cite/200.02'
@@ -551,6 +719,11 @@ legislature:
       quote: 'Representatives shall be chosen for a term of two years, except to fill a vacancy.'
       citation: 'Minn. Const. art. IV, sec. 4'
     term_limit_terms: null
+    term_start:
+      value: { month: 1, day: null, nth_weekday: { n: 1, weekday: 'mon' }, year_offset: 1 }
+      source_url: 'https://www.revisor.mn.gov/constitution/'
+      quote: 'The official year for the state of Minnesota commences on the first Monday in January in each year and all terms of office terminate at that time.'
+      citation: 'Minn. Const. art. VII, sec. 7'
     partisan:
       value: true
       source_url: 'https://www.revisor.mn.gov/statutes/cite/200.02'

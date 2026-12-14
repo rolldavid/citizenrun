@@ -44,7 +44,17 @@ special_districts:
         schedule: 'ne_district_annual_meeting'
         track_set: 'ne_district_no_papers'
         partisan: null
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=35-508'
+            quote: '(13)(a) If the rural or suburban fire protection district has levy authority pursuant to subsection (10) of section 77-3442, to levy a tax not to exceed ten and one-half cents on each one hundred dollars in any one year upon the taxable value of all taxable property within such district for the purpose of establishing a sinking fund, which shall be in addition to the amount of tax which may be annually levied to defray the general and incidental expenses of such district.'
+            citation: 'Neb. Rev. Stat. 35-508(13)(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=35-508'
+            quote: '(11) To employ and compensate such personnel as necessary to carry out the general fire protection and rescue program of the district;'
+            citation: 'Neb. Rev. Stat. 35-508(11)'
         pay: null
         pay_range: null
         benefits: null
@@ -105,8 +115,29 @@ special_districts:
           source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-540'
           quote: 'Nomination and election of all directors shall be by nonpartisan ballot.'
           citation: 'Neb. Rev. Stat. 32-540(3)'
-        powers: []
-        pay: null
+        powers:
+          - power: 'water-supply-rates'
+            relevance: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=14-2114'
+            quote: 'The board of directors of the metropolitan utilities district shall have power and authority to determine and fix all water and natural gas rates and to determine what shall be a reasonable rate for any particular service, the conditions and methods of service, and the collection of all charges for service or the sale of water or natural gas.'
+            citation: 'Neb. Rev. Stat. 14-2114'
+          - power: 'public-power-governance'
+            relevance: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=14-2114'
+            quote: 'The board of directors shall also have authority to make such rules and regulations for the conduct of the utilities controlled and operated by the metropolitan utilities district and the use and measurement of water or natural gas supplied by the district as it may deem proper, including the authority to cut off any natural gas or water service for nonpayment, for nonmaintenance of the pipes and plumbing connected with the supply main, or for noncompliance on the part of any natural gas or water user with the rules and regulations adopted by the board for the conduct of its business and affairs.'
+            citation: 'Neb. Rev. Stat. 14-2114'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=14-2143'
+            quote: 'The amount of the tax shall be certified to the municipal authorities or the county commissioners, as the case may be, by the board of directors of the metropolitan utilities district in time for the annual levy of taxes in each year.'
+            citation: 'Neb. Rev. Stat. 14-2143'
+        pay:
+          kind: 'salary'
+          amount_cents: 112000
+          period: 'month'
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=14-2104'
+          quote: 'Each of the other members of the board of directors shall be paid, as compensation for his or her services, the sum of one thousand one hundred twenty dollars per month as of July 19, 2024.'
+          citation: 'Neb. Rev. Stat. 14-2104(2)(a)'
         pay_range: null
         benefits: null
         eligibility:
@@ -189,6 +220,17 @@ special_districts:
           quote: 'Except as otherwise provided in this section, each member shall serve for a term of four years or until his or her successor is elected and qualified.'
           citation: 'Neb. Rev. Stat. 32-550'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 6
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'tue'
+            year_offset: 0
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-550'
+          quote: 'Members shall be elected from the hospital district at large for terms which begin on the first Tuesday in June following their election.'
+          citation: 'Neb. Rev. Stat. 32-550'
         schedule: 'ne_district_statewide_primary'
         track_set: 'ne_district_nonpartisan'
         partisan:
@@ -196,7 +238,22 @@ special_districts:
           source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-550'
           quote: 'The members shall be elected on the nonpartisan ballot.'
           citation: 'Neb. Rev. Stat. 32-550'
-        powers: []
+        powers:
+          - power: 'public-hospital-governance'
+            relevance: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-3549'
+            quote: 'The board of directors shall be responsible for the operation of all hospitals owned or leased by the district, according to the best interests of the public health and shall make and enforce all rules, regulations, and bylaws necessary for the administration, government, protection, and maintenance of hospitals under their management and all property belonging thereto and may prescribe the terms upon which patients may be admitted thereto.'
+            citation: 'Neb. Rev. Stat. 23-3549'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-3552'
+            quote: '(1) The board of directors may, after the adoption of the budget statement, levy and collect an annual tax which the district requires under the adopted budget statement to be received from taxation for the ensuing fiscal year not to exceed three and five-tenths cents on each one hundred dollars of the taxable value of the taxable property within such district.'
+            citation: 'Neb. Rev. Stat. 23-3552(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=23-3547'
+            quote: '(8) To prescribe the duties and powers of the manager, secretary, and other officers and employees of any such hospitals, to determine the number of and appoint all such officers and employees, and to fix their compensation.'
+            citation: 'Neb. Rev. Stat. 23-3547(8)'
         pay:
           kind: 'none'
           amount_cents: 0
@@ -328,11 +385,32 @@ special_districts:
           source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-548'
           quote: 'Except for members initially appointed pursuant to section 3-611, members shall serve for terms of six years and shall be nominated and elected in the manner provided by law for election of nonpartisan officers of the county.'
           citation: 'Neb. Rev. Stat. 32-548'
-        powers: []
-        pay: null
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=3-613'
+            quote: '(12) To annually request of the county board the amount of tax to be levied for airport purposes subject to section 77-3443, not to exceed three and five-tenths cents on each one hundred dollars of taxable valuation of all the taxable property in such county.'
+            citation: 'Neb. Rev. Stat. 3-613(12)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=3-613'
+            quote: '(7) To appoint officers, agents, and employees and fix their compensation;'
+            citation: 'Neb. Rev. Stat. 3-613(7)'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=3-611'
+          quote: 'The members of the board shall not be entitled to compensation for their services but shall be entitled to reimbursement of expenses paid or incurred in the performance of the duties imposed upon them by the provisions of sections 3-601 to 3-622 with reimbursement for mileage to be made at the rate provided in section 81-1176.'
+          citation: 'Neb. Rev. Stat. 3-611'
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county for which the authority is created'
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=3-611'
+            quote: 'Members of the board must be residents of the county for which the authority is created.'
+            citation: 'Neb. Rev. Stat. 3-611'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -368,8 +446,24 @@ special_districts:
         schedule: 'ne_district_parent_election'
         track_set: 'ne_district_no_papers'
         partisan: null
-        powers: []
-        pay: null
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=3-504'
+            quote: '(12) To certify annually to the governing body of the city the amount of tax to be levied for airport purposes which the authority requires under its adopted budget statement to be received from taxation, not to exceed three and five-tenths cents on each one hundred dollars of taxable valuation of all the taxable property in such city subject to section 77-3443.'
+            citation: 'Neb. Rev. Stat. 3-504(12)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=3-504'
+            quote: '(7) To appoint officers, agents, and employees and fix their compensation;'
+            citation: 'Neb. Rev. Stat. 3-504(7)'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=3-502'
+          quote: '(5) The members of the board hereby created shall not be entitled to compensation for their services but shall be entitled to reimbursement of expenses paid or incurred in the performance of the duties imposed upon them by the Cities Airport Authorities Act, to be paid as provided in section 23-1112 for county officers and employees.'
+          citation: 'Neb. Rev. Stat. 3-502(5)'
         pay_range: null
         benefits: null
         eligibility:
@@ -437,10 +531,31 @@ special_districts:
           quote: 'Their successors shall be elected for terms of six years at elections held on the first Tuesday after the second Monday in September of odd-numbered years.'
           citation: 'Neb. Rev. Stat. 39-1606(2)(a)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 10
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 0
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=39-1606'
+          quote: 'The term of office shall begin on the first Monday in October after the election.'
+          citation: 'Neb. Rev. Stat. 39-1606(2)(a)'
         schedule: 'ne_district_road_improvement'
         track_set: 'ne_district_road_trustee'
         partisan: null
-        powers: []
+        powers:
+          - power: 'local-transport-funding'
+            relevance: 3
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=39-1610'
+            quote: 'The board of trustees of any road improvement district, created by sections 39-1601 to 39-1609, shall have the power to grade, establish grade, change grade, pave, repave, gravel, regravel, macadamize, remacadamize, widen or narrow roads, resurface or relay existing pavement, or otherwise improve any road or roads, or parts thereof, at public cost or by levy of special assessment on the property especially benefited thereby, proportionate to benefits;'
+            citation: 'Neb. Rev. Stat. 39-1610'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=39-1621'
+            quote: '(1) The board of trustees may, after adoption of the budget statement for such district, annually levy and collect the amount of taxes provided in the adopted budget statement of the district to be received from taxation for corporate purposes upon property within the limits of such road improvement district to the amount of not more than three and five-tenths cents on each one hundred dollars upon the taxable value of the taxable property in such district for general maintenance and operating purposes subject to section 77-3443.'
+            citation: 'Neb. Rev. Stat. 39-1621(1)'
         pay:
           kind: 'per_meeting'
           amount_cents: 500

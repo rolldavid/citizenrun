@@ -92,6 +92,8 @@ export type WorkerEnv = Readonly<{
   captureMail: boolean;
   /** True in local and ci while EXPO_ACCESS_TOKEN is unset: pushes are held in memory (D-557). */
   capturePush: boolean;
+  /** True on staging: bundle threshold holds auto-approve so staging loads never wait on an admin. */
+  autoApproveBundleHolds: boolean;
   /** AI_BUDGET_USD in millionths of a dollar, the unit of every ledger amount; null with it. */
   aiBudgetMicroUsd: number | null;
   envLabel: 'local' | 'ci' | 'staging' | 'production';
@@ -536,6 +538,7 @@ export function loadEnv(source: Source = process.env): WorkerEnv {
     ownerInputReport: Object.freeze({ missing: owner.missing, invalid: owner.invalid }),
     captureMail: (appEnv === 'local' || appEnv === 'ci') && owner.RESEND_API_KEY === null,
     capturePush: (appEnv === 'local' || appEnv === 'ci') && owner.EXPO_ACCESS_TOKEN === null,
+    autoApproveBundleHolds: appEnv === 'staging',
     // Converted once, here: ledger amounts are millionths of a dollar.
     aiBudgetMicroUsd:
       infra.AI_BUDGET_USD === null ? null : Math.round(infra.AI_BUDGET_USD * MICRO_USD_PER_USD),

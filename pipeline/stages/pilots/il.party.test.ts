@@ -13,6 +13,7 @@ import { ilPartyPart } from '@citizenrun/rules/states/il/party';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
 import { StateTemplateSchema } from '../../templates/schema.ts';
 import type { OfficeEntry, PartyCommittee } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
@@ -171,7 +172,8 @@ describe('Illinois party family', () => {
       population_min: null,
       population_max: null,
     });
-    expect(afterEligibility.map((e) => [e.kind, e.value, e.citation])).toEqual([
+    // The family's two rows from 7-8 lead; the statute pass appends 7-10's after them (D-942).
+    expect(afterEligibility.slice(0, 2).map((e) => [e.kind, e.value, e.citation])).toEqual([
       ['residency', 'bona fide resident of the precinct', '10 ILCS 5/7-8(b)'],
       ['other', 'not ineligible to vote because of a felony conviction', '10 ILCS 5/7-8'],
     ]);
@@ -288,16 +290,95 @@ describe('Illinois party family', () => {
     const wardOrTownship = entry(cook, 'ward-or-township-committeeperson');
     expect(wardOrTownship.placeholder).toBe(true);
     expect(wardOrTownship.seats.count).toBeNull();
-    expect(wardOrTownship.eligibility.map((e) => [e.kind, e.value])).toEqual([
+    // The family's three rows from 7-8 lead; the statute pass appends 7-10's after them (D-942).
+    expect(wardOrTownship.eligibility.slice(0, 3).map((e) => [e.kind, e.value])).toEqual([
       ['residency', 'resident of the ward'],
       ['residency', 'resident of the township or part of a township outside Chicago'],
       ['other', 'not ineligible to vote because of a felony conviction'],
     ]);
     const office = only(officesOf(run, 'party:IL:17031:republican'));
-    expect((office.eligibility ?? []).map((e) => e.kind)).toEqual([
-      'residency',
-      'residency',
-      'other',
+    expect((office.eligibility ?? []).filter((e) => e.kind === 'residency')).toHaveLength(2);
+  });
+});
+
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'il');
+const STATEMENT = 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-10.htm';
+const SECTION_7_8 = 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-8.htm';
+
+/** The pass's three 7-10 rows, written by hand from the fragment: kind, value, citation. */
+const STATEMENT_ROWS = [
+  ['party_member', 'qualified primary voter of the party', '10 ILCS 5/7-10'],
+  ['registered_voter', 'qualified voter where the candidate resides', '10 ILCS 5/7-10'],
+  ['other', 'not a candidate in the primary of more than one party', '10 ILCS 5/7-10'],
+] as const;
+
+describe('Illinois statute pass, party', () => {
+  let merged: PilotRun;
+  let committee: PartyCommittee;
+
+  beforeAll(async () => {
+    const text = await readTemplateFile(TEMPLATE);
+    committee = StateTemplateSchema.parse(parseYaml(text, 'il')).party_committee;
+    merged = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: ilRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  it('party offices carry their statute fields', () => {
+    // The fragment: each committeeperson entry ends with the three rows of the statement of
+    // candidacy every candidate swears (10 ILCS 5/7-10), each quoted from that section's page.
+    for (const key of PARTY_KEYS) {
+      const rows = entry(committee, key).eligibility;
+      const added = rows.slice(-3);
+      expect(added.map((e) => [e.kind, e.value, e.citation])).toEqual(STATEMENT_ROWS);
+      for (const row of added) {
+        expect(row.source_url).toBe(STATEMENT);
+      }
+      // 7-8 fixes when a committeeperson's term ends ("until the date of the primary"), not the day
+      // it begins, so the pass writes no term start.
+      expect(entry(committee, key).term_start).toBeNull();
+    }
+
+    // DeKalb (17037): the precinct committeeperson's rows, in the expansion's kind order, each with
+    // the fragment's quote and page.
+    const precinctRows = entry(committee, 'precinct-committeeperson').eligibility;
+    for (const party of ['democratic', 'republican']) {
+      const office = only(officesOf(merged, `party:IL:17037:${party}`));
+      expect(office.office_type_id).toBe('party-precinct-committee');
+      const eligibility = office.eligibility ?? [];
+      expect(eligibility.map((e) => [e.kind, e.value, e.source_url])).toEqual([
+        ['residency', 'bona fide resident of the precinct', SECTION_7_8],
+        ['registered_voter', 'qualified voter where the candidate resides', STATEMENT],
+        ['party_member', 'qualified primary voter of the party', STATEMENT],
+        ['other', 'not ineligible to vote because of a felony conviction', SECTION_7_8],
+        ['other', 'not a candidate in the primary of more than one party', STATEMENT],
+      ]);
+      for (const item of eligibility) {
+        const row = only(precinctRows.filter((r) => r.value === item.value));
+        expect(item.quote).toBe(row.quote);
+      }
+    }
+
+    // Cook (17031): the ward or township committeeperson's rows, the same way.
+    const cookRows = entry(committee, 'ward-or-township-committeeperson').eligibility;
+    const cook = only(officesOf(merged, 'party:IL:17031:democratic'));
+    expect(cook.office_type_id).toBe('party-committee');
+    const cookEligibility = cook.eligibility ?? [];
+    expect(cookEligibility.map((e) => [e.kind, e.value])).toEqual([
+      ['residency', 'resident of the ward'],
+      ['residency', 'resident of the township or part of a township outside Chicago'],
+      ['registered_voter', 'qualified voter where the candidate resides'],
+      ['party_member', 'qualified primary voter of the party'],
+      ['other', 'not ineligible to vote because of a felony conviction'],
+      ['other', 'not a candidate in the primary of more than one party'],
     ]);
+    for (const item of cookEligibility) {
+      const row = only(cookRows.filter((r) => r.value === item.value));
+      expect([item.quote, item.source_url]).toEqual([row.quote, row.source_url]);
+    }
   });
 });

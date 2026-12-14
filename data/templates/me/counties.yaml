@@ -48,7 +48,32 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -97,7 +122,32 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -146,7 +196,32 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -195,7 +270,32 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -244,7 +344,32 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -293,7 +418,32 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -342,7 +492,32 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -391,7 +566,32 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -440,7 +640,32 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -489,7 +714,32 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -538,7 +788,32 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -587,7 +862,32 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -636,7 +936,32 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -685,7 +1010,32 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -734,7 +1084,32 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -783,7 +1158,32 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -832,7 +1232,32 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -881,7 +1306,32 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -930,7 +1380,32 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -979,7 +1454,32 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -1028,7 +1528,32 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -1077,7 +1602,32 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -1126,7 +1676,32 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -1175,7 +1750,32 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -1224,7 +1824,32 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -1273,7 +1898,32 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -1322,7 +1972,32 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -1371,7 +2046,32 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -1420,7 +2120,32 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -1469,7 +2194,32 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -1518,7 +2268,32 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -1567,7 +2342,32 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -1616,7 +2416,32 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -1665,7 +2490,32 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -1714,7 +2564,32 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -1763,7 +2638,32 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -1812,7 +2712,32 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -1861,7 +2786,32 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -1910,7 +2860,32 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -1959,7 +2934,32 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -2008,7 +3008,32 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -2057,7 +3082,32 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -2106,7 +3156,32 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -2155,7 +3230,32 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -2204,7 +3304,32 @@ government_types:
           source_url: 'https://lldc.mainelegislature.org/Open/Rpts/kf4920_z99m235_2026.pdf'
           quote: "Somerset County's county officers (apart from District Attorney) are elected in non-partisan elections and appear only on the general election ballot."
           citation: "Maine Secretary of State, 2026 Candidate's Guide to Ballot Access, County Offices (Somerset County Charter)"
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -2253,7 +3378,32 @@ government_types:
           source_url: 'https://lldc.mainelegislature.org/Open/Rpts/kf4920_z99m235_2026.pdf'
           quote: "Somerset County's county officers (apart from District Attorney) are elected in non-partisan elections and appear only on the general election ballot."
           citation: "Maine Secretary of State, 2026 Candidate's Guide to Ballot Access, County Offices (Somerset County Charter)"
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -2302,7 +3452,32 @@ government_types:
           source_url: 'https://lldc.mainelegislature.org/Open/Rpts/kf4920_z99m235_2026.pdf'
           quote: "Somerset County's county officers (apart from District Attorney) are elected in non-partisan elections and appear only on the general election ballot."
           citation: "Maine Secretary of State, 2026 Candidate's Guide to Ballot Access, County Offices (Somerset County Charter)"
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -2351,7 +3526,32 @@ government_types:
           source_url: 'https://lldc.mainelegislature.org/Open/Rpts/kf4920_z99m235_2026.pdf'
           quote: "Somerset County's county officers (apart from District Attorney) are elected in non-partisan elections and appear only on the general election ballot."
           citation: "Maine Secretary of State, 2026 Candidate's Guide to Ballot Access, County Offices (Somerset County Charter)"
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -2400,7 +3600,32 @@ government_types:
           source_url: 'https://lldc.mainelegislature.org/Open/Rpts/kf4920_z99m235_2026.pdf'
           quote: "Somerset County's county officers (apart from District Attorney) are elected in non-partisan elections and appear only on the general election ballot."
           citation: "Maine Secretary of State, 2026 Candidate's Guide to Ballot Access, County Offices (Somerset County Charter)"
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -2449,7 +3674,32 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -2498,7 +3748,32 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -2547,7 +3822,32 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -2596,7 +3896,32 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -2645,7 +3970,32 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -2694,7 +4044,32 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -2743,7 +4118,32 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -2792,7 +4192,32 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -2841,7 +4266,32 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -2890,7 +4340,32 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -2939,7 +4414,32 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The county commissioners shall regularly review the sheriff's operations and shall ensure that the law enforcement functions required under the budget are being adequately performed."
+            citation: '30-A M.R.S. §401(2)'
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/23/title23sec2051.html'
+            quote: 'County commissioners may lay out, alter, close for maintenance or discontinue highways within the unorganized areas of their counties and grade hills in such a highway.'
+            citation: '23 M.R.S. §2051(1)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec706.html'
+            quote: 'When a county tax is authorized, the county commissioners shall apportion it upon the municipalities, unorganized territory and other places in that county according to the most recent state valuation.'
+            citation: '30-A M.R.S. §706'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec1501.html'
+            quote: 'The pay of the jailer, master or keeper and all subordinate assistants and employees shall be set by the county commissioners and paid by their respective counties, except when otherwise provided by law.'
+            citation: '30-A M.R.S. §1501(2)'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/36/title36sec844.html'
+            quote: 'Except when the municipality or primary assessing area has adopted a board of assessment review, if the assessors or the municipal officers refuse to make the abatement asked for, the applicant may apply to the county commissioners within 60 days after notice of the decisions from which the appeal is being taken or within 60 days after the application is deemed to have been denied.'
+            citation: '36 M.R.S. §844(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -2977,6 +4477,15 @@ government_types:
           quote: 'Sheriffs shall be elected by the people of their respective counties, by a plurality of the votes given in on the Tuesday following the first Monday of November, and shall hold their offices for 4 years from the first day of January next after their election, unless sooner removed as hereinafter provided.'
           citation: 'Me. Const. art. IX, §10'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislature.maine.gov/doc/10674'
+          quote: 'Sheriffs shall be elected by the people of their respective counties, by a plurality of the votes given in on the Tuesday following the first Monday of November, and shall hold their offices for 4 years from the first day of January next after their election, unless sooner removed as hereinafter provided.'
+          citation: 'Me. Const. art. IX, §10'
         schedule: 'me_county_term'
         track_set: 'me_county_partisan'
         partisan:
@@ -2984,7 +4493,12 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 3
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The sheriff shall act as the chief county law enforcement officer and is responsible for administering and directing the sheriff's department as authorized by the county budget."
+            citation: '30-A M.R.S. §401(1)'
         pay:
           local: true
         pay_range: null
@@ -3023,6 +4537,15 @@ government_types:
           quote: 'Sheriffs shall be elected by the people of their respective counties, by a plurality of the votes given in on the Tuesday following the first Monday of November, and shall hold their offices for 4 years from the first day of January next after their election, unless sooner removed as hereinafter provided.'
           citation: 'Me. Const. art. IX, §10'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislature.maine.gov/doc/10674'
+          quote: 'Sheriffs shall be elected by the people of their respective counties, by a plurality of the votes given in on the Tuesday following the first Monday of November, and shall hold their offices for 4 years from the first day of January next after their election, unless sooner removed as hereinafter provided.'
+          citation: 'Me. Const. art. IX, §10'
         schedule: 'me_county_term'
         track_set: 'me_county_nonpartisan'
         partisan:
@@ -3030,7 +4553,12 @@ government_types:
           source_url: 'https://lldc.mainelegislature.org/Open/Rpts/kf4920_z99m235_2026.pdf'
           quote: "Somerset County's county officers (apart from District Attorney) are elected in non-partisan elections and appear only on the general election ballot."
           citation: "Maine Secretary of State, 2026 Candidate's Guide to Ballot Access, County Offices (Somerset County Charter)"
-        powers: []
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 3
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec401.html'
+            quote: "The sheriff shall act as the chief county law enforcement officer and is responsible for administering and directing the sheriff's department as authorized by the county budget."
+            citation: '30-A M.R.S. §401(1)'
         pay:
           local: true
         pay_range: null
@@ -3069,6 +4597,15 @@ government_types:
           quote: "The county treasurer shall hold office for 4 years from the first day of January following the election and until another is chosen and qualified in the county treasurer's place."
           citation: '30-A M.R.S. §151(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec151.html'
+          quote: "The county treasurer shall hold office for 4 years from the first day of January following the election and until another is chosen and qualified in the county treasurer's place."
+          citation: '30-A M.R.S. §151(2)'
         schedule: 'me_county_term'
         track_set: 'me_county_partisan'
         partisan:
@@ -3076,7 +4613,12 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec171.html'
+            quote: "When, in the treasurer's judgment, there is money in the treasury that is not needed to meet current obligations, the treasurer, with the advice and consent of the county commissioners, may invest any amount considered advisable in bonds, notes, certificates of indebtedness or other obligations of the United States which mature within one year from the date of investment"
+            citation: '30-A M.R.S. §171'
         pay: null
         pay_range: null
         benefits: null
@@ -3114,6 +4656,15 @@ government_types:
           quote: "The county treasurer shall hold office for 4 years from the first day of January following the election and until another is chosen and qualified in the county treasurer's place."
           citation: '30-A M.R.S. §151(2)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec151.html'
+          quote: "The county treasurer shall hold office for 4 years from the first day of January following the election and until another is chosen and qualified in the county treasurer's place."
+          citation: '30-A M.R.S. §151(2)'
         schedule: 'me_county_term'
         track_set: 'me_county_nonpartisan'
         partisan:
@@ -3121,7 +4672,12 @@ government_types:
           source_url: 'https://lldc.mainelegislature.org/Open/Rpts/kf4920_z99m235_2026.pdf'
           quote: "Somerset County's county officers (apart from District Attorney) are elected in non-partisan elections and appear only on the general election ballot."
           citation: "Maine Secretary of State, 2026 Candidate's Guide to Ballot Access, County Offices (Somerset County Charter)"
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec171.html'
+            quote: "When, in the treasurer's judgment, there is money in the treasury that is not needed to meet current obligations, the treasurer, with the advice and consent of the county commissioners, may invest any amount considered advisable in bonds, notes, certificates of indebtedness or other obligations of the United States which mature within one year from the date of investment"
+            citation: '30-A M.R.S. §171'
         pay: null
         pay_range: null
         benefits: null
@@ -3159,6 +4715,15 @@ government_types:
           quote: 'A register of deeds shall be elected for each county and in each registry district by the legally qualified voters thereof, who shall serve for a term of 4 years.'
           citation: '33 M.R.S. §601'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislature.maine.gov/statutes/33/title33sec602.html'
+          quote: 'The person thus elected and giving the bond required in section 603 approved by the county commissioners shall hold his office for 4 years from the first day of the next January and until another is chosen and qualified.'
+          citation: '33 M.R.S. §602'
         schedule: 'me_county_term'
         track_set: 'me_county_partisan'
         partisan:
@@ -3199,6 +4764,15 @@ government_types:
           quote: 'A register of deeds shall be elected for each county and in each registry district by the legally qualified voters thereof, who shall serve for a term of 4 years.'
           citation: '33 M.R.S. §601'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislature.maine.gov/statutes/33/title33sec602.html'
+          quote: 'The person thus elected and giving the bond required in section 603 approved by the county commissioners shall hold his office for 4 years from the first day of the next January and until another is chosen and qualified.'
+          citation: '33 M.R.S. §602'
         schedule: 'me_county_term'
         track_set: 'me_county_nonpartisan'
         partisan:
@@ -3239,6 +4813,15 @@ government_types:
           quote: 'A register of deeds shall be elected for each county and in each registry district by the legally qualified voters thereof, who shall serve for a term of 4 years.'
           citation: '33 M.R.S. §601'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislature.maine.gov/statutes/33/title33sec602.html'
+          quote: 'The person thus elected and giving the bond required in section 603 approved by the county commissioners shall hold his office for 4 years from the first day of the next January and until another is chosen and qualified.'
+          citation: '33 M.R.S. §602'
         schedule: 'me_county_term'
         track_set: 'me_county_partisan'
         partisan:
@@ -3279,6 +4862,15 @@ government_types:
           quote: 'A register of deeds shall be elected for each county and in each registry district by the legally qualified voters thereof, who shall serve for a term of 4 years.'
           citation: '33 M.R.S. §601'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislature.maine.gov/statutes/33/title33sec602.html'
+          quote: 'The person thus elected and giving the bond required in section 603 approved by the county commissioners shall hold his office for 4 years from the first day of the next January and until another is chosen and qualified.'
+          citation: '33 M.R.S. §602'
         schedule: 'me_county_term'
         track_set: 'me_county_partisan'
         partisan:
@@ -3319,6 +4911,15 @@ government_types:
           quote: 'Judges and registers of probate shall be elected by the people of their respective counties, by a plurality of the votes given in, at the biennial election on the Tuesday following the first Monday of November, and shall hold their offices for 4 years, commencing on the first day of January next after their election.'
           citation: 'Me. Const. art. VI, §6'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislature.maine.gov/doc/10674'
+          quote: 'Judges and registers of probate shall be elected by the people of their respective counties, by a plurality of the votes given in, at the biennial election on the Tuesday following the first Monday of November, and shall hold their offices for 4 years, commencing on the first day of January next after their election.'
+          citation: 'Me. Const. art. VI, §6'
         schedule: 'me_county_term'
         track_set: 'me_county_partisan'
         partisan:
@@ -3360,6 +4961,15 @@ government_types:
           quote: 'Judges and registers of probate shall be elected by the people of their respective counties, by a plurality of the votes given in, at the biennial election on the Tuesday following the first Monday of November, and shall hold their offices for 4 years, commencing on the first day of January next after their election.'
           citation: 'Me. Const. art. VI, §6'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislature.maine.gov/doc/10674'
+          quote: 'Judges and registers of probate shall be elected by the people of their respective counties, by a plurality of the votes given in, at the biennial election on the Tuesday following the first Monday of November, and shall hold their offices for 4 years, commencing on the first day of January next after their election.'
+          citation: 'Me. Const. art. VI, §6'
         schedule: 'me_county_term'
         track_set: 'me_county_nonpartisan'
         partisan:
@@ -3401,6 +5011,15 @@ government_types:
           quote: 'The term of office for a district attorney is 4 years, except when one is elected to fill out an unexpired term, in which case it is for the remainder of the unexpired term.'
           citation: '30-A M.R.S. §251(3)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec251.html'
+          quote: 'They shall enter office on the first day of January following their election.'
+          citation: '30-A M.R.S. §251'
         schedule: 'me_county_term'
         track_set: 'me_county_partisan'
         partisan:
@@ -3408,7 +5027,12 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec283.html'
+            quote: "the district attorney or someone acting under the district attorney's direction shall prosecute all criminal cases and shall be present at the trial of any such case before the District Court of any of the counties within the district."
+            citation: '30-A M.R.S. §283'
         pay: null
         pay_range: null
         benefits: null
@@ -3451,6 +5075,15 @@ government_types:
           quote: 'The term of office for a district attorney is 4 years, except when one is elected to fill out an unexpired term, in which case it is for the remainder of the unexpired term.'
           citation: '30-A M.R.S. §251(3)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec251.html'
+          quote: 'They shall enter office on the first day of January following their election.'
+          citation: '30-A M.R.S. §251'
         schedule: 'me_county_term'
         track_set: 'me_county_partisan'
         partisan:
@@ -3458,7 +5091,12 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec283.html'
+            quote: "the district attorney or someone acting under the district attorney's direction shall prosecute all criminal cases and shall be present at the trial of any such case before the District Court of any of the counties within the district."
+            citation: '30-A M.R.S. §283'
         pay: null
         pay_range: null
         benefits: null
@@ -3501,6 +5139,15 @@ government_types:
           quote: 'The term of office for a district attorney is 4 years, except when one is elected to fill out an unexpired term, in which case it is for the remainder of the unexpired term.'
           citation: '30-A M.R.S. §251(3)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec251.html'
+          quote: 'They shall enter office on the first day of January following their election.'
+          citation: '30-A M.R.S. §251'
         schedule: 'me_county_term'
         track_set: 'me_county_partisan'
         partisan:
@@ -3508,7 +5155,12 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec283.html'
+            quote: "the district attorney or someone acting under the district attorney's direction shall prosecute all criminal cases and shall be present at the trial of any such case before the District Court of any of the counties within the district."
+            citation: '30-A M.R.S. §283'
         pay: null
         pay_range: null
         benefits: null
@@ -3552,6 +5204,15 @@ government_types:
           quote: 'The term of office for a district attorney is 4 years, except when one is elected to fill out an unexpired term, in which case it is for the remainder of the unexpired term.'
           citation: '30-A M.R.S. §251(3)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec251.html'
+          quote: 'They shall enter office on the first day of January following their election.'
+          citation: '30-A M.R.S. §251'
         schedule: 'me_county_term'
         track_set: 'me_county_partisan'
         partisan:
@@ -3559,7 +5220,12 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec283.html'
+            quote: "the district attorney or someone acting under the district attorney's direction shall prosecute all criminal cases and shall be present at the trial of any such case before the District Court of any of the counties within the district."
+            citation: '30-A M.R.S. §283'
         pay: null
         pay_range: null
         benefits: null
@@ -3603,6 +5269,15 @@ government_types:
           quote: 'The term of office for a district attorney is 4 years, except when one is elected to fill out an unexpired term, in which case it is for the remainder of the unexpired term.'
           citation: '30-A M.R.S. §251(3)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec251.html'
+          quote: 'They shall enter office on the first day of January following their election.'
+          citation: '30-A M.R.S. §251'
         schedule: 'me_county_term'
         track_set: 'me_county_partisan'
         partisan:
@@ -3610,7 +5285,12 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec283.html'
+            quote: "the district attorney or someone acting under the district attorney's direction shall prosecute all criminal cases and shall be present at the trial of any such case before the District Court of any of the counties within the district."
+            citation: '30-A M.R.S. §283'
         pay: null
         pay_range: null
         benefits: null
@@ -3654,6 +5334,15 @@ government_types:
           quote: 'The term of office for a district attorney is 4 years, except when one is elected to fill out an unexpired term, in which case it is for the remainder of the unexpired term.'
           citation: '30-A M.R.S. §251(3)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec251.html'
+          quote: 'They shall enter office on the first day of January following their election.'
+          citation: '30-A M.R.S. §251'
         schedule: 'me_county_term'
         track_set: 'me_county_partisan'
         partisan:
@@ -3661,7 +5350,12 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec283.html'
+            quote: "the district attorney or someone acting under the district attorney's direction shall prosecute all criminal cases and shall be present at the trial of any such case before the District Court of any of the counties within the district."
+            citation: '30-A M.R.S. §283'
         pay: null
         pay_range: null
         benefits: null
@@ -3705,6 +5399,15 @@ government_types:
           quote: 'The term of office for a district attorney is 4 years, except when one is elected to fill out an unexpired term, in which case it is for the remainder of the unexpired term.'
           citation: '30-A M.R.S. §251(3)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec251.html'
+          quote: 'They shall enter office on the first day of January following their election.'
+          citation: '30-A M.R.S. §251'
         schedule: 'me_county_term'
         track_set: 'me_county_partisan'
         partisan:
@@ -3712,7 +5415,12 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec283.html'
+            quote: "the district attorney or someone acting under the district attorney's direction shall prosecute all criminal cases and shall be present at the trial of any such case before the District Court of any of the counties within the district."
+            citation: '30-A M.R.S. §283'
         pay: null
         pay_range: null
         benefits: null
@@ -3756,6 +5464,15 @@ government_types:
           quote: 'The term of office for a district attorney is 4 years, except when one is elected to fill out an unexpired term, in which case it is for the remainder of the unexpired term.'
           citation: '30-A M.R.S. §251(3)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec251.html'
+          quote: 'They shall enter office on the first day of January following their election.'
+          citation: '30-A M.R.S. §251'
         schedule: 'me_county_term'
         track_set: 'me_county_partisan'
         partisan:
@@ -3763,7 +5480,12 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/21-A/title21-Asec331.html'
           quote: "A party's nomination of a candidate must be made by primary election, as provided in this Article."
           citation: '21-A M.R.S. §331(1)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec283.html'
+            quote: "the district attorney or someone acting under the district attorney's direction shall prosecute all criminal cases and shall be present at the trial of any such case before the District Court of any of the counties within the district."
+            citation: '30-A M.R.S. §283'
         pay: null
         pay_range: null
         benefits: null
@@ -3817,7 +5539,12 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec751.html'
           quote: 'Nominations for the office of budget committee member must be nonpartisan and be made by petition in accordance with Title 21‑A, chapter 5, subchapter II, except that candidates need not verify by oath or affirmation that they are not enrolled in a party and the number of signatures of voters must be at least 25 and not more than 40 on a nomination petition for a candidate in each district subdivision.'
           citation: '30-A M.R.S. §751(1)(B)'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec751.html'
+            quote: 'The county budget committee shall review the itemized estimated budget prepared by the county commissioners, prepare a proposed budget and after a public hearing approve a final budget.'
+            citation: '30-A M.R.S. §751(1)(F); the budget as adopted is the final authorization for the county tax, §753(5)'
         pay:
           kind: 'none'
           amount_cents: 0
@@ -3867,7 +5594,12 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec751.html'
           quote: 'Nominations for the office of budget committee member must be nonpartisan and be made by petition in accordance with Title 21‑A, chapter 5, subchapter II, except that candidates need not verify by oath or affirmation that they are not enrolled in a party and the number of signatures of voters must be at least 25 and not more than 40 on a nomination petition for a candidate in each district subdivision.'
           citation: '30-A M.R.S. §751(1)(B)'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec751.html'
+            quote: 'The county budget committee shall review the itemized estimated budget prepared by the county commissioners, prepare a proposed budget and after a public hearing approve a final budget.'
+            citation: '30-A M.R.S. §751(1)(F); the budget as adopted is the final authorization for the county tax, §753(5)'
         pay:
           kind: 'none'
           amount_cents: 0
@@ -3917,7 +5649,12 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec751.html'
           quote: 'Nominations for the office of budget committee member must be nonpartisan and be made by petition in accordance with Title 21‑A, chapter 5, subchapter II, except that candidates need not verify by oath or affirmation that they are not enrolled in a party and the number of signatures of voters must be at least 25 and not more than 40 on a nomination petition for a candidate in each district subdivision.'
           citation: '30-A M.R.S. §751(1)(B)'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec751.html'
+            quote: 'The county budget committee shall review the itemized estimated budget prepared by the county commissioners, prepare a proposed budget and after a public hearing approve a final budget.'
+            citation: '30-A M.R.S. §751(1)(F); the budget as adopted is the final authorization for the county tax, §753(5)'
         pay:
           kind: 'none'
           amount_cents: 0
@@ -3967,7 +5704,12 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec751.html'
           quote: 'Nominations for the office of budget committee member must be nonpartisan and be made by petition in accordance with Title 21‑A, chapter 5, subchapter II, except that candidates need not verify by oath or affirmation that they are not enrolled in a party and the number of signatures of voters must be at least 25 and not more than 40 on a nomination petition for a candidate in each district subdivision.'
           citation: '30-A M.R.S. §751(1)(B)'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec751.html'
+            quote: 'The county budget committee shall review the itemized estimated budget prepared by the county commissioners, prepare a proposed budget and after a public hearing approve a final budget.'
+            citation: '30-A M.R.S. §751(1)(F); the budget as adopted is the final authorization for the county tax, §753(5)'
         pay:
           kind: 'none'
           amount_cents: 0
@@ -4017,7 +5759,12 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec751.html'
           quote: 'Nominations for the office of budget committee member must be nonpartisan and be made by petition in accordance with Title 21‑A, chapter 5, subchapter II, except that candidates need not verify by oath or affirmation that they are not enrolled in a party and the number of signatures of voters must be at least 25 and not more than 40 on a nomination petition for a candidate in each district subdivision.'
           citation: '30-A M.R.S. §751(1)(B)'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec751.html'
+            quote: 'The county budget committee shall review the itemized estimated budget prepared by the county commissioners, prepare a proposed budget and after a public hearing approve a final budget.'
+            citation: '30-A M.R.S. §751(1)(F); the budget as adopted is the final authorization for the county tax, §753(5)'
         pay:
           kind: 'none'
           amount_cents: 0
@@ -4067,7 +5814,12 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec751.html'
           quote: 'Nominations for the office of budget committee member must be nonpartisan and be made by petition in accordance with Title 21‑A, chapter 5, subchapter II, except that candidates need not verify by oath or affirmation that they are not enrolled in a party and the number of signatures of voters must be at least 25 and not more than 40 on a nomination petition for a candidate in each district subdivision.'
           citation: '30-A M.R.S. §751(1)(B)'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec751.html'
+            quote: 'The county budget committee shall review the itemized estimated budget prepared by the county commissioners, prepare a proposed budget and after a public hearing approve a final budget.'
+            citation: '30-A M.R.S. §751(1)(F); the budget as adopted is the final authorization for the county tax, §753(5)'
         pay:
           kind: 'none'
           amount_cents: 0
@@ -4117,7 +5869,12 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec751.html'
           quote: 'Nominations for the office of budget committee member must be nonpartisan and be made by petition in accordance with Title 21‑A, chapter 5, subchapter II, except that candidates need not verify by oath or affirmation that they are not enrolled in a party and the number of signatures of voters must be at least 25 and not more than 40 on a nomination petition for a candidate in each district subdivision.'
           citation: '30-A M.R.S. §751(1)(B)'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec751.html'
+            quote: 'The county budget committee shall review the itemized estimated budget prepared by the county commissioners, prepare a proposed budget and after a public hearing approve a final budget.'
+            citation: '30-A M.R.S. §751(1)(F); the budget as adopted is the final authorization for the county tax, §753(5)'
         pay:
           kind: 'none'
           amount_cents: 0
@@ -4167,7 +5924,12 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec751.html'
           quote: 'Nominations for the office of budget committee member must be nonpartisan and be made by petition in accordance with Title 21‑A, chapter 5, subchapter II, except that candidates need not verify by oath or affirmation that they are not enrolled in a party and the number of signatures of voters must be at least 25 and not more than 40 on a nomination petition for a candidate in each district subdivision.'
           citation: '30-A M.R.S. §751(1)(B)'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec751.html'
+            quote: 'The county budget committee shall review the itemized estimated budget prepared by the county commissioners, prepare a proposed budget and after a public hearing approve a final budget.'
+            citation: '30-A M.R.S. §751(1)(F); the budget as adopted is the final authorization for the county tax, §753(5)'
         pay:
           kind: 'none'
           amount_cents: 0
@@ -4217,7 +5979,12 @@ government_types:
           source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec739.html'
           quote: 'Nominations for the office of finance committee member are to be nonpartisan and are to be made by petition in accordance with Title 21‑A, chapter 5, subchapter II, except that candidates need not verify by oath or affirmation that they are not enrolled in a party and the number of signatures of voters on a nomination petition for a candidate in each district subdivision must be at least 25 and not more than 40.'
           citation: '30-A M.R.S. §739(1)(A)'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://legislature.maine.gov/statutes/30-A/title30-Asec739.html'
+            quote: 'The county finance committee shall review and approve the budget and estimates, including the budget for municipal services in the unorganized territory prepared by the county commissioners.'
+            citation: '30-A M.R.S. §739(1)(F); the budget as adopted is the final authorization for the county tax, §739-B(5)'
         pay:
           kind: 'none'
           amount_cents: 0

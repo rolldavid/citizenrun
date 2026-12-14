@@ -8,10 +8,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { wvRules } from '@citizenrun/rules/states/wv';
 import { wvPartyPart } from '@citizenrun/rules/states/wv/party';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { OfficeEntry } from '../../templates/schema.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import type { OfficeEntry, PartyCommittee } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
@@ -29,6 +32,7 @@ const WIRT_DEMOCRATIC = 'party:WV:54105:democratic';
 const WIRT_REPUBLICAN = 'party:WV:54105:republican';
 
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'wv', 'party.yaml');
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'wv');
 const PARTY_KEYS = ['county-executive-committee-member', 'state-executive-committee-member'];
 
 /**
@@ -158,6 +162,8 @@ describe('West Virginia party family', () => {
       expect(office.eligibility.map((e) => [e.kind, e.citation])).toEqual([
         ['residency', 'W. Va. Code § 3-1-9(f)'],
         ['other', key.startsWith('state') ? 'W. Va. Code § 3-1-9(a)' : 'W. Va. Code § 3-1-9(c)'],
+        ['registered_voter', 'W. Va. Code § 3-5-7(d)(4)'],
+        ['party_member', 'W. Va. Code § 3-5-7(d)(6)'],
       ]);
     }
   });
@@ -297,5 +303,112 @@ describe('West Virginia party family', () => {
       ['party_primary', '2026-01-12', '2026-01-31', '12:00', 1000],
       ['write_in', null, '2026-03-24', null, 0],
     ]);
+  });
+});
+
+describe('West Virginia statute pass, party', () => {
+  // The merged folder (every family's fragment) expanded with the registered module over the
+  // family's saved units, Kanawha and Wirt.
+  let merged: PilotRun;
+  let mergedCommittee: PartyCommittee;
+  let fragmentCommittee: PartyCommittee;
+
+  beforeAll(async () => {
+    const text = await readTemplateFile(TEMPLATE);
+    mergedCommittee = (parseYaml(text, 'wv') as { party_committee: PartyCommittee })
+      .party_committee;
+    fragmentCommittee = (
+      parseYaml(await readFile(FRAGMENT, 'utf8'), 'wv/party.yaml') as {
+        party_committee: PartyCommittee;
+      }
+    ).party_committee;
+    merged = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: wvRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  it('party offices carry their statute fields', () => {
+    // The merged template holds the fragment's committee unchanged.
+    expect(mergedCommittee).toEqual(fragmentCommittee);
+    // O-D: a member's term begins on 1 July after the primary (§ 3-1-9(f)).
+    const normalised = merged.template.template.party_committee;
+    const julyFirst = { month: 7, day: 1, nth_weekday: null, year_offset: 0 };
+    expect(
+      normalised.offices.map((o) => [o.key, o.term_start?.value, o.term_start?.citation]),
+    ).toEqual([
+      ['county-executive-committee-member', julyFirst, 'W. Va. Code § 3-1-9(f)'],
+      ['state-executive-committee-member', julyFirst, 'W. Va. Code § 3-1-9(f)'],
+    ]);
+    // The harness grounds nothing, so every template quote is low here (PIPE-templates step 5).
+    const committees = 'https://code.wvlegislature.gov/3-1-9/';
+    const announcement = 'https://code.wvlegislature.gov/3-5-7/';
+    const residence =
+      'All members of executive committees, selected for each political division as herein provided, shall reside within the county or district from which chosen.';
+    const voter =
+      'The county of residence and a statement that the candidate is a legally qualified voter of that county';
+    const member =
+      'For partisan elections, the name of the candidate’s political party on the date the certificate of announcement is submitted and a statement that the candidate: (A) Is a member of and is affiliated with that political party as evidenced by the candidate’s current registration as a voter affiliated with that party; and (B) has not been registered as a voter affiliated with any other political party for a period of 60 days before the date of filing the announcement';
+    const county =
+      'At the same time the voters of the county in each magisterial district or executive committee district, as the case may be, shall elect one male and one female member of the party’s county executive committee except that in counties having three executive committee districts, there shall be elected two male and two female members of the party’s executive committee from each magisterial or executive committee district.';
+    const state =
+      'Every fourth year at the primary election, the voters of each political party in each state senatorial district shall elect four members consisting of two male members and two female members of the state executive committee of the party. In state senatorial districts containing two or more counties, not more than two elected committee members shall be residents of the same county';
+    // Ordered by kind; the entry's own `other` row replaces the state's common one.
+    const rows = (where: string, other: { value: string; quote: string }) => [
+      {
+        kind: 'residency',
+        value: where,
+        quote: residence,
+        source_url: committees,
+        confidence: 'low',
+      },
+      {
+        kind: 'registered_voter',
+        value: 'a legally qualified voter of the county of residence',
+        quote: voter,
+        source_url: announcement,
+        confidence: 'low',
+      },
+      {
+        kind: 'party_member',
+        value:
+          'registered as affiliated with the party, and with no other party for the 60 days before filing',
+        quote: member,
+        source_url: announcement,
+        confidence: 'low',
+      },
+      { kind: 'other', ...other, source_url: committees, confidence: 'low' },
+    ];
+    for (const key of [KANAWHA_DEMOCRATIC, KANAWHA_REPUBLICAN, WIRT_DEMOCRATIC, WIRT_REPUBLICAN]) {
+      const offices = officesOf(merged, key);
+      expect(offices, key).toHaveLength(2);
+      const countyOffice = only(offices.filter((o) => !o.title.includes('State Executive')));
+      const stateOffice = only(offices.filter((o) => o.title.includes('State Executive')));
+      expect([countyOffice.office_type_id, countyOffice.term_years], key).toEqual([
+        'party-committee',
+        4,
+      ]);
+      expect([stateOffice.office_type_id, stateOffice.term_years], key).toEqual([
+        'party-committee',
+        4,
+      ]);
+      expect(countyOffice.eligibility, key).toEqual(
+        rows('resides in the magisterial or executive committee district from which chosen', {
+          value:
+            'each district elects one man and one woman, or two men and two women in a county with three districts',
+          quote: county,
+        }),
+      );
+      expect(stateOffice.eligibility, key).toEqual(
+        rows('resides in the senatorial district from which chosen', {
+          value:
+            'each senatorial district elects two men and two women, at most two of them residents of one county',
+          quote: state,
+        }),
+      );
+    }
   });
 });

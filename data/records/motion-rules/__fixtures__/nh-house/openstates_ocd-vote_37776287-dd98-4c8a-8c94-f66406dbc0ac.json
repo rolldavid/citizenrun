@@ -1,0 +1,113 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-01-04 04:11:13.036479+00",
+      "2024-12-13 08:18:15.838433+00",
+      "{}",
+      "ocd-vote/37776287-dd98-4c8a-8c94-f66406dbc0ac",
+      "",
+      "Interim Study",
+      "{passage}",
+      "2024-01-03T10:04:53-05:00",
+      "fail",
+      "ocd-bill/0f6929fa-9045-4053-9257-8aeca5985252",
+      null,
+      "dec5c589-8650-496f-ae5e-303eab2e202a",
+      "ocd-organization/3b857974-4029-4508-94d4-ce3b86c64602",
+      "0",
+      "2024H3"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "ba4cd40e-4823-4442-b98d-26d5b7713230",
+        "yes",
+        "182",
+        "ocd-vote/37776287-dd98-4c8a-8c94-f66406dbc0ac"
+      ],
+      [
+        "f2cd6de3-62f5-478a-a407-4ada38d2c0d9",
+        "no",
+        "193",
+        "ocd-vote/37776287-dd98-4c8a-8c94-f66406dbc0ac"
+      ],
+      [
+        "65193eb0-f9fc-4cf1-aef6-7be810887f88",
+        "other",
+        "18",
+        "ocd-vote/37776287-dd98-4c8a-8c94-f66406dbc0ac"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-12-09 04:01:15.223646+00",
+      "2024-12-04 06:07:44.190564+00",
+      "{\"_code\": \"2038\"}",
+      "ocd-bill/0f6929fa-9045-4053-9257-8aeca5985252",
+      "HB 227",
+      "relative to fair access to financial services.",
+      "{bill}",
+      "{}",
+      "ocd-organization/3b857974-4029-4508-94d4-ce3b86c64602",
+      "dec5c589-8650-496f-ae5e-303eab2e202a",
+      "2023-01-09",
+      "2024-01-05",
+      "Inexpedient to Legislate: MA VV 01/03/2024  HJ 1  P. 74",
+      null,
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": []
+  }
+}

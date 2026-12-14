@@ -1,8 +1,16 @@
-import type { OfficeSummary } from '@citizenrun/shared';
+import type { OfficeSummary, PostView } from '@citizenrun/shared';
 
+import type { PostUploadViewModel } from '@/features/post';
 import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
 import { noop } from '@/lib/view-models/__fixtures__/common';
-import type { OfficeEntry, Paged } from '@/lib/view-models/common.types';
+import {
+  fixtureItemMenu,
+  fixturePhotoMedia,
+  fixturePost,
+  fixturePostEntry,
+  fixtureShareMenu,
+} from '@/lib/view-models/__fixtures__/social';
+import type { OfficeEntry, Paged, PostEntry } from '@/lib/view-models/common.types';
 import { runStateFor } from '@/lib/view-models/run-state';
 
 import type { HomeOfficesData, HomeOfficesViewModel } from './home.types';
@@ -95,6 +103,13 @@ function ready(data: {
   return {
     status: 'ready',
     data: {
+      upload: null,
+      ownPosts: [],
+      postedSeq: 0,
+      shareMenu: fixtureShareMenu(),
+      confirmDelete: null,
+      notice: null,
+      onRetryMedia: noop,
       kind: 'offices',
       scope: data.scope,
       offices: {
@@ -229,3 +244,63 @@ export const homeOfficesStale = {
   ...homeOfficesMine,
   stale: true,
 } satisfies HomeOfficesViewModel;
+
+// Milestone 5: the upload row and the viewer's new post, over homeOfficesMine.
+
+function withUpload(upload: PostUploadViewModel): Ready {
+  return { ...homeOfficesMine, data: { ...homeOfficesMine.data, upload } };
+}
+
+/** The viewer's own post, made in this session, in a state only its author sees. */
+function ownPost(status: PostView['status']): PostEntry {
+  const post = fixturePost({
+    status,
+    media: [fixturePhotoMedia(0)],
+    counts: { likes: 0, comments: 0, reposts: 0 },
+    viewer: { liked: false, reposted: false, isAuthor: true },
+  });
+  return fixturePostEntry(post, {
+    menu: fixtureItemMenu({ onShare: status === 'live' ? noop : null, onDelete: noop }),
+  });
+}
+
+function withOwnPost(status: PostView['status']): Ready {
+  return {
+    ...homeOfficesMine,
+    data: { ...homeOfficesMine.data, ownPosts: [ownPost(status)], postedSeq: 1 },
+  };
+}
+
+export const uploadPreparing = withUpload({
+  status: 'preparing',
+  fraction: 0.4,
+}) satisfies HomeOfficesViewModel;
+
+// 2 of 3 files, 60% of the bytes.
+export const uploadProgress = withUpload({
+  status: 'uploading',
+  current: 2,
+  total: 3,
+  sentBytes: 1_800_000,
+  totalBytes: 3_000_000,
+}) satisfies HomeOfficesViewModel;
+
+export const uploadFailed = withUpload({
+  status: 'failed',
+  failure: 'upload_failed',
+  onRetry: noop,
+  onDiscard: noop,
+}) satisfies HomeOfficesViewModel;
+
+export const uploadRefused = withUpload({
+  status: 'failed',
+  failure: 'daily_limit_reached',
+  onRetry: null,
+  onDiscard: noop,
+}) satisfies HomeOfficesViewModel;
+
+export const postProcessing = withOwnPost('processing') satisfies HomeOfficesViewModel;
+
+export const postHeld = withOwnPost('held') satisfies HomeOfficesViewModel;
+
+export const postFailed = withOwnPost('failed') satisfies HomeOfficesViewModel;

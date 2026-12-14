@@ -1,6 +1,6 @@
 /**
  * The label call kinds of PIPE-ai-label: pass A (`label_a`), pass B (`label_b`) and the issue
- * screen (`issue_screen`). A request is built only from the typed inputs below, which hold a
+ * screen (`issue_screen`); `own_words` is in own-words.ts. A request is built only from the typed inputs below, which hold a
  * measure's own words and nothing about a person (INV-72).
  */
 import { z } from 'zod';
@@ -70,7 +70,8 @@ export type LabelVocabulary = {
   readonly countries: readonly string[];
 };
 
-function escapeAttribute(value: string): string {
+/** A value placed inside a double-quoted attribute of a marked block. */
+export function escapeAttribute(value: string): string {
   return value
     .replace(/&/g, '&amp;')
     .replace(/"/g, '&quot;')

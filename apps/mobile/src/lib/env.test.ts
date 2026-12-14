@@ -3,7 +3,40 @@ import { describe, expect, it, vi } from 'vitest';
 import source from './env.ts?raw';
 import * as envModule from './env';
 
-const { parseAppEnv, readSignInIds } = envModule;
+vi.mock('expo-constants', () => ({
+  default: { expoConfig: { extra: { variant: 'production', apiVariant: 'staging' } } },
+}));
+
+const { hidesAppleSignIn, parseAppEnv, readBuildVariants, readSignInIds } = envModule;
+
+describe('build variants', () => {
+  it('reads the variants from the app config', () => {
+    expect(readBuildVariants(undefined)).toEqual({ variant: 'development', apiVariant: null });
+    expect(readBuildVariants(null)).toEqual({ variant: 'development', apiVariant: null });
+    expect(readBuildVariants({})).toEqual({ variant: 'development', apiVariant: null });
+    expect(readBuildVariants({ variant: 'staging', apiVariant: '' })).toEqual({
+      variant: 'staging',
+      apiVariant: null,
+    });
+    expect(readBuildVariants({ variant: 'production', apiVariant: 3 })).toEqual({
+      variant: 'production',
+      apiVariant: null,
+    });
+    expect(readBuildVariants({ variant: 'production', apiVariant: 'staging' })).toEqual({
+      variant: 'production',
+      apiVariant: 'staging',
+    });
+    // The module's constant is the app config's extra.
+    expect(envModule.buildVariants).toEqual({ variant: 'production', apiVariant: 'staging' });
+  });
+
+  it('hides Apple only for a different API variant', () => {
+    expect(hidesAppleSignIn({ variant: 'production', apiVariant: 'staging' })).toBe(true);
+    expect(hidesAppleSignIn({ variant: 'production', apiVariant: 'production' })).toBe(false);
+    expect(hidesAppleSignIn({ variant: 'production', apiVariant: null })).toBe(false);
+    expect(hidesAppleSignIn({ variant: 'development', apiVariant: null })).toBe(false);
+  });
+});
 
 const SECRET_VARIABLES = [
   'DATABASE_URL',

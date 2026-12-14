@@ -1,0 +1,729 @@
+import { assertNever, recordPageMeta } from '@citizenrun/shared';
+import type { RecordVoteRow } from '@citizenrun/shared';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { JSX, ReactNode } from 'react';
+import { AccessibilityInfo, View } from 'react-native';
+import type { HostInstance, ViewInstance, ViewStyle } from 'react-native';
+
+import { goBack } from '@/lib/navigation';
+import { head } from '@/platform/head';
+import { Button } from '@/ui/components/button';
+import { EmptyState } from '@/ui/components/empty-state';
+import { FamilyLines } from '@/ui/components/family-lines';
+import { LargerBills } from '@/ui/components/larger-bills';
+import { Link } from '@/ui/components/link';
+import { List } from '@/ui/components/list';
+import { OwnWords } from '@/ui/components/own-words';
+import { RecordFooters } from '@/ui/components/record-footers';
+import { ReplyBlock } from '@/ui/components/reply-block';
+import { Rule } from '@/ui/components/rule';
+import { Screen, ScreenVisit } from '@/ui/components/screen';
+import { SegmentedControl } from '@/ui/components/segmented-control';
+import { Select } from '@/ui/components/select';
+import { Skeleton } from '@/ui/components/skeleton';
+import { Tabs } from '@/ui/components/tabs';
+import { Text } from '@/ui/components/text';
+import { TopicMoneyLine } from '@/ui/components/topic-money-line';
+import { VoteRow } from '@/ui/components/vote-row';
+import { VoteRowDetail } from '@/ui/components/vote-row-detail';
+import type { ReportControl } from '@/ui/present/present-funding';
+import { presentLines } from '@/ui/present/present-line';
+import {
+  presentFamilyLines,
+  presentOwnWords,
+  presentReplyBlock,
+  presentTopicMoneyLine,
+  presentVoteRow,
+  presentVoteRowDetail,
+} from '@/ui/present/present-record';
+import { reportControl } from '@/ui/present/present-report-sheet';
+import { size, space } from '@/ui/tokens';
+
+import { QuoteHistorySheet } from '../components/quote-history-sheet';
+import { ReplyEditorHost } from '../components/reply-editor-host';
+import { ReportSheetHost, errorSentence, useRecordWords } from '../components/report-sheet-host';
+import type { PublicPageChrome } from '../view-models/public-page.types';
+import type { RecordIssueViewModel } from '../view-models/record-issue.types';
+import type { ItemFocus } from '../view-models/shared.types';
+import { useRecordIssueViewModel } from '../view-models/use-record-issue-view-model';
+
+type ReadyIssue = Extract<RecordIssueViewModel, { status: 'ready' }>;
+
+/** The ids of SCR-c-slug-record-issue. */
+const ISSUE_TEST_IDS = {
+  screen: 'record.issue-screen',
+  screenRetry: 'record.issue-retry',
+  share: 'record.issue-share',
+  list: 'record.issue-list',
+  person: 'record.issue-person',
+  body: 'record.issue-body',
+  tabs: 'record.issue-tabs',
+  none: 'record.issue-none',
+  family: 'record.issue-family',
+  larger: 'record.issue-larger',
+  quote: 'record.issue-quote',
+  reply: 'record.issue-reply',
+  replyEdit: 'record.issue-reply-edit',
+  moneyLine: 'record.issue-money-line',
+  vote: 'record.vote',
+  voteDetail: 'record.vote-detail',
+  footers: 'record.footers',
+  notFound: 'record.not-found',
+  notFoundAction: 'record.not-found-action',
+} as const;
+
+const REPORT_SHEET_TEST_ID = 'record.report-sheet';
+/** The body control stays a segmented control up to this many bodies with short names. */
+const SEGMENTED_MAX_BODIES = 4;
+const SEGMENTED_MAX_LABEL = 14;
+const LOADING_ROWS = 3;
+
+const COLUMN: ViewStyle = {
+  alignSelf: 'stretch',
+  width: '100%',
+  maxWidth: size.officeContent,
+};
+const HEADER: ViewStyle = {
+  ...COLUMN,
+  paddingTop: space.x4,
+  paddingBottom: space.x3,
+};
+const PERSON_LINK: ViewStyle = {
+  minHeight: size.target,
+  justifyContent: 'center',
+};
+const PART: ViewStyle = { marginTop: space.x4 };
+// The rule between two rows: the list leaves its row gap above it, and it keeps as much below.
+const ROW_RULE: ViewStyle = { marginBottom: space.x2 };
+const MONEY_RULE: ViewStyle = { marginBottom: space.x4 };
+const CONTROL_ROW: ViewStyle = { alignItems: 'flex-start', marginTop: space.x4 };
+const TABS_ROW: ViewStyle = { marginTop: space.x4 };
+const EMPTY_GROUP: ViewStyle = { marginTop: space.x4 };
+const FOOTERS: ViewStyle = {
+  ...COLUMN,
+  paddingTop: space.x6,
+  paddingBottom: space.x12,
+};
+const STATE: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x8 };
+const LOADING_PAGE: ViewStyle = {
+  ...COLUMN,
+  paddingTop: space.x4,
+  paddingBottom: space.x12,
+  gap: space.x4,
+};
+const LANDING = { tabIndex: -1 } as const;
+const LANDING_STYLE: ViewStyle = { outlineStyle: 'solid', outlineWidth: 0 };
+
+const QUIET = {
+  'aria-hidden': true,
+  accessibilityElementsHidden: true,
+  importantForAccessibility: 'no-hide-descendants',
+} as const;
+
+/** Tells the public page's chrome that the screen has drawn its content, once. */
+function usePublicPageReady(publicPage: PublicPageChrome | null): void {
+  const told = useRef(false);
+  useEffect(() => {
+    if (publicPage === null || told.current) return;
+    told.current = true;
+    publicPage.onReady();
+  }, [publicPage]);
+}
+
+/** Moves focus to `ref` once when `active` is true with the view mounted. */
+function useLandOnce(ref: React.RefObject<HostInstance | null>, active: boolean): void {
+  const landed = useRef(false);
+  useEffect(() => {
+    const target = ref.current;
+    if (!active || landed.current || target === null) return;
+    landed.current = true;
+    const focusable: { focus?: () => void } = target;
+    if (typeof focusable.focus === 'function') focusable.focus();
+    const info: Partial<Pick<typeof AccessibilityInfo, 'sendAccessibilityEvent'>> =
+      AccessibilityInfo;
+    if (typeof info.sendAccessibilityEvent === 'function') {
+      info.sendAccessibilityEvent(target, 'focus');
+    }
+  }, [ref, active]);
+}
+
+/** A report control that closes the vote detail before opening the report sheet: one overlay at a time. */
+function afterClosing(control: ReportControl, close: () => void): ReportControl {
+  if (control === null || 'href' in control || 'disabled' in control) {
+    return control;
+  }
+  return {
+    label: control.label,
+    onPress: () => {
+      close();
+      control.onPress();
+    },
+  };
+}
+
+/** The screen's frame under its bar. */
+function Frame({
+  title,
+  back,
+  scroll = true,
+  offline = false,
+  onShare = null,
+  children,
+}: {
+  title: string;
+  back: string;
+  scroll?: boolean;
+  offline?: boolean;
+  onShare?: (() => void) | null;
+  children: ReactNode;
+}): JSX.Element {
+  const { t } = useRecordWords();
+  return (
+    <Screen
+      width="page"
+      scroll={scroll}
+      offline={offline}
+      appBar={{
+        variant: 'screen',
+        title,
+        onBack: () => {
+          goBack(back);
+        },
+        ...(onShare === null
+          ? {}
+          : {
+              action: {
+                icon: 'share',
+                label: t('common:ui.actions.share'),
+                onPress: onShare,
+                testID: ISSUE_TEST_IDS.share,
+              },
+            }),
+      }}
+      testID={ISSUE_TEST_IDS.screen}
+    >
+      {children}
+    </Screen>
+  );
+}
+
+/** The screen while the topic loads: two line groups in the header's place, then three row skeletons. */
+function RecordIssueLoading(): JSX.Element {
+  const { t } = useRecordWords();
+  return (
+    <Frame title={t('record:ui.screen.title')} back="/">
+      <View style={LOADING_PAGE} aria-busy={true}>
+        <Skeleton shape="line" lines={2} />
+        <View {...QUIET}>
+          <Skeleton shape="line" lines={2} />
+        </View>
+        <View {...QUIET}>
+          {Array.from({ length: LOADING_ROWS }, (_each, index) => (
+            <View key={index} style={PART}>
+              <Skeleton shape="row" />
+            </View>
+          ))}
+        </View>
+      </View>
+    </Frame>
+  );
+}
+
+/**
+ * The votes screen itself: the person's link, the topic's counts, own words, reply and topic line
+ * above the votes they count, then the body control (when two or more bodies show), the Votes /
+ * Larger bills tabs, the newest-first rows and the fixed footers.
+ */
+function RecordIssuePage({ vm }: { vm: ReadyIssue }): JSX.Element {
+  const { t, record: recordT, report: reportT, ctx } = useRecordWords();
+  const { stale, refreshing } = vm;
+  const {
+    person,
+    topic,
+    bodies,
+    bodyKey,
+    onSelectBody,
+    group,
+    onSelectGroup,
+    votes,
+    footers,
+    measureHref,
+    section,
+    focus,
+    publicPage,
+    onRefresh,
+  } = vm.data;
+  usePublicPageReady(publicPage);
+
+  const [detail, setDetail] = useState<{ key: string; open: boolean } | null>(null);
+  const closeDetail = (): void => {
+    setDetail((current) => (current === null ? null : { ...current, open: false }));
+  };
+
+  const familyFrame = useRef<ViewInstance>(null);
+  const quoteFrame = useRef<ViewInstance>(null);
+  const moneyLineFrame = useRef<ViewInstance>(null);
+
+  const bodyNames = useMemo<ReadonlyMap<string, string> | null>(
+    () => (bodies.length > 1 ? new Map(bodies.map((b) => [b.bodyKey, b.name])) : null),
+    [bodies],
+  );
+
+  // Present header pieces once so dropped counts reach the list's footers.
+  const families = topic.families.map((claim, index) => {
+    const presented = presentFamilyLines(claim, recordT, ctx, {
+      bodyName: bodyNames === null ? null : (bodyNames.get(claim.bodyKey) ?? null),
+      report: reportControl(section.report, claim.reportTarget, topic.topicName, reportT, stale),
+      testID: `${ISSUE_TEST_IDS.family}-${String(index)}`,
+    });
+    const focusedFamily =
+      focus?.param === 'family' &&
+      focus.value === claim.familyId &&
+      (bodies.length <= 1 || bodyKey === null || claim.bodyKey === bodyKey);
+    return { claim, props: presented.props, dropped: presented.dropped, focused: focusedFamily };
+  });
+
+  const larger = presentLines(topic.lines, recordT);
+
+  const ownWords =
+    topic.ownWords === null
+      ? null
+      : presentOwnWords(topic.ownWords, recordT, ctx, {
+          onOpenHistory: () => {
+            section.quoteHistory.onOpen(topic.issueId);
+          },
+          report: reportControl(
+            section.report,
+            topic.ownWords.reportTarget,
+            topic.topicName,
+            reportT,
+            stale,
+          ),
+          onOpen: section.onOpenLink,
+          testID: ISSUE_TEST_IDS.quote,
+        });
+
+  const replyProps =
+    topic.reply === null
+      ? null
+      : (() => {
+          const presented = presentReplyBlock(topic.reply, section.personName, recordT, ctx, {
+            onEdit:
+              section.reply === null
+                ? null
+                : () => {
+                    section.reply?.onOpen(topic.issueId);
+                  },
+            testID: ISSUE_TEST_IDS.reply,
+          });
+          if (stale && presented.edit !== null) {
+            return {
+              ...presented,
+              edit: { label: t('common:states.offlineAction'), disabled: true as const },
+            };
+          }
+          return presented;
+        })();
+
+  const moneyLine = presentTopicMoneyLine(topic, section.personName, recordT, {
+    fundingHref: section.fundingHref,
+    topicListHref: section.topicListHref,
+    report: reportControl(section.report, topic.reportTarget, topic.topicName, reportT, stale),
+    testID: ISSUE_TEST_IDS.moneyLine,
+  });
+  const hasMoneyLine = moneyLine !== null && moneyLine.props.line !== '';
+
+  const footerLines = presentLines(footers, recordT);
+
+  const landsOnFamily = families.some((item) => item.focused);
+  const landsOnQuote =
+    focus?.param === 'quote' &&
+    topic.ownWords !== null &&
+    focus.value === topic.ownWords.reportTarget.targetKey;
+  const landsOnMoneyLine = focus?.param === 'topicLine' && hasMoneyLine;
+
+  useLandOnce(familyFrame, landsOnFamily);
+  useLandOnce(quoteFrame, landsOnQuote);
+  useLandOnce(moneyLineFrame, landsOnMoneyLine);
+
+  const presentedRowEntries = votes.items.map((row, index) =>
+    presentVoteRow(row, recordT, ctx, {
+      onOpenReceipt: () => {
+        setDetail({ key: row.rollCallKey, open: true });
+      },
+      focused: focus?.param === 'vote' && focus.value === row.rollCallKey,
+      testID: `${ISSUE_TEST_IDS.vote}-${String(index)}`,
+    }),
+  );
+  const presentedRows = presentedRowEntries.map((entry) => entry.props);
+
+  const dropped =
+    families.reduce((sum, item) => sum + item.dropped, 0) +
+    larger.dropped +
+    (ownWords?.dropped ?? 0) +
+    (moneyLine?.dropped ?? 0) +
+    footerLines.dropped +
+    presentedRowEntries.reduce((sum, item) => sum + item.dropped, 0);
+
+  const tabs = [
+    { id: 'votes', label: t('record:ui.votes.tabVotes') },
+    ...(topic.largerCount >= 1 ? [{ id: 'larger', label: t('record:ui.votes.tabLarger') }] : []),
+  ];
+
+  const bodyOptions = bodies.map((b) => ({ value: b.bodyKey, label: b.name }));
+  const useSegmented =
+    bodies.length <= SEGMENTED_MAX_BODIES &&
+    bodies.every((b) => b.name.length <= SEGMENTED_MAX_LABEL);
+
+  const header = (
+    <View style={HEADER}>
+      <View style={PERSON_LINK}>
+        <Text role="caption" tone="secondary">
+          <Link href={person.href} testID={ISSUE_TEST_IDS.person}>
+            {person.name}
+          </Link>
+        </Text>
+      </View>
+
+      {families.map(({ claim, props, focused }) =>
+        props.lines.length === 0 ? null : (
+          <View
+            key={`${claim.bodyKey}:${claim.familyId}`}
+            ref={focused ? familyFrame : undefined}
+            style={focused ? [PART, LANDING_STYLE] : PART}
+            {...(focused ? LANDING : {})}
+          >
+            <FamilyLines {...props} />
+          </View>
+        ),
+      )}
+
+      {larger.texts.length === 0 ? null : (
+        <View style={PART} testID={ISSUE_TEST_IDS.larger}>
+          <LargerBills lines={larger.texts} />
+        </View>
+      )}
+
+      {ownWords === null ||
+      (ownWords.props.line === null && ownWords.props.underReview === null) ? null : (
+        <View
+          ref={landsOnQuote ? quoteFrame : undefined}
+          style={landsOnQuote ? [PART, LANDING_STYLE] : PART}
+          {...(landsOnQuote ? LANDING : {})}
+        >
+          <OwnWords {...ownWords.props} />
+        </View>
+      )}
+
+      {replyProps !== null ? (
+        <View style={PART}>
+          <ReplyBlock {...replyProps} />
+        </View>
+      ) : section.reply !== null ? (
+        <View style={CONTROL_ROW}>
+          {stale ? (
+            <Button
+              variant="quiet"
+              size="sm"
+              label={t('common:states.offlineAction')}
+              disabled={true}
+              testID={ISSUE_TEST_IDS.replyEdit}
+            />
+          ) : (
+            <Button
+              variant="quiet"
+              size="sm"
+              label={t('record:ui.reply.add')}
+              onPress={() => {
+                section.reply?.onOpen(topic.issueId);
+              }}
+              testID={ISSUE_TEST_IDS.replyEdit}
+            />
+          )}
+        </View>
+      ) : null}
+
+      {hasMoneyLine ? (
+        <View
+          ref={landsOnMoneyLine ? moneyLineFrame : undefined}
+          style={landsOnMoneyLine ? [PART, LANDING_STYLE] : PART}
+          {...(landsOnMoneyLine ? LANDING : {})}
+        >
+          <View style={MONEY_RULE}>
+            <Rule variant="soft" />
+          </View>
+          <TopicMoneyLine {...moneyLine.props} />
+        </View>
+      ) : null}
+
+      {bodies.length >= 2 ? (
+        <View style={PART}>
+          {useSegmented ? (
+            <SegmentedControl
+              label={t('record:ui.screen.title')}
+              value={bodyKey ?? bodies[0]?.bodyKey ?? ''}
+              options={bodyOptions}
+              onChange={onSelectBody}
+              testID={ISSUE_TEST_IDS.body}
+            />
+          ) : (
+            <Select
+              label={t('record:ui.screen.title')}
+              placeholder={t('record:ui.screen.title')}
+              value={bodyKey}
+              options={bodyOptions}
+              onChange={onSelectBody}
+              testID={ISSUE_TEST_IDS.body}
+            />
+          )}
+        </View>
+      ) : null}
+
+      <View style={TABS_ROW}>
+        <Tabs
+          label={topic.topicName}
+          tabs={tabs}
+          active={group}
+          onChange={(id) => {
+            onSelectGroup(id === 'larger' ? 'larger' : 'votes');
+          }}
+          testID={ISSUE_TEST_IDS.tabs}
+        />
+      </View>
+
+      {votes.items.length === 0 && votes.status === 'end' ? (
+        <View style={EMPTY_GROUP}>
+          <Text role="body" testID={ISSUE_TEST_IDS.none}>
+            {t('record:ui.votes.none')}
+          </Text>
+        </View>
+      ) : null}
+    </View>
+  );
+
+  const end = (
+    <View style={FOOTERS}>
+      <RecordFooters
+        lines={footerLines.texts}
+        links={[
+          { label: t('record:ui.footer.method'), href: section.methodHref },
+          { label: t('record:ui.footer.coverage'), href: section.coverageHref },
+        ]}
+        note={dropped > 0 ? t('record:ui.newerLines') : null}
+        testID={ISSUE_TEST_IDS.footers}
+      />
+    </View>
+  );
+
+  const activeRow: RecordVoteRow | null =
+    detail === null ? null : (votes.items.find((row) => row.rollCallKey === detail.key) ?? null);
+  const detailProps =
+    activeRow === null || detail === null
+      ? null
+      : presentVoteRowDetail(activeRow, recordT, ctx, {
+          open: detail.open,
+          onClose: closeDetail,
+          onOpenLink: section.onOpenLink,
+          measureHref: measureHref(activeRow.measure.slug),
+          reports: {
+            vote: afterClosing(
+              reportControl(
+                section.report,
+                activeRow.reportTargets.find((target) => target.targetType === 'member_vote') ??
+                  null,
+                activeRow.measure.identifier,
+                reportT,
+                stale,
+              ),
+              closeDetail,
+            ),
+            label: afterClosing(
+              reportControl(
+                section.report,
+                activeRow.reportTargets.find((target) => target.targetType === 'measure_label') ??
+                  null,
+                activeRow.measure.identifier,
+                reportT,
+                stale,
+              ),
+              closeDetail,
+            ),
+          },
+          signedIn: section.report.signedIn,
+          supportHref: section.report.supportHref,
+          share:
+            section.share === null
+              ? null
+              : {
+                  label: t('common:ui.actions.share'),
+                  onPress: () => {
+                    closeDetail();
+                    section.share?.onShare(activeRow.itemUrl);
+                  },
+                },
+          testID: ISSUE_TEST_IDS.voteDetail,
+        });
+
+  const historyFocusKey =
+    focus?.param === 'quote' && focus.value !== topic.ownWords?.reportTarget.targetKey
+      ? focus.value
+      : null;
+
+  return (
+    <Frame
+      title={topic.topicName}
+      back={person.recordHref}
+      scroll={false}
+      offline={stale}
+      onShare={
+        section.share === null
+          ? null
+          : () => {
+              section.share?.onShare(topic.votesHref);
+            }
+      }
+    >
+      <List
+        items={votes.items}
+        renderItem={(_row, index) => {
+          const props = presentedRows[index];
+          return props === undefined ? (
+            <View />
+          ) : (
+            <View style={COLUMN}>
+              {index === 0 ? null : (
+                <View style={ROW_RULE}>
+                  <Rule variant="soft" />
+                </View>
+              )}
+              <VoteRow {...props} />
+            </View>
+          );
+        }}
+        keyOf={(row) => row.rollCallKey}
+        typeOf={(row) => row.group}
+        header={header}
+        separator="soft"
+        status={votes.status}
+        loadingShape="row"
+        end={end}
+        onEndReached={votes.onEndReached}
+        onRetryMore={votes.onRetryMore}
+        onRefresh={onRefresh}
+        refreshing={refreshing}
+        testID={ISSUE_TEST_IDS.list}
+      />
+      {detailProps === null ? null : <VoteRowDetail {...detailProps} />}
+      <QuoteHistorySheet
+        history={section.quoteHistory}
+        topicName={topic.topicName}
+        report={section.report}
+        offline={stale}
+        focusKey={historyFocusKey}
+        onOpenLink={section.onOpenLink}
+      />
+      <ReplyEditorHost
+        state={section.reply}
+        topicName={() => topic.topicName}
+        hasReply={topic.reply !== null}
+      />
+      <ReportSheetHost flow={section.report} testID={REPORT_SHEET_TEST_ID} />
+    </Frame>
+  );
+}
+
+function RecordIssueStates({ vm }: { vm: RecordIssueViewModel }): JSX.Element {
+  const { t } = useRecordWords();
+  const title = t('record:ui.screen.title');
+  switch (vm.status) {
+    case 'loading':
+      return <RecordIssueLoading />;
+    case 'notFound':
+      return (
+        <Frame title={title} back="/">
+          <View style={STATE}>
+            <EmptyState
+              kind="empty"
+              art="chair"
+              title={t('record:ui.notFound.title')}
+              action={{
+                label: t('profile:empty.explore'),
+                href: '/explore',
+                testID: ISSUE_TEST_IDS.notFoundAction,
+              }}
+              testID={ISSUE_TEST_IDS.notFound}
+            />
+          </View>
+        </Frame>
+      );
+    case 'error':
+      return (
+        <Frame title={title} back="/">
+          <View style={STATE}>
+            <EmptyState
+              kind="error"
+              art="chair"
+              title={t('common:states.errorTitle')}
+              body={errorSentence(vm.code, t)}
+              action={{
+                label: t('common:ui.retry'),
+                onPress: vm.onRetry,
+                testID: ISSUE_TEST_IDS.screenRetry,
+              }}
+            />
+          </View>
+        </Frame>
+      );
+    case 'offline':
+      return (
+        <Frame title={title} back="/">
+          <View style={STATE}>
+            <EmptyState
+              art="chair"
+              title={t('common:states.offlineTitle')}
+              body={t('common:states.offlineBody')}
+              action={{
+                label: t('common:ui.retry'),
+                onPress: vm.onRetry,
+                testID: ISSUE_TEST_IDS.screenRetry,
+              }}
+            />
+          </View>
+        </Frame>
+      );
+    case 'ready':
+      return <RecordIssuePage vm={vm} />;
+    default:
+      return assertNever(vm);
+  }
+}
+
+/** SCR-c-slug-record-issue: one topic's counts and recorded votes, all of its states one visit. */
+export function RecordIssueScreenView({ vm }: { vm: RecordIssueViewModel }): JSX.Element {
+  return (
+    <ScreenVisit>
+      <RecordIssueStates vm={vm} />
+    </ScreenVisit>
+  );
+}
+
+export function RecordIssueScreen(props: {
+  slug: string;
+  issueId: string;
+  focus: ItemFocus;
+  body: string | null;
+  group: 'votes' | 'larger' | null;
+}): JSX.Element {
+  const { t } = useRecordWords();
+  const vm = useRecordIssueViewModel(props);
+  const title =
+    vm.status === 'ready'
+      ? recordPageMeta({ name: vm.data.person.name, path: vm.data.person.href }, t, '').title
+      : t('common:documentTitle', { title: t('record:ui.screen.title') });
+  return (
+    <>
+      <head.Title>{title}</head.Title>
+      <RecordIssueScreenView vm={vm} />
+    </>
+  );
+}

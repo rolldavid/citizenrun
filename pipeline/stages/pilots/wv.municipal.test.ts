@@ -9,9 +9,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRulesPart } from '@citizenrun/rules';
+import { wvRules } from '@citizenrun/rules/states/wv';
 import { wvMunicipalPart } from '@citizenrun/rules/states/wv/municipal';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
@@ -173,6 +175,165 @@ describe('West Virginia municipal family', () => {
     expect(offices).toHaveLength(9);
     for (const office of offices) {
       expect(electionsOf(run, office.slug), office.title).toEqual([]);
+    }
+  });
+});
+
+// The statute pass (D-942): the mayor's entry carries the powers the Code grants the mayor and,
+// because the mayor, the recorder and the council members together form the governing body
+// (§ 8-5-7(a)), the governing body's own powers; the council's placeholder entry carries the body's
+// powers too, but a placeholder office gets no power rows (PIPE-expand step 2). Run on the merged
+// template with the registered module, over this family's saved units. Expected values are written
+// by hand from the fragment and its cited sections.
+type PowerRow = [power: string, relevance: number];
+
+const CODE = 'https://code.wvlegislature.gov/';
+const MERGED = join(repoRoot(), 'data', 'templates', 'wv');
+
+const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
+  'municipal-mayor': [
+    ['zoning-land-use', 3],
+    ['building-energy-codes', 2],
+    ['property-tax-levy', 2],
+    ['public-employee-bargaining', 3],
+    ['water-supply-rates', 2],
+    ['local-transport-funding', 2],
+    ['police-jail-budget', 2],
+    ['bail-and-sentencing', 2],
+    ['public-health-programs', 2],
+    ['public-hospital-governance', 2],
+    ['election-administration', 2],
+  ],
+  'municipal-council': [
+    ['zoning-land-use', 3],
+    ['building-energy-codes', 2],
+    ['property-tax-levy', 2],
+    ['public-employee-bargaining', 3],
+    ['water-supply-rates', 2],
+    ['local-transport-funding', 2],
+    ['police-jail-budget', 2],
+    ['public-health-programs', 2],
+    ['public-hospital-governance', 2],
+    ['election-administration', 2],
+  ],
+};
+
+/** Rows sorted by their first item, the power id. */
+function byPower<T extends readonly [string, ...unknown[]]>(list: readonly T[]): T[] {
+  return [...list].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+}
+
+describe('West Virginia statute pass, municipal', () => {
+  let merged: PilotRun;
+  let template: StateTemplate;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: wvRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+    template = merged.template.template;
+  }, 120_000);
+
+  function entry(key: string): OfficeEntry {
+    const found = template.government_types.flatMap((t) => t.offices).filter((o) => o.key === key);
+    expect(found, key).toHaveLength(1);
+    const [only] = found;
+    if (only === undefined) throw new Error(key);
+    return only;
+  }
+
+  /** An office's power rows by power id, as the expansion writes them. */
+  function powerRows(jurisdictionKey: string, title: string) {
+    const found = officesOf(merged, jurisdictionKey).filter((o) => o.title === title);
+    expect(found, title).toHaveLength(1);
+    const slug = found[0]?.slug;
+    return byPower(
+      merged.expand.officePowers
+        .filter((p) => p.office_key === slug)
+        .map((p) => [p.power_id, p.relevance, p.quote, p.source_url] as const),
+    );
+  }
+
+  /** The rows the entry's list gives, in the expansion's shape. */
+  function entryRows(key: string) {
+    return byPower(
+      entry(key).powers.map((p) => [p.power, p.relevance, p.quote, p.source_url] as const),
+    );
+  }
+
+  it('statute powers carry their quotes', () => {
+    const own = new Set(
+      fragment.template.government_types.flatMap((t) => t.offices.map((o) => o.key)),
+    );
+    const found: Record<string, PowerRow[]> = {};
+    for (const o of template.government_types.flatMap((t) => t.offices)) {
+      if (!own.has(o.key) || o.powers.length === 0) continue;
+      found[o.key] = o.powers.map((p): PowerRow => [p.power, p.relevance]);
+      for (const p of o.powers) {
+        expect(p.quote.trim(), `${o.key} ${p.power}`).not.toBe('');
+        expect(p.citation.trim(), `${o.key} ${p.power}`).not.toBe('');
+        expect(p.source_url.startsWith(CODE), p.source_url).toBe(true);
+      }
+    }
+    expect(found).toEqual(STATUTE_POWERS);
+
+    // Each saved municipality's mayor carries the entry's quoted rows in place of the national
+    // defaults; its council is the placeholder and has none.
+    for (const [key, name] of UNITS) {
+      const mayor = powerRows(key, `${name} Mayor`);
+      expect(mayor, name).toEqual(entryRows('municipal-mayor'));
+      expect(
+        mayor.map(([power, relevance]) => [power, relevance]),
+        name,
+      ).toEqual(byPower([...(STATUTE_POWERS['municipal-mayor'] ?? [])]));
+      expect(powerRows(key, `${name} Council`), name).toEqual([]);
+    }
+    // The quotes the expansion carries are the Code's own words.
+    const charleston = powerRows(CHARLESTON, 'Charleston city Mayor');
+    expect(charleston.find(([power]) => power === 'zoning-land-use')).toEqual([
+      'zoning-land-use',
+      3,
+      '(a) The governing body of a municipality or a county may regulate land use within its jurisdiction by:',
+      `${CODE}8A-7-1/`,
+    ]);
+    expect(charleston.find(([power]) => power === 'police-jail-budget')).toEqual([
+      'police-jail-budget',
+      2,
+      'He shall have control of the police of the municipality and may appoint special police officers whenever he deems it necessary, except when otherwise provided by law',
+      `${CODE}8-10-1/`,
+    ]);
+    expect(charleston.find(([power]) => power === 'public-employee-bargaining')).toEqual([
+      'public-employee-bargaining',
+      3,
+      '(a) Notwithstanding any charter provision to the contrary, the governing body of every municipality shall by ordinance fix or cause to be fixed the salary or compensation of every municipal officer and employee',
+      `${CODE}8-5-12/`,
+    ]);
+    // The mayor's national default rent-tenant-rules is not carried: no section read grants it.
+    expect(charleston.some(([power]) => power === 'rent-tenant-rules')).toBe(false);
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The recorder (`city-officer`, not a core type) keeps an empty list, so each recorder office
+    // keeps its type's national default (data/relevance-defaults.yaml) with no quote.
+    expect(entry('municipal-recorder').powers).toEqual([]);
+    for (const [key, name] of UNITS) {
+      expect(powerRows(key, `${name} Recorder`), name).toEqual([
+        ['public-fund-investment', 2, null, null],
+      ]);
+    }
+  });
+
+  it('a term start whose year each municipality sets is left unwritten', () => {
+    // § 8-5-9: terms "shall commence on July 1, following their election"; the election is each
+    // municipality's (with a May primary or a November general, § 3-1-31(a), or a charter day until
+    // 2032, § 8-5-5(b)), so the year after the election is not fixed for the state and no rule is
+    // written.
+    for (const key of ['municipal-mayor', 'municipal-recorder', 'municipal-council']) {
+      expect(entry(key).term_start, key).toBeNull();
     }
   });
 });

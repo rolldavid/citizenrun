@@ -59,8 +59,19 @@ special_districts:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
           citation: 'NMSA 1978, § 1-22-3(B)'
-        powers: []
-        pay: null
+        powers:
+          - power: 'water-supply-rates'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18576/1/document.do'
+            quote: 'to fix and from time to time to increase or decrease water and sewer rates, tolls or charges for services or facilities furnished or made available by the district, including, without limiting the generality of the foregoing, standby charges for both water and sewers'
+            citation: 'NMSA 1978, § 73-21-16(L)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18576/1/document.do'
+            quote: 'In addition to the other means of providing revenue for such districts as herein provided, the board shall have power and authority to levy and collect ad valorem taxes on and against all taxable property within the district.'
+            citation: 'NMSA 1978, § 73-21-17'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -247,7 +258,22 @@ special_districts:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
           citation: 'NMSA 1978, § 1-22-3(B)'
-        powers: []
+        powers:
+          - power: 'public-hospital-governance'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18505/1/document.do'
+            quote: 'The board of trustees may: A. acquire, construct, operate or maintain one or more hospital facilities in the special hospital district for the purposes for which the special hospital district was created;'
+            citation: 'NMSA 1978, § 4-48A-9(A)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18505/1/document.do'
+            quote: 'employ and fix the compensation of an executive director of the special hospital district and such other staff and clerical personnel it deems necessary;'
+            citation: 'NMSA 1978, § 4-48A-9(G)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18505/1/document.do'
+            quote: 'if authorized by a majority of the qualified electors of the special hospital district voting on the question, the board of county commissioners of the county in which the special hospital district is located shall levy such tax at the same time and in the same manner as levies for ad valorem taxes for school districts are made and in the amount certified by the board of trustees as necessary to meet its approved annual budget'
+            citation: 'NMSA 1978, § 4-48A-16(B)'
         pay:
           kind: 'none'
           amount_cents: 0
@@ -334,7 +360,22 @@ special_districts:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
           citation: 'NMSA 1978, § 1-22-3(B)'
-        powers: []
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18576/1/document.do'
+            quote: 'develop comprehensive plans for natural resource conservation, development and utilization, including flood prevention, control and prevention of soil erosion and the development, utilization and disposal of water;'
+            citation: 'NMSA 1978, § 73-20-44(F)'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18576/1/document.do'
+            quote: 'Supervisors may employ a secretary and other agents, employees and technical or professional experts as they require and may determine qualifications, compensation and duties applicable to any agent, employee or expert engaged.'
+            citation: 'NMSA 1978, § 73-20-41(A)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18576/1/document.do'
+            quote: 'the supervisors may adopt a resolution that, to be effective, shall be approved by referendum in the district and that shall provide for an annual levy in a stated amount not exceeding five dollars ($5.00) on each one thousand dollars ($1,000) of net taxable value'
+            citation: 'NMSA 1978, § 73-20-46(A)'
         pay:
           kind: 'none'
           amount_cents: 0
@@ -431,7 +472,17 @@ special_districts:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
           citation: 'NMSA 1978, § 1-22-3(B)'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18575/1/document.do'
+            quote: 'To levy and collect taxes, the board shall determine in each year the amount of money necessary to be raised by taxation, taking into consideration other sources of revenue of the authority, and shall fix a rate of levy, without limitation as to rate or amount, except for the limitation in Subsection I of Section 72-16-22 NMSA 1978'
+            citation: 'NMSA 1978, § 72-16-23'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18575/1/document.do'
+            quote: 'prescribe by resolution a system of business administration and create all necessary offices, and establish and reestablish the powers, duties, and compensation of all officers and employees;'
+            citation: 'NMSA 1978, § 72-16-14(D)'
         pay:
           kind: 'none'
           amount_cents: 0
@@ -511,7 +562,17 @@ special_districts:
           source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18502/1/document.do'
           quote: 'A regular local election shall be a nonpartisan election, and the names of all candidates shall be listed on the ballot with no party or slate designation.'
           citation: 'NMSA 1978, § 1-22-3(B)'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18575/1/document.do'
+            quote: 'To levy and collect taxes, the board shall determine in each year the amount of money necessary to be raised by taxation, taking into consideration other sources of revenue of the authority, and shall fix a rate of levy, without limitation as to rate or amount, except for the limitation in Subsection I of Section 22 [72-19-22 NMSA 1978] of the Southern Sandoval County Arroyo Flood Control Act'
+            citation: 'NMSA 1978, § 72-19-23'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://nmonesource.com/nmos/nmsa-unanno/en/18575/1/document.do'
+            quote: 'prescribe by resolution a system of business administration and create all necessary offices and establish and re-establish the powers, duties and compensation of all officers and employees;'
+            citation: 'NMSA 1978, § 72-19-14(D)'
         pay:
           kind: 'none'
           amount_cents: 0

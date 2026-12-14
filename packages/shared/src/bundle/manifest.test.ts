@@ -60,7 +60,7 @@ describe('BundleManifestSchema', () => {
     ).toBe(true);
   });
 
-  it('names the twenty-two bundle files', () => {
+  it('names the twenty-six bundle files', () => {
     expect(BundleFileNameSchema.options).toEqual([
       'jurisdictions',
       'districts',
@@ -82,6 +82,10 @@ describe('BundleManifestSchema', () => {
       'parties',
       'elector_contests',
       'district_registrations',
+      'finance_report_deadlines',
+      'campaign_links',
+      'legislative_committees',
+      'committee_memberships',
       'zip_centroids',
       'geometry',
     ]);

@@ -592,3 +592,116 @@ describe('South Carolina, the merged template', () => {
     }
   });
 });
+
+describe('South Carolina statute pass, merged', () => {
+  // One case for each family whose fragment the statute pass changed, each reading on the merged
+  // expansion over that family's saved units one value the family wrote, worked by hand from its
+  // fragment and the section it quotes. The courts fragment is unchanged by the pass, and the
+  // party fragment gained a comment only.
+  const CODE = (chapter: string) => `https://www.scstatehouse.gov/code/${chapter}.php`;
+  const CONST = (article: string) => `https://www.scstatehouse.gov/scconstitution/${article}.pdf`;
+
+  type PowerRow = [string, number, string | null, string | null];
+
+  /** The office's power rows as the expansion writes them, by power id. */
+  function powersOf(run: PilotRun, jurisdictionKey: string, title: string): PowerRow[] {
+    const slug = officeByTitle(run, jurisdictionKey, title).slug;
+    return run.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p): PowerRow => [p.power_id, p.relevance, p.quote, p.source_url])
+      .sort(byFirst);
+  }
+
+  it("statewide: the Treasurer's investments and the chambers' term start", () => {
+    // S.C. Code § 11-9-660(A) (the Treasurer invests the State's funds, 3) and § 9-16-315(A)(2)
+    // (one member of the Retirement System Investment Commission, 1).
+    const statewide = capture('statewide');
+    const treasurer = powersOf(statewide, STATE, 'South Carolina State Treasurer');
+    expect(treasurer.map((r) => [r[0], r[1], r[3]])).toEqual([
+      ['pension-investment', 1, CODE('t09c016')],
+      ['public-fund-investment', 3, CODE('t11c009')],
+    ]);
+    expect(treasurer[1]?.[2]).toBe(
+      'The State Treasurer has full power to invest and reinvest all funds of the State in any of the following:',
+    );
+    // S.C. Const. art. III, § 10: the Monday after the general election, the second Monday of
+    // November of the election year, on both chambers.
+    for (const chamber of statewide.template.template.legislature) {
+      expect(
+        [chamber.term_start?.value, chamber.term_start?.source_url, chamber.term_start?.citation],
+        chamber.office_type,
+      ).toEqual([
+        { month: 11, day: null, nth_weekday: { n: 2, weekday: 'mon' }, year_offset: 0 },
+        CONST('A03'),
+        'S.C. Const. art. III, § 10',
+      ]);
+    }
+  });
+
+  it("counties: Greenville's council abatements and Berkeley's council term start", () => {
+    // S.C. Code § 12-44-40(A): the county adopts the fee agreement's ordinance, 3.
+    const counties = capture('counties');
+    const council = powersOf(counties, GREENVILLE, 'Greenville County Council, District 1');
+    expect(council.find((r) => r[0] === 'tax-abatements')).toEqual([
+      'tax-abatements',
+      3,
+      'To obtain the benefits provided by this chapter, the sponsor and the county must enter into a fee agreement requiring the payment of the fee described in Section 12-44-50. The county must adopt an ordinance approving the fee agreement with the sponsor.',
+      CODE('t12c044'),
+    ]);
+    // § 4-9-90: the council-supervisor form's article fixes no start, so the second of January.
+    const berkeley = counties.template.template.government_types
+      .find((g) => g.key === 'county')
+      ?.offices.find((o) => o.key === 'berkeley-county-council')?.term_start;
+    expect([berkeley?.value, berkeley?.citation]).toEqual([
+      { month: 1, day: 2, nth_weekday: null, year_offset: 1 },
+      'S.C. Code § 4-9-90',
+    ]);
+  });
+
+  it("municipal: Charleston's council levies taxes", () => {
+    // S.C. Code § 5-7-260(3), on each Charleston district seat, 3.
+    expect(
+      powersOf(capture('municipal'), CHARLESTON, 'Charleston city City Council, District 1').find(
+        (r) => r[0] === 'property-tax-levy',
+      ),
+    ).toEqual([
+      'property-tax-levy',
+      3,
+      'Adopt budgets, levy taxes, except as otherwise provided with respect to the property tax levied by adoption of a budget, pursuant to public notice;',
+      CODE('t05c007'),
+    ]);
+  });
+
+  it("schools: Charleston's trustees govern the district's schools", () => {
+    // S.C. Code § 59-19-90(7) (3) and (2) (teachers' pay under the county board's supervision, 2).
+    const schools = capture('schools');
+    const trustees = powersOf(
+      schools,
+      CHARLESTON_SCHOOLS,
+      'Charleston County School District Board of Trustees, District 9',
+    );
+    expect(trustees.map((r) => [r[0], r[1], r[3]])).toEqual([
+      ['public-employee-bargaining', 2, CODE('t59c019')],
+      ['school-governance', 3, CODE('t59c019')],
+    ]);
+    expect(trustees[1]?.[2]).toBe(
+      'Manage and control local educational interests of its district, with the exclusive authority to operate or not to operate any public school or schools',
+    );
+    // A board on step 3's placeholder carries no power row.
+    expect(powersOf(schools, GREENVILLE_SCHOOLS, 'Greenville County School District')).toEqual([]);
+  });
+
+  it("special districts: a conservation district's commissioners", () => {
+    // S.C. Code §§ 48-9-1270(1) and 48-9-1250, each 3.
+    expect(
+      powersOf(
+        capture('special-districts-a'),
+        GREENVILLE_SWCD,
+        'Greenville County Soil Conservation District Commissioners',
+      ).map((r) => [r[0], r[1], r[3]]),
+    ).toEqual([
+      ['public-employee-bargaining', 3, CODE('t48c009')],
+      ['soil-water-conservation', 3, CODE('t48c009')],
+    ]);
+  });
+});

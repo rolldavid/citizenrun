@@ -69,7 +69,12 @@ government_types:
           source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
           quote: All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.
           citation: N.Y. Election Law § 6-110
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+            quote: 'Actions of the council pursuant to this section shall be final unless the mayor within five days of receiving a filing with respect to such an action of the council files with the council a written disapproval of the action.'
+            citation: 'New York City Charter § 197-d(e)'
         pay:
           kind: salary
           amount_cents: 30580000
@@ -79,8 +84,23 @@ government_types:
           citation: New York City Charter § 4
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: 'other'
+            value: 'no conviction, not vacated or pardoned, of a felony of theft of public funds, federal program bribery, false statements through the office, mail or wire fraud, or extortion'
+            source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+            quote: 'no person shall be eligible to be elected to, or hold, the office of mayor, public advocate, comptroller, borough president or council member who has been convicted, provided such conviction has not been vacated pursuant to the criminal procedure law or title 28 of the United States code or pardoned by the governor pursuant to section 4 of article IV of the New York state constitution or the president pursuant to section 2 of article 2 of the United States constitution, of a felony'
+            citation: 'New York City Charter § 1139'
+          - kind: 'other'
+            value: 'a citizen of the United States and a resident of New York'
+            source_url: 'https://www.nysenate.gov/legislation/laws/PBO/3'
+            quote: 'be a citizen of the United States, a resident of the state'
+            citation: 'N.Y. Public Officers Law § 3(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'holds no other city or county office'
+            source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+            quote: 'No person shall hold two city or county offices, except as expressly provided in this charter or by statute'
+            citation: 'New York City Charter § 1115'
         district: null
         wikidata_position: null
         roster_url: null
@@ -138,8 +158,23 @@ government_types:
           citation: New York City Charter § 26(a)
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: 'other'
+            value: 'no conviction, not vacated or pardoned, of a felony of theft of public funds, federal program bribery, false statements through the office, mail or wire fraud, or extortion'
+            source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+            quote: 'no person shall be eligible to be elected to, or hold, the office of mayor, public advocate, comptroller, borough president or council member who has been convicted, provided such conviction has not been vacated pursuant to the criminal procedure law or title 28 of the United States code or pardoned by the governor pursuant to section 4 of article IV of the New York state constitution or the president pursuant to section 2 of article 2 of the United States constitution, of a felony'
+            citation: 'New York City Charter § 1139'
+          - kind: 'other'
+            value: 'a citizen of the United States and a resident of New York'
+            source_url: 'https://www.nysenate.gov/legislation/laws/PBO/3'
+            quote: 'be a citizen of the United States, a resident of the state'
+            citation: 'N.Y. Public Officers Law § 3(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'holds no other city or county office'
+            source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+            quote: 'No person shall hold two city or county offices, except as expressly provided in this charter or by statute'
+            citation: 'New York City Charter § 1115'
         district: null
         wikidata_position: null
         roster_url: null
@@ -187,7 +222,17 @@ government_types:
           source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
           quote: All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.
           citation: N.Y. Election Law § 6-110
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+            quote: 'The comptroller may appoint and at pleasure remove a third deputy comptroller who shall be a person qualified to advise and assist the comptroller in all matters relating to borrowings and the investment of funds.'
+            citation: 'New York City Charter § 94'
+          - power: 'pension-investment'
+            relevance: 1
+            source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+            quote: 'the comptroller shall publish a statement for such year, including a full and detailed statement of the revenues and expenditures of the city and the surplus at the end of the fiscal year, including the average daily collected deposits in bank accounts of the city, the investment performance of city pension and other investment funds'
+            citation: 'New York City Charter § 93'
         pay:
           kind: salary
           amount_cents: 24710000
@@ -197,8 +242,23 @@ government_types:
           citation: New York City Charter § 91
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: 'other'
+            value: 'no conviction, not vacated or pardoned, of a felony of theft of public funds, federal program bribery, false statements through the office, mail or wire fraud, or extortion'
+            source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+            quote: 'no person shall be eligible to be elected to, or hold, the office of mayor, public advocate, comptroller, borough president or council member who has been convicted, provided such conviction has not been vacated pursuant to the criminal procedure law or title 28 of the United States code or pardoned by the governor pursuant to section 4 of article IV of the New York state constitution or the president pursuant to section 2 of article 2 of the United States constitution, of a felony'
+            citation: 'New York City Charter § 1139'
+          - kind: 'other'
+            value: 'a citizen of the United States and a resident of New York'
+            source_url: 'https://www.nysenate.gov/legislation/laws/PBO/3'
+            quote: 'be a citizen of the United States, a resident of the state'
+            citation: 'N.Y. Public Officers Law § 3(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'holds no other city or county office'
+            source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+            quote: 'No person shall hold two city or county offices, except as expressly provided in this charter or by statute'
+            citation: 'New York City Charter § 1115'
         district: null
         wikidata_position: null
         roster_url: null
@@ -246,7 +306,17 @@ government_types:
           source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
           quote: All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.
           citation: N.Y. Election Law § 6-110
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+            quote: 'the following decisions filed with the council pursuant to subdivision a of this section, shall be subject to review and action by the council'
+            citation: 'New York City Charter § 197-d(b)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+            quote: 'The council shall fix the annual tax rates immediately upon the approval of the budget pursuant to section two hundred fifty-four.'
+            citation: 'New York City Charter § 1516(a)'
         pay:
           kind: salary
           amount_cents: 17550000
@@ -256,8 +326,28 @@ government_types:
           citation: New York City Charter § 26(b)
         pay_range: null
         benefits: null
-        eligibility: []
-        job_restrictions: []
+        eligibility:
+          - kind: 'other'
+            value: 'no conviction, not vacated or pardoned, of a felony of theft of public funds, federal program bribery, false statements through the office, mail or wire fraud, or extortion'
+            source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+            quote: 'no person shall be eligible to be elected to, or hold, the office of mayor, public advocate, comptroller, borough president or council member who has been convicted, provided such conviction has not been vacated pursuant to the criminal procedure law or title 28 of the United States code or pardoned by the governor pursuant to section 4 of article IV of the New York state constitution or the president pursuant to section 2 of article 2 of the United States constitution, of a felony'
+            citation: 'New York City Charter § 1139'
+          - kind: 'other'
+            value: 'a citizen of the United States and a resident of New York'
+            source_url: 'https://www.nysenate.gov/legislation/laws/PBO/3'
+            quote: 'be a citizen of the United States, a resident of the state'
+            citation: 'N.Y. Public Officers Law § 3(1)'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'not an employee of any city agency'
+            source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+            quote: 'No council member shall be an employee of any agency in any capacity whatever.'
+            citation: 'New York City Charter § 23'
+          - kind: 'outside_employment_ban'
+            value: 'holds no other city or county office'
+            source_url: 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1'
+            quote: 'No person shall hold two city or county offices, except as expressly provided in this charter or by statute'
+            citation: 'New York City Charter § 1115'
         district: null
         wikidata_position: null
         roster_url: null
@@ -336,7 +426,12 @@ government_types:
           source_url: https://www.nysenate.gov/legislation/laws/ELN/15-108
           quote: Party nominations of candidates for village offices in any county shall be made at a party caucus
           citation: N.Y. Election Law § 15-108(2)(a)
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/VIL7-700/'
+            quote: 'the board of trustees of a village is hereby empowered, by local law, to regulate and restrict the height, number of stories and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts and other open spaces, the density of population, and the location and use of buildings, structures and land for trade, industry, residence or other purposes.'
+            citation: 'N.Y. Village Law § 7-700'
         pay: null
         pay_range: null
         benefits: null
@@ -416,7 +511,12 @@ government_types:
           source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
           quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
           citation: 'N.Y. Election Law § 6-110'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://ecode360.com/13551216'
+            quote: 'designate the depositories of all city moneys'
+            citation: 'Buffalo City Charter § 7-4(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -449,6 +549,15 @@ government_types:
           quote: 'At the general election held in the year 2003 and every fourth year thereafter, one district council member shall be elected by the electors of each council district for a term of four years.'
           citation: 'Buffalo City Charter § 3-5'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://ecode360.com/13551020
+          quote: 'The persons elected to the common council shall take office on the first day of January following the general elections in which they were elected'
+          citation: 'Buffalo City Charter § 3-5'
         schedule: ny_muni_charter
         track_set: ny_muni_partisan
         partisan:
@@ -456,7 +565,27 @@ government_types:
           source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
           quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
           citation: 'N.Y. Election Law § 6-110'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://ecode360.com/13551020'
+            quote: 'To regulate and limit the height and bulk of buildings hereafter erected and to regulate and determine the area of yards, courts and other open spaces, and to regulate the density of population in any given area; to regulate and restrict the location of trades and industries and the location of buildings designed for specific uses pursuant to the general city law'
+            citation: 'Buffalo City Charter § 3-18(12)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://ecode360.com/13551020'
+            quote: 'To regulate the erection of all buildings and structures in the city'
+            citation: 'Buffalo City Charter § 3-18(13)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://ecode360.com/13551020'
+            quote: 'to impose taxes and special assessments as authorized by any general or special law.'
+            citation: 'Buffalo City Charter § 3-7(g)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://ecode360.com/13551020'
+            quote: 'to fix the salary and compensation of every officer and employee of the city except as may be otherwise provided by law.'
+            citation: 'Buffalo City Charter § 3-7(m)'
         pay: null
         pay_range: null
         benefits: null
@@ -489,6 +618,15 @@ government_types:
           quote: 'At the general election held in the year 2003 and every fourth year thereafter, one district council member shall be elected by the electors of each council district for a term of four years.'
           citation: 'Buffalo City Charter § 3-5'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://ecode360.com/13551020
+          quote: 'The persons elected to the common council shall take office on the first day of January following the general elections in which they were elected'
+          citation: 'Buffalo City Charter § 3-5'
         schedule: ny_muni_charter
         track_set: ny_muni_partisan
         partisan:
@@ -496,7 +634,27 @@ government_types:
           source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
           quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
           citation: 'N.Y. Election Law § 6-110'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://ecode360.com/13551020'
+            quote: 'To regulate and limit the height and bulk of buildings hereafter erected and to regulate and determine the area of yards, courts and other open spaces, and to regulate the density of population in any given area; to regulate and restrict the location of trades and industries and the location of buildings designed for specific uses pursuant to the general city law'
+            citation: 'Buffalo City Charter § 3-18(12)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://ecode360.com/13551020'
+            quote: 'To regulate the erection of all buildings and structures in the city'
+            citation: 'Buffalo City Charter § 3-18(13)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://ecode360.com/13551020'
+            quote: 'to impose taxes and special assessments as authorized by any general or special law.'
+            citation: 'Buffalo City Charter § 3-7(g)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://ecode360.com/13551020'
+            quote: 'to fix the salary and compensation of every officer and employee of the city except as may be otherwise provided by law.'
+            citation: 'Buffalo City Charter § 3-7(m)'
         pay: null
         pay_range: null
         benefits: null
@@ -529,6 +687,15 @@ government_types:
           quote: 'At the general election held in the year 2003 and every fourth year thereafter, one district council member shall be elected by the electors of each council district for a term of four years.'
           citation: 'Buffalo City Charter § 3-5'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://ecode360.com/13551020
+          quote: 'The persons elected to the common council shall take office on the first day of January following the general elections in which they were elected'
+          citation: 'Buffalo City Charter § 3-5'
         schedule: ny_muni_charter
         track_set: ny_muni_partisan
         partisan:
@@ -536,7 +703,27 @@ government_types:
           source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
           quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
           citation: 'N.Y. Election Law § 6-110'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://ecode360.com/13551020'
+            quote: 'To regulate and limit the height and bulk of buildings hereafter erected and to regulate and determine the area of yards, courts and other open spaces, and to regulate the density of population in any given area; to regulate and restrict the location of trades and industries and the location of buildings designed for specific uses pursuant to the general city law'
+            citation: 'Buffalo City Charter § 3-18(12)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://ecode360.com/13551020'
+            quote: 'To regulate the erection of all buildings and structures in the city'
+            citation: 'Buffalo City Charter § 3-18(13)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://ecode360.com/13551020'
+            quote: 'to impose taxes and special assessments as authorized by any general or special law.'
+            citation: 'Buffalo City Charter § 3-7(g)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://ecode360.com/13551020'
+            quote: 'to fix the salary and compensation of every officer and employee of the city except as may be otherwise provided by law.'
+            citation: 'Buffalo City Charter § 3-7(m)'
         pay: null
         pay_range: null
         benefits: null
@@ -569,6 +756,15 @@ government_types:
           quote: 'At the general election held in the year 2003 and every fourth year thereafter, one district council member shall be elected by the electors of each council district for a term of four years.'
           citation: 'Buffalo City Charter § 3-5'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://ecode360.com/13551020
+          quote: 'The persons elected to the common council shall take office on the first day of January following the general elections in which they were elected'
+          citation: 'Buffalo City Charter § 3-5'
         schedule: ny_muni_charter
         track_set: ny_muni_partisan
         partisan:
@@ -576,7 +772,27 @@ government_types:
           source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
           quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
           citation: 'N.Y. Election Law § 6-110'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://ecode360.com/13551020'
+            quote: 'To regulate and limit the height and bulk of buildings hereafter erected and to regulate and determine the area of yards, courts and other open spaces, and to regulate the density of population in any given area; to regulate and restrict the location of trades and industries and the location of buildings designed for specific uses pursuant to the general city law'
+            citation: 'Buffalo City Charter § 3-18(12)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://ecode360.com/13551020'
+            quote: 'To regulate the erection of all buildings and structures in the city'
+            citation: 'Buffalo City Charter § 3-18(13)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://ecode360.com/13551020'
+            quote: 'to impose taxes and special assessments as authorized by any general or special law.'
+            citation: 'Buffalo City Charter § 3-7(g)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://ecode360.com/13551020'
+            quote: 'to fix the salary and compensation of every officer and employee of the city except as may be otherwise provided by law.'
+            citation: 'Buffalo City Charter § 3-7(m)'
         pay: null
         pay_range: null
         benefits: null
@@ -609,6 +825,15 @@ government_types:
           quote: 'At the general election held in the year 2003 and every fourth year thereafter, one district council member shall be elected by the electors of each council district for a term of four years.'
           citation: 'Buffalo City Charter § 3-5'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://ecode360.com/13551020
+          quote: 'The persons elected to the common council shall take office on the first day of January following the general elections in which they were elected'
+          citation: 'Buffalo City Charter § 3-5'
         schedule: ny_muni_charter
         track_set: ny_muni_partisan
         partisan:
@@ -616,7 +841,27 @@ government_types:
           source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
           quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
           citation: 'N.Y. Election Law § 6-110'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://ecode360.com/13551020'
+            quote: 'To regulate and limit the height and bulk of buildings hereafter erected and to regulate and determine the area of yards, courts and other open spaces, and to regulate the density of population in any given area; to regulate and restrict the location of trades and industries and the location of buildings designed for specific uses pursuant to the general city law'
+            citation: 'Buffalo City Charter § 3-18(12)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://ecode360.com/13551020'
+            quote: 'To regulate the erection of all buildings and structures in the city'
+            citation: 'Buffalo City Charter § 3-18(13)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://ecode360.com/13551020'
+            quote: 'to impose taxes and special assessments as authorized by any general or special law.'
+            citation: 'Buffalo City Charter § 3-7(g)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://ecode360.com/13551020'
+            quote: 'to fix the salary and compensation of every officer and employee of the city except as may be otherwise provided by law.'
+            citation: 'Buffalo City Charter § 3-7(m)'
         pay: null
         pay_range: null
         benefits: null
@@ -649,6 +894,15 @@ government_types:
           quote: 'At the general election held in the year 2003 and every fourth year thereafter, one district council member shall be elected by the electors of each council district for a term of four years.'
           citation: 'Buffalo City Charter § 3-5'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://ecode360.com/13551020
+          quote: 'The persons elected to the common council shall take office on the first day of January following the general elections in which they were elected'
+          citation: 'Buffalo City Charter § 3-5'
         schedule: ny_muni_charter
         track_set: ny_muni_partisan
         partisan:
@@ -656,7 +910,27 @@ government_types:
           source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
           quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
           citation: 'N.Y. Election Law § 6-110'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://ecode360.com/13551020'
+            quote: 'To regulate and limit the height and bulk of buildings hereafter erected and to regulate and determine the area of yards, courts and other open spaces, and to regulate the density of population in any given area; to regulate and restrict the location of trades and industries and the location of buildings designed for specific uses pursuant to the general city law'
+            citation: 'Buffalo City Charter § 3-18(12)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://ecode360.com/13551020'
+            quote: 'To regulate the erection of all buildings and structures in the city'
+            citation: 'Buffalo City Charter § 3-18(13)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://ecode360.com/13551020'
+            quote: 'to impose taxes and special assessments as authorized by any general or special law.'
+            citation: 'Buffalo City Charter § 3-7(g)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://ecode360.com/13551020'
+            quote: 'to fix the salary and compensation of every officer and employee of the city except as may be otherwise provided by law.'
+            citation: 'Buffalo City Charter § 3-7(m)'
         pay: null
         pay_range: null
         benefits: null
@@ -689,6 +963,15 @@ government_types:
           quote: 'At the general election held in the year 2003 and every fourth year thereafter, one district council member shall be elected by the electors of each council district for a term of four years.'
           citation: 'Buffalo City Charter § 3-5'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://ecode360.com/13551020
+          quote: 'The persons elected to the common council shall take office on the first day of January following the general elections in which they were elected'
+          citation: 'Buffalo City Charter § 3-5'
         schedule: ny_muni_charter
         track_set: ny_muni_partisan
         partisan:
@@ -696,7 +979,27 @@ government_types:
           source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
           quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
           citation: 'N.Y. Election Law § 6-110'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://ecode360.com/13551020'
+            quote: 'To regulate and limit the height and bulk of buildings hereafter erected and to regulate and determine the area of yards, courts and other open spaces, and to regulate the density of population in any given area; to regulate and restrict the location of trades and industries and the location of buildings designed for specific uses pursuant to the general city law'
+            citation: 'Buffalo City Charter § 3-18(12)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://ecode360.com/13551020'
+            quote: 'To regulate the erection of all buildings and structures in the city'
+            citation: 'Buffalo City Charter § 3-18(13)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://ecode360.com/13551020'
+            quote: 'to impose taxes and special assessments as authorized by any general or special law.'
+            citation: 'Buffalo City Charter § 3-7(g)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://ecode360.com/13551020'
+            quote: 'to fix the salary and compensation of every officer and employee of the city except as may be otherwise provided by law.'
+            citation: 'Buffalo City Charter § 3-7(m)'
         pay: null
         pay_range: null
         benefits: null
@@ -729,6 +1032,15 @@ government_types:
           quote: 'At the general election held in the year 2003 and every fourth year thereafter, one district council member shall be elected by the electors of each council district for a term of four years.'
           citation: 'Buffalo City Charter § 3-5'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://ecode360.com/13551020
+          quote: 'The persons elected to the common council shall take office on the first day of January following the general elections in which they were elected'
+          citation: 'Buffalo City Charter § 3-5'
         schedule: ny_muni_charter
         track_set: ny_muni_partisan
         partisan:
@@ -736,7 +1048,27 @@ government_types:
           source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
           quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
           citation: 'N.Y. Election Law § 6-110'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://ecode360.com/13551020'
+            quote: 'To regulate and limit the height and bulk of buildings hereafter erected and to regulate and determine the area of yards, courts and other open spaces, and to regulate the density of population in any given area; to regulate and restrict the location of trades and industries and the location of buildings designed for specific uses pursuant to the general city law'
+            citation: 'Buffalo City Charter § 3-18(12)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://ecode360.com/13551020'
+            quote: 'To regulate the erection of all buildings and structures in the city'
+            citation: 'Buffalo City Charter § 3-18(13)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://ecode360.com/13551020'
+            quote: 'to impose taxes and special assessments as authorized by any general or special law.'
+            citation: 'Buffalo City Charter § 3-7(g)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://ecode360.com/13551020'
+            quote: 'to fix the salary and compensation of every officer and employee of the city except as may be otherwise provided by law.'
+            citation: 'Buffalo City Charter § 3-7(m)'
         pay: null
         pay_range: null
         benefits: null
@@ -769,6 +1101,15 @@ government_types:
           quote: 'At the general election held in the year 2003 and every fourth year thereafter, one district council member shall be elected by the electors of each council district for a term of four years.'
           citation: 'Buffalo City Charter § 3-5'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://ecode360.com/13551020
+          quote: 'The persons elected to the common council shall take office on the first day of January following the general elections in which they were elected'
+          citation: 'Buffalo City Charter § 3-5'
         schedule: ny_muni_charter
         track_set: ny_muni_partisan
         partisan:
@@ -776,7 +1117,27 @@ government_types:
           source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
           quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
           citation: 'N.Y. Election Law § 6-110'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://ecode360.com/13551020'
+            quote: 'To regulate and limit the height and bulk of buildings hereafter erected and to regulate and determine the area of yards, courts and other open spaces, and to regulate the density of population in any given area; to regulate and restrict the location of trades and industries and the location of buildings designed for specific uses pursuant to the general city law'
+            citation: 'Buffalo City Charter § 3-18(12)'
+          - power: 'building-energy-codes'
+            relevance: 2
+            source_url: 'https://ecode360.com/13551020'
+            quote: 'To regulate the erection of all buildings and structures in the city'
+            citation: 'Buffalo City Charter § 3-18(13)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://ecode360.com/13551020'
+            quote: 'to impose taxes and special assessments as authorized by any general or special law.'
+            citation: 'Buffalo City Charter § 3-7(g)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://ecode360.com/13551020'
+            quote: 'to fix the salary and compensation of every officer and employee of the city except as may be otherwise provided by law.'
+            citation: 'Buffalo City Charter § 3-7(m)'
         pay: null
         pay_range: null
         benefits: null
@@ -809,6 +1170,15 @@ government_types:
           quote: 'The term of office of the Mayor shall be four years.'
           citation: 'Rochester City Charter § 3-1'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://ecode360.com/28971266
+          quote: 'The term of office of the Mayor begin on the first day of January following the election.'
+          citation: 'Rochester City Charter § 3-1'
         schedule: ny_muni_charter
         track_set: ny_muni_partisan
         partisan:
@@ -853,6 +1223,15 @@ government_types:
           quote: 'The term of office of all Councilmembers elected as herein provided shall be four years.'
           citation: 'Rochester City Charter § 5-2'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://ecode360.com/28971407
+          quote: 'The terms of office of all Councilmembers shall begin on the first day of January following their election.'
+          citation: 'Rochester City Charter § 5-2'
         schedule: ny_muni_charter
         track_set: ny_muni_partisan
         partisan:
@@ -893,6 +1272,15 @@ government_types:
           quote: 'The term of office of all Councilmembers elected as herein provided shall be four years.'
           citation: 'Rochester City Charter § 5-2'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://ecode360.com/28971407
+          quote: 'The terms of office of all Councilmembers shall begin on the first day of January following their election.'
+          citation: 'Rochester City Charter § 5-2'
         schedule: ny_muni_charter
         track_set: ny_muni_partisan
         partisan:
@@ -933,6 +1321,15 @@ government_types:
           quote: 'The term of office of all Councilmembers elected as herein provided shall be four years.'
           citation: 'Rochester City Charter § 5-2'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://ecode360.com/28971407
+          quote: 'The terms of office of all Councilmembers shall begin on the first day of January following their election.'
+          citation: 'Rochester City Charter § 5-2'
         schedule: ny_muni_charter
         track_set: ny_muni_partisan
         partisan:
@@ -973,6 +1370,15 @@ government_types:
           quote: 'The term of office of all Councilmembers elected as herein provided shall be four years.'
           citation: 'Rochester City Charter § 5-2'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://ecode360.com/28971407
+          quote: 'The terms of office of all Councilmembers shall begin on the first day of January following their election.'
+          citation: 'Rochester City Charter § 5-2'
         schedule: ny_muni_charter
         track_set: ny_muni_partisan
         partisan:
@@ -1013,6 +1419,15 @@ government_types:
           quote: 'The term of office of all Councilmembers elected as herein provided shall be four years.'
           citation: 'Rochester City Charter § 5-2'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://ecode360.com/28971407
+          quote: 'The terms of office of all Councilmembers shall begin on the first day of January following their election.'
+          citation: 'Rochester City Charter § 5-2'
         schedule: ny_muni_charter
         track_set: ny_muni_partisan
         partisan:
@@ -1053,6 +1468,15 @@ government_types:
           quote: 'At the city election in the year 1961 and each fourth year thereafter, a mayor shall be elected by the electors of the city for a term of four (4) years'
           citation: 'Syracuse City Charter § 5-201'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://www.syr.gov/files/sharedassets/public/v/2/government/charter-of-the-city-of-syracuse-1960-with-watermark.pdf
+          quote: 'a mayor shall be elected by the electors of the city for a term of four (4) years, and he shall take office the first day of January following his election.'
+          citation: 'Syracuse City Charter § 5-201'
         schedule: ny_muni_charter
         track_set: ny_muni_partisan
         partisan:
@@ -1133,6 +1557,15 @@ government_types:
           quote: 'The term or the president of the council shall be four (4) years beginning on the first day of January next following the date of his election.'
           citation: 'Syracuse City Charter § 3-101(2)(a)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://www.syr.gov/files/sharedassets/public/v/2/government/charter-of-the-city-of-syracuse-1960-with-watermark.pdf
+          quote: 'The term or the president of the council shall be four (4) years beginning on the first day of January next following the date of his election.'
+          citation: 'Syracuse City Charter § 3-101(2)(a)'
         schedule: ny_muni_charter
         track_set: ny_muni_partisan
         partisan:
@@ -1140,7 +1573,12 @@ government_types:
           source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
           quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
           citation: 'N.Y. Election Law § 6-110'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.syr.gov/files/sharedassets/public/v/2/government/charter-of-the-city-of-syracuse-1960-with-watermark.pdf'
+            quote: 'The council shall levy and cause to be raised by tax the amount of said budget, and the amount shall be levied, assessed and raised by tax upon the real and personal property liable to taxation in the city as provided by law and this charter.'
+            citation: 'Syracuse City Charter § 4-108'
         pay: null
         pay_range: null
         benefits: null
@@ -1185,6 +1623,15 @@ government_types:
           quote: 'The term of at-large members of the council shall be four (4) years beginning on the first day of January next following the date of their election.'
           citation: 'Syracuse City Charter § 3-101(2)(b)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://www.syr.gov/files/sharedassets/public/v/2/government/charter-of-the-city-of-syracuse-1960-with-watermark.pdf
+          quote: 'The term of at-large members of the council shall be four (4) years beginning on the first day of January next following the date of their election.'
+          citation: 'Syracuse City Charter § 3-101(2)(b)'
         schedule: ny_muni_charter
         track_set: ny_muni_partisan
         partisan:
@@ -1192,7 +1639,12 @@ government_types:
           source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
           quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
           citation: 'N.Y. Election Law § 6-110'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.syr.gov/files/sharedassets/public/v/2/government/charter-of-the-city-of-syracuse-1960-with-watermark.pdf'
+            quote: 'The council shall levy and cause to be raised by tax the amount of said budget, and the amount shall be levied, assessed and raised by tax upon the real and personal property liable to taxation in the city as provided by law and this charter.'
+            citation: 'Syracuse City Charter § 4-108'
         pay: null
         pay_range: null
         benefits: null
@@ -1225,6 +1677,15 @@ government_types:
           quote: 'The term of district councilors shall be two (2) years beginning on the first day of January next following the date of their election.'
           citation: 'Syracuse City Charter § 3-101(2)(c)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://www.syr.gov/files/sharedassets/public/v/2/government/charter-of-the-city-of-syracuse-1960-with-watermark.pdf
+          quote: 'The term of district councilors shall be two (2) years beginning on the first day of January next following the date of their election.'
+          citation: 'Syracuse City Charter § 3-101(2)(c)'
         schedule: ny_muni_charter
         track_set: ny_muni_partisan
         partisan:
@@ -1232,7 +1693,12 @@ government_types:
           source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
           quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
           citation: 'N.Y. Election Law § 6-110'
-        powers: []
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://www.syr.gov/files/sharedassets/public/v/2/government/charter-of-the-city-of-syracuse-1960-with-watermark.pdf'
+            quote: 'The council shall levy and cause to be raised by tax the amount of said budget, and the amount shall be levied, assessed and raised by tax upon the real and personal property liable to taxation in the city as provided by law and this charter.'
+            citation: 'Syracuse City Charter § 4-108'
         pay: null
         pay_range: null
         benefits: null
@@ -1265,6 +1731,15 @@ government_types:
           quote: 'The term of office of the Mayor, Comptroller, Treasurer, President of the Common Council and each "Council member" shall be four years commencing on the first day of January next succeeding his or her election.'
           citation: 'Albany City Charter § 201'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://ecode360.com/13986660
+          quote: 'The term of office of the Mayor, Comptroller, Treasurer, President of the Common Council and each "Council member" shall be four years commencing on the first day of January next succeeding his or her election.'
+          citation: 'Albany City Charter § 201'
         schedule: ny_muni_charter
         track_set: ny_muni_partisan
         partisan:
@@ -1305,6 +1780,15 @@ government_types:
           quote: 'The term of office of the Mayor, Comptroller, Treasurer, President of the Common Council and each "Council member" shall be four years commencing on the first day of January next succeeding his or her election.'
           citation: 'Albany City Charter § 201'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://ecode360.com/13986660
+          quote: 'The term of office of the Mayor, Comptroller, Treasurer, President of the Common Council and each "Council member" shall be four years commencing on the first day of January next succeeding his or her election.'
+          citation: 'Albany City Charter § 201'
         schedule: ny_muni_charter
         track_set: ny_muni_partisan
         partisan:
@@ -1312,7 +1796,12 @@ government_types:
           source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
           quote: 'All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.'
           citation: 'N.Y. Election Law § 6-110'
-        powers: []
+        powers:
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://ecode360.com/13986711'
+            quote: 'The Treasurer shall be responsible for making all temporary investments of City funds as authorized by the General Municipal Law.'
+            citation: 'Albany City Charter § 603(b)'
         pay: null
         pay_range: null
         benefits: null
@@ -1345,6 +1834,15 @@ government_types:
           quote: 'The term of office of the Chief City Auditor shall be four years commencing on the first day of January next succeeding his or her election.'
           citation: 'Albany City Charter § 201'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://ecode360.com/13986660
+          quote: 'The term of office of the Chief City Auditor shall be four years commencing on the first day of January next succeeding his or her election.'
+          citation: 'Albany City Charter § 201'
         schedule: ny_muni_charter
         track_set: ny_muni_partisan
         partisan:
@@ -1385,6 +1883,15 @@ government_types:
           quote: 'The term of the Mayor shall be four years;'
           citation: 'Yonkers City Charter § C2-2(B)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://ecode360.com/15120364
+          quote: 'The term of office of each elective officer, unless elected to fill a vacancy then existing, shall commence on the first day of January next succeeding his or her election.'
+          citation: 'Yonkers City Charter § C2-2(A)'
         schedule: ny_muni_charter
         track_set: ny_muni_partisan
         partisan:
@@ -1425,6 +1932,15 @@ government_types:
           quote: 'the term of the office of city council president shall be four (4) years.'
           citation: 'Yonkers City Charter § C2-2(B)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://ecode360.com/15120364
+          quote: 'The term of office of each elective officer, unless elected to fill a vacancy then existing, shall commence on the first day of January next succeeding his or her election.'
+          citation: 'Yonkers City Charter § C2-2(A)'
         schedule: ny_muni_charter
         track_set: ny_muni_partisan
         partisan:
@@ -1465,6 +1981,15 @@ government_types:
           quote: 'the term of office of councilmember shall be four (4) years;'
           citation: 'Yonkers City Charter § C2-2(B)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://ecode360.com/15120364
+          quote: 'The term of office of each elective officer, unless elected to fill a vacancy then existing, shall commence on the first day of January next succeeding his or her election.'
+          citation: 'Yonkers City Charter § C2-2(A)'
         schedule: ny_muni_charter
         track_set: ny_muni_partisan
         partisan:
@@ -1505,6 +2030,15 @@ government_types:
           quote: 'the term of office of councilmember shall be four (4) years;'
           citation: 'Yonkers City Charter § C2-2(B)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://ecode360.com/15120364
+          quote: 'The term of office of each elective officer, unless elected to fill a vacancy then existing, shall commence on the first day of January next succeeding his or her election.'
+          citation: 'Yonkers City Charter § C2-2(A)'
         schedule: ny_muni_charter
         track_set: ny_muni_partisan
         partisan:
@@ -1545,6 +2079,15 @@ government_types:
           quote: 'the term of office of councilmember shall be four (4) years;'
           citation: 'Yonkers City Charter § C2-2(B)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://ecode360.com/15120364
+          quote: 'The term of office of each elective officer, unless elected to fill a vacancy then existing, shall commence on the first day of January next succeeding his or her election.'
+          citation: 'Yonkers City Charter § C2-2(A)'
         schedule: ny_muni_charter
         track_set: ny_muni_partisan
         partisan:
@@ -1585,6 +2128,15 @@ government_types:
           quote: 'the term of office of councilmember shall be four (4) years;'
           citation: 'Yonkers City Charter § C2-2(B)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://ecode360.com/15120364
+          quote: 'The term of office of each elective officer, unless elected to fill a vacancy then existing, shall commence on the first day of January next succeeding his or her election.'
+          citation: 'Yonkers City Charter § C2-2(A)'
         schedule: ny_muni_charter
         track_set: ny_muni_partisan
         partisan:
@@ -1625,6 +2177,15 @@ government_types:
           quote: 'the term of office of councilmember shall be four (4) years;'
           citation: 'Yonkers City Charter § C2-2(B)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://ecode360.com/15120364
+          quote: 'The term of office of each elective officer, unless elected to fill a vacancy then existing, shall commence on the first day of January next succeeding his or her election.'
+          citation: 'Yonkers City Charter § C2-2(A)'
         schedule: ny_muni_charter
         track_set: ny_muni_partisan
         partisan:
@@ -1665,6 +2226,15 @@ government_types:
           quote: 'the term of office of councilmember shall be four (4) years;'
           citation: 'Yonkers City Charter § C2-2(B)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://ecode360.com/15120364
+          quote: 'The term of office of each elective officer, unless elected to fill a vacancy then existing, shall commence on the first day of January next succeeding his or her election.'
+          citation: 'Yonkers City Charter § C2-2(A)'
         schedule: ny_muni_charter
         track_set: ny_muni_partisan
         partisan:
@@ -1773,6 +2343,15 @@ government_types:
           quote: All elective officers other than town council members, town justices, receivers of taxes and assessors shall hold their respective offices for two years.
           citation: N.Y. Town Law § 24
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislation.nysenate.gov/pdf/laws/TWN24/
+          quote: 'The term of each elective officer shall begin on the first day of January next succeeding the election at which he was elected.'
+          citation: 'N.Y. Town Law § 24'
         schedule: ny_muni_town
         track_set: ny_muni_partisan
         partisan:
@@ -1780,7 +2359,17 @@ government_types:
           source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
           quote: All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.
           citation: N.Y. Election Law § 6-110
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN261/'
+            quote: 'the town board is hereby empowered by local law or ordinance to regulate and restrict the height, number of stories and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts, and other open spaces, the density of population, and the location and use of buildings, structures and land for trade, industry, residence or other purposes'
+            citation: 'N.Y. Town Law § 261'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN64/'
+            quote: 'Shall have the general management and control of the finances of the town and shall designate in the manner provided by section ten of the general municipal law the depositaries in which the supervisor, town clerk, tax collector, tax receiver, and trustees of the freeholders and commonalty of a town shall deposit and secure all moneys coming into their hands by virtue of their offices.'
+            citation: 'N.Y. Town Law § 64(1)'
         pay: null
         pay_range: null
         benefits: null
@@ -1810,6 +2399,15 @@ government_types:
           quote: All elective officers other than town council members, town justices, receivers of taxes and assessors shall hold their respective offices for two years.
           citation: N.Y. Town Law § 24
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislation.nysenate.gov/pdf/laws/TWN24/
+          quote: 'The term of each elective officer shall begin on the first day of January next succeeding the election at which he was elected.'
+          citation: 'N.Y. Town Law § 24'
         schedule: ny_muni_town
         track_set: ny_muni_partisan
         partisan:
@@ -1847,6 +2445,15 @@ government_types:
           quote: All elective officers other than town council members, town justices, receivers of taxes and assessors shall hold their respective offices for two years.
           citation: N.Y. Town Law § 24
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislation.nysenate.gov/pdf/laws/TWN24/
+          quote: 'The term of each elective officer shall begin on the first day of January next succeeding the election at which he was elected.'
+          citation: 'N.Y. Town Law § 24'
         schedule: ny_muni_town
         track_set: ny_muni_partisan
         partisan:
@@ -1854,7 +2461,12 @@ government_types:
           source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
           quote: All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.
           citation: N.Y. Election Law § 6-110
-        powers: []
+        powers:
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/HAY284/'
+            quote: 'shall be expended for the repair and improvement of such highways, sluices, culverts, and bridges and walks, at such places and in such manner as may be agreed upon by the town board and the town superintendent of highways.'
+            citation: 'N.Y. Highway Law § 284'
         pay: null
         pay_range: null
         benefits: null
@@ -1876,6 +2488,15 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislation.nysenate.gov/pdf/laws/TWN24/
+          quote: 'The term of each elective officer shall begin on the first day of January next succeeding the election at which he was elected.'
+          citation: 'N.Y. Town Law § 24'
         schedule: ny_muni_town
         track_set: ny_muni_partisan
         partisan:

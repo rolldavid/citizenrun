@@ -1,16 +1,19 @@
 // Utah's party family (the county parties' convention delegates and officers) checked as its own
 // fragment, before the state's folder has state.yaml. Every expected value below is written by hand
 // from data/templates/ut/party.yaml, Utah Code 20A-1-102, 20A-8-101 and 20A-8-401 and the family's
-// rules part.
+// rules part. The statute pass's block reads the merged folder with the registered module (D-942,
+// D-950).
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { utRules } from '@citizenrun/rules/states/ut';
 import { utPartyPart } from '@citizenrun/rules/states/ut/party';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
 import type { PartyCommittee, StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
@@ -23,6 +26,7 @@ import type { PilotRun } from './harness.ts';
 const TODAY = '2026-12-04';
 const NOW = new Date('2026-12-04T12:00:00.000Z');
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'ut', 'party.yaml');
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'ut');
 const UNITS = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'ut', 'party');
 
 /** The major parties of D-318's fallback, as the fragment lists them. */
@@ -221,5 +225,110 @@ describe('Utah party family', () => {
       }
     }
     expect(run.deadlines.tracks).toEqual([]);
+  });
+});
+
+/** Utah Code 20A-8-401(2)(a): each party's constitution or bylaws set its officers' terms and qualifications. */
+const URL_20A_8_401 =
+  'https://le.utah.gov/xcode/Title20A/Chapter8/C20A-8-S401_2025050720250507.html';
+/** The declaration of candidacy's citizenship rule (20A-9-201(1)(a)), the state's common `other` row. */
+const URL_20A_9_201 =
+  'https://le.utah.gov/xcode/Title20A/Chapter9/C20A-9-S201_2026050620260506.html';
+
+describe('Utah statute pass, party', () => {
+  let merged: StateTemplate;
+  let mergedRun: PilotRun;
+
+  beforeAll(async () => {
+    const { officeTypeIds, powerIds } = await loadReferenceIds(repoRoot());
+    const validated = validateTemplateText(await readTemplateFile(TEMPLATE), {
+      state: 'UT',
+      officeTypeIds,
+      powerIds,
+      rules: utRules,
+      isFixture: false,
+    });
+    if (!validated.ok) {
+      throw new Error(validated.errors.map((e) => `${e.path} ${e.message}`).join('; '));
+    }
+    merged = validated.template;
+    mergedRun = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: utRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  it('party offices carry their statute fields', () => {
+    // The merged folder carries the fragment's party block.
+    expect(merged.party_committee.selection).toEqual(committee.selection);
+    expect(merged.party_committee.seats_rule).toEqual(committee.seats_rule);
+    const entries = merged.party_committee.offices;
+    expect(entries.map((o) => o.key)).toEqual(PARTY_KEYS);
+
+    // The Election Code leaves each party office's term to the party's bylaws (20A-8-401(2)(a)(i)):
+    // no term and no term start, in the template and in the template output.
+    for (const [index, entry] of entries.entries()) {
+      expect(entry.term_start, entry.key).toBeNull();
+      expect(entry.term_years, entry.key).toBeNull();
+      expect(mergedRun.template.template.party_committee.offices[index]?.term_start).toBeNull();
+    }
+
+    // The qualifications are the bylaws' too: one `other` row each, as the wave wrote it.
+    expect(
+      entries.map((o) => o.eligibility.map((row) => [row.kind, row.source_url, row.citation])),
+    ).toEqual([
+      [['other', URL_20A_8_401, 'Utah Code 20A-8-401(2)(a)(iii)']],
+      [['other', URL_20A_8_401, 'Utah Code 20A-8-401(2)(a)(i)']],
+    ]);
+    expect(entries.map((o) => o.eligibility[0]?.quote)).toEqual([
+      '(iii) a description of the requirements for participation in party processes;',
+      '(i) a description of the position, selection process, qualifications, duties, and terms of each party officer and committees defined by constitution and bylaws;',
+    ]);
+    expect(entries.map((o) => o.job_restrictions)).toEqual([[], []]);
+
+    // The state's common `other` row is the declaration of candidacy's, which no party office files.
+    expect(
+      merged.eligibility_common.filter((row) => row.kind === 'other').map((row) => row.source_url),
+    ).toEqual([URL_20A_9_201]);
+
+    // Every county party of the saved counties carries its entry's row in place of the common one;
+    // a common row of another kind, where the state has one, comes from the common rules.
+    for (const [geoid] of COUNTIES) {
+      for (const party of PARTIES) {
+        const offices = officesOf(mergedRun, `party:UT:${geoid}:${party}`);
+        expect(offices.map((o) => o.office_type_id).sort()).toEqual([
+          'party-committee',
+          'party-precinct-committee',
+        ]);
+        for (const office of offices) {
+          const entry = entries.find((o) => o.office_type === office.office_type_id);
+          const own = (entry?.eligibility ?? []).map((row) => ({
+            kind: row.kind,
+            value: row.value,
+            quote: row.quote,
+            source_url: row.source_url,
+            // The harness grounds nothing, so one ungrounded source is low.
+            confidence: 'low',
+          }));
+          expect(own).toHaveLength(1);
+          const rows = office.eligibility ?? [];
+          expect(rows.filter((row) => row.kind === 'other')).toEqual(own);
+          expect(rows.some((row) => row.source_url === URL_20A_9_201)).toBe(false);
+          for (const row of rows.filter((r) => r.kind !== 'other')) {
+            expect(
+              merged.eligibility_common.some(
+                (common) => common.kind === row.kind && common.quote === row.quote,
+              ),
+            ).toBe(true);
+          }
+          expect(office.term_years).toBeNull();
+          expect(office.party_selection).toBe('party_meeting');
+          expect(electionsOf(mergedRun, office.slug)).toEqual([]);
+        }
+      }
+    }
   });
 });

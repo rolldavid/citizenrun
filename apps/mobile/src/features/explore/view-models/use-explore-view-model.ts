@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'r
 import type { RefObject } from 'react';
 
 import { useOfficeToggles, useRunOffice } from '@/features/office';
+import { useUserFollowToggle } from '@/features/profile';
 import { useMe } from '@/features/system';
 import {
   navigateTo,
@@ -59,6 +60,7 @@ import {
   officeListParams,
   pagedStatusOf,
   sheetPlaceOf,
+  usersOf,
 } from './explore.build';
 import { DEFAULT_EXPLORE_FILTERS } from './explore.types';
 import type {
@@ -326,6 +328,13 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
   const recordClick = useRecordSearchClick();
   const suggestPlaces = useSuggestPlaces();
   const searchResult = searched.result;
+  // E-USR-05 / E-USR-06 from an Accounts row, optimistic.
+  const { toggle: onToggleUserFollow } = useUserFollowToggle();
+  const viewerId = me?.id ?? null;
+  const searchUsers = useMemo(
+    () => (searchResult === null ? [] : usersOf(searchResult.items, viewerId, onToggleUserFollow)),
+    [searchResult, viewerId, onToggleUserFollow],
+  );
   const searchOffices = useMemo(
     () =>
       searchResult === null
@@ -503,6 +512,7 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
     status: searched.status,
     places: state.places,
     offices: searchOffices,
+    users: searchUsers,
     onQueryChange,
     onFocusChange: (focused) => {
       update({ searchFocused: focused });

@@ -16,10 +16,15 @@ import { dataDir } from '../lib/paths.ts';
 import { readStageMeta } from '../lib/runner.ts';
 import type { RunContext, StageModule, StageResult } from '../lib/runner.ts';
 import { PIPELINE_STATES } from '../lib/states.ts';
-import { loadStatutePayFiles, loadTitleMap, payDir } from '../pay/data-files.ts';
-import type { StatutePayEntry, StatutePayFile } from '../pay/data-files.ts';
+import {
+  loadSocrataPayroll,
+  loadStatutePayFiles,
+  loadTitleMap,
+  payDir,
+} from '../pay/data-files.ts';
+import type { SocrataPayrollFile, StatutePayEntry, StatutePayFile } from '../pay/data-files.ts';
 import { groupRegister, payGroupKey } from '../pay/group.ts';
-import type { MatchedRecord } from '../pay/group.ts';
+import type { MatchedRecord, TitleMapRow } from '../pay/group.ts';
 import type { RegisterEdition } from '../pay/register.ts';
 import {
   PAY_FILES,
@@ -40,7 +45,9 @@ import { LISTING_DATASET, readParsedListing } from '../sources/census-gus.ts';
 import type { ParsedListingRow } from '../sources/census-gus.ts';
 import { PAY_REGISTER_ENTRIES } from '../sources/pay/index.ts';
 import type { RegisteredPayRegister } from '../sources/pay/index.ts';
+import { titleMapOf } from '../sources/pay/socrata-payroll.ts';
 import { loadStageRows } from './shared/stage-io.ts';
+import { appendAll } from '../lib/arrays.ts';
 
 /** The files this stage writes, by their `writeRows` names. */
 export const S03_PAY_FILES = PAY_FILES;
@@ -61,7 +68,7 @@ export type S03PayDeps = {
   readonly registers: readonly RegisteredPayRegister[];
   /** The folder of the statute pay files (`data/pay/statutes/`). */
   readonly statutesDir: string;
-  /** The data folder the office types and title maps are read from. */
+  /** The data folder the office types, title maps and payroll datasets are read from. */
   readonly dataDir: string;
   /** The data/sources.yaml rows: their ids and whether they may be read. */
   readonly sources: () => Promise<readonly SourceRow[]>;
@@ -108,6 +115,28 @@ async function unitIndexOf(ctx: RunContext, state: string): Promise<UnitIndex | 
   return buildUnitIndex(rows, state);
 }
 
+/**
+ * The title map of a register (PIPE-pay step 3): the one it carries when it lists its positions
+ * itself; else its `data/pay/title-maps/<id>.yaml`; else, for a payroll dataset of
+ * `data/pay/socrata-payroll.yaml`, that dataset's positions. A register with none maps nothing.
+ */
+async function registerTitleMap(
+  entry: RegisteredPayRegister,
+  dataDir: string,
+  socrata: () => Promise<SocrataPayrollFile>,
+): Promise<readonly TitleMapRow[]> {
+  if (entry.register.titleMap !== undefined) {
+    return entry.register.titleMap();
+  }
+  const id = entry.register.id;
+  const file = await loadTitleMap(id, dataDir);
+  if (file !== null) {
+    return file.rows;
+  }
+  const dataset = (await socrata()).datasets.find((row) => row.id === id);
+  return dataset === undefined ? [] : titleMapOf(dataset);
+}
+
 /** PIPE-pay steps 2 to 4 for one register: its records joined to units and grouped. */
 async function registerRows(
   ctx: RunContext,
@@ -116,17 +145,14 @@ async function registerRows(
   units: UnitIndex,
   previous: readonly PayRegisterRow[],
   deps: S03PayDeps,
+  socrata: () => Promise<SocrataPayrollFile>,
 ): Promise<{ rows: readonly PayRegisterRow[]; counts: Record<string, number> }> {
   const id = entry.register.id;
   const counts: Record<string, number> = {
     [`units_unmatched:${id}`]: 0,
     [`units_ambiguous:${id}`]: 0,
   };
-  // A register that lists its positions itself carries its title map; any other reads its file.
-  const titleMap =
-    entry.register.titleMap === undefined
-      ? ((await loadTitleMap(id, deps.dataDir))?.rows ?? [])
-      : await entry.register.titleMap();
+  const titleMap = await registerTitleMap(entry, deps.dataDir, socrata);
   const matched: MatchedRecord[] = [];
   for await (const record of entry.register.rows(ctx, state, units)) {
     let key: string | null;
@@ -450,6 +476,11 @@ export function makeS03Pay(deps: S03PayDeps = defaultS03PayDeps()): S03PayModule
   const lastCounts = new Map<string, Record<string, number>>();
   let statuteFiles: Promise<Map<string, StatutePayFile>> | null = null;
   let readable: Promise<readonly RegisteredPayRegister[]> | null = null;
+  let socrataFile: Promise<SocrataPayrollFile> | null = null;
+  const socrata = () => {
+    socrataFile ??= loadSocrataPayroll(deps.dataDir);
+    return socrataFile;
+  };
   const readableRegisters = () => {
     readable ??= deps
       .sources()
@@ -485,13 +516,13 @@ export function makeS03Pay(deps: S03PayDeps = defaultS03PayDeps()): S03PayModule
       }
       const previous = previousRegister.filter((row) => row.register === id);
       try {
-        const result = await registerRows(ctx, state, entry, units, previous, deps);
-        registerOut.push(...result.rows);
+        const result = await registerRows(ctx, state, entry, units, previous, deps, socrata);
+        appendAll(registerOut, result.rows);
         Object.assign(counts, result.counts);
         counts[`register_failed:${id}`] = 0;
       } catch (error) {
         counts[`register_failed:${id}`] = 1;
-        registerOut.push(...previous);
+        appendAll(registerOut, previous);
         ctx.log.warn('s03_pay.register_failed', {
           register: id,
           state,

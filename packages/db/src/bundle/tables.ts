@@ -1,16 +1,20 @@
 import {
+  BCommitteeMembershipSchema,
   BDistrictFallbackSchema,
   BDistrictRegistrationSchema,
   BDistrictSchema,
   BElectionSchema,
+  BCampaignLinkSchema,
   BElectorContestSchema,
   BFieldReportResolutionSchema,
   BFilingSchema,
   BFilingTrackSchema,
+  BFinanceReportDeadlineSchema,
   BFormSchema,
   BGeometrySchema,
   BGivenNameAliasSchema,
   BJurisdictionSchema,
+  BLegislativeCommitteeSchema,
   BOfficeholderSchema,
   BOfficePowerSchema,
   BOfficeSchema,
@@ -47,6 +51,10 @@ const STAGING_ORDER = [
   'forms',
   'parties',
   'elector_contests',
+  'finance_report_deadlines', // D-945
+  'campaign_links', // D-945: after people, whose keys its subject_key names
+  'legislative_committees',
+  'committee_memberships', // after legislative_committees and people
 ] as const satisfies readonly BundleFileName[];
 
 /** The revision whose files the loader stages: forms one revision before the writer may emit them (the writer's rule binds the writer only). */
@@ -78,6 +86,10 @@ export const ROW_SCHEMAS: { readonly [F in FullFile | 'zip_centroids' | 'geometr
   forms: BFormSchema,
   parties: BPartySchema,
   elector_contests: BElectorContestSchema,
+  finance_report_deadlines: BFinanceReportDeadlineSchema,
+  campaign_links: BCampaignLinkSchema,
+  legislative_committees: BLegislativeCommitteeSchema,
+  committee_memberships: BCommitteeMembershipSchema,
   zip_centroids: BZipCentroidSchema,
   geometry: BGeometrySchema,
 };
@@ -102,6 +114,10 @@ export const CIVIC_ID_TABLE: { readonly [F in FullFile | 'zip_centroids']: Civic
   forms: 'forms',
   parties: null, // keyed by the party key
   elector_contests: 'elector_contests',
+  finance_report_deadlines: 'finance_report_deadlines',
+  campaign_links: 'campaign_links',
+  legislative_committees: 'legislative_committees',
+  committee_memberships: null,
   zip_centroids: null,
 };
 

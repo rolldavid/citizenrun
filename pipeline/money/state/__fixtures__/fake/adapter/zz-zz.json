@@ -1,0 +1,164 @@
+{
+  "filers": [
+    {
+      "filerId": "ZZ-F-100",
+      "officeText": "STATE REPRESENTATIVE",
+      "district": "1",
+      "candidateName": "Andrew Fixture",
+      "electionYear": 2026
+    },
+    {
+      "filerId": "ZZ-F-200",
+      "officeText": "STATE SENATOR",
+      "district": "2",
+      "candidateName": "Beth Fixturson",
+      "electionYear": 2024
+    },
+    {
+      "filerId": "ZZ-F-300",
+      "officeText": "STATE REPRESENTATIVE",
+      "district": "3",
+      "candidateName": "Carl Fixtureman",
+      "electionYear": 2026
+    },
+    {
+      "filerId": "ZZ-F-400",
+      "officeText": "STATE REPRESENTATIVE",
+      "district": "1",
+      "candidateName": "Evan Fixturely",
+      "electionYear": 2026
+    }
+  ],
+  "contributions": [
+    {
+      "filerId": "ZZ-F-100",
+      "reportId": "R100-1",
+      "date": "2025-03-01",
+      "amountCents": 60000,
+      "contributorClass": "ORG",
+      "organisationName": "FIXTURE BUILDERS ASSOCIATION"
+    },
+    {
+      "filerId": "ZZ-F-100",
+      "reportId": "R100-2",
+      "date": "2025-09-01",
+      "amountCents": 50000,
+      "contributorClass": "ORG",
+      "organisationName": "Fixture  builders association "
+    },
+    {
+      "filerId": "ZZ-F-100",
+      "reportId": "R100-3",
+      "date": "2025-10-01",
+      "amountCents": -5000,
+      "contributorClass": "ORG",
+      "organisationName": "FIXTURE BUILDERS ASSOCIATION"
+    },
+    {
+      "filerId": "ZZ-F-100",
+      "reportId": "R100-1",
+      "date": "2025-03-02",
+      "amountCents": 99999,
+      "contributorClass": "ORG",
+      "organisationName": "FIXTURE TEACHERS UNION"
+    },
+    {
+      "filerId": "ZZ-F-100",
+      "reportId": "R100-2",
+      "date": "2025-09-02",
+      "amountCents": 250000,
+      "contributorClass": "ORG",
+      "organisationName": "FIXTURE UNREVIEWED GROUP"
+    },
+    {
+      "filerId": "ZZ-F-100",
+      "reportId": "R100-2",
+      "date": "2025-09-03",
+      "amountCents": 120000,
+      "contributorClass": "PTY",
+      "organisationName": "FIXTURE PARTY CAUCUS"
+    },
+    {
+      "filerId": "ZZ-F-100",
+      "reportId": "R100-1",
+      "date": "2025-03-03",
+      "amountCents": 30000,
+      "contributorClass": "IND",
+      "organisationName": null
+    },
+    {
+      "filerId": "ZZ-F-100",
+      "reportId": "R100-2",
+      "date": "2025-09-04",
+      "amountCents": 20000,
+      "contributorClass": "IND",
+      "organisationName": null
+    },
+    {
+      "filerId": "ZZ-F-100",
+      "reportId": "R100-3",
+      "date": "2025-10-02",
+      "amountCents": 10000,
+      "contributorClass": "SELF",
+      "organisationName": null
+    },
+    {
+      "filerId": "ZZ-F-200",
+      "reportId": "R200-1",
+      "date": "2024-02-01",
+      "amountCents": 150000,
+      "contributorClass": "ORG",
+      "organisationName": "FIXTURE TEACHERS UNION"
+    },
+    {
+      "filerId": "ZZ-F-200",
+      "reportId": "R200-1",
+      "date": "2024-02-02",
+      "amountCents": 40000,
+      "contributorClass": "IND",
+      "organisationName": null
+    },
+    {
+      "filerId": "ZZ-F-300",
+      "reportId": "R300-1",
+      "date": "2026-01-10",
+      "amountCents": 500000,
+      "contributorClass": "ORG",
+      "organisationName": "FIXTURE BUILDERS ASSOCIATION"
+    },
+    {
+      "filerId": "ZZ-F-400",
+      "reportId": "R400-1",
+      "date": "2026-02-01",
+      "amountCents": 5000,
+      "contributorClass": "IND",
+      "organisationName": null
+    }
+  ],
+  "spending": [
+    {
+      "filerId": "ZZ-F-100",
+      "sponsor": "FIXTURE BUILDERS ASSOCIATION",
+      "position": "support",
+      "amountCents": 30000,
+      "reportId": "S-1",
+      "date": "2026-04-01"
+    },
+    {
+      "filerId": "ZZ-F-100",
+      "sponsor": "Fixture Builders Association",
+      "position": "support",
+      "amountCents": 45000,
+      "reportId": "S-2",
+      "date": "2026-05-01"
+    },
+    {
+      "filerId": "ZZ-F-100",
+      "sponsor": "FIXTURE UNREVIEWED GROUP",
+      "position": "oppose",
+      "amountCents": 10000,
+      "reportId": "S-3",
+      "date": null
+    }
+  ]
+}

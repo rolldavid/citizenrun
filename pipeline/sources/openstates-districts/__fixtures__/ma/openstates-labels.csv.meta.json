@@ -1,0 +1,11 @@
+{
+  "url": "https://data.openstates.org/people/current/ma.csv",
+  "fetchedAt": "2026-12-04T10:09:32.000Z",
+  "sha256": "b1ae50ae1d6f3a383efc1ef2b9886651b9dc73a132a0e6778916bb8284d96b5a",
+  "contentType": "text/csv",
+  "originalSha256": "f423850fa9aea0feedd8d0c4123e1724dbbc4af67490faf534f83a9b3f892627",
+  "transformations": [
+    "Only the columns current_chamber and current_district are kept; every other column, and so every person, is dropped.",
+    "One row per distinct pair, sorted by chamber and then by label (197 rows: 40 upper, 157 lower)."
+  ]
+}

@@ -7,14 +7,17 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { msRules } from '@citizenrun/rules/states/ms';
 import { msHolidays } from '@citizenrun/rules/states/ms/holidays';
 import { msStatewidePart } from '@citizenrun/rules/states/ms/statewide';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
+import { chamberEligibility } from '../expand/eligibility.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
@@ -231,5 +234,196 @@ describe('MS statewide family', () => {
     expect(tracks).toEqual([['party_primary', '2027-01-01', '2027-02-01', '17:00']]);
     const runoff = electionsOf(run, governor.slug).find((e) => e.kind === 'general_runoff');
     expect(run.deadlines.tracks.filter((t) => t.election_key === runoff?.source_key)).toEqual([]);
+  });
+});
+
+/** An office's statute powers by hand: its title, its entry key and each power id with its relevance. */
+type StatutePowers = readonly [string, string, readonly (readonly [string, number])[]];
+
+const STATUTE_POWERS: readonly StatutePowers[] = [
+  // Const. art. 4, sec. 72 (the veto); 23-15-211 (the State Board of Election Commissioners).
+  [
+    'Governor of Mississippi',
+    'governor',
+    [
+      ['state-legislation', 2],
+      ['election-administration', 2],
+    ],
+  ],
+  // Const. art. 5, sec. 129: president of the Senate, with the casting vote.
+  ['Lieutenant Governor of Mississippi', 'lieutenant-governor', [['state-legislation', 2]]],
+  // 23-15-211; 23-15-815(a): the forms and rules of the campaign finance article.
+  [
+    'Mississippi Secretary of State',
+    'secretary-of-state',
+    [
+      ['election-administration', 2],
+      ['election-rules-enforcement', 2],
+    ],
+  ],
+  ['Mississippi Attorney General', 'attorney-general', [['election-administration', 2]]],
+  // 27-105-33 (the state's excess funds); 25-11-15(2)(a) (a trustee of the retirement system).
+  [
+    'Mississippi State Treasurer',
+    'state-treasurer',
+    [
+      ['public-fund-investment', 3],
+      ['pension-investment', 2],
+    ],
+  ],
+  // 77-3-5 (retail rates); 77-3-11(2) (certificates for generating and transmitting equipment).
+  [
+    'Public Service Commissioner, Central District',
+    'public-service-commissioner-central-district',
+    [
+      ['utility-rates', 3],
+      ['utility-resource-plans', 3],
+    ],
+  ],
+  // 25-11-121(4): the board sells and disposes of the system's investments.
+  [
+    "Public Employees' Retirement System Board of Trustees, members elected by the members of the system",
+    'pers-board-elected-trustees',
+    [['pension-investment', 3]],
+  ],
+];
+
+describe('Mississippi statute pass, statewide', () => {
+  // The merged template (every family's fragment) with the registered module, over this family's
+  // saved state unit. Power ids and relevances are written by hand from the cited sections; each
+  // row's quote and source are the template entry's own.
+  let merged: PilotRun;
+  let mergedDir: string;
+
+  beforeAll(async () => {
+    mergedDir = await mkdtemp(join(tmpdir(), 'ms-statute-statewide-'));
+    const templatePath = join(mergedDir, 'ms.yaml');
+    await writeFile(
+      templatePath,
+      await readTemplateFile(join(repoRoot(), 'data', 'templates', 'ms')),
+    );
+    merged = await runPilotExpansion({
+      templatePath,
+      rules: msRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  afterAll(async () => {
+    await rm(mergedDir, { recursive: true, force: true });
+  });
+
+  function mergedOffice(title: string) {
+    const found = officesOf(merged, STATE).filter((o) => o.title === title);
+    expect(found, title).toHaveLength(1);
+    const [only] = found;
+    if (only === undefined) {
+      throw new Error(`no office ${title}`);
+    }
+    return only;
+  }
+
+  function entry(key: string) {
+    const found = merged.template.template.statewide.find((e) => e.key === key);
+    if (found === undefined) {
+      throw new Error(`no statewide entry ${key}`);
+    }
+    return found;
+  }
+
+  function powerRows(title: string) {
+    const slug = mergedOffice(title).slug;
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => [p.power_id, p.relevance, p.quote, p.source_url]);
+  }
+
+  it('statute powers carry their quotes', () => {
+    for (const [title, key, powers] of STATUTE_POWERS) {
+      const own = entry(key).powers;
+      expect(
+        own.map((p) => [p.power, p.relevance]),
+        key,
+      ).toEqual(powers);
+      // The expansion writes an office's rows in source-key order, by power id.
+      expect(powerRows(title), title).toEqual(
+        own
+          .map((p) => [p.power, p.relevance, p.quote, p.source_url])
+          .sort((a, b) => String(a[0]).localeCompare(String(b[0]))),
+      );
+    }
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The Commissioner of Insurance's rate sections were not read on a current printing, so the
+    // entry gives no powers and the type's national default stands, unquoted.
+    expect(entry('commissioner-of-insurance').powers).toEqual([]);
+    expect(powerRows('Mississippi Commissioner of Insurance')).toEqual([
+      ['insurance-rate-review', 2, null, null],
+    ]);
+    // The Attorney General's default (labor-law-enforcement) is not carried: the entry's list
+    // replaces it.
+    expect(powerRows('Mississippi Attorney General').map((row) => row[0])).toEqual([
+      'election-administration',
+    ]);
+    // The State Auditor and the Transportation Commissioners hold no power an id names: no rows.
+    expect(powerRows('Mississippi State Auditor')).toEqual([]);
+    expect(powerRows('Transportation Commissioner, Northern District')).toEqual([]);
+  });
+
+  it("legislators carry the constitution's qualifications", () => {
+    const ban =
+      'may not hold an office in the executive or judicial department: accepting one vacates the seat';
+    expect(
+      chamberEligibility(merged.template, 'state-senate', 'state:MS|state-senate')?.map((e) => [
+        e.kind,
+        e.value,
+      ]),
+    ).toEqual([
+      ['min_age', '25'],
+      ['residency', 'actual resident of the district for the two years before the election'],
+      ['registered_voter', 'qualified elector of Mississippi for four years'],
+      ['outside_employment_ban', ban],
+    ]);
+    expect(
+      chamberEligibility(merged.template, 'state-house', 'state:MS|state-house')?.map((e) => [
+        e.kind,
+        e.value,
+      ]),
+    ).toEqual([
+      ['min_age', '21'],
+      [
+        'residency',
+        'resident citizen of Mississippi for four years and of the district for two years, immediately before the election',
+      ],
+      ['registered_voter', 'qualified elector of Mississippi'],
+      ['outside_employment_ban', ban],
+    ]);
+    for (const chamber of merged.template.template.legislature) {
+      expect(
+        chamber.job_restrictions.map((r) => r.citation),
+        chamber.office_type,
+      ).toEqual(['Miss. Const. art. 1, sec. 2']);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // 7-1-1 (the Governor: the Tuesday next after the first day of the legislative session) and
+    // 25-1-3 (other state officers: the Thursday next after it) count from the session's first
+    // day, the Tuesday after the first Monday of January (Const. art. 4, sec. 36). No fixed day and
+    // no nth weekday of January states either, so no chamber or statewide entry carries a term
+    // start.
+    for (const chamber of merged.template.template.legislature) {
+      expect(chamber.term_start, chamber.office_type).toBeNull();
+    }
+    for (const key of [
+      'governor',
+      'secretary-of-state',
+      'public-service-commissioner-central-district',
+    ]) {
+      expect(entry(key).term_start, key).toBeNull();
+    }
   });
 });

@@ -1,0 +1,35 @@
+form_id: dc-ocf-statement-of-organization
+sha256: 798a1dbb64a5d1cdbea94c980d90f3283d76aefa0f9516692035c7162cca3e1c
+flatten: true
+rows_per_sheet: null
+# The treasurer certifies and signs the statement; the certification line, the signature and its
+# date are theirs.
+never_fill:
+  - Signature of Treasurer
+  - certify that the information in this Statement of Organization is complete true
+  - Date
+fields:
+  - {
+      pdf_name: Name of CandidatePublic OfficialBallot Measure,
+      type: text,
+      source: name,
+      option_value: null,
+      max_length: null,
+      note: 'Item 4, the candidate a principal campaign committee supports.',
+    }
+  - {
+      pdf_name: Party Affiliation,
+      type: text,
+      source: party,
+      option_value: null,
+      max_length: null,
+      note: 'Item 4.',
+    }
+  - {
+      pdf_name: Office SoughtOffice Held,
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: 'Item 4.',
+    }

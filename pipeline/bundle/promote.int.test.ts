@@ -3,11 +3,12 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { AiLabelsTotalSchema, AiMonthTotalSchema, LoaderInfoSchema } from '@citizenrun/shared';
-import { KindPointerSchema } from '@citizenrun/shared/kinds';
+import { KindManifestSchema, KindPointerSchema } from '@citizenrun/shared/kinds';
 import type { KindManifest } from '@citizenrun/shared/kinds';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
+import { encodeNdjsonGz } from '../lib/ndjson.ts';
 import { NO_FETCHER, createRunContext } from '../lib/runner.ts';
 import { LAST_VERSION, publishLastBundle } from '../money/bundle-testing.ts';
 import { RAW_ENV } from '../money/raw-testing.ts';
@@ -389,5 +390,223 @@ describe('promote --from a money artifact', () => {
       await promoteFromDir(contextFor(target).ctx, { version: full, dir, dryRun: false }),
     ).toMatchObject({ status: 'refused', reason: 'artifact_invalid' });
     expect(await keysOf(target)).toEqual([bucketKeys.loaderInfo()]);
+  });
+});
+
+const RECORDS_VERSION = '20261205T120000Z-records';
+const RECORDS_POINTER = 'bundles/index/records.json';
+const RECORDS_MANIFEST_KEY = `bundles/${RECORDS_VERSION}/manifest.json`;
+const RECORDS_ATTRIBUTION_KEY = `bundles/${RECORDS_VERSION}/ATTRIBUTION.md`;
+
+/**
+ * A fixture records bundle published in the home bucket (two files, its ATTRIBUTION.md and the
+ * month's two totals), then its artifact written by writeArtifact; the target holds a revision-6
+ * loader.
+ */
+async function setupRecords() {
+  const home = (await getTestBucket('data')).bucket;
+  const target = (await getTestBucket('target')).bucket;
+  const files = [
+    { name: 'record_bodies' as const, rows: [{ body_key: 'us-house', fixture: true }] },
+    { name: 'roll_calls' as const, rows: [{ roll_call_key: 'house:119:2:323', fixture: true }] },
+  ].map((file) => ({ ...file, bytes: encodeNdjsonGz(file.rows) }));
+  for (const file of files) {
+    await home.putBytes(
+      bucketKeys.bundleFile(RECORDS_VERSION, `${file.name}.ndjson.gz`),
+      file.bytes,
+      'application/gzip',
+    );
+  }
+  const manifest: KindManifest = {
+    format: 'citizenrun-bundle',
+    kind: 'records',
+    version: RECORDS_VERSION,
+    schema_version: 1,
+    schema_revision: 6,
+    created_at: '2026-12-05T12:00:00.000Z',
+    git_sha: 'b'.repeat(40),
+    scopes: ['US'],
+    bodies: ['us-house'],
+    rule_version: 'r1',
+    rubric_version: null,
+    files: files.map((file) => ({
+      name: file.name,
+      part: '',
+      path: `${file.name}.ndjson.gz`,
+      sha256: createHash('sha256').update(file.bytes).digest('hex'),
+      bytes: file.bytes.byteLength,
+      rows: file.rows.length,
+    })),
+    datasets: {},
+    checks: [],
+    reports_path: null,
+    attribution_path: 'ATTRIBUTION.md',
+  };
+  await home.putJson(RECORDS_MANIFEST_KEY, manifest, KindManifestSchema);
+  await home.putBytes(
+    RECORDS_ATTRIBUTION_KEY,
+    Buffer.from('# Attribution\n\nFixture.\n'),
+    'text/markdown',
+  );
+  await home.putJson(bucketKeys.aiLedgerTotal(MONTH), TOTAL, AiMonthTotalSchema);
+  await home.putJson(bucketKeys.aiLabelsTotal(MONTH), LABELS, AiLabelsTotalSchema);
+  const dir = await mkdtemp(join(tmpdir(), 'promote-records-'));
+  dirs.push(dir);
+  await writeArtifact(contextFor(home).ctx, {
+    dir,
+    kind: 'records',
+    version: RECORDS_VERSION,
+    keys: requiredKindKeys(RECORDS_VERSION, manifest),
+    complete: true,
+  });
+  await putLoader(target, 6);
+  return { home, target, dir, manifest };
+}
+
+/** Adds `key` to the artifact's promote.json with `sha256` and `bytes`, keeping byte order. */
+async function listExtra(dir: string, key: string, sha256: string, bytes: number): Promise<void> {
+  const artifact = await readArtifact(dir);
+  await writeArtifactFile(dir, {
+    ...artifact,
+    files: [...artifact.files, { key, sha256, bytes }].sort((a, b) =>
+      Buffer.compare(Buffer.from(a.key), Buffer.from(b.key)),
+    ),
+  });
+}
+
+describe('promote --from a records artifact', () => {
+  it('promotes a records bundle', async () => {
+    const { target, dir, manifest } = await setupRecords();
+    const artifact = await readArtifact(dir);
+    expect(artifact.kind).toBe('records');
+    expect(artifact.files.map((file) => file.key)).toContain(bucketKeys.aiLabelsTotal(MONTH));
+    const order: string[] = [];
+    const { ctx, lines } = contextFor(recording(target, order));
+    const result = await promoteFromDir(ctx, { version: RECORDS_VERSION, dir, dryRun: false });
+    const files = [
+      ...manifest.files.map((file) => `bundles/${RECORDS_VERSION}/${file.path}`),
+      RECORDS_ATTRIBUTION_KEY,
+    ].sort((a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b)));
+    expect(order).toEqual([
+      ...files,
+      RECORDS_MANIFEST_KEY,
+      RECORDS_POINTER,
+      bucketKeys.aiLedgerTotal(MONTH),
+      bucketKeys.aiLabelsTotal(MONTH),
+    ]);
+    expect(result).toEqual({
+      status: 'promoted',
+      uploaded: files.length + 1,
+      present: 0,
+      pointers: ['records.json'],
+      totalCopied: true,
+    });
+    expect(await target.getJson(RECORDS_POINTER, KindPointerSchema)).toEqual({
+      kind: 'records',
+      version: RECORDS_VERSION,
+      manifest: RECORDS_MANIFEST_KEY,
+      published_at: NOW.toISOString(),
+    });
+    expect(await target.head(POINTER)).toBeNull();
+    expect(await target.getJson(bucketKeys.aiLabelsTotal(MONTH), AiLabelsTotalSchema)).toEqual(
+      LABELS,
+    );
+    expect(await target.getJson(bucketKeys.aiLedgerTotal(MONTH), AiMonthTotalSchema)).toEqual(
+      TOTAL,
+    );
+    const done = lines.find((line) => line.parsed.event === 'promote.done');
+    expect(done?.parsed).toMatchObject({ kind: 'records', labelsTotalCopied: true });
+  });
+
+  it('refuses a private key', async () => {
+    const privateKeys = [
+      'notices-private/body_go_live/20261205T120000Z.ndjson.gz',
+      'funding-private/equal-treatment/20261204T120000Z-money.json',
+    ];
+    const bytes = Buffer.from('fixture private bytes');
+    const sha256 = createHash('sha256').update(bytes).digest('hex');
+    for (const key of privateKeys) {
+      // Held in the directory and not listed; held and listed with its true checksum; listed only.
+      for (const form of ['held', 'held_and_listed', 'listed'] as const) {
+        await resetStorage();
+        const { target, dir } = await setupRecords();
+        if (form !== 'listed') {
+          await addFile(dir, key);
+        }
+        if (form !== 'held') {
+          await listExtra(dir, key, sha256, bytes.length);
+        }
+        const { ctx, lines } = contextFor(target);
+        expect(
+          await promoteFromDir(ctx, { version: RECORDS_VERSION, dir, dryRun: false }),
+          `${form} ${key}`,
+        ).toEqual({ status: 'refused', reason: 'promote_unexpected_file', missing: null });
+        expect(await keysOf(target)).toEqual([bucketKeys.loaderInfo()]);
+        const logged = lines.map((line) => line.raw).join('\n');
+        expect(logged).not.toContain('body_go_live');
+        expect(logged).not.toContain('equal-treatment');
+      }
+    }
+  });
+
+  it('version mismatch', async () => {
+    const { target, dir } = await setupRecords();
+    expect(
+      await promoteFromDir(contextFor(target).ctx, {
+        version: '20261212T120000Z-records',
+        dir,
+        dryRun: false,
+      }),
+    ).toMatchObject({ status: 'refused', reason: 'version_mismatch' });
+    expect(await keysOf(target)).toEqual([bucketKeys.loaderInfo()]);
+  });
+
+  it('checksum', async () => {
+    const { target, dir, manifest } = await setupRecords();
+    const key = `bundles/${RECORDS_VERSION}/${manifest.files[1]?.path ?? ''}`;
+    const bytes = await readFile(join(dir, key));
+    bytes[bytes.length - 1] = (bytes.at(-1) ?? 0) ^ 0xff;
+    await writeFile(join(dir, key), bytes);
+    expect(
+      await promoteFromDir(contextFor(target).ctx, {
+        version: RECORDS_VERSION,
+        dir,
+        dryRun: false,
+      }),
+    ).toMatchObject({ status: 'refused', reason: 'promote_checksum' });
+    expect(await keysOf(target)).toEqual([bucketKeys.loaderInfo()]);
+  });
+
+  it('target is home', async () => {
+    const { target, dir } = await setupRecords();
+    await target.putBytes(
+      'pipeline-state/records/dump-cursor.json',
+      Buffer.from('{}'),
+      'application/json',
+    );
+    expect(
+      await promoteFromDir(contextFor(target).ctx, {
+        version: RECORDS_VERSION,
+        dir,
+        dryRun: false,
+      }),
+    ).toMatchObject({ status: 'refused', reason: 'promote_target_is_home' });
+    expect(await keysOf(target)).toEqual([
+      bucketKeys.loaderInfo(),
+      'pipeline-state/records/dump-cursor.json',
+    ]);
+  });
+
+  it('loader_missing for kind records', async () => {
+    const { target, dir } = await setupRecords();
+    await target.delete([bucketKeys.loaderInfo()]);
+    expect(
+      await promoteFromDir(contextFor(target).ctx, {
+        version: RECORDS_VERSION,
+        dir,
+        dryRun: false,
+      }),
+    ).toEqual({ status: 'refused', reason: 'loader_missing', missing: null });
+    expect(await keysOf(target)).toEqual([]);
   });
 });

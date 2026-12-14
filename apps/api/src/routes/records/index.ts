@@ -16,6 +16,7 @@ const RECORD_PATHS = [
   '/people/:id/record',
   '/people/:id/record/*',
   '/people/:id/quotes',
+  '/people/:id/documents',
   '/people/:id/replies/*',
   '/measures/*',
   '/rubric',

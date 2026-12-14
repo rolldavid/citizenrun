@@ -1,0 +1,11 @@
+{
+  "url": "https://vip.sdsos.gov/who-filed?eid=774",
+  "fetchedAt": "2026-12-09T20:26:44.125Z",
+  "sha256": "7548f76e8da18f0fbb92ac55133bcf8686caa49c51bb9e3c8350f8aca211eba4",
+  "contentType": "text/csv",
+  "originalSha256": "29f4ad028f108ba696dce720833d088ec2890b638693345c9ff78e42e1bf7507",
+  "transformations": [
+    "the file the page's Export to CSV control gave after More Filters was pressed: the list of election 774 had no row that day, so the file is its header line only",
+    "the line ending CRLF to LF, as the repository stores text; everything else unchanged"
+  ]
+}

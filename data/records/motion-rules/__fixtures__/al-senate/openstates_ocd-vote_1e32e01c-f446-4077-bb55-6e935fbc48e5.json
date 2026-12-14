@@ -1,0 +1,168 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-10-30 23:26:18.617694+00",
+      "2026-10-30 23:26:18.617714+00",
+      "{}",
+      "ocd-vote/1e32e01c-f446-4077-bb55-6e935fbc48e5",
+      "",
+      "Gudger Motion to Concur In and Adopt House Amendment - Adopted Roll Call 1221",
+      "{}",
+      "2026-04-07",
+      "pass",
+      "ocd-bill/f38eddb4-f663-459a-9a99-31fb3ae4df3c",
+      null,
+      "d7d6cbcd-e95e-4aa9-8fde-87e6ab47dd29",
+      "ocd-organization/ddf820b5-5246-46b3-a807-99b5914ad39f",
+      "0",
+      "SB94#upper#1221"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "dfed698d-ff44-473e-bb20-934ea9b3c85a",
+        "yes",
+        "32",
+        "ocd-vote/1e32e01c-f446-4077-bb55-6e935fbc48e5"
+      ],
+      [
+        "a721bb90-2fd6-4f89-b31c-086410ce6c75",
+        "no",
+        "0",
+        "ocd-vote/1e32e01c-f446-4077-bb55-6e935fbc48e5"
+      ],
+      [
+        "94cb83c9-ff2c-44a4-a945-e7715f323b91",
+        "abstain",
+        "0",
+        "ocd-vote/1e32e01c-f446-4077-bb55-6e935fbc48e5"
+      ],
+      [
+        "4500444d-57c4-45ac-94a3-04b86b94326e",
+        "not voting",
+        "3",
+        "ocd-vote/1e32e01c-f446-4077-bb55-6e935fbc48e5"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2026-01-14 00:50:42.134107+00",
+      "2026-09-09 22:28:59.611123+00",
+      "{\"AL_BILL_ID\": \"22163761\"}",
+      "ocd-bill/f38eddb4-f663-459a-9a99-31fb3ae4df3c",
+      "SB 94",
+      "Disabled parking; unauthorized use of designated disabled parking places further provided for, notification of death in certain circumstances required, electronic scanning system authorized",
+      "{bill}",
+      "{\"Motor Vehicles & Traffic\"}",
+      "ocd-organization/ddf820b5-5246-46b3-a807-99b5914ad39f",
+      "d7d6cbcd-e95e-4aa9-8fde-87e6ab47dd29",
+      "2026-01-13T05:00:00+00:00",
+      "2026-04-15T04:00:00+00:00",
+      "Enacted",
+      "2026-04-07T04:00:00+00:00",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "8572a087-60c2-40e6-ac6e-83618d16b06a",
+        "Introduced",
+        "",
+        "ocd-bill/f38eddb4-f663-459a-9a99-31fb3ae4df3c",
+        "{}",
+        ""
+      ],
+      [
+        "16c0232c-efb3-42a4-9a2b-3d278e3db161",
+        "Engrossed",
+        "",
+        "ocd-bill/f38eddb4-f663-459a-9a99-31fb3ae4df3c",
+        "{}",
+        ""
+      ],
+      [
+        "38621383-fa2f-4f9b-b1e6-7e5e3f0575de",
+        "Enrolled",
+        "",
+        "ocd-bill/f38eddb4-f663-459a-9a99-31fb3ae4df3c",
+        "{}",
+        ""
+      ],
+      [
+        "e4d5ab08-1b87-48ba-9ca4-86cb617333c0",
+        "Motion to Adopt - Adopted Roll Call 1197",
+        "",
+        "ocd-bill/f38eddb4-f663-459a-9a99-31fb3ae4df3c",
+        "{}",
+        ""
+      ],
+      [
+        "e54e233b-51f5-4a71-8ec5-a1fe0711fbea",
+        "Melson motion to Adopt - Adopted Roll Call 479",
+        "",
+        "ocd-bill/f38eddb4-f663-459a-9a99-31fb3ae4df3c",
+        "{}",
+        ""
+      ],
+      [
+        "6370afad-b0c6-4ed1-9c14-423be4fec43c",
+        "Melson motion to Table - Adopted Voice Vote",
+        "",
+        "ocd-bill/f38eddb4-f663-459a-9a99-31fb3ae4df3c",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

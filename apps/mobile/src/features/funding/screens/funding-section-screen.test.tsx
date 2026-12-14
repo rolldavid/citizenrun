@@ -180,7 +180,7 @@ function stringsOf(branch: unknown): string[] {
 describe('FundingSectionScreenView', () => {
   it('renders every fixture', { timeout: 30_000 }, () => {
     const errors = vi.spyOn(console, 'error');
-    expect(Object.keys(FIXTURES)).toHaveLength(31);
+    expect(Object.keys(FIXTURES)).toHaveLength(33);
     for (const [viewport, theme] of [
       [COMPACT, 'light'],
       [EXPANDED, 'dark'],
@@ -734,5 +734,81 @@ describe('FundingSectionScreenView', () => {
     expect(held?.underReview).toBe(true);
     draw(withData(ready, { focus: { param: 'row', value: held?.key ?? '' } }));
     expect(screen.queryByTestId(DETAIL)).toBeNull();
+  });
+
+  it('topic rows list the named committees with the note and focus the first named row', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.fundingTopicRows);
+    const campaignNote = screen.getByTestId('funding.topic-rows-campaign');
+    const earmarkedNote = screen.getByTestId('funding.topic-rows-earmarked');
+    expect(campaignNote.textContent).toBe('Rows of the committees named on the topic line.');
+    expect(earmarkedNote.textContent).toBe('Rows of the committees named on the topic line.');
+    // The first named row takes focus on mount.
+    expect(document.activeElement).toBe(screen.getByTestId('funding.group-campaign-row-0'));
+    // A failed topic-row group shows the retry control.
+    const onRetry = vi.fn<() => void>();
+    const failed = readyOf(fixtures.fundingTopicRowsFailed);
+    const committees = failed.data.committees;
+    if (committees === null) {
+      throw new Error('fundingTopicRowsFailed has no committees');
+    }
+    draw(
+      withData(failed, {
+        committees: {
+          ...committees,
+          rows: {
+            ...committees.rows,
+            '2026:campaign': { rows: [], status: 'failed', onRetry },
+          },
+        },
+      }),
+    );
+    fireEvent.click(screen.getByTestId('funding.show-more-campaign-retry'));
+    expect(onRetry).toHaveBeenCalledTimes(1);
+  });
+
+  it('stale disables the report controls', () => {
+    setViewport(...COMPACT);
+    vi.useFakeTimers();
+    const onOpen = vi.fn<() => void>();
+    const stale = readyOf(fixtures.fundingStale);
+    draw({
+      ...stale,
+      data: {
+        ...stale.data,
+        report: { ...stale.data.report, onOpen },
+      },
+    });
+    // Opening a row's detail while stale shows the disabled offline button.
+    fireEvent.click(screen.getByTestId('funding.group-campaign-row-0-receipt'));
+    settle();
+    const detailReport = screen.getByTestId('funding.detail-report');
+    expect(detailReport.textContent).toBe('Needs a connection');
+    expect(detailReport.getAttribute('aria-disabled')).toBe('true');
+    fireEvent.click(detailReport);
+    expect(onOpen).not.toHaveBeenCalled();
+
+    // A none-line report control while stale is also disabled.
+    const staleNoSpending = readyOf(fixtures.fundingNoSpending);
+    draw({
+      ...staleNoSpending,
+      stale: true,
+      data: {
+        ...staleNoSpending.data,
+        report: { ...staleNoSpending.data.report, onOpen },
+      },
+    });
+    const ieReport = screen.getByTestId('funding.ie-none-report');
+    expect(ieReport.textContent).toBe('Needs a connection');
+    expect(ieReport.getAttribute('aria-disabled')).toBe('true');
+    fireEvent.click(ieReport);
+    expect(onOpen).not.toHaveBeenCalled();
+
+    // When fresh, the same control opens the report flow as usual.
+    draw(fixtures.fundingReady);
+    fireEvent.click(screen.getByTestId('funding.group-campaign-row-0-receipt'));
+    settle();
+    expect(screen.getByTestId('funding.detail-report').textContent).toBe('Report a problem');
+    expect(screen.getByTestId('funding.detail-report').getAttribute('aria-disabled')).toBeNull();
   });
 });

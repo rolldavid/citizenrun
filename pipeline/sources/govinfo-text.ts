@@ -31,6 +31,8 @@ export type BillText = {
   divisions: readonly { heading: string; text: string }[];
   titleHeadings: number;
   url: string;
+  /** The fetched XML's SHA-256: its object in `cache/raw/`. */
+  rawSha256: string;
 };
 
 /** Elements before which a line break is written. */
@@ -134,7 +136,7 @@ function firstChild(node: Element, name: string): Element | null {
  * division heading outside a quoted block; `titleHeadings` counts the title headings outside a
  * division and a quoted block.
  */
-export function billXmlToText(xml: string): Omit<BillText, 'textSha256' | 'url'> {
+export function billXmlToText(xml: string): Omit<BillText, 'textSha256' | 'url' | 'rawSha256'> {
   const $ = load(xml, { xml: true });
   const lines: Line[] = [];
   let current = '';
@@ -229,7 +231,11 @@ export class BillTextUnavailable extends Error {
   }
 }
 
-/** Fetches one text version (the body is a public record: the raw cache is its place). */
+/**
+ * Fetches one text version (the body is a public record: the raw cache is its place). The
+ * session folder is `session` when given, else the session of `versionDate`; a 404 there is
+ * tried once in the other session's folder.
+ */
 export async function loadBillText(
   ctx: RunContext,
   p: {
@@ -237,17 +243,18 @@ export async function loadBillText(
     type: CongressMeasureType;
     number: number;
     code: string;
-    versionDate: string;
+    versionDate: string | null;
+    session?: 1 | 2;
   },
 ): Promise<BillText> {
-  const url = billTextUrl(
-    p.congress,
-    sessionOfDate(p.congress, p.versionDate),
-    p.type,
-    p.number,
-    p.code,
-  );
-  const result = await ctx.fetcher.fetch({ url, class: 'dataset', maxBytes: BILL_TEXT_MAX_BYTES });
+  const first: 1 | 2 =
+    p.session ?? (p.versionDate === null ? 1 : sessionOfDate(p.congress, p.versionDate));
+  let url = billTextUrl(p.congress, first, p.type, p.number, p.code);
+  let result = await ctx.fetcher.fetch({ url, class: 'dataset', maxBytes: BILL_TEXT_MAX_BYTES });
+  if (result.kind === 'error' && result.status === 404) {
+    url = billTextUrl(p.congress, first === 1 ? 2 : 1, p.type, p.number, p.code);
+    result = await ctx.fetcher.fetch({ url, class: 'dataset', maxBytes: BILL_TEXT_MAX_BYTES });
+  }
   if (result.kind !== 'ok') {
     throw new BillTextUnavailable(
       result.kind === 'error' || result.kind === 'challenge' ? result.status : null,
@@ -259,5 +266,5 @@ export async function loadBillText(
   }
   const converted = billXmlToText(Buffer.from(bytes).toString('utf8'));
   const sha = await storeText(ctx.bucket, converted.text);
-  return { ...converted, textSha256: sha, url };
+  return { ...converted, textSha256: sha, url, rawSha256: result.sha256 };
 }

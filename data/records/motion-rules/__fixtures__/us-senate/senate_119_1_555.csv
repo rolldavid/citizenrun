@@ -1,0 +1,2 @@
+congress,chamber,rollnumber,date,session,clerk_rollnumber,majority_requirement,yea_count,nay_count,nominate_mid_1,nominate_mid_2,nominate_spread_1,nominate_spread_2,nominate_log_likelihood,bill_number,vote_result,vote_desc,vote_question,dtl_desc
+119,Senate,555,2025-10-08,1,555,1/2,48,51,-0.33,0.944,0.425,0.777,-7.198,SJRES83,Motion to Discharge Rejected,A joint resolution to direct the removal of United States Armed Forces from hostilities that have not been authorized by Congress.,On the Motion to Discharge,

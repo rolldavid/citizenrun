@@ -413,3 +413,128 @@ describe('party evidence', () => {
     expect(out.partyEvidence.size).toBe(0);
   });
 });
+
+describe('Open States municipalities, committees, and aliases', () => {
+  it('matches municipal mayors, emits committee memberships for known people, and adds other_names aliases', () => {
+    const legKey = 'openstates:ocd-person/00000000-0000-4000-8000-000000000099';
+    const leg = person(legKey, 'Fixture Legislator', 'Fixture', 'Legislator');
+    const mayorRef = {
+      ...zzStatewideRef('mayor', 'mayor'),
+      slug: 'zz-oakville-mayor',
+      jurisdiction_key: 'tiger:place:9900001',
+      jurisdiction_kind: 'city' as const,
+      office_type_id: 'mayor',
+    };
+    const out = buildHolders(
+      input({
+        knownPeople: [SENATOR, leg],
+        knownSources: [
+          SENATOR_SOURCE,
+          {
+            person_key: legKey,
+            bioguide: null,
+            wikipedia_urls: [],
+            wikidata_qid: 'Q12345',
+            nickname_alias: null,
+            other_names: ['Legislator, F.', 'fixture@example.test'],
+          },
+        ],
+        officeRefs: [
+          zzStatewideRef('governor', 'governor'),
+          zzStatewideRef('treasurer', 'state-treasurer'),
+          mayorRef,
+        ],
+        jurisdictions: [
+          {
+            source_key: 'tiger:place:9900001',
+            kind: 'city',
+            name: 'Oakville city',
+            state: 'ZZ',
+            census_id: null,
+            parent_key: 'state:ZZ',
+            population: 50000,
+            website: null,
+            timezone: null,
+            budget_cents: null,
+            budget_year: null,
+            census_active: null,
+            label_lng: null,
+            label_lat: null,
+            field_meta: {},
+          },
+        ],
+        municipalities: [
+          {
+            id: 'ocd-person/00000000-0000-4000-8000-000000000055',
+            state: 'ZZ',
+            name: 'Fixture Mayor',
+            givenName: 'Fixture',
+            familyName: 'Mayor',
+            party: null,
+            roles: [
+              {
+                type: 'mayor',
+                jurisdictionId: 'ocd-jurisdiction/country:us/state:zz/place:oakville/government',
+                placeSlug: 'oakville',
+                placeName: 'Oakville',
+                startDate: '2025-01-01',
+                endDate: '2029-01-01',
+              },
+            ],
+            links: ['https://www.oakville.gov/mayor'],
+            sources: ['https://www.oakville.gov/mayor'],
+            otherNames: ['Mayor, F.'],
+          },
+        ],
+        committees: [
+          {
+            id: 'ocd-organization/00000000-0000-4000-8000-000000000101',
+            state: 'ZZ',
+            chamber: 'lower',
+            name: 'Appropriations',
+            parentId: null,
+            website: 'https://legislature.zz.gov/appropriations',
+            sourceUrl: 'https://legislature.zz.gov/committees',
+            members: [
+              { personId: 'ocd-person/00000000-0000-4000-8000-000000000099', role: 'chair' },
+              { personId: 'ocd-person/00000000-0000-4000-8000-000000000888', role: 'member' },
+            ],
+          },
+        ],
+      }),
+    );
+
+    const mayorKey = 'openstates:ocd-person/00000000-0000-4000-8000-000000000055';
+    expect(out.people.find((p) => p.source_key === mayorKey)?.website).toBe(
+      'https://www.oakville.gov/mayor',
+    );
+    expect(out.officeholders.find((o) => o.person_key === mayorKey)).toMatchObject({
+      office_key: 'zz-oakville-mayor',
+      since: '2025-01-01',
+      term_end: '2029-01-01',
+    });
+    const aliasList = out.aliases.map((a) => `${a.person_key}|${a.alias}`);
+    expect(aliasList).toContain(`${legKey}|Legislator, F.`);
+    expect(aliasList).not.toContain(`${legKey}|fixture@example.test`);
+    expect(aliasList).toContain(`${mayorKey}|Mayor, F.`);
+    expect(out.committees).toEqual([
+      {
+        source_key: 'openstates:ocd-organization/00000000-0000-4000-8000-000000000101',
+        state: 'ZZ',
+        chamber: 'lower',
+        name: 'Appropriations',
+        parent_key: null,
+        website: 'https://legislature.zz.gov/appropriations',
+        source_url: 'https://legislature.zz.gov/committees',
+      },
+    ]);
+    expect(out.committeeMemberships).toEqual([
+      {
+        source_key: `openstates:ocd-organization/00000000-0000-4000-8000-000000000101|${legKey}`,
+        committee_key: 'openstates:ocd-organization/00000000-0000-4000-8000-000000000101',
+        person_key: legKey,
+        role: 'chair',
+      },
+    ]);
+  });
+});

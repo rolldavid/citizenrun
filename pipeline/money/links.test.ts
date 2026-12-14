@@ -1,11 +1,37 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { BFinanceFilerLinkSchema } from '@citizenrun/shared/kinds';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { z } from 'zod';
+import { bucketKeys } from '../lib/bucket.ts';
 import type { LinkEntry } from '../lib/data-files.ts';
+import { LinksFileSchema } from '../lib/data-files-funding.ts';
+import { makeFetcher, removeStateDirs, robotsAnswer } from '../lib/fetch/test-fakes.ts';
+import { createRunContext } from '../lib/runner.ts';
+import {
+  FIXTURE_ENV,
+  fixtureContext,
+  quietLog,
+} from '../templates/__fixtures__/zz-fake-fetcher.ts';
 import { parseMoneyLegislators } from './inputs.ts';
-import { buildLinks, campaignGroupOf } from './links.ts';
-import type { LinkBuild, LinkInputs } from './links.ts';
-import { cclRows, cmRows, cnRows, linkFixture } from './links.fixtures.ts';
-import type { FiledCandidate, Legislator } from './types.ts';
+import {
+  buildLinks,
+  campaignGroupOf,
+  gatherSponsorEvidence,
+  leadershipPacsOf,
+  proposeSponsors,
+  sponsorCoveredPersons,
+} from './links.ts';
+import type { LinkBuild, LinkInputs, SponsorCoveredPerson } from './links.ts';
+import { LINK_FIXTURES, cclRows, cmRows, cnRows, linkFixture } from './links.fixtures.ts';
+import {
+  CclRowSchema,
+  CmRowSchema,
+  CnRowSchema,
+  LeadershipRowSchema,
+  LegislatorSchema,
+} from './types.ts';
+import type { CmRow, FiledCandidate, FilingLogEntry, Legislator, LinkQueueItem } from './types.ts';
 
 const CHECKED_AT = '2026-12-04T12:00:00.000Z';
 const CYCLES = [2024, 2026];
@@ -344,5 +370,380 @@ describe('buildLinks on the saved excerpts', () => {
     }
     // Nothing in a row or the queue carries a candidate's name as the cn file spells it.
     expect(JSON.stringify(result)).not.toContain('ARENHOLZ');
+  });
+});
+
+// --- step 7: leadership PAC sponsors (PIPE-money-links) --------------------------------------------
+
+const SPONSORS = z
+  .strictObject({
+    legislators: z.array(LegislatorSchema),
+    cn: z.array(CnRowSchema),
+    cm: z.array(CmRowSchema),
+    ccl: z.array(CclRowSchema),
+    leadership: z.array(LeadershipRowSchema),
+    links: LinksFileSchema,
+  })
+  .parse(JSON.parse(readFileSync(join(LINK_FIXTURES, 'zz-sponsors.json'), 'utf8')));
+const ALPHA = 'bioguide:Z000001';
+const BETA = 'bioguide:Z000002';
+const FORM1_DIR = join(import.meta.dirname, '..', 'sources', 'fec-raw', '__fixtures__');
+const OPENFEC_DIR = join(import.meta.dirname, '..', 'sources', 'fec', '__fixtures__');
+// The redacted leadership PAC Form 1 of the raw reader's tests: its sponsor is H2MI10150.
+const FORM1_COMMITTEE = 'C00774588';
+const FORM1_FILE = 2_054_068;
+const FORM1_SPONSOR = 'H2MI10150';
+const GAMMA: SponsorCoveredPerson = {
+  personKey: 'bioguide:Z000003',
+  candidateIds: [FORM1_SPONSOR],
+  nameTokens: ['FIXTURE', 'GAMMA'],
+};
+const NOW_SPONSORS = new Date('2026-12-04T12:00:00.000Z');
+const KEY = 'fixture-openfec-key';
+
+afterEach(async () => {
+  await removeStateDirs();
+});
+
+function sponsorLinks(links: LinkEntry[] = SPONSORS.links): LinkBuild {
+  return buildLinks(
+    {
+      legislators: SPONSORS.legislators,
+      filedCandidates: [],
+      cn: SPONSORS.cn,
+      ccl: SPONSORS.ccl,
+      cm: SPONSORS.cm,
+      links,
+      loadedCycles: [2026],
+      previous: [],
+    },
+    CHECKED_AT,
+  );
+}
+
+function cmMap(extra: CmRow[] = []): Map<string, CmRow> {
+  return new Map([...SPONSORS.cm, ...extra].map((row) => [row.committeeId, row]));
+}
+
+function propose(
+  over: Partial<Parameters<typeof proposeSponsors>[0]> = {},
+  links: LinkEntry[] = SPONSORS.links,
+) {
+  const built = sponsorLinks(links);
+  return proposeSponsors({
+    cycle: 2026,
+    leadership: SPONSORS.leadership,
+    ccl: SPONSORS.ccl,
+    cm: cmMap(),
+    covered: sponsorCoveredPersons(SPONSORS.legislators, [], built.rows),
+    apiSponsors: null,
+    form1Sponsors: new Map(),
+    links,
+    existing: built.rows,
+    ...over,
+  });
+}
+
+function itemsOf(queue: readonly LinkQueueItem[], committeeId: string) {
+  return queue
+    .filter((item) => item.committeeId === committeeId)
+    .map((item): Record<string, string | number | boolean | null> => ({
+      personKey: item.personKey,
+      candidateId: item.candidateId,
+      ...item.evidence,
+    }));
+}
+
+function unlinkedOf(extra: CmRow[] = [], covered: SponsorCoveredPerson[] = []) {
+  const built = sponsorLinks();
+  return leadershipPacsOf({
+    cycle: 2026,
+    ccl: SPONSORS.ccl,
+    cm: cmMap(extra),
+    covered: [...sponsorCoveredPersons(SPONSORS.legislators, [], built.rows), ...covered],
+  });
+}
+
+const FORM1_PAC: CmRow = {
+  cycle: 2026,
+  committeeId: FORM1_COMMITTEE,
+  name: 'MISSION FIRST PEOPLE ALWAYS PAC',
+  designation: 'D',
+  type: 'Q',
+  filingFrequency: 'Q',
+  orgType: null,
+  connectedOrgName: null,
+  candidateId: null,
+};
+
+describe('leadership PAC sponsors', () => {
+  it('a leadership PAC that ccl links with designation D is not looked up and keeps its ccl row', async () => {
+    const split = unlinkedOf();
+    expect(split.linkedByCcl).toEqual(['C99999101']);
+    expect(split.unlinked).not.toContain('C99999101');
+    expect(split.unlinked).not.toContain('C99999201'); // designation U: not a leadership PAC
+    const row = sponsorLinks().rows.find((r) => r.fec_committee_id === 'C99999101');
+    expect(row).toMatchObject({
+      person_key: ALPHA,
+      fec_designation: 'D',
+      link_kind: 'leadership_pac',
+      method: 'congress_legislators',
+    });
+    const { queue, counts } = propose();
+    expect(queue.some((item) => item.committeeId === 'C99999101')).toBe(false);
+    expect(counts.linkedByCcl).toBe(1);
+    // Its Form 1 is in the log, yet nothing is fetched for it.
+    const { fetcher, transport, bucket } = await makeFetcher({ handler: () => ({ status: 500 }) });
+    const ctx = fixtureContext({ bucket, fetcher, now: NOW_SPONSORS });
+    const log: FilingLogEntry[] = [
+      {
+        committeeId: 'C99999101',
+        fileNumber: 1_999_001,
+        form: 'F1N',
+        reportType: null,
+        coverageFrom: null,
+        coverageThrough: null,
+        filedOn: '2026-01-05',
+        seenAt: '2026-01-05T12:00:00.000Z',
+      },
+    ];
+    const evidence = await gatherSponsorEvidence(ctx, {
+      cycles: [2026],
+      unlinked: new Map([[2026, split.unlinked]]),
+      log,
+    });
+    expect(evidence.form1.size).toBe(0);
+    expect(transport.requests).toEqual([]);
+  });
+
+  it('an API sponsor id of a covered person proposes that person with method api and writes no finance link row', async () => {
+    const pages = [1, 2].map((n) =>
+      readFileSync(join(OPENFEC_DIR, `zz-openfec-leadership-p${String(n)}.json`), 'utf8'),
+    );
+    const { fetcher, transport, bucket } = await makeFetcher({
+      handler: (_req, url) =>
+        url.pathname === '/robots.txt'
+          ? robotsAnswer(url)
+          : {
+              status: 200,
+              headers: { 'content-type': 'application/json' },
+              body: pages[Number(url.searchParams.get('page')) - 1] ?? '{}',
+            },
+    });
+    const ctx = createRunContext({
+      env: { ...FIXTURE_ENV, FEC_API_KEY: KEY },
+      now: NOW_SPONSORS,
+      bucket,
+      fetcher,
+      log: quietLog(),
+    });
+    const split = unlinkedOf();
+    const evidence = await gatherSponsorEvidence(ctx, {
+      cycles: [2026],
+      unlinked: new Map([[2026, split.unlinked]]),
+      log: [],
+    });
+    expect(evidence.lookupsSkipped).toEqual([]);
+    expect(transport.pages('api.open.fec.gov')).toHaveLength(2);
+    const { queue, counts } = propose({ apiSponsors: evidence.api?.get(2026) ?? null });
+    expect(itemsOf(queue, 'C99999102')).toEqual([
+      {
+        personKey: BETA,
+        candidateId: 'S6ZZ00002',
+        method: 'api',
+        // The API gave the id; no Form 1 and no name match was used.
+        fileNumber: null,
+        tokensMatched: null,
+        candidates: 1,
+      },
+    ]);
+    // An empty API list is no evidence: the name path proposes for that committee.
+    expect(itemsOf(queue, 'C99999104').map((item) => item['method'])).toEqual([
+      'leadership_file_name',
+    ]);
+    // A sponsor id of no covered person proposes by id no one; the name matches no one either.
+    expect(itemsOf(queue, 'C99999109')).toEqual([]);
+    // C99999102 and the reviewed C99999107, which is counted but not queued again.
+    expect(counts.api).toBe(2);
+    expect(itemsOf(queue, 'C99999107')).toEqual([]);
+    expect(sponsorLinks().rows.some((row) => row.fec_committee_id === 'C99999102')).toBe(false);
+  });
+
+  it('without the key, a Form 1 sponsor id proposes the person with method form1 and lookupsSkipped names leadership_sponsors', async () => {
+    const { fetcher, transport, bucket } = await makeFetcher({ handler: () => ({ status: 500 }) });
+    const ctx = fixtureContext({ bucket, fetcher, now: NOW_SPONSORS });
+    const rawKey = bucketKeys.rawFecFiling(FORM1_COMMITTEE, FORM1_FILE);
+    await bucket.putBytes(
+      rawKey,
+      new Uint8Array(readFileSync(join(FORM1_DIR, 'form1-2054068.fec'))),
+      'text/plain',
+    );
+    const split = unlinkedOf([FORM1_PAC], [GAMMA]);
+    expect(split.unlinked).toContain(FORM1_COMMITTEE);
+    const evidence = await gatherSponsorEvidence(ctx, {
+      cycles: [2026],
+      unlinked: new Map([[2026, split.unlinked]]),
+      log: [
+        {
+          committeeId: FORM1_COMMITTEE,
+          fileNumber: FORM1_FILE,
+          form: 'F1A',
+          reportType: null,
+          coverageFrom: null,
+          coverageThrough: null,
+          filedOn: '2026-12-03',
+          seenAt: '2026-12-03T12:00:00.000Z',
+        },
+      ],
+    });
+    expect(evidence.api).toBeNull();
+    expect(evidence.lookupsSkipped).toEqual(['leadership_sponsors']);
+    expect(evidence.form1).toEqual(
+      new Map([[FORM1_COMMITTEE, { candidateId: FORM1_SPONSOR, fileNumber: FORM1_FILE }]]),
+    );
+    // No request at all: no OpenFEC call without the key, and the Form 1 came from the stored object.
+    expect(transport.requests).toEqual([]);
+    expect(transport.pages('api.open.fec.gov')).toEqual([]);
+    // The raw filing is deleted once read.
+    expect(await bucket.getBytes(rawKey)).toBeNull();
+
+    const built = sponsorLinks();
+    const { queue, counts } = proposeSponsors({
+      cycle: 2026,
+      leadership: SPONSORS.leadership,
+      ccl: SPONSORS.ccl,
+      cm: cmMap([FORM1_PAC]),
+      covered: [...sponsorCoveredPersons(SPONSORS.legislators, [], built.rows), GAMMA],
+      apiSponsors: null,
+      form1Sponsors: evidence.form1,
+      links: SPONSORS.links,
+      existing: built.rows,
+    });
+    expect(itemsOf(queue, FORM1_COMMITTEE)).toEqual([
+      {
+        personKey: GAMMA.personKey,
+        candidateId: FORM1_SPONSOR,
+        method: 'form1',
+        fileNumber: FORM1_FILE,
+        tokensMatched: null,
+        candidates: 1,
+      },
+    ]);
+    expect(counts.form1).toBe(1);
+  });
+
+  it("without the key or a Form 1, a sponsor name whose tokens include every token of one member's name proposes that member with method leadership_file_name; two members matched are both queued and counted ambiguous", () => {
+    const { queue, counts } = propose();
+    expect(itemsOf(queue, 'C99999104')).toEqual([
+      {
+        personKey: ALPHA,
+        candidateId: null,
+        method: 'leadership_file_name',
+        fileNumber: null,
+        tokensMatched: 2,
+        candidates: 1,
+      },
+    ]);
+    expect(itemsOf(queue, 'C99999105')).toEqual(
+      [ALPHA, BETA].map((personKey) => ({
+        personKey,
+        candidateId: null,
+        method: 'leadership_file_name',
+        fileNumber: null,
+        tokensMatched: 2,
+        candidates: 2,
+      })),
+    );
+    // Without the API, the API's committee is matched by its sponsor name.
+    expect(itemsOf(queue, 'C99999102').map((item) => [item['personKey'], item['method']])).toEqual([
+      [BETA, 'leadership_file_name'],
+    ]);
+    // No sponsor name, no Form 1: nothing is proposed.
+    for (const committeeId of ['C99999103', 'C99999106', 'C99999109']) {
+      expect(itemsOf(queue, committeeId)).toEqual([]);
+    }
+    expect(counts).toEqual({
+      leadershipPacs: 9,
+      linkedByCcl: 1,
+      api: 0,
+      form1: 0,
+      name: 5,
+      none: 3,
+      ambiguous: 1,
+    });
+    expect(queue.every((item) => item.kind === 'leadership_sponsor' && item.cycle === 2026)).toBe(
+      true,
+    );
+  });
+
+  it('a reviewed links.yaml entry with link_kind leadership_pac writes a fec_committee row with designation D, method admin and reviewed_on its decided_on, and the proposal is not queued again', () => {
+    const rows = sponsorLinks().rows.filter((row) => row.fec_committee_id === 'C99999107');
+    expect(rows).toEqual([
+      expect.objectContaining({
+        person_key: BETA,
+        cycle: 2026,
+        filer_kind: 'fec_committee',
+        fec_candidate_id: 'S6ZZ00002',
+        fec_committee_type: 'Q',
+        fec_designation: 'D',
+        link_kind: 'leadership_pac',
+        campaign_group: null,
+        method: 'admin',
+        reviewed_on: '2026-12-01',
+      }),
+    ]);
+    expect(itemsOf(propose().queue, 'C99999107')).toEqual([]);
+    // Without the entry the same committee is only proposed, and no row is written.
+    const unreviewed = SPONSORS.links.filter((entry) => entry.fec_committee_id !== 'C99999107');
+    expect(sponsorLinks(unreviewed).rows.some((row) => row.fec_committee_id === 'C99999107')).toBe(
+      false,
+    );
+    expect(
+      itemsOf(propose({}, unreviewed).queue, 'C99999107').map((item) => item['personKey']),
+    ).toEqual([BETA]);
+  });
+
+  it('a no_link entry stops the proposal from being queued', () => {
+    expect(itemsOf(propose().queue, 'C99999108')).toEqual([]);
+    const without = SPONSORS.links.filter((entry) => entry.decision !== 'no_link');
+    expect(
+      itemsOf(propose({}, without).queue, 'C99999108').map((item) => item['personKey']),
+    ).toEqual([ALPHA]);
+    for (const links of [SPONSORS.links, without]) {
+      expect(sponsorLinks(links).rows.some((row) => row.fec_committee_id === 'C99999108')).toBe(
+        false,
+      );
+    }
+  });
+
+  it("every queue item's evidence holds ids, codes and counts only", () => {
+    const queues = [
+      propose().queue,
+      propose({ apiSponsors: new Map([['C99999102', ['S6ZZ00002']]]) }).queue,
+      propose({
+        cm: cmMap([FORM1_PAC]),
+        covered: [...sponsorCoveredPersons(SPONSORS.legislators, [], sponsorLinks().rows), GAMMA],
+        form1Sponsors: new Map([
+          [FORM1_COMMITTEE, { candidateId: FORM1_SPONSOR, fileNumber: FORM1_FILE }],
+        ]),
+      }).queue,
+    ];
+    const items = queues.flat();
+    expect(new Set(items.map((item) => item.evidence['method']))).toEqual(
+      new Set(['api', 'form1', 'leadership_file_name']),
+    );
+    for (const item of items) {
+      expect(Object.keys(item.evidence).sort()).toEqual(
+        ['candidateId', 'candidates', 'fileNumber', 'method', 'tokensMatched'].sort(),
+      );
+      for (const value of Object.values(item.evidence)) {
+        expect(value === null || typeof value === 'number' || typeof value === 'string').toBe(true);
+      }
+    }
+    // No sponsor name, nor any token of one, is serialised.
+    const text = JSON.stringify(items);
+    for (const token of ['FIXTURE', 'ALPHA', 'BETA', 'GAMMA', 'MISSION FIRST']) {
+      expect(text).not.toContain(token);
+    }
   });
 });

@@ -125,3 +125,226 @@
   label_field: CITYCOUNCIL_ID
   label_prefix: 'District '
   format: geojson
+- key: mt-butte-silver-bow-commissioner-districts
+  place_geoid: '3011390'
+  url: https://services.arcgis.com/fx7Bgf8S8sf5BcNs/arcgis/rest/services/Commissioner_Districts/FeatureServer/0/query?where=1%3D1&outFields=District&f=geojson
+  publisher: 'Butte-Silver Bow'
+  licence_text: 'No licence is stated on the layer or its ArcGIS Online item "COMMISSIONER DISTRICTS" (licenseInfo null, accessInformation empty), owned by the government''s own GIS account BSB_GIS; the publisher is Butte-Silver Bow itself.'
+  retrieved_on: 2026-12-08
+  label_field: District
+  label_prefix: 'Butte-Silver Bow Commissioner District '
+  format: geojson
+- key: co-denver-council-districts
+  place_geoid: '0820000'
+  url: https://services1.arcgis.com/zdB7qR0BtYrg0Xpl/arcgis/rest/services/ODC_ADMN_COUNCILDIST_A/FeatureServer/3/query?where=DIST_NUM%20IS%20NOT%20NULL&outFields=DIST_NUM&f=geojson
+  publisher: 'City and County of Denver'
+  licence_text: "USE CONSTRAINTS — The City and County of Denver is not responsible and shall not be liable to any user or recipient for damages of any kind arising out of the use of data or information provided by the City and County of Denver, including the installation of the data or information, its use, or the results obtained from its use. ANY DATA OR INFORMATION PROVIDED BY THE City and County of Denver IS PROVIDED AS IS WITHOUT WARRANTY OF ANY KIND, EITHER EXPRESSED OR IMPLIED, AND THE RECIPIENT HEREBY WAIVES ANY AND ALL SUCH WARRANTIES, INCLUDING, BUT NOT LIMITED TO, ANY WARANTY AS TO THE ACCURACY OR COMPLETENESS OF THE INFORMATION AND THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE. Data or information provided by the City and County of Denver shall be used and relied upon only at the user's sole risk, and the user agrees to indemnify and hold harmless the City and County of Denver, its officials, officers and employees from any liability arising out of the use, reproduction or dissemination of the data/information provided. NOT FOR ENGINEERING PURPOSES."
+  retrieved_on: 2026-12-08
+  label_field: DIST_NUM
+  label_prefix: 'District '
+  format: geojson
+- key: pa-philadelphia-council-districts
+  place_geoid: '4260000'
+  url: https://services.arcgis.com/fLeGjb7u4uXqeF9q/arcgis/rest/services/Council_Districts_2024/FeatureServer/0/query?where=1%3D1&outFields=*&f=geojson
+  publisher: 'City of Philadelphia'
+  licence_text: 'The City of Philadelphia makes no representation about the accuracy of any specific information in this GIS data and is provided “as is” and without Warranty of any kind. Boundaries are self-reported. The user of this data will assume complete responsibility for any and all occurrences resulting from its use or display and will hold the City of Philadelphia harmless from any and all claims, demands, liabilities, obligations, damages, suits, judgments or settlements, including reasonable costs and attorneys’ fees that arise from use of this data.'
+  retrieved_on: 2026-12-08
+  label_field: district
+  label_prefix: 'District '
+  format: geojson
+- key: dc-washington-wards
+  place_geoid: '1150000'
+  url: https://maps2.dcgis.dc.gov/dcgis/rest/services/DCGIS_DATA/Administrative_Other_Boundaries_WebMercator/MapServer/53/query?where=1%3D1&outFields=NAME&f=geojson
+  publisher: 'District of Columbia Office of Planning'
+  licence_text: 'This work is licensed under a Creative Commons Attribution 4.0 International License.'
+  retrieved_on: 2026-12-08
+  label_field: NAME
+  format: geojson
+- key: nm-albuquerque-council-districts
+  place_geoid: '3502000'
+  url: https://coageo.cabq.gov/cabqgeo/rest/services/agis/City_Council_Districts/FeatureServer/0/query?where=1%3D1&outFields=DISTRICTNUMBER&f=geojson
+  publisher: 'City of Albuquerque'
+  licence_text: 'No licence is stated on the layer or its feature service, whose copyright text reads "AGIS Division, Planning Department, City of Albuquerque" and whose description reads "Current Albuquerque City Council Districts"; published by the City of Albuquerque on its own GIS server.'
+  retrieved_on: 2026-12-09
+  label_field: DISTRICTNUMBER
+  label_prefix: 'District '
+  format: geojson
+- key: nm-las-cruces-council-districts
+  place_geoid: '3539380'
+  url: https://maps.las-cruces.org/gis/rest/services/Community_gis_app/FeatureServer/7/query?where=1%3D1&outFields=DISTRICTID&f=geojson
+  publisher: 'City of Las Cruces'
+  licence_text: 'The City of Las Cruces Enterprise GIS makes no representation of any kind, including, but not limited to, warranties of merchantability or fitness for a particular purpose or use, nor are any such warranties to be implied with respect to the accuracy information/data presented on this map. Transfer, copies and/or use of information in this solution without the presentation of this disclaimer is prohibited.'
+  retrieved_on: 2026-12-09
+  label_field: DISTRICTID
+  label_prefix: 'District '
+  format: geojson
+- key: nm-rio-rancho-council-districts
+  place_geoid: '3563460'
+  url: https://services2.arcgis.com/KQGAxSQd2SGmmuxN/arcgis/rest/services/E1_Districts_for_Lookup/FeatureServer/1/query?where=1%3D1&outFields=DISTRICT&f=geojson
+  publisher: 'City of Rio Rancho'
+  licence_text: 'No licence is stated on the layer, its feature service or its ArcGIS Online item ("E1 Districts for Lookup", owner CoRRGIS: "This feature layer is currently used on the Council District Lookup Map on the CoRRGIS Map Gallery."); published by the City of Rio Rancho in its own ArcGIS organisation.'
+  retrieved_on: 2026-12-09
+  label_field: DISTRICT
+  label_prefix: 'District '
+  format: geojson
+- key: md-baltimore-council-districts
+  place_geoid: '2404000'
+  url: https://services1.arcgis.com/UWYHeuuJISiGmgXx/ArcGIS/rest/services/Baltimore_City_Council_Districts_UPDATED_04302026_USE_THIS_LAYER/FeatureServer/0/query?where=1%3D1&outFields=AREA_NAME&f=geojson
+  publisher: 'Baltimore City'
+  licence_text: 'No licence is stated on the layer or its feature service (description and copyright text empty); published by Baltimore City in its own ArcGIS Online organisation (named Baltimore City), whose service list names this layer Baltimore_City_Council_Districts_UPDATED_04302026_USE_THIS_LAYER.'
+  retrieved_on: 2026-12-10
+  label_field: AREA_NAME
+  label_prefix: 'District '
+  format: geojson
+- key: md-bowie-council-districts
+  place_geoid: '2408775'
+  url: https://gis.cityofbowie.org/arcgis/rest/services/City_Elections/City_Elections/MapServer/1/query?where=1%3D1&outFields=DISTRICT_NUMBER&f=geojson
+  publisher: 'City of Bowie'
+  licence_text: 'No licence is stated; the layer''s copyright text reads "City of Bowie", and the City serves it on its own GIS server (City_Elections map service, layer City Council Districts).'
+  retrieved_on: 2026-12-10
+  label_field: DISTRICT_NUMBER
+  label_prefix: 'District '
+  format: geojson
+- key: ma-boston-council-districts
+  place_geoid: '2507000'
+  url: https://services.arcgis.com/sFnw0xNflSi8J0uh/arcgis/rest/services/CityCouncilDistricts_2023_5_25/FeatureServer/0/query?where=1%3D1&outFields=*&f=geojson
+  publisher: 'City of Boston'
+  licence_text: 'All documents, files or other data accessible on or through this "web site" (this term includes, but is not limited to, this page, linked pages and subpages) ArcGIS Online, the City of Boston (COB) are provided solely as a courtesy to facilitate public access to information. The COB attempts to provide current and accurate information on this web site but cannot guarantee so. The COB provides such documents, files or other data "as is" without any warranty of any kind, expressed or implied. This data is made available under the Public Domain Dedication and License v1.0 whose full text can be found at: https://www.opendatacommons.org/licenses/pddl/1.0/'
+  retrieved_on: 2026-12-09
+  label_field: LONGNAME
+  format: geojson
+- key: ma-worcester-council-districts
+  place_geoid: '2582000'
+  url: https://services1.arcgis.com/j8dqo2DJE7mVUBU1/arcgis/rest/services/Council_Districts_2026/FeatureServer/0/query?where=1%3D1&outFields=*&f=geojson
+  publisher: 'City of Worcester'
+  licence_text: 'Considerable effort has been made to ensure the accuracy, correctness and timeliness of data presented; however, this information is only as accurate as its sources and may not reflect the most current information. The City of Worcester, MA assumes no liability for any errors, omissions or inaccuracies and makes no warranty, representation or guaranty of any kind, express or implied, as to the content or for any decisions made or actions taken or not taken by the user based upon any information provided with the data. The data can be freely distributed as long as the metadata entry is not modified or deleted. Any data derived from the data must acknowledge the City of Worcester, MA in its metadata.'
+  retrieved_on: 2026-12-09
+  label_field: Council_District_Text
+  label_prefix: 'District '
+  format: geojson
+- key: id-boise-council-districts
+  place_geoid: '1608830'
+  url: https://services1.arcgis.com/WHM6qC35aMtyAAlN/arcgis/rest/services/BoiseCityCouncilDistricts/FeatureServer/0/query?where=1%3D1&outFields=*&f=geojson
+  publisher: 'City of Boise'
+  licence_text: 'Every effort is made to keep data accurate and current as possible. However, the presence of errors or out of date information is unavoidable. Neither the City of Boise nor any of its officials and employees makes any warranty of any kind for this information, express or implied, including but not limited to any warranties of merchantability or fitness for a particular purpose, nor shall the distribution of this information constitute any warranty. The information on this web site will change over time without notice. The City of Boise and its officials and employees assume no responsibility or legal liability for the accuracy, completeness, reliability, timeliness, or usefulness of any information available on this web site nor do they represent that the use of any information will not infringe privately owned rights.'
+  retrieved_on: 2026-12-10
+  label_field: DistrictID
+  label_prefix: 'District '
+  format: geojson
+- key: mo-st-louis-wards
+  place_geoid: '2965000'
+  url: https://maps8.stlouis-mo.gov/arcgis/rest/services/WARDS/Wards_2020/MapServer/0/query?where=1%3D1&outFields=WARD&f=geojson
+  publisher: 'City of St. Louis'
+  licence_text: 'No licence is stated on the layer, its map service or the City''s Ward Boundaries dataset page (https://www.stlouis-mo.gov/data/datasets/dataset.cfm?id=131), which lists the 2020 Wards REST Service and reads "2020 City of St. Louis Wards. Representation based on new ward boundaries will begin after the aldermanic general election on April 4, 2023."; published by the City of St. Louis on its own map server.'
+  retrieved_on: 2026-12-09
+  label_field: WARD
+  label_prefix: 'Ward '
+  format: geojson
+- key: ny-nyc-council-districts
+  place_geoid: '3651000'
+  url: https://services5.arcgis.com/GfwWNkhOj9bNBqoJ/arcgis/rest/services/NYC_City_Council_Districts/FeatureServer/0/query?where=1%3D1&outFields=CounDist&f=geojson
+  publisher: 'New York City Department of City Planning'
+  licence_text: 'This dataset is being provided by the Department of City Planning (DCP) on DCP’s website for informational purposes only. DCP does not warranty the completeness, accuracy, content, or fitness for any particular purpose or use of the dataset, nor are any such warranties to be implied or inferred with respect to the dataset as furnished on the website. DCP and the City are not liable for any deficiencies in the completeness, accuracy, content, or fitness for any particular purpose or use the dataset, or applications utilizing the dataset, provided by any third party.'
+  retrieved_on: 2026-12-09
+  label_field: CounDist
+  label_prefix: 'District '
+  format: geojson
+- key: ny-yonkers-council-districts
+  place_geoid: '3684000'
+  url: https://services1.arcgis.com/gBhxGcfCoIWU5257/arcgis/rest/services/Yonkers_City_Council_Districts/FeatureServer/0/query?where=1%3D1&outFields=DISTRICT&f=geojson
+  publisher: 'City of Yonkers'
+  licence_text: 'No licence is stated on the layer or its ArcGIS Online item "Yonkers City Council Districts" (licenseInfo, accessInformation and description empty), owned by an account of the ArcGIS organisation named City of Yonkers; the publisher is the City of Yonkers itself.'
+  retrieved_on: 2026-12-09
+  label_field: DISTRICT
+  label_prefix: 'District '
+  format: geojson
+- key: ga-atlanta-council-districts
+  place_geoid: '1304000'
+  url: https://services1.arcgis.com/a0b6GuyTJaCYvfET/arcgis/rest/services/Geopolitical_Area/FeatureServer/3/query?where=1%3D1&outFields=*&f=geojson
+  publisher: 'City of Atlanta'
+  licence_text: 'No licence is stated on the layer, its map service (copyrightText empty) or its ArcGIS Online item "Geopolitical Area" (licenseInfo and accessInformation empty, snippet "Copy of DCPs Geopolitical Area."), owned by the account gismanager_COADWM of the organisation "City of Atlanta - Department of Watershed Management"; the publisher is the City of Atlanta itself.'
+  retrieved_on: 2026-12-13
+  label_field: NAME
+  label_prefix: 'District '
+  format: geojson
+- key: ia-des-moines-council-wards
+  place_geoid: '1921000'
+  url: https://services.arcgis.com/HT7H9QGiZQoRJDpJ/arcgis/rest/services/Wards_view/FeatureServer/0/query?where=1%3D1&outFields=WardNbr&f=geojson
+  publisher: 'City of Des Moines'
+  licence_text: '© Copyright City of Des Moines, Iowa 2025. All rights reserved. Disclaimer: The data is provided for reference only. There is no guarantee or warranty concerning the accuracy of the data and the City assumes no liability for its accuracy. Users should be aware that temporal changes may have occurred since these data were collected and that some parts of these data may no longer represent actual conditions. The user should verify elevation data with official licensed surveyor data.'
+  retrieved_on: 2026-12-14
+  label_field: WardNbr
+  label_prefix: 'Ward '
+  format: geojson
+- key: nv-las-vegas-council-wards
+  place_geoid: '3240000'
+  url: https://services1.arcgis.com/F1v0ufATbBQScMtY/arcgis/rest/services/Council_Wards/FeatureServer/337/query?where=WARD%3C%3E%270%27&outFields=WARD&f=geojson
+  publisher: 'City of Las Vegas'
+  licence_text: 'The City of Las Vegas makes no warranty, representation or guarantee of any kind regarding either any maps or other information provided herein or the other sources of such maps or other information. Although best efforts were made to ensure the accuracy of the data provided regardless of the cause of such or for any decision made, action taken, or action not taken by the user in reliance upon any maps or information provided herein.'
+  retrieved_on: 2026-12-14
+  label_field: WARD
+  label_prefix: 'Ward '
+  format: geojson
+- key: nv-henderson-council-wards
+  place_geoid: '3231900'
+  url: https://maps.clarkcountynv.gov/arcgis/rest/services/OpenData/PoliticalBoundaries/MapServer/5/query?where=PLACE%3D60%20AND%20WARD%3E0&outFields=WARD&f=geojson
+  publisher: 'Clark County, Nevada'
+  licence_text: 'ALL MAPS AND DATA ARE PROVIDED WITHOUT WARRANTY OF ANY KIND, EXPRESSED OR IMPLIED.'
+  retrieved_on: 2026-12-14
+  label_field: WARD
+  label_prefix: 'Ward '
+  format: geojson
+- key: nv-north-las-vegas-council-wards
+  place_geoid: '3251800'
+  url: https://maps.clarkcountynv.gov/arcgis/rest/services/OpenData/PoliticalBoundaries/MapServer/5/query?where=PLACE%3D80%20AND%20WARD%3E0&outFields=WARD&f=geojson
+  publisher: 'Clark County, Nevada'
+  licence_text: 'ALL MAPS AND DATA ARE PROVIDED WITHOUT WARRANTY OF ANY KIND, EXPRESSED OR IMPLIED.'
+  retrieved_on: 2026-12-14
+  label_field: WARD
+  label_prefix: 'Ward '
+  format: geojson
+- key: az-phoenix-council-districts
+  place_geoid: '0455000'
+  url: https://maps.phoenix.gov/pub/rest/services/Public/Council_Districts/MapServer/0/query?where=1%3D1&outFields=DISTRICT&f=geojson
+  publisher: 'City of Phoenix'
+  licence_text: 'No licence is stated on the layer or its map service; the City of Phoenix serves it on its own map server (maps.phoenix.gov, Public/Council_Districts, layer "Council Districts and Members"), whose description reads "PURPOSE - Phoenix council district boundaries, council members and council district outlines are shown for use either individually or together in any combination to provide the best readability when used with different basemaps or aerial photos. SOURCE - Phoenix city ordinances, dedications, surveys."'
+  retrieved_on: 2026-12-13
+  label_field: DISTRICT
+  label_prefix: 'District '
+  format: geojson
+- key: az-tucson-wards
+  place_geoid: '0477000'
+  url: https://services3.arcgis.com/9coHY2fvuFjG9HQX/arcgis/rest/services/COTWards_HFL/FeatureServer/6/query?where=1%3D1&outFields=WARD&f=geojson
+  publisher: 'City of Tucson'
+  licence_text: 'The City of Tucson provides the data for use "as is." The areas depicted by this feature class are approximate, and are not accurate to surveying or engineering standards. The maps shown here are for illustration purposes only and are not suitable for site-specific decision making. Information found here should not be used for making financial or any other commitments. The City of Tucson provides this information with the understanding that it is not guaranteed to be accurate, correct or complete and conclusions drawn from such information are the responsibility of the user. While every effort has been made to ensure the accuracy, correctness and timeliness of materials presented, the City of Tucson assumes no responsibility for errors or omissions, even if The City of Tucson is advised of the possibility of such damage.'
+  retrieved_on: 2026-12-13
+  label_field: WARD
+  label_prefix: 'Ward '
+  format: geojson
+- key: az-mesa-council-districts
+  place_geoid: '0446000'
+  url: https://data.mesaaz.gov/resource/5vaz-jjz4.geojson
+  publisher: 'City of Mesa'
+  licence_text: 'The City of Mesa makes no claims concerning the accuracy of the data provided nor assumes any liability resulting from the use of the information herein. The data provided is the property of the City of Mesa. Refer to the City of Mesa’s Open Data Terms of Use License Agreement under Terms of Use at https://data.mesaaz.gov/ for use limitations. (Terms of Use: "Subject to the terms of this agreement, the City grants to the Licensed User a non-exclusive license to use the Data.")'
+  retrieved_on: 2026-12-13
+  label_field: district
+  label_prefix: 'District '
+  format: geojson
+- key: sc-charleston-council-districts
+  place_geoid: '4513330'
+  url: https://services2.arcgis.com/tQaXW7Zb1Vphzvgd/arcgis/rest/services/City_Council_Districts/FeatureServer/0/query?where=1%3D1&outFields=DIST_ID&f=geojson
+  publisher: 'City of Charleston'
+  licence_text: 'The City of Charleston makes no warranty, representation, or guarantee as to the content, sequence, accuracy, timeliness, or completeness of any information provided herein or derived from the mapping data for any reason. The City of Charleston explicity disclaims any representations and warranties, including, without limitation, the implied warranties of merchantability and fitness for a particular purpose. The user knowingly waives any and all claims for damages against any and all of the entities comprising the City of Charleston that may arise from the mapping data.'
+  retrieved_on: 2026-12-14
+  label_field: DIST_ID
+  label_prefix: 'District '
+  format: geojson
+- key: sc-north-charleston-council-districts
+  place_geoid: '4550875'
+  url: https://services3.arcgis.com/BLrzoqoB28p9t3a7/arcgis/rest/services/Council_Districts/FeatureServer/0/query?where=1%3D1&outFields=DISTRICT&f=geojson
+  publisher: 'City of North Charleston'
+  licence_text: 'The City does not warranty the completeness, accuracy, content or fitness for any particular purpose or use of any public data set made available on the GIS portal, nor are any such warranties to be implied or inferred with respect to the public data sets furnished therein. The City is not liable for any deficiencies in the completeness, accuracy, content or fitness for any particular purpose or use of any public data set, or application utilizing such data set, provided by any third party.'
+  retrieved_on: 2026-12-14
+  label_field: DISTRICT
+  label_prefix: 'District '
+  format: geojson

@@ -2,27 +2,46 @@ import { illustrationFor } from '@citizenrun/cards';
 import {
   daysUntil,
   formatDate,
-  formatInstant,
   formatLocalTime,
   localDateTimeIn,
+  relativeAge,
 } from '@citizenrun/shared';
-import type { ErrorCode, TFunction, UserSummary } from '@citizenrun/shared';
+import type { ErrorCode, NotificationView, TFunction, UserSummary } from '@citizenrun/shared';
 import { createElement } from 'react';
 
+import type { FollowButtonProps } from '@/ui/components/follow-button';
 import type { NotificationRowProps } from '@/ui/components/notification-row';
 
 import type { ActivityRow } from '../view-models/activity.types';
 
 import { RichSentence, markName, splitMarked } from './rich-sentence';
 
-export type ActivityRowCtx = { locale: string; now: Date; zone: string };
+export type ActivityRowCtx = {
+  locale: string;
+  now: Date;
+  zone: string;
+  /** The address an appeal is sent to; null while there is none (OI-support-email). */
+  supportEmail: string | null;
+};
+
+/**
+ * One row as the screen draws it: C-NotificationRow's props without its action, and the Follow of
+ * a single new follower, which the screen draws as the row's action.
+ */
+export type ActivityRowProps = Omit<NotificationRowProps, 'testID' | 'action'> & {
+  followBack: Pick<FollowButtonProps, 'following' | 'onToggle' | 'subject' | 'itemKey'> | null;
+};
 
 type Leading = NotificationRowProps['leading'];
 type Sentence = Pick<NotificationRowProps, 'text' | 'accessibleText'>;
+type Parts = Sentence & { leading: Leading };
+type Notice = Extract<NotificationView, { type: 'account_notice' }>;
 
 const YEAR_LENGTH = 4;
 /** How many people a row's leading element draws. */
 const MOST_FACES = 2;
+/** A handle as it is written. */
+const AT = '@';
 
 /** The sentence of an error code; the one code whose sentence holds a date this screen does not have reads the generic sentence. */
 export function errorSentence(code: ErrorCode, t: TFunction): string {
@@ -35,12 +54,17 @@ function plain(value: string): string {
 
 /**
  * One sentence from one key, said twice: once with its names marked, drawn with the names in the
- * strong face, and once with them plain, for the accessible name.
+ * strong face, and once with them plain, for the accessible name. Words quoted `under` it stand on
+ * a line of their own after it, and follow it in the name.
  */
-function sentence(say: (name: (value: string) => string) => string): Sentence {
+function sentence(
+  say: (name: (value: string) => string) => string,
+  under: string | null = null,
+): Sentence {
+  const quoted = under === null || under === '' ? null : under;
   return {
-    text: createElement(RichSentence, { parts: splitMarked(say(markName)) }),
-    accessibleText: say(plain),
+    text: createElement(RichSentence, { parts: splitMarked(say(markName)), under: quoted }),
+    accessibleText: quoted === null ? say(plain) : `${say(plain)} ${quoted}`,
   };
 }
 
@@ -50,6 +74,26 @@ function face(user: UserSummary): Extract<Leading, { kind: 'avatar' }> {
     image: user.avatar === null ? null : { key: user.avatar.key, url: user.avatar.url },
     name: user.name,
     handle: user.handle,
+  };
+}
+
+/**
+ * The people a row is about, before its sentence: the newest alone, or the two newest overlapped
+ * where the row stands for two or more. Null where nobody is left to show.
+ */
+function faces(n: NotificationView): { leading: Leading; actor: string; others: number } | null {
+  const [first, second] = n.actors;
+  if (first === undefined) {
+    return null;
+  }
+  return {
+    leading:
+      n.actorCount >= MOST_FACES && second !== undefined
+        ? { kind: 'avatars', people: [face(first), face(second)] }
+        : face(first),
+    actor: AT + first.handle,
+    // The people the sentence counts beside the one it names.
+    others: Math.max(0, n.actorCount - 1),
   };
 }
 
@@ -63,27 +107,142 @@ function closingDate(date: string, zone: string | null, ctx: ActivityRowCtx): st
   );
 }
 
+/** The sentence of a notice about the account; null for a notice this build does not draw. */
+function noticeSentence(n: Notice, t: TFunction, ctx: ActivityRowCtx): Sentence | null {
+  switch (n.notice) {
+    case 'suspended': {
+      const { supportEmail } = ctx;
+      // With nowhere to appeal to, the row says what the suspension means and names no address.
+      if (supportEmail === null || supportEmail === '') {
+        return sentence(() => t('system:suspended.banner'));
+      }
+      // The row carries no reason, so it gives none.
+      return sentence(() => t('notifications:accountNotice.suspendedOther', { supportEmail }));
+    }
+    case 'restored':
+      return sentence(() => t('notifications:accountNotice.restored'));
+    case 'content_removed':
+      switch (n.subjectType) {
+        case 'post':
+          return sentence(() => t('notifications:accountNotice.removedPost'));
+        case 'comment':
+          return sentence(() => t('notifications:accountNotice.removedComment'));
+        case 'declaration':
+          return sentence(() => t('notifications:accountNotice.removedDeclaration'));
+        case 'user':
+        case 'export':
+        case 'person':
+          return null;
+        default:
+          return null;
+      }
+    case 'post_failed':
+      return sentence(() => t('notifications:accountNotice.postFailed'));
+    case 'profile_reset':
+      return sentence(() => t('notifications:accountNotice.profileReset'));
+    case 'export_ready':
+      return sentence(() => t('notifications:accountNotice.exportReady'));
+    case 'links_approved':
+    case 'links_rejected':
+      return null;
+    default:
+      // A notice this build does not know is not drawn.
+      return null;
+  }
+}
+
 /** What stands before the sentence and the sentence itself; null for a row this build does not draw. */
-function partsOf(
-  row: ActivityRow,
-  t: TFunction,
-  ctx: ActivityRowCtx,
-): (Sentence & { leading: Leading }) | null {
+function partsOf(row: ActivityRow, t: TFunction, ctx: ActivityRowCtx): Parts | null {
   const n = row.notification;
   switch (n.type) {
-    case 'public_declaration': {
-      const [first] = n.actors;
-      if (first === undefined) {
+    case 'like': {
+      const who = faces(n);
+      if (who === null) {
         return null;
       }
-      const actor = `@${first.handle}`;
-      const { title } = n.office;
-      const [, second] = n.actors;
+      const { actor, others } = who;
       return {
-        leading:
-          n.actorCount >= MOST_FACES && second !== undefined
-            ? { kind: 'avatars', people: [face(first), face(second)] }
-            : face(first),
+        leading: who.leading,
+        ...(others === 0
+          ? sentence((name) => t('notifications:like.single', { actor: name(actor) }))
+          : sentence((name) =>
+              t('notifications:like.grouped', { actor: name(actor), count: others }),
+            )),
+      };
+    }
+    case 'comment': {
+      const who = faces(n);
+      if (who === null) {
+        return null;
+      }
+      const { actor, others } = who;
+      const { excerpt } = n.comment;
+      return {
+        leading: who.leading,
+        ...(others === 0
+          ? sentence((name) => t('notifications:comment.single', { actor: name(actor) }), excerpt)
+          : sentence(
+              (name) => t('notifications:comment.grouped', { actor: name(actor), count: others }),
+              excerpt,
+            )),
+      };
+    }
+    case 'reply': {
+      const who = faces(n);
+      if (who === null) {
+        return null;
+      }
+      const { actor, others } = who;
+      const { excerpt } = n.comment;
+      return {
+        leading: who.leading,
+        ...(others === 0
+          ? sentence((name) => t('notifications:reply.single', { actor: name(actor) }), excerpt)
+          : sentence(
+              (name) => t('notifications:reply.grouped', { actor: name(actor), count: others }),
+              excerpt,
+            )),
+      };
+    }
+    case 'follow': {
+      const who = faces(n);
+      if (who === null) {
+        return null;
+      }
+      const { actor, others } = who;
+      return {
+        leading: who.leading,
+        ...(others === 0
+          ? sentence((name) => t('notifications:follow.single', { actor: name(actor) }))
+          : sentence((name) =>
+              t('notifications:follow.grouped', { actor: name(actor), count: others }),
+            )),
+      };
+    }
+    case 'tag': {
+      const who = faces(n);
+      if (who === null) {
+        return null;
+      }
+      const { actor, others } = who;
+      return {
+        leading: who.leading,
+        ...(others === 0
+          ? sentence((name) => t('notifications:tag.single', { actor: name(actor) }))
+          : sentence((name) =>
+              t('notifications:tag.grouped', { actor: name(actor), count: others }),
+            )),
+      };
+    }
+    case 'public_declaration': {
+      const who = faces(n);
+      if (who === null) {
+        return null;
+      }
+      const { actor } = who;
+      const { title } = n.office;
+      return {
+        leading: who.leading,
         ...sentence((name) =>
           t('notifications:publicDeclaration.single', { actor: name(actor), office: name(title) }),
         ),
@@ -129,30 +288,47 @@ function partsOf(
         ...sentence((name) => t('notifications:deadlineChanged.body', { office: name(title) })),
       };
     }
-    case 'account_notice':
-      if (n.notice !== 'export_ready') {
-        return null;
+    case 'report_outcome': {
+      const leading: Leading = { kind: 'icon', icon: 'report' };
+      switch (n.outcome) {
+        case 'actioned':
+          return { leading, ...sentence(() => t('notifications:reportOutcome.actioned')) };
+        case 'dismissed':
+          return { leading, ...sentence(() => t('notifications:reportOutcome.dismissed')) };
+        default:
+          // An outcome this build does not know is not drawn.
+          return null;
       }
-      return {
-        leading: { kind: 'icon', icon: 'info' },
-        ...sentence(() => t('notifications:accountNotice.exportReady')),
-      };
-    case 'like':
-    case 'comment':
-    case 'reply':
+    }
+    case 'account_notice': {
+      const said = noticeSentence(n, t, ctx);
+      return said === null ? null : { leading: { kind: 'icon', icon: 'info' }, ...said };
+    }
     case 'repost':
-    case 'follow':
-    case 'tag':
     case 'help_offer':
     case 'new_filing':
     case 'claim_prompt':
     case 'claim_decision':
-    case 'report_outcome':
       return null;
     default:
       // A kind this build does not know is not drawn.
       return null;
   }
+}
+
+/** Follow back, where the row offers it: named by the follower, and stamped once for each press. */
+function followBackOf(row: ActivityRow): ActivityRowProps['followBack'] {
+  const { action, notification } = row;
+  const [actor] = notification.actors;
+  if (action?.kind !== 'follow' || actor === undefined) {
+    return null;
+  }
+  return {
+    following: action.following,
+    onToggle: action.onToggle,
+    subject: actor.name ?? AT + actor.handle,
+    itemKey: `user:${actor.id}`,
+  };
 }
 
 /**
@@ -165,23 +341,18 @@ export function presentActivityRow(
   t: TFunction,
   ctx: ActivityRowCtx,
   place: 'pinned' | 'day',
-): Omit<NotificationRowProps, 'testID'> | null {
+): ActivityRowProps | null {
   const parts = partsOf(row, t, ctx);
   if (parts === null) {
     return null;
   }
   return {
     ...parts,
-    // The one time of the row in the device's zone. A pinned row stands above the days, so it says its day too.
-    ageLabel: formatInstant(
-      row.notification.createdAt,
-      ctx.zone,
-      ctx.locale,
-      place === 'pinned' ? 'dateTime' : 'time',
-    ),
+    // How long ago, on no zone's clock (L-relative-age).
+    ageLabel: relativeAge(row.notification.createdAt, ctx.now, ctx.locale, t),
     unread: !row.notification.read,
     pinned: place === 'pinned',
-    action: null,
+    followBack: followBackOf(row),
     href: row.href,
     onPress: row.onOpen,
   };

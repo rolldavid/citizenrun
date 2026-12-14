@@ -9,9 +9,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRulesPart } from '@citizenrun/rules';
+import { gaRules } from '@citizenrun/rules/states/ga';
 import { gaMunicipalPart } from '@citizenrun/rules/states/ga/municipal';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
+import type { OfficeEntry } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
@@ -161,11 +164,22 @@ describe('Georgia municipal family', () => {
     expect(electionsOf(run, office?.slug ?? '')).toEqual([]);
   });
 
-  it('a consolidated government takes the placeholder for its governing body', () => {
-    // The unified government is a city unit of the base load; its charter was not read.
-    expect(rows(ATHENS_CLARKE)).toEqual([
-      ['Athens-Clarke County unified government', 'city-council', 1, true],
+  it('a consolidated government takes its charter mayor and commission', () => {
+    // The unified government is a city unit of the base load. Its charter elects a mayor at large
+    // (§ 3-101) and ten commissioners from districts (§§ 2-101, 6-201), all nonpartisan (§ 6-104).
+    const athens = 'Athens-Clarke County unified government';
+    const districts = [1, 10, 2, 3, 4, 5, 6, 7, 8, 9].map((n): Row => [
+      `${athens} Commissioner, District ${String(n)}`,
+      'city-council',
+      1,
+      false,
     ]);
+    expect(rows(ATHENS_CLARKE)).toEqual([...districts, [`${athens} Mayor`, 'mayor', 1, false]]);
+    const mayor = officeTitled(ATHENS_CLARKE, `${athens} Mayor`);
+    expect([mayor?.term_years, mayor?.partisan]).toEqual([4, false]);
+    // The charter gives no year of a first election (§§ 9-102, 9-105) and the capture holds no
+    // result, so no year is known: no election (D-923).
+    expect(electionsOf(run, mayor?.slug ?? '')).toEqual([]);
   });
 
   it('elections follow the schedules', () => {
@@ -196,5 +210,227 @@ describe('Georgia municipal family', () => {
       ['write_in', '2029-01-01', '2029-08-31', null],
     ]);
     expect(shape(at('2025-12-02'))).toEqual([]);
+  });
+});
+
+// The statute pass (D-942): the merged template, data/templates/ga/, expanded with the registered
+// module over the same saved units. The governing bodies' powers are read in the Constitution's
+// article IX (the governing authority of each municipality: zoning, taxation and the supplementary
+// powers), with the Columbus and Macon-Bibb charters for their own levies, Columbus's water fees and
+// Macon-Bibb's utility franchises; the mayors' in the consolidated charters (the veto or
+// reconsideration of ordinances, and Columbus's police). Expected values are written by hand from
+// the fragment and the quoted sections.
+type PowerRow = [power: string, relevance: number];
+
+const CONSTITUTION =
+  'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0';
+const ATHENS_CHARTER =
+  'https://library.municode.com/ga/athens-clarke_county/codes/code_of_ordinances?nodeId=PTICH';
+const COLUMBUS_CHARTER =
+  'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH';
+const MACON_CHARTER =
+  'https://library.municode.com/ga/macon-bibb_county/codes/code_of_ordinances?nodeId=PTITHCH';
+const MERGED = join(repoRoot(), 'data', 'templates', 'ga');
+
+const GOVERNING_BODY: readonly PowerRow[] = [
+  ['zoning-land-use', 3],
+  ['property-tax-levy', 2],
+  ['building-energy-codes', 2],
+  ['police-jail-budget', 2],
+  ['public-health-programs', 2],
+  ['local-transport-funding', 2],
+  ['water-supply-rates', 2],
+];
+const COLUMBUS_COUNCIL: readonly PowerRow[] = [
+  ['zoning-land-use', 3],
+  ['property-tax-levy', 3],
+  ['building-energy-codes', 2],
+  ['police-jail-budget', 2],
+  ['public-health-programs', 2],
+  ['local-transport-funding', 2],
+  ['water-supply-rates', 2],
+];
+const MACON_COMMISSION: readonly PowerRow[] = [
+  ['zoning-land-use', 3],
+  ['property-tax-levy', 3],
+  ['building-energy-codes', 2],
+  ['police-jail-budget', 2],
+  ['public-health-programs', 2],
+  ['local-transport-funding', 2],
+  ['water-supply-rates', 2],
+  ['utility-rates', 2],
+];
+
+/** Every entry of the fragment with a powers list; the Atlanta and Augusta mayors have none. */
+function expectedPowers(): Record<string, readonly PowerRow[]> {
+  const out: Record<string, readonly PowerRow[]> = {
+    'atlanta-council-president': GOVERNING_BODY,
+    'atlanta-council-post-1': GOVERNING_BODY,
+    'atlanta-council-post-2': GOVERNING_BODY,
+    'atlanta-council-post-3': GOVERNING_BODY,
+    'atlanta-council-district': GOVERNING_BODY,
+    'athens-clarke-mayor': [['zoning-land-use', 2]],
+    'athens-clarke-commission-district': GOVERNING_BODY,
+    'columbus-mayor': [
+      ['zoning-land-use', 2],
+      ['police-jail-budget', 2],
+    ],
+    'columbus-council-post-9': COLUMBUS_COUNCIL,
+    'columbus-council-post-10': COLUMBUS_COUNCIL,
+    'macon-bibb-mayor': [['zoning-land-use', 2]],
+    'macon-bibb-commission-district': MACON_COMMISSION,
+  };
+  for (let n = 1; n <= 10; n += 1) {
+    out[`augusta-richmond-commission-district-${String(n)}`] = GOVERNING_BODY;
+  }
+  for (let n = 1; n <= 8; n += 1) {
+    out[`columbus-council-district-${String(n)}`] = COLUMBUS_COUNCIL;
+  }
+  return out;
+}
+
+/** Rows sorted by their first item, the power id. */
+function byPower<T extends readonly [string, ...unknown[]]>(list: readonly T[]): T[] {
+  return [...list].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+}
+
+const ZONING_QUOTE =
+  'The governing authority of each county and of each municipality may adopt plans and may exercise the power of zoning.';
+const ATHENS_VETO_QUOTE =
+  'The mayor shall approve or veto the ordinance or resolution within ten (10) business days after adoption, and no ordinance or resolution shall become effective without his or her approval except as provided herein.';
+
+describe('Georgia statute pass, municipal', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: gaRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function entry(key: string): OfficeEntry {
+    const found = merged.template.template.government_types
+      .flatMap((t) => t.offices)
+      .filter((o) => o.key === key);
+    expect(found, key).toHaveLength(1);
+    const [one] = found;
+    if (one === undefined) throw new Error(key);
+    return one;
+  }
+
+  /** An office's power rows, as the expansion writes them. */
+  function powerRows(unit: string, title: string) {
+    const office = officesOf(merged, unit).find((o) => o.title === title);
+    expect(office, `${unit} ${title}`).toBeDefined();
+    return byPower(
+      merged.expand.officePowers
+        .filter((p) => p.office_key === office?.slug)
+        .map((p) => [p.power_id, p.relevance, p.quote, p.source_url] as const),
+    );
+  }
+
+  /** The rows an entry's list gives, in the expansion's shape. */
+  function entryRows(key: string) {
+    return byPower(
+      entry(key).powers.map((p) => [p.power, p.relevance, p.quote, p.source_url] as const),
+    );
+  }
+
+  it('statute powers carry their quotes', () => {
+    const own = new Set(
+      fragment.template.government_types.flatMap((t) => t.offices.map((o) => o.key)),
+    );
+    const found: Record<string, PowerRow[]> = {};
+    for (const o of merged.template.template.government_types.flatMap((t) => t.offices)) {
+      if (!own.has(o.key) || o.powers.length === 0) continue;
+      found[o.key] = o.powers.map((p): PowerRow => [p.power, p.relevance]);
+      for (const p of o.powers) {
+        expect(p.quote.trim(), `${o.key} ${p.power}`).not.toBe('');
+        expect(p.citation.trim(), `${o.key} ${p.power}`).not.toBe('');
+        expect(
+          [CONSTITUTION, ATHENS_CHARTER, COLUMBUS_CHARTER, MACON_CHARTER].includes(p.source_url),
+          `${o.key} ${p.source_url}`,
+        ).toBe(true);
+      }
+    }
+    expect(found).toEqual(expectedPowers());
+
+    // Atlanta's council: the Constitution's rows in place of the type's defaults, on a district
+    // seat and on the council president alike.
+    const district = powerRows(ATLANTA, 'Atlanta city City Council Member, District 4');
+    expect(district.map(([power, relevance]) => [power, relevance])).toEqual(
+      byPower([...GOVERNING_BODY]),
+    );
+    expect(district.find(([power]) => power === 'zoning-land-use')).toEqual([
+      'zoning-land-use',
+      3,
+      ZONING_QUOTE,
+      CONSTITUTION,
+    ]);
+    expect(powerRows(ATLANTA, 'Atlanta city City Council President')).toEqual(district);
+
+    // Athens-Clarke: the commission's district seats carry the same rows; the mayor's veto shares
+    // every ordinance with the commission, which may override it (§ 2-204(c)).
+    const athens = 'Athens-Clarke County unified government';
+    expect(powerRows(ATHENS_CLARKE, `${athens} Commissioner, District 7`)).toEqual(
+      entryRows('athens-clarke-commission-district'),
+    );
+    expect(powerRows(ATHENS_CLARKE, `${athens} Mayor`)).toEqual([
+      ['zoning-land-use', 2, ATHENS_VETO_QUOTE, ATHENS_CHARTER],
+    ]);
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // Atlanta's charter was not read, so its mayor keeps the type's defaults, unquoted.
+    expect(entry('atlanta-mayor').powers).toEqual([]);
+    expect(powerRows(ATLANTA, 'Atlanta city Mayor')).toEqual([
+      ['public-employee-bargaining', 2, null, null],
+      ['rent-tenant-rules', 3, null, null],
+      ['zoning-land-use', 3, null, null],
+    ]);
+  });
+
+  it('terms start as the law says', () => {
+    // Augusta § 1-29(b)(1), (c) and Macon-Bibb §§ 9(c), 10(b): the first day of January after the
+    // election; Columbus § 4-200(1)(B): the first Monday in January after it.
+    const january1 = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+    for (const [key, citation] of [
+      ['augusta-richmond-mayor', 'Augusta-Richmond County Code, Charter § 1-29(c)'],
+      [
+        'augusta-richmond-commission-district-3',
+        'Augusta-Richmond County Code, Charter § 1-29(b)(1)',
+      ],
+      ['macon-bibb-mayor', 'Macon-Bibb County Charter § 10(b)'],
+      ['macon-bibb-commission-district', 'Macon-Bibb County Charter § 9(c)'],
+    ] as const) {
+      const start = entry(key).term_start;
+      expect([start?.value, start?.citation], key).toEqual([january1, citation]);
+    }
+    const columbus = entry('columbus-mayor').term_start;
+    expect([columbus?.value, columbus?.citation, columbus?.source_url]).toEqual([
+      { month: 1, day: null, nth_weekday: { n: 1, weekday: 'mon' }, year_offset: 1 },
+      'Columbus Charter § 4-200(1)(B)',
+      COLUMBUS_CHARTER,
+    ]);
+    // A mayor elected in 2026 takes office on Monday 4 January 2027 (1 January 2027 is a Friday).
+    expect(columbus === null ? null : termStartDate(columbus.value, 2026)).toBe('2027-01-04');
+    expect(termStartDate(january1, 2026)).toBe('2027-01-01');
+    // No rule the schema holds: Atlanta's charter was not read; Athens-Clarke's charter names no
+    // day for the mayor and starts the commission at its first regular meeting in January; Columbus's
+    // councilors take office at a meeting the Council sets.
+    for (const key of [
+      'atlanta-mayor',
+      'atlanta-council-district',
+      'athens-clarke-mayor',
+      'athens-clarke-commission-district',
+      'columbus-council-district-1',
+      'columbus-council-post-10',
+    ]) {
+      expect(entry(key).term_start, key).toBeNull();
+    }
   });
 });

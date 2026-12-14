@@ -1,0 +1,8 @@
+# A reviewed fixture earlier-office link (DATA-records-prior-office): Fixture Member 6, now in a
+# state house seat, sat in the fixture senate under another Open States key. Fixture keys only.
+- person: openstates:ocd-person/00000000-0000-4000-8000-000000000006
+  earlier_person: openstates:ocd-person/00000000-0000-4000-8000-000000000096
+  body: zz-senate
+  from: 2023-01-09
+  to: 2024-12-31
+  reviewed_on: 2025-12-15

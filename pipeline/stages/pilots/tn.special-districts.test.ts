@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { tnRules } from '@citizenrun/rules/states/tn';
 import { tnSpecialDistrictsPart } from '@citizenrun/rules/states/tn/special-districts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
@@ -199,5 +200,65 @@ describe('Tennessee special districts', () => {
     expect(run.expand.offices.filter((o) => districtKeys.has(o.slug) && !o.placeholder)).toEqual(
       [],
     );
+  });
+});
+
+// D-942: the statute pass on the merged template (the folder data/templates/tn), expanded with the
+// registered Tennessee module over this family's saved units. Tennessee's voters elect no
+// special-district board (every block is `elected: false`, and every other kind is a placeholder),
+// so the pass writes no power, term start, pay or maximum for this family. Cases for powers, term
+// starts and pay have no subject here; this case pins that nothing is written in their place.
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'tn');
+
+describe('Tennessee statute pass, special-district', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: tnRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  it('no special-district board is elected, so no statute power, term start or pay is written', () => {
+    const blocks = merged.template.template.special_districts;
+    expect(blocks.map((b) => [b.key, b.elected.value, b.offices.length])).toEqual([
+      ['watershed-district', false, 0],
+      ['soil-and-water-conservation-district', false, 0],
+      ['soil-and-water-conservation-district-other-function', false, 0],
+      ['railroad-authority', false, 0],
+    ]);
+    // The four unclassified units are placeholders of special-district-other, a type with no
+    // national default: no power row, and every pay and maximum column not known yet.
+    const placeholders = [
+      BLOUNT_FIRE,
+      TUCKALEECHEE_UTILITY,
+      NORTH_STEWART_UTILITY,
+      MARYVILLE_HOUSING,
+    ].flatMap((key) => officesOf(merged, key));
+    expect(placeholders.map((o) => [o.office_type_id, o.placeholder])).toEqual(
+      Array.from({ length: 4 }, () => ['special-district-other', true]),
+    );
+    const slugs = new Set(placeholders.map((o) => o.slug));
+    expect(merged.expand.officePowers.filter((p) => slugs.has(p.office_key))).toEqual([]);
+    for (const office of placeholders) {
+      expect(
+        [
+          office.pay_kind,
+          office.pay_amount_cents,
+          office.pay_period,
+          office.pay_max_cents,
+          office.pay_max_period,
+        ],
+        office.title,
+      ).toEqual([null, null, null, null, null]);
+    }
+    // The appointed and landowner-elected districts expand to no office at all.
+    for (const key of [INDIAN_CREEK_WATERSHED, BLOUNT_SOIL, STEWART_SOIL, CHEATHAM_RAILROAD]) {
+      expect(officesOf(merged, key), key).toEqual([]);
+    }
   });
 });

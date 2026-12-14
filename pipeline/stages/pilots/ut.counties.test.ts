@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { utRules } from '@citizenrun/rules/states/ut';
 import { UT_COUNTY_PARTISAN, utCountiesPart } from '@citizenrun/rules/states/ut/counties';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
@@ -283,5 +284,202 @@ describe('Utah counties fragment', () => {
         }
       }
     }
+  });
+});
+
+// The statute pass (D-941, D-942): the merged template data/templates/ut, expanded with the
+// registered module over the same saved county units. Each expected power, relevance and URL is
+// written by hand from the cited sections; the quotes are compared with the merged entries.
+describe('Utah statute pass, county', () => {
+  const TEMPLATE = join(repoRoot(), 'data', 'templates', 'ut');
+  const CODE = 'https://le.utah.gov/xcode/';
+  const URL = {
+    landUse: `${CODE}Title17/Chapter79/C17-79-S501_2026050620260506.html`,
+    levy: `${CODE}Title59/Chapter2/C59-2-S909_1800010118000101.html`,
+    budget: `${CODE}Title17/Chapter63/C17-63-S305_2025110620251206.html`,
+    mentalHealth: `${CODE}Title17/Chapter77/C17-77-S301_2025110620251206.html`,
+    roads: `${CODE}Title72/Chapter3/C72-3-S103_1800010118000101.html`,
+    equalization: `${CODE}Title17/Chapter64/C17-64-S407_2025110620251206.html`,
+    hospitals: `${CODE}Title17/Chapter64/C17-64-S406_2025110620251206.html`,
+    executive: `${CODE}Title17/Chapter65/C17-65-S302_2025110620251206.html`,
+    assessment: `${CODE}Title59/Chapter2/C59-2-S301_1800010118000101.html`,
+    prosecution: `${CODE}Title17/Chapter68/C17-68-S501_2025110620251206.html`,
+    electionOfficer: `${CODE}Title20A/Chapter1/C20A-1-S102_2026050620260506.html`,
+    sheriff: `${CODE}Title17/Chapter72/C17-72-S301_2026050620260506.html`,
+    treasurer: `${CODE}Title17/Chapter74/C17-74-S301_2026050620260506.html`,
+    termStart: `${CODE}Title17/Chapter66/C17-66-S202_2025110620251206.html`,
+  };
+  type PowerRow = [string, number, string | null];
+
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: utRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  function countyEntry(key: string) {
+    const entry = merged.template.template.government_types
+      .filter((t) => t.kind === 'county')
+      .flatMap((t) => t.offices)
+      .find((o) => o.key === key);
+    if (entry === undefined) {
+      throw new Error(`no county entry ${key}`);
+    }
+    return entry;
+  }
+
+  function mergedOffice(jurisdiction: string, title: string) {
+    const found = officesOf(merged, jurisdiction).filter((o) => o.title === title);
+    if (found.length !== 1 || found[0] === undefined) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    return found[0];
+  }
+
+  function powersOf(jurisdiction: string, title: string) {
+    const office = mergedOffice(jurisdiction, title);
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === office.slug)
+      .slice()
+      .sort((a, b) => (a.power_id < b.power_id ? -1 : a.power_id > b.power_id ? 1 : 0));
+  }
+
+  function rowsOf(jurisdiction: string, title: string): PowerRow[] {
+    return powersOf(jurisdiction, title).map((p): PowerRow => [
+      p.power_id,
+      p.relevance,
+      p.source_url,
+    ]);
+  }
+
+  it('statute powers carry their quotes', () => {
+    const cases: [string, string, string, PowerRow[]][] = [
+      [
+        UTAH_COUNTY,
+        'Utah County Commission',
+        'county-commission',
+        [
+          ['assessment-appeals', 2, URL.equalization],
+          ['local-transport-funding', 2, URL.roads],
+          ['police-jail-budget', 2, URL.budget],
+          ['property-tax-levy', 3, URL.levy],
+          ['public-health-programs', 2, URL.mentalHealth],
+          ['public-hospital-governance', 3, URL.hospitals],
+          ['zoning-land-use', 3, URL.landUse],
+        ],
+      ],
+      [
+        SALT_LAKE_COUNTY,
+        'Salt Lake County Executive',
+        'county-executive',
+        [
+          ['police-jail-budget', 2, URL.executive],
+          ['public-employee-bargaining', 2, URL.executive],
+        ],
+      ],
+      [
+        PIUTE_COUNTY,
+        'Piute County Assessor',
+        'county-assessor',
+        [['property-assessment', 3, URL.assessment]],
+      ],
+      [
+        PIUTE_COUNTY,
+        'Piute County Attorney',
+        'county-attorney',
+        [['charging-decisions', 3, URL.prosecution]],
+      ],
+      [
+        SALT_LAKE_COUNTY,
+        'Salt Lake County District Attorney',
+        'district-attorney',
+        [['charging-decisions', 3, URL.prosecution]],
+      ],
+      [
+        PIUTE_COUNTY,
+        'Piute County Clerk',
+        'county-clerk',
+        [['election-administration', 3, URL.electionOfficer]],
+      ],
+      [PIUTE_COUNTY, 'Piute County Sheriff', 'sheriff', [['jail-and-patrol', 3, URL.sheriff]]],
+      [
+        PIUTE_COUNTY,
+        'Piute County Treasurer',
+        'county-treasurer',
+        [['public-fund-investment', 2, URL.treasurer]],
+      ],
+    ];
+    for (const [jurisdiction, title, key, expected] of cases) {
+      expect(rowsOf(jurisdiction, title), title).toEqual(expected);
+      const entry = countyEntry(key);
+      for (const row of powersOf(jurisdiction, title)) {
+        const cited = entry.powers.find((p) => p.power === row.power_id);
+        expect(row.quote, `${title} ${row.power_id}`).not.toBeNull();
+        expect(row.quote, `${title} ${row.power_id}`).toBe(cited?.quote);
+      }
+    }
+    // The sheriff's quote is the jail clause of 17-72-301(1)(g).
+    expect(powersOf(PIUTE_COUNTY, 'Piute County Sheriff')[0]?.quote).toBe(
+      'take charge of and keep the county jail and prisoners in the county jail',
+    );
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The commission's national defaults that no Utah section quoted are not carried.
+    const commission = rowsOf(PIUTE_COUNTY, 'Piute County Commission').map(([id]) => id);
+    for (const dropped of [
+      'building-energy-codes',
+      'tax-abatements',
+      'local-wage-labor-standards',
+      'public-employee-bargaining',
+    ]) {
+      expect(commission, dropped).not.toContain(dropped);
+    }
+    // The assessor keeps the default's id and relevance, now with its statute.
+    expect(rowsOf(UTAH_COUNTY, 'Utah County Assessor')).toEqual([
+      ['property-assessment', 3, URL.assessment],
+    ]);
+    // A county-row-other office has no national default and no statute power: no rows.
+    for (const title of ['Utah County Auditor', 'Utah County Recorder', 'Utah County Surveyor']) {
+      expect(powersOf(UTAH_COUNTY, title), title).toEqual([]);
+    }
+    // An optional-plan legislative body is a placeholder: no rows until its plan is read.
+    expect(powersOf(MORGAN_COUNTY, 'Morgan County Legislative Body')).toEqual([]);
+  });
+
+  it('terms start as the law says', () => {
+    // 17-66-202(1)(c): noon on the first Monday in January following the election.
+    const firstMondayOfJanuary = {
+      month: 1,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'mon' },
+      year_offset: 1,
+    };
+    for (const key of [
+      'county-commission',
+      'county-assessor',
+      'county-attorney',
+      'district-attorney',
+      'county-auditor',
+      'county-clerk',
+      'county-recorder',
+      'sheriff',
+      'county-surveyor',
+      'county-treasurer',
+    ]) {
+      const entry = countyEntry(key);
+      expect(entry.term_start?.value, key).toEqual(firstMondayOfJanuary);
+      expect(entry.term_start?.source_url, key).toBe(URL.termStart);
+      expect(entry.term_start?.citation, key).toBe('Utah Code 17-66-202(1)(c)');
+    }
+    // An optional plan sets the executive's term and the council's (17-62-203(2)(b)).
+    expect(countyEntry('county-executive').term_start).toBeNull();
+    expect(countyEntry('county-legislative-body').term_start).toBeNull();
   });
 });

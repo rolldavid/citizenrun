@@ -1,0 +1,5 @@
+{
+  "url": "https://example.test/zz/bodies.yaml",
+  "fixture": true,
+  "synthetic": "Two hand-written body entries in the layout of data/records/bodies.yaml, one with a clerk contact link and one without."
+}

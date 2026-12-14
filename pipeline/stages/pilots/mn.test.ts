@@ -6,8 +6,12 @@ import { join } from 'node:path';
 import { rulesFor } from '@citizenrun/rules';
 import { mnRules } from '@citizenrun/rules/states/mn';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { readStatutePayFile } from '../../pay/data-files.ts';
+import type { StatutePayRow } from '../../pay/schema.ts';
 import { readTemplateFile } from '../../templates/load.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
+import { officePay } from '../expand/pay.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
@@ -43,6 +47,7 @@ const NORTH_ST_LOUIS_SWCD = 'census:192674';
 const THREE_RIVERS = 'census:190617';
 const COON_CREEK_WATERSHED = 'census:149825';
 const COOK_ORR_HEALTHCARE = 'census:204802';
+const HENNEPIN_PARTY = 'party:MN:27053:republican';
 
 type Row = [string, string, number, boolean, string];
 type ElectionRow = [string, string, string | null];
@@ -379,6 +384,209 @@ describe('Minnesota, the merged template', () => {
   it('every family run passes the expansion checks', () => {
     for (const [name, r] of runs) {
       expect(r.expand.checks.filter((c) => !c.passed).map((c) => `${name}: ${c.name}`)).toEqual([]);
+    }
+  });
+});
+
+describe('Minnesota statute pass, merged', () => {
+  // The seven families' fragments merged (D-950) and expanded with the composed module over each
+  // family's saved units: one value each family's pass wrote, worked by hand from its fragment and
+  // the cited sections of the Minnesota Statutes and Constitution.
+  const STATUTE = 'https://www.revisor.mn.gov/statutes/cite/';
+  const CONSTITUTION = 'https://www.revisor.mn.gov/constitution/';
+  const FIRST_MONDAY_OF_JANUARY_NEXT_YEAR = {
+    month: 1,
+    day: null,
+    nth_weekday: { n: 1, weekday: 'mon' },
+    year_offset: 1,
+  };
+
+  type PowerRow = [string, number, string | null];
+
+  function powers(run: PilotRun, jurisdictionKey: string, title: string) {
+    const slug = officeByTitle(run, jurisdictionKey, title).slug;
+    return run.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .sort((a, b) => (a.power_id < b.power_id ? -1 : a.power_id > b.power_id ? 1 : 0));
+  }
+
+  const ids = (found: ReturnType<typeof powers>): PowerRow[] =>
+    found.map((p): PowerRow => [p.power_id, p.relevance, p.source_url]);
+
+  function entry(run: PilotRun, key: string) {
+    const { template } = run.template;
+    const found = [
+      ...template.government_types.flatMap((t) => t.offices),
+      ...template.statewide,
+      ...template.special_districts.flatMap((b) => b.offices),
+    ].find((o) => o.key === key);
+    if (found === undefined) {
+      throw new Error(`no entry ${key}`);
+    }
+    return found;
+  }
+
+  it("statewide: the Secretary of State's registration system and boards", () => {
+    // 201.022, subds. 1 and 2; art. XI, sec. 8; 11A.23, subd. 2; 93.25, subd. 2 with 9.011.
+    expect(ids(powers(family('statewide'), STATE, 'Minnesota Secretary of State'))).toEqual([
+      ['election-administration', 3, `${STATUTE}201.022`],
+      ['election-rules-enforcement', 2, `${STATUTE}201.022`],
+      ['pension-investment', 2, `${STATUTE}11A.23`],
+      ['public-fund-investment', 2, CONSTITUTION],
+      ['state-land-leasing', 2, `${STATUTE}93.25`],
+    ]);
+    // 204D.02, subd. 2: elected 3 November 2026, in office from Monday 4 January 2027.
+    const start = entry(family('statewide'), 'secretary-of-state').term_start;
+    expect(start?.value).toEqual(FIRST_MONDAY_OF_JANUARY_NEXT_YEAR);
+    expect(start === null ? null : termStartDate(start.value, 2026)).toBe('2027-01-04');
+  });
+
+  it('counties: the sheriff keeps the peace', () => {
+    // 387.03: the type's one default, now quoted.
+    expect(
+      powers(family('counties'), TRAVERSE_COUNTY, 'Traverse County Sheriff').map((p) => [
+        p.power_id,
+        p.relevance,
+        p.source_url,
+        p.quote,
+      ]),
+    ).toEqual([
+      [
+        'jail-and-patrol',
+        3,
+        `${STATUTE}387.03`,
+        'The sheriff shall keep and preserve the peace of the county, for which purpose the sheriff may require the aid of such persons or power of the county as the sheriff deems necessary.',
+      ],
+    ]);
+  });
+
+  it("municipal: the town treasurer deposits the town's money, and Minneapolis has one mayor", () => {
+    const r = family('municipal');
+    // 366.01, subd. 4(b); the township-officer type has no national default.
+    const rows = powers(r, WHITE_BEAR_TOWNSHIP, 'White Bear township Treasurer');
+    expect(ids(rows)).toEqual([['public-fund-investment', 2, `${STATUTE}366.01`]]);
+    expect(entry(r, 'town-treasurer').pay).toEqual({ local: true });
+    // The city's government-structure page names one executive mayor.
+    const seats = entry(r, 'minneapolis-mayor').seats.count;
+    expect([seats?.value, seats?.quote]).toEqual([
+      1,
+      'The City operates under an “Executive Mayor – Legislative Council” system of government.',
+    ]);
+    expect(officeByTitle(r, MINNEAPOLIS_CITY, 'Minneapolis city Mayor').seats).toBe(1);
+  });
+
+  it('schools: an independent district board governs, levies and bargains', () => {
+    const r = family('schools');
+    // 123B.02, subds. 1 and 8; 179A.20, subd. 3; 469.1813, subd. 1.
+    expect(
+      ids(powers(r, NORTHFIELD_SCHOOLS, 'Northfield Public School District School Board')),
+    ).toEqual([
+      ['property-tax-levy', 2, `${STATUTE}123B.02`],
+      ['public-employee-bargaining', 2, `${STATUTE}179A.20`],
+      ['school-governance', 3, `${STATUTE}123B.02`],
+      ['school-tax-abatements', 2, `${STATUTE}469.1813`],
+    ]);
+    // 123B.09, subd. 1: "four years commencing on the first Monday in January".
+    expect(entry(r, 'school-board').term_start?.value).toEqual(FIRST_MONDAY_OF_JANUARY_NEXT_YEAR);
+  });
+
+  it('special districts: the supervisors conserve soil and water, up to $125 a day', async () => {
+    const r = family('special-districts');
+    const title = 'Anoka County Soil and Water Conservation District Supervisor, District 1';
+    // 103C.331, subd. 21; 103C.321, subd. 2.
+    expect(ids(powers(r, ANOKA_SWCD, title))).toEqual([
+      ['public-employee-bargaining', 3, `${STATUTE}103C.321`],
+      ['soil-water-conservation', 3, `${STATUTE}103C.331`],
+    ]);
+    // 103C.315, subd. 4 caps the per diem the board sets: the statute pay file's maximum, joined
+    // to a supervisor's office as stage 4 joins it; the pay itself stays the board's.
+    const { officeTypeIds } = await loadReferenceIds(repoRoot());
+    const file = await readStatutePayFile(
+      join(repoRoot(), 'data', 'pay', 'statutes', 'mn.yaml'),
+      officeTypeIds,
+    );
+    const statute: StatutePayRow[] = file.entries.map((row) => ({
+      ...row,
+      state: 'MN',
+      grounded: {
+        pay_max: { grounded: true, checked_at: NOW.toISOString(), reason: 'grounded' as const },
+      },
+    }));
+    const supervisor = officeByTitle(r, ANOKA_SWCD, title);
+    const pay = officePay({
+      office: {
+        source_key: supervisor.slug,
+        jurisdiction_key: ANOKA_SWCD,
+        jurisdiction_kind: 'special_district',
+        special_district_function: null,
+        unit_name: 'Anoka County Soil and Water Conservation District',
+        population: null,
+        office_type_id: supervisor.office_type_id,
+        title,
+        placeholder: false,
+      },
+      template: [],
+      county: null,
+      inputs: { register: [], statute },
+      now: NOW,
+    });
+    expect([
+      pay.columns.pay_kind,
+      pay.columns.pay_amount_cents,
+      pay.columns.pay_max_cents,
+      pay.columns.pay_max_period,
+    ]).toEqual([null, null, 12_500, 'day']);
+    expect(pay.meta['pay_max_cents']?.source_url).toBe(`${STATUTE}103C.315`);
+    expect(entry(r, 'swcd-supervisors-metro').pay).toEqual({ local: true });
+  });
+
+  it('courts: a First District judge sentences, evicts and hears tax appeals until 70', () => {
+    const r = family('courts');
+    const title = 'Judge of the District Court, First Judicial District';
+    // 609.10, subd. 1; 504B.345, subd. 1; 278.01, subd. 1.
+    expect(ids(powers(r, STATE, title))).toEqual([
+      ['assessment-appeals', 2, `${STATUTE}278.01`],
+      ['bail-and-sentencing', 3, `${STATUTE}609.10`],
+      ['housing-court', 3, `${STATUTE}504B.345`],
+    ]);
+    // The district's county union (2.722, subd. 1).
+    const judge = officeByTitle(r, STATE, title);
+    expect(judge.district_key).toBe('county_union:MN:court-judicial-district-1');
+    // 204B.06, subd. 4a: the affidavit's age limit.
+    expect(
+      judge.eligibility
+        ?.filter((e) => e.source_url === `${STATUTE}204B.06`)
+        .map((e) => [e.kind, e.value]),
+    ).toEqual([
+      [
+        'other',
+        'licensed to practice law in Minnesota, with a copy of a current attorney license filed with the affidavit of candidacy',
+      ],
+      [
+        'other',
+        'will not turn 70 years of age before the first Monday in January after the election',
+      ],
+    ]);
+  });
+
+  it("party: a precinct officer's one caucus rule and no term start", () => {
+    const r = family('party');
+    // 202A.16, subd. 4; chapter 202A fixes no day a term begins.
+    expect(
+      r.template.template.party_committee.offices.map((o) => [o.key, o.term_start ?? null]),
+    ).toEqual([
+      ['precinct-chair', null],
+      ['convention-delegate', null],
+    ]);
+    const offices = officesOf(r, HENNEPIN_PARTY);
+    expect(offices).toHaveLength(2);
+    for (const office of offices) {
+      expect(
+        office.eligibility
+          ?.filter((e) => e.source_url === `${STATUTE}202A.16`)
+          .map((e) => [e.kind, e.value]),
+        office.title,
+      ).toEqual([['other', "takes part in no other party's caucuses in the same year"]]);
     }
   });
 });

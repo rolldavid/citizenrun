@@ -938,7 +938,7 @@ describe('loadMoneyBundle', () => {
                   'ZZ:2026:ZZ-1:fec:C99999901:state_direct', 'ZZ', 2026, 'state_direct',
                   ${civicId('donor_entities', fec(FIXTURE_GIVER))}::uuid, 'ZZ-1', 'campaign',
                   100000, 100000, 0, 0, null, 'none', false, 'state_file', false, '2026-03-31',
-                  array[90000001]::bigint[], 'https://www.fec.gov/data/', 'complete', now())`,
+                  null, 'https://www.fec.gov/data/', 'complete', now())`,
     );
     const before = await snapshotMoney(db);
     const { bundleId, result } = await load(baseMoneyRows(world));
@@ -980,6 +980,6 @@ describe('loadMoneyBundle', () => {
       fixture: { version: 'sample-20261116T120000Z-money' },
     });
     expect(result.stats.gates.every((gate) => gate.passed)).toBe(true);
-    expect(result.stats.gates).toHaveLength(18);
+    expect(result.stats.gates).toHaveLength(19);
   });
 });

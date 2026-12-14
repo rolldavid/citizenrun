@@ -1,0 +1,75 @@
+{
+  "jurisdiction": "SC",
+  "cycle": 2026,
+  "calendar": "read",
+  "sources": [
+    {
+      "id": "statute",
+      "title": "S.C. Code Title 8, Chapter 13: Ethics, Government Accountability, and Campaign Reform",
+      "url": "https://www.scstatehouse.gov/code/t08c013.php",
+      "retrievedOn": "2026-12-09",
+      "sha256": "500435037af983c4f9b9187f3e92fab5ca05cb452724167709f1338135689ede"
+    },
+    {
+      "id": "calendar",
+      "title": "Campaigns: What form is filed and when?",
+      "url": "https://ethics.sc.gov/campaigns",
+      "retrievedOn": "2026-12-09",
+      "sha256": "29c8d29838436791ee60b6bd06939ee746cc2ab9449fb00a99b0930ccdc0010a"
+    }
+  ],
+  "reports": [
+    {
+      "source": "calendar",
+      "label": "Quarter 4 Campaign Disclosure is due January 10 (2025)",
+      "state": null,
+      "rule": "sc_quarter_4_state",
+      "election": null,
+      "dueOn": "2026-01-10",
+      "periodEnd": "2025-12-31",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "Quarter 1 Campaign Disclosure is due April 10",
+      "state": null,
+      "rule": "sc_quarter_1_state",
+      "election": null,
+      "dueOn": "2026-04-10",
+      "periodEnd": "2026-03-31",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "Quarter 2 Campaign Disclosure is due July 10",
+      "state": null,
+      "rule": "sc_quarter_2_state",
+      "election": null,
+      "dueOn": "2026-07-10",
+      "periodEnd": "2026-06-30",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "Quarter 3 Campaign Disclosure is due October 10",
+      "state": null,
+      "rule": "sc_quarter_3_state",
+      "election": null,
+      "dueOn": "2026-10-10",
+      "periodEnd": "2026-09-30",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "Quarter 4 Campaign Disclosure is due January 10 (2026)",
+      "state": null,
+      "rule": "sc_quarter_4_state",
+      "election": null,
+      "dueOn": "2027-01-10",
+      "periodEnd": "2026-12-31",
+      "recorded": {}
+    }
+  ],
+  "notModeled": [],
+  "conflicts": []
+}

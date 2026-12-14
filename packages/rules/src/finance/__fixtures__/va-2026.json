@@ -1,0 +1,127 @@
+{
+  "jurisdiction": "VA",
+  "cycle": 2026,
+  "calendar": "read",
+  "sources": [
+    {
+      "id": "statute",
+      "title": "Code of Virginia § 24.2-947.6: Filing schedule for candidates for office; November elections",
+      "url": "https://law.lis.virginia.gov/vacode/title24.2/chapter9.3/section24.2-947.6/",
+      "retrievedOn": "2026-12-08",
+      "sha256": "9854e3822df0b247c7eb422a96d2dc310aee6b410507bd81adaa8f0a964c8b09"
+    },
+    {
+      "id": "statute_special",
+      "title": "Code of Virginia § 24.2-947.8: Filing requirements for special elections",
+      "url": "https://law.lis.virginia.gov/vacode/title24.2/chapter9.3/section24.2-947.8/",
+      "retrievedOn": "2026-12-08",
+      "sha256": "aa75b32f9fd6d7c302eb3c0d55702a5bda5af9b21b5043f701860283f993989c"
+    },
+    {
+      "id": "statute_where",
+      "title": "Code of Virginia § 24.2-947.5: With whom candidates file reports",
+      "url": "https://law.lis.virginia.gov/vacode/title24.2/chapter9.3/section24.2-947.5/",
+      "retrievedOn": "2026-12-08",
+      "sha256": "1fd96afab2130a414f8808bc389ef70a7338b9f54106ea628514ccdc03f8a62b"
+    },
+    {
+      "id": "statute_time",
+      "title": "Code of Virginia § 1-210: Computation of time",
+      "url": "https://law.lis.virginia.gov/vacode/title1/chapter2.1/section1-210/",
+      "retrievedOn": "2026-12-08",
+      "sha256": "c9d146e9a563288cabfd51d5e9aa1ae114a6bec38a4cc4b7222f289195098201"
+    },
+    {
+      "id": "deadlines",
+      "title": "2026 Candidate Reporting Deadlines (amended for the August 4, 2026 primary)",
+      "url": "https://www.elections.virginia.gov/media/formswarehouse/campaign-finance/2026/AMENDED-2026-Candidate-Reporting-Deadlines-example.pdf",
+      "retrievedOn": "2026-12-08",
+      "sha256": "702797310b5de3f2a5da4565d225dddc06550df933955ba14dcc12bc6e523de9"
+    }
+  ],
+  "reports": [
+    {
+      "source": "deadlines",
+      "label": "July 15, 2026",
+      "state": null,
+      "rule": "va_july_15",
+      "election": null,
+      "dueOn": "2026-07-15",
+      "periodEnd": "2026-06-30",
+      "recorded": {}
+    },
+    {
+      "source": "deadlines",
+      "label": "Pre-primary (August 4, 2026)",
+      "state": null,
+      "rule": "va_pre_primary",
+      "election": {
+        "date": "2026-08-04",
+        "kind": "primary"
+      },
+      "dueOn": "2026-07-27",
+      "periodEnd": "2026-07-23",
+      "recorded": {}
+    },
+    {
+      "source": "deadlines",
+      "label": "Pre-election (November 3, 2026)",
+      "state": null,
+      "rule": "va_pre_november",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-10-26",
+      "periodEnd": "2026-10-22",
+      "recorded": {}
+    },
+    {
+      "source": "deadlines",
+      "label": "Post-election (November 3, 2026)",
+      "state": null,
+      "rule": "va_post_november",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-12-03",
+      "periodEnd": "2026-11-26",
+      "recorded": {}
+    },
+    {
+      "source": "deadlines",
+      "label": "January 15, 2027",
+      "state": null,
+      "rule": "va_january_15",
+      "election": null,
+      "dueOn": "2027-01-15",
+      "periodEnd": "2026-12-31",
+      "recorded": {}
+    }
+  ],
+  "notModeled": [
+    {
+      "label": "April 15, 2026 (office on the November 3, 2026 ballot)",
+      "date": "2026-11-03",
+      "dueOn": "2026-04-15",
+      "periodEnd": "2026-03-31",
+      "reason": "An election-year report on a fixed day for an office other than the House of Delegates (§ 24.2-947.6(A)(3), (6), (7)): the rule shape cannot tie a fixed day to the year the office is on the ballot."
+    },
+    {
+      "label": "September 15, 2026 (office on the November 3, 2026 ballot)",
+      "date": "2026-11-03",
+      "dueOn": "2026-09-15",
+      "periodEnd": "2026-08-31",
+      "reason": "An election-year report on a fixed day for an office other than the House of Delegates (§ 24.2-947.6(A)(3), (6), (7)): the rule shape cannot tie a fixed day to the year the office is on the ballot."
+    },
+    {
+      "label": "October 15, 2026 (office on the November 3, 2026 ballot)",
+      "date": "2026-11-03",
+      "dueOn": "2026-10-15",
+      "periodEnd": "2026-09-30",
+      "reason": "An election-year report on a fixed day for an office other than the House of Delegates (§ 24.2-947.6(A)(3), (6), (7)): the rule shape cannot tie a fixed day to the year the office is on the ballot."
+    }
+  ],
+  "conflicts": []
+}

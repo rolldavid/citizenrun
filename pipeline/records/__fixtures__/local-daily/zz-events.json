@@ -1,0 +1,32 @@
+[
+  {
+    "EventId": 9001,
+    "EventBodyId": 138,
+    "EventBodyName": "Fixture Council",
+    "EventDate": "2026-12-07T00:00:00",
+    "EventTime": "2:00 PM",
+    "EventComment": null,
+    "EventLastModifiedUtc": "2026-12-08T19:12:40.17",
+    "EventInSiteURL": "https://zz-fixture-city.legistar.example.test/MeetingDetail.aspx?ID=9001"
+  },
+  {
+    "EventId": 9002,
+    "EventBodyId": 138,
+    "EventBodyName": "Fixture Council",
+    "EventDate": "2026-12-14T00:00:00",
+    "EventTime": "2:00 PM",
+    "EventComment": "Agenda published",
+    "EventLastModifiedUtc": "2026-12-08T21:03:05.5",
+    "EventInSiteURL": null
+  },
+  {
+    "EventId": 9003,
+    "EventBodyId": 138,
+    "EventBodyName": "Fixture Council",
+    "EventDate": "2026-11-30T00:00:00",
+    "EventTime": "2:00 PM",
+    "EventComment": null,
+    "EventLastModifiedUtc": "2026-12-09T01:44:00",
+    "EventInSiteURL": null
+  }
+]

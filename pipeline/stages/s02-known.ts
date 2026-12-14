@@ -75,7 +75,12 @@ import { legislatorTerms, loadLegislature } from '../sources/openstates-legislat
 import type { LegislatorRoles } from '../sources/openstates-legislature.ts';
 import { mapperFor } from '../sources/openstates-districts/index.ts';
 import type { DistrictMapper } from '../sources/openstates-districts/index.ts';
-import { loadOpenStates, parseOpenStatesCsv, wikipediaUrls } from '../sources/openstates.ts';
+import {
+  loadOpenStates,
+  officialWebsite,
+  parseOpenStatesCsv,
+  wikipediaUrls,
+} from '../sources/openstates.ts';
 import type { OpenStatesPerson } from '../sources/openstates.ts';
 import type { CitedNode } from '../templates/cited.ts';
 import type { GroundedMark } from '../templates/ground.ts';
@@ -907,6 +912,8 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
       continue;
     }
     counts.legislators += 1;
+    const legRecord = input.legislature?.rows.get(person.id);
+    const website = officialWebsite([...person.links, ...(legRecord?.links ?? [])]);
     people.set(key, {
       source_key: key,
       name: person.name,
@@ -916,7 +923,7 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
       suffix: null,
       party: partyOf(person.currentParty, input.parties),
       photo: null,
-      website: null,
+      website,
       roster_only: false,
       origin: { created_by: 'bundle', key, datasets: ['openstates'] },
     });
@@ -926,12 +933,14 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
       chamber: person.currentChamber,
       district: person.currentDistrict,
     });
+    const otherNames = (legRecord?.otherNames ?? []).filter((n) => n !== '');
     personSources.set(key, {
       person_key: key,
       bioguide: null,
       wikipedia_urls: [...wikipediaUrls(person)],
-      wikidata_qid: null,
+      wikidata_qid: person.wikidata ?? null,
       nickname_alias: null,
+      ...(otherNames.length > 0 ? { other_names: otherNames.slice(0, 50) } : {}),
     });
     const chamber = person.currentChamber === 'lower' ? 'lower' : 'upper';
     const layer = chamber === 'lower' ? 'sldl' : 'sldu';

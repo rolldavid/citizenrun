@@ -228,7 +228,8 @@ describe('Ohio pilot expansion', () => {
     // Summit County's charter: an executive, three council members at large and eight by district,
     // a fiscal officer, and the clerk of courts, engineer, prosecuting attorney and sheriff it keeps
     // elected; its court of common pleas has thirteen judges (R.C. 2301.02: "In Summit county,
-    // thirteen judges") and a probate judge.
+    // thirteen judges"), elected to their divisions (Ohio Const. art. IV, sec. 6(A)(3); R.C.
+    // 2301.03(I): two of domestic relations and one juvenile, so ten general), and a probate judge.
     expect(offices(SUMMIT_COUNTY)).toEqual([
       ['Summit County Clerk of the Court of Common Pleas', 'county-row-other', 1, false],
       ['Summit County Council, At Large', 'county-commission', 3, false],
@@ -238,7 +239,14 @@ describe('Ohio pilot expansion', () => {
         1,
         false,
       ]),
-      ['Summit County Court of Common Pleas Judge', 'trial-judge', 13, false],
+      [
+        'Summit County Court of Common Pleas, Domestic Relations Division Judge',
+        'trial-judge',
+        2,
+        false,
+      ],
+      ['Summit County Court of Common Pleas, General Division Judge', 'trial-judge', 10, false],
+      ['Summit County Court of Common Pleas, Juvenile Division Judge', 'trial-judge', 1, false],
       ['Summit County Court of Common Pleas, Probate Division Judge', 'trial-judge', 1, false],
       ['Summit County Engineer', 'county-row-other', 1, false],
       ['Summit County Executive', 'county-executive', 1, false],
@@ -573,12 +581,23 @@ describe('Ohio, every family', () => {
       ...ELECTED_2028,
     ]);
     const franklin = keyOf('courts', 'Franklin County');
-    // R.C. 2301.02: twenty-four common pleas judges in Franklin County.
+    // R.C. 2301.02: twenty-four common pleas judges in Franklin County, of whom R.C. 2301.03(A)
+    // elects seven to the division of domestic relations: seventeen general division judges. The
+    // probate division's one judge is R.C. 2101.02's.
     expect(
-      rowsOf('courts', franklin).filter(
-        (o) => o[0] === 'Franklin County Court of Common Pleas Judge',
+      rowsOf('courts', franklin).filter((o) =>
+        o[0].startsWith('Franklin County Court of Common Pleas, '),
       ),
-    ).toEqual([['Franklin County Court of Common Pleas Judge', 'trial-judge', 24, false]]);
+    ).toEqual([
+      [
+        'Franklin County Court of Common Pleas, Domestic Relations Division Judge',
+        'trial-judge',
+        7,
+        false,
+      ],
+      ['Franklin County Court of Common Pleas, General Division Judge', 'trial-judge', 17, false],
+      ['Franklin County Court of Common Pleas, Probate Division Judge', 'trial-judge', 1, false],
+    ]);
     // The Franklin County Municipal Court (R.C. 1901.08): fifteen judges in three stagger groups,
     // on the nonpartisan odd-year general.
     expect(
@@ -622,5 +641,166 @@ describe('Ohio, every family', () => {
       expect(r.expand.checks.filter((c) => !c.passed).map((c) => `${name}: ${c.name}`)).toEqual([]);
       expect(r.deadlines.counts['ref_missing'] ?? 0, name).toBe(0);
     }
+  });
+});
+
+describe('Ohio statute pass, merged', () => {
+  // The seven families' fragments merged (D-950) and expanded with the composed module over the
+  // captured Mercer and Summit counties and the state: one value each family's pass wrote, worked
+  // by hand from its fragment.
+  const ORC = 'https://codes.ohio.gov/ohio-revised-code/section-';
+
+  function office(jurisdictionKey: string, title: string) {
+    const found = officesOf(run, jurisdictionKey).filter((o) => o.title === title);
+    const [only] = found;
+    if (only === undefined || found.length !== 1) {
+      throw new Error(`expected one office ${title}, got ${String(found.length)}`);
+    }
+    return only;
+  }
+
+  function powers(jurisdictionKey: string, title: string) {
+    const slug = office(jurisdictionKey, title).slug;
+    return run.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => [p.power_id, p.relevance, p.source_url, p.quote] as const)
+      .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+  }
+
+  const ids = (rows: ReturnType<typeof powers>) =>
+    rows.map(([id, relevance, url]) => [id, relevance, url]);
+
+  it("statewide: the governor's statute powers and the chambers' January start", () => {
+    // Ohio Const. art. II, sec. 16 (the veto) and the appointments of R.C. 4901.02(A), 3301.01,
+    // 121.03(H) and 145.04(A)(5)(b).
+    expect(ids(powers('state:OH', 'Governor of Ohio'))).toEqual([
+      ['insurance-rate-review', 1, `${ORC}121.03`],
+      ['pension-investment', 1, `${ORC}145.04`],
+      ['state-education-policy', 1, `${ORC}3301.01`],
+      ['state-legislation', 2, 'https://codes.ohio.gov/ohio-constitution/section-2.16'],
+      ['utility-rates', 1, `${ORC}4901.02`],
+    ]);
+    // Ohio Const. art. II, sec. 2: "the first day of January next after their election".
+    for (const chamber of run.template.template.legislature) {
+      expect(chamber.term_start?.value, chamber.office_type).toEqual({
+        month: 1,
+        day: 1,
+        nth_weekday: null,
+        year_offset: 1,
+      });
+    }
+  });
+
+  it('counties: the sheriff has charge of the jail', () => {
+    // R.C. 341.01.
+    expect(powers(MERCER_COUNTY, 'Mercer County Sheriff')).toEqual([
+      [
+        'jail-and-patrol',
+        3,
+        `${ORC}341.01`,
+        'The sheriff shall have charge of the county jail and all persons confined therein.',
+      ],
+    ]);
+  });
+
+  it("municipal: the township trustees' powers and the fiscal officer's April start", () => {
+    // R.C. 505.75(A)(1), 5571.02, 505.48(A), 5705.03(A), 135.14(B), 5709.73(B), 519.02(A).
+    expect(ids(powers(BLACK_CREEK_TOWNSHIP, 'Black Creek township Board of Trustees'))).toEqual([
+      ['building-energy-codes', 2, `${ORC}505.75`],
+      ['local-transport-funding', 2, `${ORC}5571.02`],
+      ['police-jail-budget', 2, `${ORC}505.48`],
+      ['property-tax-levy', 2, `${ORC}5705.03`],
+      ['public-fund-investment', 2, `${ORC}135.14`],
+      ['tax-abatements', 3, `${ORC}5709.73`],
+      ['zoning-land-use', 3, `${ORC}519.02`],
+    ]);
+    // R.C. 507.01: "commencing on the first day of April next after election".
+    const fiscal = run.template.template.government_types
+      .flatMap((t) => t.offices)
+      .find((o) => o.key === 'township-fiscal-officer');
+    expect(fiscal?.office_type).toBe('township-officer');
+    expect(fiscal?.term_start?.value).toEqual({
+      month: 4,
+      day: 1,
+      nth_weekday: null,
+      year_offset: 1,
+    });
+  });
+
+  it('schools: a local board manages and controls its schools', () => {
+    // R.C. 5705.21(A), 3317.14, 3313.47, 3735.671(A)(1): the type's four defaults, quoted.
+    const board = 'Fort Recovery Local School District Board of Education';
+    const rows = powers(FORT_RECOVERY_LOCAL_SCHOOLS, board);
+    expect(ids(rows)).toEqual([
+      ['property-tax-levy', 2, `${ORC}5705.21`],
+      ['public-employee-bargaining', 2, `${ORC}3317.14`],
+      ['school-governance', 3, `${ORC}3313.47`],
+      ['school-tax-abatements', 2, `${ORC}3735.671`],
+    ]);
+    expect(rows[2]?.[3]).toBe(
+      'Each city, exempted village, or local board of education shall have the management and control of all of the public schools of whatever name or character that it operates in its respective district.',
+    );
+    // R.C. 3313.12(B) leaves the amount to the board within a cap: no pay is stored.
+    expect(office(FORT_RECOVERY_LOCAL_SCHOOLS, board).pay_kind).toBeNull();
+  });
+
+  it('special districts: soil and water supervisors plan conservation without pay', () => {
+    // R.C. 940.06(B) and 940.05(B): "A supervisor shall receive no compensation".
+    const title = 'Mercer County Soil and Water Conservation District Board of Supervisors';
+    expect(ids(powers(MERCER_SWCD, title))).toEqual([
+      ['soil-water-conservation', 3, `${ORC}940.06`],
+    ]);
+    const supervisors = office(MERCER_SWCD, title);
+    expect([
+      supervisors.pay_kind,
+      supervisors.pay_amount_cents,
+      supervisors.pay_period,
+      supervisors.pay_max_cents,
+    ]).toEqual(['none', 0, 'year', null]);
+  });
+
+  it("courts: each common pleas division has its own jurisdiction's powers", () => {
+    // R.C. 2931.03 (3) and 1923.01(A) (2) for the general division.
+    expect(
+      ids(powers(SUMMIT_COUNTY, 'Summit County Court of Common Pleas, General Division Judge')),
+    ).toEqual([
+      ['bail-and-sentencing', 3, `${ORC}2931.03`],
+      ['housing-court', 2, `${ORC}1923.01`],
+    ]);
+    // R.C. 2151.23(B)(1): adults' misdemeanors concerning a child only, so 2.
+    expect(
+      ids(powers(SUMMIT_COUNTY, 'Summit County Court of Common Pleas, Juvenile Division Judge')),
+    ).toEqual([['bail-and-sentencing', 2, `${ORC}2151.23`]]);
+    // The domestic relations division has no power an id names: its type's defaults, unquoted.
+    expect(
+      powers(
+        SUMMIT_COUNTY,
+        'Summit County Court of Common Pleas, Domestic Relations Division Judge',
+      ),
+    ).toEqual([
+      ['bail-and-sentencing', 3, null, null],
+      ['housing-court', 2, null, null],
+    ]);
+    // R.C. 1901.20(A)(1): the municipal court's misdemeanor jurisdiction.
+    expect(ids(powers(MERCER_COUNTY, 'Celina Municipal Court Judge'))).toEqual([
+      ['bail-and-sentencing', 3, `${ORC}1901.20`],
+      ['housing-court', 2, `${ORC}1923.01`],
+    ]);
+  });
+
+  it('party: a committee member resides in and is an elector of the district', () => {
+    // R.C. 3517.02, after the common age row and before the wave's R.C. 3517.03 row.
+    const member = officesOf(run, 'party:OH:39107:democratic')[0];
+    expect(member?.eligibility?.map((e) => [e.kind, e.source_url])).toEqual([
+      ['min_age', 'https://codes.ohio.gov/ohio-constitution/section-5.1'],
+      ['residency', `${ORC}3517.02`],
+      ['registered_voter', `${ORC}3517.02`],
+      ['party_member', `${ORC}3517.03`],
+      ['other', 'https://codes.ohio.gov/ohio-constitution/section-5.1'],
+    ]);
+  });
+
+  it('the merged run passes the expansion checks', () => {
+    expect(run.expand.checks.filter((c) => !c.passed).map((c) => c.name)).toEqual([]);
   });
 });

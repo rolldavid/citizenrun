@@ -201,7 +201,7 @@ export const appFlags = pgTable(
       sql`${table.key} in (
     'signups_open', 'posting_open', 'uploads_open', 'web_video_open', 'dms_open', 'ai_screening_on',
     'feed_events_on', 'feed_features_on', 'safety_registrations_done', 'outside_media_seen',
-    'funding_on', 'records_on', 'topic_lines_on')`,
+    'funding_on', 'records_on', 'topic_lines_on', 'disclosures_on')`,
     ),
   ],
 );

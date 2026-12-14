@@ -1,0 +1,6 @@
+COPY public.opencivicdata_legislativesession (id, identifier, name, classification, start_date, end_date, jurisdiction_id, active) FROM stdin;
+123a43ca-2d95-48d2-a1b2-cb5442e9dd01	89R	89th Legislature (2025)	regular	2025-01-10	2025-06-02	ocd-jurisdiction/country:us/state:tx/government	f
+f0cdfa65-5b6d-4d1a-8295-9ae89e178d43	892	89th Legislature, 2nd Called Session (2025)	special	2025-08-18	2025-09-18	ocd-jurisdiction/country:us/state:tx/government	t
+1055f906-3c2b-45dd-8070-db38e96a03b4	2025	2025-2026 Session	primary	2025-01-11	2026-07-01	ocd-jurisdiction/country:us/state:nc/government	t
+b130b8eb-2085-426d-b69c-b689a16b3d03	2025E1	2026 Extra Session 1	special	2026-10-07	2026-10-08	ocd-jurisdiction/country:us/state:nc/government	t
+d4a3532f-ff83-4619-93b4-19c547b33c00	25	25th Council Period (2023-2024)		2023-01-02	2024-12-31	ocd-jurisdiction/country:us/district:dc/government	f

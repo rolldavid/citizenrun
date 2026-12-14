@@ -1,0 +1,130 @@
+{
+  "jurisdiction": "VT",
+  "cycle": 2026,
+  "calendar": "read",
+  "sources": [
+    {
+      "id": "statute",
+      "title": "17 V.S.A. § 2964: Campaign reports",
+      "url": "https://legislature.vermont.gov/statutes/section/17/061/02964",
+      "retrievedOn": "2026-12-09",
+      "sha256": "8af12b8a65b5d4859a783772991b51b462c898bad25bb75460e47f54c21334db"
+    },
+    {
+      "id": "statute_period",
+      "title": "17 V.S.A. § 2963: Campaign reports; forms; filing",
+      "url": "https://legislature.vermont.gov/statutes/section/17/061/02963",
+      "retrievedOn": "2026-12-09",
+      "sha256": "a07b34a13d2ff9e73d3790e6bfc67ccb0868615f00bf37b168215cde13da81fb"
+    },
+    {
+      "id": "calendar",
+      "title": "2026 Elections Calendar",
+      "url": "https://outside.vermont.gov/dept/sos/Elections_Division/town_clerks_local_elections/election_procedure/elections_calendar.pdf",
+      "retrievedOn": "2026-12-09",
+      "sha256": "7711628d297bc2a379be267507f9a5e4983cb93ee7d5291c4a360d507c059dce"
+    },
+    {
+      "id": "guide",
+      "title": "Campaign Finance Guide (each reporting period cuts off 3 days before the due date)",
+      "url": "https://outside.vermont.gov/dept/sos/Elections_Division/campaign_finance/campaign_finance_guide.pdf",
+      "retrievedOn": "2026-12-09",
+      "sha256": "b57f695e273e397a17bea082daf3b684f1e380803bdf10122212f597f23a3378"
+    }
+  ],
+  "reports": [
+    {
+      "source": "calendar",
+      "label": "July 1 (Wednesday)",
+      "state": null,
+      "rule": "vt_july_1",
+      "election": null,
+      "dueOn": "2026-07-01",
+      "periodEnd": "2026-06-28",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "August 1 (Saturday, 10 days before the election)",
+      "state": null,
+      "rule": "vt_august_1",
+      "election": null,
+      "dueOn": "2026-08-01",
+      "periodEnd": "2026-07-29",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "September 1 (Tuesday)",
+      "state": null,
+      "rule": "vt_september_1",
+      "election": null,
+      "dueOn": "2026-09-01",
+      "periodEnd": "2026-08-29",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "October 1 (Thursday)",
+      "state": null,
+      "rule": "vt_october_1",
+      "election": null,
+      "dueOn": "2026-10-01",
+      "periodEnd": "2026-09-28",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "October 15 (Thursday)",
+      "state": null,
+      "rule": "vt_october_15",
+      "election": null,
+      "dueOn": "2026-10-15",
+      "periodEnd": "2026-10-12",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "October 30 (Friday)",
+      "state": null,
+      "rule": "vt_friday_before_general",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-10-30",
+      "periodEnd": "2026-10-27",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "November 17 (Tuesday)",
+      "state": null,
+      "rule": "vt_two_weeks_after_general",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-11-17",
+      "periodEnd": "2026-11-14",
+      "recorded": {}
+    }
+  ],
+  "notModeled": [
+    {
+      "label": "March 15 (Sunday)",
+      "date": "2026-03-15",
+      "dueOn": "2026-03-15",
+      "periodEnd": "2026-03-12",
+      "reason": "Due under the text of 17 V.S.A. § 2964 in force before April 30, 2026, which was not read."
+    },
+    {
+      "label": "December 15 (Tuesday): final reports",
+      "date": "2026-12-15",
+      "dueOn": "2026-12-15",
+      "periodEnd": null,
+      "reason": "A final report under a section of 17 V.S.A. chapter 61 not read for this module."
+    }
+  ],
+  "conflicts": []
+}

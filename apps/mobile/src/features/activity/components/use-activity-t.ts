@@ -1,7 +1,7 @@
 import type { TFunction } from '@citizenrun/shared';
 import { useTranslation } from 'react-i18next';
 
-const ACTIVITY_NAMESPACES = ['activity', 'notifications', 'common', 'errors'] as const;
+const ACTIVITY_NAMESPACES = ['activity', 'notifications', 'system', 'common', 'errors'] as const;
 
 /** The screen's translate function as the presenters take it, and the language it speaks. */
 export function useActivityT(): { t: TFunction; locale: string } {

@@ -1,16 +1,32 @@
+import { gunzipSync } from 'node:zlib';
+import { ISSUE_IDS } from '@citizenrun/shared';
+import {
+  BDonorEntitySchema,
+  BEntityTopicLinkSchema,
+  BIssueMoneyListSchema,
+  BMoneyScopeSchema,
+} from '@citizenrun/shared/kinds';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { bucketKeys } from '../lib/bucket.ts';
+import type { DataBucket } from '../lib/bucket.ts';
 import { loadFundingFiles } from '../lib/data-files-funding.ts';
 import type { FundingFiles } from '../lib/data-files-funding.ts';
 import { repoRoot } from '../lib/paths.ts';
 import { readStageMeta } from '../lib/runner.ts';
 import { getTestBucket, resetStorage, testRunId } from '../testing/setup.ts';
 import {
+  BuildRunReportSchema,
   FILING_FACTS_FILE,
   FUNDING_FILES,
   FUNDING_SCHEMAS,
+  TOPIC_CHECKS_FILE,
+  TOPIC_LINKS_FILE,
+  TOPIC_LISTS_FILE,
+  TOPIC_QUEUES_FILE,
   moneyBuildExitCode,
   runMoneyBuild,
 } from './build.ts';
+import type { BuildDeps } from './build.ts';
 import {
   buildContext,
   readFundingOutput,
@@ -20,6 +36,10 @@ import {
 } from './build-testing.ts';
 import { byteOrder } from './direct.ts';
 import { REPORT_NAMES, reportFileName } from './reports.ts';
+import { TopicChecksFileSchema } from './topics-run.ts';
+import type { TopicStepInput } from './topics-run.ts';
+import { TopicQueuesSchema } from './topics.ts';
+import type { TopicDecision } from './topics.ts';
 import { FilingFactSchema } from './types.ts';
 
 // Made-up inputs (__fixtures__/build/): Fixture committees C99999xxx and people in state ZZ.
@@ -36,6 +56,71 @@ beforeEach(async () => {
   await resetStorage();
 });
 
+// Made-up topic files for the build's fixture committees; no real rubric or topics file is read.
+// SPENDER hits the super PAC C99999301 (the held spender C99999302 has no row, and its name is an
+// exclusion), GIVING and CONDUIT hit C99999201 and C99999101. The decisions list C99999201 by its
+// name, keep a candidate committee queued and name a committee in no loaded cm.
+const decision = (entity: string, term: string): TopicDecision => ({
+  entity,
+  status: 'listed',
+  basis: 'name',
+  term,
+  quote: null,
+  quote_url: null,
+  read_on: null,
+  saved_copy_sha256: null,
+  connected_org: null,
+  decided_on: '2026-11-20',
+});
+const BUILD_TOPICS: TopicStepInput['files'] = {
+  blocks: [
+    {
+      issueId: 'rent-housing',
+      subject: 'Fixture subject one',
+      scanTerms: ['SPENDER'],
+      exclusions: ['HELD SPENDER'],
+      approvedOn: null,
+      rubricVersion: '2026.1',
+    },
+    {
+      issueId: 'wages-workers',
+      subject: 'Fixture subject two',
+      scanTerms: [],
+      exclusions: [],
+      approvedOn: null,
+      rubricVersion: '2026.1',
+    },
+    {
+      issueId: 'defund-israel',
+      subject: 'Fixture subject three',
+      scanTerms: ['GIVING', 'CONDUIT'],
+      exclusions: [],
+      approvedOn: '2026-11-30',
+      rubricVersion: '2026.2',
+    },
+  ],
+  identityTerms: ['JEWISH'],
+  decisions: new Map([
+    [
+      'defund-israel',
+      [
+        decision('fec:C99999201', 'GIVING'),
+        decision('fec:C99999003', 'CONGRESS'),
+        decision('fec:C99999499', 'FIXTURE'),
+      ],
+    ],
+  ]),
+  issueIds: [...ISSUE_IDS],
+};
+const TOPICS: BuildDeps = { topicFiles: BUILD_TOPICS };
+const TOPIC_FILE_NAMES = [TOPIC_LINKS_FILE, TOPIC_LISTS_FILE, TOPIC_QUEUES_FILE, TOPIC_CHECKS_FILE];
+
+/** The output file's bytes as `_meta.json` lists it. */
+async function outputBytes(bucket: DataBucket, name: string): Promise<Uint8Array | null> {
+  const file = name.endsWith('.json') ? name : `${name}.ndjson.gz`;
+  return bucket.getBytes(bucketKeys.stageOut('s07-funding', 'US', file));
+}
+
 async function setup(edit: Parameters<typeof writeBuildInputs>[1] = {}) {
   const { bucket } = await getTestBucket('data');
   const { ctx } = buildContext(bucket);
@@ -50,7 +135,7 @@ function files(overrides: Partial<FundingFiles> = {}): FundingFiles {
 describe('money-build', { timeout: BUILD_CASE_MS }, () => {
   it('every output file parses row by row with its B- schema and is sorted by source_key', async () => {
     const { bucket, ctx } = await setup();
-    const result = await runMoneyBuild(ctx, { spendingOnly: false });
+    const result = await runMoneyBuild(ctx, { spendingOnly: false }, TOPICS);
     expect(moneyBuildExitCode(result)).toBe(0);
     const out = await readFundingOutput(bucket);
     expect(out.meta).not.toBeNull();
@@ -77,10 +162,10 @@ describe('money-build', { timeout: BUILD_CASE_MS }, () => {
 
   it('the same inputs twice give byte-identical files', async () => {
     const { bucket, ctx } = await setup();
-    await runMoneyBuild(ctx, { spendingOnly: false });
+    await runMoneyBuild(ctx, { spendingOnly: false }, TOPICS);
     const first = await readFundingOutput(bucket);
     const { ctx: again } = buildContext(bucket);
-    await runMoneyBuild(again, { spendingOnly: false });
+    await runMoneyBuild(again, { spendingOnly: false }, TOPICS);
     const second = await readFundingOutput(bucket);
     expect(second.meta?.run_id).not.toBe(first.meta?.run_id);
     for (const [name, sha] of first.sha) {
@@ -94,7 +179,7 @@ describe('money-build', { timeout: BUILD_CASE_MS }, () => {
 
   it('an unreconciled raw filer writes its filer row with raw_filings and no money row', async () => {
     const { bucket, ctx } = await setup();
-    await runMoneyBuild(ctx, { spendingOnly: false });
+    await runMoneyBuild(ctx, { spendingOnly: false }, TOPICS);
     const out = await readFundingOutput(bucket);
     const filer = rowsOf(out.text, 'money_filers').find(
       (row) => row['source_key'] === 'fec:C99999102|2026',
@@ -132,7 +217,7 @@ describe('money-build', { timeout: BUILD_CASE_MS }, () => {
 
   it('a held spender has no spending row and is in the held-spenders queue', async () => {
     const { bucket, ctx } = await setup();
-    await runMoneyBuild(ctx, { spendingOnly: false });
+    await runMoneyBuild(ctx, { spendingOnly: false }, TOPICS);
     const out = await readFundingOutput(bucket);
     expect(
       rowsOf(out.text, 'money_receipts').filter((row) => row['committee_id'] === 'C99999302'),
@@ -158,7 +243,7 @@ describe('money-build', { timeout: BUILD_CASE_MS }, () => {
 
   it('a filer with comm_cost or ec rows only has spend_status partial, and its rows carry filer_status partial', async () => {
     const { bucket, ctx } = await setup();
-    await runMoneyBuild(ctx, { spendingOnly: false });
+    await runMoneyBuild(ctx, { spendingOnly: false }, TOPICS);
     const out = await readFundingOutput(bucket);
     const rows = rowsOf(out.text, 'money_receipts').filter(
       (row) => row['committee_id'] === 'C99999303',
@@ -175,7 +260,7 @@ describe('money-build', { timeout: BUILD_CASE_MS }, () => {
 
   it('a race with one unreviewed filed candidate gives every candidate race_pending for the coming cycle', async () => {
     const { bucket, ctx } = await setup();
-    await runMoneyBuild(ctx, { spendingOnly: false });
+    await runMoneyBuild(ctx, { spendingOnly: false }, TOPICS);
     const out = await readFundingOutput(bucket);
     const coverage = new Map(
       rowsOf(out.text, 'money_person_cycles').map((row) => [row['source_key'], row['coverage']]),
@@ -189,7 +274,7 @@ describe('money-build', { timeout: BUILD_CASE_MS }, () => {
 
   it('a cycle missing from scopes.yaml fails current_cycle_loaded and keeps the last good output', async () => {
     const { bucket, ctx } = await setup();
-    await runMoneyBuild(ctx, { spendingOnly: false });
+    await runMoneyBuild(ctx, { spendingOnly: false }, TOPICS);
     const good = await readStageMeta(bucket, 's07-funding', 'US');
     const base = loadFundingFiles(repoRoot());
     const scopes = base.scopes.map((scope) =>
@@ -199,7 +284,7 @@ describe('money-build', { timeout: BUILD_CASE_MS }, () => {
     const result = await runMoneyBuild(
       later,
       { spendingOnly: false },
-      { fundingFiles: files({ scopes }) },
+      { ...TOPICS, fundingFiles: files({ scopes }) },
     );
     expect(moneyBuildExitCode(result)).toBe(1);
     expect(result.checks).toContainEqual({
@@ -216,6 +301,7 @@ describe('money-build', { timeout: BUILD_CASE_MS }, () => {
       ctx,
       { spendingOnly: false },
       {
+        ...TOPICS,
         fundingFiles: files({
           displayNames: [
             {
@@ -236,7 +322,7 @@ describe('money-build', { timeout: BUILD_CASE_MS }, () => {
 
   it('--spending-only replaces the spending rows and leaves every other row byte-identical', async () => {
     const { bucket, ctx } = await setup();
-    await runMoneyBuild(ctx, { spendingOnly: false });
+    await runMoneyBuild(ctx, { spendingOnly: false }, TOPICS);
     const before = await readFundingOutput(bucket);
     // A new 24-hour notice of the super PAC after its cut-off arrives with the daily file.
     const { ctx: daily } = buildContext(bucket, '2026-12-05T06:00:00.000Z', testRunId());
@@ -256,7 +342,7 @@ describe('money-build', { timeout: BUILD_CASE_MS }, () => {
         electionCode: 'G2026',
       });
     });
-    const result = await runMoneyBuild(daily, { spendingOnly: true });
+    const result = await runMoneyBuild(daily, { spendingOnly: true }, TOPICS);
     expect(moneyBuildExitCode(result)).toBe(0);
     const after = await readFundingOutput(bucket);
     for (const name of [
@@ -313,7 +399,7 @@ describe('money-build', { timeout: BUILD_CASE_MS }, () => {
 
   it('filing-facts names every file number cited, each with a form', async () => {
     const { bucket, ctx } = await setup();
-    await runMoneyBuild(ctx, { spendingOnly: false });
+    await runMoneyBuild(ctx, { spendingOnly: false }, TOPICS);
     const out = await readFundingOutput(bucket);
     const cited = new Set<number>();
     for (const row of rowsOf(out.text, 'money_receipts')) {
@@ -349,7 +435,7 @@ describe('money-build', { timeout: BUILD_CASE_MS }, () => {
 
   it('no output or report file contains a transaction id, a memo string or a marker name from the fixtures', async () => {
     const { bucket, ctx } = await setup();
-    await runMoneyBuild(ctx, { spendingOnly: false });
+    await runMoneyBuild(ctx, { spendingOnly: false }, TOPICS);
     const out = await readFundingOutput(bucket);
     expect(out.text.size).toBeGreaterThan(0);
     for (const [name, text] of out.text) {
@@ -361,7 +447,7 @@ describe('money-build', { timeout: BUILD_CASE_MS }, () => {
 
   it('every queue file is written, empty lists included', async () => {
     const { bucket, ctx } = await setup();
-    await runMoneyBuild(ctx, { spendingOnly: false });
+    await runMoneyBuild(ctx, { spendingOnly: false }, TOPICS);
     const out = await readFundingOutput(bucket);
     for (const name of REPORT_NAMES) {
       const rows = rowsOf(out.text, reportFileName(name));
@@ -381,5 +467,147 @@ describe('money-build', { timeout: BUILD_CASE_MS }, () => {
     };
     expect(empty.items).toEqual([]);
     expect(out.meta?.files.map((f) => f.name)).toContain(FILING_FACTS_FILE);
+  });
+
+  it('the build writes the topic files, each row parsing with its schema', async () => {
+    const { bucket, ctx } = await setup();
+    const result = await runMoneyBuild(ctx, { spendingOnly: false }, TOPICS);
+    expect(moneyBuildExitCode(result)).toBe(0);
+    const out = await readFundingOutput(bucket);
+    expect(out.meta?.files.map((f) => f.name)).toEqual(expect.arrayContaining(TOPIC_FILE_NAMES));
+    const links = rowsOf(out.text, TOPIC_LINKS_FILE);
+    expect(links).toEqual([
+      expect.objectContaining({
+        source_key: 'fec:C99999201|defund-israel',
+        basis: 'name',
+        term: 'GIVING',
+        status: 'listed',
+        method: 'term_scan',
+        reviewed_on: '2026-11-20',
+      }),
+    ]);
+    const lists = rowsOf(out.text, TOPIC_LISTS_FILE);
+    for (const [name, schema, rows] of [
+      [TOPIC_LINKS_FILE, BEntityTopicLinkSchema, links],
+      [TOPIC_LISTS_FILE, BIssueMoneyListSchema, lists],
+    ] as const) {
+      const keys = rows.map((row) => String(row['source_key']));
+      expect([...keys].sort(byteOrder), name).toEqual(keys);
+      for (const row of rows) {
+        expect(JSON.stringify(schema.parse(row))).toBe(JSON.stringify(row));
+      }
+    }
+    // The empty draft has no row; the other two carry their blocks and counts.
+    expect(lists.map((row) => [row['issue_id'], row['queued_count'], row['listed_count']])).toEqual(
+      [
+        ['defund-israel', 3, 1],
+        ['rent-housing', 1, 0],
+      ],
+    );
+    const queues = TopicQueuesSchema.parse(JSON.parse(out.text.get(TOPIC_QUEUES_FILE) ?? ''));
+    expect(queues.map((q) => q.issue_id)).toEqual([
+      'rent-housing',
+      'wages-workers',
+      'defund-israel',
+    ]);
+    expect(queues[2]?.entries.map((e) => [e.fec_id, e.reason])).toEqual([
+      ['C99999003', 'kind_not_allowed'],
+      ['C99999101', 'new_hit'],
+      ['C99999499', 'committee_unknown'],
+    ]);
+    expect(queues[0]?.entries.map((e) => [e.fec_id, e.reason])).toEqual([['C99999301', 'new_hit']]);
+    expect(TopicChecksFileSchema.parse(JSON.parse(out.text.get(TOPIC_CHECKS_FILE) ?? ''))).toEqual({
+      checks: [],
+    });
+    const report = BuildRunReportSchema.parse(rowsOf(out.text, 'run_report')[0]);
+    expect(report.topics).toMatchObject({
+      hits: 3,
+      empty_blocks: ['wages-workers'],
+      issues: {
+        'rent-housing': { queued: 1, listed: 0, rejected: 0 },
+        'wages-workers': { queued: 0, listed: 0, rejected: 0 },
+        'defund-israel': { queued: 3, listed: 1, rejected: 0 },
+      },
+    });
+  });
+
+  it('every topic committee has an entity row', async () => {
+    const { bucket, ctx } = await setup();
+    await runMoneyBuild(ctx, { spendingOnly: false }, TOPICS);
+    const out = await readFundingOutput(bucket);
+    const entities = new Set(
+      rowsOf(out.text, 'donor_entities').map((row) => BDonorEntitySchema.parse(row).source_key),
+    );
+    for (const row of rowsOf(out.text, TOPIC_LINKS_FILE)) {
+      expect(entities.has(String(row['entity_key']))).toBe(true);
+    }
+    // The candidate committee has no money row of its own; its listed decision gives it a row.
+    expect(entities.has('fec:C99999003')).toBe(true);
+    expect(entities.has('fec:C99999301')).toBe(true);
+    // A committee in no loaded cm gets none, and is queued instead.
+    expect(entities.has('fec:C99999499')).toBe(false);
+  });
+
+  it('the same inputs twice give byte-identical topic files', async () => {
+    const { bucket, ctx } = await setup();
+    await runMoneyBuild(ctx, { spendingOnly: false }, TOPICS);
+    const first = await readFundingOutput(bucket);
+    const bytes = await Promise.all(TOPIC_FILE_NAMES.map((name) => outputBytes(bucket, name)));
+    const { ctx: again } = buildContext(bucket);
+    await runMoneyBuild(again, { spendingOnly: false }, TOPICS);
+    const second = await readFundingOutput(bucket);
+    for (const [i, name] of TOPIC_FILE_NAMES.entries()) {
+      expect(second.sha.get(name), name).toBe(first.sha.get(name));
+      expect(await outputBytes(bucket, name), name).toEqual(bytes[i]);
+    }
+    // The ndjson files are gzip level 9 with a zero header mtime.
+    const gz = bytes[0] ?? new Uint8Array();
+    expect([gz[4], gz[5], gz[6], gz[7]]).toEqual([0, 0, 0, 0]);
+    expect(gunzipSync(gz).toString('utf8')).toBe(first.text.get(TOPIC_LINKS_FILE));
+  });
+
+  it('--spending-only leaves the four topic files byte-identical', async () => {
+    const { bucket, ctx } = await setup();
+    await runMoneyBuild(ctx, { spendingOnly: false }, TOPICS);
+    const before = await Promise.all(TOPIC_FILE_NAMES.map((name) => outputBytes(bucket, name)));
+    const { ctx: daily } = buildContext(bucket, '2026-12-05T06:00:00.000Z', testRunId());
+    // Different topic files on the daily run change nothing: the run copies the last good ones.
+    const result = await runMoneyBuild(
+      daily,
+      { spendingOnly: true },
+      { topicFiles: { ...BUILD_TOPICS, decisions: new Map() } },
+    );
+    expect(moneyBuildExitCode(result)).toBe(0);
+    const after = await readFundingOutput(bucket);
+    expect(after.meta?.run_id).not.toBe(undefined);
+    for (const [i, name] of TOPIC_FILE_NAMES.entries()) {
+      expect(await outputBytes(bucket, name), name).toEqual(before[i]);
+    }
+    const report = BuildRunReportSchema.parse(rowsOf(after.text, 'run_report')[0]);
+    expect(report.mode).toBe('spending_only');
+    expect(report.topics).toBeNull();
+  });
+
+  it("topic_lines_live is the scope file's value", async () => {
+    const { bucket, ctx } = await setup();
+    await runMoneyBuild(ctx, { spendingOnly: false }, TOPICS);
+    const off = rowsOf((await readFundingOutput(bucket)).text, 'money_scopes');
+    expect(BMoneyScopeSchema.parse(off[0]).topic_lines_live).toBe(false);
+    const base = loadFundingFiles(repoRoot());
+    const scopes = base.scopes.map((scope) =>
+      scope.scope === 'federal'
+        ? { ...scope, topic_lines_live: true, topics_matched_on: '2026-12-01' }
+        : scope,
+    );
+    const { ctx: later } = buildContext(bucket);
+    // The build writes the flag as filed even while queues are open; the bundle writer refuses it.
+    const result = await runMoneyBuild(
+      later,
+      { spendingOnly: false },
+      { ...TOPICS, fundingFiles: files({ scopes }) },
+    );
+    expect(moneyBuildExitCode(result)).toBe(0);
+    const on = rowsOf((await readFundingOutput(bucket)).text, 'money_scopes');
+    expect(BMoneyScopeSchema.parse(on[0]).topic_lines_live).toBe(true);
   });
 });

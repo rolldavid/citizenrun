@@ -9,6 +9,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { readTemplateFile } from '../../templates/load.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import {
   electionsOf,
@@ -42,6 +43,9 @@ const MALTA_FIRE = 'census:145768';
 const MWRD = 'census:125468';
 const SPRINGFIELD_EXPOSITION = 'census:204392';
 const BARRINGTON_FIRE = 'census:103190';
+const ILCS = 'https://ilga.gov/Documents/legislation/ilcs/documents/';
+const CON5 = 'https://ilga.gov/commission/lrb/con5.htm';
+const CON6 = 'https://ilga.gov/commission/lrb/con6.htm';
 
 type Row = [string, string, number, boolean];
 type ElectionRow = [string, string, string | null];
@@ -223,11 +227,12 @@ describe('Illinois pilot expansion', () => {
 
   it('a township gets its officers', () => {
     // 60 ILCS 1/50-5 and 50-40, 605 ILCS 5/6-112; the assessor is the counties family's extension.
+    // The clerk and the highway commissioner are township officers (D-942 O-K).
     expect(rows(run, DEKALB_TOWNSHIP)).toEqual([
       ['DeKalb township Assessor', 'county-assessor', 1, false],
       ['DeKalb township Board of Trustees', 'township-board', 4, false],
-      ['DeKalb township Clerk', 'city-officer', 1, false],
-      ['DeKalb township Highway Commissioner', 'township-board', 1, false],
+      ['DeKalb township Clerk', 'township-officer', 1, false],
+      ['DeKalb township Highway Commissioner', 'township-officer', 1, false],
       ['DeKalb township Supervisor', 'township-board', 1, false],
     ]);
     for (const office of officesOf(run, DEKALB_TOWNSHIP)) {
@@ -598,6 +603,125 @@ describe('Illinois, every family', () => {
   it('every family run passes the expansion checks', () => {
     for (const [name, r] of runs) {
       expect(r.expand.checks.filter((c) => !c.passed).map((c) => `${name}: ${c.name}`)).toEqual([]);
+    }
+  });
+});
+
+describe('Illinois statute pass, merged', () => {
+  // One value each family's statute pass wrote (D-942), read on the expansion of the merged folder
+  // over the DeKalb and Kankakee capture. Each expected value is copied by hand from the fragment.
+
+  /** The expanded office's row for one power: id, relevance, quote and page. */
+  function powerRow(jurisdictionKey: string, title: string, power: string) {
+    const slug = officeByTitle(run, jurisdictionKey, title).slug;
+    const row = only(
+      run.expand.officePowers.filter((p) => p.office_key === slug && p.power_id === power),
+    );
+    return [row.power_id, row.relevance, row.quote, row.source_url];
+  }
+
+  function statewideEntry(key: string) {
+    return only(run.template.template.statewide.filter((e) => e.key === key));
+  }
+
+  it('statewide: the Treasurer invests and the executive takes office in January', () => {
+    // Ill. Const. art. V, sec. 18 and sec. 2.
+    expect(powerRow(STATE, 'Illinois Treasurer', 'public-fund-investment')).toEqual([
+      'public-fund-investment',
+      3,
+      'The Treasurer, in accordance with law, shall be responsible for the safekeeping and investment of monies and securities deposited with him, and for their disbursement upon order of the Comptroller.',
+      CON5,
+    ]);
+    const start = statewideEntry('governor').term_start;
+    expect(start?.citation).toBe('Ill. Const. art. V, sec. 2');
+    expect(start === null ? null : termStartDate(start.value, 2026)).toBe('2027-01-11');
+  });
+
+  it('counties: the sheriff keeps the courthouse and jail', () => {
+    // 55 ILCS 5/3-6017.
+    expect(powerRow(DEKALB_COUNTY, 'DeKalb County Sheriff', 'jail-and-patrol')).toEqual([
+      'jail-and-patrol',
+      3,
+      'He or she shall have the custody and care of the courthouse and jail of his or her county, except as is otherwise provided.',
+      `${ILCS}005500050K3-6017.htm`,
+    ]);
+  });
+
+  it('municipal: the highway commissioner determines the road tax', () => {
+    // 605 ILCS 5/6-506: shared with the board that certifies it.
+    expect(
+      powerRow(DEKALB_TOWNSHIP, 'DeKalb township Highway Commissioner', 'property-tax-levy'),
+    ).toEqual([
+      'property-tax-levy',
+      2,
+      'extend as taxes the amount certified by the county board, township board of trustees or highway board of trustees, as the case may be, which the highway commissioner has determined as necessary to be raised by taxation for the proper construction, maintenance and repair of the roads of the district',
+      `${ILCS}060500050K6-506.htm`,
+    ]);
+  });
+
+  it('schools: a board of education serves without pay and a regional superintendent starts in July', () => {
+    // 105 ILCS 5/10-10: "serving without compensation".
+    const board = officeByTitle(
+      run,
+      SYCAMORE_SCHOOLS,
+      'Sycamore Community Unit School District 427 Board of Education',
+    );
+    expect([board.pay_kind, board.pay_amount_cents, board.pay_period, board.pay_max_cents]).toEqual(
+      ['none', 0, 'year', null],
+    );
+    // 105 ILCS 5/3-1: the first day of July after the November election.
+    const start = statewideEntry('regional-superintendent-roe-32').term_start;
+    expect(start?.citation).toBe('105 ILCS 5/3-1');
+    expect(start === null ? null : termStartDate(start.value, 2026)).toBe('2027-07-01');
+  });
+
+  it('special districts: a library board levies its tax', () => {
+    // 75 ILCS 16/35-5(a).
+    expect(
+      powerRow(
+        SANDWICH_LIBRARY,
+        'Sandwich Public Library District Board of Trustees',
+        'property-tax-levy',
+      ),
+    ).toEqual([
+      'property-tax-levy',
+      3,
+      'When a district has been organized and established under this Act, the board, upon its formation and qualification of the trustees to serve, may levy an annual public library tax for the establishment, maintenance, and support of a public library or libraries within the district or for contracting for library service.',
+      `${ILCS}007500160K35-5.htm`,
+    ]);
+  });
+
+  it('courts: a retained circuit judge orders detention and keeps the seat on three fifths', () => {
+    // 725 ILCS 5/110-2(e); Ill. Const. art. VI, sec. 12(d).
+    expect(
+      powerRow(
+        STATE,
+        'Judge of the Circuit Court, Twenty-third Circuit (retention)',
+        'bail-and-sentencing',
+      ),
+    ).toEqual([
+      'bail-and-sentencing',
+      3,
+      'while authorizing the court, upon motion of a prosecutor, to order pretrial detention of the person under Section 110-6.1 when it finds clear and convincing evidence that no condition or combination of conditions can reasonably ensure the effectuation of these goals.',
+      `${ILCS}072500050K110-2.htm`,
+    ]);
+    const retention = statewideEntry('circuit-23-judge-retention').retention;
+    expect([retention?.threshold_pct.value, retention?.threshold_pct.source_url]).toEqual([
+      60,
+      CON6,
+    ]);
+    expect(retention?.comparison).toBe('at_least');
+  });
+
+  it('party: a precinct committeeperson is a primary voter of the party', () => {
+    // 10 ILCS 5/7-10: the statement of candidacy.
+    for (const party of ['democratic', 'republican']) {
+      const office = only(officesOf(run, `party:IL:17037:${party}`));
+      expect(
+        (office.eligibility ?? [])
+          .filter((e) => e.kind === 'party_member')
+          .map((e) => [e.value, e.source_url]),
+      ).toEqual([['qualified primary voter of the party', `${ILCS}001000050K7-10.htm`]]);
     }
   });
 });

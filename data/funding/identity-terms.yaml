@@ -1,0 +1,10 @@
+# DATA-funding-identity-terms
+version: 1
+identity_terms:
+  - ISRAELI
+  - PALESTINIAN
+  - JEWISH
+  - ARAB
+  - MUSLIM
+  - IRANIAN
+  - LEBANESE

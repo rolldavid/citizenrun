@@ -1,0 +1,119 @@
+COPY public.opencivicdata_billsponsorship (id, name, entity_type, "primary", classification, bill_id, organization_id, person_id) FROM stdin;
+0ffde510-04d4-4160-9153-3241a4d041dc	Bonds, Anita	person	t	primary	ocd-bill/75bf2492-f82e-4ed6-ba44-82284ea403f4	\N	ocd-person/860fa95b-c737-43bd-948d-1dd6dc1b734e
+3a699c44-0771-4896-854d-98dca2504394	Campbell	person	t	primary	ocd-bill/fc120490-1efe-4cb2-bac9-ecdb9b3b0828	\N	ocd-person/aca7632d-5a2a-470c-bb83-6cf374c68172
+774a2889-1412-4576-8187-a190b6a70c41	Huneycutt	person	t	primary	ocd-bill/fc120490-1efe-4cb2-bac9-ecdb9b3b0828	\N	ocd-person/702adc2f-f401-4ab4-ac8e-8fcf1a14376b
+a31e5bf0-0229-4e1a-9ff6-518f76567b8c	Lambeth	person	t	primary	ocd-bill/fc120490-1efe-4cb2-bac9-ecdb9b3b0828	\N	ocd-person/dd2200c1-2bdb-4afc-a557-ebcbb5f1eee8
+031be0f6-3039-4eae-97df-005afa18f6e0	Potts	person	f	cosponsor	ocd-bill/fc120490-1efe-4cb2-bac9-ecdb9b3b0828	\N	ocd-person/11c903f8-ce25-4463-8a24-a49394c21955
+196e17e4-2475-409e-a6ba-07efd0662c20	Brisson	person	f	cosponsor	ocd-bill/fc120490-1efe-4cb2-bac9-ecdb9b3b0828	\N	ocd-person/5eadd1cd-7d46-448d-9608-2901b596b24f
+6605e3e1-920d-4779-a492-c9048b1d5e29	Crawford	person	f	cosponsor	ocd-bill/fc120490-1efe-4cb2-bac9-ecdb9b3b0828	\N	ocd-person/4eb017f8-318e-43ba-b0c5-9fecbc3d0530
+853c3bcb-6e01-4b6e-bab6-1dc7c1a310f6	Cunningham	person	f	cosponsor	ocd-bill/fc120490-1efe-4cb2-bac9-ecdb9b3b0828	\N	ocd-person/f1ba290a-c2a5-453a-884c-6d03a2c8e83a
+79a69c93-6411-4647-815c-e055fe3ac8f9	Harrison	person	f	cosponsor	ocd-bill/fc120490-1efe-4cb2-bac9-ecdb9b3b0828	\N	ocd-person/4c2e2654-2647-4394-8efe-f09532225ff6
+a9d5682b-6bc0-4098-9055-9dbe3723e6b6	Johnson	person	f	cosponsor	ocd-bill/fc120490-1efe-4cb2-bac9-ecdb9b3b0828	\N	\N
+639458bb-3830-402e-8378-be1099cd0340	McNeely	person	f	cosponsor	ocd-bill/fc120490-1efe-4cb2-bac9-ecdb9b3b0828	\N	ocd-person/09d4ccb5-4456-4f33-aea7-36f3e2ef9e43
+7ae2bf34-01f2-4f35-bf52-a0cda769fadd	Pickett	person	f	cosponsor	ocd-bill/fc120490-1efe-4cb2-bac9-ecdb9b3b0828	\N	ocd-person/27cea850-e6f2-4fe8-a02e-26f9867d00f1
+c3a78866-77e5-4439-9fd5-103d25323a58	Turner	person	f	cosponsor	ocd-bill/fc120490-1efe-4cb2-bac9-ecdb9b3b0828	\N	ocd-person/0229944f-1584-4c3c-9a7b-5c97b6785a6f
+68b43138-6ddd-4a90-9442-80887299217c	Ward	person	f	cosponsor	ocd-bill/fc120490-1efe-4cb2-bac9-ecdb9b3b0828	\N	ocd-person/f1d726fb-535d-456b-9712-b689afcb7763
+89d3b66a-75de-487e-92c4-53b04daad03d	Willingham	person	f	cosponsor	ocd-bill/fc120490-1efe-4cb2-bac9-ecdb9b3b0828	\N	ocd-person/f0d9b7f4-abb7-4111-b640-766a1f81d653
+8b2916dc-7b15-4718-99c9-770d7d949e81	Willis	person	f	cosponsor	ocd-bill/fc120490-1efe-4cb2-bac9-ecdb9b3b0828	\N	ocd-person/6b06a564-763d-421d-bc9b-4779f4dbc1a4
+9bb8a79c-ea5c-4031-a83b-df9cd267e7ea	Buckley	person	t	primary	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/e3533cbc-f3ab-46bc-a591-c68657f82527
+74f41fb5-e926-41c3-af8e-5f5766bac77b	Bell, Keith	person	t	primary	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/fe47f6d5-2db3-495b-8da6-5cd12e0dc677
+653c4d80-c5c3-494d-8c0d-6bccd5b24dc0	Metcalf	person	t	primary	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/e7a379ec-9de2-48a2-918b-5ba58e1fd3f3
+c8082e00-8ef0-4952-87f2-69062d3fb8f4	Landgraf	person	t	primary	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/83030f8b-5f1f-4475-b564-a07ae42f6d98
+edd6455c-d735-4215-94c9-799368300fc6	Wilson	person	t	primary	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/ec19bc97-3146-4100-8294-329b88aec0e8
+ffa177fb-e504-4768-941c-bda2f8d65b5f	Alders	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/f602a657-8951-4dcb-9bd8-c04bcce4ba56
+b4235aa6-1d64-4490-a5e2-6808ea8a7c29	Bell, Cecil	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/33f871c9-15a6-4094-9181-ff822cd9eca4
+d1954fd9-aefb-42f0-ae2c-5940c9701f61	Bonnen	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/d0fbfb15-2f0c-4167-b8b4-d6135bbb6616
+4c23d621-fe9a-4f9d-a587-31ef309de5a1	Bumgarner	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/ba43365e-63dc-4bdc-aadc-e3939aa7465b
+fdff88d5-e233-44ea-9758-eb94ce765f7e	Button	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/2a9478ef-b573-4de6-ab96-bb3f6091346f
+91e8d670-9da9-48f8-b60d-a691eafff12f	Cain	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/065c24a0-401a-4dc5-a19c-e7d96dcbffc5
+1f94f270-8f4f-4572-b36e-0306dbe31945	Cook	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	\N
+22bdecdf-47ee-4d31-b997-83f99b438be0	Craddick	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/d4d5c127-1ef6-445d-a89b-d9f02c812365
+a77022a1-0e0a-4562-9fbb-16eb0f95485b	Cunningham	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/41f4a5e2-a2d5-4e54-aae3-9c99f9ea5eba
+d8ff6206-7d47-4505-83b1-cf5314d936ca	Curry	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/0e79cc57-2894-432e-9aca-505a41d4de2c
+8ae1193b-b0df-4f6b-a45a-6f40ae1019bf	Dorazio	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/2c0a4352-9871-4122-97fd-832ec998e907
+feef6aea-bd9d-4981-b928-01ba67fbee85	Frank	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/6cbb02e6-5876-47a1-86aa-98566fe0073a
+be539d3a-2d18-4a98-a535-f9fa95b8162d	Gerdes	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/97fc1e34-35fb-470f-a098-4ba8f0c3c8d4
+64498ba8-7de4-4e8a-93d0-5496e649a9cb	Geren	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/65a42043-6243-4f79-b1e0-69b3b8b4af29
+2f3c0c8f-7948-4d64-8594-53cd01482951	Guillen	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/f0ede995-2253-4f7b-a922-6da34e4de194
+9e8d1a2d-9d99-49ae-b1d9-367a0a3599d5	Harless	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/2db06a9d-ae17-4881-98b4-5172fdfca19f
+cdf858d7-cf98-4948-b967-7a4a90f8beb7	Harris	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/baafecd4-6f74-4a97-b564-691c1e938291
+bb6e8a80-4b2e-44b0-83c7-91bb81c0eac9	Harris Davila	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/72920206-cbe7-4429-b42b-c6fc746a1d56
+9de3678e-bb76-4f03-bbfc-ce357f812e3b	Hayes	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/f8e0a89e-889a-4fcf-8a0a-1e0e091d89d0
+d9730a87-483b-48a9-a659-e9d97b98cc56	Hefner	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/43bbf34a-6bc4-41f9-9bdc-3e944c5b8495
+7f592cfc-427d-4a78-8f4f-d19712de3326	Hickland	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/ef5a2ea8-61b0-484c-bbe1-b52c5ad2f075
+9befcb9b-ab4a-4423-9f2e-14577bf92b31	Holt	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/0deb3053-0d5d-46b4-93d2-8eb9de0c4ffd
+98f158ab-1ebd-4a90-9e32-6ac8db85cb8f	Hull	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/2609ba13-abf1-40b5-9f4c-a4c1135e56e2
+5a0cb925-3c76-4251-b070-75e888142148	Hunter	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/9447575b-d8a1-45dd-bd68-77b12fe347ab
+3bf32cbc-7266-42fc-b4a0-16d065165ad5	Kerwin	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/92b45572-c15c-4270-8356-6c3db1846c7b
+413fcd68-8be1-4fd7-8662-2639042fe9e6	Kitzman	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/2662f888-95e0-4de3-be5b-3d023623c447
+76da6da1-7155-46e1-8dc4-2ff1bb986ab0	LaHood	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/d34eead2-bd19-49ce-8131-6d314d58e6a1
+3f4df9e5-b70d-42d0-8eb8-286ce8bc9479	Leach	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/40a678a3-7d85-486e-bf38-5d070142aa83
+ab499a9a-3c66-4cca-a0c4-0423390befa3	Leo Wilson	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/cee6cb7a-8d88-4c34-be27-dd10d1f31768
+382fcb43-2af5-47c1-90b5-f93d2c08d416	Lopez, Janie	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/a732704e-9b03-449c-b24f-f4c567b5acdd
+23b7ec43-213a-4be9-8500-358a2959c36b	Louderback	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/dd3e49ca-2b2b-4a83-ae63-0ade6ccef73f
+acf0b0ba-e673-45a8-a34d-e78682da4ebc	Lujan	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/fbd66d9f-2a93-4cbf-b75d-b51cb01e955e
+7f554c3d-b813-487b-852d-c59cdfff186d	Luther	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/89e814c4-6091-4156-b3b5-42a7980f8b4d
+94a7cef5-4568-4c29-a907-8db75749b9f5	McLaughlin	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/0941f4bf-2ac8-48d0-8675-191514e06850
+b43c200e-a1c2-47df-a6fa-4093d5b33627	McQueeney	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/f926d7a8-7ec7-4020-9e18-5a475565fd41
+356d0707-3b43-47c2-8cbb-1ba056a1487b	Noble	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/f4976334-0e0e-4474-b5b4-3264e8d73f1d
+d5c3acc0-4878-4c93-8e17-8fc7117597d8	Orr	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/aa0d12c3-c318-4c97-a0d4-c63795ec50d9
+e5b6c240-e1a7-4c35-8d39-f180e77d8b13	Patterson	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/e926ca11-64dd-4e15-97bd-1f7b0915de36
+0fe63ecb-f847-4cf7-9a57-fd856c639995	Paul	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/e05f502a-0d27-4c51-8cad-d3b5eca585b1
+8f4eeb3b-7893-463e-af7f-f1e1429a3a7b	Pierson	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/1205faf4-7ced-4d21-aa8c-aad9239e3157
+30f8ea3f-e3c0-4266-b19f-1c5717b72351	Richardson	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/2b79c268-eaf3-4915-a0e0-faec03b652d8
+7d1d3ed7-c7ed-449d-918c-efc1ed16bfe9	Schoolcraft	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/1493b76f-b77d-48db-9ecd-26d0e2dfc843
+0191e111-e59c-4f6d-8920-66479d86cf17	Shofner	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/b39cf891-a259-422c-945a-94b65430ea0a
+3a696c89-4f6c-4ce4-8986-45cea339a8b6	Slawson	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/ddebb940-33f9-4b5c-a8fa-e22c63a594e9
+b7a3323e-715c-46a8-ba4b-0f75607abaf8	Swanson	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/7298c6a9-c6be-41cd-a2ba-0cc79c851373
+c8c06d97-f0a3-45f0-a96e-26a2f4ffcdd8	Tepper	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/8f7f161e-6ef4-4c12-8eea-de88a313b36c
+25730783-500c-43c0-a595-46cc62717e3c	Virdell	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/436ab2a5-12ca-4a9c-b8ec-73b1bae4ee68
+f5885c72-1222-4978-86a9-b5d5aa959a8a	Wharton	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/afd236d4-4266-4777-8d3d-be7616a7e43f
+361aa279-a861-4c96-903e-cd7e7509dd19	Bettencourt	person	t	primary	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/a9f861bf-1a13-4d3b-816a-69589e9b25e7
+2bf46277-a163-4777-8792-8c1f9420fb4e	Birdwell	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/44a23037-5ccd-4781-9e93-c4b950f74355
+6fc8c399-d2aa-4cb8-b080-23ddb9840ade	Campbell	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/9f80cd7f-1067-4322-8777-62bc129cd6f2
+3e878a50-c9dc-4886-92c4-f458ca8e311f	Hagenbuch	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/c15c9bf3-f28a-4c01-9a10-383bc7a05cb9
+d3ca5e65-2f56-494a-b31a-dfafc536a6b9	Hall	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/013d69b7-a958-490c-a4a2-7224a30efa08
+75a18e3f-a4c6-4cfe-b3d1-4fc6c7f77047	Hinojosa, Adam	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/7f748f58-e6f2-4c86-ad01-52c7ca3435ca
+09fa0fb4-30de-496d-b027-cff49e7382fb	Huffman	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/1997b231-45f7-4f29-a435-9f52e60ebea4
+a08ea843-77e0-4df5-8ad9-8377c546d757	Hughes	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/8326538c-c907-43b2-a6db-76434036afd7
+d95ad34f-4669-4e53-980a-2525350a2de5	King	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	\N
+601a6956-3e5e-4489-8d62-0e78c9119b76	Kolkhorst	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/28eb71be-bce7-4b32-908d-289ecc265c3c
+b4ba94df-a071-4821-8dd9-84123ebf1703	Parker	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/fa4817bf-6dc6-4deb-9965-cf3f208ec976
+a77ac515-523a-4889-8aea-7978a41285b9	Paxton	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/895887ba-73cd-4321-827d-bb06d4eedfdf
+f74d3d6a-4e39-4bc6-b48d-cbe7820ea312	Perry	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/6522ba2d-f263-455a-9470-cec0aa03033b
+602c2417-66b1-452e-b53d-6ed3b77f2eb1	Sparks	person	f	cosponsor	ocd-bill/30d9e146-eff9-48bc-b338-3c5bb49b28d6	\N	ocd-person/aa6deb86-b21b-4ed2-ad67-bd6217238afc
+8f845694-d0a3-40bc-bfb9-d49fc791302d	Shaheen	person	t	primary	ocd-bill/f6c119aa-2d4c-4307-9e77-90b897d6c187	\N	ocd-person/71555c46-28b0-4887-98a1-997dc7482e75
+c378b721-6b85-483b-83e4-f7ae9580032d	Gerdes	person	t	primary	ocd-bill/f6c119aa-2d4c-4307-9e77-90b897d6c187	\N	ocd-person/97fc1e34-35fb-470f-a098-4ba8f0c3c8d4
+ca2845ff-907d-44de-9e38-443653746d18	Swanson	person	t	primary	ocd-bill/f6c119aa-2d4c-4307-9e77-90b897d6c187	\N	ocd-person/7298c6a9-c6be-41cd-a2ba-0cc79c851373
+9b2aba52-f6aa-4f5f-b07d-ae5485066adf	Bell, Keith	person	f	cosponsor	ocd-bill/f6c119aa-2d4c-4307-9e77-90b897d6c187	\N	ocd-person/fe47f6d5-2db3-495b-8da6-5cd12e0dc677
+13e0981f-b29a-4bb6-ace5-c3bb6ba17cd4	Bonnen	person	f	cosponsor	ocd-bill/f6c119aa-2d4c-4307-9e77-90b897d6c187	\N	ocd-person/d0fbfb15-2f0c-4167-b8b4-d6135bbb6616
+abd72f20-af15-4e6c-a8bb-134d0316997d	Buckley	person	f	cosponsor	ocd-bill/f6c119aa-2d4c-4307-9e77-90b897d6c187	\N	ocd-person/e3533cbc-f3ab-46bc-a591-c68657f82527
+e2208319-009d-4461-9f13-88ef6cad4b04	Button	person	f	cosponsor	ocd-bill/f6c119aa-2d4c-4307-9e77-90b897d6c187	\N	ocd-person/2a9478ef-b573-4de6-ab96-bb3f6091346f
+67951e0f-45c6-4fca-96d8-9709423a620b	Capriglione	person	f	cosponsor	ocd-bill/f6c119aa-2d4c-4307-9e77-90b897d6c187	\N	ocd-person/40ecf6ee-92a4-4daf-b950-ac70b6cdfeee
+952a1af8-e5b3-48d5-9987-e0e0c0308ab5	Cunningham	person	f	cosponsor	ocd-bill/f6c119aa-2d4c-4307-9e77-90b897d6c187	\N	ocd-person/41f4a5e2-a2d5-4e54-aae3-9c99f9ea5eba
+ea43073a-5465-4068-92f4-7ed0439feb4a	Hayes	person	f	cosponsor	ocd-bill/f6c119aa-2d4c-4307-9e77-90b897d6c187	\N	ocd-person/f8e0a89e-889a-4fcf-8a0a-1e0e091d89d0
+6349b805-bbe7-4c37-844a-77885d549701	Hefner	person	f	cosponsor	ocd-bill/f6c119aa-2d4c-4307-9e77-90b897d6c187	\N	ocd-person/43bbf34a-6bc4-41f9-9bdc-3e944c5b8495
+2c3ea7d1-7581-41c4-8073-1b96d876bc60	Isaac	person	f	cosponsor	ocd-bill/f6c119aa-2d4c-4307-9e77-90b897d6c187	\N	ocd-person/64221b86-e3ca-4b67-b2bb-3f4f9641e133
+64f35d25-c826-49cc-810c-093e199927a7	LaHood	person	f	cosponsor	ocd-bill/f6c119aa-2d4c-4307-9e77-90b897d6c187	\N	ocd-person/d34eead2-bd19-49ce-8131-6d314d58e6a1
+de657733-1da5-4386-9840-0f228551319a	Lopez, Janie	person	f	cosponsor	ocd-bill/f6c119aa-2d4c-4307-9e77-90b897d6c187	\N	ocd-person/a732704e-9b03-449c-b24f-f4c567b5acdd
+5cffce65-2fb1-472c-a8ac-800727080b42	Luther	person	f	cosponsor	ocd-bill/f6c119aa-2d4c-4307-9e77-90b897d6c187	\N	ocd-person/89e814c4-6091-4156-b3b5-42a7980f8b4d
+d9c243d6-19c6-4075-bf9f-d87566374fd2	Metcalf	person	f	cosponsor	ocd-bill/f6c119aa-2d4c-4307-9e77-90b897d6c187	\N	ocd-person/e7a379ec-9de2-48a2-918b-5ba58e1fd3f3
+a733a832-759d-4cfa-aaf0-64e9d0abee9c	Morgan	person	f	cosponsor	ocd-bill/f6c119aa-2d4c-4307-9e77-90b897d6c187	\N	ocd-person/07951419-b5d5-430b-a3e6-678e1d4aec21
+26a0495b-5041-4ff3-a6b1-a9b0daf2d819	Oliverson	person	f	cosponsor	ocd-bill/f6c119aa-2d4c-4307-9e77-90b897d6c187	\N	ocd-person/79ffab1c-4d79-4cfa-89b4-5f7ee95ca1bf
+f8609a41-b5e5-4af3-beeb-804bfbf986da	Orr	person	f	cosponsor	ocd-bill/f6c119aa-2d4c-4307-9e77-90b897d6c187	\N	ocd-person/aa0d12c3-c318-4c97-a0d4-c63795ec50d9
+c3208b12-9912-4068-9de6-8878ff3e1a30	Patterson	person	f	cosponsor	ocd-bill/f6c119aa-2d4c-4307-9e77-90b897d6c187	\N	ocd-person/e926ca11-64dd-4e15-97bd-1f7b0915de36
+3cc0b6b9-cc7e-4c54-b34d-fbb2f74b6b4a	Paul	person	f	cosponsor	ocd-bill/f6c119aa-2d4c-4307-9e77-90b897d6c187	\N	ocd-person/e05f502a-0d27-4c51-8cad-d3b5eca585b1
+85bffb0c-92b6-4acb-93d4-a6aa47d68205	Pierson	person	f	cosponsor	ocd-bill/f6c119aa-2d4c-4307-9e77-90b897d6c187	\N	ocd-person/1205faf4-7ced-4d21-aa8c-aad9239e3157
+d459437e-defb-44e5-9098-64c67a8cb6d3	Richardson	person	f	cosponsor	ocd-bill/f6c119aa-2d4c-4307-9e77-90b897d6c187	\N	ocd-person/2b79c268-eaf3-4915-a0e0-faec03b652d8
+00a222f0-4d19-4a7c-b3b2-1b097dbbaf7e	Spiller	person	f	cosponsor	ocd-bill/f6c119aa-2d4c-4307-9e77-90b897d6c187	\N	ocd-person/36338558-c2b0-4b43-b656-261dccbee871
+a1a16852-4d91-4cb6-a333-8511408ab54d	Vasut	person	f	cosponsor	ocd-bill/f6c119aa-2d4c-4307-9e77-90b897d6c187	\N	ocd-person/3194ee5e-f4d8-4449-8ff6-ec47c0822a3d
+b5f2fa01-2a83-4fbb-9457-ec8056570507	Wharton	person	f	cosponsor	ocd-bill/f6c119aa-2d4c-4307-9e77-90b897d6c187	\N	ocd-person/afd236d4-4266-4777-8d3d-be7616a7e43f
+c93696b3-5863-4fbd-8bfd-5bed0e654867	Wilson	person	f	cosponsor	ocd-bill/f6c119aa-2d4c-4307-9e77-90b897d6c187	\N	ocd-person/ec19bc97-3146-4100-8294-329b88aec0e8
+84f0e8ca-ee26-4f6e-b08e-a6d9c6406931	Hinojosa, Adam	person	t	primary	ocd-bill/f6c119aa-2d4c-4307-9e77-90b897d6c187	\N	ocd-person/7f748f58-e6f2-4c86-ad01-52c7ca3435ca
+b8e1b2e3-346f-446d-8602-b9f373994d43	King	person	f	cosponsor	ocd-bill/f6c119aa-2d4c-4307-9e77-90b897d6c187	\N	\N
+8d5411ed-b41f-4244-9e5b-705252e8b77d	Middleton	person	f	cosponsor	ocd-bill/f6c119aa-2d4c-4307-9e77-90b897d6c187	\N	ocd-person/1399b6ba-cbfa-45ca-bf91-6ba89fe777bf
+a9083958-d923-4f02-bedf-b11fa204cc01	Parker	person	t	primary	ocd-bill/ac53221c-dd7c-4acb-9948-44eab5f9fdb8	\N	ocd-person/fa4817bf-6dc6-4deb-9965-cf3f208ec976
+13298ad5-4d6c-4fe0-9dca-e49b3bc90212	Capriglione	person	t	primary	ocd-bill/ac53221c-dd7c-4acb-9948-44eab5f9fdb8	\N	ocd-person/40ecf6ee-92a4-4daf-b950-ac70b6cdfeee
+7bebad51-d05d-48fb-9fd4-5ce03b15383e	Stevens	person	f	cosponsor	ocd-bill/14115a1e-0a08-4f65-ba22-a7df139c3d69	\N	ocd-person/09099128-27fc-463f-af36-28253d1e7a60
+d7d3b3e9-d2eb-4d86-9724-79e2b0497ec7	Bell	person	f	cosponsor	ocd-bill/325cf3b8-bc7a-484e-8d59-c19fa3bb34c8	\N	ocd-person/cc410819-75a4-46dd-a3d5-edbd80d9f861
+b03c3eb0-df4f-4782-a9b7-5d11b141b1dd	Bell	person	f	cosponsor	ocd-bill/3eb292d5-d705-454d-bf36-805f8b2faa16	\N	ocd-person/cc410819-75a4-46dd-a3d5-edbd80d9f861

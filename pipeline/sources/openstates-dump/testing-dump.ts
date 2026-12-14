@@ -178,6 +178,61 @@ export function buildDump(
   return new Uint8Array(Buffer.concat([header(entries, version), ...blocks]));
 }
 
+export type CopyTextTable = {
+  readonly name: string;
+  /** The table's COPY statement, as the table of contents gives it. */
+  readonly copyStmt: string;
+  /** The COPY text lines, written as given. */
+  readonly lines: readonly string[];
+};
+
+/**
+ * A whole custom-format dump whose tables hold COPY text lines exactly as given (a saved excerpt's
+ * rows), each block ending with the `\.` marker. Each table's dump id is 100 plus its index.
+ */
+export function buildDumpFromCopyText(
+  tables: readonly CopyTextTable[],
+  opts: { chunkSize?: number; version?: { major: number; minor: number } } = {},
+): Uint8Array {
+  const version = opts.version ?? { major: 1, minor: 14 };
+  const blocks = tables.map((table, i) =>
+    buildDataBlockFromText(
+      100 + i,
+      `${[...table.lines, '\\.'].join('\n')}\n`,
+      opts.chunkSize ?? 4096,
+    ),
+  );
+  const entries: Entry[] = [
+    {
+      dumpId: 1,
+      tag: 'ENCODING',
+      desc: 'ENCODING',
+      copyStmt: null,
+      namespace: null,
+      state: 3,
+      offset: 0,
+    },
+    ...tables.map((table, i): Entry => ({
+      dumpId: 100 + i,
+      tag: table.name,
+      desc: 'TABLE DATA',
+      copyStmt: `${table.copyStmt.trimEnd()}\n`,
+      namespace: 'public',
+      state: 2,
+      offset: 0,
+    })),
+  ];
+  let at = header(entries, version).byteLength;
+  blocks.forEach((block, i) => {
+    const entry = entries[i + 1];
+    if (entry !== undefined) {
+      entry.offset = at;
+    }
+    at += block.byteLength;
+  });
+  return new Uint8Array(Buffer.concat([header(entries, version), ...blocks]));
+}
+
 /**
  * Answers `Range: bytes=a-b` requests on `files` (by URL) with 206 and `Content-Range`; a URL
  * the table does not hold is a 404. `ignoreRange` answers 200 with the whole file instead.

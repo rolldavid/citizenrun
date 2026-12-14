@@ -1,0 +1,123 @@
+{
+  "jurisdiction": "PA",
+  "cycle": 2026,
+  "calendar": "read",
+  "sources": [
+    {
+      "id": "statute",
+      "title": "Pennsylvania Election Code (1937 Act 320)",
+      "url": "https://www.palegis.us/statutes/unconsolidated/law-information/view-statute?txtType=PDF&SessYr=1937&SessInd=0&ActNum=0320.",
+      "retrievedOn": "2026-12-09",
+      "sha256": "aed46d3815254a5c8cb66a58a58cddef2d4fab98e9172e53df457c7a96de9b46"
+    },
+    {
+      "id": "calendar",
+      "title": "2026 Campaign Finance Reporting Dates",
+      "url": "https://www.pa.gov/agencies/dos/programs/voting-and-elections/campaign-finance/reporting-dates",
+      "retrievedOn": "2026-12-09",
+      "sha256": "0e39b4f8ea7a0563db279bd479818829b24c3caf2e6209f09be262a3325412f9"
+    }
+  ],
+  "reports": [
+    {
+      "source": "calendar",
+      "label": "2025 Annual Report",
+      "state": null,
+      "rule": "pa_annual_statewide",
+      "election": null,
+      "dueOn": "2026-02-02",
+      "periodEnd": "2025-12-31",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "6th Tuesday Pre-Primary",
+      "state": null,
+      "rule": "pa_sixth_tuesday_statewide",
+      "election": {
+        "date": "2026-05-19",
+        "kind": "primary"
+      },
+      "dueOn": "2026-04-07",
+      "periodEnd": "2026-03-30",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "2nd Friday Pre-Primary",
+      "state": null,
+      "rule": "pa_second_friday_statewide",
+      "election": {
+        "date": "2026-05-19",
+        "kind": "primary"
+      },
+      "dueOn": "2026-05-08",
+      "periodEnd": "2026-05-04",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "30 Day Post-Primary",
+      "state": null,
+      "rule": "pa_post_election_statewide",
+      "election": {
+        "date": "2026-05-19",
+        "kind": "primary"
+      },
+      "dueOn": "2026-06-18",
+      "periodEnd": "2026-06-08",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "6th Tuesday Pre- Election",
+      "state": null,
+      "rule": "pa_sixth_tuesday_statewide",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-09-22",
+      "periodEnd": "2026-09-14",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "2nd Friday Pre-Election",
+      "state": null,
+      "rule": "pa_second_friday_statewide",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-10-23",
+      "periodEnd": "2026-10-19",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "30 Day Post-Election",
+      "state": null,
+      "rule": "pa_post_election_statewide",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-12-03",
+      "periodEnd": "2026-11-23",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "2026 Annual Report",
+      "state": null,
+      "rule": "pa_annual_statewide",
+      "election": null,
+      "dueOn": "2027-02-01",
+      "periodEnd": "2026-12-31",
+      "recorded": {}
+    }
+  ],
+  "notModeled": [],
+  "conflicts": []
+}

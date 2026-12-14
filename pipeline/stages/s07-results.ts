@@ -58,6 +58,7 @@ import {
   MEDSL_YEARS,
   MedslFormatError,
   MedslHeaderError,
+  MedslTruncatedError,
   loadMedslYear,
   readMedslRows,
 } from '../sources/medsl.ts';
@@ -125,6 +126,7 @@ import { loadStateElections } from './shared/elections-io.ts';
 import { OFFICE_REFS_FILE, OfficeRefRowSchema } from './shared/office-ref.ts';
 import type { OfficeRefRow } from './shared/office-ref.ts';
 import { listStageStates, loadStageRows } from './shared/stage-io.ts';
+import { appendAll } from '../lib/arrays.ts';
 
 /** The files this stage writes, by their `writeRows` names. */
 export const S07_RESULTS_FILES = Object.freeze({
@@ -1402,7 +1404,7 @@ async function medslPart(
         const read = await readYear(source, { state, map, levels, parties, retention, local });
         bump(counts, `rows_read:${String(year)}`, read.rows);
         yearsRead.push(year);
-        contests.push(...read.contests.values());
+        appendAll(contests, read.contests.values());
         for (const [name, value] of read.counts) {
           bump(counts, name, value);
         }
@@ -1424,6 +1426,9 @@ async function medslPart(
             detail: error.missing.join(','),
           });
           detail = `header:${error.missing.join(',')}`;
+          passed = false;
+        } else if (error instanceof MedslTruncatedError) {
+          detail = `failed:truncated:${String(error.line)}`;
           passed = false;
         } else if (error instanceof MedslFormatError) {
           detail = `failed:malformed${error.line === null ? '' : `:${String(error.line)}`}`;
@@ -1705,8 +1710,8 @@ async function electorPart(ctx: RunContext, opts: StageOptions): Promise<StageRe
     bump(yearCounts, 'elector_popular', summary.popular.length);
     bump(yearCounts, 'elector_electoral', summary.electoral.length);
     addCounts(yearCounts, year);
-    rows.push(...joined.rows);
-    conflicts.push(...joined.conflicts);
+    appendAll(rows, joined.rows);
+    appendAll(conflicts, joined.conflicts);
     ctx.log.info('s07_results.electors', {
       state: 'US',
       year,

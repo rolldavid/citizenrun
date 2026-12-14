@@ -15,6 +15,7 @@ export const PersonSourceRowSchema = z.strictObject({
     .regex(/^Q\d+$/)
     .nullable(),
   nickname_alias: text(200).nullable(), // `<nickname> <last_name>` for Congress
+  other_names: z.array(text(200)).max(50).optional(), // Open States other_names aliases
 });
 export type PersonSourceRow = z.infer<typeof PersonSourceRowSchema>;
 

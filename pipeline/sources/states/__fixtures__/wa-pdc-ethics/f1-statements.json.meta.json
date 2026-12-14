@@ -1,0 +1,6 @@
+{
+  "url": "https://data.wa.gov/resource/ehbc-shxw.json?$select=id,name,receipt_date,period_end,url&$where=name%20in(%27Will%20Chen%27,%27Shaena%20Garberich%27,%27Sheri%20Hayes%27)&$order=id",
+  "fetchedAt": "2026-12-09T22:55:31.694Z",
+  "sha256": "0e523e2cf6f8e20f81997ac4bfd2d0bcd70d9d7c99432bc2422cc9aea2d2e978",
+  "contentType": "application/json;charset=utf-8"
+}

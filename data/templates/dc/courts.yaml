@@ -4,6 +4,7 @@
 # with the Senate's advice and consent, appoints (§ 1-204.33(a)); a further term follows the Tenure
 # Commission's evaluation, not a vote (§ 1-204.33(c)); and the Superior Court's magistrate judges are
 # appointed by its chief judge (§ 11-1732(a)). So this fragment carries no court office, county set or
-# calendar page.
+# calendar page. The statute pass (D-942) adds none either: no retention contest, judicial district or
+# court term start exists for the voters (§§ 1-204.31, 1-204.33, 11-101 and 11-1732).
 schema_version: 1
 state: 'DC'

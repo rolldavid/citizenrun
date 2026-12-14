@@ -89,6 +89,11 @@ special_districts:
           quote: 'In succeeding elections all supervisors shall be elected for four-year terms commencing the following January first.'
           citation: 'SDCL 38-8-42'
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://sdlegislature.gov/api/Statutes/38-8-42.html'
+          quote: 'In succeeding elections all supervisors shall be elected for four-year terms commencing the following January first.'
+          citation: 'SDCL 38-8-42'
         schedule: 'sd_district_general'
         track_set: 'sd_district_conservation'
         partisan:
@@ -96,8 +101,18 @@ special_districts:
           source_url: 'https://sdlegislature.gov/api/Statutes/38-8-39.html'
           quote: 'Each conservation district shall have a board of supervisors consisting of five members, each of whom shall be elected on a nonpartisan ballot at a general election and whose term of office shall be four years commencing on the first of January following election.'
           citation: 'SDCL 38-8-39'
-        powers: []
-        pay: null
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://sdlegislature.gov/api/Statutes/38-8-61.html'
+            quote: 'A conservation district, and the supervisors thereof, shall have the power, in addition to others granted in other sections of this chapter, to carry out soil erosion preventive and control measures and works of improvement for flood prevention or the conservation development, utilization, and disposal of water within the districts on lands owned or controlled by this state or any of its agencies, with the cooperation of the agency administering and having jurisdiction thereof, and on any other lands within the district upon obtaining the consent of the occupier of such lands or the necessary rights or interest in such lands.'
+            citation: 'SDCL 38-8-61'
+          - power: 'public-employee-bargaining'
+            relevance: 3
+            source_url: 'https://sdlegislature.gov/api/Statutes/38-8-47.html'
+            quote: 'The supervisors of a conservation district may employ such agents and employees, permanent and temporary, as they may require, and shall determine their qualifications, duties, and compensation.'
+            citation: 'SDCL 38-8-47'
+        pay: { local: true }
         pay_range: null
         benefits: null
         eligibility:

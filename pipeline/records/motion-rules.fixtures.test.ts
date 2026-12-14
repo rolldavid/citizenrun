@@ -1,5 +1,9 @@
 // TEST-records-motion-rules: every body's rule file against its saved records, and the ten
 // walked roll calls (PIPE-motion-rules "Fixtures"; D-783).
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { readFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import type {
   FastTrackStatute,
   RollCallKind,
@@ -7,12 +11,31 @@ import type {
   YesRelation,
 } from '@citizenrun/shared/record';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { loadMotionRules } from '../lib/data-files-records.ts';
-import { compileMotionRules } from './motion-rules.ts';
-import { readBodyFixtures } from './motion-rules.fixtures.ts';
-import type { BodyFixtures } from './motion-rules.fixtures.ts';
+import { loadMotionRulesSync } from '../lib/data-files-records.ts';
+import { repoRoot } from '../lib/paths.ts';
+import { writeSavedSample } from '../testing/saved-sample.ts';
+import { writeLocalDataTree } from './__fixtures__/local/zz-local.ts';
+import { runLocalActionFixtures } from './local-fixtures.ts';
+import { motionRulesPass, runMotionRuleFixtures } from './motion-rules.fixtures.ts';
+import type { FixtureResult } from './motion-rules.fixtures.ts';
 
-const BODIES = ['us-house', 'us-senate', 'wa-house'] as const;
+const BODIES = [
+  'al-house',
+  'al-senate',
+  'ga-house',
+  'ga-senate',
+  'ma-house',
+  'ma-senate',
+  'me-house',
+  'me-senate',
+  'nh-house',
+  'nh-senate',
+  'us-house',
+  'us-senate',
+  'ut-house',
+  'ut-senate',
+  'wa-house',
+] as const;
 
 type Walked = {
   readonly body: (typeof BODIES)[number];
@@ -205,94 +228,66 @@ export const RULES_DIFFER_FROM_APPENDIX: readonly RulesDifference[] = [
   },
 ];
 
-async function allFixtures(): Promise<ReadonlyMap<string, BodyFixtures>> {
-  const files = await loadMotionRules();
-  const out = new Map<string, BodyFixtures>();
-  for (const [body, file] of files) {
-    out.set(body, await readBodyFixtures(body, compileMotionRules(file)));
-  }
-  return out;
-}
-
-// Parsing the saved bill status files takes about a second here, so it runs once per file.
-let loaded: ReadonlyMap<string, BodyFixtures> | null = null;
+// Parsing the saved bill status files takes a few seconds here, so the runner runs once.
+let loaded: readonly FixtureResult[] | null = null;
 beforeAll(async () => {
-  loaded = await allFixtures();
-}, 60_000);
+  loaded = await runMotionRuleFixtures(repoRoot());
+}, 120_000);
 
-function fixtures(): ReadonlyMap<string, BodyFixtures> {
-  if (loaded === null) throw new Error('the fixtures were not read');
+function results(): readonly FixtureResult[] {
+  if (loaded === null) throw new Error('the fixtures were not run');
   return loaded;
 }
 
+function describeFailure(result: FixtureResult): string {
+  return `${result.body}/${result.file}: ${result.problem ?? ''} expected ${JSON.stringify(result.expected)} got ${JSON.stringify(result.got)}`;
+}
+
+/** The walked roll call among a body's cases: same measure, date (or month) and tallies. */
+function findWalked(walked: Walked): FixtureResult[] {
+  return results().filter(
+    (r) =>
+      r.body === walked.body &&
+      r.decided !== null &&
+      r.decided.measure_key === walked.measureKey &&
+      r.decided.vote_date.startsWith(walked.date) &&
+      r.decided.yes_count === walked.yes &&
+      r.decided.no_count === walked.no,
+  );
+}
+
 describe('TEST-records-motion-rules', () => {
-  it("every fixture of every body's file passes", () => {
-    const bodies = fixtures();
-    expect([...bodies.keys()].sort()).toEqual([...BODIES]);
-    for (const [body, { facts, expected }] of bodies) {
-      // A fixture without a row, or a row without a fixture, fails.
-      expect([...facts.keys()].sort(), body).toEqual(Object.keys(expected).sort());
-      for (const [name, row] of Object.entries(expected)) {
-        const got = facts.get(name);
-        expect(got, name).toBeDefined();
-        if (got === undefined) continue;
-        if (body.startsWith('us-')) {
-          // A Voteview excerpt's row names its roll call, and it must be the fixture's.
-          expect(row.roll_call, name).toBe(got.key);
-        } else {
-          expect(row.roll_call, name).toBeUndefined();
-        }
-        expect(
-          { kind: got.kind, yes_relation: got.yesRelation, not_counted_reason: got.storedReason },
-          name,
-        ).toEqual({
-          kind: row.kind,
-          yes_relation: row.yes_relation,
-          not_counted_reason: row.not_counted_reason,
-        });
-      }
-    }
+  it('runs a rule file for every body present', () => {
+    expect([...new Set(results().map((r) => r.body))].sort()).toEqual([...BODIES]);
   });
 
-  it('the walked roll calls are in the fixtures', () => {
-    const bodies = fixtures();
-    for (const walked of WALKED) {
-      const found = [...(bodies.get(walked.body)?.facts.values() ?? [])].filter(
-        (f) =>
-          f.measureKey === walked.measureKey &&
-          f.date.startsWith(walked.date) &&
-          f.yes === walked.yes &&
-          f.no === walked.no,
-      );
-      expect(found, `${walked.measureKey} ${walked.date}`).toHaveLength(1);
-    }
+  it.each(BODIES)("every fixture of every body's file passes: %s", (body) => {
+    const own = results().filter((r) => r.body === body);
+    expect(own.length).toBeGreaterThan(0);
+    expect(own.filter((r) => !r.pass).map(describeFailure)).toEqual([]);
   });
 
-  it("the ten roll calls come out as the appendix's right-hand column", () => {
-    const bodies = fixtures();
+  it('the ten roll calls come out as expected.yaml holds them', () => {
     const used = new Set<RulesDifference>();
     for (const walked of WALKED) {
-      const got = [...(bodies.get(walked.body)?.facts.values() ?? [])].find(
-        (f) =>
-          f.measureKey === walked.measureKey &&
-          f.date.startsWith(walked.date) &&
-          f.yes === walked.yes &&
-          f.no === walked.no,
-      );
-      expect(got).toBeDefined();
-      if (got === undefined) continue;
-      expect(got.fastTrackStatute).toBe(walked.fastTrackStatute);
+      const found = findWalked(walked);
+      expect(found, `${walked.measureKey} ${walked.date}`).toHaveLength(1);
+      const got = found[0]?.decided;
+      if (got === null || got === undefined) continue;
+      // The case passes its expected.yaml row, and the row is the walk's value or a listed difference.
+      expect(found[0]?.pass, `${walked.measureKey} ${walked.date}`).toBe(true);
+      expect(got.fast_track_statute).toBe(walked.fastTrackStatute);
       const fields = {
         kind: [walked.kind, got.kind],
-        yes_relation: [walked.yesRelation, got.yesRelation],
-        not_counted_reason: [walked.reason, got.storedReason],
+        yes_relation: [walked.yesRelation, got.yes_relation],
+        not_counted_reason: [walked.reason, got.not_counted_reason],
       } as const;
       for (const [field, [appendix, rules]] of Object.entries(fields)) {
         const listed = RULES_DIFFER_FROM_APPENDIX.find(
-          (d) => d.rollCall === got.key && d.field === field,
+          (d) => d.rollCall === got.source_key && d.field === field,
         );
         if (listed === undefined) {
-          expect(rules, `${got.key} ${field}`).toBe(appendix);
+          expect(rules, `${got.source_key} ${field}`).toBe(appendix);
         } else {
           // A listed difference is real: the walk's value and the rules' value are the ones named.
           expect({ appendix: listed.appendix, rules: listed.rules }).toEqual({ appendix, rules });
@@ -302,5 +297,155 @@ describe('TEST-records-motion-rules', () => {
       }
     }
     expect(used.size).toBe(RULES_DIFFER_FROM_APPENDIX.length);
+  });
+
+  it('a rule file with a placeholder fails', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'motion-rules-'));
+    try {
+      mkdirSync(join(dir, 'records', 'motion-rules'), { recursive: true });
+      writeFileSync(
+        join(dir, 'records', 'motion-rules', 'us-house.yaml'),
+        [
+          'body: us-house',
+          "version: '2026.1'",
+          'rules:',
+          '  - id: fixture-rule',
+          '    match: { question_pattern: "<pattern>" }',
+          '    kind: passage',
+          'default: unknown',
+          '',
+        ].join('\n'),
+      );
+      expect(() => loadMotionRulesSync(dir)).toThrow();
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('a body without a rule file does not pass', async () => {
+    expect(await motionRulesPass(repoRoot(), 'nc-house')).toBe(false);
+  });
+
+  it('a body whose every case passes passes', async () => {
+    expect(await motionRulesPass(repoRoot(), 'us-senate')).toBe(true);
+  }, 60_000);
+});
+
+// --- a local client's action table ---
+
+const LEGISTAR_SAVED = join(repoRoot(), 'pipeline', 'sources', '__fixtures__', 'legistar');
+const CASE = 'legistar_fixture-city_81003';
+const UNANIMOUS = 'legistar_fixture-city_81004';
+
+/** A copy of a reader fixture, unchanged, with the sidecar a capture writes beside it. */
+async function savedCopy(from: string, to: string): Promise<void> {
+  const bytes = await readFile(join(LEGISTAR_SAVED, from));
+  await writeSavedSample(to, new Uint8Array(bytes), {
+    url: 'https://webapi.legistar.com/v1/fixture-city/Events',
+    fetchedAt: '2025-12-20T12:00:00.000Z',
+    contentType: 'application/json; charset=utf-8',
+  });
+}
+
+/** A fixture repository root with the local data tree and fixture-city's two cases. */
+async function localFixtureRoot(expected: string | null): Promise<string> {
+  const root = mkdtempSync(join(tmpdir(), 'zz-local-fixtures-'));
+  writeLocalDataTree(root);
+  const dir = join(
+    root,
+    'data',
+    'records',
+    'motion-rules',
+    '__fixtures__',
+    'legistar_fixture-city',
+  );
+  mkdirSync(dir, { recursive: true });
+  for (const name of [CASE, UNANIMOUS]) {
+    await savedCopy('zz-seattle-eventitems.json', join(dir, `${name}.items.json`));
+    await savedCopy('zz-seattle-events.json', join(dir, `${name}.event.json`));
+  }
+  await savedCopy('zz-seattle-votes-split.json', join(dir, `${CASE}.votes.json`));
+  await savedCopy('zz-seattle-votes-unanimous.json', join(dir, `${UNANIMOUS}.votes.json`));
+  if (expected !== null) writeFileSync(join(dir, 'expected.yaml'), expected);
+  return root;
+}
+
+const LOCAL_EXPECTED = [
+  '- roll_call: legistar:fixture-city:81003',
+  '  kind: passage',
+  '  yes_relation: for_measure',
+  '  not_counted_reason: null',
+  '- roll_call: legistar:fixture-city:81004',
+  '  kind: unknown',
+  '  yes_relation: none',
+  '  not_counted_reason: motion_kind',
+  '',
+].join('\n');
+
+describe('TEST-records-motion-rules: local action tables', () => {
+  it("a local client's fixtures pass", async () => {
+    const root = await localFixtureRoot(LOCAL_EXPECTED);
+    try {
+      const results = await runLocalActionFixtures(root, 'fixture-city');
+      expect(results.map(describeFailure).filter((_, i) => results[i]?.pass !== true)).toEqual([]);
+      expect(results.map((r) => r.rollCall)).toEqual([
+        'legistar:fixture-city:81003',
+        'legistar:fixture-city:81004',
+      ]);
+      expect(results[0]?.decided?.version_key).toBe('legistar:fixture-city:17002@tfixture');
+      expect(await runMotionRuleFixtures(root)).toEqual(results);
+      expect(await motionRulesPass(root, 'legistar:fixture-city')).toBe(true);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('a wrong expected kind fails', async () => {
+    const root = await localFixtureRoot(
+      LOCAL_EXPECTED.replace(
+        '  kind: unknown\n  yes_relation: none',
+        '  kind: passage\n  yes_relation: none',
+      ),
+    );
+    try {
+      const results = await runLocalActionFixtures(root, 'fixture-city');
+      const wrong = results.find((r) => r.rollCall === 'legistar:fixture-city:81004');
+      expect(wrong).toMatchObject({ pass: false, got: { kind: 'unknown' } });
+      expect(await motionRulesPass(root, 'legistar:fixture-city')).toBe(false);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('a client with no fixtures does not pass', async () => {
+    const root = await localFixtureRoot(null);
+    try {
+      expect(await runLocalActionFixtures(root, 'fixture-city')).toEqual([]);
+      expect(await motionRulesPass(root, 'legistar:fixture-city')).toBe(false);
+      expect(await motionRulesPass(root, 'legistar:seattle')).toBe(false);
+      expect(await motionRulesPass(root, 'legistar:not-a-client')).toBe(false);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('a saved file that differs from its sidecar fails its case', async () => {
+    const root = await localFixtureRoot(LOCAL_EXPECTED);
+    try {
+      const dir = join(
+        root,
+        'data',
+        'records',
+        'motion-rules',
+        '__fixtures__',
+        'legistar_fixture-city',
+      );
+      writeFileSync(join(dir, `${CASE}.votes.json`), '[]');
+      const results = await runLocalActionFixtures(root, 'fixture-city');
+      expect(results.find((r) => r.file === CASE)).toMatchObject({ pass: false });
+      expect(await motionRulesPass(root, 'legistar:fixture-city')).toBe(false);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });

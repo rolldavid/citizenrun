@@ -53,6 +53,22 @@ export const signInMethodsNotice = {
   notice: { code: 'account_deleting', retryAfterSeconds: null },
 } satisfies SignInViewModel;
 
+export const signInMethodsBanned = {
+  ...signInMethods,
+  notice: { code: 'account_banned', retryAfterSeconds: null },
+} satisfies SignInViewModel;
+
+export const signInMethodsSignupsClosed = {
+  ...signInMethods,
+  notice: { code: 'signups_closed', retryAfterSeconds: null },
+} satisfies SignInViewModel;
+
+// D-455: a build that calls another variant's API
+export const signInMethodsNoApple = {
+  ...signInMethods,
+  appleButton: null,
+} satisfies SignInViewModel;
+
 export const signInEmail = {
   ...signInMethods,
   stage: 'email',

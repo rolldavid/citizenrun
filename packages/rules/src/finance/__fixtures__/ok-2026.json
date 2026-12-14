@@ -1,0 +1,84 @@
+{
+  "jurisdiction": "OK",
+  "cycle": 2026,
+  "calendar": "read",
+  "sources": [
+    {
+      "id": "statute",
+      "title": "Oklahoma Ethics Law: Constitutional Provisions, Statutes and Ethics Rules (Version 2026.1)",
+      "url": "https://oklahoma.gov/content/dam/ok/en/ethics/documents/resources/laws/EthicsCommissionCompilationRules.pdf",
+      "retrievedOn": "2026-12-09",
+      "sha256": "034cb89ae63f92186588cda173c67e439a8e545f23c22c68d7fd87fbbcfd0806"
+    },
+    {
+      "id": "calendar",
+      "title": "2026 General Elections 11/3/26: Candidate Committee Reporting Calendar",
+      "url": "https://oklahoma.gov/content/dam/ok/en/ethics/documents/events/2026/2026%20Candidate%20Reporting%20Calendar%20Election.pdf",
+      "retrievedOn": "2026-12-09",
+      "sha256": "0f13b1836af89f7a91624352372d820f5838be71a310e6f18318beb2fd927c95"
+    }
+  ],
+  "reports": [
+    {
+      "source": "calendar",
+      "label": "1st Quarter Contributions and Expenditures Report",
+      "state": null,
+      "rule": "ok_quarter_1",
+      "election": null,
+      "dueOn": "2026-04-30",
+      "periodEnd": "2026-03-31",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "Pre-Primary Contributions and Expenditures Report",
+      "state": null,
+      "rule": "ok_pre_primary",
+      "election": {
+        "date": "2026-06-16",
+        "kind": "primary"
+      },
+      "dueOn": "2026-06-08",
+      "periodEnd": "2026-06-01",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "Pre-Runoff Primary Contributions and Expenditures Report",
+      "state": null,
+      "rule": "ok_pre_runoff_primary",
+      "election": {
+        "date": "2026-08-25",
+        "kind": "primary_runoff"
+      },
+      "dueOn": "2026-08-17",
+      "periodEnd": "2026-08-10",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "Pre-General Contributions and Expenditures Report",
+      "state": null,
+      "rule": "ok_pre_general",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-10-26",
+      "periodEnd": "2026-10-19",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "Post-General Contributions and Expenditures Report",
+      "state": null,
+      "rule": "ok_post_general",
+      "election": null,
+      "dueOn": "2027-01-31",
+      "periodEnd": "2026-12-31",
+      "recorded": {}
+    }
+  ],
+  "notModeled": [],
+  "conflicts": []
+}

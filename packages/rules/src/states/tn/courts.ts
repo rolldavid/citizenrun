@@ -1,13 +1,20 @@
 // Tennessee's courts (D-950): the courts of Shelby County, whose judges the county's election
 // commission lists on the ballot of the August county general election, and the three appellate
 // courts, whose judges stand in a retention election by the voters of the state (Tenn. Const. art.
-// VI, sec. 3). Each date the part gives is the date the election commission's published calendar
-// states for that election, cited to that calendar; a year with no published calendar read gives no
-// contest and no track, and reads "not known yet" (D-380). A retention question gives no filing
-// track: the statute on how a judge seeks retention is not read. An office elected by judicial
-// district whose election years no source read gives stands on the unscheduled schedule, which
-// gives no contest in any year.
+// VI, sec. 3). Each date the part gives the Shelby County courts is the date the election
+// commission's published calendar states for that election, cited to that calendar; a year with no
+// published calendar read gives no contest and no track, and reads "not known yet" (D-380). A
+// retention question is a yes-or-no vote (O-E): no party, and no filing track the part writes.
+// The appellate courts' questions stand at the August election of 2022, which the published list
+// shows, and of every eighth year after: each full eight-year term begins on September 1 after the
+// election (art. VII, sec. 5) and ends on the same date for every judge of a court however late
+// the judge was confirmed (Tenn. Code Ann. 17-4-104), and every judge seeking a new term stands at
+// the regular August election immediately preceding its end (17-4-105), so every seat of each court
+// is voted on in the same year (D-923). A question of another year (a judge confirmed to a vacancy)
+// arrives as a notice (D-330). An office elected by judicial district whose election years no
+// source read gives stands on the unscheduled schedule, which gives no contest in any year.
 import type { StateRulesPart } from '../../compose.ts';
+import { THURSDAY, nthWeekdayOfMonth } from '../../dates.ts';
 import type {
   Citation,
   ContestOut,
@@ -114,6 +121,24 @@ export const RETENTION_LINES: Readonly<Record<string, string>> = {
 /** The published Augusts whose ballot lists the appellate courts' retention questions. */
 export const RETENTION_YEARS: readonly number[] = [2022];
 
+/** The first year of the appellate courts' eight-year retention cycle the part serves. */
+export const RETENTION_CYCLE_FROM = 2022;
+/** The appellate courts' terms: eight years (Tenn. Const. art. VI, sec. 3). */
+export const RETENTION_EVERY = 8;
+
+/** The constitution as the Knox County Criminal Court publishes it. */
+const CONSTITUTION = 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf';
+
+/** The day of the August election that ends each eight-year cycle after 2022 (art. VII, sec. 5). */
+const AUGUST_ELECTION_DAY: Citation = {
+  citation: 'Tenn. Const. art. VII, sec. 5',
+  sourceUrl: CONSTITUTION,
+  quote:
+    'Elections for judicial and other civil officers shall be held on the first Thursday in August, one thousand eight hundred and seventy, and forever thereafter on the first Thursday in August next preceding the expiration of their respective terms of service.',
+  validFrom: '2022-01-01',
+  validTo: null,
+};
+
 /** The line of the 2022 list that opens the page the retention questions are on. */
 const RETENTION_PAGE = 'Thursday, August 4, 2022 Offices on the Ballot, Continued';
 
@@ -148,23 +173,37 @@ function assertSchedule(office: OfficeRef): void {
 }
 
 /**
- * The appellate court's retention question on the August general of a year whose published list
- * names it. Retention questions of other years (a judge appointed to a vacancy) arrive as notices
- * (D-330).
+ * The appellate court's retention question (O-E): on the August election of a year whose published
+ * list names it, and of every eighth year after the cycle's first, on the first Thursday in August.
  */
 function retentionContests(office: OfficeRef, year: number): readonly ContestOut[] {
   const line = RETENTION_LINES[office.templateKey];
-  const election = publishedFor(year);
-  if (line === undefined || election === undefined || !RETENTION_YEARS.includes(year)) {
+  if (
+    line === undefined ||
+    year < RETENTION_CYCLE_FROM ||
+    (year - RETENTION_CYCLE_FROM) % RETENTION_EVERY !== 0
+  ) {
     return [];
+  }
+  const election = publishedFor(year);
+  if (election !== undefined && RETENTION_YEARS.includes(year)) {
+    return [
+      {
+        date: election.electionDate,
+        kind: 'retention',
+        party: null,
+        electsOutright: false,
+        dateCitation: cite(election, `${RETENTION_PAGE} … ${line}`),
+      },
+    ];
   }
   return [
     {
-      date: election.electionDate,
-      kind: 'general',
+      date: nthWeekdayOfMonth(year, 8, THURSDAY, 1),
+      kind: 'retention',
       party: null,
       electsOutright: false,
-      dateCitation: cite(election, `${RETENTION_PAGE} … ${line}`),
+      dateCitation: AUGUST_ELECTION_DAY,
     },
   ];
 }

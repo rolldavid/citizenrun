@@ -1,0 +1,11 @@
+{
+  "url": "https://dcboe.org/getContentAsset/1029b813-fb27-4055-9218-fbe40360aacb/5ebbd046-860b-4ee1-81c8-43d0e3bc446e/2026-General-CANDIDATES-07152026.pdf?language=en",
+  "fetchedAt": "2026-11-29T17:44:29.811Z",
+  "sha256": "ee8dfb38ef5a8e2ead23079d5c2e5997bc3615d8121fd580b3c88b0fefb94c2b",
+  "contentType": "text/plain",
+  "originalSha256": "6b0e398f3e80a579111fba6df26e22034844f2cf0701f719fc79f919d8ac8703",
+  "transformations": [
+    "the cut file dc-boe-general-2026-11-29.txt, with every transformation its sidecar lists",
+    "the header cell Date Filed renamed Filing Date"
+  ]
+}

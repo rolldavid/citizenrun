@@ -153,7 +153,7 @@ export async function applyRecordResolutions(
 /**
  * Step 10: active holds of the record target types whose target no longer exists, by key: a
  * member vote of the key's roll call and the hold's voter, a label of the key's measure, a claim
- * of the key (not a split's `<person key>|*`), a quote of the key. They stay active.
+ * of the key (not a split's `<person key>|*`), a quote or a document of the key. They stay active.
  */
 export async function countOrphanedRecordHolds(tx: Tx): Promise<number> {
   // index: record_holds_one_target (target_type, target_key)
@@ -172,7 +172,9 @@ export async function countOrphanedRecordHolds(tx: Tx): Promise<number> {
           or (h.target_type = 'claim' and h.target_key not like '%|*'
               and not exists (select 1 from position_claims c where c.source_key = h.target_key))
           or (h.target_type = 'person_quote'
-              and not exists (select 1 from person_quotes q where q.source_key = h.target_key)))`,
+              and not exists (select 1 from person_quotes q where q.source_key = h.target_key))
+          or (h.target_type = 'person_document'
+              and not exists (select 1 from person_documents d where d.source_key = h.target_key)))`,
     'objects',
   );
   return row?.n ?? 0;

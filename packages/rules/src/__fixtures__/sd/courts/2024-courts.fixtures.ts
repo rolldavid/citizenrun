@@ -19,7 +19,7 @@ export const fixture: RulesFixture = {
       id: 'sd-2024-supreme-district-5-retention',
       office: SUPREME_DISTRICT_5,
       year: 2024,
-      expect: [{ date: '2024-11-05', kind: 'general', party: null }],
+      expect: [{ date: '2024-11-05', kind: 'retention', party: null }],
       quote: `${RETENTION_REQUEST} … ${GENERAL_DAY}`,
     },
   ],
@@ -27,7 +27,7 @@ export const fixture: RulesFixture = {
     {
       id: 'sd-2024-retention-request',
       office: SUPREME_DISTRICT_5,
-      contest: { date: '2024-11-05', kind: 'general', party: null },
+      contest: { date: '2024-11-05', kind: 'retention', party: null },
       expect: [{ track: 'incumbent', closesOn: '2024-08-06', closesTime: null }],
       quote: `${RETENTION_REQUEST} … ${GENERAL_DAY}`,
     },

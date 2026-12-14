@@ -8,11 +8,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { ohRules } from '@citizenrun/rules/states/oh';
 import { ohBaseRules } from '@citizenrun/rules/states/oh/base';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
 import { StateTemplateSchema } from '../../templates/schema.ts';
+import type { OfficeEntry, PowerEntry } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
@@ -201,27 +205,40 @@ describe('OH statewide family', () => {
     // Every statewide entry of the single file, in its order, then the added trustee seats. The
     // Governor's job restriction is the one field the family completed on a moved entry; the
     // single file had none.
+    // The statute pass's fields (powers and term_start, D-942) are checked by its own block below;
+    // the single file had none.
     const moved = statewide.slice(0, single.statewide.length);
-    expect(moved.map((entry) => ({ ...entry, job_restrictions: [] }))).toEqual(single.statewide);
+    expect(
+      moved.map((entry) => ({ ...entry, job_restrictions: [], powers: [], term_start: null })),
+    ).toEqual(single.statewide);
     expect(single.statewide.every((entry) => entry.job_restrictions.length === 0)).toBe(true);
+    expect(
+      single.statewide.every((entry) => entry.powers.length === 0 && entry.term_start === null),
+    ).toBe(true);
     expect(statewide.slice(single.statewide.length).map((entry) => entry.key)).toEqual(
       PENSION_SEATS.map(([key]) => key),
     );
     // The chambers are the single file's but for pay, eligibility and job restrictions, which the
-    // single file left null or empty and the family completed.
+    // single file left null or empty and the family completed, and the statute pass's term start.
     expect(
       legislature.map((chamber) => ({
         ...chamber,
         pay: null,
         eligibility: [],
         job_restrictions: [],
+        term_start: null,
       })),
     ).toEqual(single.legislature);
     expect(
-      single.legislature.map((c) => [c.pay, c.eligibility.length, c.job_restrictions.length]),
+      single.legislature.map((c) => [
+        c.pay,
+        c.eligibility.length,
+        c.job_restrictions.length,
+        c.term_start,
+      ]),
     ).toEqual([
-      [null, 0, 0],
-      [null, 0, 0],
+      [null, 0, 0, null],
+      [null, 0, 0, null],
     ]);
     expect(own['federal']).toEqual(single.federal);
     expect(own['parties_with_primaries']).toEqual(single.parties_with_primaries);
@@ -251,8 +268,14 @@ describe('OH statewide family', () => {
         amount_cents: 7_360_900,
         period: 'year',
       });
+      // The family's residency row, then the constitution's other qualifications the statute pass
+      // wrote on the chamber (D-942).
       expect(chamber.eligibility.map((e) => [e.kind, e.citation])).toEqual([
         ['residency', 'Ohio Const. art. II, sec. 3'],
+        ['registered_voter', 'Ohio Const. art. XV, sec. 4'],
+        ['min_age', 'Ohio Const. art. V, sec. 1; art. XV, sec. 4'],
+        ['other', 'Ohio Const. art. V, sec. 1; art. XV, sec. 4'],
+        ['other', 'Ohio Const. art. II, sec. 5'],
       ]);
       expect(chamber.job_restrictions.map((e) => [e.kind, e.citation])).toEqual([
         ['outside_employment_ban', 'Ohio Const. art. II, sec. 4'],
@@ -309,7 +332,14 @@ describe('OH statewide family', () => {
       expect(
         chamberEligibility(run.template, chamber, `state:OH|${chamber}`)?.map((e) => e.kind),
         chamber,
-      ).toEqual(['min_age', 'residency', 'registered_voter', 'outside_employment_ban', 'other']);
+      ).toEqual([
+        'min_age',
+        'residency',
+        'registered_voter',
+        'outside_employment_ban',
+        'other',
+        'other',
+      ]);
     }
     // The saved stage 2 refs the chambers apply to: 33 Senate and 99 House districts.
     const count = (type: string) =>
@@ -351,5 +381,235 @@ describe('OH statewide family', () => {
     const elections = run.expand.elections.filter((e) => slugs.has(e.office_key));
     expect(elections).toEqual([]);
     expect(run.deadlines.tracks.filter((t) => slugs.has(t.election_key))).toEqual([]);
+  });
+});
+
+// The statute pass (D-941, D-942) on the merged folder data/templates/oh, expanded with the
+// registered module over this family's saved state unit. Every expected value is written by hand
+// from the fragment's entries and the sections they quote.
+describe('Ohio statute pass, statewide', () => {
+  const ORC = 'https://codes.ohio.gov/ohio-revised-code/section-';
+  const CONST = 'https://codes.ohio.gov/ohio-constitution/section-';
+  const FOLDER = join(repoRoot(), 'data', 'templates', 'oh');
+
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: FOLDER,
+      rules: ohRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function entry(key: string): OfficeEntry {
+    const found = merged.template.template.statewide.find((e) => e.key === key);
+    if (found === undefined) {
+      throw new Error(`no statewide entry ${key}`);
+    }
+    return found;
+  }
+
+  function slugOf(title: string): string {
+    const found = officesOf(merged, STATE).filter((o) => o.title === title);
+    const [only] = found;
+    if (only === undefined || found.length !== 1) {
+      throw new Error(`expected one office titled ${title}, got ${String(found.length)}`);
+    }
+    return only.slug;
+  }
+
+  function powerRows(title: string): (readonly [string, number, string | null, string | null])[] {
+    const slug = slugOf(title);
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => [p.power_id, p.relevance, p.source_url, p.quote] as const);
+  }
+
+  /** An entry's powers as rows, in the expansion's order (by power id). */
+  const asRows = (powers: readonly PowerEntry[]) =>
+    powers
+      .map((p) => [p.power, p.relevance, p.source_url, p.quote] as const)
+      .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+
+  it('the merged folder carries this fragment', async () => {
+    const text = await readTemplateFile(FOLDER);
+    expect(text).toContain('Ohio Const. art. II, sec. 34a');
+  });
+
+  it('statute powers carry their quotes', () => {
+    // Ohio Const. art. II, sec. 16 (the veto), and the governor's appointments: the public
+    // utilities commissioners (R.C. 4901.02), the state board of education (R.C. 3301.01), the
+    // superintendent of insurance (R.C. 121.03) and a retirement board's investment expert
+    // (R.C. 145.04).
+    expect(powerRows('Governor of Ohio').map((r) => [r[0], r[1], r[2]])).toEqual([
+      ['insurance-rate-review', 1, `${ORC}121.03`],
+      ['pension-investment', 1, `${ORC}145.04`],
+      ['state-education-policy', 1, `${ORC}3301.01`],
+      ['state-legislation', 2, `${CONST}2.16`],
+      ['utility-rates', 1, `${ORC}4901.02`],
+    ]);
+    // R.C. 3501.04 (chief election officer) and R.C. 3501.05 (rules for the conduct of elections;
+    // the members of the county boards of elections).
+    expect(powerRows('Ohio Secretary of State').map((r) => [r[0], r[1], r[2]])).toEqual([
+      ['election-administration', 3, `${ORC}3501.04`],
+      ['election-rules-enforcement', 2, `${ORC}3501.05`],
+      ['poll-worker-appointments', 2, `${ORC}3501.05`],
+    ]);
+    // Ohio Const. art. II, sec. 34a (minimum wage actions) and the state board of deposit
+    // (R.C. 135.12), on which the Attorney General, the Auditor and the Treasurer sit (R.C. 135.02).
+    expect(powerRows('Ohio Attorney General').map((r) => [r[0], r[1], r[2]])).toEqual([
+      ['labor-law-enforcement', 2, `${CONST}2.34a`],
+      ['public-fund-investment', 2, `${ORC}135.12`],
+    ]);
+    expect(powerRows('Ohio Auditor of State').map((r) => [r[0], r[1], r[2]])).toEqual([
+      ['public-fund-investment', 2, `${ORC}135.12`],
+    ]);
+    // R.C. 135.143 (the interim funds) and the Treasurer's investment designee on each board.
+    expect(powerRows('Ohio Treasurer of State').map((r) => [r[0], r[1], r[2]])).toEqual([
+      ['pension-investment', 1, `${ORC}145.04`],
+      ['public-fund-investment', 3, `${ORC}135.143`],
+    ]);
+    // Each retirement board "shall have full power to invest the funds".
+    for (const [key, section] of [
+      ['opers-employee-members', '145.11'],
+      ['opers-retirant-members', '145.11'],
+      ['strs-contributing-members', '3307.15'],
+      ['strs-retired-teacher-member', '3307.15'],
+      ['sers-employee-members', '3309.15'],
+      ['sers-retirant-members', '3309.15'],
+      ['opf-police-members', '742.11'],
+      ['opf-firefighter-members', '742.11'],
+      ['opf-police-retirant-member', '742.11'],
+      ['opf-firefighter-retirant-member', '742.11'],
+      ['hprs-employee-members', '5505.06'],
+      ['hprs-retirant-members', '5505.06'],
+    ] as const) {
+      expect(
+        powerRows(entry(key).title).map((r) => [r[0], r[1], r[2]]),
+        key,
+      ).toEqual([['pension-investment', 3, `${ORC}${section}`]]);
+    }
+    // The rows come by power id; each carries its entry's quote and source.
+    for (const key of [
+      'governor',
+      'secretary-of-state',
+      'attorney-general',
+      'treasurer-of-state',
+      'auditor-of-state',
+      'opers-employee-members',
+      'hprs-retirant-members',
+    ]) {
+      expect(powerRows(entry(key).title), key).toEqual(asRows(entry(key).powers));
+    }
+    expect(
+      powerRows('Ohio Treasurer of State').find((r) => r[0] === 'public-fund-investment')?.[3],
+    ).toBe(
+      'The treasurer of state may invest or execute transactions for any part or all of the interim funds of the state in the following classifications of obligations:',
+    );
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // Article III, section 16, which gave the Lieutenant Governor duties, is repealed, and no
+    // section read grants the office a power an id names; statewide-executive-other has no
+    // default, so the office has no rows. The chambers keep their defaults (no power beyond
+    // lawmaking in article II that an id names).
+    expect(entry('lieutenant-governor').powers).toEqual([]);
+    expect(powerRows('Lieutenant Governor of Ohio')).toEqual([]);
+    expect(merged.template.template.legislature.map((c) => c.powers)).toEqual([[], []]);
+  });
+
+  it("legislators carry the constitution's qualifications", () => {
+    // Ohio Const. art. XV, sec. 4 and art. V, sec. 1 (an elector: a citizen of eighteen),
+    // art. II, sec. 3 (a year in the district), art. II, sec. 4 (no other public office) and
+    // art. II, sec. 5 (the embezzlement bar).
+    for (const type of ['state-senate', 'state-house'] as const) {
+      expect(
+        chamberEligibility(merged.template, type, `${STATE}|${type}`)?.map((e) => [
+          e.kind,
+          e.value,
+        ]),
+        type,
+      ).toEqual([
+        ['min_age', '18'],
+        [
+          'residency',
+          'resident of the district for the one year before the election, unless absent on the public business of the United States or of Ohio',
+        ],
+        ['registered_voter', 'has the qualifications of an elector of Ohio'],
+        [
+          'outside_employment_ban',
+          'may not hold any public office under the United States, Ohio or a political subdivision during the term unless the member resigns',
+        ],
+        ['other', 'United States citizen'],
+        [
+          'other',
+          'not convicted of embezzlement of public funds, and holding no public money for disbursement that has not been accounted for and paid into the treasury',
+        ],
+      ]);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // Ohio Const. art. III, sec. 2: four years from the second Monday of January. The 2026
+    // winners take office on 11 January 2027.
+    for (const key of [
+      'governor',
+      'lieutenant-governor',
+      'secretary-of-state',
+      'attorney-general',
+      'treasurer-of-state',
+      'auditor-of-state',
+    ]) {
+      const rule = entry(key).term_start;
+      expect(rule?.value, key).toEqual({
+        month: 1,
+        day: null,
+        nth_weekday: { n: 2, weekday: 'mon' },
+        year_offset: 1,
+      });
+      expect([rule?.source_url, rule?.citation], key).toEqual([
+        `${CONST}3.2`,
+        'Ohio Const. art. III, sec. 2',
+      ]);
+      expect(rule === null ? null : termStartDate(rule.value, 2026), key).toBe('2027-01-11');
+    }
+    // Ohio Const. art. II, sec. 2: the first day of January after the election, both chambers.
+    for (const chamber of merged.template.template.legislature) {
+      const rule = chamber.term_start;
+      expect(rule?.citation, chamber.office_type).toBe('Ohio Const. art. II, sec. 2');
+      expect(rule === null ? null : termStartDate(rule.value, 2026), chamber.office_type).toBe(
+        '2027-01-01',
+      );
+    }
+    // The retirement systems' statutes: January 1 after an October election (OPERS, R.C. 145.05),
+    // September 1 after a May election (STRS, R.C. 3307.06), July 1 after a March election (SERS,
+    // R.C. 3309.06) and the first Monday in June after a May election (OP&F, R.C. 742.04). R.C.
+    // 5505.041 gives HPRS terms the first day of August after an election whose date it leaves to
+    // the board's rules, so the year is not known and HPRS has none.
+    const starts = Object.fromEntries(
+      merged.template.template.statewide
+        .filter((e) => e.office_type === 'pension-board')
+        .map((e) => [
+          e.key,
+          e.term_start === null ? null : termStartDate(e.term_start.value, 2026),
+        ]),
+    );
+    expect(starts).toEqual({
+      'opers-employee-members': '2027-01-01',
+      'opers-retirant-members': '2027-01-01',
+      'strs-contributing-members': '2026-09-01',
+      'strs-retired-teacher-member': '2026-09-01',
+      'sers-employee-members': '2026-07-01',
+      'sers-retirant-members': '2026-07-01',
+      'opf-police-members': '2026-06-01',
+      'opf-firefighter-members': '2026-06-01',
+      'opf-police-retirant-member': '2026-06-01',
+      'opf-firefighter-retirant-member': '2026-06-01',
+      'hprs-employee-members': null,
+      'hprs-retirant-members': null,
+    });
   });
 });

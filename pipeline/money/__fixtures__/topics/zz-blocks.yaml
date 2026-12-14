@@ -1,0 +1,24 @@
+# Made-up money blocks and identity terms for the rule P tests. The terms ZION and JEWISH exist only
+# here, to prove the whole-word rule and the identity flag; no real block carries them.
+identity_terms:
+  - JEWISH
+  - ISRAELI
+blocks:
+  - issue_id: rent-housing
+    subject: Fixture housing subject
+    scan_terms: [HOUSING]
+    exclusions: [HOUSING AUTHORITY]
+    approved_on: null
+    rubric_version: '2026.1'
+  - issue_id: wages-workers
+    subject: Fixture wages subject
+    scan_terms: [WORKERS]
+    exclusions: []
+    approved_on: '2026-11-30'
+    rubric_version: '2026.1'
+  - issue_id: defund-israel
+    subject: Fixture foreign aid subject
+    scan_terms: [ISRAEL, AIPAC, ZION, JEWISH]
+    exclusions: []
+    approved_on: null
+    rubric_version: '2026.2'

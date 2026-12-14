@@ -7,7 +7,15 @@
 // memory and in the source's raw/filings/ key only, and `parse` reads allow-listed fields by name,
 // never those two.
 import type { AllowedFilingRow, ElectionKind } from '@citizenrun/shared';
-import type { Fetcher, StreamResult } from '../../../lib/fetch/types.ts';
+import { bucketKeys } from '../../../lib/bucket.ts';
+import type { DataBucket } from '../../../lib/bucket.ts';
+import { loadSources, sourceHostRules } from '../../../lib/data-files.ts';
+import type { PipelineFetcher } from '../../../lib/fetch/fetcher.ts';
+import { readHostModes } from '../../../lib/fetch/host-modes.ts';
+import { NO_MODE_RULES, effectiveMode, stricterMode } from '../../../lib/fetch/modes.ts';
+import type { SourceMode } from '../../../lib/fetch/modes.ts';
+import type { BrowserPath, FetchResult, Fetcher } from '../../../lib/fetch/types.ts';
+import type { RunContext } from '../../../lib/runner.ts';
 import { filingKey } from '../../filing-key.ts';
 import { nameParts } from '../../name-parts.ts';
 import { putRawSnapshot } from '../../raw-snapshot.ts';
@@ -316,7 +324,7 @@ export function parseTxLists(raw: Uint8Array, parse: ParseContext): ParseResult 
 }
 
 /** The adapter's error for a request the fetch layer refused or that failed. */
-function fetchError(result: Exclude<StreamResult, { kind: 'streamed' }>): FilingFetchError {
+function fetchError(result: Exclude<FetchResult, { kind: 'ok' }>): FilingFetchError {
   switch (result.kind) {
     case 'disallowed':
       return new FilingFetchError('disallowed');
@@ -328,11 +336,14 @@ function fetchError(result: Exclude<StreamResult, { kind: 'streamed' }>): Filing
   }
 }
 
+/** One request of the interface, as the application's page makes it. */
+export type TxRequest = { url: string; method: 'GET' | 'POST'; body?: Uint8Array };
+
+/** Reads one answer of the interface into memory; throws FilingFetchError when there is none. */
+export type TxReader = (request: TxRequest) => Promise<Uint8Array>;
+
 /** One answer's bytes, kept in memory only (never the fetch cache: a list holds contact data). */
-async function readAnswer(
-  fetcher: Fetcher,
-  request: { url: string; method: 'GET' | 'POST'; body?: Uint8Array },
-): Promise<Uint8Array> {
+async function readAnswer(fetcher: Fetcher, request: TxRequest): Promise<Uint8Array> {
   const kept: { bytes: Uint8Array | null } = { bytes: null };
   const result = await fetcher.stream(
     {
@@ -370,11 +381,114 @@ async function readAnswer(
 }
 
 /**
+ * The browser transport (D-1005 item 1), used when the interface's host is a `browser` source: the
+ * application's page is loaded once in the shared browser path, and each request is made by that
+ * page itself (`page_request`). An answer is held at a raw/filings part key of the source while it
+ * is read, then deleted: a list never reaches the cache. A challenge to the page or to a request
+ * ends the fetch as a challenge, and the path has already reported it.
+ */
+export function browserTxReader(
+  path: BrowserPath,
+  bucket: DataBucket,
+  run: Pick<RunContext, 'today' | 'now'>,
+): TxReader {
+  let opened: Promise<Exclude<FetchResult, { kind: 'ok' }> | null> | null = null;
+  let held = 0;
+  const purpose = `snapshot:${TX_SOS_SOURCE_ID}`;
+  return async (request) => {
+    opened ??= path
+      .render({ url: TX_SOS_LIST_URL, class: 'adapter', state: TX_STATE, purpose })
+      .then((result) => (result.kind === 'ok' ? null : result));
+    const failed = await opened;
+    if (failed !== null) {
+      throw fetchError(failed);
+    }
+    held += 1;
+    const holdKey = bucketKeys.rawFilings(
+      TX_STATE,
+      run.today,
+      TX_SOS_SOURCE_ID,
+      run.now.toISOString().slice(11, 19).replaceAll(':', ''),
+      'txt',
+      String(held),
+    );
+    const result = await path.download(
+      {
+        url: request.url,
+        class: 'adapter',
+        method: request.method,
+        state: TX_STATE,
+        purpose,
+        maxBytes: TX_SOS_MAX_BYTES,
+        headers: {
+          accept: 'application/json',
+          ...(request.body === undefined ? {} : { 'content-type': 'application/json' }),
+        },
+        ...(request.body === undefined ? {} : { body: request.body }),
+        from: 'page_request',
+      },
+      holdKey,
+    );
+    if (result.kind !== 'ok') {
+      throw fetchError(result);
+    }
+    const bytes = await bucket.getBytes(result.cacheKey);
+    await bucket.delete([result.cacheKey]);
+    if (result.status !== 200 || bytes === null) {
+      throw new FilingFetchError('fetch_failed');
+    }
+    return bytes;
+  };
+}
+
+/** What chooses the transport; a test gives its own. */
+export type TxTransportDeps = {
+  /** The interface's effective collection mode; from the register and the host modes by default. */
+  readonly modeOf?: (url: string) => Promise<SourceMode>;
+  /** The job's browser path, or null when the job has none. */
+  readonly browser?: (() => Promise<BrowserPath>) | null;
+};
+
+async function registerMode(run: RunContext, url: string): Promise<SourceMode> {
+  const rules = sourceHostRules(await loadSources()).modeRules ?? NO_MODE_RULES;
+  return effectiveMode(url, rules, await readHostModes(run.bucket)).mode;
+}
+
+function jobBrowser(run: RunContext): (() => Promise<BrowserPath>) | null {
+  const fetcher = run.fetcher as Partial<PipelineFetcher>;
+  const open = fetcher.browserPath;
+  return run.env.PIPELINE_BROWSER === true && open !== undefined ? () => open() : null;
+}
+
+/**
+ * The HTTP path, or the browser transport when the interface's host is a `browser` source (the
+ * stricter of the interface's and the application page's effective modes: they share the host) and
+ * the job has a browser. Without one, a `browser` interface is refused by the fetcher
+ * (`needs_browser`).
+ */
+export async function txReader(run: RunContext, deps: TxTransportDeps = {}): Promise<TxReader> {
+  const modeOf = deps.modeOf ?? ((url: string) => registerMode(run, url));
+  const mode = stricterMode(
+    await modeOf(`${TX_SOS_API}/findQualifiedCandidates`),
+    await modeOf(TX_SOS_LIST_URL),
+  );
+  const browser = deps.browser === undefined ? jobBrowser(run) : deps.browser;
+  if (mode === 'browser' && browser !== null) {
+    return browserTxReader(await browser(), run.bucket, run);
+  }
+  return (request) => readAnswer(run.fetcher, request);
+}
+
+/**
  * Every current election's list as parts: the elections of this year and the next (each year's
  * answer a part), then, for each election dated from 60 days before today on, its candidates.
  * Merges each part's label into the source's parts.json.
  */
-export async function fetchTxParts(ctx: AdapterContext): Promise<readonly RawPart[]> {
+export async function fetchTxParts(
+  ctx: AdapterContext,
+  deps: TxTransportDeps = {},
+): Promise<readonly RawPart[]> {
+  const read = await txReader(ctx.run, deps);
   const fetchedAt = ctx.run.now.toISOString();
   const year = Number(ctx.run.today.slice(0, 4));
   const earliest = new Date(Date.parse(`${ctx.run.today}T00:00:00Z`) - 60 * 86_400_000)
@@ -384,7 +498,7 @@ export async function fetchTxParts(ctx: AdapterContext): Promise<readonly RawPar
   const elections: TxElection[] = [];
   for (const y of [year, year + 1]) {
     const url = txElectionsUrl(y);
-    const body = await readAnswer(ctx.run.fetcher, { url, method: 'GET' });
+    const body = await read({ url, method: 'GET' });
     elections.push(...readElections(body));
     parts.push({ url, label: null, fetchedAt, body });
   }
@@ -392,7 +506,7 @@ export async function fetchTxParts(ctx: AdapterContext): Promise<readonly RawPar
     if (election.date < earliest) {
       continue;
     }
-    const body = await readAnswer(ctx.run.fetcher, {
+    const body = await read({
       url: `${TX_SOS_API}/findQualifiedCandidates`,
       method: 'POST',
       body: txCandidatesQuery(Number(election.date.slice(0, 4)), election.id),
@@ -408,8 +522,11 @@ export async function fetchTxParts(ctx: AdapterContext): Promise<readonly RawPar
 }
 
 /** The adapter's fetch: fetchTxParts, combineTxParts, then putRawSnapshot. Never null (the interface answers no conditional request). */
-export async function fetchTxLists(ctx: AdapterContext): Promise<RawSnapshot> {
-  const parts = await fetchTxParts(ctx);
+export async function fetchTxLists(
+  ctx: AdapterContext,
+  deps: TxTransportDeps = {},
+): Promise<RawSnapshot> {
+  const parts = await fetchTxParts(ctx, deps);
   if (!parts.some((part) => part.label !== null)) {
     throw new FilingFetchError('fetch_failed', 'no election in range');
   }

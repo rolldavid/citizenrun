@@ -8,10 +8,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRulesPart } from '@citizenrun/rules';
+import { neRules } from '@citizenrun/rules/states/ne';
 import { neSchoolsPart } from '@citizenrun/rules/states/ne/schools';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import { StateTemplateSchema } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries } from '../../templates/validate.ts';
@@ -388,5 +393,273 @@ describe('NE school and education boards', () => {
       ['independent', null, '2026-09-01'],
       ['write_in', '2026-01-05', '2026-10-23'],
     ]);
+  });
+});
+
+describe('Nebraska statute pass, school', () => {
+  // The merged template (every family's fragment) with the state's registered module, expanded over
+  // the same captured units of Douglas (31055) and Lancaster (31109).
+  const MERGED = join(repoRoot(), 'data', 'templates', 'ne');
+  const NRS = 'https://nebraskalegislature.gov/laws/statutes.php?statute=';
+  let merged: PilotRun;
+  let entries: Map<string, OfficeEntry>;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: neRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+    const template = StateTemplateSchema.parse(parseYaml(await readTemplateFile(MERGED), 'ne'));
+    entries = new Map(
+      [...template.government_types.flatMap((g) => g.offices), ...template.statewide].map((o) => [
+        o.key,
+        o,
+      ]),
+    );
+  }, 120_000);
+
+  function mergedOffice(title: string) {
+    const found = merged.expand.offices.find((o) => o.title === title);
+    if (found === undefined) {
+      throw new Error(`no office ${title}`);
+    }
+    return found;
+  }
+
+  /** The expansion keeps rows in source-key order; the cases compare them by power id. */
+  function byPower(a: readonly unknown[], b: readonly unknown[]): number {
+    return String(a[0]) < String(b[0]) ? -1 : String(a[0]) > String(b[0]) ? 1 : 0;
+  }
+
+  function powersOf(title: string) {
+    const slug = mergedOffice(title).slug;
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => [p.power_id, p.relevance, p.quote, p.source_url])
+      .sort(byPower);
+  }
+
+  function listed(key: string) {
+    return (entries.get(key)?.powers ?? [])
+      .map((p) => [p.power, p.relevance, p.quote, p.source_url])
+      .sort(byPower);
+  }
+
+  it('statute powers carry their quotes', () => {
+    // A Class I, II or III board hires the superintendent (79-501), sets the budget the county board
+    // levies for (79-1084) and sets the superintendent's salary (79-594).
+    expect(entries.get('board-of-education')?.powers.map((p) => [p.power, p.relevance])).toEqual([
+      ['school-governance', 3],
+      ['property-tax-levy', 2],
+      ['public-employee-bargaining', 2],
+    ]);
+    expect(powersOf('Millard Public Schools Board of Education')).toEqual(
+      listed('board-of-education'),
+    );
+    expect(listed('board-of-education').map((p) => p[3])).toEqual([
+      `${NRS}79-1084`,
+      `${NRS}79-594`,
+      `${NRS}79-501`,
+    ]);
+    // The Class V board's rules (79-522), the levy it reports to the county board of equalization
+    // (79-1086(1)) and its officers' salaries (79-567).
+    expect(powersOf('Omaha Public Schools Board of Education, District 1')).toEqual(
+      listed('omaha-board-district-1'),
+    );
+    expect(listed('omaha-board-district-1').map((p) => p[3])).toEqual([
+      `${NRS}79-1086`,
+      `${NRS}79-567`,
+      `${NRS}79-522`,
+    ]);
+    // The Class IV board: 79-501 and 79-594 name it; its levy is 79-1085's.
+    expect(powersOf('Lincoln Public Schools Board of Education, District 7')).toEqual(
+      listed('lincoln-board-district-7'),
+    );
+    expect(listed('lincoln-board-district-7').map((p) => p[3])).toEqual([
+      `${NRS}79-1085`,
+      `${NRS}79-594`,
+      `${NRS}79-501`,
+    ]);
+    // The community college board type has no national default: 85-1511 and 85-1517 give its rows.
+    expect(listed('community-college-at-large')).toEqual([
+      [
+        'property-tax-levy',
+        2,
+        'the board may certify to the county board of equalization of each county within the community college area a tax levy not to exceed two cents on each one hundred dollars on the taxable valuation of all property within the community college area, uniform throughout such area, for the purposes of paying off bonds issued under sections 85-1520 to 85-1527 and establishing a capital improvement and bond sinking fund as provided in section 85-1515.',
+        `${NRS}85-1517`,
+      ],
+      [
+        'public-employee-bargaining',
+        2,
+        '(3) Employ, for a period to be fixed by the board, executive officers, members of the faculty, and such other administrative officers and employees as may be necessary or appropriate and fix their salaries and duties;',
+        `${NRS}85-1511`,
+      ],
+      [
+        'school-governance',
+        3,
+        '(1) Have general supervision, control, and operation of each community college within its jurisdiction;',
+        `${NRS}85-1511`,
+      ],
+    ]);
+    expect(powersOf('Metropolitan Community College Area Board of Governors, At Large')).toEqual(
+      listed('community-college-at-large'),
+    );
+    expect(powersOf('Southeast Community College Area Board of Governors, District 3')).toEqual(
+      listed('community-college-district-members'),
+    );
+    // The regents fix the university's pay (85-106(4)); the university-regent type has no default.
+    expect(powersOf('Regent of the University of Nebraska, District 4')).toEqual(
+      listed('regent-district-4'),
+    );
+    expect(listed('regent-district-4').map((p) => [p[0], p[1], p[3]])).toEqual([
+      ['public-employee-bargaining', 2, `${NRS}85-106`],
+    ]);
+    // The State Board: statewide standards (79-318(5)(i)) and its department's pay (79-318(3)).
+    expect(powersOf('Member of the State Board of Education, District 5')).toEqual(
+      listed('state-board-of-education-district-5'),
+    );
+    expect(listed('state-board-of-education-district-5').map((p) => [p[0], p[1], p[3]])).toEqual([
+      ['public-employee-bargaining', 2, `${NRS}79-318`],
+      ['state-education-policy', 2, `${NRS}79-318`],
+    ]);
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // No section read lets a school board approve or refuse a tax abatement, so the school-board
+    // default school-tax-abatements is not carried (A3), and every row carries its quote.
+    for (const title of [
+      'Millard Public Schools Board of Education',
+      'Omaha Public Schools Board of Education, District 1',
+      'Lincoln Public Schools Board of Education, District 1',
+    ]) {
+      const rows = powersOf(title);
+      expect(
+        rows.map((r) => r[0]),
+        title,
+      ).toEqual(['property-tax-levy', 'public-employee-bargaining', 'school-governance']);
+      expect(rows.every((r) => r[2] !== null)).toBe(true);
+    }
+    // A service unit's board keeps its statute powers on its entry, but its office is the
+    // placeholder of PIPE-expand step 2, which carries no powers.
+    expect(entries.get('esu-board')?.powers.map((p) => p.power)).toEqual([
+      'school-governance',
+      'property-tax-levy',
+      'public-employee-bargaining',
+    ]);
+    const esu = mergedOffice('Educational Serv Unit 3 Board');
+    expect(esu.placeholder).toBe(true);
+    expect(merged.expand.officePowers.filter((p) => p.office_key === esu.slug)).toEqual([]);
+  });
+
+  it('terms start as the law says', () => {
+    // 32-545(2): Class V members "shall take office on the first Monday in January following their
+    // election".
+    for (const n of [1, 2, 3, 4, 5, 6, 7, 8, 9]) {
+      const entry = entries.get(`omaha-board-district-${String(n)}`);
+      expect(entry?.term_start?.value).toEqual({
+        month: 1,
+        day: null,
+        nth_weekday: { n: 1, weekday: 'mon' },
+        year_offset: 1,
+      });
+      expect(entry?.term_start?.citation).toBe('Neb. Rev. Stat. 32-545(2)');
+    }
+    const omaha = merged.template.template.government_types
+      .flatMap((g) => g.offices)
+      .find((o) => o.key === 'omaha-board-district-2');
+    expect(omaha?.term_start?.value.nth_weekday).toEqual({ n: 1, weekday: 'mon' });
+    if (omaha?.term_start) {
+      expect(termStartDate(omaha.term_start.value, 2026)).toBe('2027-01-04');
+      expect(termStartDate(omaha.term_start.value, 2028)).toBe('2029-01-01');
+    }
+    // The other boards begin on "the first Thursday after the first Tuesday in January" (Neb.
+    // Const. art. XVII, sec. 5; 32-543 ends the Class I, II and III terms on that day), which the
+    // rule's shape cannot state; the Class IV board follows the city's election under a charter
+    // not read: none is written.
+    for (const key of [
+      'board-of-education',
+      'lincoln-board-district-1',
+      'esu-board',
+      'community-college-at-large',
+      'community-college-district-members',
+      'regent-district-1',
+      'state-board-of-education-district-1',
+    ]) {
+      expect(entries.get(key)?.term_start, key).toBeNull();
+    }
+  });
+
+  it('school and district pay and ceilings', () => {
+    // 79-520: no Class I, II or III board member but the secretary is paid.
+    const millard = mergedOffice('Millard Public Schools Board of Education');
+    expect([
+      millard.pay_kind,
+      millard.pay_amount_cents,
+      millard.pay_period,
+      millard.pay_max_cents,
+      millard.pay_max_period,
+    ]).toEqual(['none', 0, 'year', null, null]);
+    expect(entries.get('board-of-education')?.pay).toMatchObject({
+      kind: 'none',
+      source_url: `${NRS}79-520`,
+      citation: 'Neb. Rev. Stat. 79-520',
+    });
+    // The regents (85-104) and the State Board (Neb. Const. art. VII, sec. 3) serve without pay.
+    for (const title of [
+      'Regent of the University of Nebraska, District 1',
+      'Member of the State Board of Education, District 5',
+    ]) {
+      const office = mergedOffice(title);
+      expect([office.pay_kind, office.pay_amount_cents, office.pay_max_cents], title).toEqual([
+        'none',
+        0,
+        null,
+      ]);
+    }
+    // 79-546 and 85-1509 forbid a per diem but state no salary and no maximum, so the Class IV and V
+    // boards and the community college boards have no pay; the service unit's statute pay
+    // (79-1217(3)) stays on its entry, since its office is a placeholder.
+    for (const title of [
+      'Omaha Public Schools Board of Education, District 1',
+      'Lincoln Public Schools Board of Education, District 1',
+      'Metropolitan Community College Area Board of Governors, At Large',
+      'Educational Serv Unit 3 Board',
+    ]) {
+      const office = mergedOffice(title);
+      expect([office.pay_kind, office.pay_max_cents, office.pay_max_period], title).toEqual([
+        null,
+        null,
+        null,
+      ]);
+    }
+    expect(entries.get('esu-board')?.pay).toMatchObject({ kind: 'none', amount_cents: 0 });
+  });
+
+  it('elected superintendents, regents and township officers', () => {
+    // 85-103 and 32-510: eight regents, one from each district.
+    expect(
+      officesOf(merged, STATE)
+        .filter((o) => o.office_type_id === 'university-regent')
+        .map((o) => [o.title, o.seats, o.partisan, o.term_years])
+        .sort(),
+    ).toEqual(
+      [1, 2, 3, 4, 5, 6, 7, 8].map((n) => [
+        `Regent of the University of Nebraska, District ${String(n)}`,
+        1,
+        false,
+        6,
+      ]),
+    );
+    // The Commissioner of Education is appointed (79-315) and the county superintendent's office was
+    // eliminated (23-3312): no superintendent is elected.
+    expect(
+      merged.expand.offices.filter((o) => o.office_type_id === 'school-superintendent'),
+    ).toEqual([]);
+    expect([...entries.values()].filter((o) => o.office_type === 'school-superintendent')).toEqual(
+      [],
+    );
   });
 });

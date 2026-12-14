@@ -76,6 +76,7 @@ import type { LegistarClientState } from './local/state.ts';
 import { OFFICE_REFS_FILE, OfficeRefRowSchema } from './shared/office-ref.ts';
 import type { OfficeRefRow } from './shared/office-ref.ts';
 import { StageFileInvalid, listStageStates, loadStageRows } from './shared/stage-io.ts';
+import { appendAll } from '../lib/arrays.ts';
 
 export const S09_LOCAL_FILES = {
   people: 'people',
@@ -191,6 +192,14 @@ function stopFor(error: unknown): Stop | null {
       case 'not_https':
       case 'retry_later':
         return error.reason;
+      // The browser path's per-host cap is a cap like the daily one.
+      case 'host_cap':
+        return 'daily_cap';
+      // A browser URL this run cannot read stops the host like a block (D-1005).
+      case 'needs_browser':
+      case 'local_only':
+      case 'terms_unread':
+        return 'blocked_host';
       case 'answer':
       case 'challenge':
       case 'invalid_json':
@@ -298,6 +307,22 @@ export function localOffices(
   return out;
 }
 
+/**
+ * The Census listing edition the state's local units were built from: stage 1 downloads the listing
+ * and records its edition in `s01-base/_meta.json`; `s04-expand/_meta.json` is read when stage 1's
+ * meta names none. Undefined when neither does.
+ */
+export async function listingEdition(ctx: RunContext, state: string): Promise<string | undefined> {
+  for (const stage of ['s01-base', 's04-expand'] as const) {
+    const edition = (await readStageMeta(ctx.bucket, stage, state))?.datasets[LISTING_DATASET]
+      ?.edition;
+    if (edition !== undefined) {
+      return edition;
+    }
+  }
+  return undefined;
+}
+
 /** The place and county FIPS codes of the listing's units, by PID6, read once per edition. */
 function listingFips(
   ctx: RunContext,
@@ -388,6 +413,15 @@ type ClientRead = {
   readonly persons: ReadonlyMap<string, LegistarPerson>;
 };
 
+/**
+ * Whether a failed events read is an answer from the API (events not public, a token required, a
+ * 400, 403 or other error status): the client's office records still stand, and its meeting times
+ * stay unknown.
+ */
+function eventsUnanswered(error: unknown): error is LegistarError {
+  return error instanceof LegistarError && error.reason === 'answer';
+}
+
 /** The ids of the persons whose records can give a holder (current or ended within 400 days). */
 function holderPersonIds(
   state: LegistarClientState,
@@ -427,6 +461,7 @@ async function readClient(
   const from = dayBefore(today, WINDOW_DAYS);
   let next: LegistarClientState = { ...stored };
   let allEvents: readonly LegistarEvent[] | null = null;
+  let unanswered: LegistarError | null = null;
   if (
     next.main_body_id === null ||
     next.bodies_checked_on === null ||
@@ -437,9 +472,17 @@ async function readClient(
       next.main_body_id !== null &&
       bodies.some((body) => body.id === next.main_body_id && body.active);
     if (!kept) {
-      allEvents = await legistarEvents(ctx, client, { bodyId: null, from, before: null });
+      // With no events answered, the main body is chosen by its name alone.
+      try {
+        allEvents = await legistarEvents(ctx, client, { bodyId: null, from, before: null });
+      } catch (error) {
+        if (!eventsUnanswered(error)) {
+          throw error;
+        }
+        unanswered = error;
+      }
       const counts = new Map<string, number>();
-      for (const event of allEvents) {
+      for (const event of allEvents ?? []) {
         counts.set(event.bodyId, (counts.get(event.bodyId) ?? 0) + 1);
       }
       const chosen = mainBody(bodies, counts);
@@ -481,36 +524,45 @@ async function readClient(
   }
   next = { ...next, records_modified_since: nowIso };
 
-  try {
-    if (next.events_full_on === null || (monday && next.events_full_on !== today)) {
-      const rows =
-        allEvents?.filter((event) => event.bodyId === main) ??
-        (await legistarEvents(ctx, client, { bodyId: main, from, before: null }));
+  if (unanswered === null) {
+    try {
+      if (next.events_full_on === null || (monday && next.events_full_on !== today)) {
+        const rows =
+          allEvents?.filter((event) => event.bodyId === main) ??
+          (await legistarEvents(ctx, client, { bodyId: main, from, before: null }));
+        next = {
+          ...next,
+          events: mergeById([], rows.map(storedEvent), (row) => row.id),
+          events_full_on: today,
+        };
+      } else {
+        const rows = await legistarEvents(ctx, client, {
+          bodyId: main,
+          from,
+          before: null,
+          modifiedSince: next.events_modified_since,
+        });
+        next = { ...next, events: mergeById(next.events, rows.map(storedEvent), (row) => row.id) };
+      }
       next = {
         ...next,
-        events: mergeById([], rows.map(storedEvent), (row) => row.id),
-        events_full_on: today,
+        events: next.events.filter((event) => event.date >= from),
+        events_modified_since: nowIso,
       };
-    } else {
-      const rows = await legistarEvents(ctx, client, {
-        bodyId: main,
-        from,
-        before: null,
-        modifiedSince: next.events_modified_since,
-      });
-      next = { ...next, events: mergeById(next.events, rows.map(storedEvent), (row) => row.id) };
+    } catch (error) {
+      if (!eventsUnanswered(error)) {
+        throw error;
+      }
+      unanswered = error;
     }
-    next = {
-      ...next,
-      events: next.events.filter((event) => event.date >= from),
-      events_modified_since: nowIso,
-    };
-  } catch (error) {
-    // Events the API does not answer for (not public, an error) leave meeting times unknown.
-    if (!(error instanceof LegistarError) || error.reason !== 'answer') {
-      throw error;
-    }
-    ctx.log.warn('local.events_unanswered', { client, answer: error.answer.kind });
+  }
+  if (unanswered !== null) {
+    // Events the API does not answer for leave meeting times unknown, never the office records.
+    ctx.log.warn('local.events_unanswered', {
+      client,
+      answer: unanswered.answer.kind,
+      status: unanswered.answer.kind === 'error' ? unanswered.answer.status : null,
+    });
   }
 
   const wanted = holderPersonIds(next, today, offices).filter((id) => !knownNames.has(id));
@@ -734,9 +786,7 @@ async function runState(
   );
   const wikidataAt = ctx.now.toISOString();
   if (wanted) {
-    // Stage 1 downloads the listing and records its edition; stage 4 reads it from there too.
-    const edition = (await readStageMeta(ctx.bucket, 's01-base', state))?.datasets[LISTING_DATASET]
-      ?.edition;
+    const edition = await listingEdition(ctx, state);
     let fips: ReadonlyMap<string, UnitFips> | null = null;
     if (edition !== undefined) {
       try {
@@ -830,8 +880,9 @@ async function runState(
       memberTypes.add(type);
     }
     if (st !== undefined) {
-      facts.push(
-        ...meetingFacts({
+      appendAll(
+        facts,
+        meetingFacts({
           client: entry.client,
           state: st,
           offices,
@@ -875,9 +926,9 @@ async function runState(
     for (const row of built.officeholders) {
       if (!officeholders.has(row.source_key)) officeholders.set(row.source_key, row);
     }
-    vacancies.push(...built.vacancies);
-    conflicts.push(...built.conflicts);
-    review.push(...built.review);
+    appendAll(vacancies, built.vacancies);
+    appendAll(conflicts, built.conflicts);
+    appendAll(review, built.review);
     for (const request of built.photos) {
       if (!photoRequests.has(request.personKey)) photoRequests.set(request.personKey, request);
     }

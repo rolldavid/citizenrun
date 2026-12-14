@@ -1,0 +1,306 @@
+{
+  "legislators": [
+    {
+      "personKey": "bioguide:Z000001",
+      "bioguideId": "Z000001",
+      "fecIds": [
+        "H6ZZ00001"
+      ],
+      "senateClass": null,
+      "chamber": "house",
+      "state": "ZZ",
+      "district": "1",
+      "nameTokens": [
+        "ALPHA",
+        "FIXTURE"
+      ]
+    },
+    {
+      "personKey": "bioguide:Z000002",
+      "bioguideId": "Z000002",
+      "fecIds": [
+        "S6ZZ00002"
+      ],
+      "senateClass": 2,
+      "chamber": "senate",
+      "state": "ZZ",
+      "district": null,
+      "nameTokens": [
+        "BETA",
+        "FIXTURE"
+      ]
+    }
+  ],
+  "cn": [
+    {
+      "cycle": 2026,
+      "candidateId": "H6ZZ00001",
+      "name": "FIXTURE, ALPHA",
+      "electionYear": 2026,
+      "officeState": "ZZ",
+      "office": "H",
+      "district": "01",
+      "incumbentChallenger": "I",
+      "status": "C",
+      "principalCommitteeId": "C99999001"
+    },
+    {
+      "cycle": 2026,
+      "candidateId": "S6ZZ00002",
+      "name": "FIXTURE, BETA",
+      "electionYear": 2026,
+      "officeState": "ZZ",
+      "office": "S",
+      "district": "00",
+      "incumbentChallenger": "I",
+      "status": "C",
+      "principalCommitteeId": "C99999002"
+    }
+  ],
+  "cm": [
+    {
+      "cycle": 2026,
+      "committeeId": "C99999001",
+      "name": "ZZ ALPHA FOR CONGRESS",
+      "designation": "P",
+      "type": "H",
+      "filingFrequency": "Q",
+      "orgType": null,
+      "connectedOrgName": null,
+      "candidateId": "H6ZZ00001"
+    },
+    {
+      "cycle": 2026,
+      "committeeId": "C99999002",
+      "name": "ZZ BETA FOR SENATE",
+      "designation": "P",
+      "type": "S",
+      "filingFrequency": "Q",
+      "orgType": null,
+      "connectedOrgName": null,
+      "candidateId": "S6ZZ00002"
+    },
+    {
+      "cycle": 2026,
+      "committeeId": "C99999101",
+      "name": "ZZ LINKED LEADERSHIP PAC",
+      "designation": "D",
+      "type": "Q",
+      "filingFrequency": "Q",
+      "orgType": null,
+      "connectedOrgName": null,
+      "candidateId": null
+    },
+    {
+      "cycle": 2026,
+      "committeeId": "C99999102",
+      "name": "ZZ API PAC",
+      "designation": "D",
+      "type": "Q",
+      "filingFrequency": "Q",
+      "orgType": null,
+      "connectedOrgName": null,
+      "candidateId": null
+    },
+    {
+      "cycle": 2026,
+      "committeeId": "C99999103",
+      "name": "ZZ FORM1 PAC",
+      "designation": "D",
+      "type": "Q",
+      "filingFrequency": "Q",
+      "orgType": null,
+      "connectedOrgName": null,
+      "candidateId": null
+    },
+    {
+      "cycle": 2026,
+      "committeeId": "C99999104",
+      "name": "ZZ NAME PAC",
+      "designation": "D",
+      "type": "Q",
+      "filingFrequency": "Q",
+      "orgType": null,
+      "connectedOrgName": null,
+      "candidateId": null
+    },
+    {
+      "cycle": 2026,
+      "committeeId": "C99999105",
+      "name": "ZZ AMBIGUOUS PAC",
+      "designation": "D",
+      "type": "N",
+      "filingFrequency": "Q",
+      "orgType": null,
+      "connectedOrgName": null,
+      "candidateId": null
+    },
+    {
+      "cycle": 2026,
+      "committeeId": "C99999106",
+      "name": "ZZ NO SPONSOR PAC",
+      "designation": "D",
+      "type": "Q",
+      "filingFrequency": "Q",
+      "orgType": null,
+      "connectedOrgName": null,
+      "candidateId": null
+    },
+    {
+      "cycle": 2026,
+      "committeeId": "C99999107",
+      "name": "ZZ REVIEWED PAC",
+      "designation": "D",
+      "type": "Q",
+      "filingFrequency": "Q",
+      "orgType": null,
+      "connectedOrgName": null,
+      "candidateId": null
+    },
+    {
+      "cycle": 2026,
+      "committeeId": "C99999108",
+      "name": "ZZ REFUSED PAC",
+      "designation": "D",
+      "type": "Q",
+      "filingFrequency": "Q",
+      "orgType": null,
+      "connectedOrgName": null,
+      "candidateId": null
+    },
+    {
+      "cycle": 2026,
+      "committeeId": "C99999109",
+      "name": "ZZ UNCOVERED SPONSOR PAC",
+      "designation": "D",
+      "type": "Q",
+      "filingFrequency": "Q",
+      "orgType": null,
+      "connectedOrgName": null,
+      "candidateId": null
+    },
+    {
+      "cycle": 2026,
+      "committeeId": "C99999201",
+      "name": "ZZ TRADE PAC",
+      "designation": "U",
+      "type": "Q",
+      "filingFrequency": "Q",
+      "orgType": null,
+      "connectedOrgName": null,
+      "candidateId": null
+    }
+  ],
+  "ccl": [
+    {
+      "cycle": 2026,
+      "candidateId": "H6ZZ00001",
+      "candidateElectionYear": 2026,
+      "fecElectionYear": 2026,
+      "committeeId": "C99999001",
+      "committeeType": "H",
+      "designation": "P",
+      "linkageId": "990001"
+    },
+    {
+      "cycle": 2026,
+      "candidateId": "S6ZZ00002",
+      "candidateElectionYear": 2026,
+      "fecElectionYear": 2026,
+      "committeeId": "C99999002",
+      "committeeType": "S",
+      "designation": "P",
+      "linkageId": "990002"
+    },
+    {
+      "cycle": 2026,
+      "candidateId": "H6ZZ00001",
+      "candidateElectionYear": 2026,
+      "fecElectionYear": 2026,
+      "committeeId": "C99999101",
+      "committeeType": "Q",
+      "designation": "D",
+      "linkageId": "990003"
+    }
+  ],
+  "leadership": [
+    {
+      "cycle": 2026,
+      "committeeId": "C99999101",
+      "sponsorName": "FIXTURE, ALPHA",
+      "sponsorCandidateId": null
+    },
+    {
+      "cycle": 2026,
+      "committeeId": "C99999102",
+      "sponsorName": "FIXTURE, BETA",
+      "sponsorCandidateId": null
+    },
+    {
+      "cycle": 2026,
+      "committeeId": "C99999103",
+      "sponsorName": null,
+      "sponsorCandidateId": null
+    },
+    {
+      "cycle": 2026,
+      "committeeId": "C99999104",
+      "sponsorName": "FIXTURE, ALPHA Q",
+      "sponsorCandidateId": null
+    },
+    {
+      "cycle": 2026,
+      "committeeId": "C99999105",
+      "sponsorName": "FIXTURE, ALPHA BETA",
+      "sponsorCandidateId": null
+    },
+    {
+      "cycle": 2026,
+      "committeeId": "C99999106",
+      "sponsorName": null,
+      "sponsorCandidateId": null
+    },
+    {
+      "cycle": 2026,
+      "committeeId": "C99999107",
+      "sponsorName": "FIXTURE, BETA",
+      "sponsorCandidateId": null
+    },
+    {
+      "cycle": 2026,
+      "committeeId": "C99999108",
+      "sponsorName": "FIXTURE, ALPHA",
+      "sponsorCandidateId": null
+    },
+    {
+      "cycle": 2026,
+      "committeeId": "C99999109",
+      "sponsorName": "FIXTURE, GAMMA",
+      "sponsorCandidateId": null
+    }
+  ],
+  "links": [
+    {
+      "person": "bioguide:Z000002",
+      "scope": "federal",
+      "decision": "link",
+      "cycle": 2026,
+      "fec_candidate_id": null,
+      "fec_committee_id": "C99999107",
+      "state_filer_id": null,
+      "link_kind": "leadership_pac",
+      "decided_on": "2026-12-01"
+    },
+    {
+      "person": "bioguide:Z000001",
+      "scope": "federal",
+      "decision": "no_link",
+      "cycle": 2026,
+      "fec_candidate_id": null,
+      "fec_committee_id": "C99999108",
+      "state_filer_id": null,
+      "link_kind": null,
+      "decided_on": "2026-12-02"
+    }
+  ]
+}

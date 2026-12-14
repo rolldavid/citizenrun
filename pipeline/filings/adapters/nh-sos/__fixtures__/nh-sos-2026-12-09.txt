@@ -1,0 +1,52 @@
+#PART	https://mm.nh.gov/files/uploads/sos/docs/2026-ge-candidate-list.pdf	General Election November 3, 2026: candidate list
+#PAGE	1
+#COLUMNS	24	184	304	693
+24 Governor
+24 Cinde Warmington	188 TESTVILLE	693 DEM
+24 Kelly Ayotte	188 TESTVILLE	693 REP
+24 Stephen Villee	188 TESTVILLE	693 LIB
+24 United States Senator
+24 Chris Pappas	188 TESTVILLE	693 DEM
+24 John E. Sununu	188 TESTVILLE	693 REP
+24 Edmond Laplante	188 TESTVILLE	693 CON
+24 State Representative
+24 ROCKINGHAM County
+24 District 9
+24 Kevin M. Major	188 TESTVILLE	693 DEM
+24 Matthew Brooks	188 TESTVILLE	693 REP
+24 Kevin M. Major	188 TESTVILLE	693 REP
+24 BELKNAP County
+24 Sheriff
+24 Bill Wright	188 TESTVILLE	693 DEM
+24 Bill Wright	188 TESTVILLE	693 REP
+24 County Attorney
+24 Keith Gerard Cormier	188 TESTVILLE	693 DEM
+24 Keith Gerard Cormier	188 TESTVILLE	693 REP
+#PART	https://mm.nh.gov/files/uploads/sos/docs/2026-sp-winners-democratic.pdf	State Primary September 8, 2026: winners
+#PAGE	1
+#COLUMNS	12	192	322	719
+10 BELKNAP
+10 SHERIFF
+15 BILL WRIGHT	195 TESTVILLE	722 DEM
+#PART	https://mm.nh.gov/files/uploads/sos/docs/2026-sp-winners-republican.pdf	State Primary September 8, 2026: winners
+#PAGE	1
+#COLUMNS	12	192	322	719
+10 GOVERNOR
+15 KELLY AYOTTE	195 TESTVILLE	722 REP
+10 BELKNAP
+10 SHERIFF
+15 BILL WRIGHT	195 TESTVILLE	722 REP
+#PART	https://www.sos.nh.gov/sites/g/files/ehbemt561/files/docs/cumulative-filings-8.14.26.pdf	State Primary September 8, 2026: cumulative filings
+#PAGE	31
+#COLUMNS	24	184	304	693
+24 Governor
+24 Kelly Ayotte	188 TESTVILLE	693 REP
+24 Shaun Fife	188 TESTVILLE	693 REP
+24 Bob Wayne McClory	188 TESTVILLE	693 REP
+24 State Representative
+24 ROCKINGHAM County
+24 District 30
+24 Aboul B. Khan	188 TESTVILLE	693 REP
+24 Matthew R. Sabourin dit	188 TESTVILLE	693 REP
+24 Choiniere
+20 Printed on :	86 14 Aug 2026	699 Page 50 of 77

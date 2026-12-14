@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import type { JSX, ReactNode, RefObject } from 'react';
+import type { ComponentRef, JSX, ReactNode, RefObject } from 'react';
 import { Modal, Pressable as NativePressable, ScrollView, View } from 'react-native';
 import type { HostInstance, ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { head } from '@/platform/head';
 import { elevationStyle } from '@/ui/elevation';
 import { useFade } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
@@ -122,6 +123,7 @@ export function Popover({
   const layout = useBreakpoint();
   const insets = useSafeAreaInsets();
   const { mounted, shown } = usePresence(open);
+  const modal = useRef<ComponentRef<typeof Modal>>(null);
   const [anchorRect, setAnchorRect] = useState<Rect | null>(null);
   const [contentHeight, setContentHeight] = useState<number | null>(null);
   const [wasOpen, setWasOpen] = useState(open);
@@ -169,72 +171,76 @@ export function Popover({
   const fade = useFade(shown && placed !== null);
 
   return (
-    <Modal
-      transparent={true}
-      animationType="none"
-      statusBarTranslucent={true}
-      navigationBarTranslucent={true}
-      visible={mounted}
-      onRequestClose={onClose}
-      // A phone may give the anchor's place before its layout settles: it is read again once the
-      // popover's own window is up.
-      onShow={() => {
-        measureAnchor(anchor, setAnchorRect);
-      }}
-    >
-      <View style={ROOT}>
-        {/* The surface comes first, so focus starts inside it. */}
-        <Animated.View
-          role="dialog"
-          aria-modal={true}
-          aria-label={label}
-          accessibilityViewIsModal={true}
-          onAccessibilityEscape={onClose}
-          testID={testID}
-          style={[
-            SURFACE,
-            {
-              backgroundColor: theme.color.surface,
-              // A box of text is a card; a list of rows takes the control radius.
-              borderRadius: padded ? radius.card : radius.control,
-              ...elevationStyle(theme.name, 'overlay'),
-              width: surfaceWidth,
-              top: (placed?.top ?? 0) + insets.top,
-              left: (placed?.left ?? 0) + insets.left,
-            },
-            placed === null ? null : { maxHeight: placed.maxHeight },
-            fade,
-          ]}
-        >
-          <ScrollView
-            scrollEnabled={placed !== null && natural !== null && natural > placed.maxHeight}
-            keyboardShouldPersistTaps="handled"
-            contentContainerStyle={padded ? PADDED : null}
-            onContentSizeChange={(_width, height) => {
-              setContentHeight(height);
-            }}
+    <>
+      <Modal
+        ref={modal}
+        transparent={true}
+        animationType="none"
+        statusBarTranslucent={true}
+        navigationBarTranslucent={true}
+        visible={mounted}
+        onRequestClose={onClose}
+        // A phone may give the anchor's place before its layout settles: it is read again once the
+        // popover's own window is up.
+        onShow={() => {
+          measureAnchor(anchor, setAnchorRect);
+        }}
+      >
+        <View style={ROOT}>
+          {/* The surface comes first, so focus starts inside it. */}
+          <Animated.View
+            role="dialog"
+            aria-modal={true}
+            aria-label={label}
+            accessibilityViewIsModal={true}
+            onAccessibilityEscape={onClose}
+            testID={testID}
+            style={[
+              SURFACE,
+              {
+                backgroundColor: theme.color.surface,
+                // A box of text is a card; a list of rows takes the control radius.
+                borderRadius: padded ? radius.card : radius.control,
+                ...elevationStyle(theme.name, 'overlay'),
+                width: surfaceWidth,
+                top: (placed?.top ?? 0) + insets.top,
+                left: (placed?.left ?? 0) + insets.left,
+              },
+              placed === null ? null : { maxHeight: placed.maxHeight },
+              fade,
+            ]}
           >
-            {children}
-          </ScrollView>
-          {/* Focus starts on the first thing inside that takes it. A popover that holds no such
+            <ScrollView
+              scrollEnabled={placed !== null && natural !== null && natural > placed.maxHeight}
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={padded ? PADDED : null}
+              onContentSizeChange={(_width, height) => {
+                setContentHeight(height);
+              }}
+            >
+              {children}
+            </ScrollView>
+            {/* Focus starts on the first thing inside that takes it. A popover that holds no such
               thing gives it this place, so focus is inside the popover and never on the window
               behind it. */}
-          <View
-            tabIndex={-1}
+            <View
+              tabIndex={-1}
+              accessible={false}
+              importantForAccessibility="no"
+              style={FOCUS_REST}
+            />
+          </Animated.View>
+          <NativePressable
             accessible={false}
-            importantForAccessibility="no"
-            style={FOCUS_REST}
+            focusable={false}
+            tabIndex={-1}
+            testID={`${testID}-backdrop`}
+            style={BACKDROP}
+            onPress={onClose}
           />
-        </Animated.View>
-        <NativePressable
-          accessible={false}
-          focusable={false}
-          tabIndex={-1}
-          testID={`${testID}-backdrop`}
-          style={BACKDROP}
-          onPress={onClose}
-        />
-      </View>
-    </Modal>
+        </View>
+      </Modal>
+      <head.ModalLayer target={modal} visible={mounted} />
+    </>
   );
 }

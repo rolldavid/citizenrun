@@ -7,10 +7,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { sdRules } from '@citizenrun/rules/states/sd';
 import { sdCourtsPart } from '@citizenrun/rules/states/sd/courts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { parse as parseYaml } from 'yaml';
 import { FAMILY_OFFICE_TYPES } from '../../templates/families.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries, validateTemplateText } from '../../templates/validate.ts';
@@ -22,6 +25,7 @@ import type { PilotRun } from './harness.ts';
 const TODAY = '2026-11-16';
 const NOW = new Date('2026-11-16T12:00:00.000Z');
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'sd', 'courts.yaml');
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'sd');
 const FIXTURE = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'sd', 'courts');
 
 const STATE_KEY = 'state:SD';
@@ -84,6 +88,8 @@ let fragment: FragmentTemplate;
 let rules: StateRules;
 let run: PilotRun;
 let scratch: string;
+/** The merged template (every family's fragment) expanded with the registered module. */
+let merged: PilotRun;
 
 beforeAll(async () => {
   fragment = await fragmentTemplateForTest(FRAGMENT);
@@ -102,7 +108,14 @@ beforeAll(async () => {
     today: TODAY,
     now: NOW,
   });
-}, 60_000);
+  merged = await runPilotExpansion({
+    templatePath: TEMPLATE,
+    rules: sdRules,
+    units: await loadPilotUnits(FIXTURE),
+    today: TODAY,
+    now: NOW,
+  });
+}, 120_000);
 
 afterAll(async () => {
   await rm(scratch, { recursive: true, force: true });
@@ -264,7 +277,9 @@ describe('South Dakota courts family', () => {
         'South Dakota Supreme Court Justice, Fourth District (retention)',
         'state-appellate-judge',
         1,
-        1,
+        // A retention question elects nobody outright and is no general (O-E), so the expansion
+        // counts no seat up for it.
+        null,
         8,
         false,
         'tiger:state:46',
@@ -306,7 +321,7 @@ describe('South Dakota courts family', () => {
   it('elections follow the schedules', () => {
     // The Fourth District's seat: retained in 2020, so voted on at the 2028 general (SDCL 16-1-2).
     const fourth = officeSlug('South Dakota Supreme Court Justice, Fourth District (retention)');
-    expect(electionView(fourth)).toEqual([['2028-11-07', 'general', null]]);
+    expect(electionView(fourth)).toEqual([['2028-11-07', 'retention', null]]);
     // Its incumbent asks for the retention ballot by the first Tuesday in August, 1 August 2028.
     const retention = only(electionsOf(run, fourth));
     expect(
@@ -350,5 +365,110 @@ describe('South Dakota courts family', () => {
       '2022-03-29',
       'the Secretary of State',
     ]);
+  });
+});
+
+describe('South Dakota statute pass, court', () => {
+  const SECOND_CIRCUIT = 'South Dakota Circuit Court Judge, Second Circuit';
+  const SEVENTH_CIRCUIT = 'South Dakota Circuit Court Judge, Seventh Circuit';
+  // SDCL 16-6-12 and 21-16-3, as every circuit entry of the fragment writes them.
+  const FELONY = {
+    power_id: 'bail-and-sentencing',
+    relevance: 3,
+    quote:
+      'The circuit court has exclusive original jurisdiction to try and determine all cases of felony',
+    source_url: 'https://sdlegislature.gov/api/Statutes/16-6-12.html',
+  };
+  const EVICTION = {
+    power_id: 'housing-court',
+    relevance: 2,
+    quote:
+      'Any circuit court or magistrate court presided over by a magistrate judge has jurisdiction in any case of forcible entry and detainer, or of detainer only, of real property or an occupied structure within its county.',
+    source_url: 'https://sdlegislature.gov/api/Statutes/21-16-3.html',
+  };
+
+  function mergedOffice(title: string) {
+    return only(officesOf(merged, STATE_KEY).filter((o) => o.title === title));
+  }
+
+  it('trial courts sit on their county unions', async () => {
+    // Minnehaha (46099) is in the Second Circuit and Pennington (46103) in the Seventh (SDCL
+    // 16-5-1.2); each circuit's judges are one office on its union, with SDCL 16-6-1's count and
+    // SDCL 16-6-3's term.
+    const template = parseYaml(await readTemplateFile(TEMPLATE)) as {
+      county_sets: { id: string; counties: string[] }[];
+    };
+    const setOf = (geoid: string) =>
+      only(template.county_sets.filter((set) => set.counties.includes(geoid))).id;
+    expect([setOf('46099'), setOf('46103')]).toEqual(['court-circuit-2', 'court-circuit-7']);
+    expect(
+      [mergedOffice(SECOND_CIRCUIT), mergedOffice(SEVENTH_CIRCUIT)].map((o) => [
+        o.title,
+        o.office_type_id,
+        o.seats,
+        o.term_years,
+        o.partisan,
+        o.district_key,
+      ]),
+    ).toEqual([
+      [SECOND_CIRCUIT, 'trial-judge', 14, 8, false, 'county_union:SD:court-circuit-2'],
+      [SEVENTH_CIRCUIT, 'trial-judge', 8, 8, false, 'county_union:SD:court-circuit-7'],
+    ]);
+    expect(
+      merged.expand.districts
+        .filter((d) => d.source_key.startsWith('county_union:SD:court-'))
+        .map((d) => [d.source_key, d.geometry_quality]),
+    ).toEqual([
+      ['county_union:SD:court-circuit-2', 'exact'],
+      ['county_union:SD:court-circuit-7', 'exact'],
+    ]);
+  });
+
+  it('statute powers carry their quotes', () => {
+    // The circuit's statute powers replace trial-judge's defaults (bail-and-sentencing 3,
+    // housing-court 2): the eviction power is shared with the magistrate courts, so it stays 2.
+    for (const title of [SECOND_CIRCUIT, SEVENTH_CIRCUIT]) {
+      const office = mergedOffice(title);
+      expect(
+        merged.expand.officePowers
+          .filter((p) => p.office_key === office.slug)
+          .map((p) => ({
+            power_id: p.power_id,
+            relevance: p.relevance,
+            quote: p.quote,
+            source_url: p.source_url,
+          })),
+        title,
+      ).toEqual([FELONY, EVICTION]);
+    }
+    // A Supreme Court seat: state-appellate-judge has no default and no power id fits the court's
+    // appellate jurisdiction (S.D. Const. art. V, sec. 5), so it has no row.
+    const justice = mergedOffice('South Dakota Supreme Court Justice, Fourth District (retention)');
+    expect(merged.expand.officePowers.filter((p) => p.office_key === justice.slug)).toEqual([]);
+  });
+
+  it('retention contests are retention on the merged template', () => {
+    // The Fourth District's seat, retained in 2020, is a yes-or-no question at the 2028 general
+    // (SDCL 16-1-2), with the incumbent's request by 1 August 2028 (ARSD 5:02:06:03.02).
+    const justice = mergedOffice('South Dakota Supreme Court Justice, Fourth District (retention)');
+    const election = only(electionsOf(merged, justice.slug));
+    expect([election.election_date, election.kind, election.party]).toEqual([
+      '2028-11-07',
+      'retention',
+      null,
+    ]);
+    expect(tracksOf(merged, election.source_key).map((t) => [t.track, t.closes_on])).toEqual([
+      ['incumbent', '2028-08-01'],
+    ]);
+  });
+
+  it('no court entry carries a term start or a retention threshold', () => {
+    // SDCL 3-1-2's first Monday of January and the Secretary of State's canvasses ("whose term
+    // expires January 1") disagree on the day a judge's term begins, so neither is written (D-944),
+    // and no section read states the yes share that retains a justice.
+    const courts = fragment.template.statewide.filter((e) => COURT_TYPES.has(e.office_type));
+    expect(courts.map((e) => [e.key, e.term_start, e.retention])).toEqual(
+      courts.map((e) => [e.key, null, null]),
+    );
   });
 });

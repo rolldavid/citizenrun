@@ -1,0 +1,7 @@
+# DATA-funding-form3l-thresholds
+- { year: 2021, threshold_cents: 1930000 }
+- { year: 2022, threshold_cents: 2020000 }
+- { year: 2023, threshold_cents: 2180000 }
+- { year: 2024, threshold_cents: 2270000 }
+- { year: 2025, threshold_cents: 2330000 }
+- { year: 2026, threshold_cents: 2400000 }

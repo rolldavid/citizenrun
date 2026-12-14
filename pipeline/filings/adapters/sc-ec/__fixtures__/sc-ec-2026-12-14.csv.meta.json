@@ -1,0 +1,13 @@
+{
+  "url": "https://vrems.scvotes.sc.gov/Candidate/CandidateSearch/",
+  "fetchedAt": "2026-12-14T04:11:00.000Z",
+  "sha256": "dec2959590dcd4ebb12b9418050e1e69d797d6f9a0e702af98a8a0f6587efcff",
+  "contentType": "text/csv",
+  "originalSha256": "36a47d8d5d5723e3871008c893e53d7d197c48c4584ddcf0a2e9f51d7b44ef5f",
+  "transformations": [
+    "the original is the body the adapter stored: each election id, date and name from the elections list, then the columns of its results table, for the three 2026 statewide elections",
+    "kept the header line and data rows 1, 2, 5, 12, 19, 41, 48, 49, 54, 97, 199, 262, 419, 421, 616, 860, 896, 1010, 1444, 1832 of 1840, in file order",
+    "no column holds an address, phone or email, so nothing was overwritten",
+    "CRLF line ends converted to LF, as the repository stores text"
+  ]
+}

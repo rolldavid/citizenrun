@@ -5,6 +5,13 @@
 // knows the years of the municipalities whose offices the fragment names (its table below, D-894),
 // and gives every other office each general municipal election. Statute text is read from the
 // Official Code of Georgia Annotated as the General Assembly publishes it on its own host.
+//
+// The consolidated governments' mayors and commissions (Athens-Clarke, Augusta-Richmond, Columbus,
+// Macon-Bibb) are elected in the nonpartisan election held with the general primary of an even year
+// (O.C.G.A. 21-2-9(b), 21-2-150), with its runoff (21-2-501(a)(1)); their candidates qualify in the
+// nonpartisan week of 21-2-132(c)(2), which names "an office of a consolidated government". Each
+// charter's years are in the table below; a government whose charter states none takes its office's
+// derived cycle, or no year (D-923).
 import { GENERIC_RUN_PLAN_STEPS } from '@citizenrun/shared';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
 import {
@@ -16,6 +23,8 @@ import {
   novemberElectionDay,
   roll,
 } from '../../dates.ts';
+import { cycleOf, inCycle } from '../../cycles.ts';
+import type { KeyCycleLike } from '../../cycles.ts';
 import type { RunPlanTemplate } from '../../run-plan.ts';
 import type {
   Citation,
@@ -27,11 +36,22 @@ import type {
   TrackKind,
   TrackOut,
 } from '../../types.ts';
+import {
+  NONPARTISAN_QUALIFYING,
+  PRIMARY_DAY,
+  RUNOFF_DAY as NONPARTISAN_RUNOFF_DAY,
+  generalPrimary,
+} from './schools.ts';
 
 /** The general municipal election of each odd-numbered year and its runoff. */
 export const GA_MUNI_GENERAL = 'ga_muni_general';
 /** The municipal qualifying period and the write-in notice of a municipal general election. */
 export const GA_MUNI_NONPARTISAN = 'ga_muni_nonpartisan';
+/**
+ * A consolidated government's office: the nonpartisan election held with the general primary of an
+ * even year and its runoff (schedule), and the nonpartisan qualifying week (track set).
+ */
+export const GA_MUNI_CONSOLIDATED = 'ga_muni_consolidated';
 
 /** The Official Code of Georgia Annotated, Title 21, 2023 edition (the General Assembly's copy). */
 const CODE_2023 =
@@ -109,6 +129,9 @@ function contests(input: {
   readonly office: OfficeRef;
   readonly year: number;
 }): readonly ContestOut[] {
+  if (input.office.schedule === GA_MUNI_CONSOLIDATED) {
+    return consolidatedContests(input.office, input.year);
+  }
   if (input.office.schedule !== GA_MUNI_GENERAL) {
     throw new RangeError(`ga municipal: unknown schedule ${input.office.schedule}`);
   }
@@ -124,6 +147,173 @@ function contests(input: {
       party: null,
       dateCitation: RUNOFF_DAY,
       electsOutright: false,
+    },
+  ];
+}
+
+// ---------------------------------------------------------------------------------------------
+// The consolidated governments: their charters' years and the nonpartisan election.
+
+const AUGUSTA_CODE =
+  'https://library.municode.com/ga/augusta-richmond_county/codes/code_of_ordinances';
+const COLUMBUS_CHARTER =
+  'https://library.municode.com/ga/columbus/codes/code_of_ordinances?nodeId=PTICH';
+const MACON_BIBB_CHARTER =
+  'https://library.municode.com/ga/macon-bibb_county/codes/code_of_ordinances?nodeId=PTITHCH';
+
+/** The day from which a charter's cycle is cited: the first general primary the fixtures reach. */
+const CHARTER_IN_FORCE = '2022-01-01';
+
+function charterCycle(
+  first: number,
+  citation: string,
+  sourceUrl: string,
+  quote: string,
+): KeyCycleLike {
+  return {
+    first,
+    every: 4,
+    citation: { citation, sourceUrl, quote, validFrom: CHARTER_IN_FORCE, validTo: null },
+  };
+}
+
+// Augusta: Commission Districts 2, 4, 6, 8 and 10 served from 1 January 2008 to 31 December 2010,
+// so their successors are elected in 2010 and every fourth year; Districts 1, 3, 5, 7 and 9 served
+// from 1 January 2010 to 31 December 2012 (2012); the first Mayor's term expired on 31 December
+// 1998 (1998).
+const AUGUSTA_EVEN = charterCycle(
+  2010,
+  'Augusta-Richmond County Code, Charter § 1-29(b)(1)',
+  AUGUSTA_CODE,
+  'Those members of the commission who are elected to serve Commission Districts 2, 4, 6, 8, and 10 shall be elected at the election held on the Tuesday next following the first Monday in November, 2007, shall take office on January 1, 2008, and shall serve until December 31, 2010',
+);
+const AUGUSTA_ODD = charterCycle(
+  2012,
+  'Augusta-Richmond County Code, Charter § 1-29(b)(2)',
+  AUGUSTA_CODE,
+  'Those members of the commission who are elected to serve Commission Districts 1, 3, 5, 7, and 9 shall be elected at the election held on the Tuesday next following the first Monday in November, 2009, shall take office on January 1, 2010, and shall serve until December 31, 2012',
+);
+const AUGUSTA_MAYOR = charterCycle(
+  1998,
+  'Augusta-Richmond County Code, Charter § 1-29(c)',
+  AUGUSTA_CODE,
+  'The person elected as Mayor at such special election shall take office on January 1, 1996, for an initial term of office expiring on December 31, 1998, and until a successor is elected and qualified.',
+);
+// Columbus: the Mayor, Districts 1, 3, 5 and 7 and Post 9 from 1994; Districts 2, 4, 6 and 8 and
+// Post 10 from 1996; each successor at the election before the term expires (§ 6-101(2)(c)).
+const COLUMBUS_1994 = charterCycle(
+  1994,
+  'Columbus Charter § 6-101(2)(a)',
+  COLUMBUS_CHARTER,
+  'At the regular election in 1994, the mayor shall be elected and the members shall be elected to the council from Council Districts 1, 3, 5, and 7 and the at-large member shall be elected to Post 9.',
+);
+const COLUMBUS_1996 = charterCycle(
+  1996,
+  'Columbus Charter § 6-101(2)(b)',
+  COLUMBUS_CHARTER,
+  'At the regular election in 1996, members shall be elected to the council from Council Districts 2, 4, 6, and 8 and the at large member shall be elected to Post 10.',
+);
+// Macon-Bibb: the first mayor and commissioners took office in January 2014 for three years, so
+// their successors are elected in 2016 and every fourth year.
+const MACON_BIBB_MAYOR = charterCycle(
+  2016,
+  'Macon-Bibb County Charter § 10(b)',
+  MACON_BIBB_CHARTER,
+  'The person elected as mayor at such election shall take office on the second Tuesday of January, 2014, for an initial term of three years and until a successor is elected and qualified.',
+);
+const MACON_BIBB_COMMISSION = charterCycle(
+  2016,
+  'Macon-Bibb County Charter § 9(c)',
+  MACON_BIBB_CHARTER,
+  'The initial commissioners shall be elected at a nonpartisan election held on the third Tuesday in July, 2013, for terms of three years and until their successors are duly elected and qualified.',
+);
+
+const isEven = (n: number): boolean => n % 2 === 0;
+
+/**
+ * Each consolidated government's offices by template key, with the cycle its charter states, or
+ * null where it states none: Athens-Clarke's charter dates its first terms from an election whose
+ * year it does not give (§§ 9-102, 9-105), so its offices take their derived cycle (D-923).
+ */
+export const GA_CONSOLIDATED_CYCLES: Readonly<Record<string, KeyCycleLike | null>> = {
+  'athens-clarke-mayor': null,
+  'athens-clarke-commission-district': null,
+  'augusta-richmond-mayor': AUGUSTA_MAYOR,
+  ...Object.fromEntries(
+    Array.from({ length: 10 }, (_, i) => [
+      `augusta-richmond-commission-district-${String(i + 1)}`,
+      isEven(i + 1) ? AUGUSTA_EVEN : AUGUSTA_ODD,
+    ]),
+  ),
+  'columbus-mayor': COLUMBUS_1994,
+  ...Object.fromEntries(
+    Array.from({ length: 8 }, (_, i) => [
+      `columbus-council-district-${String(i + 1)}`,
+      isEven(i + 1) ? COLUMBUS_1996 : COLUMBUS_1994,
+    ]),
+  ),
+  'columbus-council-post-9': COLUMBUS_1994,
+  'columbus-council-post-10': COLUMBUS_1996,
+  'macon-bibb-mayor': MACON_BIBB_MAYOR,
+  'macon-bibb-commission-district': MACON_BIBB_COMMISSION,
+};
+
+/** The nonpartisan election with the general primary of an even year in the office's cycle, and its runoff. */
+function consolidatedContests(office: OfficeRef, year: number): readonly ContestOut[] {
+  if (!(office.templateKey in GA_CONSOLIDATED_CYCLES)) {
+    throw new RangeError(`ga municipal: no consolidated government office ${office.templateKey}`);
+  }
+  const cycle = cycleOf(office, GA_CONSOLIDATED_CYCLES[office.templateKey] ?? undefined);
+  if (!isEven(year) || cycle === undefined || !inCycle(cycle, year)) {
+    return [];
+  }
+  const day = generalPrimary(year);
+  return [
+    { date: day, kind: 'general', party: null, dateCitation: PRIMARY_DAY, electsOutright: false },
+    {
+      date: addDays(day, RUNOFF_DAYS_AFTER),
+      kind: 'general_runoff',
+      party: null,
+      dateCitation: NONPARTISAN_RUNOFF_DAY,
+      electsOutright: false,
+    },
+  ];
+}
+
+/**
+ * The nonpartisan qualifying week of a consolidated government's office: from 9:00 A.M. on the
+ * Monday of the eleventh week before the election (78 days) to noon on the Friday after it, with the
+ * county election superintendent (21-2-132(c)(2)). The qualifying fee is set for each government
+ * (not read), so it is null; the pauper's petition in its place is 21-2-132(h)(1)'s. A runoff takes
+ * no filing.
+ */
+function consolidatedTracks(contest: ContestRef): readonly TrackOut[] {
+  const year = yearOf(contest.date);
+  if (contest.kind !== 'general' || !isEven(year) || contest.date !== generalPrimary(year)) {
+    return [];
+  }
+  const opens = addDays(contest.date, -78);
+  return [
+    {
+      track: 'nonpartisan',
+      opensOn: computed(opens, NONPARTISAN_QUALIFYING),
+      closesOn: computed(addDays(opens, 4), NONPARTISAN_QUALIFYING),
+      closesTime: computed('12:00', NONPARTISAN_QUALIFYING),
+      petitionOpens: null,
+      petitionDue: null,
+      fee: null,
+      signatures: null,
+      alternatives: [
+        {
+          kind: 'petition_in_lieu_of_fee',
+          signatures: computed(
+            { kind: 'percent_of_registered', percent: PAUPER_PETITION_PERCENT },
+            PAUPER_PETITION,
+          ),
+        },
+      ],
+      whereToFile: computed('the county election superintendent', NONPARTISAN_QUALIFYING),
+      withdrawalDeadline: null,
     },
   ];
 }
@@ -193,6 +383,9 @@ function filingTracks(input: {
   readonly office: OfficeRef;
   readonly contest: ContestRef;
 }): readonly TrackOut[] {
+  if (input.office.trackSet === GA_MUNI_CONSOLIDATED) {
+    return consolidatedTracks(input.contest);
+  }
   if (input.office.trackSet !== GA_MUNI_NONPARTISAN) {
     throw new RangeError(`ga municipal: unknown track set ${input.office.trackSet}`);
   }
@@ -265,7 +458,14 @@ function certificationDate(
 ): Computed<IsoDate> | null {
   const { contest } = input;
   const year = yearOf(contest.date);
-  const election = isOdd(year) ? municipalElectionDay(year) : null;
+  const election =
+    input.office.schedule === GA_MUNI_CONSOLIDATED
+      ? isEven(year)
+        ? generalPrimary(year)
+        : null
+      : isOdd(year)
+        ? municipalElectionDay(year)
+        : null;
   const ours =
     election !== null &&
     contest.date >= IN_FORCE_2021 &&
@@ -311,11 +511,14 @@ function runPlan(
   };
 }
 
-/** Georgia's municipal family: the general municipal election, its runoff and its papers. */
+/**
+ * Georgia's municipal family: the general municipal election, its runoff and its papers, and the
+ * consolidated governments' nonpartisan election.
+ */
 export const gaMunicipalPart: StateRulesPart = {
   family: 'municipal',
-  schedules: [GA_MUNI_GENERAL],
-  trackSets: [GA_MUNI_NONPARTISAN],
+  schedules: [GA_MUNI_GENERAL, GA_MUNI_CONSOLIDATED],
+  trackSets: [GA_MUNI_NONPARTISAN, GA_MUNI_CONSOLIDATED],
   runPlanOfficeTypes: [...GA_MUNI_RUN_PLAN_TYPES],
   contests,
   filingTracks,

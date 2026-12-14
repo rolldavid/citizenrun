@@ -6,12 +6,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { coRules } from '@citizenrun/rules/states/co';
 import { coPartyPart } from '@citizenrun/rules/states/co/party';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
 import type { PartyCommittee, StateTemplate } from '../../templates/schema.ts';
-import { fragmentTemplateForTest } from '../../templates/testing.ts';
+import { asWritten, fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
@@ -249,5 +251,121 @@ describe('Colorado party family', () => {
       }
     }
     expect(run.deadlines.tracks).toEqual([]);
+  });
+});
+
+// The statute pass (D-941, D-942) on the merged folder data/templates/co, expanded with the state's
+// module over the family's saved Denver and Hinsdale counties. A committeeperson takes office
+// immediately after the caucus (1-3-102(2)(d)), on a day each county central committee fixes
+// (1-3-102(1)(a)(I)), so no entry has a term-start rule; who may be a county assembly delegate is
+// 1-4-602(5)'s definition. The harness counts every quote as unchecked, so each row is low.
+describe('Colorado statute pass, party', () => {
+  const COMMITTEEPERSON_QUOTE =
+    'Any person eighteen years of age or older, or a person sixteen years of age or older who is preregistered to vote, may be a candidate for the office of precinct committeeperson if he or she has been a resident of the precinct for twenty-two days and has been affiliated with the political party holding the precinct caucus for a period of at least twenty-two days preceding the date of the precinct caucus;';
+  const DELEGATE_QUOTE =
+    'As used in this section, "delegate" means a person who is a registered elector, has been a resident of the precinct for twenty-two days prior to the caucus, and has been affiliated with the political party holding the caucus for at least twenty-two days, as shown in the statewide voter registration system;';
+  const COMMITTEEPERSON_ROWS = [
+    ['min_age', '18, or 16 when preregistered to vote'],
+    ['residency', 'resident of the precinct for twenty-two days'],
+    [
+      'party_member',
+      'affiliated with the party holding the caucus for at least twenty-two days before the caucus',
+    ],
+  ].map(([kind, value]) => ({
+    kind,
+    value,
+    source_url: STATUTES,
+    quote: COMMITTEEPERSON_QUOTE,
+    citation: 'C.R.S. 1-3-102(2)(a)',
+  }));
+  const DELEGATE_ROWS = [
+    ['residency', 'resident of the precinct for twenty-two days before the caucus'],
+    ['registered_voter', 'registered elector'],
+    ['party_member', 'affiliated with the party holding the caucus for at least twenty-two days'],
+  ].map(([kind, value]) => ({
+    kind,
+    value,
+    source_url: STATUTES,
+    quote: DELEGATE_QUOTE,
+    citation: 'C.R.S. 1-4-602(5)',
+  }));
+  /** An entry's rows as the expansion writes them onto an office. */
+  const onOffice = (rows: typeof DELEGATE_ROWS) =>
+    rows.map((row) => ({
+      kind: row.kind,
+      value: row.value,
+      quote: row.quote,
+      source_url: row.source_url,
+      confidence: 'low',
+    }));
+  let merged: PilotRun;
+  let mergedScratch: string;
+
+  beforeAll(async () => {
+    mergedScratch = await mkdtemp(join(tmpdir(), 'co-party-statute-'));
+    const templatePath = join(mergedScratch, 'co.yaml');
+    await writeFile(
+      templatePath,
+      await readTemplateFile(join(repoRoot(), 'data', 'templates', 'co')),
+    );
+    merged = await runPilotExpansion({
+      templatePath,
+      rules: coRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  afterAll(async () => {
+    await rm(mergedScratch, { recursive: true, force: true });
+  });
+
+  it('party offices carry their statute fields', () => {
+    const offices = merged.template.template.party_committee.offices;
+    expect(offices.map((o) => o.key)).toEqual([
+      'precinct-committeeperson',
+      'county-assembly-delegate',
+    ]);
+    const [committeeperson, delegate] = offices;
+    expect(committeeperson?.eligibility).toEqual(COMMITTEEPERSON_ROWS);
+    expect(delegate?.eligibility).toEqual(DELEGATE_ROWS);
+    for (const office of offices) {
+      expect(office.term_start, office.key).toBeNull();
+      expect(office.job_restrictions, office.key).toEqual([]);
+    }
+    // The merged template carries the fragment's block unchanged.
+    expect(asWritten(merged.template.template.party_committee)).toEqual(
+      asWritten(fragment.template.party_committee),
+    );
+
+    let seen = 0;
+    for (const [geoid] of COUNTIES) {
+      for (const party of PARTIES) {
+        const key = `party:CO:${geoid}:${party}`;
+        const partyOffices = [...officesOf(merged, key)].sort((a, b) =>
+          a.title.localeCompare(b.title),
+        );
+        expect(
+          partyOffices.map((o) => o.office_type_id),
+          key,
+        ).toEqual(['party-precinct-committee', 'party-precinct-committee']);
+        const [delegateOffice, committeepersonOffice] = partyOffices;
+        // Each entry's own rows reach its offices, in the entry's order (the expansion's kind order); the statewide fragment's
+        // common rows (C.R.S. 1-4-501(1)) cite another URL and are not this family's.
+        expect(
+          (delegateOffice?.eligibility ?? []).filter((e) => e.source_url === STATUTES),
+          `${key} delegate`,
+        ).toEqual(onOffice(DELEGATE_ROWS));
+        expect(
+          (committeepersonOffice?.eligibility ?? []).filter((e) => e.source_url === STATUTES),
+          `${key} committeeperson`,
+        ).toEqual(onOffice(COMMITTEEPERSON_ROWS));
+        expect(committeepersonOffice?.term_years, key).toBe(2);
+        expect(delegateOffice?.term_years, key).toBeNull();
+        seen += partyOffices.length;
+      }
+    }
+    expect(seen).toBe(8);
   });
 });

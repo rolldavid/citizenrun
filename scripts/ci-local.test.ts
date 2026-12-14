@@ -394,6 +394,22 @@ describe('the nightly local forms', () => {
     );
   });
 
+  it('the nightly flow script passes the Durham point as the local run does', () => {
+    const nightly = readFileSync(join(ROOT, '.github/workflows/nightly.yml'), 'utf8');
+    const script = nightly.slice(nightly.indexOf('maestro-run.sh" <<EOF'));
+    const flowLine = script.indexOf('maestro test apps/mobile/.maestro');
+    expect(flowLine).toBeGreaterThan(0);
+    // Each coordinate is read from the seed facts' durhamPoint, a number or nothing.
+    for (const axis of ['lat', 'lng']) {
+      const read = script.indexOf(`(.durhamPoint | objects | .${axis} | numbers) // empty`);
+      expect(read, axis).toBeGreaterThan(0);
+      expect(read, axis).toBeLessThan(flowLine);
+    }
+    const passed = script.indexOf('args+=(-e "DURHAM_LAT=\\$lat" -e "DURHAM_LNG=\\$lng")');
+    expect(passed).toBeGreaterThan(0);
+    expect(passed).toBeLessThan(flowLine);
+  });
+
   it('push is off without a Firebase file', () => {
     expect(pushConfigured('fixture-project-id', {})).toBe(false);
     expect(pushConfigured('fixture-project-id', { GOOGLE_SERVICES_JSON: '' })).toBe(false);
@@ -772,9 +788,11 @@ describe('the worker smoke', () => {
       'cleanup.retention',
       'db.size-check',
       'field-reports.export',
+      'score.offices',
       'notify.deadlines',
       'moderate.sweep',
       'reports.sla',
+      'ai.ledger-sync',
       'record-reports.export',
       'record-overrides.export',
       'record-reports.sla',

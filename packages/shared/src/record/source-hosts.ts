@@ -29,6 +29,8 @@ export function allowedHostsFor(
     stateMoneyHosts: readonly HostPattern[]; // [] for a federal target
     personSiteHosts: readonly HostPattern[];
     entityHosts: readonly HostPattern[];
+    /** A person document's own hosts: its document's and its listing's (absent: none). */
+    documentHosts?: readonly HostPattern[];
   },
 ): HostPattern[] {
   let hosts: readonly HostPattern[];
@@ -53,6 +55,9 @@ export function allowedHostsFor(
     case 'entity_link':
     case 'entity_platform':
       hosts = [...FEC_HOSTS, ...facts.entityHosts];
+      break;
+    case 'person_document':
+      hosts = facts.documentHosts ?? [];
       break;
   }
   return [...new Set(hosts.map((h) => h.toLowerCase()))];

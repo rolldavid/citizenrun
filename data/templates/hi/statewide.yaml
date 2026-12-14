@@ -67,7 +67,27 @@ statewide:
       source_url: 'https://elections.hawaii.gov/wp-content/uploads/2026-Candidates-Manual.pdf'
       quote: 'The person receiving the greatest number of votes at the Primary Election as a candidate of a party for an office shall be the candidate of the party in the General Election, but not more candidates for a party than there are offices to be elected (HRS §12-41(a)).'
       citation: 'HRS § 12-41(a)'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://lrb.hawaii.gov/constitution/'
+        quote: 'If the governor approves it, the governor shall sign it and it shall become law. If the governor does not approve such bill, the governor may return it, with the governor’s objections to the legislature.'
+        citation: 'Haw. Const. art. III, § 16'
+      - power: 'utility-rates'
+        relevance: 1
+        source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol05_Ch0261-0319/HRS0269/HRS_0269-0002.htm'
+        quote: 'In appointing commissioners, the governor shall select persons who have had experience in accounting, business, engineering, government, finance, law, or other similar fields.'
+        citation: 'HRS § 269-2(a)'
+      - power: 'state-education-policy'
+        relevance: 1
+        source_url: 'https://lrb.hawaii.gov/constitution/'
+        quote: 'The governor shall nominate and, by and with the advice and consent of the senate, appoint the members of the board of education, as provided by law.'
+        citation: 'Haw. Const. art. X, § 2'
+      - power: 'pension-investment'
+        relevance: 1
+        source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0088/HRS_0088-0024.htm'
+        quote: 'Three citizens of the State who are not employees, two of whom shall have at least three years of experience providing financial services, including investments, to public, corporate, or private institutional clients, to be appointed by the governor, with the advice and consent of the senate, to serve for a term of six years each, one of the terms to expire January 1 of each odd-numbered year.'
+        citation: 'HRS § 88-24(3)'
     pay: null
     pay_range: null
     benefits: null
@@ -134,7 +154,17 @@ statewide:
       source_url: 'https://lrb.hawaii.gov/constitution/'
       quote: 'No person shall be elected to the office of lieutenant governor for more than two consecutive full terms.'
       citation: 'Haw. Const. art. V, § 2'
-    term_start: null
+    term_start:
+      value:
+        month: 12
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 0
+      source_url: 'https://lrb.hawaii.gov/constitution/'
+      quote: 'The term of office of the governor shall begin at noon on the first Monday in December next following the governor’s election and end at noon on the first Monday in December, four years thereafter.'
+      citation: 'Haw. Const. art. V, §§ 1, 2'
     schedule: 'hi_primary_general'
     track_set: 'hi_partisan'
     partisan:
@@ -202,7 +232,11 @@ statewide:
         seats: 1
         every: 4
         first: 2024
-    term_years: null
+    term_years:
+      value: 4
+      source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol01_Ch0001-0042F/HRS0013D/HRS_0013D-0005.htm'
+      quote: 'The term of office of members of the board shall be four years beginning on the day of the general election at which they are elected'
+      citation: 'HRS § 13D-5(a)'
     term_limit_terms: null
     term_start: null
     schedule: 'hi_oha'
@@ -212,7 +246,12 @@ statewide:
       source_url: 'https://elections.hawaii.gov/wp-content/uploads/2026-Candidates-Manual.pdf'
       quote: 'Candidates for Office of Hawaiian Affairs Trustee run in a nonpartisan special contest.'
       citation: 'HRS § 13D-4'
-    powers: []
+    powers:
+      - power: 'public-fund-investment'
+        relevance: 3
+        source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol01_Ch0001-0042F/HRS0010/HRS_0010-0005.htm'
+        quote: 'The board shall have the power in accordance with law to: (1) Manage, invest, and administer the proceeds from the sale or other disposition of lands, natural resources, minerals, and income derived from whatever sources for native Hawaiians and Hawaiians'
+        citation: 'HRS § 10-5(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -254,7 +293,11 @@ statewide:
         seats: 1
         every: 4
         first: 2024
-    term_years: null
+    term_years:
+      value: 4
+      source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol01_Ch0001-0042F/HRS0013D/HRS_0013D-0005.htm'
+      quote: 'The term of office of members of the board shall be four years beginning on the day of the general election at which they are elected'
+      citation: 'HRS § 13D-5(a)'
     term_limit_terms: null
     term_start: null
     schedule: 'hi_oha'
@@ -264,7 +307,12 @@ statewide:
       source_url: 'https://elections.hawaii.gov/wp-content/uploads/2026-Candidates-Manual.pdf'
       quote: 'Candidates for Office of Hawaiian Affairs Trustee run in a nonpartisan special contest.'
       citation: 'HRS § 13D-4'
-    powers: []
+    powers:
+      - power: 'public-fund-investment'
+        relevance: 3
+        source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol01_Ch0001-0042F/HRS0010/HRS_0010-0005.htm'
+        quote: 'The board shall have the power in accordance with law to: (1) Manage, invest, and administer the proceeds from the sale or other disposition of lands, natural resources, minerals, and income derived from whatever sources for native Hawaiians and Hawaiians'
+        citation: 'HRS § 10-5(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -306,7 +354,11 @@ statewide:
         seats: 1
         every: 4
         first: 2022
-    term_years: null
+    term_years:
+      value: 4
+      source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol01_Ch0001-0042F/HRS0013D/HRS_0013D-0005.htm'
+      quote: 'The term of office of members of the board shall be four years beginning on the day of the general election at which they are elected'
+      citation: 'HRS § 13D-5(a)'
     term_limit_terms: null
     term_start: null
     schedule: 'hi_oha'
@@ -316,7 +368,12 @@ statewide:
       source_url: 'https://elections.hawaii.gov/wp-content/uploads/2026-Candidates-Manual.pdf'
       quote: 'Candidates for Office of Hawaiian Affairs Trustee run in a nonpartisan special contest.'
       citation: 'HRS § 13D-4'
-    powers: []
+    powers:
+      - power: 'public-fund-investment'
+        relevance: 3
+        source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol01_Ch0001-0042F/HRS0010/HRS_0010-0005.htm'
+        quote: 'The board shall have the power in accordance with law to: (1) Manage, invest, and administer the proceeds from the sale or other disposition of lands, natural resources, minerals, and income derived from whatever sources for native Hawaiians and Hawaiians'
+        citation: 'HRS § 10-5(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -358,7 +415,11 @@ statewide:
         seats: 1
         every: 4
         first: 2024
-    term_years: null
+    term_years:
+      value: 4
+      source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol01_Ch0001-0042F/HRS0013D/HRS_0013D-0005.htm'
+      quote: 'The term of office of members of the board shall be four years beginning on the day of the general election at which they are elected'
+      citation: 'HRS § 13D-5(a)'
     term_limit_terms: null
     term_start: null
     schedule: 'hi_oha'
@@ -368,7 +429,12 @@ statewide:
       source_url: 'https://elections.hawaii.gov/wp-content/uploads/2026-Candidates-Manual.pdf'
       quote: 'Candidates for Office of Hawaiian Affairs Trustee run in a nonpartisan special contest.'
       citation: 'HRS § 13D-4'
-    powers: []
+    powers:
+      - power: 'public-fund-investment'
+        relevance: 3
+        source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol01_Ch0001-0042F/HRS0010/HRS_0010-0005.htm'
+        quote: 'The board shall have the power in accordance with law to: (1) Manage, invest, and administer the proceeds from the sale or other disposition of lands, natural resources, minerals, and income derived from whatever sources for native Hawaiians and Hawaiians'
+        citation: 'HRS § 10-5(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -410,7 +476,11 @@ statewide:
         seats: 1
         every: 4
         first: 2022
-    term_years: null
+    term_years:
+      value: 4
+      source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol01_Ch0001-0042F/HRS0013D/HRS_0013D-0005.htm'
+      quote: 'The term of office of members of the board shall be four years beginning on the day of the general election at which they are elected'
+      citation: 'HRS § 13D-5(a)'
     term_limit_terms: null
     term_start: null
     schedule: 'hi_oha'
@@ -420,7 +490,12 @@ statewide:
       source_url: 'https://elections.hawaii.gov/wp-content/uploads/2026-Candidates-Manual.pdf'
       quote: 'Candidates for Office of Hawaiian Affairs Trustee run in a nonpartisan special contest.'
       citation: 'HRS § 13D-4'
-    powers: []
+    powers:
+      - power: 'public-fund-investment'
+        relevance: 3
+        source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol01_Ch0001-0042F/HRS0010/HRS_0010-0005.htm'
+        quote: 'The board shall have the power in accordance with law to: (1) Manage, invest, and administer the proceeds from the sale or other disposition of lands, natural resources, minerals, and income derived from whatever sources for native Hawaiians and Hawaiians'
+        citation: 'HRS § 10-5(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -464,7 +539,11 @@ statewide:
         seats: 3
         every: 4
         first: 2022
-    term_years: null
+    term_years:
+      value: 4
+      source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol01_Ch0001-0042F/HRS0013D/HRS_0013D-0005.htm'
+      quote: 'The term of office of members of the board shall be four years beginning on the day of the general election at which they are elected'
+      citation: 'HRS § 13D-5(a)'
     term_limit_terms: null
     term_start: null
     schedule: 'hi_oha'
@@ -474,7 +553,12 @@ statewide:
       source_url: 'https://elections.hawaii.gov/wp-content/uploads/2026-Candidates-Manual.pdf'
       quote: 'Candidates for Office of Hawaiian Affairs Trustee run in a nonpartisan special contest.'
       citation: 'HRS § 13D-4'
-    powers: []
+    powers:
+      - power: 'public-fund-investment'
+        relevance: 3
+        source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol01_Ch0001-0042F/HRS0010/HRS_0010-0005.htm'
+        quote: 'The board shall have the power in accordance with law to: (1) Manage, invest, and administer the proceeds from the sale or other disposition of lands, natural resources, minerals, and income derived from whatever sources for native Hawaiians and Hawaiians'
+        citation: 'HRS § 10-5(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -511,7 +595,11 @@ statewide:
         seats: 1
         every: 4
         first: 2024
-    term_years: null
+    term_years:
+      value: 4
+      source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol01_Ch0001-0042F/HRS0013D/HRS_0013D-0005.htm'
+      quote: 'The term of office of members of the board shall be four years beginning on the day of the general election at which they are elected'
+      citation: 'HRS § 13D-5(a)'
     term_limit_terms: null
     term_start: null
     schedule: 'hi_oha'
@@ -521,7 +609,12 @@ statewide:
       source_url: 'https://elections.hawaii.gov/wp-content/uploads/2024-Candidates-Manual.pdf'
       quote: 'Candidates for Office of Hawaiian Affairs Trustee run in a nonpartisan special contest.'
       citation: 'HRS § 13D-4'
-    powers: []
+    powers:
+      - power: 'public-fund-investment'
+        relevance: 3
+        source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol01_Ch0001-0042F/HRS0010/HRS_0010-0005.htm'
+        quote: 'The board shall have the power in accordance with law to: (1) Manage, invest, and administer the proceeds from the sale or other disposition of lands, natural resources, minerals, and income derived from whatever sources for native Hawaiians and Hawaiians'
+        citation: 'HRS § 10-5(1)'
     pay: null
     pay_range: null
     benefits: null
@@ -556,13 +649,22 @@ statewide:
       quote: 'Four of the eight members on the Board are elected by the membership: two general employees, a teacher and a retiree.'
       citation: 'HRS § 88-24'
     stagger: []
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0088/HRS_0088-0024.htm'
+      quote: 'Four members of the system, two of whom shall be general employees, one of whom shall be a teacher, and one of whom shall be a retirant to be elected by the members and retirants of the system under rules adopted by the board governing the election to serve for terms of six years each'
+      citation: 'HRS § 88-24(2)'
     term_limit_terms: null
     term_start: null
     schedule: 'hi_pension_board'
     track_set: 'hi_pension_board'
     partisan: null
-    powers: []
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0088/HRS_0088-0110.htm'
+        quote: 'The board of trustees shall be trustees of the several funds of the system and may invest and reinvest such funds as authorized by this part and by law from time to time provided.'
+        citation: 'HRS § 88-110'
     pay: null
     pay_range: null
     benefits: null
@@ -605,7 +707,27 @@ legislature:
     pay: null
     schedule: 'hi_senate'
     track_set: 'hi_partisan'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://lrb.hawaii.gov/constitution/'
+        quote: 'The legislative power of the State shall be vested in a legislature, which shall consist of two houses, a senate and a house of representatives. Such power shall extend to all rightful subjects of legislation not inconsistent with this constitution or the Constitution of the United States.'
+        citation: 'Haw. Const. art. III, § 1'
+      - power: 'state-health-law'
+        relevance: 2
+        source_url: 'https://lrb.hawaii.gov/constitution/'
+        quote: 'The legislative power of the State shall be vested in a legislature, which shall consist of two houses, a senate and a house of representatives. Such power shall extend to all rightful subjects of legislation not inconsistent with this constitution or the Constitution of the United States.'
+        citation: 'Haw. Const. art. III, § 1'
+      - power: 'state-education-policy'
+        relevance: 1
+        source_url: 'https://lrb.hawaii.gov/constitution/'
+        quote: 'The governor shall nominate and, by and with the advice and consent of the senate, appoint the members of the board of education, as provided by law.'
+        citation: 'Haw. Const. art. X, § 2'
+      - power: 'pension-investment'
+        relevance: 1
+        source_url: 'https://data.capitol.hawaii.gov/hrscurrent/Vol02_Ch0046-0115/HRS0088/HRS_0088-0024.htm'
+        quote: 'Three citizens of the State who are not employees, two of whom shall have at least three years of experience providing financial services, including investments, to public, corporate, or private institutional clients, to be appointed by the governor, with the advice and consent of the senate, to serve for a term of six years each, one of the terms to expire January 1 of each odd-numbered year.'
+        citation: 'HRS § 88-24(3)'
     eligibility:
       - kind: 'residency'
         value: 'a resident of Hawaii for at least three years'

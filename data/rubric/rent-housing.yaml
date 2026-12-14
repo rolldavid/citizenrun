@@ -80,3 +80,33 @@ families:
     examples:
       counted: []
       not_counted: []
+money:
+  subject: Rent, evictions, public housing and the number of homes allowed on residential land
+  scan_terms:
+    - TENANTS
+    - TENANT
+    - RENTERS
+    - RENT
+    - RENTAL HOME
+    - RENTAL HOMES
+    - RENTAL HOUSING
+    - LANDLORDS
+    - LANDLORD
+    - APARTMENT
+    - APARTMENTS
+    - MULTIFAMILY
+    - HOUSING
+    - HOMES
+    - HOME BUILDERS
+    - HOMEBUILDERS
+    - REALTORS
+    - REAL ESTATE
+    - RESIDENTIAL PROPERTY
+    - ZONING
+    - YIMBY
+    - EVICTION
+    - EVICTIONS
+    - HOMELESS
+    - HOMELESSNESS
+  exclusions: []
+  approved_on: null

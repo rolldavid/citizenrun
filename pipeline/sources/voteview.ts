@@ -1,12 +1,14 @@
 // Voteview's roll calls, member votes and members per Congress (PIPE-records-congress steps
 // 1, 2 and 5 for the facts they give). Each file's header must equal the `fields` its
-// data/sources.yaml entry recorded; no name or party column is ever read (INV-72).
+// data/sources.yaml entry recorded; no name column is ever read, and the members' party code is
+// read only to count party tallies (INV-72). No score column is ever read.
 import { congressMeasureKey, rollCallKey } from '@citizenrun/shared/record';
 import type { CongressMeasureType } from '@citizenrun/shared/record';
 import { parse } from 'csv-parse/sync';
 import type { SourceEntry } from '../lib/data-files.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { DatasetUnavailableError, ensureDatasetFile } from './dataset.ts';
+import { ensureNewestEdition } from './voteview-edition.ts';
 
 export const SOURCE_IDS = ['voteview-rollcalls', 'voteview-votes', 'voteview-members'] as const;
 export const VOTEVIEW_CONGRESSES = [118, 119] as const;
@@ -41,7 +43,13 @@ export const VOTE_COLUMNS: readonly string[] = [
   'icpsr',
   'cast_code',
 ];
-export const MEMBER_COLUMNS: readonly string[] = ['congress', 'chamber', 'icpsr', 'bioguide_id'];
+export const MEMBER_COLUMNS: readonly string[] = [
+  'congress',
+  'chamber',
+  'icpsr',
+  'bioguide_id',
+  'party_code',
+];
 
 export type VoteviewRollCall = {
   congress: number;
@@ -71,6 +79,8 @@ export type VoteviewMember = {
   chamber: 'House' | 'Senate' | 'President';
   icpsr: number;
   bioguideId: string | null;
+  /** Voteview's party code (100, 200, 328, ...); null when the row has none. */
+  partyCode: number | null;
 };
 export type VoteviewCongress = {
   congress: number;
@@ -94,14 +104,22 @@ export class VoteviewHeaderError extends Error {
   readonly dataset: string;
   readonly missing: readonly string[];
   readonly extra: readonly string[];
+  /** The first column, in header order, that differs from the recorded fields. */
+  readonly column: string;
 
-  constructor(dataset: string, missing: readonly string[], extra: readonly string[]) {
+  constructor(
+    dataset: string,
+    missing: readonly string[],
+    extra: readonly string[],
+    column: string = missing[0] ?? extra[0] ?? '',
+  ) {
     super(
-      `the ${dataset} header differs from its recorded fields: missing ${missing.join(', ') || 'none'}; extra ${extra.join(', ') || 'none'}`,
+      `the ${dataset} header differs from its recorded fields at ${column}: missing ${missing.join(', ') || 'none'}; extra ${extra.join(', ') || 'none'}`,
     );
     this.dataset = dataset;
     this.missing = missing;
     this.extra = extra;
+    this.column = column;
   }
 }
 
@@ -135,7 +153,10 @@ function rowsOf(
   if (!sameHeader || unread.length > 0) {
     const missing = [...new Set([...fields.filter((name) => !header.includes(name)), ...unread])];
     const extra = header.filter((name) => !fields.includes(name));
-    throw new VoteviewHeaderError(dataset, missing, extra);
+    const at = header.findIndex((name, i) => name !== fields[i]);
+    const column =
+      at >= 0 ? (header[at] ?? '') : (fields[header.length] ?? missing[0] ?? extra[0] ?? '');
+    throw new VoteviewHeaderError(dataset, missing, extra, column);
   }
   return parse<Record<string, string>>(text, {
     columns: true,
@@ -202,6 +223,22 @@ export function measureKeyFromBillNumber(
   return congressMeasureKey(congress, type, number);
 }
 
+/** The Congress of a day (a Congress begins on January 3 of an odd year). */
+export function currentCongress(today: string): number {
+  const year = Number(today.slice(0, 4));
+  const congress = Math.floor((year - 1789) / 2) + 1;
+  return year % 2 === 1 && today.slice(5) < '01-03' ? congress - 1 : congress;
+}
+
+/** The Congresses of the records window: 118 through the Congress of `today`. */
+export function congressesInWindow(today: string): number[] {
+  const out: number[] = [];
+  for (let congress = 118; congress <= currentCongress(today); congress += 1) {
+    out.push(congress);
+  }
+  return out;
+}
+
 /**
  * A member's option from Voteview's cast code (PC12B-35): 1 yes; 6 no; 7 and 8 present; 9 and the
  * paired and announced codes 2 to 5 not voting; 0 (not a member) and any other code null.
@@ -225,6 +262,9 @@ export function memberOption(castCode: number): VoteviewVote['option'] | null {
       return null;
   }
 }
+
+/** `memberOption` under the name the records stage uses. */
+export const castOption = memberOption;
 
 export function parseRollcalls(
   csvText: string,
@@ -321,11 +361,13 @@ export function parseMembers(
       const chamberText = row['chamber'];
       const chamber = chamberText === 'President' ? 'President' : chamberOf(chamberText);
       const bioguide = row['bioguide_id'] ?? '';
+      const party = row['party_code'] ?? '';
       out.push({
         congress: int(row['congress']),
         chamber,
         icpsr: int(row['icpsr']),
         bioguideId: bioguide === '' ? null : bioguide,
+        partyCode: party === '' ? null : int(party),
       });
     } catch (error) {
       if (!(error instanceof BadRow)) {
@@ -412,4 +454,82 @@ export async function loadVoteview(
     badCastCodes: counts.bad_cast_code,
   });
   return { congress, rollCalls, votes, members, edition };
+}
+
+/** One stored Voteview file of a Congress, or nothing when the source has no such file yet. */
+export type VoteviewDownload =
+  | { readonly kind: 'ok'; readonly key: string; readonly edition: string; readonly fresh: boolean }
+  | { readonly kind: 'not_found' };
+
+/**
+ * One Voteview file through PIPE-fetch (class `dataset`), conditional on the newest stored
+ * edition, to `datasets/voteview-<kind>/<edition>/HS<congress>_<kind>.csv`, the edition being the
+ * file's Last-Modified day; a 304 reuses the newest stored edition. A 404 is `not_found`; any
+ * other failure throws DatasetUnavailableError.
+ */
+export async function downloadVoteview(
+  ctx: RunContext,
+  kind: VoteviewKind,
+  congress: number,
+): Promise<VoteviewDownload> {
+  return ensureNewestEdition(ctx, {
+    dataset: `voteview-${kind}`,
+    file: `HS${String(congress)}_${kind}.csv`,
+    url: voteviewUrl(kind, congress),
+    maxBytes: VOTEVIEW_MAX_BYTES,
+  });
+}
+
+export type VoteviewCongressFiles =
+  | { readonly kind: 'empty'; readonly congress: number }
+  | {
+      readonly kind: 'ok';
+      readonly congress: number;
+      readonly rollCalls: readonly VoteviewRollCall[];
+      readonly votes: readonly VoteviewVote[];
+      readonly members: readonly VoteviewMember[];
+      /** The edition read of each file, by dataset id. */
+      readonly editions: Readonly<Record<string, string>>;
+      readonly counts: VoteviewCounts;
+    };
+
+/**
+ * The three files of one Congress for the records stage, each header checked against its
+ * recorded fields (VoteviewHeaderError: the blocking `voteview_header` gate). When `mayBeEmpty`
+ * (the newest Congress, before its first vote) a 404 for the roll calls is an empty Congress; any
+ * other 404 throws DatasetUnavailableError.
+ */
+export async function readVoteviewCongress(
+  ctx: RunContext,
+  congress: number,
+  sources: readonly SourceEntry[],
+  mayBeEmpty: boolean,
+): Promise<VoteviewCongressFiles> {
+  const counts = emptyVoteviewCounts();
+  const editions: Record<string, string> = {};
+  const texts: Record<VoteviewKind, string> = { rollcalls: '', votes: '', members: '' };
+  for (const kind of ['rollcalls', 'votes', 'members'] as const) {
+    const dataset = `voteview-${kind}`;
+    const got = await downloadVoteview(ctx, kind, congress);
+    if (got.kind === 'not_found') {
+      if (mayBeEmpty && kind === 'rollcalls') {
+        return { kind: 'empty', congress };
+      }
+      throw new DatasetUnavailableError(dataset, 'not_found');
+    }
+    const bytes = await ctx.bucket.getBytes(got.key);
+    if (bytes === null) {
+      throw new DatasetUnavailableError(dataset, 'not_stored');
+    }
+    editions[dataset] = got.edition;
+    texts[kind] = Buffer.from(bytes).toString('utf8');
+  }
+  const rollCalls = parseRollcalls(
+    texts.rollcalls,
+    recordedFields(sources, 'voteview-rollcalls'),
+    counts,
+  );
+  const votes = parseVotes(texts.votes, recordedFields(sources, 'voteview-votes'), counts);
+  const members = parseMembers(texts.members, recordedFields(sources, 'voteview-members'), counts);
+  return { kind: 'ok', congress, rollCalls, votes, members, editions, counts };
 }

@@ -74,7 +74,7 @@ function valueOf(testID: string): string {
 
 describe('SettingsProfileScreenView', () => {
   it('renders every fixture', () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(11);
+    expect(Object.keys(FIXTURES)).toHaveLength(14);
     for (const [name, vm] of Object.entries(FIXTURES)) {
       const root = draw(vm);
       expect(root.textContent, name).not.toContain('{{');
@@ -196,6 +196,77 @@ describe('SettingsProfileScreenView', () => {
     expect(within(refused).getByRole('alert').textContent).toBe(
       "This isn't available right now. Try again in a few minutes.",
     );
+  });
+
+  it('refused words and a refused link are said under the field', () => {
+    const NOT_ALLOWED = "That text can't be used. Change it and try again.";
+    const NO_LINKS_YET = "New accounts can't add links to a bio yet.";
+    // The bio the check refused.
+    const bio = draw(fixtures.profileEditTextNotAllowed);
+    expect(within(bio).getAllByText(NOT_ALLOWED)).toHaveLength(1);
+    expect(bio.textContent).not.toContain("This request wasn't valid.");
+    // The name it refused.
+    const name = draw(
+      withData(fixtures.profileEdit, {
+        save: { status: 'idle', fields: { name: 'text_not_allowed' }, errorCode: null },
+      }),
+    );
+    const line = within(name).getByText(NOT_ALLOWED);
+    const before = (first: Element, second: Element): boolean =>
+      (first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+    expect(before(screen.getByTestId('settings.profile-name'), line)).toBe(true);
+    expect(before(line, screen.getByTestId('settings.profile-bio'))).toBe(true);
+    // A new account's link in the bio.
+    const link = draw(fixtures.profileEditLinkNotAllowedYet);
+    const refusal = within(link).getByText(NO_LINKS_YET);
+    expect(before(screen.getByTestId('settings.profile-bio'), refusal)).toBe(true);
+    expect(before(refusal, screen.getByTestId('settings.profile-link'))).toBe(true);
+    expect(link.textContent).not.toContain(NOT_ALLOWED);
+    // No refusal, no line.
+    const plain = draw(fixtures.profileEdit);
+    expect(plain.textContent).not.toContain(NOT_ALLOWED);
+    expect(plain.textContent).not.toContain(NO_LINKS_YET);
+  });
+
+  it('a handle that is not allowed says so in its own line', () => {
+    const HANDLE_NOT_ALLOWED = 'That handle is not allowed. Try another.';
+    const onSave = vi.fn();
+    const checked = draw(
+      withData(fixtures.profileEdit, {
+        onSave,
+        handle: { check: 'invalid', invalidReason: 'not_allowed', onChange: vi.fn() },
+      }),
+    );
+    expect(within(checked).getAllByText(HANDLE_NOT_ALLOWED)).toHaveLength(1);
+    fireEvent.change(screen.getByTestId('settings.profile-handle'), {
+      target: { value: 'not_this_one' },
+    });
+    const button = screen.getByTestId('settings.profile-save');
+    expect(button.getAttribute('aria-disabled')).toBe('true');
+    fireEvent.click(button);
+    expect(onSave).not.toHaveBeenCalled();
+    // A save the check refused for the handle reads the same sentence.
+    const refused = draw(
+      withData(fixtures.profileEdit, {
+        save: { status: 'idle', fields: { handle: 'text_not_allowed' }, errorCode: null },
+      }),
+    );
+    expect(within(refused).getAllByText(HANDLE_NOT_ALLOWED)).toHaveLength(1);
+  });
+
+  it('a held bio says so under the bio field', () => {
+    const HELD = 'Your bio is being reviewed. Only you can see it for now.';
+    const held = draw(fixtures.profileEditBioHeld);
+    const line = within(held).getByText(HELD);
+    const bio = screen.getByTestId('settings.profile-bio');
+    expect(bio.compareDocumentPosition(line) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+    expect(
+      line.compareDocumentPosition(screen.getByTestId('settings.profile-link')) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).not.toBe(0);
+    // The owner still sees and edits the bio.
+    expect(valueOf('settings.profile-bio')).toBe(fixtures.profileEditBioHeld.data.me.bio);
+    expect(draw(fixtures.profileEdit).textContent).not.toContain(HELD);
   });
 
   it('locked handle', () => {

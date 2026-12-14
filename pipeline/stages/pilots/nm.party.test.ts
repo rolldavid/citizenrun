@@ -1,16 +1,18 @@
 // New Mexico's party family (the county parties' convention delegates and central committee
 // members) checked as its own fragment, before the state's folder has state.yaml. Every expected
 // value below is written by hand from data/templates/nm/party.yaml, NMSA 1978, §§ 1-7-3, 1-8-8 and
-// 1-8-21.1 and the family's rules part.
+// 1-8-21.1 and the family's rules part; the statute pass block at the end runs the merged folder.
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { nmRules } from '@citizenrun/rules/states/nm';
 import { nmPartyPart } from '@citizenrun/rules/states/nm/party';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
 import type { PartyCommittee, StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
@@ -22,7 +24,8 @@ import type { PilotRun } from './harness.ts';
 
 const TODAY = '2026-12-07';
 const NOW = new Date('2026-12-07T12:00:00.000Z');
-const FRAGMENT = join(repoRoot(), 'data', 'templates', 'nm', 'party.yaml');
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'nm');
+const FRAGMENT = join(TEMPLATE, 'party.yaml');
 const UNITS = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'nm', 'party');
 
 /** The two major parties of D-318's fallback, as the fragment lists them. */
@@ -255,5 +258,80 @@ describe('New Mexico party family', () => {
       }
     }
     expect(run.deadlines.tracks).toEqual([]);
+  });
+});
+
+describe('New Mexico statute pass, party', () => {
+  // The merged folder (every family's fragment) expanded with the registered module over the
+  // family's saved units, Bernalillo County and Harding County. Chapter 1 fixes no term start and no
+  // qualification for a convention delegate or a county central committee member: § 1-7-3(D) to (F)
+  // leave the selection, the vacancies and the duties of party officers to each party's filed rules,
+  // and § 1-7-3(H) puts their election at the party's own meetings. The pass adds no field.
+  const COMMON = {
+    kind: 'registered_voter',
+    value: 'qualified elector of New Mexico',
+    quote:
+      'Every citizen of the United States who is a legal resident of the state and is a qualified elector therein, shall be qualified to hold any elective public office except as otherwise provided in this constitution.',
+    source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do',
+  };
+
+  let merged: PilotRun;
+  let mergedCommittee: PartyCommittee;
+
+  beforeAll(async () => {
+    const text = await readTemplateFile(TEMPLATE);
+    mergedCommittee = (parseYaml(text, 'nm') as { party_committee: PartyCommittee })
+      .party_committee;
+    merged = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: nmRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  it('party offices carry their statute fields', () => {
+    // The merged template holds the fragment's committee unchanged.
+    expect(mergedCommittee).toEqual(committee);
+    // O-D: no section of Chapter 1 fixes when a party office's term begins, so none is written, in
+    // the fragment or in the template output; the code sets no qualification and no restriction.
+    expect(
+      mergedCommittee.offices.map((o) => [
+        o.key,
+        o.term_start ?? null,
+        o.eligibility,
+        o.job_restrictions,
+      ]),
+    ).toEqual(PARTY_KEYS.map((key) => [key, null, [], []]));
+    expect(
+      merged.template.template.party_committee.offices.map((o) => [
+        o.key,
+        o.term_start,
+        o.term_years,
+      ]),
+    ).toEqual(PARTY_KEYS.map((key) => [key, null, null]));
+    // Every party office of the saved counties carries only the state's common row (N.M. Const. art.
+    // VII, sec. 2(A), the statewide family's), which fills the kind the entry leaves empty; the
+    // harness grounds nothing, so the row is low. No office has a term or an election.
+    for (const [geoid] of COUNTIES) {
+      for (const party of PARTIES) {
+        const jurisdiction = `party:NM:${geoid}:${party}`;
+        const offices = [...officesOf(merged, jurisdiction)].sort((a, b) =>
+          a.office_type_id.localeCompare(b.office_type_id),
+        );
+        expect(
+          offices.map((o) => [o.office_type_id, o.party_selection, o.term_years]),
+          jurisdiction,
+        ).toEqual([
+          ['party-committee', 'party_meeting', null],
+          ['party-precinct-committee', 'party_meeting', null],
+        ]);
+        for (const office of offices) {
+          expect(office.eligibility, office.slug).toEqual([{ ...COMMON, confidence: 'low' }]);
+          expect(electionsOf(merged, office.slug)).toEqual([]);
+        }
+      }
+    }
   });
 });

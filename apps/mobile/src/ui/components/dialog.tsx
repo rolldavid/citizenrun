@@ -1,10 +1,11 @@
-import { useEffect, useId, useState } from 'react';
-import type { JSX, ReactNode } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
+import type { ComponentRef, JSX, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Modal, View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 
+import { head } from '@/platform/head';
 import { elevationStyle } from '@/ui/elevation';
 import { motion, useDialogEnter, useFade } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
@@ -162,6 +163,7 @@ export function DialogFrame({
   const { t } = useTranslation('common');
   const titleId = useId();
   const { mounted, shown } = usePresence(open);
+  const modal = useRef<ComponentRef<typeof Modal>>(null);
   const fade = useFade(shown);
   const enter = useDialogEnter(shown);
   useShortcutBlocker(open);
@@ -178,81 +180,85 @@ export function DialogFrame({
   const hasText = heading !== null || sentence !== undefined;
 
   return (
-    <Modal
-      transparent={true}
-      animationType="none"
-      visible={mounted}
-      onRequestClose={() => {
-        if (dismissible) onClose();
-      }}
-    >
-      {/* The gutter stays clear round the small frame, and at each side of the large one. */}
-      <View
-        style={[ROOT, large ? { paddingHorizontal: layout.gutter } : { padding: layout.gutter }]}
+    <>
+      <Modal
+        ref={modal}
+        transparent={true}
+        animationType="none"
+        visible={mounted}
+        onRequestClose={() => {
+          if (dismissible) onClose();
+        }}
       >
-        <Animated.View
-          role={destructive ? 'alertdialog' : 'dialog'}
-          aria-modal={true}
-          aria-labelledby={heading === null ? undefined : titleId}
-          aria-label={large && title !== null ? title : undefined}
-          accessibilityViewIsModal={true}
-          testID={testID}
-          style={[
-            large ? FRAME_LG : FRAME_SM,
-            elevationStyle(theme.name, 'overlay'),
-            { backgroundColor: theme.color.surface },
-            enter,
-          ]}
+        {/* The gutter stays clear round the small frame, and at each side of the large one. */}
+        <View
+          style={[ROOT, large ? { paddingHorizontal: layout.gutter } : { padding: layout.gutter }]}
         >
-          {heading === null ? null : (
-            <View nativeID={titleId}>
-              <Text role="heading" heading={2}>
-                {heading}
-              </Text>
-            </View>
-          )}
-          {sentence === undefined ? null : (
-            <View style={heading === null ? null : BODY}>
-              <Text role="body" tone="secondary">
-                {sentence}
-              </Text>
-            </View>
-          )}
-          {hasText && hasContent(children) ? <View style={CONTENT}>{children}</View> : children}
-          {large || actions.length === 0 ? null : (
-            <View style={ACTIONS}>
-              {ordered(actions).map((action) => (
-                <Button
-                  key={action.testID}
-                  variant={action.variant}
-                  label={action.label}
-                  onPress={action.onPress}
-                  busy={action.busy ?? false}
-                  disabled={action.disabled ?? false}
-                  testID={action.testID}
-                />
-              ))}
-            </View>
-          )}
-        </Animated.View>
-        <Animated.View style={[SCRIM, { backgroundColor: theme.color.scrim }, fade]}>
-          {dismissible ? (
-            <Pressable
-              role="button"
-              label={t('ui.close')}
-              feedback="none"
-              // Focus stays inside the frame: a pointer presses the scrim, the keyboard has Escape.
-              focusable={false}
-              testID={`${testID}-scrim`}
-              onPress={onClose}
-            >
-              <View style={{ width: layout.width }} />
-            </Pressable>
-          ) : null}
-        </Animated.View>
-        <ToastOutlet place="window" />
-      </View>
-    </Modal>
+          <Animated.View
+            role={destructive ? 'alertdialog' : 'dialog'}
+            aria-modal={true}
+            aria-labelledby={heading === null ? undefined : titleId}
+            aria-label={large && title !== null ? title : undefined}
+            accessibilityViewIsModal={true}
+            testID={testID}
+            style={[
+              large ? FRAME_LG : FRAME_SM,
+              elevationStyle(theme.name, 'overlay'),
+              { backgroundColor: theme.color.surface },
+              enter,
+            ]}
+          >
+            {heading === null ? null : (
+              <View nativeID={titleId}>
+                <Text role="heading" heading={2}>
+                  {heading}
+                </Text>
+              </View>
+            )}
+            {sentence === undefined ? null : (
+              <View style={heading === null ? null : BODY}>
+                <Text role="body" tone="secondary">
+                  {sentence}
+                </Text>
+              </View>
+            )}
+            {hasText && hasContent(children) ? <View style={CONTENT}>{children}</View> : children}
+            {large || actions.length === 0 ? null : (
+              <View style={ACTIONS}>
+                {ordered(actions).map((action) => (
+                  <Button
+                    key={action.testID}
+                    variant={action.variant}
+                    label={action.label}
+                    onPress={action.onPress}
+                    busy={action.busy ?? false}
+                    disabled={action.disabled ?? false}
+                    testID={action.testID}
+                  />
+                ))}
+              </View>
+            )}
+          </Animated.View>
+          <Animated.View style={[SCRIM, { backgroundColor: theme.color.scrim }, fade]}>
+            {dismissible ? (
+              <Pressable
+                role="button"
+                label={t('ui.close')}
+                feedback="none"
+                // Focus stays inside the frame: a pointer presses the scrim, the keyboard has Escape.
+                focusable={false}
+                testID={`${testID}-scrim`}
+                onPress={onClose}
+              >
+                <View style={{ width: layout.width }} />
+              </Pressable>
+            ) : null}
+          </Animated.View>
+          <ToastOutlet place="window" />
+        </View>
+      </Modal>
+      <head.ModalLayer target={modal} visible={mounted} />
+    </>
   );
 }
 

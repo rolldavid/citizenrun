@@ -1,0 +1,46 @@
+# Statute pay file for Nebraska (PIPE-pay, D-942). Each entry is read on its official page and its
+# quotes are grounded by the pay stage; a maximum is never pay (D-317).
+schema_version: 1
+state: NE
+entries:
+  - key: 'ne-fire-protection-district-maximum'
+    office_types: ['fire-district-board']
+    applies_to:
+      jurisdiction_kind: 'special_district'
+      special_district_functions: ['24 - LOCAL FIRE PROTECTION']
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 5000
+      period: 'meeting'
+      annual_cap_cents: 60000
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=35-506'
+      quote: '(3) The members of the board of directors of a rural or suburban fire protection district may receive up to fifty dollars for each meeting of the board, but not to exceed twelve meetings in any calendar year, and reimbursement for any actual expenses necessarily incurred as a direct result of their responsibilities and duties as members of the board engaged upon the business of the district.'
+      citation: 'Neb. Rev. Stat. 35-506(3)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'At most twelve paid meetings in a calendar year, so at most $600 a year.'
+
+  - key: 'ne-natural-resources-district-maximum'
+    office_types: ['soil-water-conservation-board']
+    applies_to:
+      jurisdiction_kind: 'special_district'
+      special_district_functions: null
+      name_pattern: 'natural resources district$'
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 7000
+      period: 'day'
+      annual_cap_cents: 360000
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=2-3218'
+      quote: 'Each board may provide a per diem payment for directors not to exceed seventy dollars for each day that a director attends meetings of the board or is engaged in matters concerning the district, but no director shall receive more than three thousand six hundred dollars in any one year.'
+      citation: 'Neb. Rev. Stat. 2-3218'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Natural resources districts size their own boards (Neb. Rev. Stat. 2-3213), so their offices are placeholders until a source gives each board; the maximum applies once they exist.'

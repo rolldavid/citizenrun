@@ -241,6 +241,19 @@ const REFERENCES: readonly Reference[] = [
   { file: 'forms', field: 'jurisdiction_key', target: 'jurisdictions', nullable: true },
   { file: 'elector_contests', field: 'office_key', target: 'offices', nullable: false },
   { file: 'elector_contests', field: 'election_key', target: 'elections', nullable: true },
+  {
+    file: 'legislative_committees',
+    field: 'parent_key',
+    target: 'legislative_committees',
+    nullable: true,
+  },
+  {
+    file: 'committee_memberships',
+    field: 'committee_key',
+    target: 'legislative_committees',
+    nullable: false,
+  },
+  { file: 'committee_memberships', field: 'person_key', target: 'people', nullable: false },
   // A resolution names an office of this bundle (PIPE-loader-field-reports).
   { file: 'field_report_resolutions', field: 'office_key', target: 'offices', nullable: false },
 ];
@@ -252,6 +265,7 @@ const LIVE_TARGETS = {
   offices: 'offices',
   elections: 'elections',
   people: 'people',
+  legislative_committees: 'legislative_committees',
 } as const;
 
 function liveTarget(target: FullFile): (typeof LIVE_TARGETS)[keyof typeof LIVE_TARGETS] {
@@ -306,6 +320,27 @@ function fallbackQualityQuery(
              limit ${limit}`;
 }
 
+/**
+ * Campaign links whose subject_key names a person that is neither staged nor live (D-945). A
+ * `filing:` key never fails here: one not yet in candidacy_filings is skipped and counted by the upsert.
+ */
+function campaignSubjectQuery(bundleId: string, peopleStaged: boolean, limit: number): SQL {
+  const staged = peopleStaged
+    ? // index: bundle_rows_key
+      sql`and not exists (select 1 from staging.bundle_rows t
+                          where t.bundle_id = ${bundleId}::uuid and t.file = 'people'
+                            and t.source_key = r.data ->> 'subject_key')`
+    : sql``;
+  // index: bundle_rows_key; people_source_key_key
+  return sql`select r.line from staging.bundle_rows r
+             where r.bundle_id = ${bundleId}::uuid and r.file = 'campaign_links'
+               and not starts_with(r.data ->> 'subject_key', 'filing:')
+               ${staged}
+               and not exists (select 1 from people p where p.source_key = r.data ->> 'subject_key')
+             order by r.line
+             limit ${limit}`;
+}
+
 async function referencesGate(
   db: Db,
   bundleId: string,
@@ -339,6 +374,13 @@ async function referencesGate(
       );
       entries.push(...found.map((line) => `district_fallbacks:${String(line)} ${field}`));
     }
+  }
+  if (files.includes('campaign_links') && entries.length < DETAIL_ENTRIES) {
+    const found = await lines(
+      db,
+      campaignSubjectQuery(bundleId, files.includes('people'), DETAIL_ENTRIES - entries.length),
+    );
+    entries.push(...found.map((line) => `campaign_links:${String(line)} subject_key`));
   }
   entries.push(
     ...report.duplicateKeys.map((ref) => `${ref.file}:${String(ref.line)} duplicate key`),

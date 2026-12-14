@@ -1,0 +1,18 @@
+- key: zz-legislature
+  name: Fixture Legislature
+  tier: state
+  scope: ZZ
+  state: ZZ
+  office_type_ids: [state-house]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: on
+  clerk_contact_url: null
+  coverage: no_vote_data
+  coverage_reason: no member-level votes are published
+  stage_target: listed
+  window_from: 2023-01-01
+  minutes_url: null
+  official_hosts: [legislature.example.test]
+  sort: 9910

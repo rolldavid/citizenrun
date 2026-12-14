@@ -1,0 +1,14 @@
+{
+  "kind": "own_words",
+  "page_url": "https://www.fm1.example.test/press-releases/2026-04-10-rent.html",
+  "text_sha256": "16227c44fb2355c450bb21fc9b4bec77fc467c21fe95dae19d079a3ab8cc8de4",
+  "model": "claude-haiku-5-5",
+  "stop": "end_turn",
+  "quotes": [
+    {
+      "issue": "rent-housing",
+      "quote": "I will vote to cap rent increases at three percent a year for every tenant."
+    }
+  ],
+  "dropped": { "ungrounded": 0, "length": 0, "unknown_issue": 0 }
+}

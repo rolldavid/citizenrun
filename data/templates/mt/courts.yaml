@@ -538,7 +538,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0050/part_0030/section_0020/0030-0050-0030-0020.html'
+        quote: '(1) The district court has original jurisdiction in: (a) all criminal cases amounting to felony;'
+        citation: 'MCA 3-5-302(1)(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+        quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+        citation: 'MCA 70-27-101(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -576,7 +586,7 @@ statewide:
         citation: 'Mont. Const. art. VII, sec. 10'
     district: { county_union: 'court-district-1' }
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://courts.mt.gov/CourtLocator/1stJudicialDistrict'
   - key: 'district-court-judge-1-2'
     office_type: 'trial-judge'
     applies_to: null
@@ -610,7 +620,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0050/part_0030/section_0020/0030-0050-0030-0020.html'
+        quote: '(1) The district court has original jurisdiction in: (a) all criminal cases amounting to felony;'
+        citation: 'MCA 3-5-302(1)(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+        quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+        citation: 'MCA 70-27-101(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -648,7 +668,7 @@ statewide:
         citation: 'Mont. Const. art. VII, sec. 10'
     district: { county_union: 'court-district-1' }
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://courts.mt.gov/CourtLocator/1stJudicialDistrict'
   - key: 'district-court-judge-1-3'
     office_type: 'trial-judge'
     applies_to: null
@@ -682,7 +702,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0050/part_0030/section_0020/0030-0050-0030-0020.html'
+        quote: '(1) The district court has original jurisdiction in: (a) all criminal cases amounting to felony;'
+        citation: 'MCA 3-5-302(1)(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+        quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+        citation: 'MCA 70-27-101(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -720,7 +750,7 @@ statewide:
         citation: 'Mont. Const. art. VII, sec. 10'
     district: { county_union: 'court-district-1' }
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://courts.mt.gov/CourtLocator/1stJudicialDistrict'
   - key: 'district-court-judge-1-4'
     office_type: 'trial-judge'
     applies_to: null
@@ -754,7 +784,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0050/part_0030/section_0020/0030-0050-0030-0020.html'
+        quote: '(1) The district court has original jurisdiction in: (a) all criminal cases amounting to felony;'
+        citation: 'MCA 3-5-302(1)(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+        quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+        citation: 'MCA 70-27-101(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -792,7 +832,7 @@ statewide:
         citation: 'Mont. Const. art. VII, sec. 10'
     district: { county_union: 'court-district-1' }
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://courts.mt.gov/CourtLocator/1stJudicialDistrict'
   - key: 'district-court-judge-2-1'
     office_type: 'trial-judge'
     applies_to: null
@@ -826,7 +866,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0050/part_0030/section_0020/0030-0050-0030-0020.html'
+        quote: '(1) The district court has original jurisdiction in: (a) all criminal cases amounting to felony;'
+        citation: 'MCA 3-5-302(1)(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+        quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+        citation: 'MCA 70-27-101(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -864,7 +914,7 @@ statewide:
         citation: 'Mont. Const. art. VII, sec. 10'
     district: { county_union: 'court-district-2' }
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://courts.mt.gov/CourtLocator/2ndJudicialDistrict'
   - key: 'district-court-judge-2-2'
     office_type: 'trial-judge'
     applies_to: null
@@ -898,7 +948,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0050/part_0030/section_0020/0030-0050-0030-0020.html'
+        quote: '(1) The district court has original jurisdiction in: (a) all criminal cases amounting to felony;'
+        citation: 'MCA 3-5-302(1)(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+        quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+        citation: 'MCA 70-27-101(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -936,7 +996,7 @@ statewide:
         citation: 'Mont. Const. art. VII, sec. 10'
     district: { county_union: 'court-district-2' }
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://courts.mt.gov/CourtLocator/2ndJudicialDistrict'
   - key: 'district-court-judge-3-1'
     office_type: 'trial-judge'
     applies_to: null
@@ -970,7 +1030,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0050/part_0030/section_0020/0030-0050-0030-0020.html'
+        quote: '(1) The district court has original jurisdiction in: (a) all criminal cases amounting to felony;'
+        citation: 'MCA 3-5-302(1)(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+        quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+        citation: 'MCA 70-27-101(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -1008,7 +1078,7 @@ statewide:
         citation: 'Mont. Const. art. VII, sec. 10'
     district: { county_union: 'court-district-3' }
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://courts.mt.gov/CourtLocator/3rdJudicialDistrict'
   - key: 'district-court-judge-4-1'
     office_type: 'trial-judge'
     applies_to: null
@@ -1042,7 +1112,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0050/part_0030/section_0020/0030-0050-0030-0020.html'
+        quote: '(1) The district court has original jurisdiction in: (a) all criminal cases amounting to felony;'
+        citation: 'MCA 3-5-302(1)(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+        quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+        citation: 'MCA 70-27-101(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -1080,7 +1160,7 @@ statewide:
         citation: 'Mont. Const. art. VII, sec. 10'
     district: { county_union: 'court-district-4' }
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://courts.mt.gov/CourtLocator/4thJudicialDistrict'
   - key: 'district-court-judge-4-2'
     office_type: 'trial-judge'
     applies_to: null
@@ -1114,7 +1194,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0050/part_0030/section_0020/0030-0050-0030-0020.html'
+        quote: '(1) The district court has original jurisdiction in: (a) all criminal cases amounting to felony;'
+        citation: 'MCA 3-5-302(1)(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+        quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+        citation: 'MCA 70-27-101(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -1152,7 +1242,7 @@ statewide:
         citation: 'Mont. Const. art. VII, sec. 10'
     district: { county_union: 'court-district-4' }
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://courts.mt.gov/CourtLocator/4thJudicialDistrict'
   - key: 'district-court-judge-4-3'
     office_type: 'trial-judge'
     applies_to: null
@@ -1186,7 +1276,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0050/part_0030/section_0020/0030-0050-0030-0020.html'
+        quote: '(1) The district court has original jurisdiction in: (a) all criminal cases amounting to felony;'
+        citation: 'MCA 3-5-302(1)(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+        quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+        citation: 'MCA 70-27-101(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -1224,7 +1324,7 @@ statewide:
         citation: 'Mont. Const. art. VII, sec. 10'
     district: { county_union: 'court-district-4' }
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://courts.mt.gov/CourtLocator/4thJudicialDistrict'
   - key: 'district-court-judge-4-4'
     office_type: 'trial-judge'
     applies_to: null
@@ -1258,7 +1358,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0050/part_0030/section_0020/0030-0050-0030-0020.html'
+        quote: '(1) The district court has original jurisdiction in: (a) all criminal cases amounting to felony;'
+        citation: 'MCA 3-5-302(1)(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+        quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+        citation: 'MCA 70-27-101(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -1296,7 +1406,7 @@ statewide:
         citation: 'Mont. Const. art. VII, sec. 10'
     district: { county_union: 'court-district-4' }
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://courts.mt.gov/CourtLocator/4thJudicialDistrict'
   - key: 'district-court-judge-4-5'
     office_type: 'trial-judge'
     applies_to: null
@@ -1330,7 +1440,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0050/part_0030/section_0020/0030-0050-0030-0020.html'
+        quote: '(1) The district court has original jurisdiction in: (a) all criminal cases amounting to felony;'
+        citation: 'MCA 3-5-302(1)(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+        quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+        citation: 'MCA 70-27-101(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -1368,7 +1488,7 @@ statewide:
         citation: 'Mont. Const. art. VII, sec. 10'
     district: { county_union: 'court-district-4' }
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://courts.mt.gov/CourtLocator/4thJudicialDistrict'
   - key: 'district-court-judge-5-1'
     office_type: 'trial-judge'
     applies_to: null
@@ -1402,7 +1522,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0050/part_0030/section_0020/0030-0050-0030-0020.html'
+        quote: '(1) The district court has original jurisdiction in: (a) all criminal cases amounting to felony;'
+        citation: 'MCA 3-5-302(1)(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+        quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+        citation: 'MCA 70-27-101(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -1440,7 +1570,7 @@ statewide:
         citation: 'Mont. Const. art. VII, sec. 10'
     district: { county_union: 'court-district-5' }
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://courts.mt.gov/CourtLocator/5thJudicialDistrict'
   - key: 'district-court-judge-6-1'
     office_type: 'trial-judge'
     applies_to: null
@@ -1474,7 +1604,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0050/part_0030/section_0020/0030-0050-0030-0020.html'
+        quote: '(1) The district court has original jurisdiction in: (a) all criminal cases amounting to felony;'
+        citation: 'MCA 3-5-302(1)(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+        quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+        citation: 'MCA 70-27-101(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -1512,7 +1652,7 @@ statewide:
         citation: 'Mont. Const. art. VII, sec. 10'
     district: { county_union: 'court-district-6' }
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://courts.mt.gov/CourtLocator/6thJudicialDistrict'
   - key: 'district-court-judge-7-1'
     office_type: 'trial-judge'
     applies_to: null
@@ -1546,7 +1686,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0050/part_0030/section_0020/0030-0050-0030-0020.html'
+        quote: '(1) The district court has original jurisdiction in: (a) all criminal cases amounting to felony;'
+        citation: 'MCA 3-5-302(1)(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+        quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+        citation: 'MCA 70-27-101(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -1584,7 +1734,7 @@ statewide:
         citation: 'Mont. Const. art. VII, sec. 10'
     district: { county_union: 'court-district-7' }
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://courts.mt.gov/CourtLocator/7thJudicialDistrict'
   - key: 'district-court-judge-7-2'
     office_type: 'trial-judge'
     applies_to: null
@@ -1618,7 +1768,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0050/part_0030/section_0020/0030-0050-0030-0020.html'
+        quote: '(1) The district court has original jurisdiction in: (a) all criminal cases amounting to felony;'
+        citation: 'MCA 3-5-302(1)(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+        quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+        citation: 'MCA 70-27-101(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -1656,7 +1816,7 @@ statewide:
         citation: 'Mont. Const. art. VII, sec. 10'
     district: { county_union: 'court-district-7' }
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://courts.mt.gov/CourtLocator/7thJudicialDistrict'
   - key: 'district-court-judge-8-1'
     office_type: 'trial-judge'
     applies_to: null
@@ -1690,7 +1850,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0050/part_0030/section_0020/0030-0050-0030-0020.html'
+        quote: '(1) The district court has original jurisdiction in: (a) all criminal cases amounting to felony;'
+        citation: 'MCA 3-5-302(1)(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+        quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+        citation: 'MCA 70-27-101(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -1728,7 +1898,7 @@ statewide:
         citation: 'Mont. Const. art. VII, sec. 10'
     district: { county_union: 'court-district-8' }
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://courts.mt.gov/CourtLocator/8thJudicialDistrict'
   - key: 'district-court-judge-8-2'
     office_type: 'trial-judge'
     applies_to: null
@@ -1762,7 +1932,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0050/part_0030/section_0020/0030-0050-0030-0020.html'
+        quote: '(1) The district court has original jurisdiction in: (a) all criminal cases amounting to felony;'
+        citation: 'MCA 3-5-302(1)(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+        quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+        citation: 'MCA 70-27-101(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -1800,7 +1980,7 @@ statewide:
         citation: 'Mont. Const. art. VII, sec. 10'
     district: { county_union: 'court-district-8' }
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://courts.mt.gov/CourtLocator/8thJudicialDistrict'
   - key: 'district-court-judge-8-3'
     office_type: 'trial-judge'
     applies_to: null
@@ -1834,7 +2014,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0050/part_0030/section_0020/0030-0050-0030-0020.html'
+        quote: '(1) The district court has original jurisdiction in: (a) all criminal cases amounting to felony;'
+        citation: 'MCA 3-5-302(1)(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+        quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+        citation: 'MCA 70-27-101(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -1872,7 +2062,7 @@ statewide:
         citation: 'Mont. Const. art. VII, sec. 10'
     district: { county_union: 'court-district-8' }
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://courts.mt.gov/CourtLocator/8thJudicialDistrict'
   - key: 'district-court-judge-8-4'
     office_type: 'trial-judge'
     applies_to: null
@@ -1906,7 +2096,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0050/part_0030/section_0020/0030-0050-0030-0020.html'
+        quote: '(1) The district court has original jurisdiction in: (a) all criminal cases amounting to felony;'
+        citation: 'MCA 3-5-302(1)(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+        quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+        citation: 'MCA 70-27-101(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -1944,7 +2144,7 @@ statewide:
         citation: 'Mont. Const. art. VII, sec. 10'
     district: { county_union: 'court-district-8' }
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://courts.mt.gov/CourtLocator/8thJudicialDistrict'
   - key: 'district-court-judge-9-1'
     office_type: 'trial-judge'
     applies_to: null
@@ -1978,7 +2178,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0050/part_0030/section_0020/0030-0050-0030-0020.html'
+        quote: '(1) The district court has original jurisdiction in: (a) all criminal cases amounting to felony;'
+        citation: 'MCA 3-5-302(1)(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+        quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+        citation: 'MCA 70-27-101(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -2016,7 +2226,7 @@ statewide:
         citation: 'Mont. Const. art. VII, sec. 10'
     district: { county_union: 'court-district-9' }
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://courts.mt.gov/CourtLocator/9thJudicialDistrict'
   - key: 'district-court-judge-10-1'
     office_type: 'trial-judge'
     applies_to: null
@@ -2050,7 +2260,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0050/part_0030/section_0020/0030-0050-0030-0020.html'
+        quote: '(1) The district court has original jurisdiction in: (a) all criminal cases amounting to felony;'
+        citation: 'MCA 3-5-302(1)(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+        quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+        citation: 'MCA 70-27-101(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -2088,7 +2308,7 @@ statewide:
         citation: 'Mont. Const. art. VII, sec. 10'
     district: { county_union: 'court-district-10' }
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://courts.mt.gov/CourtLocator/10thJudicialDistrict'
   - key: 'district-court-judge-11-1'
     office_type: 'trial-judge'
     applies_to: null
@@ -2122,7 +2342,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0050/part_0030/section_0020/0030-0050-0030-0020.html'
+        quote: '(1) The district court has original jurisdiction in: (a) all criminal cases amounting to felony;'
+        citation: 'MCA 3-5-302(1)(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+        quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+        citation: 'MCA 70-27-101(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -2160,7 +2390,7 @@ statewide:
         citation: 'Mont. Const. art. VII, sec. 10'
     district: { county_union: 'court-district-11' }
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://courts.mt.gov/CourtLocator/11thJudicialDistrict'
   - key: 'district-court-judge-11-2'
     office_type: 'trial-judge'
     applies_to: null
@@ -2194,7 +2424,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0050/part_0030/section_0020/0030-0050-0030-0020.html'
+        quote: '(1) The district court has original jurisdiction in: (a) all criminal cases amounting to felony;'
+        citation: 'MCA 3-5-302(1)(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+        quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+        citation: 'MCA 70-27-101(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -2232,7 +2472,7 @@ statewide:
         citation: 'Mont. Const. art. VII, sec. 10'
     district: { county_union: 'court-district-11' }
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://courts.mt.gov/CourtLocator/11thJudicialDistrict'
   - key: 'district-court-judge-11-3'
     office_type: 'trial-judge'
     applies_to: null
@@ -2266,7 +2506,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0050/part_0030/section_0020/0030-0050-0030-0020.html'
+        quote: '(1) The district court has original jurisdiction in: (a) all criminal cases amounting to felony;'
+        citation: 'MCA 3-5-302(1)(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+        quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+        citation: 'MCA 70-27-101(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -2304,7 +2554,7 @@ statewide:
         citation: 'Mont. Const. art. VII, sec. 10'
     district: { county_union: 'court-district-11' }
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://courts.mt.gov/CourtLocator/11thJudicialDistrict'
   - key: 'district-court-judge-11-4'
     office_type: 'trial-judge'
     applies_to: null
@@ -2338,7 +2588,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0050/part_0030/section_0020/0030-0050-0030-0020.html'
+        quote: '(1) The district court has original jurisdiction in: (a) all criminal cases amounting to felony;'
+        citation: 'MCA 3-5-302(1)(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+        quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+        citation: 'MCA 70-27-101(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -2376,7 +2636,7 @@ statewide:
         citation: 'Mont. Const. art. VII, sec. 10'
     district: { county_union: 'court-district-11' }
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://courts.mt.gov/CourtLocator/11thJudicialDistrict'
   - key: 'district-court-judge-11-5'
     office_type: 'trial-judge'
     applies_to: null
@@ -2410,7 +2670,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0050/part_0030/section_0020/0030-0050-0030-0020.html'
+        quote: '(1) The district court has original jurisdiction in: (a) all criminal cases amounting to felony;'
+        citation: 'MCA 3-5-302(1)(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+        quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+        citation: 'MCA 70-27-101(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -2448,7 +2718,7 @@ statewide:
         citation: 'Mont. Const. art. VII, sec. 10'
     district: { county_union: 'court-district-11' }
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://courts.mt.gov/CourtLocator/11thJudicialDistrict'
   - key: 'district-court-judge-12-1'
     office_type: 'trial-judge'
     applies_to: null
@@ -2482,7 +2752,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0050/part_0030/section_0020/0030-0050-0030-0020.html'
+        quote: '(1) The district court has original jurisdiction in: (a) all criminal cases amounting to felony;'
+        citation: 'MCA 3-5-302(1)(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+        quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+        citation: 'MCA 70-27-101(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -2520,7 +2800,7 @@ statewide:
         citation: 'Mont. Const. art. VII, sec. 10'
     district: { county_union: 'court-district-12' }
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://courts.mt.gov/CourtLocator/12thJudicialDistrict'
   - key: 'district-court-judge-13-1'
     office_type: 'trial-judge'
     applies_to: null
@@ -2554,7 +2834,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0050/part_0030/section_0020/0030-0050-0030-0020.html'
+        quote: '(1) The district court has original jurisdiction in: (a) all criminal cases amounting to felony;'
+        citation: 'MCA 3-5-302(1)(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+        quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+        citation: 'MCA 70-27-101(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -2592,7 +2882,7 @@ statewide:
         citation: 'Mont. Const. art. VII, sec. 10'
     district: { county_union: 'court-district-13' }
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://courts.mt.gov/CourtLocator/13thJudicialDistrict'
   - key: 'district-court-judge-13-2'
     office_type: 'trial-judge'
     applies_to: null
@@ -2626,7 +2916,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0050/part_0030/section_0020/0030-0050-0030-0020.html'
+        quote: '(1) The district court has original jurisdiction in: (a) all criminal cases amounting to felony;'
+        citation: 'MCA 3-5-302(1)(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+        quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+        citation: 'MCA 70-27-101(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -2664,7 +2964,7 @@ statewide:
         citation: 'Mont. Const. art. VII, sec. 10'
     district: { county_union: 'court-district-13' }
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://courts.mt.gov/CourtLocator/13thJudicialDistrict'
   - key: 'district-court-judge-13-3'
     office_type: 'trial-judge'
     applies_to: null
@@ -2698,7 +2998,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0050/part_0030/section_0020/0030-0050-0030-0020.html'
+        quote: '(1) The district court has original jurisdiction in: (a) all criminal cases amounting to felony;'
+        citation: 'MCA 3-5-302(1)(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+        quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+        citation: 'MCA 70-27-101(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -2736,7 +3046,7 @@ statewide:
         citation: 'Mont. Const. art. VII, sec. 10'
     district: { county_union: 'court-district-13' }
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://courts.mt.gov/CourtLocator/13thJudicialDistrict'
   - key: 'district-court-judge-13-4'
     office_type: 'trial-judge'
     applies_to: null
@@ -2770,7 +3080,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0050/part_0030/section_0020/0030-0050-0030-0020.html'
+        quote: '(1) The district court has original jurisdiction in: (a) all criminal cases amounting to felony;'
+        citation: 'MCA 3-5-302(1)(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+        quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+        citation: 'MCA 70-27-101(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -2808,7 +3128,7 @@ statewide:
         citation: 'Mont. Const. art. VII, sec. 10'
     district: { county_union: 'court-district-13' }
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://courts.mt.gov/CourtLocator/13thJudicialDistrict'
   - key: 'district-court-judge-13-5'
     office_type: 'trial-judge'
     applies_to: null
@@ -2842,7 +3162,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0050/part_0030/section_0020/0030-0050-0030-0020.html'
+        quote: '(1) The district court has original jurisdiction in: (a) all criminal cases amounting to felony;'
+        citation: 'MCA 3-5-302(1)(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+        quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+        citation: 'MCA 70-27-101(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -2880,7 +3210,7 @@ statewide:
         citation: 'Mont. Const. art. VII, sec. 10'
     district: { county_union: 'court-district-13' }
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://courts.mt.gov/CourtLocator/13thJudicialDistrict'
   - key: 'district-court-judge-13-6'
     office_type: 'trial-judge'
     applies_to: null
@@ -2914,7 +3244,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0050/part_0030/section_0020/0030-0050-0030-0020.html'
+        quote: '(1) The district court has original jurisdiction in: (a) all criminal cases amounting to felony;'
+        citation: 'MCA 3-5-302(1)(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+        quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+        citation: 'MCA 70-27-101(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -2952,7 +3292,7 @@ statewide:
         citation: 'Mont. Const. art. VII, sec. 10'
     district: { county_union: 'court-district-13' }
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://courts.mt.gov/CourtLocator/13thJudicialDistrict'
   - key: 'district-court-judge-13-7'
     office_type: 'trial-judge'
     applies_to: null
@@ -2986,7 +3326,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0050/part_0030/section_0020/0030-0050-0030-0020.html'
+        quote: '(1) The district court has original jurisdiction in: (a) all criminal cases amounting to felony;'
+        citation: 'MCA 3-5-302(1)(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+        quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+        citation: 'MCA 70-27-101(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -3024,7 +3374,7 @@ statewide:
         citation: 'Mont. Const. art. VII, sec. 10'
     district: { county_union: 'court-district-13' }
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://courts.mt.gov/CourtLocator/13thJudicialDistrict'
   - key: 'district-court-judge-13-8'
     office_type: 'trial-judge'
     applies_to: null
@@ -3058,7 +3408,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0050/part_0030/section_0020/0030-0050-0030-0020.html'
+        quote: '(1) The district court has original jurisdiction in: (a) all criminal cases amounting to felony;'
+        citation: 'MCA 3-5-302(1)(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+        quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+        citation: 'MCA 70-27-101(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -3096,7 +3456,7 @@ statewide:
         citation: 'Mont. Const. art. VII, sec. 10'
     district: { county_union: 'court-district-13' }
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://courts.mt.gov/CourtLocator/13thJudicialDistrict'
   - key: 'district-court-judge-13-9'
     office_type: 'trial-judge'
     applies_to: null
@@ -3130,7 +3490,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0050/part_0030/section_0020/0030-0050-0030-0020.html'
+        quote: '(1) The district court has original jurisdiction in: (a) all criminal cases amounting to felony;'
+        citation: 'MCA 3-5-302(1)(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+        quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+        citation: 'MCA 70-27-101(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -3168,7 +3538,7 @@ statewide:
         citation: 'Mont. Const. art. VII, sec. 10'
     district: { county_union: 'court-district-13' }
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://courts.mt.gov/CourtLocator/13thJudicialDistrict'
   - key: 'district-court-judge-13-10'
     office_type: 'trial-judge'
     applies_to: null
@@ -3202,7 +3572,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0050/part_0030/section_0020/0030-0050-0030-0020.html'
+        quote: '(1) The district court has original jurisdiction in: (a) all criminal cases amounting to felony;'
+        citation: 'MCA 3-5-302(1)(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+        quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+        citation: 'MCA 70-27-101(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -3240,7 +3620,7 @@ statewide:
         citation: 'Mont. Const. art. VII, sec. 10'
     district: { county_union: 'court-district-13' }
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://courts.mt.gov/CourtLocator/13thJudicialDistrict'
   - key: 'district-court-judge-14-1'
     office_type: 'trial-judge'
     applies_to: null
@@ -3274,7 +3654,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0050/part_0030/section_0020/0030-0050-0030-0020.html'
+        quote: '(1) The district court has original jurisdiction in: (a) all criminal cases amounting to felony;'
+        citation: 'MCA 3-5-302(1)(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+        quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+        citation: 'MCA 70-27-101(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -3312,7 +3702,7 @@ statewide:
         citation: 'Mont. Const. art. VII, sec. 10'
     district: { county_union: 'court-district-14' }
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://courts.mt.gov/CourtLocator/14thJudicialDistrict'
   - key: 'district-court-judge-15-1'
     office_type: 'trial-judge'
     applies_to: null
@@ -3346,7 +3736,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0050/part_0030/section_0020/0030-0050-0030-0020.html'
+        quote: '(1) The district court has original jurisdiction in: (a) all criminal cases amounting to felony;'
+        citation: 'MCA 3-5-302(1)(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+        quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+        citation: 'MCA 70-27-101(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -3384,7 +3784,7 @@ statewide:
         citation: 'Mont. Const. art. VII, sec. 10'
     district: { county_union: 'court-district-15' }
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://courts.mt.gov/CourtLocator/15thJudicialDistrict'
   - key: 'district-court-judge-16-1'
     office_type: 'trial-judge'
     applies_to: null
@@ -3418,7 +3818,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0050/part_0030/section_0020/0030-0050-0030-0020.html'
+        quote: '(1) The district court has original jurisdiction in: (a) all criminal cases amounting to felony;'
+        citation: 'MCA 3-5-302(1)(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+        quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+        citation: 'MCA 70-27-101(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -3456,7 +3866,7 @@ statewide:
         citation: 'Mont. Const. art. VII, sec. 10'
     district: { county_union: 'court-district-16' }
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://courts.mt.gov/CourtLocator/16thJudicialDistrict'
   - key: 'district-court-judge-16-2'
     office_type: 'trial-judge'
     applies_to: null
@@ -3490,7 +3900,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0050/part_0030/section_0020/0030-0050-0030-0020.html'
+        quote: '(1) The district court has original jurisdiction in: (a) all criminal cases amounting to felony;'
+        citation: 'MCA 3-5-302(1)(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+        quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+        citation: 'MCA 70-27-101(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -3528,7 +3948,7 @@ statewide:
         citation: 'Mont. Const. art. VII, sec. 10'
     district: { county_union: 'court-district-16' }
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://courts.mt.gov/CourtLocator/16thJudicialDistrict'
   - key: 'district-court-judge-17-1'
     office_type: 'trial-judge'
     applies_to: null
@@ -3562,7 +3982,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0050/part_0030/section_0020/0030-0050-0030-0020.html'
+        quote: '(1) The district court has original jurisdiction in: (a) all criminal cases amounting to felony;'
+        citation: 'MCA 3-5-302(1)(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+        quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+        citation: 'MCA 70-27-101(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -3600,7 +4030,7 @@ statewide:
         citation: 'Mont. Const. art. VII, sec. 10'
     district: { county_union: 'court-district-17' }
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://courts.mt.gov/CourtLocator/17thJudicialDistrict'
   - key: 'district-court-judge-18-1'
     office_type: 'trial-judge'
     applies_to: null
@@ -3634,7 +4064,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0050/part_0030/section_0020/0030-0050-0030-0020.html'
+        quote: '(1) The district court has original jurisdiction in: (a) all criminal cases amounting to felony;'
+        citation: 'MCA 3-5-302(1)(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+        quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+        citation: 'MCA 70-27-101(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -3672,7 +4112,7 @@ statewide:
         citation: 'Mont. Const. art. VII, sec. 10'
     district: { county_union: 'court-district-18' }
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://courts.mt.gov/CourtLocator/18thJudicialDistrict'
   - key: 'district-court-judge-18-2'
     office_type: 'trial-judge'
     applies_to: null
@@ -3706,7 +4146,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0050/part_0030/section_0020/0030-0050-0030-0020.html'
+        quote: '(1) The district court has original jurisdiction in: (a) all criminal cases amounting to felony;'
+        citation: 'MCA 3-5-302(1)(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+        quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+        citation: 'MCA 70-27-101(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -3744,7 +4194,7 @@ statewide:
         citation: 'Mont. Const. art. VII, sec. 10'
     district: { county_union: 'court-district-18' }
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://courts.mt.gov/CourtLocator/18thJudicialDistrict'
   - key: 'district-court-judge-18-3'
     office_type: 'trial-judge'
     applies_to: null
@@ -3778,7 +4228,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0050/part_0030/section_0020/0030-0050-0030-0020.html'
+        quote: '(1) The district court has original jurisdiction in: (a) all criminal cases amounting to felony;'
+        citation: 'MCA 3-5-302(1)(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+        quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+        citation: 'MCA 70-27-101(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -3816,7 +4276,7 @@ statewide:
         citation: 'Mont. Const. art. VII, sec. 10'
     district: { county_union: 'court-district-18' }
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://courts.mt.gov/CourtLocator/18thJudicialDistrict'
   - key: 'district-court-judge-18-4'
     office_type: 'trial-judge'
     applies_to: null
@@ -3850,7 +4310,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0050/part_0030/section_0020/0030-0050-0030-0020.html'
+        quote: '(1) The district court has original jurisdiction in: (a) all criminal cases amounting to felony;'
+        citation: 'MCA 3-5-302(1)(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+        quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+        citation: 'MCA 70-27-101(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -3888,7 +4358,7 @@ statewide:
         citation: 'Mont. Const. art. VII, sec. 10'
     district: { county_union: 'court-district-18' }
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://courts.mt.gov/CourtLocator/18thJudicialDistrict'
   - key: 'district-court-judge-19-1'
     office_type: 'trial-judge'
     applies_to: null
@@ -3922,7 +4392,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0050/part_0030/section_0020/0030-0050-0030-0020.html'
+        quote: '(1) The district court has original jurisdiction in: (a) all criminal cases amounting to felony;'
+        citation: 'MCA 3-5-302(1)(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+        quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+        citation: 'MCA 70-27-101(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -3960,7 +4440,7 @@ statewide:
         citation: 'Mont. Const. art. VII, sec. 10'
     district: { county_union: 'court-district-19' }
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://courts.mt.gov/CourtLocator/19thJudicialDistrict'
   - key: 'district-court-judge-20-1'
     office_type: 'trial-judge'
     applies_to: null
@@ -3994,7 +4474,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0050/part_0030/section_0020/0030-0050-0030-0020.html'
+        quote: '(1) The district court has original jurisdiction in: (a) all criminal cases amounting to felony;'
+        citation: 'MCA 3-5-302(1)(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+        quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+        citation: 'MCA 70-27-101(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -4032,7 +4522,7 @@ statewide:
         citation: 'Mont. Const. art. VII, sec. 10'
     district: { county_union: 'court-district-20' }
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://courts.mt.gov/CourtLocator/20thJudicialDistrict'
   - key: 'district-court-judge-20-2'
     office_type: 'trial-judge'
     applies_to: null
@@ -4066,7 +4556,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0050/part_0030/section_0020/0030-0050-0030-0020.html'
+        quote: '(1) The district court has original jurisdiction in: (a) all criminal cases amounting to felony;'
+        citation: 'MCA 3-5-302(1)(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+        quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+        citation: 'MCA 70-27-101(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -4104,7 +4604,7 @@ statewide:
         citation: 'Mont. Const. art. VII, sec. 10'
     district: { county_union: 'court-district-20' }
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://courts.mt.gov/CourtLocator/20thJudicialDistrict'
   - key: 'district-court-judge-21-1'
     office_type: 'trial-judge'
     applies_to: null
@@ -4138,7 +4638,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0050/part_0030/section_0020/0030-0050-0030-0020.html'
+        quote: '(1) The district court has original jurisdiction in: (a) all criminal cases amounting to felony;'
+        citation: 'MCA 3-5-302(1)(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+        quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+        citation: 'MCA 70-27-101(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -4176,7 +4686,7 @@ statewide:
         citation: 'Mont. Const. art. VII, sec. 10'
     district: { county_union: 'court-district-21' }
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://courts.mt.gov/CourtLocator/21stJudicialDistrict'
   - key: 'district-court-judge-21-2'
     office_type: 'trial-judge'
     applies_to: null
@@ -4210,7 +4720,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0050/part_0030/section_0020/0030-0050-0030-0020.html'
+        quote: '(1) The district court has original jurisdiction in: (a) all criminal cases amounting to felony;'
+        citation: 'MCA 3-5-302(1)(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+        quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+        citation: 'MCA 70-27-101(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -4248,7 +4768,7 @@ statewide:
         citation: 'Mont. Const. art. VII, sec. 10'
     district: { county_union: 'court-district-21' }
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://courts.mt.gov/CourtLocator/21stJudicialDistrict'
   - key: 'district-court-judge-22-1'
     office_type: 'trial-judge'
     applies_to: null
@@ -4282,7 +4802,17 @@ statewide:
       source_url: 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0140/part_0010/section_0110/0130-0140-0010-0110.html'
       quote: 'candidates for nonpartisan offices, including judicial offices, must be nominated and elected according to the provisions of this title.'
       citation: 'MCA 13-14-111'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0050/part_0030/section_0020/0030-0050-0030-0020.html'
+        quote: '(1) The district court has original jurisdiction in: (a) all criminal cases amounting to felony;'
+        citation: 'MCA 3-5-302(1)(a)'
+      - power: 'housing-court'
+        relevance: 2
+        source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+        quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+        citation: 'MCA 70-27-101(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -4320,7 +4850,7 @@ statewide:
         citation: 'Mont. Const. art. VII, sec. 10'
     district: { county_union: 'court-district-22' }
     wikidata_position: null
-    roster_url: null
+    roster_url: 'https://courts.mt.gov/CourtLocator/22ndJudicialDistrict'
 county_sets:
   - id: 'court-district-1'
     name: '1st Judicial District'
@@ -4486,7 +5016,17 @@ government_types:
           source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0100/part_0020/section_0010/0030-0100-0020-0010.html'
           quote: '(2) A justice of the peace must be nominated and elected on the nonpartisan judicial ballot in the same manner as judges of the district court.'
           citation: 'MCA 3-10-201'
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0030/chapter_0100/part_0030/section_0030/0030-0100-0030-0030.html'
+            quote: "(1) The justices' courts have jurisdiction of public offenses committed within the respective counties in which the courts are established as follows: (a) except as provided in subsection (2), jurisdiction of all misdemeanors punishable by a fine not exceeding $500 or imprisonment not exceeding 6 months, or both;"
+            citation: 'MCA 3-10-303(1)(a)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://mca.legmt.gov/bills/mca/title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html'
+            quote: "(2) The district court of the county in which the property or some part of it is situated shall have jurisdiction of proceedings under this chapter, provided that justices' courts, within their respective counties, shall have concurrent jurisdiction."
+            citation: 'MCA 70-27-101(2)'
         pay: null
         pay_range: null
         benefits: null

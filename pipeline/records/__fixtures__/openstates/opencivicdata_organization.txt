@@ -1,0 +1,11 @@
+COPY public.opencivicdata_organization (created_at, updated_at, extras, id, name, classification, jurisdiction_id, parent_id, links, sources, other_names) FROM stdin;
+2017-06-27 17:35:33.873675+00	2017-06-27 17:35:33.873694+00	{}	ocd-organization/cc568975-7e60-4e1a-8799-63028b9ad960	Republican	party	\N	\N	[]	[]	[]
+2017-06-27 17:35:33.886172+00	2017-06-27 17:35:33.886187+00	{}	ocd-organization/20889c0b-bb05-4d82-bce1-e2072fcd53aa	Democratic	party	\N	\N	[]	[]	[]
+2017-07-01 05:53:01.774558+00	2017-07-01 05:53:01.774578+00	{}	ocd-organization/d6ca7a45-3984-4da6-a7f8-0c0c846a8a41	Independent	party	\N	\N	[]	[]	[]
+2017-07-25 04:41:58.686239+00	2017-07-25 04:41:58.686255+00	{}	ocd-organization/32aab083-d7a0-44e0-9b95-a7790c542605	North Carolina General Assembly	legislature	ocd-jurisdiction/country:us/state:nc/government	\N	[]	[]	[]
+2017-07-12 05:28:51.903544+00	2020-04-29 05:04:48.87198+00	{}	ocd-organization/393504d5-b5ba-446f-908b-9868996bf3f7	Council of the District of Columbia	legislature	ocd-jurisdiction/country:us/district:dc/government	\N	[]	[]	[]
+2017-07-21 05:17:27.774961+00	2017-07-21 05:17:27.774977+00	{}	ocd-organization/8ab77a54-0646-413c-a63a-dc85154282b7	Texas Legislature	legislature	ocd-jurisdiction/country:us/state:tx/government	\N	[]	[]	[]
+2017-07-25 04:41:58.726854+00	2020-04-29 05:13:59.424403+00	{}	ocd-organization/4861d484-9f30-411a-baaf-c2c12d4d174f	House	lower	ocd-jurisdiction/country:us/state:nc/government	ocd-organization/32aab083-d7a0-44e0-9b95-a7790c542605	[]	[]	[]
+2017-07-25 04:41:58.732355+00	2020-04-29 05:13:59.771314+00	{}	ocd-organization/6347dffa-4778-4dc0-97d7-fd4db3ff5328	Senate	upper	ocd-jurisdiction/country:us/state:nc/government	ocd-organization/32aab083-d7a0-44e0-9b95-a7790c542605	[]	[]	[]
+2017-07-21 05:17:27.821973+00	2020-04-29 05:20:50.180807+00	{}	ocd-organization/d6189dbb-417e-429e-ae4b-2ee6747eddc0	House	lower	ocd-jurisdiction/country:us/state:tx/government	ocd-organization/8ab77a54-0646-413c-a63a-dc85154282b7	[]	[]	[]
+2017-07-21 05:17:27.816823+00	2020-04-29 05:20:50.58166+00	{}	ocd-organization/cabf1716-c572-406a-bfdd-1917c11ac629	Senate	upper	ocd-jurisdiction/country:us/state:tx/government	ocd-organization/8ab77a54-0646-413c-a63a-dc85154282b7	[]	[]	[]

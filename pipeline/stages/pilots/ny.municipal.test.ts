@@ -9,10 +9,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { nyRules } from '@citizenrun/rules/states/ny';
 import { NY_CHARTER_CYCLES, nyMunicipalPart } from '@citizenrun/rules/states/ny/municipal';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { OfficeEntry } from '../../templates/schema.ts';
+import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { patternMatches } from '../expand/match.ts';
@@ -210,6 +212,48 @@ describe('New York municipal family', () => {
         2,
         { month: 1, day: 1, nth_weekday: null, year_offset: 1 },
         cents,
+      ]),
+    );
+  });
+
+  it("New York City's offices carry the Charter's qualifications, dual-office ban and powers", () => {
+    // § 1139: the felony disqualification (with Public Officers Law § 3 kept beside it); § 1115:
+    // no two city or county offices; § 23: council members hold no agency job; §§ 93, 94: the
+    // comptroller's investment roles. The statute pass (D-942) gives the mayor and the council
+    // their land-use and tax-rate powers (§§ 197-d, 1516); the public advocate keeps the defaults.
+    const nyc = typeOf('city').offices.filter((e) => e.key.startsWith('nyc-'));
+    expect(
+      nyc.map((e) => [
+        e.key,
+        e.eligibility.map((row) => row.citation),
+        e.job_restrictions.map((row) => row.citation),
+        e.powers.map((row) => [row.power, row.relevance]),
+      ]),
+    ).toEqual(
+      [
+        ['nyc-mayor', ['New York City Charter § 1115'], [['zoning-land-use', 2]]],
+        ['nyc-public-advocate', ['New York City Charter § 1115'], []],
+        [
+          'nyc-comptroller',
+          ['New York City Charter § 1115'],
+          [
+            ['public-fund-investment', 2],
+            ['pension-investment', 1],
+          ],
+        ],
+        [
+          'nyc-council',
+          ['New York City Charter § 23', 'New York City Charter § 1115'],
+          [
+            ['zoning-land-use', 2],
+            ['property-tax-levy', 3],
+          ],
+        ],
+      ].map(([key, restrictions, powers]) => [
+        key,
+        ['New York City Charter § 1139', 'N.Y. Public Officers Law § 3(1)'],
+        restrictions,
+        powers,
       ]),
     );
   });
@@ -484,5 +528,276 @@ describe('New York municipal family', () => {
         t.closes_on,
       ]),
     ).toEqual([['independent', '2028-04-18', '2028-05-23', '2028-05-30']]);
+  });
+});
+
+// The statute pass (D-942): the town board's zoning (Town Law § 261) and depositaries (§ 64(1)) on
+// the supervisor, the highway money the board and the superintendent agree on (Highway Law § 284),
+// the village board's zoning (Village Law § 7-700), New York City's land-use review and tax rates
+// (Charter §§ 197-d, 1516), and the charter cities' councils and fiscal officers; the January 1
+// term start of Town Law § 24 and of the five charters. Run on the merged template with the
+// registered module, over this family's saved units. Expected values are written by hand from the
+// fragment and its cited sections.
+type PowerRow = [power: string, relevance: number];
+
+const MERGED = join(repoRoot(), 'data', 'templates', 'ny');
+const SENATE_PDF = 'https://legislation.nysenate.gov/pdf/laws/';
+const NYC_CHARTER = 'https://codelibrary.amlegal.com/codes/newyorkcity/latest/NYCcharter/0-0-0-1';
+const BUFFALO_DISTRICTS = [
+  'south',
+  'niagara',
+  'north',
+  'delaware',
+  'university',
+  'ellicott',
+  'masten',
+  'lovejoy',
+  'fillmore',
+];
+const BUFFALO_COUNCIL: readonly PowerRow[] = [
+  ['zoning-land-use', 3],
+  ['building-energy-codes', 2],
+  ['property-tax-levy', 3],
+  ['public-employee-bargaining', 2],
+];
+const SYRACUSE_LEVY: readonly PowerRow[] = [['property-tax-levy', 3]];
+
+const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
+  'nyc-mayor': [['zoning-land-use', 2]],
+  // The wave's own rows, from Charter §§ 93 and 94.
+  'nyc-comptroller': [
+    ['public-fund-investment', 2],
+    ['pension-investment', 1],
+  ],
+  'nyc-council': [
+    ['zoning-land-use', 2],
+    ['property-tax-levy', 3],
+  ],
+  'village-trustees': [['zoning-land-use', 3]],
+  'buffalo-comptroller': [['public-fund-investment', 3]],
+  ...Object.fromEntries(BUFFALO_DISTRICTS.map((d) => [`buffalo-council-${d}`, BUFFALO_COUNCIL])),
+  'syracuse-council-president': SYRACUSE_LEVY,
+  'syracuse-councilors-at-large': SYRACUSE_LEVY,
+  'syracuse-council': SYRACUSE_LEVY,
+  'albany-treasurer': [['public-fund-investment', 3]],
+  'town-supervisor': [
+    ['zoning-land-use', 3],
+    ['public-fund-investment', 3],
+  ],
+  'town-highway-superintendent': [['local-transport-funding', 2]],
+};
+
+const JANUARY_FIRST_NEXT_YEAR = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+
+/** Rows sorted by their first item, the power id. */
+function byPower<T extends readonly [string, ...unknown[]]>(list: readonly T[]): T[] {
+  return [...list].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+}
+
+describe('New York statute pass, municipal', () => {
+  let merged: PilotRun;
+  let template: StateTemplate;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: nyRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+    template = merged.template.template;
+  }, 120_000);
+
+  function entry(key: string): OfficeEntry {
+    const found = template.government_types.flatMap((t) => t.offices).filter((o) => o.key === key);
+    expect(found, key).toHaveLength(1);
+    const [only] = found;
+    if (only === undefined) throw new Error(key);
+    return only;
+  }
+
+  function mergedOffice(jurisdictionKey: string, title: string) {
+    const found = officesOf(merged, jurisdictionKey).filter((o) => o.title === title);
+    expect(found, title).toHaveLength(1);
+    const [only] = found;
+    if (only === undefined) throw new Error(title);
+    return only;
+  }
+
+  /** An office's power rows by power id, as the expansion writes them. */
+  function powerRows(jurisdictionKey: string, title: string) {
+    const slug = mergedOffice(jurisdictionKey, title).slug;
+    return byPower(
+      merged.expand.officePowers
+        .filter((p) => p.office_key === slug)
+        .map((p) => [p.power_id, p.relevance, p.quote, p.source_url] as const),
+    );
+  }
+
+  /** The rows the entry's list gives, in the expansion's shape. */
+  function entryRows(key: string) {
+    return byPower(
+      entry(key).powers.map((p) => [p.power, p.relevance, p.quote, p.source_url] as const),
+    );
+  }
+
+  it('statute powers carry their quotes', () => {
+    const own = new Set(
+      fragment.template.government_types.flatMap((t) => t.offices.map((o) => o.key)),
+    );
+    const found: Record<string, PowerRow[]> = {};
+    for (const type of template.government_types) {
+      for (const o of type.offices) {
+        if (!own.has(o.key) || o.powers.length === 0) continue;
+        found[o.key] = o.powers.map((p): PowerRow => [p.power, p.relevance]);
+        for (const p of o.powers) {
+          expect(p.quote.trim(), `${o.key} ${p.power}`).not.toBe('');
+          expect(p.citation.trim(), `${o.key} ${p.power}`).not.toBe('');
+        }
+      }
+    }
+    expect(found).toEqual(STATUTE_POWERS);
+    // The town clerk, the public advocate, the village mayor and the mayors and officers of the
+    // charter cities hold no power an id names in the sections read; the placeholders get none.
+    for (const key of [
+      'town-clerk',
+      'nyc-public-advocate',
+      'village-mayor',
+      'buffalo-mayor',
+      'rochester-mayor',
+      'syracuse-mayor',
+      'syracuse-auditor',
+      'albany-mayor',
+      'albany-chief-city-auditor',
+      'yonkers-mayor',
+      'city-mayor',
+      'city-council',
+      'town-council',
+    ]) {
+      expect(entry(key).powers, key).toEqual([]);
+    }
+
+    const cases: [string, string, string][] = [
+      [NEW_YORK_CITY, 'New York city Mayor', 'nyc-mayor'],
+      [NEW_YORK_CITY, 'New York city Council Member, District 7', 'nyc-council'],
+      [DRYDEN_VILLAGE, 'Dryden village Trustee', 'village-trustees'],
+      [DRYDEN_TOWN, 'Dryden town Supervisor', 'town-supervisor'],
+      [DRYDEN_TOWN, 'Dryden town Superintendent of Highways', 'town-highway-superintendent'],
+    ];
+    for (const [jurisdiction, title, key] of cases) {
+      expect(powerRows(jurisdiction, title), title).toEqual(entryRows(key));
+      expect(
+        powerRows(jurisdiction, title).map(([power, relevance]) => [power, relevance]),
+        title,
+      ).toEqual(byPower([...(STATUTE_POWERS[key] ?? [])]));
+    }
+    // The quotes the expansion carries are the statutes' own words.
+    expect(
+      powerRows(DRYDEN_TOWN, 'Dryden town Superintendent of Highways').map((row) => [
+        row[2],
+        row[3],
+      ]),
+    ).toEqual([
+      [
+        'shall be expended for the repair and improvement of such highways, sluices, culverts, and bridges and walks, at such places and in such manner as may be agreed upon by the town board and the town superintendent of highways.',
+        `${SENATE_PDF}HAY284/`,
+      ],
+    ]);
+    expect(
+      powerRows(NEW_YORK_CITY, 'New York city Council Member, District 7').find(
+        ([power]) => power === 'property-tax-levy',
+      ),
+    ).toEqual([
+      'property-tax-levy',
+      3,
+      'The council shall fix the annual tax rates immediately upon the approval of the budget pursuant to section two hundred fifty-four.',
+      NYC_CHARTER,
+    ]);
+    // An office whose entry has no list keeps its type's defaults with no quote: the town clerk's
+    // type has none, the village mayor keeps the mayor's.
+    expect(powerRows(DRYDEN_TOWN, 'Dryden town Clerk')).toEqual([]);
+    expect(
+      powerRows(DRYDEN_VILLAGE, 'Dryden village Mayor').map((row) => [row[0], row[1], row[2]]),
+    ).toEqual([
+      ['public-employee-bargaining', 2, null],
+      ['rent-tenant-rules', 3, null],
+      ['zoning-land-use', 3, null],
+    ]);
+    // A placeholder office gets no power rows.
+    expect(powerRows(ITHACA, 'Ithaca city Council')).toEqual([]);
+  });
+
+  it('terms start as the law says', () => {
+    // Town Law § 24 and the charters: January 1 after the election.
+    const citations: Readonly<Record<string, string>> = {
+      'town-supervisor': 'N.Y. Town Law § 24',
+      'town-clerk': 'N.Y. Town Law § 24',
+      'town-highway-superintendent': 'N.Y. Town Law § 24',
+      'town-council': 'N.Y. Town Law § 24',
+      'nyc-mayor': 'New York City Charter § 4',
+      'nyc-council': 'New York City Charter § 25(a)',
+      ...Object.fromEntries(
+        BUFFALO_DISTRICTS.map((d) => [`buffalo-council-${d}`, 'Buffalo City Charter § 3-5']),
+      ),
+      'rochester-mayor': 'Rochester City Charter § 3-1',
+      'rochester-council-at-large': 'Rochester City Charter § 5-2',
+      'rochester-council-south': 'Rochester City Charter § 5-2',
+      'syracuse-mayor': 'Syracuse City Charter § 5-201',
+      'syracuse-council-president': 'Syracuse City Charter § 3-101(2)(a)',
+      'syracuse-councilors-at-large': 'Syracuse City Charter § 3-101(2)(b)',
+      'syracuse-council': 'Syracuse City Charter § 3-101(2)(c)',
+      'albany-mayor': 'Albany City Charter § 201',
+      'albany-treasurer': 'Albany City Charter § 201',
+      'albany-chief-city-auditor': 'Albany City Charter § 201',
+      'yonkers-mayor': 'Yonkers City Charter § C2-2(A)',
+      'yonkers-council-district-4': 'Yonkers City Charter § C2-2(A)',
+    };
+    for (const [key, citation] of Object.entries(citations)) {
+      const start = entry(key).term_start;
+      expect([start?.value, start?.citation], key).toEqual([JANUARY_FIRST_NEXT_YEAR, citation]);
+    }
+    expect(entry('town-supervisor').term_start?.source_url).toBe(`${SENATE_PDF}TWN24/`);
+    // A town officer elected in November 2027 takes office on 1 January 2028.
+    const town = entry('town-supervisor').term_start?.value;
+    expect(town === undefined ? null : termStartDate(town, 2027)).toBe('2028-01-01');
+    // Village Law § 3-302(1), (2): the term begins at the official year, the first Monday of the
+    // month after the village's own election, whose month each village may move: no fixed rule.
+    // Buffalo's mayor and comptroller articles and Syracuse's auditor section fix no start day;
+    // the placeholders' charters were not read.
+    for (const key of [
+      'village-mayor',
+      'village-trustees',
+      'buffalo-mayor',
+      'buffalo-comptroller',
+      'syracuse-auditor',
+      'city-mayor',
+      'city-council',
+    ]) {
+      expect(entry(key).term_start, key).toBeNull();
+    }
+  });
+
+  it('elected superintendents, regents and township officers: the township officers', () => {
+    // Town Law § 20(1): the clerk and the superintendent of highways are elected in every town;
+    // § 24: two-year terms.
+    for (const key of ['town-clerk', 'town-highway-superintendent']) {
+      const e = entry(key);
+      expect([e.office_type, e.schedule, e.track_set, e.term_years?.value], key).toEqual([
+        'township-officer',
+        'ny_muni_town',
+        'ny_muni_partisan',
+        2,
+      ]);
+    }
+    expect(
+      officesOf(merged, DRYDEN_TOWN)
+        .filter((o) => o.office_type_id === 'township-officer')
+        .map((o) => [o.title, o.seats, o.placeholder])
+        .sort(),
+    ).toEqual([
+      ['Dryden town Clerk', 1, false],
+      ['Dryden town Superintendent of Highways', 1, false],
+    ]);
   });
 });

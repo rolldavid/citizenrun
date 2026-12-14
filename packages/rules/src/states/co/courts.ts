@@ -3,8 +3,12 @@
 // general election ballot (Colo. Const. art. VI, secs. 20 and 25). The justice or judge who wants
 // another term files a declaration of intent with the Secretary of State not more than six months
 // nor less than three months before that general election, the one paper of the contest, written
-// as the incumbent's track. Which year a seat is up follows its judge's appointment, so the
-// template gives no stagger and stage 4 counts the years unknown (D-923).
+// as the incumbent's track. The question is a retention contest (O-E): no party, and it elects
+// nobody outright. Denver's county judges are outside these sections (art. VI, sec. 26): the city's
+// charter has them file the same declaration with Denver's Election Commission and puts their
+// retention question on the same November ballot (Denver Charter 4.1.5). Which year a seat is up
+// follows its judge's appointment, so the template gives no stagger and stage 4 counts the years
+// unknown (D-923).
 import { novemberElectionDay, roll } from '../../dates.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
 import type { RunPlanTemplate } from '../../run-plan.ts';
@@ -36,6 +40,12 @@ const LAST_SERVED_YEAR = 2100;
 /** The Office of Legislative Legal Services' publication of the constitution and the statutes. */
 const CONSTITUTION = 'https://olls.info/crs-archive/CRS-2026-CONSTITUTION.htm';
 const TITLE_1 = 'https://olls.info/crs-archive/CRS-2026-TITLE-1.htm';
+/** The Charter of the City and County of Denver, on the city's own host. */
+const DENVER_CHARTER =
+  'https://www.denvergov.org/files/assets/public/v/1/city-council/documents/denvercitycharter.pdf';
+
+/** The template key of the County Court of the City and County of Denver (art. VI, sec. 26). */
+export const DENVER_COUNTY_COURT_KEY = 'denver-county-court-judge';
 
 function cite(citation: string, sourceUrl: string, quote: string): Citation {
   return { citation, sourceUrl, quote, validFrom: FIRST_SERVED_DATE, validTo: null };
@@ -67,6 +77,12 @@ const LAST_DAY_MOVED = cite(
   'If the state constitution or a state statute requires doing an act in "not less than" or "no later than" or "at least" a certain number of days or "prior to" a certain number of days or a certain number of months "before" the date of an election, or any phrase that suggests a similar meaning, the period is shortened to and ends on the prior business day that is not a Saturday, Sunday, or legal holiday,',
 );
 
+const DENVER_DECLARATION = cite(
+  'Denver Charter 4.1.5',
+  DENVER_CHARTER,
+  "A Judge of the County Court who shall desire to retain judicial office for a succeeding term shall file with the Election Commission not more than six months nor less than three months prior to the next biennial November state election next prior to the expiration of the Judge's then term of office, a declaration of intent to run for another term.",
+);
+
 function yearOf(d: IsoDate): number {
   return Number(d.slice(0, 4));
 }
@@ -89,7 +105,11 @@ function assertTrackSet(office: OfficeRef): void {
   }
 }
 
-/** The retention question is on the general election ballot of each even year (art. VI, sec. 25; 1-4-201). */
+/**
+ * The retention question is on the general election ballot of each even year (art. VI, sec. 25;
+ * 1-4-201; Denver Charter 4.1.5's biennial November state election): a retention contest (O-E) on
+ * the general's date. An odd year has no general election, so no contest (D-923).
+ */
 function contests(office: OfficeRef, year: number): readonly ContestOut[] {
   assertSchedule(office);
   assertServed(year);
@@ -99,7 +119,7 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
   return [
     {
       date: novemberElectionDay(year),
-      kind: 'general',
+      kind: 'retention',
       party: null,
       dateCitation: GENERAL_ELECTION,
       electsOutright: false,
@@ -137,6 +157,32 @@ export function declarationCloses(general: IsoDate, holidays: StateHolidays): Co
   return { value, citation: value === unrolled ? DECLARATION_WINDOW : LAST_DAY_MOVED };
 }
 
+/**
+ * A Denver county judge's declaration (Denver Charter 4.1.5): the same window, filed with Denver's
+ * Election Commission. The last day, three months before a November election Tuesday, is always a
+ * Monday. No text read moves a charter filing day off a weekend (1-1-106 governs a period the state
+ * constitution or a statute sets), and six months before is always a Sunday, so the first day is
+ * not known (null) rather than guessed.
+ */
+function denverTrack(contest: ContestRef): TrackOut {
+  return {
+    track: 'incumbent',
+    opensOn: null,
+    closesOn: { value: monthsBefore(contest.date, 3), citation: DENVER_DECLARATION },
+    closesTime: null,
+    petitionOpens: null,
+    petitionDue: null,
+    fee: null,
+    signatures: null,
+    alternatives: [],
+    whereToFile: {
+      value: 'the Election Commission of the City and County of Denver',
+      citation: DENVER_DECLARATION,
+    },
+    withdrawalDeadline: null,
+  };
+}
+
 /** The declaration of intent to run for another term: the incumbent's track. */
 function retentionTrack(contest: ContestRef, holidays: StateHolidays): TrackOut {
   return {
@@ -160,8 +206,11 @@ function filingTracks(
   holidays: StateHolidays,
 ): readonly TrackOut[] {
   assertTrackSet(office);
-  if (contest.date < FIRST_SERVED_DATE || contest.kind !== 'general') {
+  if (contest.date < FIRST_SERVED_DATE || contest.kind !== 'retention') {
     return [];
+  }
+  if (office.templateKey === DENVER_COUNTY_COURT_KEY) {
+    return [denverTrack(contest)];
   }
   return [retentionTrack(contest, holidays)];
 }

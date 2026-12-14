@@ -7,10 +7,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { ohRules } from '@citizenrun/rules/states/oh';
 import { ohBaseRules } from '@citizenrun/rules/states/oh/base';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
 import { StateTemplateSchema } from '../../templates/schema.ts';
 import type { PartyCommittee, StateTemplate } from '../../templates/schema.ts';
 import { asWritten, fragmentTemplateForTest } from '../../templates/testing.ts';
@@ -53,6 +55,28 @@ const PARTY_MEMBER = {
   source_url: 'https://codes.ohio.gov/ohio-revised-code/section-3517.03',
   quote: 'All the members of such committees shall be members of the party',
   citation: 'R.C. 3517.03',
+};
+
+/** The citation of the eligibility rows the statute pass (D-942) added to both entries. */
+const STATUTE_PASS_CITATION = 'R.C. 3517.02';
+
+/** R.C. 3517.02: a member resides in, and is a qualified elector of, the area the member represents. */
+const RESIDENT_AND_ELECTOR_QUOTE =
+  'Each member of a controlling committee shall be a resident and qualified elector of the district, ward, or precinct that the member is elected to represent.';
+const SECTION_3517_02 = 'https://codes.ohio.gov/ohio-revised-code/section-3517.02';
+const RESIDENT = {
+  kind: 'residency',
+  value: 'resident of the district, ward or precinct the member is elected to represent',
+  source_url: SECTION_3517_02,
+  quote: RESIDENT_AND_ELECTOR_QUOTE,
+  citation: STATUTE_PASS_CITATION,
+};
+const ELECTOR = {
+  kind: 'registered_voter',
+  value: 'qualified elector of the district, ward or precinct the member is elected to represent',
+  source_url: SECTION_3517_02,
+  quote: RESIDENT_AND_ELECTOR_QUOTE,
+  citation: STATUTE_PASS_CITATION,
 };
 
 /**
@@ -146,9 +170,12 @@ describe('Ohio party family', () => {
     // ("Democratic County Central Committee is not up in 2026"), so the second entry takes it.
     expect(was?.applies_to).toBeNull();
     expect(entry?.applies_to).toEqual(MOVED_APPLIES_TO);
-    // Completed: the single file left eligibility empty.
+    // Completed: the single file left eligibility empty. The statute pass's rows are checked by its
+    // own block below.
     expect(was?.eligibility).toEqual([]);
-    expect(entry?.eligibility).toEqual([PARTY_MEMBER]);
+    expect(entry?.eligibility.filter((e) => e.citation !== STATUTE_PASS_CITATION)).toEqual([
+      PARTY_MEMBER,
+    ]);
     expect({ ...entry, applies_to: null, eligibility: [] }).toEqual(was);
   });
 
@@ -220,5 +247,86 @@ describe('Ohio party family', () => {
       ['party_primary', '2026-02-04', '16:00'],
       ['write_in', '2026-02-23', '16:00'],
     ]);
+  });
+});
+
+// The statute pass (D-941, D-942) on the merged folder data/templates/oh, expanded with the state's
+// module over the wave's saved Franklin and Mercer counties. The harness counts every quote as
+// unchecked, so each eligibility row is low.
+describe('Ohio statute pass, party', () => {
+  let merged: PilotRun;
+  let mergedScratch: string;
+
+  beforeAll(async () => {
+    mergedScratch = await mkdtemp(join(tmpdir(), 'oh-party-statute-'));
+    const templatePath = join(mergedScratch, 'oh.yaml');
+    await writeFile(
+      templatePath,
+      await readTemplateFile(join(repoRoot(), 'data', 'templates', 'oh')),
+    );
+    merged = await runPilotExpansion({
+      templatePath,
+      rules: ohRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  afterAll(async () => {
+    await rm(mergedScratch, { recursive: true, force: true });
+  });
+
+  it('party offices carry their statute fields', () => {
+    const offices = merged.template.template.party_committee.offices;
+    expect(offices.map((o) => o.key)).toEqual([
+      'county-central-committee-member',
+      'franklin-democratic-county-central-committee-member',
+    ]);
+    for (const office of offices) {
+      // R.C. 3517.03's party membership (the wave's), then R.C. 3517.02's residence and elector rows.
+      expect(office.eligibility, office.key).toEqual([PARTY_MEMBER, RESIDENT, ELECTOR]);
+      // No section read (R.C. 3517.02, 3517.03, 3517.04) fixes the day a member's term begins:
+      // the committee organizes on a day counted from the declaration of the primary's results.
+      expect(office.term_start, office.key).toBeNull();
+    }
+    // The merged template carries the fragment's block unchanged.
+    expect(asWritten(merged.template.template.party_committee)).toEqual(
+      asWritten(fragment.party_committee),
+    );
+
+    const unchecked = (row: typeof PARTY_MEMBER) => ({
+      kind: row.kind,
+      value: row.value,
+      quote: row.quote,
+      source_url: row.source_url,
+      confidence: 'low',
+    });
+    for (const key of [
+      FRANKLIN_DEMOCRATIC,
+      FRANKLIN_REPUBLICAN,
+      MERCER_DEMOCRATIC,
+      MERCER_REPUBLICAN,
+    ]) {
+      const [office, ...rest] = officesOf(merged, key);
+      expect(rest, key).toEqual([]);
+      const eligibility = office?.eligibility ?? [];
+      // Ordered by kind (B-offices). The office's own rows override the state's common elector
+      // row (Ohio Const. art. XV, sec. 4); the common age and citizenship rows stay.
+      expect(
+        eligibility.filter((e) => e.kind !== 'min_age' && e.kind !== 'other'),
+        key,
+      ).toEqual([unchecked(RESIDENT), unchecked(ELECTOR), unchecked(PARTY_MEMBER)]);
+      expect(
+        eligibility.map((e) => [e.kind, e.source_url]),
+        key,
+      ).toEqual([
+        ['min_age', 'https://codes.ohio.gov/ohio-constitution/section-5.1'],
+        ['residency', SECTION_3517_02],
+        ['registered_voter', SECTION_3517_02],
+        ['party_member', 'https://codes.ohio.gov/ohio-revised-code/section-3517.03'],
+        ['other', 'https://codes.ohio.gov/ohio-constitution/section-5.1'],
+      ]);
+    }
   });
 });

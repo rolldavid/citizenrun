@@ -4,7 +4,6 @@
 // every filing by 5 p.m.; withdrawals three days after (the calendar's third column is the
 // non-party federal and statewide candidates'). One independent case per office on the 2022 ballot.
 import type { RulesFixture } from '../../../types.ts';
-import { GUIDE_2022 } from './calendars.ts';
 import {
   ATTORNEY_GENERAL,
   AUDITOR,
@@ -27,7 +26,12 @@ const GENERAL = { date: '2022-11-08', kind: 'general', party: null } as const;
 
 export const fixture: RulesFixture = {
   state: 'MA',
-  source: GUIDE_2022,
+  source: {
+    title: "Secretary of the Commonwealth of Massachusetts, A Candidate's Guide to the 2022 State Election",
+    url: 'https://www.sec.state.ma.us/divisions/elections/download/getting-on-the-ballot/Candidates-Guide-22.pdf',
+    retrievedOn: '2026-12-08',
+    sha256: '58a620a7c5451563b71e06bc9fde81b0c0e5565e054ac834781813b24f54b6a1',
+  },
   contests: [],
   cases: [
     ...DISTRICT_OFFICES.map((office) => ({

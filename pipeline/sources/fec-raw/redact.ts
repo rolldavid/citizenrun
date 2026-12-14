@@ -19,6 +19,16 @@ export const FIXTURE_ZIP = '00000';
 export const FIXTURE_WORK = 'Fixture';
 export const EARMARK_FORM = 'EARMARK OF FIXTURE PERSON';
 export const FIXTURE_ID = /^FIXTURE-[1-9]\d*$/;
+/** An individual lobbyist's first name on a Form 3L row: `Lobbyist <n>`, numbered per original name. */
+export const FIXTURE_LOBBYIST = /^Lobbyist [1-9]\d*$/;
+/** A Form 1's telephone numbers and email address are replaced by these. */
+export const FIXTURE_TELEPHONE = '555-0100';
+export const FIXTURE_EMAIL = 'fixture@example.test';
+
+/** The Form 1 record types whose contact fields are replaced rather than emptied. */
+const FORM1_RECORDS: ReadonlySet<string> = new Set(['F1N', 'F1A', 'F1S']);
+/** The name fields of a Form 3L row's lobbyist or registrant. */
+const LOBBYIST_NAME = /^lobbyist_registrant_(last_name|first_name|middle_name|prefix|suffix)$/;
 
 /** The redactor refused to produce a copy. The message names a rule, never a value. */
 export class RedactionRefusedError extends Error {
@@ -70,7 +80,7 @@ function isOrganisationName(name: string): boolean {
 }
 
 const NAME_TOKEN = /[A-Za-z][A-Za-z'-]{2,}/g;
-const FIXTURE_TOKENS = new Set(['FIXTURE', 'PERSON', 'TESTVILLE', 'EARMARK']);
+const FIXTURE_TOKENS = new Set(['FIXTURE', 'PERSON', 'TESTVILLE', 'EARMARK', 'LOBBYIST']);
 
 function tokensOf(value: string): string[] {
   return (value.match(NAME_TOKEN) ?? []).map((token) => token.toUpperCase());
@@ -113,7 +123,10 @@ function count(n: number): string {
  * A redacted copy of a raw filing (12b section 9). `recipientNames` maps a committee id to that
  * committee's name as filed; an SA11AI memo whose tight key holds one keeps it as
  * ` FOR <name as filed>` after the earmark form. Line endings and field separators are kept byte
- * for byte. Throws RedactionRefusedError when a line's record type is not in the mapping, or when
+ * for byte. On an SA3L row of an individual (entity type `IND`), the lobbyist's first name becomes
+ * `Lobbyist <n>`, the same original name always the same n, and an organisation name is emptied;
+ * on a Form 1, telephone numbers and the email address become FIXTURE_TELEPHONE and FIXTURE_EMAIL.
+ * Throws RedactionRefusedError when a line's record type is not in the mapping, or when
  * any original name token of an individual's fields is left anywhere but a kept organisation or
  * committee name.
  */
@@ -135,6 +148,9 @@ export function redactFiling(
     zip: 0,
     work: 0,
     contact: 0,
+    contactReplaced: 0,
+    lobbyistFirst: 0,
+    lobbyistOrg: 0,
     memoEarmark: 0,
     memoNamesRecipient: 0,
     purposeEarmark: 0,
@@ -142,6 +158,7 @@ export function redactFiling(
     id: 0,
   };
   const ids = new Map<string, number>();
+  const lobbyists = new Map<string, number>();
   const nameTokens = new Set<string>();
   // Kept values to scan once every name token is known: [field name, value].
   const kept: string[] = [];
@@ -174,7 +191,27 @@ export function redactFiling(
     if (names === null) {
       throw new RedactionRefusedError('a line has a record type the mapping lacks');
     }
-    const isSa11ai = recordType.toUpperCase() === 'SA11AI';
+    const upper = recordType.toUpperCase();
+    const isSa11ai = upper === 'SA11AI';
+    const isForm1 = FORM1_RECORDS.has(upper);
+    const valueOf = (field: string): string => {
+      const at = names.indexOf(field);
+      return at < 0 ? '' : decoder.decode(fields[at] ?? new Uint8Array()).trim();
+    };
+    const isLobbyist = upper === 'SA3L' && valueOf('entity_type').toUpperCase() === 'IND';
+    let lobbyistLabel = '';
+    if (isLobbyist) {
+      const original = names
+        .filter((field) => LOBBYIST_NAME.test(field))
+        .map((field) => valueOf(field).toUpperCase())
+        .join('|');
+      let n = lobbyists.get(original);
+      if (n === undefined) {
+        n = lobbyists.size + 1;
+        lobbyists.set(original, n);
+      }
+      lobbyistLabel = `Lobbyist ${String(n)}`;
+    }
     const rebuilt = fields.map((field, at): Uint8Array => {
       const name = names[at];
       const value = decoder.decode(field);
@@ -193,6 +230,10 @@ export function redactFiling(
         case 'first':
         case 'otherName':
           for (const token of tokensOf(value)) nameTokens.add(token);
+          if (cls === 'first' && isLobbyist && LOBBYIST_NAME.test(name)) {
+            counts.lobbyistFirst += 1;
+            return encoder.encode(lobbyistLabel);
+          }
           counts[cls] += 1;
           return encoder.encode(
             cls === 'last' ? FIXTURE_LAST_NAME : cls === 'first' ? FIXTURE_FIRST_NAME : '',
@@ -213,6 +254,10 @@ export function redactFiling(
           counts.work += 1;
           return encoder.encode(FIXTURE_WORK);
         case 'contact':
+          if (isForm1) {
+            counts.contactReplaced += 1;
+            return encoder.encode(/telephone$/.test(name) ? FIXTURE_TELEPHONE : FIXTURE_EMAIL);
+          }
           counts.contact += 1;
           return new Uint8Array();
         case 'memo':
@@ -244,6 +289,12 @@ export function redactFiling(
           return encoder.encode(`FIXTURE-${String(n)}`);
         }
         case 'kept':
+          if (isLobbyist && name === 'lobbyist_registrant_organization_name') {
+            // An individual's row names no organisation; whatever it holds is dropped.
+            for (const token of tokensOf(value)) nameTokens.add(token);
+            counts.lobbyistOrg += 1;
+            return new Uint8Array();
+          }
           if (!isOrganisationName(name)) {
             kept.push(value);
           }
@@ -268,10 +319,15 @@ export function redactFiling(
   const transformations = [
     `replaced ${count(counts.last)} individual last names with Fixture and ${count(counts.first)} first names with Person; emptied ${count(counts.otherName)} middle names, prefixes and suffixes`,
     `replaced ${count(counts.street)} street lines with 123 Fixture St, ${count(counts.city)} cities with Testville, ${count(counts.state)} address states with ZZ, ${count(counts.zip)} ZIP codes with 00000`,
-    `replaced ${count(counts.work)} employers and occupations with Fixture; emptied ${count(counts.contact)} telephone numbers and email addresses`,
+    `replaced ${count(counts.work)} employers and occupations with Fixture; emptied ${count(counts.contact)} telephone numbers and email addresses${counts.contactReplaced > 0 ? ` and replaced ${count(counts.contactReplaced)} on Form 1 with 555-0100 and fixture@example.test` : ''}`,
     `replaced ${count(counts.memoEarmark)} memo texts with the earmark form, ${count(counts.memoNamesRecipient)} of them followed by the recipient committee's name as filed`,
     `replaced ${count(counts.purposeEarmark)} purpose texts with the earmark form; emptied ${count(counts.textEmptied)} other memo, purpose and text fields`,
     `replaced ${count(counts.id)} transaction ids and back references with FIXTURE-<n>, numbered by first appearance`,
+    ...(counts.lobbyistFirst > 0 || counts.lobbyistOrg > 0
+      ? [
+          `replaced ${count(counts.lobbyistFirst)} first names of individual lobbyists on Form 3L rows with Lobbyist <n> (${count(lobbyists.size)} distinct names); emptied ${count(counts.lobbyistOrg)} organisation names on those rows`,
+        ]
+      : []),
   ];
   return { bytes: concat(out), transformations };
 }

@@ -9,11 +9,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { mtRules } from '@citizenrun/rules/states/mt';
 import { mtSpecialDistrictsPart } from '@citizenrun/rules/states/mt/special-districts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
 import { SidecarSchema } from '../../testing/saved-sample.ts';
 import type { StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { templateOfficeEntries } from '../../templates/validate.ts';
 import { matchUnit } from '../expand/match.ts';
@@ -355,6 +357,174 @@ describe('Montana special districts', () => {
     expect(offices).toHaveLength(7);
     for (const office of offices) {
       expect(electionsOf(run, office.slug), office.title).toEqual([]);
+    }
+  });
+});
+
+// D-942: the statute pass on the merged template (the folder data/templates/mt), expanded with the
+// registered Montana module over this family's saved units. Every expected value is written by
+// hand from the fragment's cited sections of the Montana Code Annotated.
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'mt');
+const MCA = 'https://mca.legmt.gov/bills/mca/';
+const FIRE = 'census:219163'; // Amsterdam Rural Fire District
+const WATER = 'census:219165'; // Rae Subdivision County Water and Sewer District
+const CONSERVATION = 'census:130059'; // Gallatin Valley Soil and Water Conservation District
+const RESORT = 'census:216800'; // Big Sky Resort Area District
+const CEMETERY = 'census:151182'; // Meadow View Cemetery District (placeholder)
+
+type PowerRow = [string, number, string | null, string | null];
+
+/** The expansion's row order is not the template's; compare by power id. */
+function byPowerId(a: PowerRow, b: PowerRow): number {
+  return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0;
+}
+
+const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
+  [FIRE]: [
+    [
+      'property-tax-levy',
+      2,
+      'shall prepare annual budgets and request special levies for the budgets.',
+      `${MCA}title_0070/chapter_0330/part_0210/section_0050/0070-0330-0210-0050.html`,
+    ],
+  ],
+  [WATER]: [
+    [
+      'water-supply-rates',
+      3,
+      'The board of directors shall fix all water and sewer rates and shall, through the general manager, collect the sewer charges and the charges for the sale and distribution of water to all users.',
+      `${MCA}title_0070/chapter_0130/part_0230/section_0010/0070-0130-0230-0010.html`,
+    ],
+    [
+      'property-tax-levy',
+      2,
+      'cause taxes to be levied in the manner provided for in part 23 and this part for the purpose of paying any obligation of the district',
+      `${MCA}title_0070/chapter_0130/part_0220/section_0210/0070-0130-0220-0210.html`,
+    ],
+    [
+      'public-employee-bargaining',
+      3,
+      'The general manager and secretary must receive the compensation that the board determines, and each shall serve at the pleasure of the board.',
+      `${MCA}title_0070/chapter_0130/part_0220/section_0770/0070-0130-0220-0770.html`,
+    ],
+  ],
+  [CONSERVATION]: [
+    [
+      'soil-water-conservation',
+      3,
+      'develop comprehensive plans for the conservation of soil resources and for the control and prevention of soil erosion and for flood prevention and conservation, development, utilization, and disposal of water within the district',
+      `${MCA}title_0760/chapter_0150/part_0040/section_0020/0760-0150-0040-0020.html`,
+    ],
+    [
+      'public-employee-bargaining',
+      3,
+      'The supervisors may employ a secretary and other officers, agents, and employees, permanent and temporary, that they may require and shall determine their qualifications, duties, and compensation.',
+      `${MCA}title_0760/chapter_0150/part_0030/section_0150/0760-0150-0030-0150.html`,
+    ],
+    [
+      'property-tax-levy',
+      2,
+      'The supervisors of the district shall on or before the first Monday of July of each year furnish the board of county commissioners an estimate in writing of the amount of money to be raised by assessment which is needed for the next ensuing fiscal year.',
+      `${MCA}title_0760/chapter_0150/part_0050/section_0110/0760-0150-0050-0110.html`,
+    ],
+  ],
+};
+
+describe('Montana statute pass, special-district', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: mtRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  function onlyOffice(jurisdictionKey: string) {
+    const found = officesOf(merged, jurisdictionKey);
+    expect(found, jurisdictionKey).toHaveLength(1);
+    const [office] = found;
+    if (office === undefined) {
+      throw new Error(`no office for ${jurisdictionKey}`);
+    }
+    return office;
+  }
+
+  function powersOf(jurisdictionKey: string): PowerRow[] {
+    const office = onlyOffice(jurisdictionKey);
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === office.slug)
+      .map((p): PowerRow => [p.power_id, p.relevance, p.quote, p.source_url])
+      .sort(byPowerId);
+  }
+
+  function entryOf(blockKey: string) {
+    const block = merged.template.template.special_districts.find((b) => b.key === blockKey);
+    const [entry] = block?.offices ?? [];
+    if (entry === undefined) {
+      throw new Error(`no office entry in ${blockKey}`);
+    }
+    return entry;
+  }
+
+  it('statute powers carry their quotes', () => {
+    for (const [key, expected] of Object.entries(STATUTE_POWERS)) {
+      expect(powersOf(key), key).toEqual([...expected].sort(byPowerId));
+    }
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The resort area directors' act (7-6-1541, 7-6-1542) grants resort-tax and bond powers no id
+    // names, and `special-district-other` has no default, so the entry's empty list leaves the
+    // office with no rows; a placeholder office has none either.
+    expect(powersOf(RESORT)).toEqual([]);
+    expect(powersOf(CEMETERY)).toEqual([]);
+  });
+
+  it('terms start as the law says', () => {
+    // 7-13-2234(1): the first Monday of the month after the May election.
+    const water = entryOf('county-water-sewer-district');
+    expect(water.term_start).toEqual({
+      value: { month: 6, day: null, nth_weekday: { n: 1, weekday: 'mon' }, year_offset: 0 },
+      source_url: `${MCA}title_0070/chapter_0130/part_0220/section_0340/0070-0130-0220-0340.html`,
+      quote:
+        "The term of office of a director begins on the first Monday of the month following the date of the director's election or appointment.",
+      citation: 'MCA 7-13-2234(1)',
+    });
+    if (water.term_start !== null) {
+      expect(termStartDate(water.term_start.value, 2026)).toBe('2026-06-01');
+      expect(termStartDate(water.term_start.value, 2027)).toBe('2027-06-07');
+    }
+    // Fire trustees' and resort directors' terms begin on the election day itself (7-33-2106(1)(d),
+    // 7-6-1543(3)), the first Tuesday after the first Monday in May, which no rule of the schema
+    // states; the conservation act fixes no day.
+    for (const key of ['rural-fire-district', 'resort-area-district', 'conservation-district']) {
+      expect(entryOf(key).term_start, key).toBeNull();
+    }
+  });
+
+  it('school and district pay and ceilings', () => {
+    // Water directors' monthly salary is capped by district population unless the voters approve
+    // more (7-13-2273), and conservation supervisors are paid only as the board unanimously
+    // approves (76-15-313(3)): both are set by each body, so no statute amount and no pay columns.
+    expect(entryOf('county-water-sewer-district').pay).toEqual({ local: true });
+    expect(entryOf('conservation-district').pay).toEqual({ local: true });
+    for (const key of [WATER, CONSERVATION, FIRE, RESORT]) {
+      const office = onlyOffice(key);
+      expect(
+        [
+          office.pay_kind,
+          office.pay_amount_cents,
+          office.pay_period,
+          office.pay_annual_cents,
+          office.pay_max_cents,
+          office.pay_max_period,
+        ],
+        key,
+      ).toEqual([null, null, null, null, null, null]);
     }
   });
 });

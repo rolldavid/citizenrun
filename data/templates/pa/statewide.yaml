@@ -63,7 +63,52 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'Candidates for all offices to be filled at the ensuing general election shall be nominated at the General primary.'
       citation: '25 P.S. § 2753(a) (Election Code § 603(a))'
-    powers: []
+    powers:
+      - power: 'state-legislation'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+        quote: 'Every bill which shall have passed both Houses shall be presented to the Governor; if he approves he shall sign it, but if he shall not approve he shall return it with his objections to the House in which it shall have originated, which House shall enter the objections at large upon their journal, and proceed to re-consider it.'
+        citation: 'Pa. Const. art. IV, § 15'
+      - power: 'state-education-policy'
+        relevance: 1
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+        quote: 'The Governor shall appoint a Secretary of Education and such other officers as he shall be authorized by law to appoint.'
+        citation: 'Pa. Const. art. IV, § 8(a)'
+      - power: 'utility-rates'
+        relevance: 1
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/66/00.003.001.000..HTM'
+        quote: 'Thereafter, the commission shall consist of five members appointed by the Governor, by and with the advice and consent of a majority of the members of the Senate, for a term of five years.'
+        citation: '66 Pa.C.S. § 301(a)'
+      - power: 'insurance-rate-review'
+        relevance: 1
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1929/0/0175..HTM'
+        quote: 'The Governor shall nominate in accordance with the provisions of the Constitution of the Commonwealth of Pennsylvania and, by and with the advice and consent of a majority of the members elected to the Senate appoint persons to fill the following positions: (1) The Secretary of Education, the Secretary of the Commonwealth, the Adjutant General, the Insurance Commissioner, the Secretary of Banking and Securities, the Secretary of Agriculture, the Secretary of Transportation, the Secretary of Health, the Secretary of Drug and Alcohol Programs, the Commissioner of the State Police, the Secretary of Corrections, the Secretary of Labor and Industry, the Secretary of Aging, the Secretary of Human Services, the Secretary of General Services, the Secretary of Revenue, the Secretary of Community and Economic Development, the Secretary of Environmental Protection and the Secretary of Conservation and Natural Resources.'
+        citation: 'Administrative Code of 1929 § 207.1(d)(1)'
+      - power: 'labor-law-enforcement'
+        relevance: 1
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1929/0/0175..HTM'
+        quote: 'The Governor shall nominate in accordance with the provisions of the Constitution of the Commonwealth of Pennsylvania and, by and with the advice and consent of a majority of the members elected to the Senate appoint persons to fill the following positions: (1) The Secretary of Education, the Secretary of the Commonwealth, the Adjutant General, the Insurance Commissioner, the Secretary of Banking and Securities, the Secretary of Agriculture, the Secretary of Transportation, the Secretary of Health, the Secretary of Drug and Alcohol Programs, the Commissioner of the State Police, the Secretary of Corrections, the Secretary of Labor and Industry, the Secretary of Aging, the Secretary of Human Services, the Secretary of General Services, the Secretary of Revenue, the Secretary of Community and Economic Development, the Secretary of Environmental Protection and the Secretary of Conservation and Natural Resources.'
+        citation: 'Administrative Code of 1929 § 207.1(d)(1)'
+      - power: 'oil-gas-permits'
+        relevance: 1
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1929/0/0175..HTM'
+        quote: 'The Governor shall nominate in accordance with the provisions of the Constitution of the Commonwealth of Pennsylvania and, by and with the advice and consent of a majority of the members elected to the Senate appoint persons to fill the following positions: (1) The Secretary of Education, the Secretary of the Commonwealth, the Adjutant General, the Insurance Commissioner, the Secretary of Banking and Securities, the Secretary of Agriculture, the Secretary of Transportation, the Secretary of Health, the Secretary of Drug and Alcohol Programs, the Commissioner of the State Police, the Secretary of Corrections, the Secretary of Labor and Industry, the Secretary of Aging, the Secretary of Human Services, the Secretary of General Services, the Secretary of Revenue, the Secretary of Community and Economic Development, the Secretary of Environmental Protection and the Secretary of Conservation and Natural Resources.'
+        citation: 'Administrative Code of 1929 § 207.1(d)(1)'
+      - power: 'state-land-leasing'
+        relevance: 1
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1929/0/0175..HTM'
+        quote: 'The Governor shall nominate in accordance with the provisions of the Constitution of the Commonwealth of Pennsylvania and, by and with the advice and consent of a majority of the members elected to the Senate appoint persons to fill the following positions: (1) The Secretary of Education, the Secretary of the Commonwealth, the Adjutant General, the Insurance Commissioner, the Secretary of Banking and Securities, the Secretary of Agriculture, the Secretary of Transportation, the Secretary of Health, the Secretary of Drug and Alcohol Programs, the Commissioner of the State Police, the Secretary of Corrections, the Secretary of Labor and Industry, the Secretary of Aging, the Secretary of Human Services, the Secretary of General Services, the Secretary of Revenue, the Secretary of Community and Economic Development, the Secretary of Environmental Protection and the Secretary of Conservation and Natural Resources.'
+        citation: 'Administrative Code of 1929 § 207.1(d)(1)'
+      - power: 'election-administration'
+        relevance: 1
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1929/0/0175..HTM'
+        quote: 'The Governor shall nominate in accordance with the provisions of the Constitution of the Commonwealth of Pennsylvania and, by and with the advice and consent of a majority of the members elected to the Senate appoint persons to fill the following positions: (1) The Secretary of Education, the Secretary of the Commonwealth, the Adjutant General, the Insurance Commissioner, the Secretary of Banking and Securities, the Secretary of Agriculture, the Secretary of Transportation, the Secretary of Health, the Secretary of Drug and Alcohol Programs, the Commissioner of the State Police, the Secretary of Corrections, the Secretary of Labor and Industry, the Secretary of Aging, the Secretary of Human Services, the Secretary of General Services, the Secretary of Revenue, the Secretary of Community and Economic Development, the Secretary of Environmental Protection and the Secretary of Conservation and Natural Resources.'
+        citation: 'Administrative Code of 1929 § 207.1(d)(1)'
+      - power: 'pension-investment'
+        relevance: 1
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/71/00.059.001.000..HTM'
+        quote: 'The board shall be an independent administrative board and consist of 11 members: the State Treasurer, ex officio, the Secretary of Banking and Securities, ex officio, two Senators, two members of the House of Representatives and five members appointed by the Governor'
+        citation: '71 Pa.C.S. § 5901(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -219,7 +264,12 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'Candidates for all offices to be filled at the ensuing general election shall be nominated at the General primary.'
       citation: '25 P.S. § 2753(a) (Election Code § 603(a))'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1980/0/0164..HTM'
+        quote: 'The Attorney General shall have the power to prosecute in any county criminal court the following cases:'
+        citation: 'Commonwealth Attorneys Act § 205(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -359,7 +409,17 @@ statewide:
       source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1937/0/0320..HTM'
       quote: 'Candidates for all offices to be filled at the ensuing general election shall be nominated at the General primary.'
       citation: '25 P.S. § 2753(a) (Election Code § 603(a))'
-    powers: []
+    powers:
+      - power: 'public-fund-investment'
+        relevance: 3
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/1929/0/0176..HTM'
+        quote: 'The State Treasurer shall maintain an investment policy. The investment policy shall include provisions on general investment principles, including asset allocation, liquidity and operational cash management requirements, prohibited investment activity, investment performance review and any other item that the State Treasurer may include.'
+        citation: 'The Fiscal Code § 301.2'
+      - power: 'pension-investment'
+        relevance: 2
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/24/00.085.001.000..HTM'
+        quote: 'The board shall be an independent administrative board and shall consist of 15 members: the Secretary of Education, ex officio; the State Treasurer, ex officio;'
+        citation: '24 Pa.C.S. § 8501(a)'
     pay: null
     pay_range: null
     benefits: null
@@ -397,8 +457,19 @@ statewide:
     schedule: 'pa_pension_board'
     track_set: 'pa_pension_board'
     partisan: null
-    powers: []
-    pay: null
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/24/00.085.021.000..HTM'
+        quote: 'The members of the board shall be the trustees of the fund. Regardless of any other provision of law governing the investments of funds under the control of an administrative board of the State government, the trustees shall have exclusive control and management of the said fund and full power to invest the same'
+        citation: '24 Pa.C.S. § 8521(a)'
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/24/00.085.001.000..HTM'
+      quote: 'The members of the board who are members of the system or participants in the plan shall serve without compensation.'
+      citation: '24 Pa.C.S. § 8501(d)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -430,8 +501,19 @@ statewide:
     schedule: 'pa_pension_board'
     track_set: 'pa_pension_board'
     partisan: null
-    powers: []
-    pay: null
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/24/00.085.021.000..HTM'
+        quote: 'The members of the board shall be the trustees of the fund. Regardless of any other provision of law governing the investments of funds under the control of an administrative board of the State government, the trustees shall have exclusive control and management of the said fund and full power to invest the same'
+        citation: '24 Pa.C.S. § 8521(a)'
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/24/00.085.001.000..HTM'
+      quote: 'The members of the board who are members of the system or participants in the plan shall serve without compensation.'
+      citation: '24 Pa.C.S. § 8501(d)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -463,8 +545,19 @@ statewide:
     schedule: 'pa_pension_board'
     track_set: 'pa_pension_board'
     partisan: null
-    powers: []
-    pay: null
+    powers:
+      - power: 'pension-investment'
+        relevance: 3
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/24/00.085.021.000..HTM'
+        quote: 'The members of the board shall be the trustees of the fund. Regardless of any other provision of law governing the investments of funds under the control of an administrative board of the State government, the trustees shall have exclusive control and management of the said fund and full power to invest the same'
+        citation: '24 Pa.C.S. § 8521(a)'
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/24/00.085.001.000..HTM'
+      quote: 'The members of the board who are members of the system or participants in the plan shall serve without compensation.'
+      citation: '24 Pa.C.S. § 8501(d)'
     pay_range: null
     benefits: null
     eligibility: []
@@ -519,10 +612,30 @@ legislature:
         quote: 'Senators shall be at least 25 years of age and Representatives 21 years of age.'
         citation: 'Pa. Const. art. II, § 5'
       - kind: 'residency'
-        value: 'a citizen and inhabitant of Pennsylvania for four years and of the district for one year before the election, and a resident of the district during the term'
+        value: 'an inhabitant of Pennsylvania for the four years before the election'
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
         quote: 'They shall have been citizens and inhabitants of the State four years, and inhabitants of their respective districts one year next before their election (unless absent on the public business of the United States or of this State), and shall reside in their respective districts during their terms of service.'
         citation: 'Pa. Const. art. II, § 5'
+      - kind: 'residency'
+        value: 'an inhabitant of the district for the year before the election, and a resident of the district during the term'
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+        quote: 'They shall have been citizens and inhabitants of the State four years, and inhabitants of their respective districts one year next before their election (unless absent on the public business of the United States or of this State), and shall reside in their respective districts during their terms of service.'
+        citation: 'Pa. Const. art. II, § 5'
+      - kind: 'other'
+        value: 'a citizen of Pennsylvania for the four years before the election'
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+        quote: 'They shall have been citizens and inhabitants of the State four years, and inhabitants of their respective districts one year next before their election (unless absent on the public business of the United States or of this State), and shall reside in their respective districts during their terms of service.'
+        citation: 'Pa. Const. art. II, § 5'
+      - kind: 'other'
+        value: 'not convicted of embezzlement of public moneys, bribery, perjury or another infamous crime'
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+        quote: 'No person hereafter convicted of embezzlement of public moneys, bribery, perjury or other infamous crime, shall be eligible to the General Assembly, or capable of holding any office of trust or profit in this Commonwealth.'
+        citation: 'Pa. Const. art. II, § 7'
+      - kind: 'other'
+        value: 'not expelled from either House for corruption'
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+        quote: 'A member expelled for corruption shall not thereafter be eligible to either House'
+        citation: 'Pa. Const. art. II, § 11'
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'no member of Congress or holder of a paid office under the United States or Pennsylvania may be a member, except an attorney-at-law or a member of the National Guard or a reserve component'
@@ -568,10 +681,30 @@ legislature:
         quote: 'Senators shall be at least 25 years of age and Representatives 21 years of age.'
         citation: 'Pa. Const. art. II, § 5'
       - kind: 'residency'
-        value: 'a citizen and inhabitant of Pennsylvania for four years and of the district for one year before the election, and a resident of the district during the term'
+        value: 'an inhabitant of Pennsylvania for the four years before the election'
         source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
         quote: 'They shall have been citizens and inhabitants of the State four years, and inhabitants of their respective districts one year next before their election (unless absent on the public business of the United States or of this State), and shall reside in their respective districts during their terms of service.'
         citation: 'Pa. Const. art. II, § 5'
+      - kind: 'residency'
+        value: 'an inhabitant of the district for the year before the election, and a resident of the district during the term'
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+        quote: 'They shall have been citizens and inhabitants of the State four years, and inhabitants of their respective districts one year next before their election (unless absent on the public business of the United States or of this State), and shall reside in their respective districts during their terms of service.'
+        citation: 'Pa. Const. art. II, § 5'
+      - kind: 'other'
+        value: 'a citizen of Pennsylvania for the four years before the election'
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+        quote: 'They shall have been citizens and inhabitants of the State four years, and inhabitants of their respective districts one year next before their election (unless absent on the public business of the United States or of this State), and shall reside in their respective districts during their terms of service.'
+        citation: 'Pa. Const. art. II, § 5'
+      - kind: 'other'
+        value: 'not convicted of embezzlement of public moneys, bribery, perjury or another infamous crime'
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+        quote: 'No person hereafter convicted of embezzlement of public moneys, bribery, perjury or other infamous crime, shall be eligible to the General Assembly, or capable of holding any office of trust or profit in this Commonwealth.'
+        citation: 'Pa. Const. art. II, § 7'
+      - kind: 'other'
+        value: 'not expelled from either House for corruption'
+        source_url: 'https://www.legis.state.pa.us/WU01/LI/LI/CT/HTM/00/00.HTM'
+        quote: 'A member expelled for corruption shall not thereafter be eligible to either House'
+        citation: 'Pa. Const. art. II, § 11'
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'no member of Congress or holder of a paid office under the United States or Pennsylvania may be a member, except an attorney-at-law or a member of the National Guard or a reserve component'

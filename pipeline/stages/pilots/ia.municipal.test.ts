@@ -9,9 +9,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRulesPart } from '@citizenrun/rules';
+import { iaRules } from '@citizenrun/rules/states/ia';
 import { iaMunicipalPart } from '@citizenrun/rules/states/ia/municipal';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment, serializeTemplate } from '../../templates/fragments.ts';
+import type { OfficeEntry } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
@@ -205,5 +207,205 @@ describe('Iowa municipal family', () => {
       expect(officesOf(run, key).length, key).toBeGreaterThan(0);
     }
     expect(run.deadlines.checks.find((c) => c.name === 'rules_plausible')?.passed).toBe(true);
+  });
+});
+
+// The statute pass on the merged template (`data/templates/ia`, every family's fragment) with the
+// state's composed rules, over the same saved units. Each expected row is written by hand from the
+// cited Iowa Code sections.
+const MERGED = join(repoRoot(), 'data', 'templates', 'ia');
+const code = (section: string): string => `https://www.legis.iowa.gov/docs/code/${section}.pdf`;
+
+type PowerRow = readonly [power: string, relevance: number, sourceUrl: string];
+
+// 364.2(1): "A power of a city is vested in the city council except as otherwise provided by a state
+// law." The council's rows, each quoting the section that gives the council (or the city's governing
+// body) the matter.
+const COUNCIL_COMMON: readonly PowerRow[] = [
+  ['zoning-land-use', 3, code('414.4')],
+  ['building-energy-codes', 2, code('103A.12')],
+  ['tax-abatements', 3, code('404.2')],
+  ['property-tax-levy', 2, code('384.16')],
+  ['public-employee-bargaining', 2, code('372.13')],
+  ['water-supply-rates', 2, code('384.84')],
+  ['public-power-governance', 2, code('384.84')],
+];
+// Des Moines (population over fifteen thousand) is subject to 364.17's housing code and its rental
+// inspections; its mayor is a member of the council (council-manager-ward form, 372.7(1)), so the
+// mayor's rows are the council's.
+const DES_MOINES_BODY: readonly PowerRow[] = [
+  ['zoning-land-use', 3, code('414.4')],
+  ['building-energy-codes', 2, code('103A.12')],
+  ['rent-tenant-rules', 2, code('364.17')],
+  ['tax-abatements', 3, code('404.2')],
+  ['property-tax-levy', 2, code('384.16')],
+  ['public-employee-bargaining', 2, code('372.13')],
+  ['water-supply-rates', 2, code('384.84')],
+  ['public-power-governance', 2, code('384.84')],
+];
+// The mayor-council mayor shares the council's ordinances and resolutions through the veto (380.5)
+// and names the chief of police with the council's consent (372.4(2)).
+const MAYOR_POWERS: readonly PowerRow[] = [
+  ['zoning-land-use', 2, code('380.5')],
+  ['property-tax-levy', 2, code('380.5')],
+  ['tax-abatements', 2, code('380.5')],
+  ['public-employee-bargaining', 2, code('380.5')],
+  ['police-jail-budget', 2, code('372.4')],
+];
+const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
+  'des-moines-mayor': DES_MOINES_BODY,
+  'des-moines-council-at-large': DES_MOINES_BODY,
+  'des-moines-council-wards': DES_MOINES_BODY,
+  mayor: MAYOR_POWERS,
+  'city-council': [...COUNCIL_COMMON, ['police-jail-budget', 2, code('372.4')]],
+};
+
+describe('Iowa statute pass, municipal', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: iaRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function entry(key: string): OfficeEntry {
+    const found = merged.template.template.government_types
+      .flatMap((t) => t.offices)
+      .filter((o) => o.key === key);
+    const [only] = found;
+    if (only === undefined || found.length !== 1) {
+      throw new Error(`expected one entry ${key}, got ${String(found.length)}`);
+    }
+    return only;
+  }
+
+  function mergedOffice(jurisdictionKey: string, title: string) {
+    const found = officesOf(merged, jurisdictionKey).filter((o) => o.title === title);
+    const [only] = found;
+    if (only === undefined || found.length !== 1) {
+      throw new Error(`expected one office ${title}, got ${String(found.length)}`);
+    }
+    return only;
+  }
+
+  function powersOf(jurisdictionKey: string, title: string) {
+    const slug = mergedOffice(jurisdictionKey, title).slug;
+    return merged.expand.officePowers.filter((p) => p.office_key === slug);
+  }
+
+  const byPower = (a: PowerRow, b: PowerRow): number => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
+
+  /** The office's rows equal the expected list, and each row carries its entry's quote. */
+  function expectPowers(jurisdictionKey: string, title: string, entryKey: string): void {
+    const rows = powersOf(jurisdictionKey, title);
+    expect(
+      rows.map((p): PowerRow => [p.power_id, p.relevance, p.source_url ?? '']).sort(byPower),
+      title,
+    ).toEqual([...(STATUTE_POWERS[entryKey] ?? [])].sort(byPower));
+    const quotes = new Map(entry(entryKey).powers.map((p) => [p.power, p.quote]));
+    for (const row of rows) {
+      expect(row.quote, `${title} ${row.power_id}`).not.toBeNull();
+      expect(row.quote, `${title} ${row.power_id}`).toBe(quotes.get(row.power_id));
+    }
+  }
+
+  it('statute powers carry their quotes', () => {
+    // Every entry of the fragment carries the list above, in the fragment's own order.
+    for (const type of fragment.template.government_types) {
+      for (const o of type.offices) {
+        expect(
+          entry(o.key).powers.map((p): PowerRow => [p.power, p.relevance, p.source_url]),
+          o.key,
+        ).toEqual(STATUTE_POWERS[o.key]);
+        for (const p of entry(o.key).powers) {
+          expect(p.citation.trim(), `${o.key} ${p.power}`).not.toBe('');
+          expect(p.quote.trim(), `${o.key} ${p.power}`).not.toBe('');
+        }
+      }
+    }
+    expectPowers(ALTOONA, 'Altoona city Mayor', 'mayor');
+    expect(
+      powersOf(ALTOONA, 'Altoona city Mayor').find((p) => p.power_id === 'zoning-land-use')?.quote,
+    ).toBe(
+      'The mayor may sign, veto, or take no action on an ordinance, amendment, or resolution passed by the council.',
+    );
+    expectPowers(ALTOONA, 'Altoona city Council', 'city-council');
+    expect(
+      powersOf(ALTOONA, 'Altoona city Council').find((p) => p.power_id === 'police-jail-budget')
+        ?.quote,
+    ).toBe(
+      'However, the appointment and dismissal of the marshal or chief of police are subject to the consent of a majority of the council.',
+    );
+    expectPowers(DES_MOINES, 'Des Moines city Mayor', 'des-moines-mayor');
+    expectPowers(DES_MOINES, 'Des Moines city Council, At Large', 'des-moines-council-at-large');
+    for (let n = 1; n <= 4; n += 1) {
+      expectPowers(
+        DES_MOINES,
+        `Des Moines city Council, Ward ${String(n)}`,
+        'des-moines-council-wards',
+      );
+    }
+    expect(
+      powersOf(DES_MOINES, 'Des Moines city Council, Ward 2').find(
+        (p) => p.power_id === 'zoning-land-use',
+      )?.quote,
+    ).toBe(
+      'The council of the city shall provide for the manner in which the regulations and restrictions and the boundaries of the districts shall be determined, established, and enforced, and from time to time amended, supplemented, or changed.',
+    );
+  });
+
+  it("the statute's list replaces the national defaults", () => {
+    // 364.3(9) forbids a city to limit rent, 364.3(12) to set wage, leave or benefit terms, and the
+    // utilities commission, not the city, sets regulated utilities' rates: those defaults are gone,
+    // and no row of the family is unquoted.
+    const mayor = powersOf(ALTOONA, 'Altoona city Mayor');
+    expect(mayor.find((p) => p.power_id === 'rent-tenant-rules')).toBeUndefined();
+    expect(mayor.find((p) => p.power_id === 'zoning-land-use')?.relevance).toBe(2);
+    const council = powersOf(ALTOONA, 'Altoona city Council');
+    for (const dropped of [
+      'rent-tenant-rules',
+      'utility-rates',
+      'local-wage-labor-standards',
+      'local-campaign-finance',
+      'public-health-programs',
+      'local-transport-funding',
+    ]) {
+      expect(
+        council.find((p) => p.power_id === dropped),
+        dropped,
+      ).toBeUndefined();
+    }
+    expect(council.find((p) => p.power_id === 'tax-abatements')?.relevance).toBe(3);
+    const desMoines = powersOf(DES_MOINES, 'Des Moines city Council, At Large');
+    expect(desMoines.find((p) => p.power_id === 'rent-tenant-rules')?.relevance).toBe(2);
+    expect(desMoines.find((p) => p.power_id === 'police-jail-budget')).toBeUndefined();
+    for (const key of [DES_MOINES, ALTOONA]) {
+      for (const o of officesOf(merged, key)) {
+        if (o.office_type_id !== 'mayor' && o.office_type_id !== 'city-council') {
+          continue;
+        }
+        expect(
+          merged.expand.officePowers.filter((p) => p.office_key === o.slug && p.quote === null),
+          o.title,
+        ).toEqual([]);
+      }
+    }
+  });
+
+  it('terms start as the law says: no city entry states a fixed day', () => {
+    // 376.2(1): "Terms of city officers begin and end at noon on the first day in January which is
+    // not a Sunday or legal holiday, following a regular city election." January 1 is a legal
+    // holiday (1C.1), so the day is January 2, or January 3 when January 2 is a Sunday (as in
+    // 2028): neither a fixed day nor an nth weekday, so no entry of this family carries a term
+    // start.
+    for (const key of Object.keys(STATUTE_POWERS)) {
+      expect(entry(key).term_start, key).toBeNull();
+    }
+    expect(mergedOffice(ALTOONA, 'Altoona city Mayor').term_years).toBe(2);
   });
 });

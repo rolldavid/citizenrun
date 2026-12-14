@@ -10,7 +10,14 @@ import {
   quietLog,
 } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import { captureLogger } from '../../testing/capture-log.ts';
-import { affiliatedCommitteeNames, committeesUrl, filingsUrl, listF3xFilings } from './openfec.ts';
+import {
+  affiliatedCommitteeNames,
+  committeesUrl,
+  filingsUrl,
+  leadershipCommitteesUrl,
+  leadershipSponsors,
+  listF3xFilings,
+} from './openfec.ts';
 
 const DIR = join(import.meta.dirname, '__fixtures__');
 const ENTITY_FIXTURES = join(import.meta.dirname, '..', '..', 'money', '__fixtures__', 'entities');
@@ -260,5 +267,106 @@ describe('affiliatedCommitteeNames', () => {
     ).toBe(true);
     expect(await affiliatedCommitteeNames(ctx, ids(3))).toEqual({ skipped: 'rate_limited' });
     expect(transport.pages('api.open.fec.gov')).toHaveLength(sent.length);
+  });
+});
+
+describe('leadershipSponsors', () => {
+  async function leadershipPage(n: number): Promise<string> {
+    return readFile(join(DIR, `zz-openfec-leadership-p${String(n)}.json`), 'utf8');
+  }
+
+  function keyed(
+    fetcher: Parameters<typeof fixtureContext>[0]['fetcher'],
+    bucket: Parameters<typeof fixtureContext>[0]['bucket'],
+    log = quietLog(),
+  ) {
+    return createRunContext({
+      env: { ...FIXTURE_ENV, FEC_API_KEY: KEY },
+      now: NOW,
+      bucket,
+      fetcher,
+      log,
+    });
+  }
+
+  it('with no key leadershipSponsors makes no request and returns no_key', async () => {
+    const { fetcher, transport, bucket } = await makeFetcher({
+      handler: () => ({ status: 200, body: '{}' }),
+    });
+    const ctx = fixtureContext({ bucket, fetcher, now: NOW });
+    expect(await leadershipSponsors(ctx, 2026)).toEqual({ skipped: 'no_key' });
+    expect(transport.requests).toEqual([]);
+  });
+
+  it('two pages are read and sponsor_candidate_ids are returned per committee', async () => {
+    const pages = [await leadershipPage(1), await leadershipPage(2)];
+    const { fetcher, transport, bucket } = await makeFetcher({
+      handler: (_req, url) =>
+        url.pathname === '/robots.txt'
+          ? robotsAnswer(url)
+          : {
+              status: 200,
+              headers: { 'content-type': 'application/json' },
+              body: pages[Number(url.searchParams.get('page')) - 1] ?? '{}',
+            },
+    });
+    const sponsors = await leadershipSponsors(keyed(fetcher, bucket), 2026);
+    expect(sponsors).toEqual(
+      new Map([
+        ['C99999102', ['S6ZZ00002']],
+        // An empty list is kept as empty: it is no evidence.
+        ['C99999104', []],
+        // A value that is not a candidate id is dropped.
+        ['C99999109', ['H6ZZ00099']],
+        ['C99999103', []],
+        ['C99999107', ['S6ZZ00002']],
+      ]),
+    );
+    expect(transport.pages('api.open.fec.gov').map((req) => req.url)).toEqual([
+      leadershipCommitteesUrl(2026, 1),
+      leadershipCommitteesUrl(2026, 2),
+    ]);
+    expect(leadershipCommitteesUrl(2026, 1)).toBe(
+      'https://api.open.fec.gov/v1/committees/?designation=D&cycle=2026&per_page=100&page=1',
+    );
+  });
+
+  it('the key travels in X-Api-Key and never in the URL', async () => {
+    const body = await leadershipPage(2);
+    expect(body).not.toContain(KEY);
+    const { log, lines } = captureLogger();
+    const { fetcher, transport, bucket } = await makeFetcher({
+      log,
+      handler: (_req, url) =>
+        url.pathname === '/robots.txt'
+          ? robotsAnswer(url)
+          : { status: 200, headers: { 'content-type': 'application/json' }, body },
+    });
+    await leadershipSponsors(keyed(fetcher, bucket, log), 2022);
+    const requests = transport.pages('api.open.fec.gov');
+    expect(requests.length).toBe(2);
+    for (const req of requests) {
+      expect(req.url).not.toContain('api_key');
+      expect(req.url).not.toContain(KEY);
+      expect(req.headers['X-Api-Key']).toBe(KEY);
+    }
+    expect(lines.map((line) => line.raw).join('\n')).not.toContain(KEY);
+  });
+
+  it('a 429 returns rate_limited and later calls are not made', async () => {
+    const { fetcher, transport, bucket } = await makeFetcher({
+      handler: (_req, url) =>
+        url.pathname === '/robots.txt'
+          ? robotsAnswer(url)
+          : { status: 429, body: 'OVER_RATE_LIMIT' },
+    });
+    const ctx = keyed(fetcher, bucket);
+    expect(await leadershipSponsors(ctx, 2026)).toEqual({ skipped: 'rate_limited' });
+    const sent = transport.pages('api.open.fec.gov').length;
+    expect(sent).toBeGreaterThan(0);
+    expect(await leadershipSponsors(ctx, 2024)).toEqual({ skipped: 'rate_limited' });
+    // The run's other OpenFEC lookups stop too.
+    expect(await affiliatedCommitteeNames(ctx, ['C99999102'])).toEqual({ skipped: 'rate_limited' });
+    expect(transport.pages('api.open.fec.gov')).toHaveLength(sent);
   });
 });

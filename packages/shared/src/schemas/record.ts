@@ -1,7 +1,17 @@
 import { z } from 'zod';
 import { RecordTargetTypeSchema } from '../bundle/kinds-common.ts';
+import {
+  COMMITTEE_CHAMBERS,
+  COMMITTEE_ROLES,
+  COMMITTEE_SIDES,
+} from '../bundle/records-service-schemas.ts';
 import { FUNDING_TEMPLATE_IDS, RECORD_TEMPLATE_IDS } from '../record/templates.ts';
 import { ISSUE_IDS } from '../design/issues.ts';
+import {
+  AGREEMENT_287G_MODELS,
+  EXECUTIVE_ACTION_KINDS,
+  EXECUTIVE_HOLDER_BASES,
+} from '../bundle/records-executive-schemas.ts';
 import { codePointCount } from '../policy/code-points.ts';
 import {
   CLAIM_CATEGORIES,
@@ -283,6 +293,7 @@ export const OverrideValueSchema = z
     }),
     z.strictObject({ targetType: z.literal('member_vote'), action: z.literal('withdraw') }),
     z.strictObject({ targetType: z.literal('person_quote'), action: z.literal('withdraw') }),
+    z.strictObject({ targetType: z.literal('person_document'), action: z.literal('withdraw') }),
     z.strictObject({ targetType: z.literal('topic_line'), action: z.literal('under_review') }),
     z.strictObject({ targetType: z.literal('entity_topic_link'), action: z.literal('withdraw') }),
   ])
@@ -327,6 +338,150 @@ export type PersonQuote = z.infer<typeof PersonQuoteSchema>;
 
 export const PersonQuotePageSchema = pageSchema(PersonQuoteSchema, 'PersonQuotePage');
 export type PersonQuotePage = z.infer<typeof PersonQuotePageSchema>;
+
+/** The two families of a person's documents (T-person_documents `family`). */
+export const PersonDocumentFamilySchema = z
+  .enum(['financial_disclosure', 'ethics'])
+  .meta({ id: 'PersonDocumentFamily' });
+export type PersonDocumentFamily = z.infer<typeof PersonDocumentFamilySchema>;
+
+/**
+ * An official document about a person (E-REC-11): a financial disclosure filing (a link) or an
+ * ethics document (a link with the document's own sentence naming the person). Every text is the
+ * source's own, verbatim; nothing here is a score, a count or a model's sentence (D-942).
+ */
+export const PersonDocumentSchema = z
+  .object({
+    key: z.string().min(1).max(200),
+    family: PersonDocumentFamilySchema,
+    kind: z.string().min(1).max(60),
+    publisher: z.object({ sourceId: z.string().min(1).max(100), name: z.string().min(1).max(400) }),
+    title: z.string().min(1).max(400),
+    quote: z.string().min(1).max(600).nullable(),
+    year: z.number().int().nullable(),
+    date: DateSchema.nullable(),
+    disposition: z.string().min(1).max(200).nullable(),
+    documentUrl: z.url().startsWith('https://'),
+    sourceUrl: z.url().startsWith('https://'),
+    checkedAt: InstantSchema,
+    underReview: z.boolean(),
+    reportTarget: ReportTargetSchema,
+  })
+  .meta({ id: 'PersonDocument' });
+export type PersonDocument = z.infer<typeof PersonDocumentSchema>;
+
+/** A person's documents by family, newest first in each, and the newest check (E-REC-11). */
+export const PersonDocumentsSchema = z
+  .object({
+    personId: z.uuid(),
+    financialDisclosures: z.array(PersonDocumentSchema),
+    ethics: z.array(PersonDocumentSchema),
+    asOf: InstantSchema.nullable(),
+  })
+  .meta({ id: 'PersonDocuments' });
+export type PersonDocuments = z.infer<typeof PersonDocumentsSchema>;
+
+const CommitteeKeyTextSchema = z.string().min(1).max(200);
+const HttpsUrlSchema = z.url().startsWith('https://');
+
+/**
+ * A person's seat on a legislative committee or subcommittee: the committee's name as its source
+ * writes it, the seat's role, side and rank, and every source that lists the seat. A seat a second
+ * source disagrees on is sent with `conflict` true and both sources (D-944).
+ */
+export const CommitteeSeatViewSchema = z
+  .strictObject({
+    committeeKey: CommitteeKeyTextSchema,
+    scope: z.string().regex(/^(US|[A-Z]{2})$/),
+    chamber: z.enum(COMMITTEE_CHAMBERS),
+    name: z.string().min(1).max(300),
+    parent: z
+      .strictObject({ committeeKey: CommitteeKeyTextSchema, name: z.string().min(1).max(300) })
+      .nullable(),
+    role: z.enum(COMMITTEE_ROLES),
+    roleAsWritten: z.string().min(1).max(120).nullable(),
+    side: z.enum(COMMITTEE_SIDES).nullable(),
+    rank: z.number().int().min(1).nullable(),
+    url: HttpsUrlSchema.nullable(),
+    sources: z.array(z.strictObject({ sourceId: z.string().min(1).max(60), url: HttpsUrlSchema })),
+    conflict: z.boolean(),
+    checkedAt: InstantSchema,
+  })
+  .meta({ id: 'CommitteeSeatView' });
+export type CommitteeSeatView = z.infer<typeof CommitteeSeatViewSchema>;
+
+/**
+ * A member's attendance in one body and period (D-942): roll calls held during the member's
+ * service, those with a recorded row, present and missed, and excused where the source records it.
+ */
+export const AttendancePeriodSchema = z
+  .strictObject({
+    bodyKey: z.string().min(1).max(80),
+    bodyName: z.string().min(1).max(300),
+    period: z.discriminatedUnion('kind', [
+      z.strictObject({ kind: z.literal('congress'), congress: z.number().int().min(1).max(999) }),
+      z.strictObject({ kind: z.literal('session'), session: z.string().min(1).max(60) }),
+      z.strictObject({ kind: z.literal('term') }),
+    ]),
+    from: DateSchema,
+    to: DateSchema,
+    rollCallsHeld: CountSchema,
+    recorded: CountSchema,
+    present: CountSchema,
+    missed: CountSchema,
+    excused: CountSchema.nullable(),
+    complete: z.boolean(),
+    sourceUrl: HttpsUrlSchema,
+    asOf: DateSchema,
+  })
+  .meta({ id: 'AttendancePeriod' });
+export type AttendancePeriod = z.infer<typeof AttendancePeriodSchema>;
+
+/** A person's committee seats and attendance per body and period (`GET /v1/people/:id/service`). */
+export const PersonServiceSchema = z
+  .strictObject({
+    personId: z.uuid(),
+    committees: z.array(CommitteeSeatViewSchema),
+    attendance: z.array(AttendancePeriodSchema),
+  })
+  .meta({ id: 'PersonService' });
+export type PersonService = z.infer<typeof PersonServiceSchema>;
+
+/**
+ * One executive act of an office (E-REC-12, E-REC-13): a bill signed or vetoed, an order, a
+ * tie-breaking vote, a 287(g) agreement or a mayoral veto, in the source's own words, with the
+ * holder on its date when the officeholder rows place one there (`person` null otherwise). A fact
+ * with its source, never a count, a score or a direction (D-943).
+ */
+export const ExecutiveActionRowSchema = z
+  .object({
+    key: z.string(),
+    kind: z.enum(EXECUTIVE_ACTION_KINDS),
+    scope: z.string(),
+    office: z.object({ id: z.uuid(), title: z.string() }),
+    person: z.object({ id: z.uuid(), name: z.string() }).nullable(),
+    holderBasis: z.enum(EXECUTIVE_HOLDER_BASES).nullable(),
+    holderConflict: z.boolean(),
+    date: DateSchema,
+    actionText: z.string(),
+    identifier: z.string().nullable(),
+    title: z.string(),
+    number: z.string().nullable(),
+    agreementModel: z.enum(AGREEMENT_287G_MODELS).nullable(),
+    measure: z.object({ key: z.string(), slug: z.string() }).nullable(),
+    links: z.array(
+      z.object({ kind: z.enum(['source', 'document']), url: z.string(), host: z.string() }),
+    ),
+    checkedAt: InstantSchema,
+  })
+  .meta({ id: 'ExecutiveActionRow' });
+export type ExecutiveActionRow = z.infer<typeof ExecutiveActionRowSchema>;
+
+export const ExecutiveActionRowPageSchema = pageSchema(
+  ExecutiveActionRowSchema,
+  'ExecutiveActionRowPage',
+);
+export type ExecutiveActionRowPage = z.infer<typeof ExecutiveActionRowPageSchema>;
 
 /** The claimed owner's reply on one topic, plain text. */
 export const PersonReplySchema = z
@@ -738,6 +893,18 @@ export const PersonQuotesQuerySchema = z.object({
   limit: RecordLimitSchema,
 });
 export type PersonQuotesQuery = z.infer<typeof PersonQuotesQuerySchema>;
+
+/** The path of `GET /v1/offices/:id/executive-actions` (E-REC-13): the office's uuid. */
+export const OfficeExecutiveActionsParamsSchema = z.object({ id: z.uuid() });
+export type OfficeExecutiveActionsParams = z.infer<typeof OfficeExecutiveActionsParamsSchema>;
+
+/** The query of E-REC-12 and E-REC-13: one kind or every kind, newest first, paged. */
+export const ExecutiveActionsQuerySchema = z.object({
+  kind: z.enum(EXECUTIVE_ACTION_KINDS).optional(),
+  cursor: z.string().max(512).optional(),
+  limit: RecordLimitSchema,
+});
+export type ExecutiveActionsQuery = z.infer<typeof ExecutiveActionsQuerySchema>;
 
 export const PersonReplyParamsSchema = z.object({ id: z.uuid(), issueId: IssueIdParamSchema });
 export type PersonReplyParams = z.infer<typeof PersonReplyParamsSchema>;

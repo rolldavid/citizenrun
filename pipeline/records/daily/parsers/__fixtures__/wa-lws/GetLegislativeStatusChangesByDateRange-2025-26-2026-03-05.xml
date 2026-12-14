@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ArrayOfLegislativeStatus xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://WSLWebServices.leg.wa.gov/">
+  <LegislativeStatus>
+    <BillId>ESHB 1155</BillId>
+    <HistoryLine>Committee amendment(s) adopted as amended.</HistoryLine>
+    <ActionDate>2026-03-05T00:00:00</ActionDate>
+    <AmendedByOppositeBody>true</AmendedByOppositeBody>
+    <PartialVeto>false</PartialVeto>
+    <Veto>false</Veto>
+    <AmendmentsExist>true</AmendmentsExist>
+    <Status>C 149 L 26     </Status>
+  </LegislativeStatus>
+  <LegislativeStatus>
+    <BillId>ESHB 1155</BillId>
+    <HistoryLine>Rules suspended.  Placed on Third Reading.</HistoryLine>
+    <ActionDate>2026-03-05T00:00:00</ActionDate>
+    <AmendedByOppositeBody>true</AmendedByOppositeBody>
+    <PartialVeto>false</PartialVeto>
+    <Veto>false</Veto>
+    <AmendmentsExist>true</AmendmentsExist>
+    <Status>C 149 L 26     </Status>
+  </LegislativeStatus>
+  <LegislativeStatus>
+    <BillId>ESHB 1155</BillId>
+    <HistoryLine>Third reading, passed; yeas, 30; nays, 19; absent, 0; excused, 0.</HistoryLine>
+    <ActionDate>2026-03-05T00:00:00</ActionDate>
+    <AmendedByOppositeBody>true</AmendedByOppositeBody>
+    <PartialVeto>false</PartialVeto>
+    <Veto>false</Veto>
+    <AmendmentsExist>true</AmendmentsExist>
+    <Status>C 149 L 26     </Status>
+  </LegislativeStatus>
+  <LegislativeStatus>
+    <BillId>ESHB 1795</BillId>
+    <HistoryLine>Committee amendment(s) adopted as amended.</HistoryLine>
+    <ActionDate>2026-03-05T00:00:00</ActionDate>
+    <AmendedByOppositeBody>true</AmendedByOppositeBody>
+    <PartialVeto>false</PartialVeto>
+    <Veto>false</Veto>
+    <AmendmentsExist>true</AmendmentsExist>
+    <Status>C 169 L 26     </Status>
+  </LegislativeStatus>
+  <LegislativeStatus>
+    <BillId>ESHB 1795</BillId>
+    <HistoryLine>Rules suspended.  Placed on Third Reading.</HistoryLine>
+    <ActionDate>2026-03-05T00:00:00</ActionDate>
+    <AmendedByOppositeBody>true</AmendedByOppositeBody>
+    <PartialVeto>false</PartialVeto>
+    <Veto>false</Veto>
+    <AmendmentsExist>true</AmendmentsExist>
+    <Status>C 169 L 26     </Status>
+  </LegislativeStatus>
+  <LegislativeStatus>
+    <BillId>ESHB 1795</BillId>
+    <HistoryLine>Third reading, passed; yeas, 28; nays, 20; absent, 0; excused, 1.</HistoryLine>
+    <ActionDate>2026-03-05T00:00:00</ActionDate>
+    <AmendedByOppositeBody>true</AmendedByOppositeBody>
+    <PartialVeto>false</PartialVeto>
+    <Veto>false</Veto>
+    <AmendmentsExist>true</AmendmentsExist>
+    <Status>C 169 L 26     </Status>
+  </LegislativeStatus>
+  <LegislativeStatus>
+    <BillId>HB 1796</BillId>
+    <HistoryLine>Committee amendment(s) adopted with no other amendments.</HistoryLine>
+    <ActionDate>2026-03-05T00:00:00</ActionDate>
+    <AmendedByOppositeBody>true</AmendedByOppositeBody>
+    <PartialVeto>false</PartialVeto>
+    <Veto>false</Veto>
+    <AmendmentsExist>true</AmendmentsExist>
+    <Status>C 170 L 26     </Status>
+  </LegislativeStatus>
+  <LegislativeStatus>
+    <BillId>HB 1796</BillId>
+    <HistoryLine>Rules suspended.  Placed on Third Reading.</HistoryLine>
+    <ActionDate>2026-03-05T00:00:00</ActionDate>
+    <AmendedByOppositeBody>true</AmendedByOppositeBody>
+    <PartialVeto>false</PartialVeto>
+    <Veto>false</Veto>
+    <AmendmentsExist>true</AmendmentsExist>
+    <Status>C 170 L 26     </Status>
+  </LegislativeStatus>
+  <LegislativeStatus>
+    <BillId>HB 1796</BillId>
+    <HistoryLine>Third reading, passed; yeas, 30; nays, 18; absent, 0; excused, 1.</HistoryLine>
+    <ActionDate>2026-03-05T00:00:00</ActionDate>
+    <AmendedByOppositeBody>true</AmendedByOppositeBody>
+    <PartialVeto>false</PartialVeto>
+    <Veto>false</Veto>
+    <AmendmentsExist>true</AmendmentsExist>
+    <Status>C 170 L 26     </Status>
+  </LegislativeStatus>
+  <LegislativeStatus>
+    <BillId>SB 6134</BillId>
+    <HistoryLine>Third reading, passed; yeas, 94; nays, 0; absent, 0; excused, 4.</HistoryLine>
+    <ActionDate>2026-03-04T00:00:00</ActionDate>
+    <AmendedByOppositeBody>false</AmendedByOppositeBody>
+    <PartialVeto>false</PartialVeto>
+    <Veto>false</Veto>
+    <AmendmentsExist>false</AmendmentsExist>
+    <Status>C 161 L 26     </Status>
+  </LegislativeStatus>
+</ArrayOfLegislativeStatus>

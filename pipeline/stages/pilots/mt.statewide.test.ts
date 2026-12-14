@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { mtRules } from '@citizenrun/rules/states/mt';
 import { mtHolidays } from '@citizenrun/rules/states/mt/holidays';
 import { mtStatewidePart } from '@citizenrun/rules/states/mt/statewide';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -15,6 +16,7 @@ import { checkFragment } from '../../templates/fragments.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
+import { chamberEligibility } from '../expand/eligibility.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
@@ -359,5 +361,242 @@ describe('MT statewide family', () => {
       ['independent', null, '2028-06-05', null, '2028-05-30'],
       ['write_in', null, '2028-08-09', '17:00', null],
     ]);
+  });
+});
+
+// The statute pass (D-941, D-942) on the merged template, the folder data/templates/mt/, with the
+// registered module, over the same saved state unit. Every expected value is written by hand from
+// the cited sections. The expansion writes an office's power rows in power id order.
+const MERGED = join(repoRoot(), 'data', 'templates', 'mt');
+const MCA = 'https://mca.legmt.gov/bills/mca/';
+const ART_V_4 = `${MCA}title_0000/article_0050/part_0010/section_0040/0000-0050-0010-0040.html`;
+const ART_V_9 = `${MCA}title_0000/article_0050/part_0010/section_0090/0000-0050-0010-0090.html`;
+const ART_IV_4 = `${MCA}title_0000/article_0040/part_0010/section_0040/0000-0040-0010-0040.html`;
+const ART_X_4 = `${MCA}title_0000/article_0100/part_0010/section_0040/0000-0100-0010-0040.html`;
+const FIRST_MONDAY_OF_JANUARY_NEXT = {
+  month: 1,
+  day: null,
+  nth_weekday: { n: 1, weekday: 'mon' },
+  year_offset: 1,
+};
+
+describe('Montana statute pass, statewide', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: mtRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function mergedOffice(title: string) {
+    const found = officesOf(merged, STATE).filter((o) => o.title === title);
+    expect(found, title).toHaveLength(1);
+    const [only] = found;
+    if (only === undefined) {
+      throw new Error(`no office ${title}`);
+    }
+    return only;
+  }
+
+  function powersOf(title: string) {
+    const slug = mergedOffice(title).slug;
+    return merged.expand.officePowers.filter((p) => p.office_key === slug);
+  }
+
+  function summary(title: string) {
+    return powersOf(title).map((p) => [p.power_id, p.relevance, p.source_url]);
+  }
+
+  function mergedEntry(key: string) {
+    const found = merged.template.template.statewide.filter((e) => e.key === key);
+    expect(found, key).toHaveLength(1);
+    const [only] = found;
+    if (only === undefined) {
+      throw new Error(`no entry ${key}`);
+    }
+    return only;
+  }
+
+  it('statute powers carry their quotes', () => {
+    // Mont. Const. art. VI, § 10 (the veto), art. X, § 4 (the land board) and § 9(3)(b) (the board
+    // of public education); MCA 2-15-1808(3), 2-15-124(2) and 13-37-102(1) (the boards and the
+    // commissioner the governor appoints).
+    expect(summary('Governor of Montana')).toEqual([
+      [
+        'election-rules-enforcement',
+        1,
+        `${MCA}title_0130/chapter_0370/part_0010/section_0020/0130-0370-0010-0020.html`,
+      ],
+      [
+        'oil-gas-permits',
+        1,
+        `${MCA}title_0020/chapter_0150/part_0010/section_0240/0020-0150-0010-0240.html`,
+      ],
+      [
+        'pension-investment',
+        1,
+        `${MCA}title_0020/chapter_0150/part_0180/section_0080/0020-0150-0180-0080.html`,
+      ],
+      [
+        'public-fund-investment',
+        1,
+        `${MCA}title_0020/chapter_0150/part_0180/section_0080/0020-0150-0180-0080.html`,
+      ],
+      [
+        'state-education-policy',
+        1,
+        `${MCA}title_0000/article_0100/part_0010/section_0090/0000-0100-0010-0090.html`,
+      ],
+      ['state-land-leasing', 2, ART_X_4],
+      [
+        'state-legislation',
+        2,
+        `${MCA}title_0000/article_0060/part_0010/section_0100/0000-0060-0010-0100.html`,
+      ],
+    ]);
+    expect(
+      powersOf('Governor of Montana').find((p) => p.power_id === 'state-legislation')?.quote,
+    ).toBe(
+      'If he does not sign or veto the bill within 10 days after its delivery to him, it shall become law. The governor shall return a vetoed bill to the legislature with a statement of his reasons therefor.',
+    );
+    // 13-1-201 and 13-1-202(3): the chief election officer, whose directives the county election
+    // administrators follow; campaign finance is the commissioner of political practices' (chapter 37).
+    expect(summary('Montana Secretary of State')).toEqual([
+      [
+        'election-administration',
+        2,
+        `${MCA}title_0130/chapter_0010/part_0020/section_0010/0130-0010-0020-0010.html`,
+      ],
+      [
+        'election-rules-enforcement',
+        2,
+        `${MCA}title_0130/chapter_0010/part_0020/section_0020/0130-0010-0020-0020.html`,
+      ],
+      ['state-land-leasing', 2, ART_X_4],
+    ]);
+    // 2-15-501(5): the attorney general may order a county attorney to prosecute.
+    expect(summary('Attorney General of Montana')).toEqual([
+      [
+        'charging-decisions',
+        2,
+        `${MCA}title_0020/chapter_0150/part_0050/section_0010/0020-0150-0050-0010.html`,
+      ],
+      ['state-land-leasing', 2, ART_X_4],
+    ]);
+    // 33-16-211: the auditor, ex officio commissioner of insurance (2-15-1903), may prohibit a rate.
+    expect(summary('Montana State Auditor')).toEqual([
+      [
+        'insurance-rate-review',
+        2,
+        `${MCA}title_0330/chapter_0160/part_0020/section_0110/0330-0160-0020-0110.html`,
+      ],
+      ['state-land-leasing', 2, ART_X_4],
+    ]);
+    expect(
+      powersOf('Montana State Auditor').find((p) => p.power_id === 'state-land-leasing')?.quote,
+    ).toBe(
+      'The governor, superintendent of public instruction, auditor, secretary of state, and attorney general constitute the board of land commissioners. It has the authority to direct, control, lease, exchange, and sell school lands and lands which have been or may be granted for the support and benefit of the various state educational institutions, under such regulations and restrictions as may be provided by law.',
+    );
+    // 69-3-330(1) and 69-8-421(6)(a), for every district; the large-load default is not carried.
+    for (const n of [1, 2, 3, 4, 5]) {
+      const title = `${COMMISSIONER} ${String(n)}`;
+      const rows = powersOf(title);
+      expect(
+        rows.map((p) => [p.power_id, p.relevance, p.source_url]),
+        title,
+      ).toEqual([
+        [
+          'utility-rates',
+          3,
+          `${MCA}title_0690/chapter_0030/part_0030/section_0300/0690-0030-0030-0300.html`,
+        ],
+        [
+          'utility-resource-plans',
+          3,
+          `${MCA}title_0690/chapter_0080/part_0040/section_0210/0690-0080-0040-0210.html`,
+        ],
+      ]);
+      expect(rows[1]?.quote, title).toBe(
+        'The commission may approve or deny, in whole or in part, an application for approval of an electricity supply resource.',
+      );
+    }
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The lieutenant governor (art. VI, § 4(2): duties provided by law and delegated) and the clerk
+    // of the supreme court have no power of the list, and their type has no default.
+    expect(powersOf('Lieutenant Governor of Montana')).toEqual([]);
+    expect(powersOf('Clerk of the Montana Supreme Court')).toEqual([]);
+  });
+
+  it("legislators carry the constitution's qualifications", () => {
+    // Art. V, § 4 (a year in the state, six months in the county or district), art. IV, § 4 (a
+    // qualified elector, the state's common row) and art. V, § 9 (no other office).
+    const expected = [
+      [
+        'residency',
+        'resident of Montana for at least one year before the general election',
+        ART_V_4,
+      ],
+      [
+        'residency',
+        'resident of the county, or of the district when it spans more than one county, for six months before the general election',
+        ART_V_4,
+      ],
+      ['registered_voter', 'qualified elector', ART_IV_4],
+      [
+        'outside_employment_ban',
+        'may not hold an office under the United States or Montana (other than notary public or the militia) or be a member of Congress while a member',
+        ART_V_9,
+      ],
+    ];
+    for (const type of ['state-senate', 'state-house']) {
+      expect(
+        chamberEligibility(merged.template, type, `state:MT|${type}`)?.map((e) => [
+          e.kind,
+          e.value,
+          e.source_url,
+        ]),
+        type,
+      ).toEqual(expected);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // MCA 5-2-102 for both chambers; art. VI, § 1(2) for the executive officers; 69-1-105(1) for
+    // the commissioners; 3-2-401 for the clerk: the first Monday of January after the election.
+    const { template } = merged.template;
+    expect(template.legislature.map((c) => [c.office_type, c.term_start?.value])).toEqual([
+      ['state-senate', FIRST_MONDAY_OF_JANUARY_NEXT],
+      ['state-house', FIRST_MONDAY_OF_JANUARY_NEXT],
+    ]);
+    expect(template.legislature[0]?.term_start?.citation).toBe('MCA 5-2-102');
+    expect(template.legislature[0]?.term_start?.quote).toBe(
+      'The term of service begins on the first Monday of January following the election.',
+    );
+    for (const key of [
+      'governor',
+      'lieutenant-governor',
+      'secretary-of-state',
+      'attorney-general',
+      'state-auditor',
+    ]) {
+      const entry = mergedEntry(key);
+      expect(entry.term_start?.value, key).toEqual(FIRST_MONDAY_OF_JANUARY_NEXT);
+      expect(entry.term_start?.citation, key).toBe('Mont. Const. art. VI, § 1(2)');
+    }
+    for (const n of [1, 2, 3, 4, 5]) {
+      const entry = mergedEntry(`public-service-commissioner-district-${String(n)}`);
+      expect(entry.term_start?.value).toEqual(FIRST_MONDAY_OF_JANUARY_NEXT);
+      expect(entry.term_start?.citation).toBe('MCA 69-1-105(1)');
+    }
+    const clerk = mergedEntry('clerk-of-the-supreme-court');
+    expect(clerk.term_start?.value).toEqual(FIRST_MONDAY_OF_JANUARY_NEXT);
+    expect(clerk.term_start?.citation).toBe('MCA 3-2-401');
   });
 });

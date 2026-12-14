@@ -1,0 +1,71 @@
+# DATA-rubric
+issue: water-land
+version: '2026.1'
+topic_name: Land and water
+topic_name_es: null
+families:
+  - id: water-land.land-water-protection
+    topic_name: Land and water protection
+    effect_phrase: protect land or water from development or extraction
+    reverse_phrase: open protected land or water to development or extraction
+    outcome_name: protections for land and water
+    topic_name_es: null
+    effect_phrase_es: null
+    reverse_phrase_es: null
+    outcome_name_es: null
+    exclusions:
+      - 'Not: hunting, fishing or recreation rules alone; water projects and dams; greenhouse-gas limits; censures; Senate confirmation procedure'
+    country: null
+    audit_full: false
+    sort: 1
+    version: '2026.1'
+    examples:
+      counted:
+        - congress:119:hjres:140
+        - congress:118:hjres:27
+      not_counted:
+        - congress:119:hjres:60
+  - id: water-land.water-allocations
+    topic_name: Water rights for large users
+    effect_phrase: grant water rights or water allocations to large users
+    reverse_phrase: cut or cancel water rights or water allocations held by large users
+    outcome_name: water rights and allocations for large users
+    topic_name_es: null
+    effect_phrase_es: null
+    reverse_phrase_es: null
+    outcome_name_es: null
+    exclusions:
+      - 'Not: water projects granting no water right; drinking water quality; river or wetland protection; censures; Senate confirmation procedure'
+    country: null
+    audit_full: false
+    sort: 2
+    version: '2026.1'
+    examples:
+      counted: []
+      not_counted:
+        - congress:118:hr:8812
+money:
+  subject: The protection of land and water from development or extraction, and water rights and allocations for large users
+  scan_terms:
+    - WATER
+    - LAND
+    - LANDS
+    - CONSERVATION
+    - ENVIRONMENT
+    - ENVIRONMENTAL
+    - WILDLIFE
+    - WILDERNESS
+    - FOREST
+    - FORESTS
+    - TIMBER
+    - MINING
+    - MINERS
+    - IRRIGATION
+    - RANCHERS
+    - DRILLING
+  exclusions:
+    - LAND O LAKES
+    - LAND TITLE
+    - BLUE WATER AUTONOMY
+    - ENVIRONMENTAL CONSULTANTS
+  approved_on: null

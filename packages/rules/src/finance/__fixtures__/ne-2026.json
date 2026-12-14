@@ -1,0 +1,17 @@
+{
+  "jurisdiction": "NE",
+  "cycle": 2026,
+  "calendar": "refused",
+  "sources": [
+    {
+      "id": "statute",
+      "title": "Neb. Rev. Stat. § 49-1459",
+      "url": "https://nebraskalegislature.gov/laws/statutes.php?statute=49-1459",
+      "retrievedOn": "2026-12-09",
+      "sha256": "01876bc8c5f947cac50c36c1f146a9ccb55d87211fafe1d305e85456e2baf38b"
+    }
+  ],
+  "reports": [],
+  "notModeled": [],
+  "conflicts": []
+}

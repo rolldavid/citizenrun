@@ -1,9 +1,10 @@
 // TEST-records-label-flow, the submit half: the labels queue, its order and ids, the labels line
-// and its stop file, the cache switch, the retry, and `ai-submit --kind label` without the key.
+// and its stop file, the cache switch, the retry, the tag entries, and `ai-submit --kind label`
+// without the key.
 import { LedgerObjectSchema } from '@citizenrun/ai';
 import type { AiBatchItem, LedgerObject } from '@citizenrun/ai';
 import { AiLabelsTotalSchema } from '@citizenrun/shared';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { LabelManifestSchema } from '../extract/manifest.ts';
 import { aiCommands } from '../extract/commands.ts';
 import { readLedgerObjects, readStopped, writeLedgerObject } from '../extract/ledger.ts';
@@ -17,6 +18,7 @@ import { captureLogger } from '../testing/capture-log.ts';
 import { FakeAi } from '../testing/fakes/ai.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import {
+  FIXTURE_LOCAL_BODY,
   FIXTURE_TEXT,
   FixtureLabels,
   fixtureMeasure,
@@ -26,15 +28,30 @@ import {
 } from './label-queue.fixtures.ts';
 import {
   LABEL_BODY_ORDER,
+  LabelQueueEntrySchema,
   compareLabelQueue,
   customIdForLabel,
   enqueueLabels,
+  labelAEntries,
   labelQueueKey,
+  mergeLabelsQueue,
+  orderLabelsQueue,
+  ownWordsEntries,
   readLabelQueue,
+  relabelPlan,
   runLabelSubmit,
+  screenEntries,
+  tagOnlyEntries,
   writeLabelQueue,
 } from './label-queue.ts';
 import type { LabelQueueEntry } from './label-queue.ts';
+
+// The commands-level cases here run with the rubric gate open (an empty issue list); the gate
+// itself is covered in extract/submit.test.ts.
+vi.mock('./rubric.ts', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  loadRubricGateInputs: () => Promise.resolve({ issueIds: [], files: new Map() }),
+}));
 
 const MONTH = '2026-11';
 const SHA_A = 'a'.repeat(64);
@@ -89,6 +106,7 @@ describe('the labels queue', () => {
   });
 
   it('custom ids are L, S and 40 hex with the pass letter', async () => {
+    expect(customIdForLabel(labelEntry('own_words', SHA_C))).toBe(`W${'c'.repeat(40)}`);
     expect(customIdForLabel(labelEntry('label_a', SHA_A))).toBe(`L${'a'.repeat(40)}A`);
     expect(customIdForLabel(labelEntry('label_b', SHA_A))).toBe(`L${'a'.repeat(40)}B`);
     expect(customIdForLabel(labelEntry('issue_screen', SHA_B))).toBe(`S${'b'.repeat(40)}`);
@@ -177,9 +195,14 @@ describe('the labels queue', () => {
     // micro-USD.
     const long = `${FIXTURE_TEXT}\n${'Fixture filler sentence. '.repeat(800)}`;
     const sha = await labels.addMeasure(bucket, fixtureMeasure({ text: long }));
-    await writeLabelQueue(bucket, [labelEntry('label_a', sha)]);
+    const pageSha = await labels.addPage(
+      bucket,
+      `Fixture page.\n${'Fixture sentence. '.repeat(800)}`,
+    );
+    await writeLabelQueue(bucket, [labelEntry('label_a', sha), labelEntry('own_words', pageSha)]);
     const ai = fakeAi();
     scriptAll(ai, [labelEntry('label_a', sha)]);
+    ai.scriptOwnWords(pageSha, { kind: 'quotes', quotes: [] });
     const report = await runLabelSubmit(
       labelContext(bucket, { labelsUsd: 1 }),
       submitDeps(labels, ai, { labelsBudgetUsd: 1 }),
@@ -188,8 +211,8 @@ describe('the labels queue', () => {
     expect(ai.batches).toEqual([]);
     expect(await bucket.head(bucketKeys.aiLabelsStopped(MONTH))).not.toBeNull();
     expect(await readStopped(bucket, MONTH)).toBeNull();
-    // The label entry waits in its queue.
-    expect((await readLabelQueue(bucket)).length).toBe(1);
+    // The label and own-words entries wait in their queue.
+    expect((await readLabelQueue(bucket)).map((e) => e.kind)).toEqual(['label_a', 'own_words']);
 
     // A later label run stops at the file; the page submit still creates its batch.
     const again = await runLabelSubmit(labelContext(bucket), submitDeps(labels, ai));
@@ -402,5 +425,343 @@ describe('the labels queue', () => {
       cap_micro_usd: 5_000_000,
       updated_at: FIXTURE_NOW.toISOString(),
     });
+  });
+
+  it('order', () => {
+    const bodySort = new Map([
+      ['us-house', 10],
+      ['wa-house', 110],
+    ]);
+    const entries = [
+      labelEntry('own_words', SHA_A),
+      labelEntry('issue_screen', SHA_B, { body: 'wa-house' }),
+      labelEntry('label_a', SHA_C, { body: 'wa-house', last_vote_on: '2026-10-01' }),
+      labelEntry('label_a', SHA_B, { body: 'us-house', last_vote_on: '2026-09-01' }),
+      labelEntry('label_a', SHA_A, { body: 'us-house', last_vote_on: '2026-09-01' }),
+      labelEntry('label_a', SHA_C, { body: 'us-house', last_vote_on: '2026-10-01' }),
+      labelEntry('label_a', SHA_A, { body: 'us-house', last_vote_on: null }),
+      labelEntry('label_b', SHA_C, { body: 'wa-house' }),
+      labelEntry('own_words', SHA_B, { body: 'zz-house' }),
+    ];
+    const ordered = orderLabelsQueue(entries, bodySort);
+    expect(ordered.map((e) => [e.kind, e.body, e.last_vote_on, e.text_sha256[0]])).toEqual([
+      ['label_b', 'wa-house', '2026-10-01', 'c'],
+      ['label_a', 'us-house', '2026-10-01', 'c'],
+      ['label_a', 'us-house', '2026-09-01', 'a'],
+      ['label_a', 'us-house', '2026-09-01', 'b'],
+      ['label_a', 'us-house', null, 'a'],
+      ['label_a', 'wa-house', '2026-10-01', 'c'],
+      ['issue_screen', 'wa-house', '2026-10-01', 'b'],
+      ['own_words', 'zz-house', '2026-10-01', 'b'],
+      ['own_words', null, '2026-10-01', 'a'],
+    ]);
+    // Deterministic: the same entries in another order give the same order.
+    expect(orderLabelsQueue([...entries].reverse(), bodySort)).toEqual(ordered);
+  });
+
+  it('dedupe with findings', () => {
+    const queued = labelEntry('label_a', SHA_C, { enqueued_at: '2026-11-01T10:00:00.000Z' });
+    const added = [
+      labelEntry('label_a', SHA_A),
+      labelEntry('label_a', SHA_B),
+      labelEntry('label_a', SHA_C),
+      labelEntry('own_words', SHA_A),
+    ];
+    const done = new Set([`${SHA_A}|LA`, `${SHA_A}|W`]);
+    const hasFindings = (sha: string, pass: string) => done.has(`${sha}|${pass}`);
+    const merged = mergeLabelsQueue([queued], added, hasFindings, new Set());
+    expect(merged.map((e) => [e.kind, e.text_sha256[0], e.enqueued_at])).toEqual([
+      ['label_a', 'c', '2026-11-01T10:00:00.000Z'],
+      ['label_a', 'b', '2026-11-19T10:00:00.000Z'],
+    ]);
+    const relabelled = mergeLabelsQueue([queued], added, hasFindings, new Set([SHA_A]));
+    expect(relabelled.map((e) => [e.kind, e.text_sha256[0]])).toEqual([
+      ['label_a', 'c'],
+      ['label_a', 'a'],
+      ['label_a', 'b'],
+      ['own_words', 'a'],
+    ]);
+  });
+
+  it('one entry per division', () => {
+    const now = new Date('2026-11-20T10:00:00.000Z');
+    const jobs = [SHA_A, SHA_B, SHA_C].map((sha) => ({
+      body: 'us-house',
+      versionKey: 'congress:118:hr:2882@enr',
+      textSha256: sha,
+      textChars: 1000,
+      lastVoteOn: '2024-03-22',
+    }));
+    const entries = labelAEntries(jobs, 15_000, now);
+    expect(entries.map((e) => [e.kind, e.text_sha256, e.version_key])).toEqual(
+      jobs.map((job) => ['label_a', job.textSha256, job.versionKey]),
+    );
+    for (const entry of entries) {
+      expect(entry).toMatchObject({
+        items: null,
+        page_url: null,
+        attempt: 1,
+        enqueued_at: now.toISOString(),
+      });
+    }
+    const screens = screenEntries(
+      [
+        {
+          body: 'wa-house',
+          text: 'x'.repeat(100),
+          sha256: SHA_A,
+          items: ['k1', 'k2'],
+          lastVoteOn: null,
+        },
+      ],
+      0,
+      now,
+    );
+    expect(screens).toMatchObject([
+      { kind: 'issue_screen', version_key: null, items: ['k1', 'k2'], est_input_tokens: 40 },
+    ]);
+    const pages = ownWordsEntries(
+      [{ pageUrl: 'https://fixture.example.test/p', textSha256: SHA_B, textChars: 250 }],
+      0,
+      now,
+    );
+    expect(pages).toMatchObject([
+      {
+        kind: 'own_words',
+        body: null,
+        version_key: null,
+        page_url: 'https://fixture.example.test/p',
+        est_input_tokens: 100,
+      },
+    ]);
+    // Every built entry passes the queue's schema.
+    for (const entry of [...entries, ...screens, ...pages]) {
+      expect(() => LabelQueueEntrySchema.parse(entry)).not.toThrow();
+    }
+  });
+
+  it('estimated tokens', () => {
+    const [entry] = labelAEntries(
+      [
+        {
+          body: 'us-house',
+          versionKey: 'congress:118:hr:2882@enr',
+          textSha256: SHA_A,
+          textChars: 10_000,
+          lastVoteOn: null,
+        },
+      ],
+      15_000,
+      new Date('2026-11-20T10:00:00.000Z'),
+    );
+    expect(entry?.est_input_tokens).toBe(10_000);
+  });
+
+  it('relabel only the edited issue', () => {
+    const versionsAtLabel = {
+      'defund-israel.military-aid-israel': '2026.1',
+      'medicare-for-all.single-payer': '2026.1',
+    };
+    const labelled = [
+      { textSha256: SHA_A, issueIds: ['defund-israel'], familyVersions: versionsAtLabel },
+      { textSha256: SHA_B, issueIds: ['medicare-for-all'], familyVersions: versionsAtLabel },
+    ];
+    const families = new Map([
+      ['defund-israel', ['defund-israel.military-aid-israel']],
+      ['medicare-for-all', ['medicare-for-all.single-payer']],
+    ]);
+    const bumped = new Map([
+      ['defund-israel.military-aid-israel', '2026.2'],
+      ['medicare-for-all.single-payer', '2026.1'],
+    ]);
+    expect([...relabelPlan(labelled, bumped, families)]).toEqual([SHA_A]);
+    // A family added to the issue changes its family set.
+    const added = new Map([
+      ...families,
+      ['defund-israel', ['defund-israel.military-aid-israel', 'defund-israel.anti-boycott-laws']],
+    ]);
+    const current = new Map([
+      ['defund-israel.military-aid-israel', '2026.1'],
+      ['defund-israel.anti-boycott-laws', '2026.1'],
+      ['medicare-for-all.single-payer', '2026.1'],
+    ]);
+    expect([...relabelPlan(labelled, current, added)]).toEqual([SHA_A]);
+  });
+
+  it('model change re-queues nothing', () => {
+    const labelled = [
+      {
+        textSha256: SHA_A,
+        issueIds: ['defund-israel'],
+        familyVersions: { 'defund-israel.military-aid-israel': '2026.1' },
+      },
+    ];
+    const families = new Map([['defund-israel', ['defund-israel.military-aid-israel']]]);
+    const same = new Map([['defund-israel.military-aid-israel', '2026.1']]);
+    // The plan takes no model: findings an older model made under the same rubric stay.
+    expect(relabelPlan(labelled, same, families).size).toBe(0);
+  });
+});
+
+describe('tag_only entries', () => {
+  it('tag entries', () => {
+    const job = {
+      body: FIXTURE_LOCAL_BODY,
+      versionKey: `${FIXTURE_LOCAL_BODY}:101@t${SHA_A.slice(0, 12)}`,
+      textSha256: SHA_A,
+      textChars: 10_000,
+      lastVoteOn: '2026-11-03',
+    };
+    const [entry, ...rest] = tagOnlyEntries([job], 15_000, FIXTURE_NOW);
+    expect(rest).toEqual([]);
+    expect(entry).toEqual({
+      kind: 'tag_only',
+      text_sha256: SHA_A,
+      body: FIXTURE_LOCAL_BODY,
+      version_key: job.versionKey,
+      items: null,
+      page_url: null,
+      last_vote_on: '2026-11-03',
+      est_input_tokens: 10_000,
+      attempt: 1,
+      enqueued_at: FIXTURE_NOW.toISOString(),
+    });
+    expect(LabelQueueEntrySchema.safeParse(entry).success).toBe(true);
+    expect(customIdForLabel({ kind: 'tag_only', text_sha256: SHA_A })).toBe(
+      `T${SHA_A.slice(0, 40)}`,
+    );
+    // A tag entry names its body and its version.
+    expect(LabelQueueEntrySchema.safeParse({ ...entry, version_key: null }).success).toBe(false);
+    expect(LabelQueueEntrySchema.safeParse({ ...entry, body: null }).success).toBe(false);
+    // Above the 60,000-token guard nothing is queued (D-282).
+    expect(tagOnlyEntries([{ ...job, textChars: 150_001 }], 0, FIXTURE_NOW)).toEqual([]);
+  });
+
+  it('order', () => {
+    const tag = (sha: string, body: string, lastVoteOn: string | null) =>
+      labelEntry('tag_only', sha, {
+        body,
+        version_key: `${body}:1@t${sha.slice(0, 12)}`,
+        last_vote_on: lastVoteOn,
+      });
+    const entries = [
+      tag(SHA_A, 'legistar:fixture-town', '2026-10-01'),
+      labelEntry('own_words', SHA_A),
+      tag(SHA_B, 'legistar:fixture-city', '2026-09-01'),
+      labelEntry('issue_screen', SHA_B, { body: 'wa-house' }),
+      tag(SHA_C, 'legistar:fixture-city', '2026-10-01'),
+      labelEntry('label_a', SHA_C, { body: 'wa-house' }),
+      labelEntry('label_b', SHA_C, { body: 'wa-house' }),
+    ];
+    const bodySort = new Map([
+      ['wa-house', 110],
+      ['legistar:fixture-city', 5000],
+      ['legistar:fixture-town', 5010],
+    ]);
+    const ordered = orderLabelsQueue(entries, bodySort);
+    expect(ordered.map((e) => [e.kind, e.body, e.last_vote_on])).toEqual([
+      ['label_b', 'wa-house', '2026-10-01'],
+      ['label_a', 'wa-house', '2026-10-01'],
+      ['issue_screen', 'wa-house', '2026-10-01'],
+      ['own_words', null, '2026-10-01'],
+      ['tag_only', 'legistar:fixture-city', '2026-10-01'],
+      ['tag_only', 'legistar:fixture-city', '2026-09-01'],
+      ['tag_only', 'legistar:fixture-town', '2026-10-01'],
+    ]);
+    expect(orderLabelsQueue([...entries].reverse(), bodySort)).toEqual(ordered);
+    // The same order without bodies.yaml: tags come after every other kind.
+    expect([...entries].sort(compareLabelQueue).map((e) => e.kind)).toEqual([
+      'label_b',
+      'label_a',
+      'issue_screen',
+      'own_words',
+      'tag_only',
+      'tag_only',
+      'tag_only',
+    ]);
+  });
+
+  it('dedupe with T findings', () => {
+    const added = [labelEntry('tag_only', SHA_A), labelEntry('tag_only', SHA_B)];
+    const done = new Set([`${SHA_A}|T`, `${SHA_B}|LA`]);
+    const hasFindings = (sha: string, pass: string) => done.has(`${sha}|${pass}`);
+    const merged = mergeLabelsQueue([], added, hasFindings, new Set());
+    expect(merged.map((e) => [e.kind, e.text_sha256[0]])).toEqual([['tag_only', 'b']]);
+  });
+
+  it('a rubric version bump re-queues no tag', () => {
+    // A rubric family edit names this text for the label passes; the tag on the same text stays.
+    const labelled = [
+      {
+        textSha256: SHA_A,
+        issueIds: ['defund-israel'],
+        familyVersions: { 'defund-israel.military-aid-israel': '2026.1' },
+      },
+    ];
+    const families = new Map([['defund-israel', ['defund-israel.military-aid-israel']]]);
+    const bumped = new Map([['defund-israel.military-aid-israel', '2026.2']]);
+    const relabel = relabelPlan(labelled, bumped, families);
+    expect([...relabel]).toEqual([SHA_A]);
+    const hasFindings = () => true;
+    const merged = mergeLabelsQueue(
+      [],
+      [labelEntry('tag_only', SHA_A), labelEntry('label_a', SHA_A)],
+      hasFindings,
+      relabel,
+    );
+    expect(merged.map((e) => e.kind)).toEqual(['label_a']);
+  });
+
+  it('the sub-cap stops tags', async () => {
+    const bucket = createMemoryBucket();
+    // 0.9999 dollars of the 1-dollar labels line are already settled this month.
+    await writeLedgerObject(
+      bucket,
+      MONTH,
+      LedgerObjectSchema.parse({
+        run_id: 'earlier-labels',
+        workflow: 'ai-collect',
+        created_at: '2026-11-10T10:00:00.000Z',
+        entries: [
+          {
+            kind: 'settle',
+            reservation_id: '00000000-0000-4000-8000-000000000001',
+            micro_usd: 999_900,
+            input_tokens: 1,
+            output_tokens: 1,
+            cache_read_tokens: 0,
+            cache_write_tokens: 0,
+            line: 'labels',
+          },
+        ],
+      }),
+    );
+    const labels = new FixtureLabels();
+    // Its 1,000 output tokens alone are reserved at 250 micro-USD.
+    const sha = await labels.addMatter(bucket);
+    const entry = labelEntry('tag_only', sha);
+    await writeLabelQueue(bucket, [entry]);
+    const ai = fakeAi();
+    ai.scriptTagOnly(sha, { kind: 'tags', tags: [] });
+    const report = await runLabelSubmit(
+      labelContext(bucket, { labelsUsd: 1 }),
+      submitDeps(labels, ai, { labelsBudgetUsd: 1 }),
+    );
+    expect(report).toMatchObject({ reserved: 0, batches: [], stopped: 'labels_exhausted' });
+    expect(ai.batches).toEqual([]);
+    expect(await bucket.head(bucketKeys.aiLabelsStopped(MONTH))).not.toBeNull();
+    expect(await readStopped(bucket, MONTH)).toBeNull();
+    expect(await readLabelQueue(bucket)).toEqual([entry]);
+    // The page queue keeps running (O-42, PC12B-55).
+    const page = await storedEntry(bucket, 'Council members are paid $52,941 per year.');
+    await writeQueue(bucket, [page]);
+    ai.script(customIdFor(page), { kind: 'findings', findings: [] });
+    const pages = await runSubmit(labelContext(bucket, { runId: 'pages-1' }), {
+      ai,
+      budgetUsd: 42,
+      purpose: 'extract',
+    });
+    expect(pages.batches).toHaveLength(1);
+    expect(pages.stopped).toBeNull();
   });
 });

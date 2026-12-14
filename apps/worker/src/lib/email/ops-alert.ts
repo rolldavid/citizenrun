@@ -36,6 +36,7 @@ type OpsAlertName =
   | 'bundleHeld'
   | 'pushCredentials'
   | 'costProjection'
+  | 'legalHoldExpiring'
   | 'moderationDigest'
   | 'stuckItems';
 type CostLineBody =
@@ -47,7 +48,8 @@ type CostLineBody =
   | 'bodyGeocoding'
   | 'bodyGeocodingDay'
   | 'bodyTileBuilds'
-  | 'bodyLabels';
+  | 'bodyLabels'
+  | 'bodyAiWorker';
 type DataDigestKey =
   | 'subject'
   | 'intro'
@@ -122,6 +124,11 @@ function subjectAndBody(
         subject: t('notifications:opsAlert.costProjection.subject', options),
         body: costLineBody(options.replace, t),
       };
+    case 'legal_hold_expiring':
+      return {
+        subject: t('notifications:opsAlert.legalHoldExpiring.subject', options),
+        body: t('notifications:opsAlert.legalHoldExpiring.body', options),
+      };
     case 'moderation_digest':
       return {
         subject: t('notifications:opsAlert.moderationDigest.subject', options),
@@ -167,6 +174,9 @@ const dollars: NumberFormat = (cents) => {
 // Micro-USD read as whole cents, then as dollars (D-852): 10,000 micro-USD make a cent.
 const MICRO_USD_PER_CENT = 10_000; // OPS-alert-labels-spend
 const microDollars: NumberFormat = (micro) => dollars(Math.round(micro / MICRO_USD_PER_CENT));
+// US dollars read as whole cents, then as dollars (D-852).
+const CENTS_PER_DOLLAR = 100;
+const usDollars: NumberFormat = (amount) => dollars(Math.round(amount * CENTS_PER_DOLLAR));
 
 // The line's numbers in the units its body names; a value that is not a number is kept as it is.
 function inUnits(
@@ -186,8 +196,8 @@ function inUnits(
 /**
  * A cost line's body, with each number in its unit (D-852): `storage` in gigabytes and dollars a
  * month, `upload_growth` in gigabytes, the email lines in emails, the geocoding lines in requests,
- * `tile_builds` in tiles, `labels` in dollars from micro-USD. A line with no body of its own
- * reads the numbers as they were sent.
+ * `tile_builds` in tiles, `labels` in dollars from micro-USD, `ai_worker` in dollars. A line with
+ * no body of its own reads the numbers as they were sent.
  */
 function costLineBody(replace: AlertReplace, t: Translate): string {
   const line = replace['line'];
@@ -236,6 +246,11 @@ function costLineBody(replace: AlertReplace, t: Translate): string {
       return t(
         'notifications:opsAlert.costProjection.bodyLabels',
         inUnits(replace, { value: microDollars, projected: microDollars, threshold: microDollars }),
+      );
+    case 'ai_worker':
+      return t(
+        'notifications:opsAlert.costProjection.bodyAiWorker',
+        inUnits(replace, { value: usDollars, projected: usDollars, threshold: usDollars }),
       );
     default:
       return t('notifications:opsAlert.costProjection.body', alertOptions(replace));

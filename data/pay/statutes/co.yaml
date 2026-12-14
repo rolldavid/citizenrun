@@ -1,6 +1,7 @@
 # Colorado statute pay (PIPE-pay, D-942). County officer salaries are set by C.R.S. 30-2-102 for each
 # county category and indexed every two years by Legislative Council Staff, whose published table is
-# each entry's source. The Colorado Revised Statutes themselves are not read here.
+# each entry's source. The special-district directors' maximums quote the Colorado Revised Statutes as
+# the Office of Legislative Legal Services publishes them (olls.info).
 schema_version: 1
 state: 'CO'
 entries:
@@ -675,3 +676,45 @@ entries:
     full_time: null
     hours_per_week: null
     note: 'The salary for terms that begin in 2026 and 2027; an officer whose term began earlier is paid the schedule of that term.'
+
+  - key: 'co-special-district-directors'
+    office_types: ['fire-district-board', 'water-district-board', 'hospital-district-board']
+    applies_to:
+      jurisdiction_kind: 'special_district'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 10000
+      period: 'meeting'
+      annual_cap_cents: 240000
+      source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+      quote: "For directors serving a term of office commencing on or after January 1, 2018, each director may receive as compensation for the director's service a sum not in excess of two thousand four hundred dollars per annum, payable not to exceed one hundred dollars per meeting attended."
+      citation: 'C.R.S. 32-1-902(3)(a)(II)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'The board sets its directors pay within this cap; every Colorado office of these types is a Special District Act board.'
+
+  - key: 'co-special-district-directors-other'
+    office_types: ['special-district-other']
+    applies_to:
+      jurisdiction_kind: 'special_district'
+      special_district_functions: null
+      name_pattern: '\bmetro(politan)?\.? dist|\bmetropolitan\b|\bpark (and|&) rec|\brecreation dist|\brec\.? dist|\brecreation (and|&) parks? dist|\bambulance dist'
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 10000
+      period: 'meeting'
+      annual_cap_cents: 240000
+      source_url: 'https://olls.info/crs/crs2026-title-32.htm'
+      quote: "For directors serving a term of office commencing on or after January 1, 2018, each director may receive as compensation for the director's service a sum not in excess of two thousand four hundred dollars per annum, payable not to exceed one hundred dollars per meeting attended."
+      citation: 'C.R.S. 32-1-902(3)(a)(II)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Metropolitan, park and recreation and ambulance districts (Special District Act boards); the board sets its directors pay within this cap.'

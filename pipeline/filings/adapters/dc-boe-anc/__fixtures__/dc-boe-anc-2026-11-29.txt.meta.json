@@ -1,0 +1,15 @@
+{
+  "url": "https://dcboe.org/getContentAsset/5532a17e-37dc-4d52-a54b-a6ce21fdbe4b/5ebbd046-860b-4ee1-81c8-43d0e3bc446e/2026-General-CANDIDATES-07162026.pdf?language=en",
+  "fetchedAt": "2026-11-29T17:44:29.811Z",
+  "sha256": "b576392a9f67f1c5609b6f41af78a55b9fa7e787b75cf6b545b1e7ac0f18eee5",
+  "contentType": "text/plain",
+  "originalSha256": "dab64ece8c2ec5e8d927c59db9551ded16e9602a6caa403bd982a967d0570759",
+  "transformations": [
+    "the original is the combined body of the list PDF archived on 2026-11-29 (sha256 1c0eedc9b7e83b5b436a5cf13bf42c1b06010e0eb10bfb852767d43f4d3ab2ba), its text items read by dcBoeTextLayer (unpdf 2.2.2)",
+    "kept the part header, the first two page markers with their title, header and footer rows",
+    "kept 10 of 356 candidate rows and 2 of the districts with no candidate, in file order; the later rows come from pages 3 to 7 and sit after the page 2 header",
+    "every street address and ZIP code cell overwritten with 123 Fixture St, Testville, ZZ 00000",
+    "every phone cell overwritten with 555-0100 and every email cell with fixture@example.test",
+    "cell positions, district ids, names, pick-up dates and filing dates kept as read, a mistyped filing date among them"
+  ]
+}

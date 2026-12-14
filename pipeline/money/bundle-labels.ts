@@ -21,12 +21,14 @@ const causeKey = (type: SubjectType, key: string) => `${type}|${key}`;
 
 /**
  * The causes this build knows: an applied override that carries a report id is `dispute_upheld`;
- * a data-file entry dated after the previous bundle's `created_at` is `owner_review`.
+ * a data-file entry dated after the previous bundle's `created_at` is `owner_review`, a state
+ * donor's reviewed name included (its `decided_on` in the state's donor table).
  */
 export function changeCauses(input: {
   previous: PreviousBundle | null;
   overrides: readonly RecordOverrideExportRow[];
   files: FundingFiles;
+  stateDonors?: readonly { entityKey: string; decidedOn: string | null }[];
 }): ChangeCauses {
   const out = new Map<string, ChangeCause>();
   const since = input.previous?.created_at.slice(0, 10) ?? null;
@@ -34,6 +36,14 @@ export function changeCauses(input: {
   for (const entry of input.files.displayNames) {
     if (reviewed(entry.decided_on)) {
       out.set(causeKey('entity_display_name', entry.entity), {
+        reason: 'owner_review',
+        report_id: null,
+      });
+    }
+  }
+  for (const donor of input.stateDonors ?? []) {
+    if (donor.decidedOn !== null && reviewed(donor.decidedOn)) {
+      out.set(causeKey('entity_display_name', donor.entityKey), {
         reason: 'owner_review',
         report_id: null,
       });

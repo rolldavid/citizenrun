@@ -1,0 +1,79 @@
+{
+  "jurisdiction": "FL",
+  "cycle": 2027,
+  "calendar": "read",
+  "sources": [
+    {
+      "id": "statute",
+      "title": "§ 106.07, Fla. Stat.: Reports; certification and filing",
+      "url": "https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0106/Sections/0106.07.html",
+      "retrievedOn": "2026-12-08",
+      "sha256": "bdf1166c2ffe4fd3b7e57174a2436bc141935b8e043ae574b9c6daaf63f13ca9"
+    },
+    {
+      "id": "holidays",
+      "title": "§ 683.01, Fla. Stat.: Legal holidays",
+      "url": "https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0600-0699/0683/Sections/0683.01.html",
+      "retrievedOn": "2026-12-08",
+      "sha256": "eb285b335ce6c6ae74cc6690a7dffc08ec4988cde30f35a710140b7f15194bf2"
+    },
+    {
+      "id": "calendar",
+      "title": "2027 Calendar of Reporting Dates: Candidates, Political Committees, Electioneering Communications Organizations, Political Party Executive Committees and Affiliated Party Committees that file with the Division of Elections",
+      "url": "https://files.floridados.gov/media/711553/2027-reporting-dates-candidates-pc-eco-parties.pdf",
+      "retrievedOn": "2026-12-08",
+      "sha256": "d493e6d5f3e0565140d79c42f56d3eba3e3f6d029fe3a280f3c20d238e6d97ba"
+    }
+  ],
+  "reports": [
+    {
+      "source": "calendar",
+      "label": "2027 Q1",
+      "state": null,
+      "rule": "fl_q1",
+      "election": null,
+      "dueOn": "2027-04-12",
+      "periodEnd": "2027-03-31",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "2027 Q2",
+      "state": null,
+      "rule": "fl_q2",
+      "election": null,
+      "dueOn": "2027-07-12",
+      "periodEnd": "2027-06-30",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "2027 Q3",
+      "state": null,
+      "rule": "fl_q3",
+      "election": null,
+      "dueOn": "2027-10-12",
+      "periodEnd": "2027-09-30",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "2027 Q4",
+      "state": null,
+      "rule": "fl_q4",
+      "election": null,
+      "dueOn": "2028-01-10",
+      "periodEnd": "2027-12-31",
+      "recorded": {}
+    }
+  ],
+  "notModeled": [],
+  "conflicts": [
+    {
+      "rule": "fl_q3",
+      "label": "2027 Q3",
+      "computed": "2027-10-11",
+      "published": "2027-10-12"
+    }
+  ]
+}

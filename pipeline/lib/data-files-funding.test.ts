@@ -139,7 +139,6 @@ const STATE_SCOPE = (host: string): string => `- scope: federal
   topic_lines_live: false
   window_rule: latest_campaign
   topics_matched_on: null
-  cycles: [2025, 2026]
   official_hosts: ['${host}']
   totals_as_filed: false
   state_site_url: https://search.fixture.example/finance
@@ -173,17 +172,25 @@ describe('the funding files', () => {
     expect(ruleM.excluded).toEqual(['party', 'candidate', 'leadership_pac', 'platform']);
   });
 
-  it('seven reviewed and correction files are empty', () => {
+  it('six reviewed and correction files are empty', () => {
     const files = loadFundingFiles(repoRoot());
     expect([
       files.platforms,
-      files.links,
       files.heldSpenders,
       files.tolerances,
       files.displayNames,
       files.groups,
       files.rowCorrections,
-    ]).toEqual([[], [], [], [], [], [], []]);
+    ]).toEqual([[], [], [], [], [], []]);
+  });
+
+  it('links.yaml holds only reviewed Washington state links', () => {
+    const { links } = loadFundingFiles(repoRoot());
+    expect(links.length).toBeGreaterThan(0);
+    for (const entry of links) {
+      expect(entry).toMatchObject({ scope: 'WA', decision: 'link', fec_candidate_id: null });
+      expect(entry.state_filer_id).not.toBeNull();
+    }
   });
 
   it('the federal scope loads 2024 and the current cycle', () => {

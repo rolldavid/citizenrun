@@ -3,6 +3,7 @@ import type { Db, OfficeSummaryRow, Tx } from '@citizenrun/db';
 import {
   BallotTrackSchema,
   civicId,
+  FALLBACK_TIME_ZONE,
   electoralVotesToWin,
   fieldFamily,
   fieldMetaEntries,
@@ -15,6 +16,7 @@ import {
   toPartyLabel,
 } from '@citizenrun/shared';
 import type {
+  CampaignLinkView,
   CandidacyStatus,
   CandidacyView,
   Confidence,
@@ -26,6 +28,7 @@ import type {
   FieldMeta,
   FieldMetaOptions,
   FilingTrack,
+  FinanceReportView,
   FreshnessFamily,
   Logger,
   OfficeSummary,
@@ -1245,13 +1248,17 @@ export async function loadCandidacyViews(
         where c.id = any(${sql.param(ids)}::uuid[])`,
     'objects',
   );
-  const persons = await personSummaryRows(db, {
-    ids: rows.map((row) => row.personId),
-    viewerId: input.viewerId,
-    includeRosterOnly: false,
-    now: input.now,
-    ctx: input.ctx,
-  });
+  const personIds = rows.map((row) => row.personId);
+  const [persons, links] = await Promise.all([
+    personSummaryRows(db, {
+      ids: personIds,
+      viewerId: input.viewerId,
+      includeRosterOnly: false,
+      now: input.now,
+      ctx: input.ctx,
+    }),
+    loadCampaignLinks(db, { ids: personIds }),
+  ]);
   for (const row of rows) {
     const person = persons.get(row.personId);
     if (person === undefined) {
@@ -1282,6 +1289,256 @@ export async function loadCandidacyViews(
       })),
       filedOn: row.filedOn,
       sourceUrl: row.sourceUrl,
+      campaignLinks: candidacyLinks(links.get(row.personId), row.id),
+    });
+  }
+  return result;
+}
+
+// ---------------------------------------------------------------------------------------------------
+// FinanceReportView
+
+// The most report deadlines an office page lists (FinanceReportView).
+const OFFICE_FINANCE_REPORTS_MAX = 12;
+// The most upcoming elections an office page lists (PB-38); a report of an election past them is not listed.
+const OFFICE_UPCOMING_ELECTIONS_MAX = 10;
+
+/** A finance_report_deadlines row as the readers select it. */
+export type FinanceReportDbRow = {
+  name: string;
+  dueOn: string;
+  periodStart: string | null;
+  periodEnd: string | null;
+  filedWith: FinanceReportView['filedWith'];
+  agencyName: string | null;
+  citation: string;
+  sourceUrl: string;
+  quote: string | null;
+  calendarSourceUrl: string | null;
+  calendarAgrees: boolean | null;
+  checkedAt: string;
+  /** field_meta.due_on.confidence as stored. */
+  storedConfidence: unknown;
+};
+
+/** The columns of FinanceReportDbRow, from the alias `f`. */
+export const FINANCE_REPORT_COLUMNS = sql`f.name,
+       f.due_on::text as "dueOn",
+       f.period_start::text as "periodStart",
+       f.period_end::text as "periodEnd",
+       f.filed_with as "filedWith",
+       f.agency_name as "agencyName",
+       f.citation,
+       f.source_url as "sourceUrl",
+       f.quote,
+       f.calendar_source_url as "calendarSourceUrl",
+       f.calendar_agrees as "calendarAgrees",
+       ${isoInstant(sql`f.checked_at`)} as "checkedAt",
+       f.field_meta -> 'due_on' -> 'confidence' as "storedConfidence"`;
+
+const CONFIDENCES: readonly Confidence[] = ['high', 'medium', 'low'];
+
+/**
+ * The stored confidence of the due date; when it is missing or does not parse, the pipeline's own
+ * rule (R2): the calendar agrees high, no calendar medium, a conflict low.
+ */
+function reportConfidence(row: FinanceReportDbRow, ctx: CivicReadContext): Confidence {
+  const stored = CONFIDENCES.find((value) => value === row.storedConfidence);
+  if (stored !== undefined) {
+    return stored;
+  }
+  if (row.storedConfidence !== null && row.storedConfidence !== undefined) {
+    logInvalid(ctx, ['due_on']);
+  }
+  return row.calendarAgrees === true ? 'high' : row.calendarAgrees === null ? 'medium' : 'low';
+}
+
+/** FinanceReportView of a selected row. */
+export function toFinanceReportView(
+  row: FinanceReportDbRow,
+  ctx: CivicReadContext,
+): FinanceReportView {
+  return {
+    name: row.name,
+    dueOn: row.dueOn,
+    periodStart: row.periodStart,
+    periodEnd: row.periodEnd,
+    filedWith: row.filedWith,
+    agencyName: row.agencyName,
+    citation: row.citation,
+    sourceUrl: row.sourceUrl,
+    quote: row.quote,
+    calendarSourceUrl: row.calendarSourceUrl,
+    calendarAgrees: row.calendarAgrees,
+    checkedAt: row.checkedAt,
+    confidence: reportConfidence(row, ctx),
+  };
+}
+
+/**
+ * The report deadlines of each office (OfficeDetail.financeReports): the live rows of the office's
+ * state and type's level whose office types are null or hold the office's type, either calendar
+ * reports or reports of one of the office's upcoming elections (same date and kind), due on or after
+ * today in the office's zone; by due date, then name; at most 12. Every requested office that
+ * resolves is in the map, with [] when none applies.
+ */
+export async function loadFinanceReports(
+  db: Db | Tx,
+  input: { ids: readonly string[]; now: Date; ctx: CivicReadContext },
+): Promise<Map<string, FinanceReportView[]>> {
+  const result = new Map<string, FinanceReportView[]>();
+  const ids = [...new Set(input.ids)];
+  if (ids.length === 0) {
+    return result;
+  }
+  // index: offices_pkey, office_types_pkey, jurisdictions_pkey, elections_contest_key,
+  // finance_report_deadlines_state_due
+  // An office with no report comes back once, with the report columns null.
+  const rows = await db.execute<
+    Omit<FinanceReportDbRow, 'name'> & { officeId: string; name: string | null }
+  >(
+    sql`with o as (
+          select o.id, o.state::text as state, o.office_type_id, ot.level,
+                 (${input.now.toISOString()}::timestamptz
+                    at time zone coalesce(j.timezone, ${FALLBACK_TIME_ZONE}))::date as today
+          from offices o
+          join office_types ot on ot.id = o.office_type_id
+          join jurisdictions j on j.id = o.jurisdiction_id
+          where o.id = any(${sql.param(ids)}::uuid[])
+        )
+        select o.id as "officeId", r.*
+        from o
+        left join lateral (
+          select ${FINANCE_REPORT_COLUMNS}
+          from finance_report_deadlines f
+          where f.state = o.state
+            and f.level = o.level
+            and f.retired_at is null
+            and (f.office_type_ids is null or o.office_type_id = any(f.office_type_ids))
+            and f.due_on >= o.today
+            and (f.election_date is null or exists (
+              select 1
+              from (select e.election_date, e.kind
+                    from elections e
+                    where e.office_id = o.id
+                      and e.retired_at is null
+                      and e.election_date >= o.today
+                    order by e.election_date,
+                             array_position(array['primary', 'primary_runoff', 'general',
+                                                  'general_runoff', 'special', 'retention']::text[],
+                                            e.kind),
+                             e.party nulls first
+                    limit ${OFFICE_UPCOMING_ELECTIONS_MAX}) u
+              where u.election_date = f.election_date and u.kind = f.election_kind))
+          order by f.due_on, f.name
+          limit ${OFFICE_FINANCE_REPORTS_MAX}
+        ) r on true
+        order by o.id, r."dueOn", r.name`,
+    'objects',
+  );
+  for (const row of rows) {
+    const list = result.get(row.officeId) ?? [];
+    result.set(row.officeId, list);
+    if (row.name !== null) {
+      list.push(toFinanceReportView({ ...row, name: row.name }, input.ctx));
+    }
+  }
+  return result;
+}
+
+// ---------------------------------------------------------------------------------------------------
+// CampaignLinkView
+
+/** A person's live campaign link, with the candidacy it was read for (null for a holder's link). */
+export type CampaignLinkEntry = { candidacyId: string | null; view: CampaignLinkView };
+
+type CampaignLinkDbRow = CampaignLinkView & { personId: string; candidacyId: string | null };
+
+/** The links of one candidacy: those read for it and those read for no candidacy, in the loader's order. */
+export function candidacyLinks(
+  entries: readonly CampaignLinkEntry[] | undefined,
+  candidacyId: string,
+): CampaignLinkView[] {
+  return (entries ?? []).flatMap((entry) =>
+    entry.candidacyId === null || entry.candidacyId === candidacyId ? [entry.view] : [],
+  );
+}
+
+/**
+ * The live campaign links of each person (PersonDetail.campaignLinks and, by candidacy,
+ * CandidacyView.campaignLinks), ordered website, donate, volunteer, then by source kind. A donate or
+ * volunteer link is left out unless `state_rules.candidate_tools` is on for the person's tools state
+ * (L-person-resolve rule 4; D-095, R3); a person with no tools state has every tool off. A website is
+ * always sent. The stored URL is served as it is and never fetched (rule 11). A person with no link
+ * is left out of the map.
+ */
+export async function loadCampaignLinks(
+  db: Db | Tx,
+  input: { ids: readonly string[] },
+): Promise<Map<string, CampaignLinkEntry[]>> {
+  const result = new Map<string, CampaignLinkEntry[]>();
+  const ids = [...new Set(input.ids)];
+  if (ids.length === 0) {
+    return result;
+  }
+  // index: campaign_links_person, state_rules_pkey
+  // index: candidacies_person_election_key (person prefix), elections_pkey, offices_pkey, officeholders_person
+  const rows = await db.execute<CampaignLinkDbRow>(
+    sql`with p as (
+          select distinct cl.person_id
+          from campaign_links cl
+          where cl.person_id = any(${sql.param(ids)}::uuid[]) and cl.retired_at is null
+        ), t as (
+          select p.person_id,
+                 coalesce(
+                   (select o.state::text
+                    from candidacies c
+                    join elections e on e.id = c.election_id
+                    join offices o on o.id = e.office_id
+                    where c.person_id = p.person_id
+                    order by e.election_date desc, c.id
+                    limit 1),
+                   (select o.state::text
+                    from officeholders oh
+                    join offices o on o.id = oh.office_id
+                    where oh.person_id = p.person_id and oh.until is null
+                    order by oh.since nulls last, oh.id
+                    limit 1)) as state
+          from p
+        )
+        select cl.person_id as "personId",
+               cl.candidacy_id as "candidacyId",
+               cl.kind,
+               cl.url,
+               cl.source_kind as "sourceKind",
+               cl.source_url as "sourceUrl",
+               cl.reachable,
+               ${isoInstant(sql`cl.checked_at`)} as "checkedAt"
+        from campaign_links cl
+        join t on t.person_id = cl.person_id
+        left join state_rules sr on sr.state = t.state
+        where cl.retired_at is null
+          and (cl.kind = 'website' or coalesce(sr.candidate_tools, false))
+        order by cl.person_id,
+                 array_position(array['website', 'donate', 'volunteer']::text[], cl.kind),
+                 array_position(array['fec_form1', 'state_list', 'state_finance',
+                                      'campaign_site']::text[], cl.source_kind),
+                 cl.url, cl.id`,
+    'objects',
+  );
+  for (const row of rows) {
+    const list = result.get(row.personId) ?? [];
+    result.set(row.personId, list);
+    list.push({
+      candidacyId: row.candidacyId,
+      view: {
+        kind: row.kind,
+        url: row.url,
+        sourceKind: row.sourceKind,
+        sourceUrl: row.sourceUrl,
+        reachable: row.reachable,
+        checkedAt: row.checkedAt,
+      },
     });
   }
   return result;

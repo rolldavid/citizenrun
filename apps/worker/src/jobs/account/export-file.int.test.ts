@@ -222,6 +222,7 @@ describe('the export file', () => {
 
     expect(file.follows).toEqual([
       { targetType: 'office', targetId: kind.civic.officeId, createdAt: now.toISOString() },
+      { targetType: 'user', targetId: kind.social.friendId, createdAt: now.toISOString() },
     ]);
   });
 
@@ -293,7 +294,8 @@ describe('the export file', () => {
       expect(text).not.toContain(value);
     }
     expect(file.fieldReportsFiled).toHaveLength(1);
-    expect(file.follows).toHaveLength(1);
+    // The office the user follows, and the user the user follows.
+    expect(file.follows).toHaveLength(2);
   });
 
   it('holds the declarations', async () => {

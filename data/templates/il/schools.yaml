@@ -38,8 +38,34 @@ government_types:
         schedule: 'il_consolidated'
         track_set: 'il_consolidated_nonpartisan'
         partisan: null
-        powers: []
-        pay: null
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K17-1.htm'
+            quote: 'The board of education of each school district under 500,000 inhabitants shall, within or before the first quarter of each fiscal year, adopt and file with the State Board of Education an annual balanced budget which it deems necessary to defray all necessary expenses and liabilities of the district, and in such annual budget shall specify the objects and purposes of each item and amount needed for each object or purpose.'
+            citation: '105 ILCS 5/17-1'
+          - power: 'school-tax-abatements'
+            relevance: 2
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/003502000K18-165.htm'
+            quote: 'Any taxing district, upon a majority vote of its governing authority, may, after the determination of the assessed valuation of its property, order the clerk of that county to abate any portion of its taxes on the following types of property:'
+            citation: '35 ILCS 200/18-165(a)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K17-2.htm'
+            quote: 'The school board of any district having a population of less than 500,000 inhabitants may levy a tax annually, at not to exceed the maximum rates and for the specified purposes, upon all the taxable property of the district at the value, as equalized or assessed by the Department of Revenue as follows:'
+            citation: '105 ILCS 5/17-2'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K10-20.7.htm'
+            quote: 'To appoint all teachers and fix the amount of their salaries, subject to limitations set forth in this Act.'
+            citation: '105 ILCS 5/10-20.7'
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K10-10.htm'
+          quote: 'shall be governed by a board of education consisting of 7 members, serving without compensation except as herein provided.'
+          citation: '105 ILCS 5/10-10'
         pay_range: null
         benefits: null
         eligibility:
@@ -118,7 +144,22 @@ government_types:
           source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/011008050K3-7.htm'
           quote: '(a) The election of the members of the board of trustees shall be nonpartisan and shall be held at the time and in the manner provided in the general election law.'
           citation: '110 ILCS 805/3-7(a)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/011008050K3-20.1.htm'
+            quote: 'The board of each community college district shall within or before the first quarter of each fiscal year, adopt an annual budget which it deems necessary to defray all necessary expenses and liabilities of the district, and in such annual budget shall specify the objects and purposes of each item and amount needed for each object or purpose.'
+            citation: '110 ILCS 805/3-20.1'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/011008050K3-14.htm'
+            quote: 'A community college board may within the limits set forth in Section 3-1 of this Act and in the manner provided in this Article levy a maximum annual tax upon all the taxable property of the district upon its value, as equalized or assessed by the Department of Revenue.'
+            citation: '110 ILCS 805/3-14'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/011008050K3-42.htm'
+            quote: 'To employ such personnel as may be needed, to establish policies governing their employment and dismissal, and to fix the amount of their compensation.'
+            citation: '110 ILCS 805/3-42'
         pay:
           kind: 'none'
           amount_cents: 0
@@ -163,8 +204,21 @@ statewide:
       quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
       citation: '105 ILCS 5/6-2(a)'
     stagger: []
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 5
+        day: null
+        nth_weekday: { n: 3, weekday: 'mon' }
+        year_offset: 0
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
@@ -201,8 +255,21 @@ statewide:
       quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
       citation: '105 ILCS 5/6-2(a)'
     stagger: []
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 5
+        day: null
+        nth_weekday: { n: 3, weekday: 'mon' }
+        year_offset: 0
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
@@ -239,8 +306,21 @@ statewide:
       quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
       citation: '105 ILCS 5/6-2(a)'
     stagger: []
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 5
+        day: null
+        nth_weekday: { n: 3, weekday: 'mon' }
+        year_offset: 0
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
@@ -277,8 +357,21 @@ statewide:
       quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
       citation: '105 ILCS 5/6-2(a)'
     stagger: []
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 5
+        day: null
+        nth_weekday: { n: 3, weekday: 'mon' }
+        year_offset: 0
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
@@ -315,8 +408,21 @@ statewide:
       quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
       citation: '105 ILCS 5/6-2(a)'
     stagger: []
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 5
+        day: null
+        nth_weekday: { n: 3, weekday: 'mon' }
+        year_offset: 0
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
@@ -353,8 +459,21 @@ statewide:
       quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
       citation: '105 ILCS 5/6-2(a)'
     stagger: []
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 5
+        day: null
+        nth_weekday: { n: 3, weekday: 'mon' }
+        year_offset: 0
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
@@ -391,8 +510,21 @@ statewide:
       quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
       citation: '105 ILCS 5/6-2(a)'
     stagger: []
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 5
+        day: null
+        nth_weekday: { n: 3, weekday: 'mon' }
+        year_offset: 0
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
@@ -429,8 +561,21 @@ statewide:
       quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
       citation: '105 ILCS 5/6-2(a)'
     stagger: []
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 5
+        day: null
+        nth_weekday: { n: 3, weekday: 'mon' }
+        year_offset: 0
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
@@ -467,8 +612,21 @@ statewide:
       quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
       citation: '105 ILCS 5/6-2(a)'
     stagger: []
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 5
+        day: null
+        nth_weekday: { n: 3, weekday: 'mon' }
+        year_offset: 0
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
@@ -505,8 +663,21 @@ statewide:
       quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
       citation: '105 ILCS 5/6-2(a)'
     stagger: []
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 5
+        day: null
+        nth_weekday: { n: 3, weekday: 'mon' }
+        year_offset: 0
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
@@ -543,8 +714,21 @@ statewide:
       quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
       citation: '105 ILCS 5/6-2(a)'
     stagger: []
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 5
+        day: null
+        nth_weekday: { n: 3, weekday: 'mon' }
+        year_offset: 0
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
@@ -581,8 +765,21 @@ statewide:
       quote: 'If more than 7 counties constitute the educational service region, the regional board of school trustees shall consist of one resident of each county.'
       citation: '105 ILCS 5/6-2(a)'
     stagger: []
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 5
+        day: null
+        nth_weekday: { n: 3, weekday: 'mon' }
+        year_offset: 0
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
@@ -619,8 +816,21 @@ statewide:
       quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
       citation: '105 ILCS 5/6-2(a)'
     stagger: []
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 5
+        day: null
+        nth_weekday: { n: 3, weekday: 'mon' }
+        year_offset: 0
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
@@ -657,8 +867,21 @@ statewide:
       quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
       citation: '105 ILCS 5/6-2(a)'
     stagger: []
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 5
+        day: null
+        nth_weekday: { n: 3, weekday: 'mon' }
+        year_offset: 0
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
@@ -695,8 +918,21 @@ statewide:
       quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
       citation: '105 ILCS 5/6-2(a)'
     stagger: []
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 5
+        day: null
+        nth_weekday: { n: 3, weekday: 'mon' }
+        year_offset: 0
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
@@ -733,8 +969,21 @@ statewide:
       quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
       citation: '105 ILCS 5/6-2(a)'
     stagger: []
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 5
+        day: null
+        nth_weekday: { n: 3, weekday: 'mon' }
+        year_offset: 0
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
@@ -771,8 +1020,21 @@ statewide:
       quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
       citation: '105 ILCS 5/6-2(a)'
     stagger: []
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 5
+        day: null
+        nth_weekday: { n: 3, weekday: 'mon' }
+        year_offset: 0
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
@@ -809,8 +1071,21 @@ statewide:
       quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
       citation: '105 ILCS 5/6-2(a)'
     stagger: []
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 5
+        day: null
+        nth_weekday: { n: 3, weekday: 'mon' }
+        year_offset: 0
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
@@ -847,8 +1122,21 @@ statewide:
       quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
       citation: '105 ILCS 5/6-2(a)'
     stagger: []
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 5
+        day: null
+        nth_weekday: { n: 3, weekday: 'mon' }
+        year_offset: 0
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
@@ -885,8 +1173,21 @@ statewide:
       quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
       citation: '105 ILCS 5/6-2(a)'
     stagger: []
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 5
+        day: null
+        nth_weekday: { n: 3, weekday: 'mon' }
+        year_offset: 0
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
@@ -923,8 +1224,21 @@ statewide:
       quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
       citation: '105 ILCS 5/6-2(a)'
     stagger: []
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 5
+        day: null
+        nth_weekday: { n: 3, weekday: 'mon' }
+        year_offset: 0
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
@@ -961,8 +1275,21 @@ statewide:
       quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
       citation: '105 ILCS 5/6-2(a)'
     stagger: []
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 5
+        day: null
+        nth_weekday: { n: 3, weekday: 'mon' }
+        year_offset: 0
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
@@ -999,8 +1326,21 @@ statewide:
       quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
       citation: '105 ILCS 5/6-2(a)'
     stagger: []
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 5
+        day: null
+        nth_weekday: { n: 3, weekday: 'mon' }
+        year_offset: 0
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
@@ -1037,8 +1377,21 @@ statewide:
       quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
       citation: '105 ILCS 5/6-2(a)'
     stagger: []
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 5
+        day: null
+        nth_weekday: { n: 3, weekday: 'mon' }
+        year_offset: 0
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
@@ -1075,8 +1428,21 @@ statewide:
       quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
       citation: '105 ILCS 5/6-2(a)'
     stagger: []
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 5
+        day: null
+        nth_weekday: { n: 3, weekday: 'mon' }
+        year_offset: 0
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
@@ -1113,8 +1479,21 @@ statewide:
       quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
       citation: '105 ILCS 5/6-2(a)'
     stagger: []
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 5
+        day: null
+        nth_weekday: { n: 3, weekday: 'mon' }
+        year_offset: 0
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
@@ -1151,8 +1530,21 @@ statewide:
       quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
       citation: '105 ILCS 5/6-2(a)'
     stagger: []
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 5
+        day: null
+        nth_weekday: { n: 3, weekday: 'mon' }
+        year_offset: 0
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
@@ -1189,8 +1581,21 @@ statewide:
       quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
       citation: '105 ILCS 5/6-2(a)'
     stagger: []
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 5
+        day: null
+        nth_weekday: { n: 3, weekday: 'mon' }
+        year_offset: 0
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
@@ -1227,8 +1632,21 @@ statewide:
       quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
       citation: '105 ILCS 5/6-2(a)'
     stagger: []
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 5
+        day: null
+        nth_weekday: { n: 3, weekday: 'mon' }
+        year_offset: 0
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
@@ -1265,8 +1683,21 @@ statewide:
       quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
       citation: '105 ILCS 5/6-2(a)'
     stagger: []
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 5
+        day: null
+        nth_weekday: { n: 3, weekday: 'mon' }
+        year_offset: 0
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
@@ -1303,8 +1734,21 @@ statewide:
       quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
       citation: '105 ILCS 5/6-2(a)'
     stagger: []
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 5
+        day: null
+        nth_weekday: { n: 3, weekday: 'mon' }
+        year_offset: 0
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
@@ -1341,8 +1785,21 @@ statewide:
       quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
       citation: '105 ILCS 5/6-2(a)'
     stagger: []
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 5
+        day: null
+        nth_weekday: { n: 3, weekday: 'mon' }
+        year_offset: 0
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
@@ -1379,8 +1836,21 @@ statewide:
       quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
       citation: '105 ILCS 5/6-2(a)'
     stagger: []
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 5
+        day: null
+        nth_weekday: { n: 3, weekday: 'mon' }
+        year_offset: 0
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
@@ -1417,8 +1887,21 @@ statewide:
       quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
       citation: '105 ILCS 5/6-2(a)'
     stagger: []
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 5
+        day: null
+        nth_weekday: { n: 3, weekday: 'mon' }
+        year_offset: 0
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
@@ -1455,8 +1938,21 @@ statewide:
       quote: 'Unless abolished as provided in this Section, the regional board of school trustees, in both single county and multi-county educational service regions, shall consist of 7 members.'
       citation: '105 ILCS 5/6-2(a)'
     stagger: []
-    term_years: null
+    term_years:
+      value: 6
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 5
+        day: null
+        nth_weekday: { n: 3, weekday: 'mon' }
+        year_offset: 0
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K6-17.htm'
+      quote: 'thereafter members shall be elected to serve for a term of 6 years from the third Monday of the month following the date of their election or until their successors are elected and qualified.'
+      citation: '105 ILCS 5/6-17'
     schedule: 'il_consolidated'
     track_set: 'il_consolidated_nonpartisan'
     partisan: null
@@ -1499,6 +1995,15 @@ statewide:
       quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
       citation: '105 ILCS 5/3-1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 7
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
     schedule: 'il_general'
     track_set: 'il_established_party'
     partisan:
@@ -1545,6 +2050,15 @@ statewide:
       quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
       citation: '105 ILCS 5/3-1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 7
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
     schedule: 'il_general'
     track_set: 'il_established_party'
     partisan:
@@ -1591,6 +2105,15 @@ statewide:
       quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
       citation: '105 ILCS 5/3-1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 7
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
     schedule: 'il_general'
     track_set: 'il_established_party'
     partisan:
@@ -1637,6 +2160,15 @@ statewide:
       quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
       citation: '105 ILCS 5/3-1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 7
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
     schedule: 'il_general'
     track_set: 'il_established_party'
     partisan:
@@ -1683,6 +2215,15 @@ statewide:
       quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
       citation: '105 ILCS 5/3-1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 7
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
     schedule: 'il_general'
     track_set: 'il_established_party'
     partisan:
@@ -1729,6 +2270,15 @@ statewide:
       quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
       citation: '105 ILCS 5/3-1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 7
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
     schedule: 'il_general'
     track_set: 'il_established_party'
     partisan:
@@ -1775,6 +2325,15 @@ statewide:
       quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
       citation: '105 ILCS 5/3-1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 7
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
     schedule: 'il_general'
     track_set: 'il_established_party'
     partisan:
@@ -1821,6 +2380,15 @@ statewide:
       quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
       citation: '105 ILCS 5/3-1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 7
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
     schedule: 'il_general'
     track_set: 'il_established_party'
     partisan:
@@ -1867,6 +2435,15 @@ statewide:
       quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
       citation: '105 ILCS 5/3-1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 7
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
     schedule: 'il_general'
     track_set: 'il_established_party'
     partisan:
@@ -1913,6 +2490,15 @@ statewide:
       quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
       citation: '105 ILCS 5/3-1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 7
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
     schedule: 'il_general'
     track_set: 'il_established_party'
     partisan:
@@ -1959,6 +2545,15 @@ statewide:
       quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
       citation: '105 ILCS 5/3-1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 7
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
     schedule: 'il_general'
     track_set: 'il_established_party'
     partisan:
@@ -2005,6 +2600,15 @@ statewide:
       quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
       citation: '105 ILCS 5/3-1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 7
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
     schedule: 'il_general'
     track_set: 'il_established_party'
     partisan:
@@ -2051,6 +2655,15 @@ statewide:
       quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
       citation: '105 ILCS 5/3-1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 7
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
     schedule: 'il_general'
     track_set: 'il_established_party'
     partisan:
@@ -2097,6 +2710,15 @@ statewide:
       quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
       citation: '105 ILCS 5/3-1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 7
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
     schedule: 'il_general'
     track_set: 'il_established_party'
     partisan:
@@ -2143,6 +2765,15 @@ statewide:
       quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
       citation: '105 ILCS 5/3-1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 7
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
     schedule: 'il_general'
     track_set: 'il_established_party'
     partisan:
@@ -2189,6 +2820,15 @@ statewide:
       quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
       citation: '105 ILCS 5/3-1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 7
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
     schedule: 'il_general'
     track_set: 'il_established_party'
     partisan:
@@ -2235,6 +2875,15 @@ statewide:
       quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
       citation: '105 ILCS 5/3-1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 7
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
     schedule: 'il_general'
     track_set: 'il_established_party'
     partisan:
@@ -2281,6 +2930,15 @@ statewide:
       quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
       citation: '105 ILCS 5/3-1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 7
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
     schedule: 'il_general'
     track_set: 'il_established_party'
     partisan:
@@ -2327,6 +2985,15 @@ statewide:
       quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
       citation: '105 ILCS 5/3-1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 7
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
     schedule: 'il_general'
     track_set: 'il_established_party'
     partisan:
@@ -2373,6 +3040,15 @@ statewide:
       quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
       citation: '105 ILCS 5/3-1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 7
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
     schedule: 'il_general'
     track_set: 'il_established_party'
     partisan:
@@ -2419,6 +3095,15 @@ statewide:
       quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
       citation: '105 ILCS 5/3-1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 7
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
     schedule: 'il_general'
     track_set: 'il_established_party'
     partisan:
@@ -2465,6 +3150,15 @@ statewide:
       quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
       citation: '105 ILCS 5/3-1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 7
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
     schedule: 'il_general'
     track_set: 'il_established_party'
     partisan:
@@ -2511,6 +3205,15 @@ statewide:
       quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
       citation: '105 ILCS 5/3-1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 7
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
     schedule: 'il_general'
     track_set: 'il_established_party'
     partisan:
@@ -2557,6 +3260,15 @@ statewide:
       quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
       citation: '105 ILCS 5/3-1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 7
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
     schedule: 'il_general'
     track_set: 'il_established_party'
     partisan:
@@ -2603,6 +3315,15 @@ statewide:
       quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
       citation: '105 ILCS 5/3-1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 7
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
     schedule: 'il_general'
     track_set: 'il_established_party'
     partisan:
@@ -2649,6 +3370,15 @@ statewide:
       quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
       citation: '105 ILCS 5/3-1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 7
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
     schedule: 'il_general'
     track_set: 'il_established_party'
     partisan:
@@ -2695,6 +3425,15 @@ statewide:
       quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
       citation: '105 ILCS 5/3-1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 7
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
     schedule: 'il_general'
     track_set: 'il_established_party'
     partisan:
@@ -2741,6 +3480,15 @@ statewide:
       quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
       citation: '105 ILCS 5/3-1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 7
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
     schedule: 'il_general'
     track_set: 'il_established_party'
     partisan:
@@ -2787,6 +3535,15 @@ statewide:
       quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
       citation: '105 ILCS 5/3-1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 7
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
     schedule: 'il_general'
     track_set: 'il_established_party'
     partisan:
@@ -2833,6 +3590,15 @@ statewide:
       quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
       citation: '105 ILCS 5/3-1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 7
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
     schedule: 'il_general'
     track_set: 'il_established_party'
     partisan:
@@ -2879,6 +3645,15 @@ statewide:
       quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
       citation: '105 ILCS 5/3-1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 7
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
     schedule: 'il_general'
     track_set: 'il_established_party'
     partisan:
@@ -2925,6 +3700,15 @@ statewide:
       quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
       citation: '105 ILCS 5/3-1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 7
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
     schedule: 'il_general'
     track_set: 'il_established_party'
     partisan:
@@ -2971,6 +3755,15 @@ statewide:
       quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
       citation: '105 ILCS 5/3-1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 7
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
     schedule: 'il_general'
     track_set: 'il_established_party'
     partisan:
@@ -3017,6 +3810,15 @@ statewide:
       quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
       citation: '105 ILCS 5/3-1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 7
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
     schedule: 'il_general'
     track_set: 'il_established_party'
     partisan:
@@ -3063,6 +3865,15 @@ statewide:
       quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
       citation: '105 ILCS 5/3-1'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 7
+        day: 1
+        nth_weekday: null
+        year_offset: 1
+      source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/010500050K3-1.htm'
+      quote: 'each regional superintendent of schools elected at the general election in 2002 and every four years thereafter shall assume office on the first day of July next after his election.'
+      citation: '105 ILCS 5/3-1'
     schedule: 'il_general'
     track_set: 'il_established_party'
     partisan:

@@ -1,0 +1,46 @@
+# Statute pay file for Maine (PIPE-pay, D-942). Each entry is read on its official page and its
+# quotes are grounded by the pay stage; a maximum is never pay (D-317).
+schema_version: 1
+state: ME
+entries:
+  - key: 'me-sad-directors'
+    office_types: ['school-board']
+    applies_to:
+      jurisdiction_kind: 'school_district'
+      special_district_functions: null
+      name_pattern: '^School Administrati(?:ve|on) District '
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 2500
+      period: 'meeting'
+      annual_cap_cents: null
+      source_url: 'https://legislature.maine.gov/statutes/20-A/title20-Asec1251.html'
+      quote: 'Compensation for attendance at a school board meeting shall be between $10 and $25 per meeting.'
+      citation: '20-A M.R.S. 1251(4)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'The statute also sets a floor of $10 a meeting; the rate within the range is set by the district voters on the directors recommendation (20-A M.R.S. 1251(4)(A), (B)).'
+
+  - key: 'me-rsu-directors'
+    office_types: ['school-board']
+    applies_to:
+      jurisdiction_kind: 'school_district'
+      special_district_functions: null
+      name_pattern: '^Regional School Unit '
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 2500
+      period: 'meeting'
+      annual_cap_cents: null
+      source_url: 'https://legislature.maine.gov/statutes/20-A/title20-Asec1471.html'
+      quote: 'Compensation for attendance at a regional school unit board meeting must be between $10 and $25 per meeting for each director.'
+      citation: '20-A M.R.S. 1471(3)'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'The statute also sets a floor of $10 a meeting; the rate within the range is set by the unit voters on the directors recommendation (20-A M.R.S. 1471(3)(A), (B)).'

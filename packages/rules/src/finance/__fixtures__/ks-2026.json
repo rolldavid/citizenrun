@@ -1,0 +1,100 @@
+{
+  "jurisdiction": "KS",
+  "cycle": 2026,
+  "calendar": "read",
+  "sources": [
+    {
+      "id": "statute",
+      "title": "K.S.A. 25-4148",
+      "url": "https://www.ksrevisor.gov/statutes/chapters/ch25/025_041_0048.html",
+      "retrievedOn": "2026-12-09",
+      "sha256": "330a54d1b1beac7b64a0f3bc1979a68d7c29a3de174c93cb144b23f9a42f58e0"
+    },
+    {
+      "id": "calendar",
+      "title": "2026 Election Cycle Reporting Periods and Due Dates for Campaign Finance Reports, Kansas Public Disclosure Commission",
+      "url": "https://kpdc.kansas.gov/wp-content/uploads/2025/07/CFAReportDueDates.pdf",
+      "retrievedOn": "2026-12-09",
+      "sha256": "574400c5a9849d114b6c034012972a9830d1b3a7d7c834697af271e8152fed79"
+    }
+  ],
+  "reports": [
+    {
+      "source": "calendar",
+      "label": "State / County Candidates: Saturday, 1/10/2026",
+      "state": "KS",
+      "rule": "ks_january",
+      "election": null,
+      "dueOn": "2026-01-10",
+      "periodEnd": "2025-12-31",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "State / County Candidates: Monday, 7/27/2026",
+      "state": "KS",
+      "rule": "ks_pre_primary",
+      "election": {
+        "date": "2026-08-04",
+        "kind": "primary"
+      },
+      "dueOn": "2026-07-27",
+      "periodEnd": "2026-07-23",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "State / County Candidates: Monday, 10/26/2026",
+      "state": "KS",
+      "rule": "ks_pre_general",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-10-26",
+      "periodEnd": "2026-10-22",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "State / County Candidates: Sunday, 1/10/2027",
+      "state": "KS",
+      "rule": "ks_january",
+      "election": null,
+      "dueOn": "2027-01-10",
+      "periodEnd": "2026-12-31",
+      "recorded": {}
+    }
+  ],
+  "notModeled": [
+    {
+      "label": "First Class City Candidates: Monday, 7/28/2025",
+      "date": "2025-08-05",
+      "dueOn": "2025-07-28",
+      "periodEnd": "2025-07-24",
+      "reason": "The Campaign Finance Act reaches first-class cities, the Wichita school board and the Kansas City Board of Public Utilities only, which office types do not tell apart, so no rule covers city offices."
+    },
+    {
+      "label": "First Class City Candidates: Monday, 10/27/2025",
+      "date": "2025-11-04",
+      "dueOn": "2025-10-27",
+      "periodEnd": "2025-10-23",
+      "reason": "The Campaign Finance Act reaches first-class cities, the Wichita school board and the Kansas City Board of Public Utilities only, which office types do not tell apart, so no rule covers city offices."
+    },
+    {
+      "label": "Last Minute Contribution(s) of $300 or More: Thursday, 7/30/2026",
+      "date": "2026-08-04",
+      "dueOn": "2026-07-30",
+      "periodEnd": "2026-07-29",
+      "reason": "A last-minute contribution report is a notice of contributions received in the last days before an election, not a periodic report."
+    },
+    {
+      "label": "Last Minute Contribution(s) of $300 or More: Thursday, 10/29/2026",
+      "date": "2026-11-03",
+      "dueOn": "2026-10-29",
+      "periodEnd": "2026-10-28",
+      "reason": "A last-minute contribution report is a notice of contributions received in the last days before an election, not a periodic report."
+    }
+  ],
+  "conflicts": []
+}

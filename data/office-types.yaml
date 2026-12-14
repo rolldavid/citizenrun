@@ -19,6 +19,8 @@
       'us house',
       'u.s. house',
       'united states house of representatives',
+      'us house of representatives',
+      'delegate to the house of representatives',
     ]
 - id: us-president
   name: 'President of the United States'
@@ -52,6 +54,10 @@
       'board of equalization member',
       'auditor of state',
       'auditor of public accounts',
+      'clerk of the supreme court',
+      'lt. governor',
+      'auditor general',
+      "governor's council",
     ]
 - id: attorney-general
   name: 'State attorney general'
@@ -91,6 +97,7 @@
       'state assembly',
       'state assembly member',
       'state house',
+      'state house of representatives',
     ]
 - id: utility-commission
   name: 'Public utility or public service commissioner'
@@ -104,13 +111,20 @@
       'public utility commissioner',
       'public utility commission',
       'public utilities commissioner',
+      'corporation commissioner',
     ]
 - id: oil-gas-land-commission
   name: 'Oil and gas regulator or land commissioner'
   level: state
   illustration: oil-gas-land-commission
   electorate: public
-  aliases: ['railroad commissioner', 'land commissioner', 'commissioner of school and public lands']
+  aliases:
+    [
+      'railroad commissioner',
+      'land commissioner',
+      'commissioner of school and public lands',
+      'commissioner of public lands',
+    ]
 - id: insurance-commissioner
   name: 'Insurance commissioner'
   level: state
@@ -129,7 +143,15 @@
   illustration: state-education-board
   electorate: public
   aliases:
-    ['state board of education', 'superintendent of public instruction', 'state school board']
+    [
+      'state board of education',
+      'superintendent of public instruction',
+      'state school board',
+      'state superintendent of public instruction',
+      'public education commissioner',
+      'state school superintendent',
+      'state superintendent of education',
+    ]
 - id: university-regent
   name: 'Elected university regent, trustee or governor'
   level: state
@@ -149,6 +171,14 @@
       'chief justice supreme court',
       'justice of the supreme court',
       'judge of the court of appeals',
+      'supreme court chief justice',
+      'supreme court',
+      'court of appeals',
+      'associate justice of the supreme court',
+      'chief justice of the supreme court',
+      'justice supreme court',
+      'judge appellate court',
+      'appellate court justice',
     ]
 - id: county-commission
   name: 'County commissioner, supervisor or council member'
@@ -162,6 +192,8 @@
       'county supervisor',
       'board of supervisors',
       'county council',
+      'board of county commissioners',
+      'president of the county council',
     ]
 - id: county-executive
   name: 'County executive, county judge or county mayor'
@@ -174,19 +206,26 @@
   level: county
   illustration: sheriff
   electorate: public
-  aliases: ['sheriff']
+  aliases: ['sheriff', 'county sheriff']
 - id: district-attorney
   name: "District, state's or county attorney"
   level: county
   illustration: district-attorney
   electorate: public
-  aliases: ['district attorney', "state's attorney", 'county attorney']
+  aliases:
+    [
+      'district attorney',
+      "state's attorney",
+      'county attorney',
+      'county prosecuting attorney',
+      'solicitor',
+    ]
 - id: county-clerk
   name: 'County clerk, auditor or elections official'
   level: county
   illustration: county-clerk
   electorate: public
-  aliases: ['county clerk', 'county auditor']
+  aliases: ['county clerk', 'county auditor', 'clerk and recorder']
 - id: county-treasurer
   name: 'County treasurer or tax collector'
   level: county
@@ -198,7 +237,7 @@
   level: county
   illustration: county-assessor
   electorate: public
-  aliases: ['assessor', 'property appraiser']
+  aliases: ['assessor', 'property appraiser', 'county assessor']
 - id: board-of-review
   name: 'Board of review or equalization member'
   level: county
@@ -217,6 +256,34 @@
       'justice of the peace',
       'judge of the district court',
       'judge of the juvenile court',
+      'circuit court judge',
+      'family court judge',
+      'district court judge',
+      'district court',
+      'county court',
+      'associate county court',
+      'juvenile court',
+      'probate court',
+      'judge of the court of common pleas, division of domestic relations',
+      'judge of the court of common pleas, domestic relations division',
+      'judge of the court of common pleas, juvenile division',
+      'judge of the court of common pleas, juvenile court division',
+      'judge of the court of common pleas, family court division',
+      'judge of the court of common pleas, domestic relations-juvenile-probate division',
+      'drug court judge',
+      'county court judge',
+      'municipal court judge',
+      'judge of probate',
+      'judge of the metropolitan court',
+      'magistrate judge',
+      'probate judge',
+      'municipal judge',
+      'judge of the circuit court',
+      "judge of the orphans' court",
+      'district judge',
+      'circuit judge',
+      'metropolitan court judge',
+      'city court judge',
     ]
 - id: justice-of-the-peace
   name: 'Justice of the peace (justice court, elected by precinct)'
@@ -229,7 +296,18 @@
   level: county
   illustration: county-row-other
   electorate: public
-  aliases: ['coroner', 'recorder', 'clerk of court', 'surveyor', 'constable']
+  aliases:
+    [
+      'coroner',
+      'recorder',
+      'clerk of court',
+      'surveyor',
+      'constable',
+      'clerk of the circuit court',
+      'register of wills',
+      'county coroner',
+      'register of deeds',
+    ]
 - id: school-superintendent
   name: 'Elected school superintendent (county or district)'
   level: county
@@ -247,13 +325,30 @@
   level: local
   illustration: city-council
   electorate: public
-  aliases: ['city council', 'town council', 'council member']
+  aliases:
+    [
+      'city council',
+      'town council',
+      'council member',
+      'advisory neighborhood commissioner',
+      'advisory neighborhood commission',
+      'city councillor',
+    ]
 - id: township-board
   name: 'Township supervisor or trustee'
   level: local
   illustration: township-board
   electorate: public
-  aliases: ['township supervisor', 'township trustee']
+  aliases:
+    [
+      'township supervisor',
+      'township trustee',
+      'town supervisor',
+      'select board',
+      'select board member',
+      'plantation assessor',
+      'selectman',
+    ]
 - id: township-officer
   name: 'Township clerk, treasurer, assessor or highway commissioner'
   level: local
@@ -272,7 +367,18 @@
   level: local
   illustration: school-board
   electorate: public
-  aliases: ['school board', 'board of education']
+  aliases:
+    [
+      'school board',
+      'board of education',
+      'regional board of school trustees',
+      'school committee',
+      'school director',
+      'board of school directors',
+      'school trustee',
+      'school district trustee',
+      'school board of trustees',
+    ]
 - id: community-college-board
   name: 'Community college trustee'
   level: local
@@ -327,6 +433,7 @@
       'port commissioner',
       'metropolitan district',
       'cemetery district',
+      'highway district commissioner',
     ]
 - id: coop-board
   name: 'Electric co-op director'
@@ -352,10 +459,18 @@
       'precinct committeewoman',
       'precinct chair',
       'precinct delegate',
+      'precinct committee representative',
+      'precinct committeemen',
     ]
 - id: party-committee
   name: 'County or state party committee member'
   level: special
   illustration: party-committee
   electorate: party
-  aliases: ['county party committee', 'state party committee']
+  aliases:
+    [
+      'county party committee',
+      'state party committee',
+      'county executive committee member',
+      'state executive committee member',
+    ]

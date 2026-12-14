@@ -14,3 +14,283 @@ senate_119_2_9.csv:
   kind: killing
   yes_relation: stopped_measure
   not_counted_reason: motion_kind
+senate_119_1_11.csv:
+  roll_call: senate:119:1:11
+  kind: procedure
+  yes_relation: none
+  not_counted_reason: motion_kind
+senate_119_1_96.csv:
+  roll_call: senate:119:1:96
+  kind: fast_track
+  yes_relation: for_measure
+  not_counted_reason: null
+senate_119_1_100.csv:
+  roll_call: senate:119:1:100
+  kind: procedure
+  yes_relation: none
+  not_counted_reason: motion_kind
+senate_119_1_165.csv:
+  roll_call: senate:119:1:165
+  kind: fast_track
+  yes_relation: for_measure
+  not_counted_reason: null
+senate_119_1_166.csv:
+  roll_call: senate:119:1:166
+  kind: fast_track
+  yes_relation: for_measure
+  not_counted_reason: null
+senate_119_1_259.csv:
+  roll_call: senate:119:1:259
+  kind: procedure
+  yes_relation: none
+  not_counted_reason: motion_kind
+senate_119_1_306.csv:
+  roll_call: senate:119:1:306
+  kind: fast_track
+  yes_relation: for_measure
+  not_counted_reason: null
+senate_119_1_307.csv:
+  roll_call: senate:119:1:307
+  kind: fast_track
+  yes_relation: for_measure
+  not_counted_reason: null
+senate_119_1_328.csv:
+  roll_call: senate:119:1:328
+  kind: fast_track
+  yes_relation: for_measure
+  not_counted_reason: null
+senate_119_1_455.csv:
+  roll_call: senate:119:1:455
+  kind: fast_track
+  yes_relation: for_measure
+  not_counted_reason: null
+senate_119_1_517.csv:
+  roll_call: senate:119:1:517
+  kind: nomination
+  yes_relation: none
+  not_counted_reason: motion_kind
+senate_119_1_520.csv:
+  roll_call: senate:119:1:520
+  kind: fast_track
+  yes_relation: for_measure
+  not_counted_reason: null
+senate_119_1_533.csv:
+  roll_call: senate:119:1:533
+  kind: procedure
+  yes_relation: none
+  not_counted_reason: motion_kind
+senate_119_1_541.csv:
+  roll_call: senate:119:1:541
+  kind: nomination
+  yes_relation: none
+  not_counted_reason: motion_kind
+senate_119_1_555.csv:
+  roll_call: senate:119:1:555
+  kind: fast_track
+  yes_relation: for_measure
+  not_counted_reason: null
+senate_119_1_597.csv:
+  roll_call: senate:119:1:597
+  kind: fast_track
+  yes_relation: for_measure
+  not_counted_reason: null
+senate_119_1_608.csv:
+  roll_call: senate:119:1:608
+  kind: fast_track
+  yes_relation: for_measure
+  not_counted_reason: null
+senate_119_1_621.csv:
+  roll_call: senate:119:1:621
+  kind: fast_track
+  yes_relation: for_measure
+  not_counted_reason: null
+senate_119_1_622.csv:
+  roll_call: senate:119:1:622
+  kind: fast_track
+  yes_relation: for_measure
+  not_counted_reason: null
+senate_119_1_630.csv:
+  roll_call: senate:119:1:630
+  kind: fast_track
+  yes_relation: for_measure
+  not_counted_reason: null
+senate_119_1_645.csv:
+  roll_call: senate:119:1:645
+  kind: nomination
+  yes_relation: none
+  not_counted_reason: motion_kind
+senate_119_2_4.csv:
+  roll_call: senate:119:2:4
+  kind: fast_track
+  yes_relation: for_measure
+  not_counted_reason: null
+senate_119_2_8.csv:
+  roll_call: senate:119:2:8
+  kind: fast_track
+  yes_relation: for_measure
+  not_counted_reason: null
+senate_119_2_35.csv:
+  roll_call: senate:119:2:35
+  kind: fast_track
+  yes_relation: for_measure
+  not_counted_reason: null
+senate_119_2_46.csv:
+  roll_call: senate:119:2:46
+  kind: fast_track
+  yes_relation: for_measure
+  not_counted_reason: null
+senate_119_2_58.csv:
+  roll_call: senate:119:2:58
+  kind: fast_track
+  yes_relation: for_measure
+  not_counted_reason: null
+senate_119_2_69.csv:
+  roll_call: senate:119:2:69
+  kind: fast_track
+  yes_relation: for_measure
+  not_counted_reason: null
+senate_119_2_70.csv:
+  roll_call: senate:119:2:70
+  kind: fast_track
+  yes_relation: for_measure
+  not_counted_reason: null
+senate_119_2_72.csv:
+  roll_call: senate:119:2:72
+  kind: fast_track
+  yes_relation: for_measure
+  not_counted_reason: null
+senate_119_2_79.csv:
+  roll_call: senate:119:2:79
+  kind: fast_track
+  yes_relation: for_measure
+  not_counted_reason: null
+senate_119_2_80.csv:
+  roll_call: senate:119:2:80
+  kind: fast_track
+  yes_relation: for_measure
+  not_counted_reason: null
+senate_119_2_81.csv:
+  roll_call: senate:119:2:81
+  kind: fast_track
+  yes_relation: for_measure
+  not_counted_reason: null
+senate_119_2_88.csv:
+  roll_call: senate:119:2:88
+  kind: fast_track
+  yes_relation: for_measure
+  not_counted_reason: null
+senate_119_2_110.csv:
+  roll_call: senate:119:2:110
+  kind: fast_track
+  yes_relation: for_measure
+  not_counted_reason: null
+senate_119_2_111.csv:
+  roll_call: senate:119:2:111
+  kind: fast_track
+  yes_relation: for_measure
+  not_counted_reason: null
+senate_119_2_113.csv:
+  roll_call: senate:119:2:113
+  kind: fast_track
+  yes_relation: for_measure
+  not_counted_reason: null
+senate_119_2_114.csv:
+  roll_call: senate:119:2:114
+  kind: nomination
+  yes_relation: none
+  not_counted_reason: motion_kind
+senate_119_2_118.csv:
+  roll_call: senate:119:2:118
+  kind: fast_track
+  yes_relation: for_measure
+  not_counted_reason: null
+senate_119_2_121.csv:
+  roll_call: senate:119:2:121
+  kind: fast_track
+  yes_relation: for_measure
+  not_counted_reason: null
+senate_119_2_122.csv:
+  roll_call: senate:119:2:122
+  kind: fast_track
+  yes_relation: for_measure
+  not_counted_reason: null
+senate_119_2_123.csv:
+  roll_call: senate:119:2:123
+  kind: fast_track
+  yes_relation: for_measure
+  not_counted_reason: null
+senate_119_2_129.csv:
+  roll_call: senate:119:2:129
+  kind: fast_track
+  yes_relation: for_measure
+  not_counted_reason: not_deciding
+senate_119_2_135.csv:
+  roll_call: senate:119:2:135
+  kind: fast_track
+  yes_relation: for_measure
+  not_counted_reason: null
+senate_119_2_173.csv:
+  roll_call: senate:119:2:173
+  kind: fast_track
+  yes_relation: for_measure
+  not_counted_reason: null
+senate_119_2_174.csv:
+  roll_call: senate:119:2:174
+  kind: fast_track
+  yes_relation: for_measure
+  not_counted_reason: null
+senate_119_2_179.csv:
+  roll_call: senate:119:2:179
+  kind: procedure
+  yes_relation: none
+  not_counted_reason: motion_kind
+senate_119_2_190.csv:
+  roll_call: senate:119:2:190
+  kind: fast_track
+  yes_relation: for_measure
+  not_counted_reason: null
+senate_119_2_192.csv:
+  roll_call: senate:119:2:192
+  kind: fast_track
+  yes_relation: for_measure
+  not_counted_reason: null
+senate_119_2_199.csv:
+  roll_call: senate:119:2:199
+  kind: fast_track
+  yes_relation: for_measure
+  not_counted_reason: null
+senate_119_2_207.csv:
+  roll_call: senate:119:2:207
+  kind: fast_track
+  yes_relation: for_measure
+  not_counted_reason: null
+senate_119_2_215.csv:
+  roll_call: senate:119:2:215
+  kind: fast_track
+  yes_relation: for_measure
+  not_counted_reason: null
+senate_119_2_216.csv:
+  roll_call: senate:119:2:216
+  kind: fast_track
+  yes_relation: for_measure
+  not_counted_reason: null
+senate_119_2_217.csv:
+  roll_call: senate:119:2:217
+  kind: nomination
+  yes_relation: none
+  not_counted_reason: motion_kind
+senate_119_2_222.csv:
+  roll_call: senate:119:2:222
+  kind: fast_track
+  yes_relation: for_measure
+  not_counted_reason: null
+senate_119_2_251.csv:
+  roll_call: senate:119:2:251
+  kind: fast_track
+  yes_relation: for_measure
+  not_counted_reason: null
+senate_119_2_252.csv:
+  roll_call: senate:119:2:252
+  kind: procedure
+  yes_relation: none
+  not_counted_reason: motion_kind

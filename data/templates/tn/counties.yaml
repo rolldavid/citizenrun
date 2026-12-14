@@ -48,6 +48,11 @@ government_types:
           quote: 'The qualified voters of each county shall elect for terms of four years a legislative body, a county executive, a sheriff, a trustee, a register, a county clerk and an assessor of property.'
           citation: 'Tenn. Const. art. VII, sec. 1'
         term_limit_terms: null
+        term_start:
+          value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf'
+          quote: 'The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+          citation: 'Tenn. Const. art. VII, sec. 5'
         schedule: 'tn_county_partisan'
         track_set: 'tn_county_partisan'
         partisan:
@@ -55,7 +60,17 @@ government_types:
           source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
           quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
           citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 2
+            source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
+            quote: 'A county mayor may negotiate an energy siting agreement with a developer of an energy project, which agreement takes effect upon approval of the county legislative body by resolution and execution by the developer of the energy project.'
+            citation: 'Tenn. Code Ann. 5-6-119(b)'
+          - power: 'water-supply-rates'
+            relevance: 1
+            source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
+            quote: 'Vacancies on the board of commissioners of single-county utility districts shall be filled by appointment of the county mayor.'
+            citation: 'Tenn. Code Ann. 7-82-307(a)(4)'
         pay:
           local: true
         pay_range: null
@@ -103,6 +118,11 @@ government_types:
           quote: 'Members shall serve terms of four (4) years or until their successors are elected and qualified.'
           citation: 'Tenn. Code Ann. 5-5-102(e)(1)'
         term_limit_terms: null
+        term_start:
+          value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2025/TNCodeBill_Volume1_2025.pdf'
+          quote: 'The term of office for members of the county legislative body shall begin on September 1 next succeeding their election.'
+          citation: 'Tenn. Code Ann. 5-5-102(g)'
         schedule: 'tn_county_commission'
         track_set: 'tn_county_partisan'
         partisan:
@@ -110,7 +130,37 @@ government_types:
           source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
           quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
           citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
+            quote: 'The legislative body of any county which enacts zoning regulations under the authority of this part shall create a county board of zoning appeals of three (3), five (5), seven (7), or nine (9) members.'
+            citation: 'Tenn. Code Ann. 13-7-106(a)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2025/TNCodeBill_Volume1_2025.pdf'
+            quote: 'The county legislative body shall each year adopt a budget, tax rate and appropriation resolution on or before twelve o’clock (12:00) midnight of the earlier of the date provided in any private act, or applicable under the County Financial Management System of 1981, compiled in chapter 21 of this title; or applicable under the County Budgeting Law of 1957, compiled in part 1 of this chapter; or July 31, for the fiscal year beginning on the first day of such July.'
+            citation: 'Tenn. Code Ann. 5-12-210(a)'
+          - power: 'police-jail-budget'
+            relevance: 3
+            source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2025/TNCodeBill_Volume1_2025.pdf'
+            quote: 'The county legislative bodies alone have the power, and it is their duty, to provide medical care for all prisoners confined in the jail in their respective counties, except for federally or state funded medication for HIV positive patients pursuant to subsection (h).'
+            citation: 'Tenn. Code Ann. 41-4-115(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2025/TNCodeBill_Volume1_2025.pdf'
+            quote: 'Each vote taken by a legislative body of a county that has the effect of increasing the pay or benefits of county employees must be by recorded electronic vote or by roll call vote.'
+            citation: 'Tenn. Code Ann. 5-5-112(a)(2)'
+          - power: 'tax-abatements'
+            relevance: 2
+            source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2025/TNCodeBill_Volume1_2025.pdf'
+            quote: 'The housing authority shall submit each such agreement to the city or county legislative body of all affected taxing jurisdictions for approval.'
+            citation: 'Tenn. Code Ann. 13-20-104(f)(2)'
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2025/TNCodeBill_Volume1_2025.pdf'
+            quote: 'No idle funds are to be invested for a maturity of greater than two (2) years, unless first the county legislative body shall appoint an investment committee as authorized by § 5-8-302 or § 5-21-105, and such investment committee shall give its prior approval.'
+            citation: 'Tenn. Code Ann. 5-8-301(c)(2)'
         pay: null
         pay_range: null
         benefits: null
@@ -162,6 +212,11 @@ government_types:
           quote: 'Members shall serve terms of four (4) years or until their successors are elected and qualified.'
           citation: 'Tenn. Code Ann. 5-5-102(e)(1)'
         term_limit_terms: null
+        term_start:
+          value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2025/TNCodeBill_Volume1_2025.pdf'
+          quote: 'The term of office for members of the county legislative body shall begin on September 1 next succeeding their election.'
+          citation: 'Tenn. Code Ann. 5-5-102(g)'
         schedule: 'tn_county_commission'
         track_set: 'tn_county_partisan'
         partisan:
@@ -169,7 +224,37 @@ government_types:
           source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
           quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
           citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
+            quote: 'The legislative body of any county which enacts zoning regulations under the authority of this part shall create a county board of zoning appeals of three (3), five (5), seven (7), or nine (9) members.'
+            citation: 'Tenn. Code Ann. 13-7-106(a)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2025/TNCodeBill_Volume1_2025.pdf'
+            quote: 'The county legislative body shall each year adopt a budget, tax rate and appropriation resolution on or before twelve o’clock (12:00) midnight of the earlier of the date provided in any private act, or applicable under the County Financial Management System of 1981, compiled in chapter 21 of this title; or applicable under the County Budgeting Law of 1957, compiled in part 1 of this chapter; or July 31, for the fiscal year beginning on the first day of such July.'
+            citation: 'Tenn. Code Ann. 5-12-210(a)'
+          - power: 'police-jail-budget'
+            relevance: 3
+            source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2025/TNCodeBill_Volume1_2025.pdf'
+            quote: 'The county legislative bodies alone have the power, and it is their duty, to provide medical care for all prisoners confined in the jail in their respective counties, except for federally or state funded medication for HIV positive patients pursuant to subsection (h).'
+            citation: 'Tenn. Code Ann. 41-4-115(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2025/TNCodeBill_Volume1_2025.pdf'
+            quote: 'Each vote taken by a legislative body of a county that has the effect of increasing the pay or benefits of county employees must be by recorded electronic vote or by roll call vote.'
+            citation: 'Tenn. Code Ann. 5-5-112(a)(2)'
+          - power: 'tax-abatements'
+            relevance: 2
+            source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2025/TNCodeBill_Volume1_2025.pdf'
+            quote: 'The housing authority shall submit each such agreement to the city or county legislative body of all affected taxing jurisdictions for approval.'
+            citation: 'Tenn. Code Ann. 13-20-104(f)(2)'
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2025/TNCodeBill_Volume1_2025.pdf'
+            quote: 'No idle funds are to be invested for a maturity of greater than two (2) years, unless first the county legislative body shall appoint an investment committee as authorized by § 5-8-302 or § 5-21-105, and such investment committee shall give its prior approval.'
+            citation: 'Tenn. Code Ann. 5-8-301(c)(2)'
         pay: null
         pay_range: null
         benefits: null
@@ -210,6 +295,11 @@ government_types:
           quote: 'Members shall serve terms of four (4) years or until their successors are elected and qualified.'
           citation: 'Tenn. Code Ann. 5-5-102(e)(1)'
         term_limit_terms: null
+        term_start:
+          value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2025/TNCodeBill_Volume1_2025.pdf'
+          quote: 'The term of office for members of the county legislative body shall begin on September 1 next succeeding their election.'
+          citation: 'Tenn. Code Ann. 5-5-102(g)'
         schedule: 'tn_county_commission'
         track_set: 'tn_county_partisan'
         partisan:
@@ -217,7 +307,37 @@ government_types:
           source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
           quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
           citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
+            quote: 'The legislative body of any county which enacts zoning regulations under the authority of this part shall create a county board of zoning appeals of three (3), five (5), seven (7), or nine (9) members.'
+            citation: 'Tenn. Code Ann. 13-7-106(a)'
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2025/TNCodeBill_Volume1_2025.pdf'
+            quote: 'The county legislative body shall each year adopt a budget, tax rate and appropriation resolution on or before twelve o’clock (12:00) midnight of the earlier of the date provided in any private act, or applicable under the County Financial Management System of 1981, compiled in chapter 21 of this title; or applicable under the County Budgeting Law of 1957, compiled in part 1 of this chapter; or July 31, for the fiscal year beginning on the first day of such July.'
+            citation: 'Tenn. Code Ann. 5-12-210(a)'
+          - power: 'police-jail-budget'
+            relevance: 3
+            source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2025/TNCodeBill_Volume1_2025.pdf'
+            quote: 'The county legislative bodies alone have the power, and it is their duty, to provide medical care for all prisoners confined in the jail in their respective counties, except for federally or state funded medication for HIV positive patients pursuant to subsection (h).'
+            citation: 'Tenn. Code Ann. 41-4-115(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2025/TNCodeBill_Volume1_2025.pdf'
+            quote: 'Each vote taken by a legislative body of a county that has the effect of increasing the pay or benefits of county employees must be by recorded electronic vote or by roll call vote.'
+            citation: 'Tenn. Code Ann. 5-5-112(a)(2)'
+          - power: 'tax-abatements'
+            relevance: 2
+            source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2025/TNCodeBill_Volume1_2025.pdf'
+            quote: 'The housing authority shall submit each such agreement to the city or county legislative body of all affected taxing jurisdictions for approval.'
+            citation: 'Tenn. Code Ann. 13-20-104(f)(2)'
+          - power: 'public-fund-investment'
+            relevance: 1
+            source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2025/TNCodeBill_Volume1_2025.pdf'
+            quote: 'No idle funds are to be invested for a maturity of greater than two (2) years, unless first the county legislative body shall appoint an investment committee as authorized by § 5-8-302 or § 5-21-105, and such investment committee shall give its prior approval.'
+            citation: 'Tenn. Code Ann. 5-8-301(c)(2)'
         pay: null
         pay_range: null
         benefits: null
@@ -256,6 +376,11 @@ government_types:
           quote: 'The qualified voters of each county shall elect for terms of four years a legislative body, a county executive, a sheriff, a trustee, a register, a county clerk and an assessor of property.'
           citation: 'Tenn. Const. art. VII, sec. 1'
         term_limit_terms: null
+        term_start:
+          value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf'
+          quote: 'The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+          citation: 'Tenn. Const. art. VII, sec. 5'
         schedule: 'tn_county_partisan'
         track_set: 'tn_county_partisan'
         partisan:
@@ -263,7 +388,12 @@ government_types:
           source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
           quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
           citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
-        powers: []
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 3
+            source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2023/TNCodeBill_Volume1_2023.pdf'
+            quote: 'The sheriff has the authority, when the jail of the county is insufficient for the safekeeping of a prisoner, to convey the prisoner to the nearest sufficient jail in the state or, if the prisoner is a juvenile, to the nearest sufficient juvenile detention facility in the state.'
+            citation: 'Tenn. Code Ann. 41-4-121(a)(1)'
         pay:
           local: true
         pay_range: null
@@ -317,6 +447,11 @@ government_types:
           quote: 'The qualified voters of each county shall elect for terms of four years a legislative body, a county executive, a sheriff, a trustee, a register, a county clerk and an assessor of property.'
           citation: 'Tenn. Const. art. VII, sec. 1'
         term_limit_terms: null
+        term_start:
+          value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf'
+          quote: 'The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+          citation: 'Tenn. Const. art. VII, sec. 5'
         schedule: 'tn_county_partisan'
         track_set: 'tn_county_partisan'
         partisan:
@@ -368,6 +503,11 @@ government_types:
           quote: 'The qualified voters of each county shall elect for terms of four years a legislative body, a county executive, a sheriff, a trustee, a register, a county clerk and an assessor of property.'
           citation: 'Tenn. Const. art. VII, sec. 1'
         term_limit_terms: null
+        term_start:
+          value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf'
+          quote: 'The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+          citation: 'Tenn. Const. art. VII, sec. 5'
         schedule: 'tn_county_partisan'
         track_set: 'tn_county_partisan'
         partisan:
@@ -419,6 +559,11 @@ government_types:
           quote: 'The qualified voters of each county shall elect for terms of four years a legislative body, a county executive, a sheriff, a trustee, a register, a county clerk and an assessor of property.'
           citation: 'Tenn. Const. art. VII, sec. 1'
         term_limit_terms: null
+        term_start:
+          value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf'
+          quote: 'The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+          citation: 'Tenn. Const. art. VII, sec. 5'
         schedule: 'tn_county_partisan'
         track_set: 'tn_county_partisan'
         partisan:
@@ -473,6 +618,11 @@ government_types:
           quote: 'The qualified voters of each county shall elect for terms of four years a legislative body, a county executive, a sheriff, a trustee, a register, a county clerk and an assessor of property.'
           citation: 'Tenn. Const. art. VII, sec. 1'
         term_limit_terms: null
+        term_start:
+          value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf'
+          quote: 'The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+          citation: 'Tenn. Const. art. VII, sec. 5'
         schedule: 'tn_county_partisan'
         track_set: 'tn_county_partisan'
         partisan:
@@ -524,6 +674,11 @@ government_types:
           quote: 'Clerks of the Inferior Courts holden in the respective counties or districts, shall be elected by the qualified voters thereof for the term of four years.'
           citation: 'Tenn. Const. art. VI, sec. 13'
         term_limit_terms: null
+        term_start:
+          value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf'
+          quote: 'The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+          citation: 'Tenn. Const. art. VII, sec. 5'
         schedule: 'tn_county_partisan'
         track_set: 'tn_county_partisan'
         partisan:
@@ -578,6 +733,11 @@ government_types:
           quote: 'The qualified voters of each county shall elect for terms of four years a legislative body, a county executive, a sheriff, a trustee, a register, a county clerk and an assessor of property.'
           citation: 'Tenn. Const. art. VII, sec. 1'
         term_limit_terms: null
+        term_start:
+          value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf'
+          quote: 'The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+          citation: 'Tenn. Const. art. VII, sec. 5'
         schedule: 'tn_county_partisan'
         track_set: 'tn_county_partisan'
         partisan:
@@ -632,6 +792,11 @@ government_types:
           quote: 'Clerks of the Inferior Courts holden in the respective counties or districts, shall be elected by the qualified voters thereof for the term of four years.'
           citation: 'Tenn. Const. art. VI, sec. 13'
         term_limit_terms: null
+        term_start:
+          value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf'
+          quote: 'The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+          citation: 'Tenn. Const. art. VII, sec. 5'
         schedule: 'tn_county_partisan'
         track_set: 'tn_county_partisan'
         partisan:
@@ -686,6 +851,11 @@ government_types:
           quote: 'Clerks of the Inferior Courts holden in the respective counties or districts, shall be elected by the qualified voters thereof for the term of four years.'
           citation: 'Tenn. Const. art. VI, sec. 13'
         term_limit_terms: null
+        term_start:
+          value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf'
+          quote: 'The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+          citation: 'Tenn. Const. art. VII, sec. 5'
         schedule: 'tn_county_partisan'
         track_set: 'tn_county_partisan'
         partisan:
@@ -740,6 +910,11 @@ government_types:
           quote: 'Clerks of the Inferior Courts holden in the respective counties or districts, shall be elected by the qualified voters thereof for the term of four years.'
           citation: 'Tenn. Const. art. VI, sec. 13'
         term_limit_terms: null
+        term_start:
+          value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf'
+          quote: 'The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+          citation: 'Tenn. Const. art. VII, sec. 5'
         schedule: 'tn_county_partisan'
         track_set: 'tn_county_partisan'
         partisan:
@@ -794,6 +969,11 @@ government_types:
           quote: 'Clerks of the Inferior Courts holden in the respective counties or districts, shall be elected by the qualified voters thereof for the term of four years.'
           citation: 'Tenn. Const. art. VI, sec. 13'
         term_limit_terms: null
+        term_start:
+          value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf'
+          quote: 'The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+          citation: 'Tenn. Const. art. VII, sec. 5'
         schedule: 'tn_county_partisan'
         track_set: 'tn_county_partisan'
         partisan:
@@ -848,6 +1028,11 @@ government_types:
           quote: 'Clerks of the Inferior Courts holden in the respective counties or districts, shall be elected by the qualified voters thereof for the term of four years.'
           citation: 'Tenn. Const. art. VI, sec. 13'
         term_limit_terms: null
+        term_start:
+          value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf'
+          quote: 'The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+          citation: 'Tenn. Const. art. VII, sec. 5'
         schedule: 'tn_county_partisan'
         track_set: 'tn_county_partisan'
         partisan:
@@ -902,6 +1087,11 @@ government_types:
           quote: 'Clerks of the Inferior Courts holden in the respective counties or districts, shall be elected by the qualified voters thereof for the term of four years.'
           citation: 'Tenn. Const. art. VI, sec. 13'
         term_limit_terms: null
+        term_start:
+          value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf'
+          quote: 'The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+          citation: 'Tenn. Const. art. VII, sec. 5'
         schedule: 'tn_county_partisan'
         track_set: 'tn_county_partisan'
         partisan:
@@ -959,6 +1149,11 @@ government_types:
           quote: 'The qualified voters of each county shall elect for terms of four years a legislative body, a county executive, a sheriff, a trustee, a register, a county clerk and an assessor of property.'
           citation: 'Tenn. Const. art. VII, sec. 1'
         term_limit_terms: null
+        term_start:
+          value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf'
+          quote: 'The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+          citation: 'Tenn. Const. art. VII, sec. 5'
         schedule: 'tn_county_partisan'
         track_set: 'tn_county_partisan'
         partisan:
@@ -966,7 +1161,12 @@ government_types:
           source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
           quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
           citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
-        powers: []
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 3
+            source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2023/TNCodeBill_Volume1_2023.pdf'
+            quote: 'The sheriff has the authority, when the jail of the county is insufficient for the safekeeping of a prisoner, to convey the prisoner to the nearest sufficient jail in the state or, if the prisoner is a juvenile, to the nearest sufficient juvenile detention facility in the state.'
+            citation: 'Tenn. Code Ann. 41-4-121(a)(1)'
         pay:
           local: true
         pay_range: null
@@ -1023,6 +1223,11 @@ government_types:
           quote: 'The qualified voters of each county shall elect for terms of four years a legislative body, a county executive, a sheriff, a trustee, a register, a county clerk and an assessor of property.'
           citation: 'Tenn. Const. art. VII, sec. 1'
         term_limit_terms: null
+        term_start:
+          value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf'
+          quote: 'The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+          citation: 'Tenn. Const. art. VII, sec. 5'
         schedule: 'tn_county_partisan'
         track_set: 'tn_county_partisan'
         partisan:
@@ -1077,6 +1282,11 @@ government_types:
           quote: 'The qualified voters of each county shall elect for terms of four years a legislative body, a county executive, a sheriff, a trustee, a register, a county clerk and an assessor of property.'
           citation: 'Tenn. Const. art. VII, sec. 1'
         term_limit_terms: null
+        term_start:
+          value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf'
+          quote: 'The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+          citation: 'Tenn. Const. art. VII, sec. 5'
         schedule: 'tn_county_partisan'
         track_set: 'tn_county_partisan'
         partisan:
@@ -1131,6 +1341,11 @@ government_types:
           quote: 'The qualified voters of each county shall elect for terms of four years a legislative body, a county executive, a sheriff, a trustee, a register, a county clerk and an assessor of property.'
           citation: 'Tenn. Const. art. VII, sec. 1'
         term_limit_terms: null
+        term_start:
+          value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf'
+          quote: 'The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+          citation: 'Tenn. Const. art. VII, sec. 5'
         schedule: 'tn_county_partisan'
         track_set: 'tn_county_partisan'
         partisan:
@@ -1185,6 +1400,11 @@ government_types:
           quote: 'The qualified voters of each county shall elect for terms of four years a legislative body, a county executive, a sheriff, a trustee, a register, a county clerk and an assessor of property.'
           citation: 'Tenn. Const. art. VII, sec. 1'
         term_limit_terms: null
+        term_start:
+          value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf'
+          quote: 'The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+          citation: 'Tenn. Const. art. VII, sec. 5'
         schedule: 'tn_county_partisan'
         track_set: 'tn_county_partisan'
         partisan:
@@ -1239,6 +1459,11 @@ government_types:
           quote: 'Clerks of the Inferior Courts holden in the respective counties or districts, shall be elected by the qualified voters thereof for the term of four years.'
           citation: 'Tenn. Const. art. VI, sec. 13'
         term_limit_terms: null
+        term_start:
+          value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://www.capitol.tn.gov/Archives/House/104GA/Publications/LegManual/appendix%20V.pdf'
+          quote: 'The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+          citation: 'Tenn. Const. art. VII, sec. 5'
         schedule: 'tn_county_partisan'
         track_set: 'tn_county_partisan'
         partisan:

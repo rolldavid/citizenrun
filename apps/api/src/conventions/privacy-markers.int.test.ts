@@ -122,6 +122,13 @@ function explicitParameters(
       { path: holder, query: {} },
       { path: holder, query: { issueId: record.issueId } },
     ],
+    // The record fixture's officeholder (disclosures_on stays off: the read answers 404).
+    getPersonDocuments: [{ path: holder, query: {} }],
+    // The record fixture's officeholder: committee seats and attendance.
+    getPersonService: [{ path: holder, query: {} }],
+    // The record fixture's officeholder, and the office A saved.
+    listPersonExecutiveActions: [{ path: holder, query: {} }],
+    listOfficeExecutiveActions: [{ path: { id: target.officeId }, query: {} }],
     getTopicMoneyList: [{ path: { issueId: record.issueId }, query: {} }],
     // A's profile, A's lists, A's post with its comment and reply, and the office and person A's
     // post tags.

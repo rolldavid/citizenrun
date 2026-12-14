@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { inRules } from '@citizenrun/rules/states/in';
 import { inHolidays } from '@citizenrun/rules/states/in/holidays';
 import { inStatewidePart } from '@citizenrun/rules/states/in/statewide';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -15,7 +16,8 @@ import { checkFragment } from '../../templates/fragments.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
-import { loadReferenceIds } from '../shared/reference.ts';
+import { chamberEligibility } from '../expand/eligibility.ts';
+import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
 import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
 import type { PilotRun } from './harness.ts';
@@ -215,5 +217,171 @@ describe('IN statewide family', () => {
       ['independent', null, '2026-07-15', '12:00'],
       ['write_in', '2026-01-07', '2026-07-06', '12:00'],
     ]);
+  });
+});
+
+// The Indiana Code and the Constitution on the General Assembly's site serve no text to an
+// automated reader, so every value of the pass is cited to the Election Division's publication that
+// states it and names the section.
+const MANUAL_2026 =
+  'https://www.in.gov/sos/elections/files/2026-Election-Administrators-Manual.FINAL.pdf';
+const GUIDE_2024 = 'https://www.in.gov/sos/elections/files/2024-Candidate-Guide.FINAL.pdf';
+const GUIDE_2026 = 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1';
+
+describe('Indiana statute pass, statewide', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: join(repoRoot(), 'data', 'templates', 'in'),
+      rules: inRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function mergedOffice(title: string) {
+    const found = officesOf(merged, STATE).filter((o) => o.title === title);
+    expect(found, title).toHaveLength(1);
+    const [only] = found;
+    if (only === undefined) {
+      throw new Error(`no office ${title}`);
+    }
+    return only;
+  }
+
+  function powersOf(title: string) {
+    const slug = mergedOffice(title).slug;
+    return merged.expand.officePowers.filter((p) => p.office_key === slug);
+  }
+
+  function entry(key: string) {
+    const found = merged.template.template.statewide.find((e) => e.key === key);
+    if (found === undefined) {
+      throw new Error(`no statewide entry ${key}`);
+    }
+    return found;
+  }
+
+  it('statute powers carry their quotes', () => {
+    // IC 3-12-13-7 as the 2026 Election Administrator's Manual states it: the Secretary rules on
+    // post-election audits, which the county election boards conduct, so relevance 2.
+    const rows = powersOf('Indiana Secretary of State');
+    expect(rows.map((p) => [p.power_id, p.relevance, p.source_url, p.quote])).toEqual([
+      [
+        'election-administration',
+        2,
+        MANUAL_2026,
+        'The Secretary of State shall adopt an order that determines the elections that are subject to a PEA and rules necessary to implement and administer PEA.',
+      ],
+    ]);
+    expect(entry('secretary-of-state').powers.map((p) => p.citation)).toEqual(['IC 3-12-13-7']);
+  });
+
+  it('defaults are replaced only where the statute speaks', async () => {
+    const defaults = await loadRelevanceDefaults(repoRoot());
+    // The Secretary's entry replaces both defaults: the manual gives the Election Commission, not
+    // the Secretary, the enforcement of election and campaign finance law.
+    expect([...(defaults.get('secretary-of-state') ?? [])]).toEqual([
+      ['election-administration', 3],
+      ['election-rules-enforcement', 3],
+    ]);
+    expect(powersOf('Indiana Secretary of State').map((p) => p.power_id)).toEqual([
+      'election-administration',
+    ]);
+    // The Governor and the Treasurer have no readable statute, so they keep their type's defaults
+    // at low with no quote (in power id order); the Lieutenant Governor's and the Comptroller's type
+    // has none.
+    expect(
+      powersOf('Governor of Indiana').map((p) => [p.power_id, p.relevance, p.quote, p.confidence]),
+    ).toEqual([['state-legislation', 2, null, 'low']]);
+    expect(
+      powersOf('Indiana Treasurer of State').map((p) => [p.power_id, p.relevance, p.quote]),
+    ).toEqual([
+      ['pension-investment', 2, null],
+      ['public-fund-investment', 3, null],
+    ]);
+    expect(defaults.get('statewide-executive-other') ?? []).toEqual([]);
+    expect(powersOf('Indiana State Comptroller')).toEqual([]);
+    expect(powersOf('Lieutenant Governor of Indiana')).toEqual([]);
+    // Each chamber keeps its national defaults: no section read grants it a power beyond lawmaking.
+    for (const chamber of merged.template.template.legislature) {
+      expect(chamber.powers, chamber.office_type).toEqual([]);
+    }
+  });
+
+  it("legislators carry the constitution's qualifications", () => {
+    const registered =
+      'registered to vote in the election district by the deadline for filing the declaration, petition or certificate of nomination';
+    const lucrative = 'may not hold more than one lucrative office at the same time';
+    const bribe =
+      'not disqualified for having given or offered a bribe, threat or reward to procure the election';
+    const expected = {
+      'state-senate': [
+        ['min_age', '25', GUIDE_2024],
+        ['residency', 'resided in Indiana for at least two years before the election', GUIDE_2024],
+        [
+          'residency',
+          'resided in the senate district for at least one year before the election',
+          GUIDE_2024,
+        ],
+        ['registered_voter', registered, GUIDE_2026],
+        ['outside_employment_ban', lucrative, GUIDE_2026],
+        ['other', 'United States citizen at the time of the election', GUIDE_2024],
+        ['other', bribe, GUIDE_2026],
+      ],
+      'state-house': [
+        ['min_age', '21', GUIDE_2026],
+        ['residency', 'resided in Indiana for at least two years before the election', GUIDE_2026],
+        [
+          'residency',
+          'resided in the house district for at least one year before the election',
+          GUIDE_2026,
+        ],
+        ['registered_voter', registered, GUIDE_2026],
+        ['outside_employment_ban', lucrative, GUIDE_2026],
+        ['other', 'United States citizen at the time of the election', GUIDE_2026],
+        ['other', bribe, GUIDE_2026],
+      ],
+    } as const;
+    for (const [chamber, rows] of Object.entries(expected)) {
+      expect(
+        chamberEligibility(merged.template, chamber, `state:IN|${chamber}`)?.map((e) => [
+          e.kind,
+          e.value,
+          e.source_url,
+        ]),
+        chamber,
+      ).toEqual(rows);
+    }
+    // The constitution's sections, as the guide names them.
+    const ban = merged.template.template.legislature[0]?.job_restrictions[0];
+    expect([ban?.citation, ban?.quote]).toEqual([
+      'Ind. Const. art. 2, sec. 9',
+      'The Indiana State Constitution (Article 2, Section 9) provides that no person is eligible to hold more than one lucrative office at the same time.',
+    ]);
+    const house = merged.template.template.legislature[1]?.eligibility ?? [];
+    expect(house.find((e) => e.kind === 'other' && e.value === bribe)?.citation).toBe(
+      'IC 3-8-1-5(d)(1); Ind. Const. art. 2, sec. 6',
+    );
+  });
+
+  it('no term start is written for the statewide offices or the chambers', () => {
+    // The constitution's articles on these terms (art. 4, art. 5 and art. 6) and the officers'
+    // statutes were not readable, and no Election Division publication states when a term begins.
+    for (const key of [
+      'governor',
+      'lieutenant-governor',
+      'attorney-general',
+      'secretary-of-state',
+      'state-comptroller',
+      'treasurer-of-state',
+    ]) {
+      expect(entry(key).term_start, key).toBeNull();
+    }
+    for (const chamber of merged.template.template.legislature) {
+      expect(chamber.term_start, chamber.office_type).toBeNull();
+    }
   });
 });

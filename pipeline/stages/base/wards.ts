@@ -15,6 +15,7 @@ import {
 } from './geometry.ts';
 import type { GeometryRow, LayerFeature, MultiPolygonCoords } from './geometry.ts';
 import { outlineFor } from './outline.ts';
+import { appendAll } from '../../lib/arrays.ts';
 
 export const WARD_DATASET = 'ward-layers';
 /** GeoJSON's media types (RFC 7946 and the older vnd form), JSON, or plain text, D-901. */
@@ -195,7 +196,7 @@ export async function buildWardDistricts(
       fail(result.reason);
       continue;
     }
-    districts.push(...result.districts);
+    appendAll(districts, result.districts);
   }
   return { districts, failures };
 }

@@ -5,6 +5,7 @@ export const ATTESTATION_CODES = [
   'spike22',
   'fairness',
   'queues_reviewed',
+  'legal_recheck',
 ] as const; // CTL-100
 export type AttestationCode = (typeof ATTESTATION_CODES)[number];
 
@@ -13,6 +14,7 @@ export const REQUIRED_ATTESTATIONS: Readonly<Record<string, readonly Attestation
   funding_on: ['owner_reviews'],
   records_on: [],
   topic_lines_on: ['queues_reviewed'],
+  disclosures_on: ['legal_recheck'],
   lists: [],
   directions: ['spike22', 'fairness'],
 };

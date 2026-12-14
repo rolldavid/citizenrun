@@ -8,8 +8,12 @@
 // Court and of the Vanderburgh Circuit and Superior Courts are elected at the general election
 // without party designation, on a declaration filed in the same window; the judges of the Lake,
 // Marion and St. Joseph Superior Courts are appointed and stand for retention. A filing deadline on
-// a day the office is closed rolls to noon the next day it is open (IC 3-5-4-1.5). A retention
-// question has no filing track: no one but the sitting judge stands in it.
+// a day the office is closed rolls to noon the next day it is open (IC 3-5-4-1.5). A judge who
+// wishes to stand for retention files a statement: an appellate judge, or a judge of the Lake or St.
+// Joseph Superior Court, with the Secretary of State by noon July 15 of the election year; a judge
+// of the Marion Superior Court with the Secretary of State and the Marion County circuit court clerk
+// by the deadline of the primary's declarations of candidacy. Without the statement the question
+// is not put to the voters.
 //
 // Which year a judge's seat is elected follows the judge's own six-year term or appointment, which
 // no source read states seat by seat: a seat is elected in a year an Election Division calendar or
@@ -63,8 +67,10 @@ export const IN_COURT_NONPARTISAN = 'in_court_nonpartisan';
 export const IN_COURT_APPELLATE = 'in_court_appellate';
 /** The Lake, Marion and St. Joseph Superior Courts: retention at the general. */
 export const IN_COURT_LOCAL_RETENTION = 'in_court_local_retention';
-/** The track set of a retention question: no track. */
+/** The track set of a retention question: the judge's statement with the Secretary of State. */
 export const IN_COURT_RETENTION = 'in_court_retention';
+/** The Marion Superior Court's retention statement, in the primary's declaration window. */
+export const IN_COURT_MARION_RETENTION = 'in_court_marion_retention';
 
 /** The office types this part answers the run plan of. */
 export const IN_COURT_RUN_PLAN_TYPES: readonly string[] = ['trial-judge'];
@@ -85,6 +91,10 @@ const PETITION_DUE = '06-30';
 const PETITION_FILED = '07-15';
 const WRITE_IN_DUE = '07-03';
 const WITHDRAWAL_DUE = '07-15';
+const RETENTION_STATEMENT_DUE = '07-15';
+const SECRETARY_OF_STATE = 'the Indiana Secretary of State';
+const MARION_STATEMENT_WHERE =
+  'the Indiana Secretary of State and the Marion County circuit court clerk';
 const ELECTION_DIVISION = 'the Indiana Election Division';
 
 function cite(
@@ -322,6 +332,27 @@ const WRITE_IN_WITHDRAWN = cite(
   'A write-in candidate may withdraw not later than noon (prevailing local time), July 15.',
 );
 
+const APPELLATE_STATEMENT = cite(
+  'IC 33-24-2-2; IC 33-25-2-2',
+  MANUAL_2026,
+  'they must first file a statement with the Indiana Secretary of State, not later than noon, July 15 before the general election indicating that the Justice or judge wishes to have their judicial retention question placed on the ballot.',
+);
+const LOCAL_STATEMENT = cite(
+  'IC 33-33-45-42; IC 33-33-71-43',
+  MANUAL_2026,
+  'the judge must file a statement with the Indiana Secretary of State, not later than noon, July 15 before the general election indicating that the judge wishes to have their judicial retention question placed on the ballot in their county.',
+);
+const MARION_STATEMENT = cite(
+  'IC 33-33-49-13.3; IC 3-8-2-4',
+  MANUAL_2026,
+  'the judge must file a statement with the Indiana Secretary of State and the Marion County circuit court clerk, not later than the deadline for a candidate to file a declaration of candidacy for the primary election under IC 3-8-2-4 in the year the judge’s term is to expire,',
+);
+const MARION_WINDOW = cite(
+  'IC 33-33-49-13.3',
+  GUIDE_2026,
+  'The first day that a Marion County Superior Court judge may file a statement is Wednesday, January 7, 2026, and the DEADLINE to file is 12:00 p.m. or noon (ET), Friday, February 6, 2026. (IC 33-33-49-13.3)',
+);
+
 /** A deadline on a day the office is closed rolls to the next day it is open (IC 3-5-4-1.5). */
 function rolled(d: IsoDate, holidays: StateHolidays): IsoDate {
   return roll(d, 'next_business_day', holidays(yearOf(d)));
@@ -403,9 +434,43 @@ function writeInTrack(year: number, holidays: StateHolidays): TrackOut {
 }
 
 /**
+ * The statement of an appellate judge, or of a Lake or St. Joseph Superior Court judge, that asks
+ * for the retention question: with the Secretary of State by noon July 15, rolled as the module
+ * rolls its other July deadlines (IC 3-5-4-1.5).
+ */
+function retentionStatementTrack(
+  year: number,
+  holidays: StateHolidays,
+  statement: Citation,
+): TrackOut {
+  return {
+    ...track(
+      'incumbent',
+      computed(onDay(year, RETENTION_STATEMENT_DUE, holidays), statement),
+      statement,
+    ),
+    whereToFile: computed(SECRETARY_OF_STATE, statement),
+  };
+}
+
+/** The Marion Superior Court judge's statement: in the primary's declaration window. */
+function marionStatementTrack(year: number, holidays: StateHolidays): TrackOut {
+  const primary = primaryDate(year);
+  return {
+    ...track(
+      'incumbent',
+      computed(rolled(daysBefore(primary, DECLARATION_CLOSES), holidays), MARION_STATEMENT),
+      MARION_WINDOW,
+    ),
+    opensOn: computed(daysBefore(primary, DECLARATION_OPENS), MARION_WINDOW),
+    whereToFile: computed(MARION_STATEMENT_WHERE, MARION_STATEMENT),
+  };
+}
+
+/**
  * A partisan seat: the declaration for the primary; the petition of nomination and the write-in
  * declaration for the general. A seat without party designation: its declaration and the write-in
- * declaration for the general. A retention question: none.
+ * declaration for the general. A retention question: the judge's statement.
  */
 function filingTracks(
   input: { readonly office: OfficeRef; readonly contest: ContestRef },
@@ -416,14 +481,26 @@ function filingTracks(
   if (
     trackSet !== IN_COURT_PARTISAN &&
     trackSet !== IN_COURT_NONPARTISAN &&
-    trackSet !== IN_COURT_RETENTION
+    trackSet !== IN_COURT_RETENTION &&
+    trackSet !== IN_COURT_MARION_RETENTION
   ) {
     throw new RangeError(`in courts: unknown track set ${trackSet}`);
   }
-  if (trackSet === IN_COURT_RETENTION || contest.date < IN_FORCE) {
+  if (contest.date < IN_FORCE) {
     return [];
   }
   const year = yearOf(contest.date);
+  if (trackSet === IN_COURT_RETENTION || trackSet === IN_COURT_MARION_RETENTION) {
+    if (contest.kind !== 'retention') {
+      return [];
+    }
+    if (trackSet === IN_COURT_MARION_RETENTION) {
+      return [marionStatementTrack(year, holidays)];
+    }
+    const statement =
+      office.schedule === IN_COURT_APPELLATE ? APPELLATE_STATEMENT : LOCAL_STATEMENT;
+    return [retentionStatementTrack(year, holidays, statement)];
+  }
   if (trackSet === IN_COURT_PARTISAN) {
     if (contest.kind === 'primary') {
       return [declarationTrack(contest.date, holidays)];
@@ -506,7 +583,12 @@ export const inCourtsPart: StateRulesPart = {
     IN_COURT_APPELLATE,
     IN_COURT_LOCAL_RETENTION,
   ],
-  trackSets: [IN_COURT_PARTISAN, IN_COURT_NONPARTISAN, IN_COURT_RETENTION],
+  trackSets: [
+    IN_COURT_PARTISAN,
+    IN_COURT_NONPARTISAN,
+    IN_COURT_RETENTION,
+    IN_COURT_MARION_RETENTION,
+  ],
   runPlanOfficeTypes: [...IN_COURT_RUN_PLAN_TYPES],
   contests,
   filingTracks,

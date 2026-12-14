@@ -10,7 +10,7 @@ const FIRST_DAY =
 const LAST_DAY =
   '3-August (Monday) Last day for judicial candidates to file a Declaration of Intent to run for another term. (Not less than 3 months before the 2026 General Election) Art. VI, Sect. 25';
 
-const GENERAL = { date: '2026-11-03', kind: 'general', party: null } as const;
+const GENERAL = { date: '2026-11-03', kind: 'retention', party: null } as const;
 
 export const fixture: RulesFixture = {
   state: 'CO',

@@ -1,0 +1,33 @@
+# Made-up DATA-funding-topics entries: withdrawn with a full basis, without one, and with neither.
+issue: defund-israel
+decisions:
+  - entity: fec:C99999416
+    status: withdrawn
+    basis: name
+    term: ISRAEL
+    quote: null
+    quote_url: null
+    read_on: null
+    saved_copy_sha256: null
+    connected_org: null
+    decided_on: '2026-12-01'
+  - entity: fec:C99999418
+    status: withdrawn
+    basis: own_statement
+    term: null
+    quote: null
+    quote_url: null
+    read_on: null
+    saved_copy_sha256: null
+    connected_org: null
+    decided_on: '2026-12-01'
+  - entity: fec:C99999415
+    status: withdrawn
+    basis: own_statement
+    term: null
+    quote: null
+    quote_url: null
+    read_on: null
+    saved_copy_sha256: null
+    connected_org: null
+    decided_on: '2026-12-01'

@@ -1,0 +1,16 @@
+{
+  "url": "https://dcboe.org/getContentAsset/1029b813-fb27-4055-9218-fbe40360aacb/5ebbd046-860b-4ee1-81c8-43d0e3bc446e/2026-General-CANDIDATES-07152026.pdf?language=en",
+  "fetchedAt": "2026-11-29T17:44:29.811Z",
+  "sha256": "cf1796c672b6276f68c5e1c37f6c218658dd3b0f713e25cae12610f4c1639b6e",
+  "contentType": "text/plain",
+  "originalSha256": "6b0e398f3e80a579111fba6df26e22034844f2cf0701f719fc79f919d8ac8703",
+  "transformations": [
+    "the original is the combined body of the list PDF archived on 2026-11-29 (sha256 057fcc1f3c38a64fb2040339f644d524e6c1b28f459ec6ca97ac4c7168f9e6fe), its text items read by dcBoeTextLayer (unpdf 2.2.2)",
+    "kept the part header, both page markers, the running title and the header row",
+    "kept 13 of 36 candidate rows in file order, each office heading above a kept row and each write-in line after one",
+    "every street address and ZIP code cell overwritten with 123 Fixture St, Testville, ZZ 00000",
+    "every phone cell overwritten with 555-0100 and every email cell with fixture@example.test",
+    "every contact person cell overwritten with Fixture Contact",
+    "cell positions, names, party labels, pick-up dates and filing dates kept as read"
+  ]
+}

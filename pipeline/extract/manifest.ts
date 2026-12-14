@@ -9,7 +9,7 @@ import {
 } from '@citizenrun/ai';
 import { IsoInstantSchema } from '@citizenrun/shared';
 import { z } from 'zod';
-import { LabelQueueEntrySchema, Sha256 } from '../records/label-queue-entry.ts';
+import { LABEL_KINDS, LabelQueueEntrySchema, Sha256 } from '../records/label-queue-entry.ts';
 import { QueueEntrySchema, QueueRefSchema } from './queue.ts';
 
 const PageCustomIdSchema = z.string().regex(/^[0-9a-f]{40}[AB]$/);
@@ -40,8 +40,8 @@ export const PageManifestSchema = z.strictObject({
 });
 
 export const LabelManifestItemSchema = z.strictObject({
-  custom_id: z.string().regex(/^[LS][0-9a-f]{40}[AB]?$/),
-  kind: z.enum(['label_a', 'label_b', 'issue_screen']),
+  custom_id: z.string().regex(/^([LS][0-9a-f]{40}[AB]?|[WT][0-9a-f]{40})$/),
+  kind: z.enum(LABEL_KINDS),
   text_sha256: Sha256,
   version_key: z.string().nullable(),
   body: z.string().nullable(),
@@ -51,6 +51,9 @@ export const LabelManifestItemSchema = z.strictObject({
   basis: z.enum(TEXT_BASES_AI).nullable().default(null),
   entry: LabelQueueEntrySchema,
   reserved_micro_usd: z.int().min(0),
+  // Label kinds: the family id to version map of the rubric block sent; collect copies it into
+  // the findings.
+  family_versions: z.record(z.string(), z.string()).optional(),
 });
 
 export const LabelManifestSchema = z.strictObject({

@@ -70,6 +70,32 @@ export const MONEY_TARGETS: ReadonlySet<string> = new Set([
   'entity_platform',
 ]);
 
+/** The leading `<ST>:` of a state money row key or of a state filer id. */
+const STATE_PREFIX = /^[A-Z]{2}:/;
+
+/**
+ * True for a report on a state target: a state money row, a state filer's finance link, or a state
+ * scope's Funding "none". No check exists for one, so the loop never fetches it and writes no
+ * resolution for it; it stays open with the admin.
+ */
+export function isStateTarget(
+  report: Pick<RecordReportExportRow, 'target_type' | 'target_key'>,
+): boolean {
+  const key = report.target_key;
+  if (report.target_type === 'money_row') {
+    return parseMoneyRowKey(key)?.form === 'state' || STATE_PREFIX.test(key);
+  }
+  if (report.target_type === 'finance_link') {
+    const parsed = parseFinanceLinkKey(key);
+    return parsed !== null && STATE_PREFIX.test(parsed.filerId);
+  }
+  if (report.target_type === 'funding_none') {
+    const parsed = parseFundingNoneTargetKey(key);
+    return parsed !== null && parsed.scope !== 'federal';
+  }
+  return false;
+}
+
 const BULK_STAGE = 's07-money-bulk' as const;
 const LINK_DESIGNATIONS: ReadonlySet<string> = new Set(['P', 'A', 'D', 'J']);
 const COMMITTEE_ID = /^C\d{8}$/;
@@ -483,12 +509,19 @@ function pageText(html: string): string {
     .replace(/&amp;/g, '&');
 }
 
-/** Fetches a committee's own page again (`crawl` class) and re-grounds the quote by the tight key. */
+/**
+ * Fetches a committee's own page again (`crawl` class) and re-grounds the quote by the tight key.
+ * A page off the target's hosts is never requested (INV-88).
+ */
 async function grounds(
   ctx: RunContext,
   url: string,
   quote: string,
+  allowed: readonly string[],
 ): Promise<'grounded' | 'absent' | 'unreachable'> {
+  if (!hostAllowed(url, allowed)) {
+    return 'unreachable';
+  }
   const fetched = await ctx.fetcher.fetch({ url, class: 'crawl' });
   if (fetched.kind !== 'ok') {
     return 'unreachable';
@@ -516,6 +549,7 @@ async function checkEntityLink(
   ctx: RunContext,
   report: RecordReportExportRow,
   build: MoneyRows,
+  allowed: readonly string[],
 ): Promise<CheckResult> {
   const link = build.entity_links.find((l) => l.source_key === report.target_key);
   if (link === undefined) {
@@ -525,7 +559,7 @@ async function checkEntityLink(
     if (link.quote_url === null || link.quote === null) {
       return result(report, ctx, 'source_differs');
     }
-    return fromGrounding(report, ctx, await grounds(ctx, link.quote_url, link.quote));
+    return fromGrounding(report, ctx, await grounds(ctx, link.quote_url, link.quote, allowed));
   }
   if (link.link_type === 'connected_org') {
     const committee = /^fec:(C\d{8})$/.exec(link.from_entity_key)?.[1];
@@ -553,6 +587,7 @@ async function checkEntityPlatform(
   report: RecordReportExportRow,
   build: MoneyRows,
   files: FundingFiles,
+  allowed: readonly string[],
 ): Promise<CheckResult> {
   const entity = build.donor_entities.find((e) => e.source_key === report.target_key);
   if (entity === undefined || entity.is_platform !== true) {
@@ -565,7 +600,7 @@ async function checkEntityPlatform(
     entry.quote_url !== null &&
     entry.quote !== null
   ) {
-    return fromGrounding(report, ctx, await grounds(ctx, entry.quote_url, entry.quote));
+    return fromGrounding(report, ctx, await grounds(ctx, entry.quote_url, entry.quote, allowed));
   }
   // A recipient-count basis is counted in the conduits stream, which the loop never runs.
   return result(report, ctx, 'not_supported');
@@ -583,6 +618,10 @@ export async function checkReport(
   previous: PreviousBundle | null,
   files: FundingFiles,
 ): Promise<CheckResult> {
+  if (isStateTarget(report)) {
+    // The loop never brings a state target here; nothing is fetched for one.
+    return result(report, ctx, 'not_supported');
+  }
   const entity = entityOfTarget(report);
   const allowed = allowedHostsFor(report.target_type, {
     bodyHosts: [],
@@ -601,15 +640,16 @@ export async function checkReport(
     case 'finance_link':
       return checkFinanceLink(ctx, report, build);
     case 'entity_link':
-      return checkEntityLink(ctx, report, build);
+      return checkEntityLink(ctx, report, build, allowed);
     case 'entity_platform':
-      return checkEntityPlatform(ctx, report, build, files);
+      return checkEntityPlatform(ctx, report, build, files, allowed);
     case 'member_vote':
     case 'measure_label':
     case 'claim':
     case 'person_quote':
     case 'topic_line':
     case 'entity_topic_link':
+    case 'person_document':
       // The record targets: the loop counts them and never checks them.
       return result(report, ctx, 'not_supported');
   }

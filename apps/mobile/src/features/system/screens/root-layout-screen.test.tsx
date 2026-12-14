@@ -11,6 +11,8 @@ import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { Screen } from '@/ui/components/screen';
 
+import { SuspendedBanner } from '../components/suspended-banner';
+
 import { RootLayoutScreenView, useRootNav } from './root-layout-screen';
 
 // react-native-safe-area-context 5.11.1 names its CommonJS build as `main`. The test resolver picks
@@ -39,6 +41,8 @@ const FIXTURE_NAMES = [
   'rootUpdate',
   'rootAdultsOnly',
   'rootAgreements',
+  'rootSuspended',
+  'rootSuspendedBanner',
 ] as const;
 
 /** Why Home shows the offices of its fixture: the header of each of its cards. */
@@ -195,6 +199,49 @@ describe('RootLayoutScreenView', () => {
     sized(COMPACT);
     draw('rootStarting');
     expect(screen.queryByTestId('feed.home')).toBeNull();
+  });
+
+  it('the banner it is handed stands once over the screen', () => {
+    for (const viewport of [COMPACT, EXPANDED]) {
+      sized(viewport);
+      const onAppeal = vi.fn<() => void>();
+      cleanup();
+      renderWithProviders(
+        <RootLayoutScreenView
+          vm={fixtures.rootSuspendedBanner}
+          systemScreen={null}
+          overlay={null}
+          banner={<SuspendedBanner onAppeal={onAppeal} />}
+        >
+          <Screen testID="probe.screen">
+            <View testID="probe.held" />
+          </Screen>
+        </RootLayoutScreenView>,
+      );
+      // The shell's banner, drawn by the screen under it: one of it, over the screen's content.
+      const banners = screen.getAllByTestId('system.suspended-banner');
+      expect(banners).toHaveLength(1);
+      const banner = banners[0] as HTMLElement;
+      expect(banner.getAttribute('role')).toBe('status');
+      expect(screen.getByTestId('probe.screen').contains(banner)).toBe(true);
+      expect(
+        banner.compareDocumentPosition(screen.getByTestId('probe.held')) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).not.toBe(0);
+      fireEvent.click(screen.getByTestId('system.suspended-banner-appeal'));
+      expect(onAppeal).toHaveBeenCalledTimes(1);
+    }
+    // Handed none, the shell draws none: an account in good standing sees no banner.
+    sized(COMPACT);
+    cleanup();
+    renderWithProviders(
+      <RootLayoutScreenView vm={fixtures.rootSignedIn} systemScreen={null} overlay={null}>
+        <Screen testID="probe.screen">
+          <View testID="probe.held" />
+        </Screen>
+      </RootLayoutScreenView>,
+    );
+    expect(screen.queryByTestId('system.suspended-banner')).toBeNull();
   });
 
   it('the update screen covers a hidden stack', () => {

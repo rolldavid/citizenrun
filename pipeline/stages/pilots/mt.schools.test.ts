@@ -8,11 +8,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { mtRules } from '@citizenrun/rules/states/mt';
 import { mtSchoolsPart } from '@citizenrun/rules/states/mt/schools';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { StateTemplate } from '../../templates/schema.ts';
+import type { PowerEntry, StateTemplate } from '../../templates/schema.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries } from '../../templates/validate.ts';
@@ -400,5 +402,253 @@ describe('MT school and education boards', () => {
         ['write_in', null, '2026-08-05', '17:00', null],
       ],
     ]);
+  });
+});
+
+// The statute pass (D-942): the merged template, data/templates/mt/ composed from every family's
+// fragment, expanded with the registered module over this family's saved units. Every expected
+// value is written by hand from the fragment and the cited sections.
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'mt');
+const MCA = 'https://mca.legmt.gov/bills/mca';
+const CONST_X_8 = `${MCA}/title_0000/article_0100/part_0010/section_0080/0000-0100-0010-0080.html`;
+const MCA_20_9_131 = `${MCA}/title_0200/chapter_0090/part_0010/section_0310/0200-0090-0010-0310.html`;
+const MCA_20_4_201 = `${MCA}/title_0200/chapter_0040/part_0020/section_0010/0200-0040-0020-0010.html`;
+const MCA_20_9_213 = `${MCA}/title_0200/chapter_0090/part_0020/section_0130/0200-0090-0020-0130.html`;
+const MCA_20_3_324 = `${MCA}/title_0200/chapter_0030/part_0030/section_0240/0200-0030-0030-0240.html`;
+const MCA_20_15_225 = `${MCA}/title_0200/chapter_0150/part_0020/section_0250/0200-0150-0020-0250.html`;
+const MCA_20_3_106 = `${MCA}/title_0200/chapter_0030/part_0010/section_0060/0200-0030-0010-0060.html`;
+const MCA_20_3_202 = `${MCA}/title_0200/chapter_0030/part_0020/section_0020/0200-0030-0020-0020.html`;
+const CONST_VI_1 = `${MCA}/title_0000/article_0060/part_0010/section_0010/0000-0060-0010-0010.html`;
+
+type PowerRow = readonly [string, number, string | null, string | null];
+
+/**
+ * The trustees' powers: Mont. Const. art. X, § 8 and MCA 20-9-131(2), 20-4-201(1), 20-9-213(4) and
+ * 20-3-324(4).
+ */
+const TRUSTEE_POWERS: readonly PowerRow[] = [
+  [
+    'school-governance',
+    3,
+    CONST_X_8,
+    'The supervision and control of schools in each school district shall be vested in a board of trustees to be elected as provided by law.',
+  ],
+  [
+    'property-tax-levy',
+    2,
+    MCA_20_9_131,
+    'The trustees may continue the meeting from day to day but shall adopt the final budget for the district and determine the amounts to be raised by tax levies for the district not later than August 25 and before the computation of the levy requirements by the county superintendent and the fixing of the tax levies for each district and the county.',
+  ],
+  [
+    'public-employee-bargaining',
+    2,
+    MCA_20_4_201,
+    'Each teacher or specialist must be employed under written contract, and each contract of employment must be authorized by a proper resolution of the trustees and must be executed in duplicate by the presiding officer of the trustees and the clerk of the district in the name of the district and by the teacher or specialist.',
+  ],
+  [
+    'public-fund-investment',
+    3,
+    MCA_20_9_213,
+    'invest any money of the district, whenever in the judgment of the trustees the investment would be advantageous to the district, either by directing the county treasurer to invest any money of the district or by directly investing the money of the district in eligible securities',
+  ],
+  [
+    'election-administration',
+    2,
+    MCA_20_3_324,
+    'call, conduct, and certify the elections of the district in accordance with the provisions of the school elections chapter of this title;',
+  ],
+];
+
+/** The community college trustees' powers, subject to the regents' supervision (20-15-225(1)). */
+const COLLEGE_POWERS: readonly PowerRow[] = [
+  [
+    'school-governance',
+    2,
+    MCA_20_15_225,
+    'The trustees of a community college district shall, subject to supervision by the board of regents: (a) have general control and supervision of the community college;',
+  ],
+  [
+    'public-employee-bargaining',
+    2,
+    MCA_20_15_225,
+    'appoint and dismiss a president and faculty for the community college; appoint and dismiss any other necessary officers, agents, and employees; fix their compensation; and set the terms and conditions of their employment;',
+  ],
+];
+
+/** The Superintendent of Public Instruction shares the supervision of the schools (20-3-106). */
+const STATE_SUPERINTENDENT_POWERS: readonly PowerRow[] = [
+  [
+    'state-education-policy',
+    2,
+    MCA_20_3_106,
+    'The superintendent of public instruction has the general supervision of the public schools and districts of the state',
+  ],
+];
+
+const TRUSTEE_KEYS = [
+  'first-class-school-board',
+  'second-class-school-board',
+  'third-class-school-board',
+  'school-board',
+] as const;
+
+function byPowerId(a: PowerRow, b: PowerRow): number {
+  return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0;
+}
+
+describe('Montana statute pass, school', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: mtRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function mergedEntry(ownerKey: string, key: string) {
+    const entry = templateOfficeEntries(merged.template.template).find(
+      (e) => e.ownerKey === ownerKey && e.entry.key === key,
+    )?.entry;
+    if (entry === undefined) {
+      throw new Error(`no entry ${ownerKey}/${key}`);
+    }
+    return entry;
+  }
+
+  function stateSuperintendent() {
+    const entry = merged.template.template.statewide.find(
+      (e) => e.key === 'superintendent-of-public-instruction',
+    );
+    if (entry === undefined) {
+      throw new Error('no Superintendent of Public Instruction');
+    }
+    return entry;
+  }
+
+  function mergedOffice(jurisdictionKey: string, officeType: string) {
+    const found = merged.expand.offices.filter(
+      (o) => o.jurisdiction_key === jurisdictionKey && o.office_type_id === officeType,
+    );
+    const [office] = found;
+    if (office === undefined || found.length !== 1) {
+      throw new Error(
+        `expected one ${officeType} of ${jurisdictionKey}, got ${String(found.length)}`,
+      );
+    }
+    return office;
+  }
+
+  function powerRows(slug: string): PowerRow[] {
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p): PowerRow => [p.power_id, p.relevance, p.source_url, p.quote])
+      .sort(byPowerId);
+  }
+
+  function entryPowers(entry: { readonly powers: readonly PowerEntry[] }): PowerRow[] {
+    return entry.powers.map((p): PowerRow => [p.power, p.relevance, p.source_url, p.quote]);
+  }
+
+  it('statute powers carry their quotes', () => {
+    // Every trustee entry carries the same list: art. X, § 8 vests each district's schools in its
+    // elected board, and the sections speak of "the trustees of a district".
+    for (const key of TRUSTEE_KEYS) {
+      expect(entryPowers(mergedEntry('school-district', key)), key).toEqual(TRUSTEE_POWERS);
+    }
+    expect(
+      entryPowers(mergedEntry('community-college-district', 'community-college-trustees')),
+    ).toEqual(COLLEGE_POWERS);
+    expect(entryPowers(stateSuperintendent())).toEqual(STATE_SUPERINTENDENT_POWERS);
+    // The expansion writes them with their quotes and sources.
+    expect(powerRows(mergedOffice(FLATHEAD_COLLEGE, 'community-college-board').slug)).toEqual(
+      [...COLLEGE_POWERS].sort(byPowerId),
+    );
+    expect(powerRows(mergedOffice('state:MT', 'state-education-board').slug)).toEqual(
+      STATE_SUPERINTENDENT_POWERS,
+    );
+  });
+
+  it('a placeholder board takes none of its entry powers', () => {
+    // No school district of the listing has a population, so every board is the placeholder
+    // entry's office, which has no office_powers rows (PIPE-expand step 2).
+    const board = mergedOffice(KALISPELL_SCHOOLS, 'school-board');
+    expect(board.placeholder).toBe(true);
+    expect(powerRows(board.slug)).toEqual([]);
+  });
+
+  it('the county superintendent has no statute power an id names', () => {
+    // 20-3-205's duties (supervision, oaths, classification, levy computations reported to the
+    // commissioners) match no power id, and the type has no national default.
+    expect(mergedEntry('county', 'county-superintendent-of-schools').powers).toEqual([]);
+    expect(powerRows(mergedOffice(FLATHEAD_COUNTY, 'school-superintendent').slug)).toEqual([]);
+  });
+
+  it('terms start as the law says', () => {
+    const county = mergedEntry('county', 'county-superintendent-of-schools').term_start;
+    expect(county).toEqual({
+      value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 },
+      source_url: MCA_20_3_202,
+      quote: "assume office at 12:01 a.m. on January 1 following the superintendent's election",
+      citation: 'MCA 20-3-202(1)(b)',
+    });
+    const state = stateSuperintendent().term_start;
+    expect(state?.value).toEqual({
+      month: 1,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'mon' },
+      year_offset: 1,
+    });
+    expect([state?.source_url, state?.citation]).toEqual([
+      CONST_VI_1,
+      'Mont. Const. art. VI, § 1(2)',
+    ]);
+    // Elected in November 2026, the county superintendent takes office on 1 January 2027; the
+    // state superintendent elected in November 2028 on Monday 1 January 2029.
+    expect(county === null ? null : termStartDate(county.value, 2026)).toBe('2027-01-01');
+    expect(state === null ? null : termStartDate(state.value, 2028)).toBe('2029-01-01');
+    // A trustee takes the position on qualifying by oath (20-3-307(1), 20-15-222(2)): no date.
+    for (const key of TRUSTEE_KEYS) {
+      expect(mergedEntry('school-district', key).term_start, key).toBeNull();
+    }
+    expect(
+      mergedEntry('community-college-district', 'community-college-trustees').term_start,
+    ).toBeNull();
+  });
+
+  it('school pay and ceilings', () => {
+    // 20-3-311: trustees take no compensation; no statute sets a ceiling.
+    for (const key of TRUSTEE_KEYS) {
+      const pay = mergedEntry('school-district', key).pay;
+      expect(
+        pay !== null && 'kind' in pay
+          ? [pay.kind, pay.amount_cents, pay.period, pay.citation]
+          : pay,
+        key,
+      ).toEqual(['none', 0, 'year', 'MCA 20-3-311']);
+    }
+    // The community college trustees' statute gives mileage only (20-15-224(4)): pay not known.
+    expect(mergedEntry('community-college-district', 'community-college-trustees').pay).toBeNull();
+    const college = mergedOffice(FLATHEAD_COLLEGE, 'community-college-board');
+    expect([
+      college.pay_kind,
+      college.pay_amount_cents,
+      college.pay_max_cents,
+      college.pay_max_period,
+    ]).toEqual([null, null, null, null]);
+  });
+
+  it('elected superintendents, and no elected regents', () => {
+    const county = mergedOffice(FLATHEAD_COUNTY, 'school-superintendent');
+    expect([county.title, county.seats]).toEqual(['Flathead County Superintendent of Schools', 1]);
+    const state = mergedOffice('state:MT', 'state-education-board');
+    expect([state.title, state.seats]).toEqual(['Superintendent of Public Instruction', 1]);
+    // The regents are appointed (Mont. Const. art. X, § 9(2)(b)).
+    expect(merged.expand.offices.filter((o) => o.office_type_id === 'university-regent')).toEqual(
+      [],
+    );
   });
 });

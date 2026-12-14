@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-06-17 00:15:57.021767+00",
+      "2026-06-17 00:15:57.021797+00",
+      "{}",
+      "ocd-vote/35923fea-fa6b-48e6-8c11-a723f9d1562b",
+      "94-S",
+      "Senate/ passed 3rd reading",
+      "{passage}",
+      "2026-01-27T18:32:16+00:00",
+      "pass",
+      "ocd-bill/592600d7-2448-4f84-97a4-1c0989c346ce",
+      null,
+      "b2ef8233-caff-4596-b5d6-e2f6fe538bea",
+      "ocd-organization/98cb21d7-f3ae-416b-93e7-df3da962aff9",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "9ae3678a-a6a1-4644-ad64-e5b2a85b1fff",
+        "yes",
+        "26",
+        "ocd-vote/35923fea-fa6b-48e6-8c11-a723f9d1562b"
+      ],
+      [
+        "eeb6e307-9c5d-47ff-8212-2a57d88f29b0",
+        "no",
+        "1",
+        "ocd-vote/35923fea-fa6b-48e6-8c11-a723f9d1562b"
+      ],
+      [
+        "92a50156-4c75-4950-b243-707731e3c39b",
+        "other",
+        "2",
+        "ocd-vote/35923fea-fa6b-48e6-8c11-a723f9d1562b"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-12-30 21:06:39.151787+00",
+      "2026-10-27 13:46:08.510558+00",
+      "{}",
+      "ocd-bill/592600d7-2448-4f84-97a4-1c0989c346ce",
+      "SB 52",
+      "Substitute Teaching Requirements Amendments",
+      "{bill}",
+      "{Education,\"K-12 Education\",\"School Personnel\"}",
+      "ocd-organization/98cb21d7-f3ae-416b-93e7-df3da962aff9",
+      "b2ef8233-caff-4596-b5d6-e2f6fe538bea",
+      "2025-12-29T19:23:42+00:00",
+      "2026-03-19T23:13:06+00:00",
+      "Governor Signed",
+      "2026-02-17T17:23:05+00:00",
+      "[{\"url\": null, \"expires\": null, \"citation\": \"53E-6-901\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "928425f6-ae2d-45aa-9d7b-5d36e3ee32f0",
+        "Enrolled",
+        "",
+        "ocd-bill/592600d7-2448-4f84-97a4-1c0989c346ce",
+        "{}",
+        ""
+      ],
+      [
+        "6fb1ce5b-4499-46fd-9225-152ab1c7b21a",
+        "Introduced",
+        "",
+        "ocd-bill/592600d7-2448-4f84-97a4-1c0989c346ce",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,6 +1,7 @@
 import { DeleteObjectsCommand, ListObjectsV2Command } from '@aws-sdk/client-s3';
 import type { S3Client } from '@aws-sdk/client-s3';
 import type { S3BucketConfig } from '@citizenrun/shared/storage';
+import { isAbsolute } from 'node:path';
 import { PipelineEnvSchema } from '../env.ts';
 
 declare module 'vitest' {
@@ -9,6 +10,8 @@ declare module 'vitest' {
     pipelineStorage: { runId: string };
     /** PIPELINE_SCRATCH_URL as the main process read it (D-869), or null for the default server. */
     pipelineScratch: { url: string | null };
+    /** REVIEW_EVIDENCE_DIR as the main process read it, or null when it is not set. */
+    reviewEvidenceDir: { dir: string | null };
   }
 }
 
@@ -67,6 +70,22 @@ export function scratchUrlSetting(): string | null {
   }
   if (!PipelineEnvSchema.shape.PIPELINE_SCRATCH_URL.safeParse(value).success) {
     throw new Error('PIPELINE_SCRATCH_URL is not a postgres URL.');
+  }
+  return value;
+}
+
+/**
+ * REVIEW_EVIDENCE_DIR, the folder a test may write review evidence to, or null when it is not set.
+ * Read in the global setup for the same reason as PIPELINE_SCRATCH_URL; a relative path is refused,
+ * since a worker's working folder is not the shell's.
+ */
+export function reviewEvidenceDirSetting(): string | null {
+  const value = setting('REVIEW_EVIDENCE_DIR');
+  if (value === undefined) {
+    return null;
+  }
+  if (!isAbsolute(value)) {
+    throw new Error('REVIEW_EVIDENCE_DIR is not an absolute path.');
   }
   return value;
 }

@@ -291,7 +291,10 @@ export function MediaGrid({
   const [width, setWidth] = useState<number | null>(null);
   const gap = gapName === 'pip' ? space.pip : space.x2;
   const onLayout = (event: LayoutChangeEvent): void => {
-    setWidth(event.nativeEvent.layout.width);
+    const measured = event.nativeEvent.layout.width;
+    // A grid hidden under a pushed screen measures nothing: it keeps its width, so it comes back
+    // as it was left instead of as row cards.
+    if (measured > 0) setWidth(measured);
   };
 
   // One frame with nothing but the root, until the grid knows its width.

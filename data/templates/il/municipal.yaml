@@ -35,6 +35,11 @@ government_types:
           quote: (b) The mayor shall hold his or her office for 4 years beginning at noon on the third Monday in May following his or her election, and until his or her successor is elected and qualified.
           citation: 65 ILCS 20/21-5(b)
         term_limit_terms: null
+        term_start:
+          value: { month: 5, day: null, nth_weekday: { n: 3, weekday: mon }, year_offset: 0 }
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500200K21-5.htm
+          quote: '(b) The mayor shall hold his or her office for 4 years beginning at noon on the third Monday in May following his or her election, and until his or her successor is elected and qualified.'
+          citation: '65 ILCS 20/21-5(b)'
         schedule: il_muni_chicago
         track_set: il_muni_nonpartisan_primary
         partisan:
@@ -42,7 +47,22 @@ government_types:
           source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500200K21-5.htm
           quote: (a) The mayor of the city of Chicago shall be elected in 1943 and quadrennially thereafter in a nonpartisan election.
           citation: 65 ILCS 20/21-5(a)
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-40-45.htm
+            quote: "Those ordinances, resolutions, and motions which the mayor disapproves shall be returned to the city council, with the mayor's written objections, at the next regular meeting of the city council occurring not less than 5 days after their passage."
+            citation: '65 ILCS 5/3.1-40-45'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-40-45.htm
+            quote: "Those ordinances, resolutions, and motions which the mayor disapproves shall be returned to the city council, with the mayor's written objections, at the next regular meeting of the city council occurring not less than 5 days after their passage."
+            citation: '65 ILCS 5/3.1-40-45'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-40-45.htm
+            quote: 'The mayor may disapprove of any one or more sums appropriated in any ordinance, resolution, or motion making an appropriation, and, if so, the remainder shall be effective.'
+            citation: '65 ILCS 5/3.1-40-45'
         pay:
           local: true
         pay_range: null
@@ -176,10 +196,65 @@ government_types:
           quote: The alderpersons elected shall serve for a term of 4 years beginning at noon on the third Monday in May following the election of city officers, and until their successors are elected and have qualified.
           citation: 65 ILCS 20/21-22(a)
         term_limit_terms: null
+        term_start:
+          value: { month: 5, day: null, nth_weekday: { n: 3, weekday: mon }, year_offset: 0 }
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500200K21-22.htm
+          quote: 'The alderpersons elected shall serve for a term of 4 years beginning at noon on the third Monday in May following the election of city officers, and until their successors are elected and have qualified.'
+          citation: '65 ILCS 20/21-22(a)'
         schedule: il_muni_chicago
         track_set: il_muni_nonpartisan_primary
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-13-1.htm
+            quote: 'the corporate authorities in each municipality have the following powers: (1) to regulate and limit the height and bulk of buildings hereafter to be erected;'
+            citation: '65 ILCS 5/11-13-1(1)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K8-3-1.htm
+            quote: 'The corporate authorities may levy and collect taxes for corporate purposes.'
+            citation: '65 ILCS 5/8-3-1'
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K8-11-20.htm
+            quote: 'The corporate authorities of a municipality may enter into an economic incentive agreement relating to the development or redevelopment of land within the corporate limits of the municipality.'
+            citation: '65 ILCS 5/8-11-20'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-30-4.htm
+            quote: 'The corporate authorities of each municipality may prescribe the strength and manner of constructing all buildings, structures and their accessories and of the construction of fire escapes thereon.'
+            citation: '65 ILCS 5/11-30-4'
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-125-3.htm
+            quote: 'The corporate authorities may make all needful rules and regulations concerning the use of water supplied by the waterworks of the city or village, and may do all acts and make such rules and regulations for the construction, completion, management, or control of the waterworks, and for the fixing and collecting of such water rates or rents as the corporate authorities may deem necessary or expedient.'
+            citation: '65 ILCS 5/11-125-3'
+          - power: public-power-governance
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-117-12.htm
+            quote: 'The corporate authorities of any municipality owning and operating a municipal utility plant shall, in addition to fixing utility rates, have the power to establish a service charge for the late payment of rates charged.'
+            citation: '65 ILCS 5/11-117-12'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-1-2.htm
+            quote: '(c) The corporate authorities of each municipality may prescribe any additional duties and powers of the police officers.'
+            citation: '65 ILCS 5/11-1-2(c)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-20-5.htm
+            quote: 'The corporate authorities of each municipality may do all acts and make all regulations which may be necessary or expedient for the promotion of health or the suppression of diseases'
+            citation: '65 ILCS 5/11-20-5'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-80-2.htm
+            quote: 'The corporate authorities of each municipality may regulate the use of the streets and other municipal property.'
+            citation: '65 ILCS 5/11-80-2'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm
+            quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance.'
+            citation: '65 ILCS 5/3.1-50-10'
         pay:
           local: true
         pay_range: null
@@ -226,7 +301,22 @@ government_types:
         schedule: il_consolidated
         track_set: il_consolidated_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-45-5.htm
+            quote: 'The president of the board of trustees may exercise the same veto power and powers in Section 3.1-40-30, and with like effect, as the mayor of a city.'
+            citation: '65 ILCS 5/3.1-45-5'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-45-5.htm
+            quote: 'The president of the board of trustees may exercise the same veto power and powers in Section 3.1-40-30, and with like effect, as the mayor of a city.'
+            citation: '65 ILCS 5/3.1-45-5'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-45-5.htm
+            quote: 'The president of the board of trustees may exercise the same veto power and powers in Section 3.1-40-30, and with like effect, as the mayor of a city.'
+            citation: '65 ILCS 5/3.1-45-5'
         pay:
           local: true
         pay_range: null
@@ -277,7 +367,57 @@ government_types:
         schedule: il_consolidated
         track_set: il_consolidated_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-13-1.htm
+            quote: 'the corporate authorities in each municipality have the following powers: (1) to regulate and limit the height and bulk of buildings hereafter to be erected;'
+            citation: '65 ILCS 5/11-13-1(1)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K8-3-1.htm
+            quote: 'The corporate authorities may levy and collect taxes for corporate purposes.'
+            citation: '65 ILCS 5/8-3-1'
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K8-11-20.htm
+            quote: 'The corporate authorities of a municipality may enter into an economic incentive agreement relating to the development or redevelopment of land within the corporate limits of the municipality.'
+            citation: '65 ILCS 5/8-11-20'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-30-4.htm
+            quote: 'The corporate authorities of each municipality may prescribe the strength and manner of constructing all buildings, structures and their accessories and of the construction of fire escapes thereon.'
+            citation: '65 ILCS 5/11-30-4'
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-125-3.htm
+            quote: 'The corporate authorities may make all needful rules and regulations concerning the use of water supplied by the waterworks of the city or village, and may do all acts and make such rules and regulations for the construction, completion, management, or control of the waterworks, and for the fixing and collecting of such water rates or rents as the corporate authorities may deem necessary or expedient.'
+            citation: '65 ILCS 5/11-125-3'
+          - power: public-power-governance
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-117-12.htm
+            quote: 'The corporate authorities of any municipality owning and operating a municipal utility plant shall, in addition to fixing utility rates, have the power to establish a service charge for the late payment of rates charged.'
+            citation: '65 ILCS 5/11-117-12'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-1-2.htm
+            quote: '(c) The corporate authorities of each municipality may prescribe any additional duties and powers of the police officers.'
+            citation: '65 ILCS 5/11-1-2(c)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-20-5.htm
+            quote: 'The corporate authorities of each municipality may do all acts and make all regulations which may be necessary or expedient for the promotion of health or the suppression of diseases'
+            citation: '65 ILCS 5/11-20-5'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-80-2.htm
+            quote: 'The corporate authorities of each municipality may regulate the use of the streets and other municipal property.'
+            citation: '65 ILCS 5/11-80-2'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm
+            quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance.'
+            citation: '65 ILCS 5/3.1-50-10'
         pay:
           local: true
         pay_range: null
@@ -367,7 +507,22 @@ government_types:
         schedule: il_consolidated
         track_set: il_consolidated_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-40-45.htm
+            quote: "Those ordinances, resolutions, and motions which the mayor disapproves shall be returned to the city council, with the mayor's written objections, at the next regular meeting of the city council occurring not less than 5 days after their passage."
+            citation: '65 ILCS 5/3.1-40-45'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-40-45.htm
+            quote: "Those ordinances, resolutions, and motions which the mayor disapproves shall be returned to the city council, with the mayor's written objections, at the next regular meeting of the city council occurring not less than 5 days after their passage."
+            citation: '65 ILCS 5/3.1-40-45'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-40-45.htm
+            quote: 'The mayor may disapprove of any one or more sums appropriated in any ordinance, resolution, or motion making an appropriation, and, if so, the remainder shall be effective.'
+            citation: '65 ILCS 5/3.1-40-45'
         pay:
           local: true
         pay_range: null
@@ -533,7 +688,57 @@ government_types:
         schedule: il_consolidated
         track_set: il_consolidated_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-13-1.htm
+            quote: 'the corporate authorities in each municipality have the following powers: (1) to regulate and limit the height and bulk of buildings hereafter to be erected;'
+            citation: '65 ILCS 5/11-13-1(1)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K8-3-1.htm
+            quote: 'The corporate authorities may levy and collect taxes for corporate purposes.'
+            citation: '65 ILCS 5/8-3-1'
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K8-11-20.htm
+            quote: 'The corporate authorities of a municipality may enter into an economic incentive agreement relating to the development or redevelopment of land within the corporate limits of the municipality.'
+            citation: '65 ILCS 5/8-11-20'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-30-4.htm
+            quote: 'The corporate authorities of each municipality may prescribe the strength and manner of constructing all buildings, structures and their accessories and of the construction of fire escapes thereon.'
+            citation: '65 ILCS 5/11-30-4'
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-125-3.htm
+            quote: 'The corporate authorities may make all needful rules and regulations concerning the use of water supplied by the waterworks of the city or village, and may do all acts and make such rules and regulations for the construction, completion, management, or control of the waterworks, and for the fixing and collecting of such water rates or rents as the corporate authorities may deem necessary or expedient.'
+            citation: '65 ILCS 5/11-125-3'
+          - power: public-power-governance
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-117-12.htm
+            quote: 'The corporate authorities of any municipality owning and operating a municipal utility plant shall, in addition to fixing utility rates, have the power to establish a service charge for the late payment of rates charged.'
+            citation: '65 ILCS 5/11-117-12'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-1-2.htm
+            quote: '(c) The corporate authorities of each municipality may prescribe any additional duties and powers of the police officers.'
+            citation: '65 ILCS 5/11-1-2(c)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-20-5.htm
+            quote: 'The corporate authorities of each municipality may do all acts and make all regulations which may be necessary or expedient for the promotion of health or the suppression of diseases'
+            citation: '65 ILCS 5/11-20-5'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-80-2.htm
+            quote: 'The corporate authorities of each municipality may regulate the use of the streets and other municipal property.'
+            citation: '65 ILCS 5/11-80-2'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm
+            quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance.'
+            citation: '65 ILCS 5/3.1-50-10'
         pay:
           local: true
         pay_range: null
@@ -584,7 +789,57 @@ government_types:
         schedule: il_consolidated
         track_set: il_consolidated_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-13-1.htm
+            quote: 'the corporate authorities in each municipality have the following powers: (1) to regulate and limit the height and bulk of buildings hereafter to be erected;'
+            citation: '65 ILCS 5/11-13-1(1)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K8-3-1.htm
+            quote: 'The corporate authorities may levy and collect taxes for corporate purposes.'
+            citation: '65 ILCS 5/8-3-1'
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K8-11-20.htm
+            quote: 'The corporate authorities of a municipality may enter into an economic incentive agreement relating to the development or redevelopment of land within the corporate limits of the municipality.'
+            citation: '65 ILCS 5/8-11-20'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-30-4.htm
+            quote: 'The corporate authorities of each municipality may prescribe the strength and manner of constructing all buildings, structures and their accessories and of the construction of fire escapes thereon.'
+            citation: '65 ILCS 5/11-30-4'
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-125-3.htm
+            quote: 'The corporate authorities may make all needful rules and regulations concerning the use of water supplied by the waterworks of the city or village, and may do all acts and make such rules and regulations for the construction, completion, management, or control of the waterworks, and for the fixing and collecting of such water rates or rents as the corporate authorities may deem necessary or expedient.'
+            citation: '65 ILCS 5/11-125-3'
+          - power: public-power-governance
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-117-12.htm
+            quote: 'The corporate authorities of any municipality owning and operating a municipal utility plant shall, in addition to fixing utility rates, have the power to establish a service charge for the late payment of rates charged.'
+            citation: '65 ILCS 5/11-117-12'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-1-2.htm
+            quote: '(c) The corporate authorities of each municipality may prescribe any additional duties and powers of the police officers.'
+            citation: '65 ILCS 5/11-1-2(c)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-20-5.htm
+            quote: 'The corporate authorities of each municipality may do all acts and make all regulations which may be necessary or expedient for the promotion of health or the suppression of diseases'
+            citation: '65 ILCS 5/11-20-5'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-80-2.htm
+            quote: 'The corporate authorities of each municipality may regulate the use of the streets and other municipal property.'
+            citation: '65 ILCS 5/11-80-2'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm
+            quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance.'
+            citation: '65 ILCS 5/3.1-50-10'
         pay:
           local: true
         pay_range: null
@@ -635,7 +890,57 @@ government_types:
         schedule: il_consolidated
         track_set: il_consolidated_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-13-1.htm
+            quote: 'the corporate authorities in each municipality have the following powers: (1) to regulate and limit the height and bulk of buildings hereafter to be erected;'
+            citation: '65 ILCS 5/11-13-1(1)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K8-3-1.htm
+            quote: 'The corporate authorities may levy and collect taxes for corporate purposes.'
+            citation: '65 ILCS 5/8-3-1'
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K8-11-20.htm
+            quote: 'The corporate authorities of a municipality may enter into an economic incentive agreement relating to the development or redevelopment of land within the corporate limits of the municipality.'
+            citation: '65 ILCS 5/8-11-20'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-30-4.htm
+            quote: 'The corporate authorities of each municipality may prescribe the strength and manner of constructing all buildings, structures and their accessories and of the construction of fire escapes thereon.'
+            citation: '65 ILCS 5/11-30-4'
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-125-3.htm
+            quote: 'The corporate authorities may make all needful rules and regulations concerning the use of water supplied by the waterworks of the city or village, and may do all acts and make such rules and regulations for the construction, completion, management, or control of the waterworks, and for the fixing and collecting of such water rates or rents as the corporate authorities may deem necessary or expedient.'
+            citation: '65 ILCS 5/11-125-3'
+          - power: public-power-governance
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-117-12.htm
+            quote: 'The corporate authorities of any municipality owning and operating a municipal utility plant shall, in addition to fixing utility rates, have the power to establish a service charge for the late payment of rates charged.'
+            citation: '65 ILCS 5/11-117-12'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-1-2.htm
+            quote: '(c) The corporate authorities of each municipality may prescribe any additional duties and powers of the police officers.'
+            citation: '65 ILCS 5/11-1-2(c)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-20-5.htm
+            quote: 'The corporate authorities of each municipality may do all acts and make all regulations which may be necessary or expedient for the promotion of health or the suppression of diseases'
+            citation: '65 ILCS 5/11-20-5'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-80-2.htm
+            quote: 'The corporate authorities of each municipality may regulate the use of the streets and other municipal property.'
+            citation: '65 ILCS 5/11-80-2'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm
+            quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance.'
+            citation: '65 ILCS 5/3.1-50-10'
         pay:
           local: true
         pay_range: null
@@ -686,7 +991,57 @@ government_types:
         schedule: il_consolidated
         track_set: il_consolidated_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-13-1.htm
+            quote: 'the corporate authorities in each municipality have the following powers: (1) to regulate and limit the height and bulk of buildings hereafter to be erected;'
+            citation: '65 ILCS 5/11-13-1(1)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K8-3-1.htm
+            quote: 'The corporate authorities may levy and collect taxes for corporate purposes.'
+            citation: '65 ILCS 5/8-3-1'
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K8-11-20.htm
+            quote: 'The corporate authorities of a municipality may enter into an economic incentive agreement relating to the development or redevelopment of land within the corporate limits of the municipality.'
+            citation: '65 ILCS 5/8-11-20'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-30-4.htm
+            quote: 'The corporate authorities of each municipality may prescribe the strength and manner of constructing all buildings, structures and their accessories and of the construction of fire escapes thereon.'
+            citation: '65 ILCS 5/11-30-4'
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-125-3.htm
+            quote: 'The corporate authorities may make all needful rules and regulations concerning the use of water supplied by the waterworks of the city or village, and may do all acts and make such rules and regulations for the construction, completion, management, or control of the waterworks, and for the fixing and collecting of such water rates or rents as the corporate authorities may deem necessary or expedient.'
+            citation: '65 ILCS 5/11-125-3'
+          - power: public-power-governance
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-117-12.htm
+            quote: 'The corporate authorities of any municipality owning and operating a municipal utility plant shall, in addition to fixing utility rates, have the power to establish a service charge for the late payment of rates charged.'
+            citation: '65 ILCS 5/11-117-12'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-1-2.htm
+            quote: '(c) The corporate authorities of each municipality may prescribe any additional duties and powers of the police officers.'
+            citation: '65 ILCS 5/11-1-2(c)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-20-5.htm
+            quote: 'The corporate authorities of each municipality may do all acts and make all regulations which may be necessary or expedient for the promotion of health or the suppression of diseases'
+            citation: '65 ILCS 5/11-20-5'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-80-2.htm
+            quote: 'The corporate authorities of each municipality may regulate the use of the streets and other municipal property.'
+            citation: '65 ILCS 5/11-80-2'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm
+            quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance.'
+            citation: '65 ILCS 5/3.1-50-10'
         pay:
           local: true
         pay_range: null
@@ -737,7 +1092,57 @@ government_types:
         schedule: il_consolidated
         track_set: il_consolidated_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-13-1.htm
+            quote: 'the corporate authorities in each municipality have the following powers: (1) to regulate and limit the height and bulk of buildings hereafter to be erected;'
+            citation: '65 ILCS 5/11-13-1(1)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K8-3-1.htm
+            quote: 'The corporate authorities may levy and collect taxes for corporate purposes.'
+            citation: '65 ILCS 5/8-3-1'
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K8-11-20.htm
+            quote: 'The corporate authorities of a municipality may enter into an economic incentive agreement relating to the development or redevelopment of land within the corporate limits of the municipality.'
+            citation: '65 ILCS 5/8-11-20'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-30-4.htm
+            quote: 'The corporate authorities of each municipality may prescribe the strength and manner of constructing all buildings, structures and their accessories and of the construction of fire escapes thereon.'
+            citation: '65 ILCS 5/11-30-4'
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-125-3.htm
+            quote: 'The corporate authorities may make all needful rules and regulations concerning the use of water supplied by the waterworks of the city or village, and may do all acts and make such rules and regulations for the construction, completion, management, or control of the waterworks, and for the fixing and collecting of such water rates or rents as the corporate authorities may deem necessary or expedient.'
+            citation: '65 ILCS 5/11-125-3'
+          - power: public-power-governance
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-117-12.htm
+            quote: 'The corporate authorities of any municipality owning and operating a municipal utility plant shall, in addition to fixing utility rates, have the power to establish a service charge for the late payment of rates charged.'
+            citation: '65 ILCS 5/11-117-12'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-1-2.htm
+            quote: '(c) The corporate authorities of each municipality may prescribe any additional duties and powers of the police officers.'
+            citation: '65 ILCS 5/11-1-2(c)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-20-5.htm
+            quote: 'The corporate authorities of each municipality may do all acts and make all regulations which may be necessary or expedient for the promotion of health or the suppression of diseases'
+            citation: '65 ILCS 5/11-20-5'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-80-2.htm
+            quote: 'The corporate authorities of each municipality may regulate the use of the streets and other municipal property.'
+            citation: '65 ILCS 5/11-80-2'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm
+            quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance.'
+            citation: '65 ILCS 5/3.1-50-10'
         pay:
           local: true
         pay_range: null
@@ -788,7 +1193,57 @@ government_types:
         schedule: il_consolidated
         track_set: il_consolidated_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-13-1.htm
+            quote: 'the corporate authorities in each municipality have the following powers: (1) to regulate and limit the height and bulk of buildings hereafter to be erected;'
+            citation: '65 ILCS 5/11-13-1(1)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K8-3-1.htm
+            quote: 'The corporate authorities may levy and collect taxes for corporate purposes.'
+            citation: '65 ILCS 5/8-3-1'
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K8-11-20.htm
+            quote: 'The corporate authorities of a municipality may enter into an economic incentive agreement relating to the development or redevelopment of land within the corporate limits of the municipality.'
+            citation: '65 ILCS 5/8-11-20'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-30-4.htm
+            quote: 'The corporate authorities of each municipality may prescribe the strength and manner of constructing all buildings, structures and their accessories and of the construction of fire escapes thereon.'
+            citation: '65 ILCS 5/11-30-4'
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-125-3.htm
+            quote: 'The corporate authorities may make all needful rules and regulations concerning the use of water supplied by the waterworks of the city or village, and may do all acts and make such rules and regulations for the construction, completion, management, or control of the waterworks, and for the fixing and collecting of such water rates or rents as the corporate authorities may deem necessary or expedient.'
+            citation: '65 ILCS 5/11-125-3'
+          - power: public-power-governance
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-117-12.htm
+            quote: 'The corporate authorities of any municipality owning and operating a municipal utility plant shall, in addition to fixing utility rates, have the power to establish a service charge for the late payment of rates charged.'
+            citation: '65 ILCS 5/11-117-12'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-1-2.htm
+            quote: '(c) The corporate authorities of each municipality may prescribe any additional duties and powers of the police officers.'
+            citation: '65 ILCS 5/11-1-2(c)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-20-5.htm
+            quote: 'The corporate authorities of each municipality may do all acts and make all regulations which may be necessary or expedient for the promotion of health or the suppression of diseases'
+            citation: '65 ILCS 5/11-20-5'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-80-2.htm
+            quote: 'The corporate authorities of each municipality may regulate the use of the streets and other municipal property.'
+            citation: '65 ILCS 5/11-80-2'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm
+            quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance.'
+            citation: '65 ILCS 5/3.1-50-10'
         pay:
           local: true
         pay_range: null
@@ -839,7 +1294,57 @@ government_types:
         schedule: il_consolidated
         track_set: il_consolidated_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-13-1.htm
+            quote: 'the corporate authorities in each municipality have the following powers: (1) to regulate and limit the height and bulk of buildings hereafter to be erected;'
+            citation: '65 ILCS 5/11-13-1(1)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K8-3-1.htm
+            quote: 'The corporate authorities may levy and collect taxes for corporate purposes.'
+            citation: '65 ILCS 5/8-3-1'
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K8-11-20.htm
+            quote: 'The corporate authorities of a municipality may enter into an economic incentive agreement relating to the development or redevelopment of land within the corporate limits of the municipality.'
+            citation: '65 ILCS 5/8-11-20'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-30-4.htm
+            quote: 'The corporate authorities of each municipality may prescribe the strength and manner of constructing all buildings, structures and their accessories and of the construction of fire escapes thereon.'
+            citation: '65 ILCS 5/11-30-4'
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-125-3.htm
+            quote: 'The corporate authorities may make all needful rules and regulations concerning the use of water supplied by the waterworks of the city or village, and may do all acts and make such rules and regulations for the construction, completion, management, or control of the waterworks, and for the fixing and collecting of such water rates or rents as the corporate authorities may deem necessary or expedient.'
+            citation: '65 ILCS 5/11-125-3'
+          - power: public-power-governance
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-117-12.htm
+            quote: 'The corporate authorities of any municipality owning and operating a municipal utility plant shall, in addition to fixing utility rates, have the power to establish a service charge for the late payment of rates charged.'
+            citation: '65 ILCS 5/11-117-12'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-1-2.htm
+            quote: '(c) The corporate authorities of each municipality may prescribe any additional duties and powers of the police officers.'
+            citation: '65 ILCS 5/11-1-2(c)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-20-5.htm
+            quote: 'The corporate authorities of each municipality may do all acts and make all regulations which may be necessary or expedient for the promotion of health or the suppression of diseases'
+            citation: '65 ILCS 5/11-20-5'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-80-2.htm
+            quote: 'The corporate authorities of each municipality may regulate the use of the streets and other municipal property.'
+            citation: '65 ILCS 5/11-80-2'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm
+            quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance.'
+            citation: '65 ILCS 5/3.1-50-10'
         pay:
           local: true
         pay_range: null
@@ -890,7 +1395,57 @@ government_types:
         schedule: il_consolidated
         track_set: il_consolidated_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-13-1.htm
+            quote: 'the corporate authorities in each municipality have the following powers: (1) to regulate and limit the height and bulk of buildings hereafter to be erected;'
+            citation: '65 ILCS 5/11-13-1(1)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K8-3-1.htm
+            quote: 'The corporate authorities may levy and collect taxes for corporate purposes.'
+            citation: '65 ILCS 5/8-3-1'
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K8-11-20.htm
+            quote: 'The corporate authorities of a municipality may enter into an economic incentive agreement relating to the development or redevelopment of land within the corporate limits of the municipality.'
+            citation: '65 ILCS 5/8-11-20'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-30-4.htm
+            quote: 'The corporate authorities of each municipality may prescribe the strength and manner of constructing all buildings, structures and their accessories and of the construction of fire escapes thereon.'
+            citation: '65 ILCS 5/11-30-4'
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-125-3.htm
+            quote: 'The corporate authorities may make all needful rules and regulations concerning the use of water supplied by the waterworks of the city or village, and may do all acts and make such rules and regulations for the construction, completion, management, or control of the waterworks, and for the fixing and collecting of such water rates or rents as the corporate authorities may deem necessary or expedient.'
+            citation: '65 ILCS 5/11-125-3'
+          - power: public-power-governance
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-117-12.htm
+            quote: 'The corporate authorities of any municipality owning and operating a municipal utility plant shall, in addition to fixing utility rates, have the power to establish a service charge for the late payment of rates charged.'
+            citation: '65 ILCS 5/11-117-12'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-1-2.htm
+            quote: '(c) The corporate authorities of each municipality may prescribe any additional duties and powers of the police officers.'
+            citation: '65 ILCS 5/11-1-2(c)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-20-5.htm
+            quote: 'The corporate authorities of each municipality may do all acts and make all regulations which may be necessary or expedient for the promotion of health or the suppression of diseases'
+            citation: '65 ILCS 5/11-20-5'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-80-2.htm
+            quote: 'The corporate authorities of each municipality may regulate the use of the streets and other municipal property.'
+            citation: '65 ILCS 5/11-80-2'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm
+            quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance.'
+            citation: '65 ILCS 5/3.1-50-10'
         pay:
           local: true
         pay_range: null
@@ -941,7 +1496,57 @@ government_types:
         schedule: il_consolidated
         track_set: il_consolidated_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-13-1.htm
+            quote: 'the corporate authorities in each municipality have the following powers: (1) to regulate and limit the height and bulk of buildings hereafter to be erected;'
+            citation: '65 ILCS 5/11-13-1(1)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K8-3-1.htm
+            quote: 'The corporate authorities may levy and collect taxes for corporate purposes.'
+            citation: '65 ILCS 5/8-3-1'
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K8-11-20.htm
+            quote: 'The corporate authorities of a municipality may enter into an economic incentive agreement relating to the development or redevelopment of land within the corporate limits of the municipality.'
+            citation: '65 ILCS 5/8-11-20'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-30-4.htm
+            quote: 'The corporate authorities of each municipality may prescribe the strength and manner of constructing all buildings, structures and their accessories and of the construction of fire escapes thereon.'
+            citation: '65 ILCS 5/11-30-4'
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-125-3.htm
+            quote: 'The corporate authorities may make all needful rules and regulations concerning the use of water supplied by the waterworks of the city or village, and may do all acts and make such rules and regulations for the construction, completion, management, or control of the waterworks, and for the fixing and collecting of such water rates or rents as the corporate authorities may deem necessary or expedient.'
+            citation: '65 ILCS 5/11-125-3'
+          - power: public-power-governance
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-117-12.htm
+            quote: 'The corporate authorities of any municipality owning and operating a municipal utility plant shall, in addition to fixing utility rates, have the power to establish a service charge for the late payment of rates charged.'
+            citation: '65 ILCS 5/11-117-12'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-1-2.htm
+            quote: '(c) The corporate authorities of each municipality may prescribe any additional duties and powers of the police officers.'
+            citation: '65 ILCS 5/11-1-2(c)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-20-5.htm
+            quote: 'The corporate authorities of each municipality may do all acts and make all regulations which may be necessary or expedient for the promotion of health or the suppression of diseases'
+            citation: '65 ILCS 5/11-20-5'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-80-2.htm
+            quote: 'The corporate authorities of each municipality may regulate the use of the streets and other municipal property.'
+            citation: '65 ILCS 5/11-80-2'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm
+            quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance.'
+            citation: '65 ILCS 5/3.1-50-10'
         pay:
           local: true
         pay_range: null
@@ -992,7 +1597,57 @@ government_types:
         schedule: il_consolidated
         track_set: il_consolidated_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-13-1.htm
+            quote: 'the corporate authorities in each municipality have the following powers: (1) to regulate and limit the height and bulk of buildings hereafter to be erected;'
+            citation: '65 ILCS 5/11-13-1(1)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K8-3-1.htm
+            quote: 'The corporate authorities may levy and collect taxes for corporate purposes.'
+            citation: '65 ILCS 5/8-3-1'
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K8-11-20.htm
+            quote: 'The corporate authorities of a municipality may enter into an economic incentive agreement relating to the development or redevelopment of land within the corporate limits of the municipality.'
+            citation: '65 ILCS 5/8-11-20'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-30-4.htm
+            quote: 'The corporate authorities of each municipality may prescribe the strength and manner of constructing all buildings, structures and their accessories and of the construction of fire escapes thereon.'
+            citation: '65 ILCS 5/11-30-4'
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-125-3.htm
+            quote: 'The corporate authorities may make all needful rules and regulations concerning the use of water supplied by the waterworks of the city or village, and may do all acts and make such rules and regulations for the construction, completion, management, or control of the waterworks, and for the fixing and collecting of such water rates or rents as the corporate authorities may deem necessary or expedient.'
+            citation: '65 ILCS 5/11-125-3'
+          - power: public-power-governance
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-117-12.htm
+            quote: 'The corporate authorities of any municipality owning and operating a municipal utility plant shall, in addition to fixing utility rates, have the power to establish a service charge for the late payment of rates charged.'
+            citation: '65 ILCS 5/11-117-12'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-1-2.htm
+            quote: '(c) The corporate authorities of each municipality may prescribe any additional duties and powers of the police officers.'
+            citation: '65 ILCS 5/11-1-2(c)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-20-5.htm
+            quote: 'The corporate authorities of each municipality may do all acts and make all regulations which may be necessary or expedient for the promotion of health or the suppression of diseases'
+            citation: '65 ILCS 5/11-20-5'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-80-2.htm
+            quote: 'The corporate authorities of each municipality may regulate the use of the streets and other municipal property.'
+            citation: '65 ILCS 5/11-80-2'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm
+            quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance.'
+            citation: '65 ILCS 5/3.1-50-10'
         pay:
           local: true
         pay_range: null
@@ -1043,7 +1698,57 @@ government_types:
         schedule: il_consolidated
         track_set: il_consolidated_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-13-1.htm
+            quote: 'the corporate authorities in each municipality have the following powers: (1) to regulate and limit the height and bulk of buildings hereafter to be erected;'
+            citation: '65 ILCS 5/11-13-1(1)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K8-3-1.htm
+            quote: 'The corporate authorities may levy and collect taxes for corporate purposes.'
+            citation: '65 ILCS 5/8-3-1'
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K8-11-20.htm
+            quote: 'The corporate authorities of a municipality may enter into an economic incentive agreement relating to the development or redevelopment of land within the corporate limits of the municipality.'
+            citation: '65 ILCS 5/8-11-20'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-30-4.htm
+            quote: 'The corporate authorities of each municipality may prescribe the strength and manner of constructing all buildings, structures and their accessories and of the construction of fire escapes thereon.'
+            citation: '65 ILCS 5/11-30-4'
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-125-3.htm
+            quote: 'The corporate authorities may make all needful rules and regulations concerning the use of water supplied by the waterworks of the city or village, and may do all acts and make such rules and regulations for the construction, completion, management, or control of the waterworks, and for the fixing and collecting of such water rates or rents as the corporate authorities may deem necessary or expedient.'
+            citation: '65 ILCS 5/11-125-3'
+          - power: public-power-governance
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-117-12.htm
+            quote: 'The corporate authorities of any municipality owning and operating a municipal utility plant shall, in addition to fixing utility rates, have the power to establish a service charge for the late payment of rates charged.'
+            citation: '65 ILCS 5/11-117-12'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-1-2.htm
+            quote: '(c) The corporate authorities of each municipality may prescribe any additional duties and powers of the police officers.'
+            citation: '65 ILCS 5/11-1-2(c)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-20-5.htm
+            quote: 'The corporate authorities of each municipality may do all acts and make all regulations which may be necessary or expedient for the promotion of health or the suppression of diseases'
+            citation: '65 ILCS 5/11-20-5'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-80-2.htm
+            quote: 'The corporate authorities of each municipality may regulate the use of the streets and other municipal property.'
+            citation: '65 ILCS 5/11-80-2'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm
+            quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance.'
+            citation: '65 ILCS 5/3.1-50-10'
         pay:
           local: true
         pay_range: null
@@ -1094,7 +1799,57 @@ government_types:
         schedule: il_consolidated
         track_set: il_consolidated_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-13-1.htm
+            quote: 'the corporate authorities in each municipality have the following powers: (1) to regulate and limit the height and bulk of buildings hereafter to be erected;'
+            citation: '65 ILCS 5/11-13-1(1)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K8-3-1.htm
+            quote: 'The corporate authorities may levy and collect taxes for corporate purposes.'
+            citation: '65 ILCS 5/8-3-1'
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K8-11-20.htm
+            quote: 'The corporate authorities of a municipality may enter into an economic incentive agreement relating to the development or redevelopment of land within the corporate limits of the municipality.'
+            citation: '65 ILCS 5/8-11-20'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-30-4.htm
+            quote: 'The corporate authorities of each municipality may prescribe the strength and manner of constructing all buildings, structures and their accessories and of the construction of fire escapes thereon.'
+            citation: '65 ILCS 5/11-30-4'
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-125-3.htm
+            quote: 'The corporate authorities may make all needful rules and regulations concerning the use of water supplied by the waterworks of the city or village, and may do all acts and make such rules and regulations for the construction, completion, management, or control of the waterworks, and for the fixing and collecting of such water rates or rents as the corporate authorities may deem necessary or expedient.'
+            citation: '65 ILCS 5/11-125-3'
+          - power: public-power-governance
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-117-12.htm
+            quote: 'The corporate authorities of any municipality owning and operating a municipal utility plant shall, in addition to fixing utility rates, have the power to establish a service charge for the late payment of rates charged.'
+            citation: '65 ILCS 5/11-117-12'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-1-2.htm
+            quote: '(c) The corporate authorities of each municipality may prescribe any additional duties and powers of the police officers.'
+            citation: '65 ILCS 5/11-1-2(c)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-20-5.htm
+            quote: 'The corporate authorities of each municipality may do all acts and make all regulations which may be necessary or expedient for the promotion of health or the suppression of diseases'
+            citation: '65 ILCS 5/11-20-5'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-80-2.htm
+            quote: 'The corporate authorities of each municipality may regulate the use of the streets and other municipal property.'
+            citation: '65 ILCS 5/11-80-2'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm
+            quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance.'
+            citation: '65 ILCS 5/3.1-50-10'
         pay:
           local: true
         pay_range: null
@@ -1145,7 +1900,57 @@ government_types:
         schedule: il_consolidated
         track_set: il_consolidated_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-13-1.htm
+            quote: 'the corporate authorities in each municipality have the following powers: (1) to regulate and limit the height and bulk of buildings hereafter to be erected;'
+            citation: '65 ILCS 5/11-13-1(1)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K8-3-1.htm
+            quote: 'The corporate authorities may levy and collect taxes for corporate purposes.'
+            citation: '65 ILCS 5/8-3-1'
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K8-11-20.htm
+            quote: 'The corporate authorities of a municipality may enter into an economic incentive agreement relating to the development or redevelopment of land within the corporate limits of the municipality.'
+            citation: '65 ILCS 5/8-11-20'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-30-4.htm
+            quote: 'The corporate authorities of each municipality may prescribe the strength and manner of constructing all buildings, structures and their accessories and of the construction of fire escapes thereon.'
+            citation: '65 ILCS 5/11-30-4'
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-125-3.htm
+            quote: 'The corporate authorities may make all needful rules and regulations concerning the use of water supplied by the waterworks of the city or village, and may do all acts and make such rules and regulations for the construction, completion, management, or control of the waterworks, and for the fixing and collecting of such water rates or rents as the corporate authorities may deem necessary or expedient.'
+            citation: '65 ILCS 5/11-125-3'
+          - power: public-power-governance
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-117-12.htm
+            quote: 'The corporate authorities of any municipality owning and operating a municipal utility plant shall, in addition to fixing utility rates, have the power to establish a service charge for the late payment of rates charged.'
+            citation: '65 ILCS 5/11-117-12'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-1-2.htm
+            quote: '(c) The corporate authorities of each municipality may prescribe any additional duties and powers of the police officers.'
+            citation: '65 ILCS 5/11-1-2(c)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-20-5.htm
+            quote: 'The corporate authorities of each municipality may do all acts and make all regulations which may be necessary or expedient for the promotion of health or the suppression of diseases'
+            citation: '65 ILCS 5/11-20-5'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-80-2.htm
+            quote: 'The corporate authorities of each municipality may regulate the use of the streets and other municipal property.'
+            citation: '65 ILCS 5/11-80-2'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm
+            quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance.'
+            citation: '65 ILCS 5/3.1-50-10'
         pay:
           local: true
         pay_range: null
@@ -1196,7 +2001,57 @@ government_types:
         schedule: il_consolidated
         track_set: il_consolidated_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-13-1.htm
+            quote: 'the corporate authorities in each municipality have the following powers: (1) to regulate and limit the height and bulk of buildings hereafter to be erected;'
+            citation: '65 ILCS 5/11-13-1(1)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K8-3-1.htm
+            quote: 'The corporate authorities may levy and collect taxes for corporate purposes.'
+            citation: '65 ILCS 5/8-3-1'
+          - power: tax-abatements
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K8-11-20.htm
+            quote: 'The corporate authorities of a municipality may enter into an economic incentive agreement relating to the development or redevelopment of land within the corporate limits of the municipality.'
+            citation: '65 ILCS 5/8-11-20'
+          - power: building-energy-codes
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-30-4.htm
+            quote: 'The corporate authorities of each municipality may prescribe the strength and manner of constructing all buildings, structures and their accessories and of the construction of fire escapes thereon.'
+            citation: '65 ILCS 5/11-30-4'
+          - power: water-supply-rates
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-125-3.htm
+            quote: 'The corporate authorities may make all needful rules and regulations concerning the use of water supplied by the waterworks of the city or village, and may do all acts and make such rules and regulations for the construction, completion, management, or control of the waterworks, and for the fixing and collecting of such water rates or rents as the corporate authorities may deem necessary or expedient.'
+            citation: '65 ILCS 5/11-125-3'
+          - power: public-power-governance
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-117-12.htm
+            quote: 'The corporate authorities of any municipality owning and operating a municipal utility plant shall, in addition to fixing utility rates, have the power to establish a service charge for the late payment of rates charged.'
+            citation: '65 ILCS 5/11-117-12'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-1-2.htm
+            quote: '(c) The corporate authorities of each municipality may prescribe any additional duties and powers of the police officers.'
+            citation: '65 ILCS 5/11-1-2(c)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-20-5.htm
+            quote: 'The corporate authorities of each municipality may do all acts and make all regulations which may be necessary or expedient for the promotion of health or the suppression of diseases'
+            citation: '65 ILCS 5/11-20-5'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-80-2.htm
+            quote: 'The corporate authorities of each municipality may regulate the use of the streets and other municipal property.'
+            citation: '65 ILCS 5/11-80-2'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K3.1-50-10.htm
+            quote: 'The corporate authorities of a municipality may fix the salaries of all municipal officers and employees in the annual appropriation or budget ordinance.'
+            citation: '65 ILCS 5/3.1-50-10'
         pay:
           local: true
         pay_range: null
@@ -1243,7 +2098,22 @@ government_types:
         schedule: il_consolidated
         track_set: il_consolidated_nonpartisan
         partisan: null
-        powers: []
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-13-1.htm
+            quote: 'the corporate authorities in each municipality have the following powers: (1) to regulate and limit the height and bulk of buildings hereafter to be erected;'
+            citation: '65 ILCS 5/11-13-1(1); 65 ILCS 5/1-1-2(2)(b)'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K8-3-1.htm
+            quote: 'The corporate authorities may levy and collect taxes for corporate purposes.'
+            citation: '65 ILCS 5/8-3-1; 65 ILCS 5/1-1-2(2)(b)'
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006500050K11-1-2.htm
+            quote: '(c) The corporate authorities of each municipality may prescribe any additional duties and powers of the police officers.'
+            citation: '65 ILCS 5/11-1-2(c); 65 ILCS 5/1-1-2(2)(b)'
         pay:
           local: true
         pay_range: null
@@ -1366,6 +2236,11 @@ government_types:
           quote: The supervisor shall hold office for a term of 4 years and until a successor is elected and qualified.
           citation: 60 ILCS 1/50-5(b)
         term_limit_terms: null
+        term_start:
+          value: { month: 5, day: null, nth_weekday: { n: 3, weekday: mon }, year_offset: 0 }
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006000010K50-15.htm
+          quote: '(b) In all counties, township supervisors and township clerks shall enter upon their duties on the third Monday of May following their election.'
+          citation: '60 ILCS 1/50-15(b)'
         schedule: il_township
         track_set: il_township_caucus
         partisan:
@@ -1373,8 +2248,29 @@ government_types:
           source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006000010K45-10.htm
           quote: (a) On the first Tuesday in December preceding the date of the regular township election, a caucus shall be held by the voters of each established political party in a township to nominate its candidates for the various offices to be filled at the election.
           citation: 60 ILCS 1/45-10(a)
-        powers: []
-        pay: null
+        powers:
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006000010K235-5.htm
+            quote: 'The township board may raise money, by taxation not exceeding the rates established in Section 235-10, for the following purposes:'
+            citation: '60 ILCS 1/235-5'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006000010K85-13.htm
+            quote: '(a) The township board may either expend funds directly or may enter into any cooperative agreement or contract with any other governmental entity, not-for-profit corporation, non-profit community service association, or any for-profit business entity as provided in subsection (b) with respect to the expenditure of township funds, or funds made available to the township under the federal State and Local Fiscal Assistance Act of 1972, to provide any of the following services to the residents of the township: (1) Ordinary and necessary maintenance and operating expenses for the following: (A) Public safety (including law enforcement, fire protection, and building code enforcement). (B) Environmental protection (including sewage disposal, sanitation, and pollution abatement). (C) Public transportation (including transit systems, paratransit systems, and streets and roads).'
+            citation: '60 ILCS 1/85-13(a)(1)(C)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006000010K85-13.htm
+            quote: '(a) The township board may either expend funds directly or may enter into any cooperative agreement or contract with any other governmental entity, not-for-profit corporation, non-profit community service association, or any for-profit business entity as provided in subsection (b) with respect to the expenditure of township funds, or funds made available to the township under the federal State and Local Fiscal Assistance Act of 1972, to provide any of the following services to the residents of the township: (1) Ordinary and necessary maintenance and operating expenses for the following: (A) Public safety (including law enforcement, fire protection, and building code enforcement). (B) Environmental protection (including sewage disposal, sanitation, and pollution abatement). (C) Public transportation (including transit systems, paratransit systems, and streets and roads). (D) Health, including mental, behavioral, eye, dental, or other healthcare.'
+            citation: '60 ILCS 1/85-13(a)(1)(D)'
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006000010K70-10.htm
+            quote: '(a) The township board shall from time to time, when requested by the supervisor, designate one or more banks or savings and loan associations in which the funds and moneys of the township in the custody of the supervisor shall be kept.'
+            citation: '60 ILCS 1/70-10(a)'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1393,7 +2289,7 @@ government_types:
         wikidata_position: null
         roster_url: null
       - key: township-clerk
-        office_type: city-officer
+        office_type: township-officer
         applies_to: null
         title: '{jurisdiction} Clerk'
         seats:
@@ -1413,6 +2309,11 @@ government_types:
           quote: The clerk shall hold office for a term of 4 years and until a successor is elected and qualified.
           citation: 60 ILCS 1/50-5(c)
         term_limit_terms: null
+        term_start:
+          value: { month: 5, day: null, nth_weekday: { n: 3, weekday: mon }, year_offset: 0 }
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006000010K50-15.htm
+          quote: '(b) In all counties, township supervisors and township clerks shall enter upon their duties on the third Monday of May following their election.'
+          citation: '60 ILCS 1/50-15(b)'
         schedule: il_township
         track_set: il_township_caucus
         partisan:
@@ -1421,7 +2322,8 @@ government_types:
           quote: (a) On the first Tuesday in December preceding the date of the regular township election, a caucus shall be held by the voters of each established political party in a township to nominate its candidates for the various offices to be filled at the election.
           citation: 60 ILCS 1/45-10(a)
         powers: []
-        pay: null
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1460,6 +2362,11 @@ government_types:
           quote: Except in townships organized under Article 15, at the regular township election provided in the general election law there shall be elected 4 members to serve on the township board. They shall be known as township trustees and shall hold their office for a term of 4 years beginning the third Monday of May following their election and until their successors are elected and qualified.
           citation: 60 ILCS 1/50-40
         term_limit_terms: null
+        term_start:
+          value: { month: 5, day: null, nth_weekday: { n: 3, weekday: mon }, year_offset: 0 }
+          source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006000010K50-40.htm
+          quote: 'They shall be known as township trustees and shall hold their office for a term of 4 years beginning the third Monday of May following their election and until their successors are elected and qualified.'
+          citation: '60 ILCS 1/50-40'
         schedule: il_township
         track_set: il_township_caucus
         partisan:
@@ -1467,8 +2374,29 @@ government_types:
           source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006000010K45-10.htm
           quote: (a) On the first Tuesday in December preceding the date of the regular township election, a caucus shall be held by the voters of each established political party in a township to nominate its candidates for the various offices to be filled at the election.
           citation: 60 ILCS 1/45-10(a)
-        powers: []
-        pay: null
+        powers:
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006000010K235-5.htm
+            quote: 'The township board may raise money, by taxation not exceeding the rates established in Section 235-10, for the following purposes:'
+            citation: '60 ILCS 1/235-5'
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006000010K85-13.htm
+            quote: '(a) The township board may either expend funds directly or may enter into any cooperative agreement or contract with any other governmental entity, not-for-profit corporation, non-profit community service association, or any for-profit business entity as provided in subsection (b) with respect to the expenditure of township funds, or funds made available to the township under the federal State and Local Fiscal Assistance Act of 1972, to provide any of the following services to the residents of the township: (1) Ordinary and necessary maintenance and operating expenses for the following: (A) Public safety (including law enforcement, fire protection, and building code enforcement). (B) Environmental protection (including sewage disposal, sanitation, and pollution abatement). (C) Public transportation (including transit systems, paratransit systems, and streets and roads).'
+            citation: '60 ILCS 1/85-13(a)(1)(C)'
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006000010K85-13.htm
+            quote: '(a) The township board may either expend funds directly or may enter into any cooperative agreement or contract with any other governmental entity, not-for-profit corporation, non-profit community service association, or any for-profit business entity as provided in subsection (b) with respect to the expenditure of township funds, or funds made available to the township under the federal State and Local Fiscal Assistance Act of 1972, to provide any of the following services to the residents of the township: (1) Ordinary and necessary maintenance and operating expenses for the following: (A) Public safety (including law enforcement, fire protection, and building code enforcement). (B) Environmental protection (including sewage disposal, sanitation, and pollution abatement). (C) Public transportation (including transit systems, paratransit systems, and streets and roads). (D) Health, including mental, behavioral, eye, dental, or other healthcare.'
+            citation: '60 ILCS 1/85-13(a)(1)(D)'
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006000010K70-10.htm
+            quote: '(a) The township board shall from time to time, when requested by the supervisor, designate one or more banks or savings and loan associations in which the funds and moneys of the township in the custody of the supervisor shall be kept.'
+            citation: '60 ILCS 1/70-10(a)'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:
@@ -1487,7 +2415,7 @@ government_types:
         wikidata_position: null
         roster_url: null
       - key: highway-commissioner
-        office_type: township-board
+        office_type: township-officer
         applies_to: null
         title: '{jurisdiction} Highway Commissioner'
         seats:
@@ -1522,8 +2450,19 @@ government_types:
           source_url: https://ilga.gov/Documents/legislation/ilcs/documents/006000010K45-10.htm
           quote: (a) On the first Tuesday in December preceding the date of the regular township election, a caucus shall be held by the voters of each established political party in a township to nominate its candidates for the various offices to be filled at the election.
           citation: 60 ILCS 1/45-10(a)
-        powers: []
-        pay: null
+        powers:
+          - power: local-transport-funding
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/060500050K6-501.htm
+            quote: '(c) The highway commissioner in each road district in each county having adopted township organization shall in accordance with the Illinois Municipal Budget Law at least 30 days prior to the public meeting required by this paragraph, each year prepare or cause to be prepared a tentative budget and appropriation ordinance and file the same with the clerk of the township or consolidated township road district, as the case may be,'
+            citation: '605 ILCS 5/6-501(c)'
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://ilga.gov/Documents/legislation/ilcs/documents/060500050K6-506.htm
+            quote: 'extend as taxes the amount certified by the county board, township board of trustees or highway board of trustees, as the case may be, which the highway commissioner has determined as necessary to be raised by taxation for the proper construction, maintenance and repair of the roads of the district'
+            citation: '605 ILCS 5/6-506'
+        pay:
+          local: true
         pay_range: null
         benefits: null
         eligibility:

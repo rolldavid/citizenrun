@@ -1,8 +1,12 @@
 import { eachZone } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
+import { fixture as GENERAL_2018 } from '../__fixtures__/ca/2018-general.fixtures.ts';
+import { fixture as GENERAL_2022 } from '../__fixtures__/ca/2022-general.fixtures.ts';
+import { fixture as GENERAL_2026 } from '../__fixtures__/ca/2026-general.fixtures.ts';
 import { CA_FAMILY_FIXTURES, CA_FIXTURES } from '../__fixtures__/ca/index.ts';
+import { COURT_OF_APPEAL } from '../__fixtures__/ca/offices.ts';
 import { WEDNESDAY, daysBefore, isBusinessDay, roll } from '../dates.ts';
-import { runStateRulesSuite } from '../testing/check-fixtures.ts';
+import { fixtureOffice, runStateRulesSuite } from '../testing/check-fixtures.ts';
 import type { RuleDeclaration, StateSuiteInput } from '../testing/check-fixtures.ts';
 import type { ContestRef, OfficeRef, TrackOut } from '../types.ts';
 import { caRules } from './ca.ts';
@@ -755,6 +759,47 @@ describe('result-derived cycles (D-942)', () => {
         expect(contestsByYear(caRules, withDerivedCycle(cited, cycle), years)).toEqual(
           contestsByYear(caRules, cited, years),
         );
+      }
+    });
+  });
+});
+
+describe('California appellate retention through the composed module', () => {
+  // The courts family changed the base (D-942, O-E), not a part: the composed module answers each
+  // general-election fixture's appellate question as a retention contest with its declaration.
+  it('retention contests are retention', async () => {
+    await eachZone(() => {
+      for (const fixture of [GENERAL_2018, GENERAL_2022, GENERAL_2026]) {
+        for (const published of fixture.contests) {
+          const justice = fixtureOffice('CA', published.office, published.id);
+          const contests = caRules.contests({ office: justice, year: published.year });
+          expect(
+            contests.map(({ date, kind, party }) => ({ date, kind, party })),
+            published.id,
+          ).toEqual(published.expect);
+          expect(contests.map((c) => [c.kind, c.party, c.electsOutright])).toEqual([
+            ['retention', null, false],
+          ]);
+        }
+        for (const published of fixture.cases) {
+          const justice = fixtureOffice('CA', published.office, published.id);
+          const tracks = caRules.filingTracks({ office: justice, contest: published.contest });
+          expect(
+            tracks.map((t) => ({ track: t.track, closesOn: t.closesOn.value })),
+            published.id,
+          ).toEqual(published.expect);
+          expect(tracks[0]?.whereToFile?.value).toBe('the Secretary of State');
+        }
+      }
+    });
+  });
+
+  it('no retention without an anchored year', async () => {
+    await eachZone(() => {
+      // Cal. Const. art. VI, § 16(a): the gubernatorial general only; none in 2024, 2025 or 2028.
+      const justice = fixtureOffice('CA', COURT_OF_APPEAL, 'composed-retention');
+      for (const year of [2024, 2025, 2027, 2028]) {
+        expect(caRules.contests({ office: justice, year }), String(year)).toEqual([]);
       }
     });
   });

@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { mtRules } from '@citizenrun/rules/states/mt';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { readTemplateFile } from '../../templates/load.ts';
+import { termStartDate } from '../../templates/term-start.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
 import { repoRoot } from '../shared/repo.ts';
@@ -240,6 +241,162 @@ describe('MT merged template', () => {
     ).toEqual([
       ['2026-06-02', 'primary', 'republican'],
       ['2028-06-06', 'primary', 'republican'],
+    ]);
+  });
+});
+
+// The statute pass on the merged template (D-942, D-950): one value each family wrote into its
+// fragment, read on the merged expansion of the runs above. Every family changed its fragment.
+describe('Montana statute pass, merged', () => {
+  const MCA = 'https://mca.legmt.gov/bills/mca/';
+
+  /** The office's power rows as [power, relevance, source_url, quote], by power id. */
+  function powerRows(name: keyof typeof FOLDERS, key: string, title: string) {
+    const run = runOf(name);
+    const [office, ...more] = officesOf(run, key).filter((o) => o.title === title);
+    expect(more).toEqual([]);
+    if (office === undefined) {
+      throw new Error(`no office ${title}`);
+    }
+    return run.expand.officePowers
+      .filter((p) => p.office_key === office.slug)
+      .map((p) => [p.power_id, p.relevance, p.source_url, p.quote])
+      .sort((a, b) => (String(a[0]) < String(b[0]) ? -1 : 1));
+  }
+
+  it('statewide: a public service commissioner fixes rates and approves supply resources', () => {
+    // MCA 69-3-330(1) and 69-8-421(6)(a): the commission decides both, so relevance 3.
+    expect(
+      powerRows('statewide', 'state:MT', 'Montana Public Service Commissioner, District 1'),
+    ).toEqual([
+      [
+        'utility-rates',
+        3,
+        `${MCA}title_0690/chapter_0030/part_0030/section_0300/0690-0030-0030-0300.html`,
+        'If, upon a hearing and due investigation, the rates, tolls, charges, schedules, or joint rates are found to be unjust, unreasonable, or unjustly discriminatory or to be preferential or otherwise in violation of the provisions of this chapter, the commission may fix and order substituted the rates, tolls, charges, or schedules as are just and reasonable.',
+      ],
+      [
+        'utility-resource-plans',
+        3,
+        `${MCA}title_0690/chapter_0080/part_0040/section_0210/0690-0080-0040-0210.html`,
+        'The commission may approve or deny, in whole or in part, an application for approval of an electricity supply resource.',
+      ],
+    ]);
+  });
+
+  it("counties: Yellowstone County's sheriff keeps the peace and arrests", () => {
+    expect(powerRows('counties', 'census:169433', 'Yellowstone County Sheriff')).toEqual([
+      [
+        'jail-and-patrol',
+        3,
+        `${MCA}title_0070/chapter_0320/part_0210/section_0210/0070-0320-0210-0210.html`,
+        'The sheriff shall: (1) preserve the peace; (2) arrest and take before the nearest magistrate for examination all persons who attempt to commit or have committed a public offense;',
+      ],
+    ]);
+  });
+
+  it("municipal: Kalispell's mayor shares zoning and police, and takes office on the first Monday of January", () => {
+    expect(
+      powerRows('municipal', 'census:190755', 'Kalispell city Mayor').map((row) => row.slice(0, 3)),
+    ).toEqual([
+      [
+        'police-jail-budget',
+        2,
+        `${MCA}title_0070/chapter_0320/part_0410/section_0030/0070-0320-0410-0030.html`,
+      ],
+      [
+        'zoning-land-use',
+        2,
+        `${MCA}title_0070/chapter_0050/part_0420/section_0060/0070-0050-0420-0060.html`,
+      ],
+    ]);
+    // MCA 7-4-4107(1): a mayor elected in November 2027 takes office on Monday 3 January 2028.
+    const mayor = runOf('municipal')
+      .template.template.government_types.find((type) => type.key === 'municipality')
+      ?.offices.find((o) => o.key === 'mayor');
+    expect(mayor?.term_start?.citation).toBe('MCA 7-4-4107(1)');
+    expect(mayor?.term_start && termStartDate(mayor.term_start.value, 2027)).toBe('2028-01-03');
+  });
+
+  it("schools: Flathead Valley's college trustees govern under the regents and hire", () => {
+    expect(
+      powerRows('schools', 'census:139011', 'Flathead Valley Cmnty College Board of Trustees').map(
+        (row) => row.slice(0, 3),
+      ),
+    ).toEqual([
+      [
+        'public-employee-bargaining',
+        2,
+        `${MCA}title_0200/chapter_0150/part_0020/section_0250/0200-0150-0020-0250.html`,
+      ],
+      [
+        'school-governance',
+        2,
+        `${MCA}title_0200/chapter_0150/part_0020/section_0250/0200-0150-0020-0250.html`,
+      ],
+    ]);
+  });
+
+  it("special districts: Amsterdam's fire trustees request the district's levies", () => {
+    expect(
+      powerRows(
+        'specialDistricts',
+        'census:219163',
+        'Amsterdam Rural Fire District Board of Trustees',
+      ),
+    ).toEqual([
+      [
+        'property-tax-levy',
+        2,
+        `${MCA}title_0070/chapter_0330/part_0210/section_0050/0070-0330-0210-0050.html`,
+        'shall prepare annual budgets and request special levies for the budgets.',
+      ],
+    ]);
+  });
+
+  it('courts: a district judge tries felonies and evictions, and no seat gets a retention contest', () => {
+    expect(
+      powerRows(
+        'courts',
+        'state:MT',
+        'Montana District Court Judge, 13th Judicial District, Department 4',
+      ).map((row) => row.slice(0, 3)),
+    ).toEqual([
+      [
+        'bail-and-sentencing',
+        3,
+        `${MCA}title_0030/chapter_0050/part_0030/section_0020/0030-0050-0030-0020.html`,
+      ],
+      [
+        'housing-court',
+        2,
+        `${MCA}title_0700/chapter_0270/part_0010/section_0010/0700-0270-0010-0010.html`,
+      ],
+    ]);
+    // Mont. Const. art. VII, sec. 8(3) and MCA 13-14-212: the question depends on the filings.
+    expect(runOf('courts').expand.elections.filter((e) => e.kind === 'retention')).toEqual([]);
+  });
+
+  it('party: a precinct committee representative is of one sex and one party, with no term start', () => {
+    const run = runOf('party');
+    for (const entry of run.template.template.party_committee.offices) {
+      expect(entry.term_start, entry.key).toBeNull();
+    }
+    const [office] = officesOf(run, 'party:MT:30029:republican').filter(
+      (o) =>
+        o.title === 'Flathead County Republican Party Precinct Committee Representative (Male)',
+    );
+    expect((office?.eligibility ?? []).map((e) => [e.kind, e.value])).toEqual([
+      ['residency', 'resident of the precinct'],
+      ['registered_voter', 'registered voter of the precinct'],
+      [
+        'other',
+        'male, as defined in MCA 1-1-209: each party has one committee representative of each sex per precinct',
+      ],
+      [
+        'other',
+        'not a committee representative of another political party in the same 2-year term',
+      ],
     ]);
   });
 });

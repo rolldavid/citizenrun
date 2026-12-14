@@ -1,0 +1,148 @@
+{
+  "jurisdiction": "WA",
+  "cycle": 2026,
+  "calendar": "read",
+  "sources": [
+    {
+      "id": "statute",
+      "title": "RCW 29B.25.090: Reporting of contributions and expenditures",
+      "url": "https://app.leg.wa.gov/RCW/default.aspx?cite=29B.25.090",
+      "retrievedOn": "2026-12-08",
+      "sha256": "a0dfe9f8005ddd434d373be9b426360d1d46f68eda26e758ee0cfe173872b5a4"
+    },
+    {
+      "id": "statute_scope",
+      "title": "RCW 29B.25.010: Application of chapter, exceptions",
+      "url": "https://app.leg.wa.gov/RCW/default.aspx?cite=29B.25.010",
+      "retrievedOn": "2026-12-08",
+      "sha256": "561eddecd8edf93913cb9b6cf17494f7bcd40ff9311397b799d680c66727e3d1"
+    },
+    {
+      "id": "key_dates",
+      "title": "Key Dates: 2026",
+      "url": "https://www.pdc.wa.gov/registration-reporting/candidates-committees/registration-reporting-basics/key-dates-2026",
+      "retrievedOn": "2026-12-08",
+      "sha256": "d03c3c15f460f3679743008cf937a0e295c931bff5db090840423554998fdda9"
+    }
+  ],
+  "reports": [
+    {
+      "source": "key_dates",
+      "label": "21-day pre-primary C-4",
+      "state": null,
+      "rule": "wa_21_day_pre_election",
+      "election": {
+        "date": "2026-08-04",
+        "kind": "primary"
+      },
+      "dueOn": "2026-07-14",
+      "periodEnd": "2026-07-13",
+      "recorded": {}
+    },
+    {
+      "source": "key_dates",
+      "label": "7-day pre-primary C-4",
+      "state": null,
+      "rule": "wa_7_day_pre_election",
+      "election": {
+        "date": "2026-08-04",
+        "kind": "primary"
+      },
+      "dueOn": "2026-07-28",
+      "periodEnd": "2026-07-27",
+      "recorded": {}
+    },
+    {
+      "source": "key_dates",
+      "label": "21-day pre-general C-4",
+      "state": null,
+      "rule": "wa_21_day_pre_election",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-10-13",
+      "periodEnd": "2026-10-12",
+      "recorded": {}
+    },
+    {
+      "source": "key_dates",
+      "label": "7-day pre-general C-4",
+      "state": null,
+      "rule": "wa_7_day_pre_election",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-10-27",
+      "periodEnd": "2026-10-26",
+      "recorded": {}
+    }
+  ],
+  "notModeled": [
+    {
+      "label": "January C-4",
+      "date": "2026-01-12",
+      "dueOn": "2026-01-12",
+      "periodEnd": "2025-12-31",
+      "reason": "A monthly C-4, due on the 10th only after activity over $200 (RCW 29B.25.090(3)(a)): conditional, not computed."
+    },
+    {
+      "label": "February C-4",
+      "date": "2026-02-10",
+      "dueOn": "2026-02-10",
+      "periodEnd": "2026-01-31",
+      "reason": "A monthly C-4, due on the 10th only after activity over $200 (RCW 29B.25.090(3)(a)): conditional, not computed."
+    },
+    {
+      "label": "March C-4",
+      "date": "2026-03-10",
+      "dueOn": "2026-03-10",
+      "periodEnd": "2026-02-28",
+      "reason": "A monthly C-4, due on the 10th only after activity over $200 (RCW 29B.25.090(3)(a)): conditional, not computed."
+    },
+    {
+      "label": "April C-4",
+      "date": "2026-04-10",
+      "dueOn": "2026-04-10",
+      "periodEnd": "2026-03-31",
+      "reason": "A monthly C-4, due on the 10th only after activity over $200 (RCW 29B.25.090(3)(a)): conditional, not computed."
+    },
+    {
+      "label": "May C-4",
+      "date": "2026-05-11",
+      "dueOn": "2026-05-11",
+      "periodEnd": "2026-04-30",
+      "reason": "A monthly C-4, due on the 10th only after activity over $200 (RCW 29B.25.090(3)(a)): conditional, not computed."
+    },
+    {
+      "label": "June C-4",
+      "date": "2026-06-10",
+      "dueOn": "2026-06-10",
+      "periodEnd": "2026-05-31",
+      "reason": "A monthly C-4, due on the 10th only after activity over $200 (RCW 29B.25.090(3)(a)): conditional, not computed."
+    },
+    {
+      "label": "Post-primary C-4",
+      "date": "2026-08-04",
+      "dueOn": "2026-09-10",
+      "periodEnd": "2026-08-31",
+      "reason": "Due on the 10th day of the first full month after the election (RCW 29B.25.090(2)(b)): the rule shape has no month-based offset."
+    },
+    {
+      "label": "Post-general C-4",
+      "date": "2026-11-03",
+      "dueOn": "2026-12-10",
+      "periodEnd": "2026-11-30",
+      "reason": "Due on the 10th day of the first full month after the election (RCW 29B.25.090(2)(b)): the rule shape has no month-based offset."
+    },
+    {
+      "label": "End of election cycle C-4",
+      "date": "2027-01-11",
+      "dueOn": "2027-01-11",
+      "periodEnd": "2026-12-31",
+      "reason": "A monthly C-4, due on the 10th only after activity over $200 (RCW 29B.25.090(3)(a)): conditional, not computed."
+    }
+  ],
+  "conflicts": []
+}

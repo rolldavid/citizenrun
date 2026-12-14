@@ -1,0 +1,95 @@
+{
+  "jurisdiction": "WV",
+  "cycle": 2026,
+  "calendar": "read",
+  "sources": [
+    {
+      "id": "statute",
+      "title": "W. Va. Code § 3-8-5",
+      "url": "https://code.wvlegislature.gov/3-8-5/",
+      "retrievedOn": "2026-12-09",
+      "sha256": "e98f30ad16a418d912994c69d532071b41a6fa05a899d00a87ff17799cb8d9fb"
+    },
+    {
+      "id": "calendar",
+      "title": "Candidate Campaign Finance Reporting Calendar (2026)",
+      "url": "https://sos.wv.gov/media/465/download?inline=",
+      "retrievedOn": "2026-12-09",
+      "sha256": "5bfe32f241d38fe1c08a52a3bb0f79007309ec0b2bdbd4bb9ac3f45e7321403e"
+    }
+  ],
+  "reports": [
+    {
+      "source": "calendar",
+      "label": "2026 1st Quarter Report",
+      "state": null,
+      "rule": "wv_q1_state",
+      "election": null,
+      "dueOn": "2026-04-07",
+      "periodEnd": "2026-03-31",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "2026 Primary Report",
+      "state": null,
+      "rule": "wv_primary_state",
+      "election": {
+        "date": "2026-05-12",
+        "kind": "primary"
+      },
+      "dueOn": "2026-05-01",
+      "periodEnd": null,
+      "recorded": {
+        "periodEnd": "2026-04-26"
+      }
+    },
+    {
+      "source": "calendar",
+      "label": "2026 2nd Quarter Report",
+      "state": null,
+      "rule": "wv_q2_state",
+      "election": null,
+      "dueOn": "2026-07-07",
+      "periodEnd": "2026-06-30",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "2026 3rd Quarter Report",
+      "state": null,
+      "rule": "wv_q3_state",
+      "election": null,
+      "dueOn": "2026-10-07",
+      "periodEnd": "2026-09-30",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "2026 General Report",
+      "state": null,
+      "rule": "wv_general_state",
+      "election": {
+        "date": "2026-11-03",
+        "kind": "general"
+      },
+      "dueOn": "2026-10-23",
+      "periodEnd": null,
+      "recorded": {
+        "periodEnd": "2026-10-18"
+      }
+    },
+    {
+      "source": "calendar",
+      "label": "2026 4th Quarter Report",
+      "state": null,
+      "rule": "wv_q4_state",
+      "election": null,
+      "dueOn": "2027-01-07",
+      "periodEnd": "2026-12-31",
+      "recorded": {}
+    }
+  ],
+  "notModeled": [],
+  "conflicts": []
+}

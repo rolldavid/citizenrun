@@ -44,6 +44,11 @@ statewide:
         source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
         quote: 'A candidate for judicial office or for the office of county attorney shall submit with the affidavit of candidacy proof that the candidate is licensed to practice law in this state.'
         citation: 'Minn. Stat. 204B.06, subd. 8'
+      - kind: 'other'
+        value: 'will not turn 70 years of age before the first Monday in January after the election'
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+        quote: 'for supreme court justice, court of appeals judge, or district court judge, that the candidate is learned in the law and will not turn 70 years of age before the first Monday in January of the following year;'
+        citation: 'Minn. Stat. 204B.06, subd. 4a'
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'holds no office under the United States but a reserve military commission, and no other office under the state'
@@ -101,6 +106,11 @@ statewide:
         source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
         quote: 'A candidate for judicial office or for the office of county attorney shall submit with the affidavit of candidacy proof that the candidate is licensed to practice law in this state.'
         citation: 'Minn. Stat. 204B.06, subd. 8'
+      - kind: 'other'
+        value: 'will not turn 70 years of age before the first Monday in January after the election'
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+        quote: 'for supreme court justice, court of appeals judge, or district court judge, that the candidate is learned in the law and will not turn 70 years of age before the first Monday in January of the following year;'
+        citation: 'Minn. Stat. 204B.06, subd. 4a'
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'holds no office under the United States but a reserve military commission, and no other office under the state'
@@ -136,6 +146,17 @@ statewide:
       quote: 'The term of office of all judges shall be six years and until their successors are qualified.'
       citation: 'Minn. Const. art. VI, sec. 7'
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: 'mon'
+        year_offset: 1
+      source_url: 'https://www.revisor.mn.gov/statutes/cite/480A.02'
+      quote: 'Each judge shall be elected at the general election for a term of six years, beginning on the first Monday of the January next following the election and until a successor qualifies.'
+      citation: 'Minn. Stat. 480A.02, subd. 2'
     schedule: 'mn_court_state'
     track_set: 'mn_court_appellate'
     partisan:
@@ -143,7 +164,12 @@ statewide:
       source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
       quote: 'Each justice of the supreme court and each court of appeals and district court judge is deemed to hold a separate nonpartisan office.'
       citation: 'Minn. Stat. 204B.06, subd. 6'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 2
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/244.11'
+        quote: 'The court may dismiss or affirm the appeal, vacate or set aside the sentence imposed or stayed and direct entry of an appropriate sentence or order further proceedings to be had as the court may direct.'
+        citation: 'Minn. Stat. 244.11, subd. 2'
     pay: null
     pay_range: null
     benefits: null
@@ -158,6 +184,11 @@ statewide:
         source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
         quote: 'A candidate for judicial office or for the office of county attorney shall submit with the affidavit of candidacy proof that the candidate is licensed to practice law in this state.'
         citation: 'Minn. Stat. 204B.06, subd. 8'
+      - kind: 'other'
+        value: 'will not turn 70 years of age before the first Monday in January after the election'
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+        quote: 'for supreme court justice, court of appeals judge, or district court judge, that the candidate is learned in the law and will not turn 70 years of age before the first Monday in January of the following year;'
+        citation: 'Minn. Stat. 204B.06, subd. 4a'
       - kind: 'residency'
         value: 'a seat designated for a congressional district: resident of that district for at least one year'
         source_url: 'https://www.revisor.mn.gov/statutes/cite/480A.02'
@@ -205,7 +236,22 @@ statewide:
       source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
       quote: 'Each justice of the supreme court and each court of appeals and district court judge is deemed to hold a separate nonpartisan office.'
       citation: 'Minn. Stat. 204B.06, subd. 6'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/609.10'
+        quote: 'Upon conviction of a felony and compliance with the other provisions of this chapter the court, if it imposes sentence, may sentence the defendant to the extent authorized by law as follows:'
+        citation: 'Minn. Stat. 609.10, subd. 1'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/504B.345'
+        quote: 'If the court or jury finds for the plaintiff, the court shall immediately enter judgment that the plaintiff shall have recovery of the premises, and shall tax the costs against the defendant.'
+        citation: 'Minn. Stat. 504B.345, subd. 1'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/278.01'
+        quote: 'or that the parcel has been assessed at a valuation greater than its real or actual value, or that the tax levied against the same is illegal, in whole or in part, or has been paid, or that the property is exempt from the tax so levied, may have the validity of the claim, defense, or objection determined by the district court of the county in which the tax is levied or by the Tax Court'
+        citation: 'Minn. Stat. 278.01, subd. 1'
     pay: null
     pay_range: null
     benefits: null
@@ -220,6 +266,11 @@ statewide:
         source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
         quote: 'A candidate for judicial office or for the office of county attorney shall submit with the affidavit of candidacy proof that the candidate is licensed to practice law in this state.'
         citation: 'Minn. Stat. 204B.06, subd. 8'
+      - kind: 'other'
+        value: 'will not turn 70 years of age before the first Monday in January after the election'
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+        quote: 'for supreme court justice, court of appeals judge, or district court judge, that the candidate is learned in the law and will not turn 70 years of age before the first Monday in January of the following year;'
+        citation: 'Minn. Stat. 204B.06, subd. 4a'
       - kind: 'residency'
         value: 'resident of the judicial district when chosen and while in office'
         source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
@@ -268,7 +319,22 @@ statewide:
       source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
       quote: 'Each justice of the supreme court and each court of appeals and district court judge is deemed to hold a separate nonpartisan office.'
       citation: 'Minn. Stat. 204B.06, subd. 6'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/609.10'
+        quote: 'Upon conviction of a felony and compliance with the other provisions of this chapter the court, if it imposes sentence, may sentence the defendant to the extent authorized by law as follows:'
+        citation: 'Minn. Stat. 609.10, subd. 1'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/504B.345'
+        quote: 'If the court or jury finds for the plaintiff, the court shall immediately enter judgment that the plaintiff shall have recovery of the premises, and shall tax the costs against the defendant.'
+        citation: 'Minn. Stat. 504B.345, subd. 1'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/278.01'
+        quote: 'or that the parcel has been assessed at a valuation greater than its real or actual value, or that the tax levied against the same is illegal, in whole or in part, or has been paid, or that the property is exempt from the tax so levied, may have the validity of the claim, defense, or objection determined by the district court of the county in which the tax is levied or by the Tax Court'
+        citation: 'Minn. Stat. 278.01, subd. 1'
     pay: null
     pay_range: null
     benefits: null
@@ -283,6 +349,11 @@ statewide:
         source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
         quote: 'A candidate for judicial office or for the office of county attorney shall submit with the affidavit of candidacy proof that the candidate is licensed to practice law in this state.'
         citation: 'Minn. Stat. 204B.06, subd. 8'
+      - kind: 'other'
+        value: 'will not turn 70 years of age before the first Monday in January after the election'
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+        quote: 'for supreme court justice, court of appeals judge, or district court judge, that the candidate is learned in the law and will not turn 70 years of age before the first Monday in January of the following year;'
+        citation: 'Minn. Stat. 204B.06, subd. 4a'
       - kind: 'residency'
         value: 'resident of the judicial district when chosen and while in office'
         source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
@@ -331,7 +402,22 @@ statewide:
       source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
       quote: 'Each justice of the supreme court and each court of appeals and district court judge is deemed to hold a separate nonpartisan office.'
       citation: 'Minn. Stat. 204B.06, subd. 6'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/609.10'
+        quote: 'Upon conviction of a felony and compliance with the other provisions of this chapter the court, if it imposes sentence, may sentence the defendant to the extent authorized by law as follows:'
+        citation: 'Minn. Stat. 609.10, subd. 1'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/504B.345'
+        quote: 'If the court or jury finds for the plaintiff, the court shall immediately enter judgment that the plaintiff shall have recovery of the premises, and shall tax the costs against the defendant.'
+        citation: 'Minn. Stat. 504B.345, subd. 1'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/278.01'
+        quote: 'or that the parcel has been assessed at a valuation greater than its real or actual value, or that the tax levied against the same is illegal, in whole or in part, or has been paid, or that the property is exempt from the tax so levied, may have the validity of the claim, defense, or objection determined by the district court of the county in which the tax is levied or by the Tax Court'
+        citation: 'Minn. Stat. 278.01, subd. 1'
     pay: null
     pay_range: null
     benefits: null
@@ -346,6 +432,11 @@ statewide:
         source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
         quote: 'A candidate for judicial office or for the office of county attorney shall submit with the affidavit of candidacy proof that the candidate is licensed to practice law in this state.'
         citation: 'Minn. Stat. 204B.06, subd. 8'
+      - kind: 'other'
+        value: 'will not turn 70 years of age before the first Monday in January after the election'
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+        quote: 'for supreme court justice, court of appeals judge, or district court judge, that the candidate is learned in the law and will not turn 70 years of age before the first Monday in January of the following year;'
+        citation: 'Minn. Stat. 204B.06, subd. 4a'
       - kind: 'residency'
         value: 'resident of the judicial district when chosen and while in office'
         source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
@@ -394,7 +485,22 @@ statewide:
       source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
       quote: 'Each justice of the supreme court and each court of appeals and district court judge is deemed to hold a separate nonpartisan office.'
       citation: 'Minn. Stat. 204B.06, subd. 6'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/609.10'
+        quote: 'Upon conviction of a felony and compliance with the other provisions of this chapter the court, if it imposes sentence, may sentence the defendant to the extent authorized by law as follows:'
+        citation: 'Minn. Stat. 609.10, subd. 1'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/504B.345'
+        quote: 'If the court or jury finds for the plaintiff, the court shall immediately enter judgment that the plaintiff shall have recovery of the premises, and shall tax the costs against the defendant.'
+        citation: 'Minn. Stat. 504B.345, subd. 1'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/278.01'
+        quote: 'or that the parcel has been assessed at a valuation greater than its real or actual value, or that the tax levied against the same is illegal, in whole or in part, or has been paid, or that the property is exempt from the tax so levied, may have the validity of the claim, defense, or objection determined by the district court of the county in which the tax is levied or by the Tax Court'
+        citation: 'Minn. Stat. 278.01, subd. 1'
     pay: null
     pay_range: null
     benefits: null
@@ -409,6 +515,11 @@ statewide:
         source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
         quote: 'A candidate for judicial office or for the office of county attorney shall submit with the affidavit of candidacy proof that the candidate is licensed to practice law in this state.'
         citation: 'Minn. Stat. 204B.06, subd. 8'
+      - kind: 'other'
+        value: 'will not turn 70 years of age before the first Monday in January after the election'
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+        quote: 'for supreme court justice, court of appeals judge, or district court judge, that the candidate is learned in the law and will not turn 70 years of age before the first Monday in January of the following year;'
+        citation: 'Minn. Stat. 204B.06, subd. 4a'
       - kind: 'residency'
         value: 'resident of the judicial district when chosen and while in office'
         source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
@@ -457,7 +568,22 @@ statewide:
       source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
       quote: 'Each justice of the supreme court and each court of appeals and district court judge is deemed to hold a separate nonpartisan office.'
       citation: 'Minn. Stat. 204B.06, subd. 6'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/609.10'
+        quote: 'Upon conviction of a felony and compliance with the other provisions of this chapter the court, if it imposes sentence, may sentence the defendant to the extent authorized by law as follows:'
+        citation: 'Minn. Stat. 609.10, subd. 1'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/504B.345'
+        quote: 'If the court or jury finds for the plaintiff, the court shall immediately enter judgment that the plaintiff shall have recovery of the premises, and shall tax the costs against the defendant.'
+        citation: 'Minn. Stat. 504B.345, subd. 1'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/278.01'
+        quote: 'or that the parcel has been assessed at a valuation greater than its real or actual value, or that the tax levied against the same is illegal, in whole or in part, or has been paid, or that the property is exempt from the tax so levied, may have the validity of the claim, defense, or objection determined by the district court of the county in which the tax is levied or by the Tax Court'
+        citation: 'Minn. Stat. 278.01, subd. 1'
     pay: null
     pay_range: null
     benefits: null
@@ -472,6 +598,11 @@ statewide:
         source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
         quote: 'A candidate for judicial office or for the office of county attorney shall submit with the affidavit of candidacy proof that the candidate is licensed to practice law in this state.'
         citation: 'Minn. Stat. 204B.06, subd. 8'
+      - kind: 'other'
+        value: 'will not turn 70 years of age before the first Monday in January after the election'
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+        quote: 'for supreme court justice, court of appeals judge, or district court judge, that the candidate is learned in the law and will not turn 70 years of age before the first Monday in January of the following year;'
+        citation: 'Minn. Stat. 204B.06, subd. 4a'
       - kind: 'residency'
         value: 'resident of the judicial district when chosen and while in office'
         source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
@@ -520,7 +651,22 @@ statewide:
       source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
       quote: 'Each justice of the supreme court and each court of appeals and district court judge is deemed to hold a separate nonpartisan office.'
       citation: 'Minn. Stat. 204B.06, subd. 6'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/609.10'
+        quote: 'Upon conviction of a felony and compliance with the other provisions of this chapter the court, if it imposes sentence, may sentence the defendant to the extent authorized by law as follows:'
+        citation: 'Minn. Stat. 609.10, subd. 1'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/504B.345'
+        quote: 'If the court or jury finds for the plaintiff, the court shall immediately enter judgment that the plaintiff shall have recovery of the premises, and shall tax the costs against the defendant.'
+        citation: 'Minn. Stat. 504B.345, subd. 1'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/278.01'
+        quote: 'or that the parcel has been assessed at a valuation greater than its real or actual value, or that the tax levied against the same is illegal, in whole or in part, or has been paid, or that the property is exempt from the tax so levied, may have the validity of the claim, defense, or objection determined by the district court of the county in which the tax is levied or by the Tax Court'
+        citation: 'Minn. Stat. 278.01, subd. 1'
     pay: null
     pay_range: null
     benefits: null
@@ -535,6 +681,11 @@ statewide:
         source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
         quote: 'A candidate for judicial office or for the office of county attorney shall submit with the affidavit of candidacy proof that the candidate is licensed to practice law in this state.'
         citation: 'Minn. Stat. 204B.06, subd. 8'
+      - kind: 'other'
+        value: 'will not turn 70 years of age before the first Monday in January after the election'
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+        quote: 'for supreme court justice, court of appeals judge, or district court judge, that the candidate is learned in the law and will not turn 70 years of age before the first Monday in January of the following year;'
+        citation: 'Minn. Stat. 204B.06, subd. 4a'
       - kind: 'residency'
         value: 'resident of the judicial district when chosen and while in office'
         source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
@@ -583,7 +734,22 @@ statewide:
       source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
       quote: 'Each justice of the supreme court and each court of appeals and district court judge is deemed to hold a separate nonpartisan office.'
       citation: 'Minn. Stat. 204B.06, subd. 6'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/609.10'
+        quote: 'Upon conviction of a felony and compliance with the other provisions of this chapter the court, if it imposes sentence, may sentence the defendant to the extent authorized by law as follows:'
+        citation: 'Minn. Stat. 609.10, subd. 1'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/504B.345'
+        quote: 'If the court or jury finds for the plaintiff, the court shall immediately enter judgment that the plaintiff shall have recovery of the premises, and shall tax the costs against the defendant.'
+        citation: 'Minn. Stat. 504B.345, subd. 1'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/278.01'
+        quote: 'or that the parcel has been assessed at a valuation greater than its real or actual value, or that the tax levied against the same is illegal, in whole or in part, or has been paid, or that the property is exempt from the tax so levied, may have the validity of the claim, defense, or objection determined by the district court of the county in which the tax is levied or by the Tax Court'
+        citation: 'Minn. Stat. 278.01, subd. 1'
     pay: null
     pay_range: null
     benefits: null
@@ -598,6 +764,11 @@ statewide:
         source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
         quote: 'A candidate for judicial office or for the office of county attorney shall submit with the affidavit of candidacy proof that the candidate is licensed to practice law in this state.'
         citation: 'Minn. Stat. 204B.06, subd. 8'
+      - kind: 'other'
+        value: 'will not turn 70 years of age before the first Monday in January after the election'
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+        quote: 'for supreme court justice, court of appeals judge, or district court judge, that the candidate is learned in the law and will not turn 70 years of age before the first Monday in January of the following year;'
+        citation: 'Minn. Stat. 204B.06, subd. 4a'
       - kind: 'residency'
         value: 'resident of the judicial district when chosen and while in office'
         source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
@@ -646,7 +817,22 @@ statewide:
       source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
       quote: 'Each justice of the supreme court and each court of appeals and district court judge is deemed to hold a separate nonpartisan office.'
       citation: 'Minn. Stat. 204B.06, subd. 6'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/609.10'
+        quote: 'Upon conviction of a felony and compliance with the other provisions of this chapter the court, if it imposes sentence, may sentence the defendant to the extent authorized by law as follows:'
+        citation: 'Minn. Stat. 609.10, subd. 1'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/504B.345'
+        quote: 'If the court or jury finds for the plaintiff, the court shall immediately enter judgment that the plaintiff shall have recovery of the premises, and shall tax the costs against the defendant.'
+        citation: 'Minn. Stat. 504B.345, subd. 1'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/278.01'
+        quote: 'or that the parcel has been assessed at a valuation greater than its real or actual value, or that the tax levied against the same is illegal, in whole or in part, or has been paid, or that the property is exempt from the tax so levied, may have the validity of the claim, defense, or objection determined by the district court of the county in which the tax is levied or by the Tax Court'
+        citation: 'Minn. Stat. 278.01, subd. 1'
     pay: null
     pay_range: null
     benefits: null
@@ -661,6 +847,11 @@ statewide:
         source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
         quote: 'A candidate for judicial office or for the office of county attorney shall submit with the affidavit of candidacy proof that the candidate is licensed to practice law in this state.'
         citation: 'Minn. Stat. 204B.06, subd. 8'
+      - kind: 'other'
+        value: 'will not turn 70 years of age before the first Monday in January after the election'
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+        quote: 'for supreme court justice, court of appeals judge, or district court judge, that the candidate is learned in the law and will not turn 70 years of age before the first Monday in January of the following year;'
+        citation: 'Minn. Stat. 204B.06, subd. 4a'
       - kind: 'residency'
         value: 'resident of the judicial district when chosen and while in office'
         source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
@@ -709,7 +900,22 @@ statewide:
       source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
       quote: 'Each justice of the supreme court and each court of appeals and district court judge is deemed to hold a separate nonpartisan office.'
       citation: 'Minn. Stat. 204B.06, subd. 6'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/609.10'
+        quote: 'Upon conviction of a felony and compliance with the other provisions of this chapter the court, if it imposes sentence, may sentence the defendant to the extent authorized by law as follows:'
+        citation: 'Minn. Stat. 609.10, subd. 1'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/504B.345'
+        quote: 'If the court or jury finds for the plaintiff, the court shall immediately enter judgment that the plaintiff shall have recovery of the premises, and shall tax the costs against the defendant.'
+        citation: 'Minn. Stat. 504B.345, subd. 1'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/278.01'
+        quote: 'or that the parcel has been assessed at a valuation greater than its real or actual value, or that the tax levied against the same is illegal, in whole or in part, or has been paid, or that the property is exempt from the tax so levied, may have the validity of the claim, defense, or objection determined by the district court of the county in which the tax is levied or by the Tax Court'
+        citation: 'Minn. Stat. 278.01, subd. 1'
     pay: null
     pay_range: null
     benefits: null
@@ -724,6 +930,11 @@ statewide:
         source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
         quote: 'A candidate for judicial office or for the office of county attorney shall submit with the affidavit of candidacy proof that the candidate is licensed to practice law in this state.'
         citation: 'Minn. Stat. 204B.06, subd. 8'
+      - kind: 'other'
+        value: 'will not turn 70 years of age before the first Monday in January after the election'
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+        quote: 'for supreme court justice, court of appeals judge, or district court judge, that the candidate is learned in the law and will not turn 70 years of age before the first Monday in January of the following year;'
+        citation: 'Minn. Stat. 204B.06, subd. 4a'
       - kind: 'residency'
         value: 'resident of the judicial district when chosen and while in office'
         source_url: 'https://www.revisor.mn.gov/constitution/#article_6'
@@ -772,7 +983,22 @@ statewide:
       source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
       quote: 'Each justice of the supreme court and each court of appeals and district court judge is deemed to hold a separate nonpartisan office.'
       citation: 'Minn. Stat. 204B.06, subd. 6'
-    powers: []
+    powers:
+      - power: 'bail-and-sentencing'
+        relevance: 3
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/609.10'
+        quote: 'Upon conviction of a felony and compliance with the other provisions of this chapter the court, if it imposes sentence, may sentence the defendant to the extent authorized by law as follows:'
+        citation: 'Minn. Stat. 609.10, subd. 1'
+      - power: 'housing-court'
+        relevance: 3
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/504B.345'
+        quote: 'If the court or jury finds for the plaintiff, the court shall immediately enter judgment that the plaintiff shall have recovery of the premises, and shall tax the costs against the defendant.'
+        citation: 'Minn. Stat. 504B.345, subd. 1'
+      - power: 'assessment-appeals'
+        relevance: 2
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/278.01'
+        quote: 'or that the parcel has been assessed at a valuation greater than its real or actual value, or that the tax levied against the same is illegal, in whole or in part, or has been paid, or that the property is exempt from the tax so levied, may have the validity of the claim, defense, or objection determined by the district court of the county in which the tax is levied or by the Tax Court'
+        citation: 'Minn. Stat. 278.01, subd. 1'
     pay: null
     pay_range: null
     benefits: null
@@ -787,6 +1013,11 @@ statewide:
         source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
         quote: 'A candidate for judicial office or for the office of county attorney shall submit with the affidavit of candidacy proof that the candidate is licensed to practice law in this state.'
         citation: 'Minn. Stat. 204B.06, subd. 8'
+      - kind: 'other'
+        value: 'will not turn 70 years of age before the first Monday in January after the election'
+        source_url: 'https://www.revisor.mn.gov/statutes/cite/204B.06'
+        quote: 'for supreme court justice, court of appeals judge, or district court judge, that the candidate is learned in the law and will not turn 70 years of age before the first Monday in January of the following year;'
+        citation: 'Minn. Stat. 204B.06, subd. 4a'
       - kind: 'residency'
         value: 'resident of the judicial district when chosen and while in office'
         source_url: 'https://www.revisor.mn.gov/constitution/#article_6'

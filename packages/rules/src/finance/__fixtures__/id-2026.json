@@ -1,0 +1,163 @@
+{
+  "jurisdiction": "ID",
+  "cycle": 2026,
+  "calendar": "read",
+  "sources": [
+    {
+      "id": "statute",
+      "title": "Idaho Code § 67-6607: Reports of contributions and expenditures by candidates and political committees",
+      "url": "https://legislature.idaho.gov/statutesrules/idstat/Title67/T67CH66/SECT67-6607/",
+      "retrievedOn": "2026-12-08",
+      "sha256": "c8da87e74f6c200641db1c400b5a65c343021f0d109ac76bd3377490923aead8"
+    },
+    {
+      "id": "schedule",
+      "title": "Campaign Finance Reporting Schedule 2026",
+      "url": "https://archive.voteidaho.gov/download/cf_reporting_schedule_2026.pdf",
+      "retrievedOn": "2026-12-08",
+      "sha256": "49d359c5aef6a3f6b7e7a53cea4e8f581af1b62eeb194821850b164af0843bbf"
+    }
+  ],
+  "reports": [
+    {
+      "source": "schedule",
+      "label": "December/Annual 2025",
+      "state": null,
+      "rule": "id_annual",
+      "election": null,
+      "dueOn": "2026-01-10",
+      "periodEnd": "2025-12-31",
+      "recorded": {}
+    },
+    {
+      "source": "schedule",
+      "label": "January 2026",
+      "state": null,
+      "rule": "id_monthly_january",
+      "election": null,
+      "dueOn": "2026-02-10",
+      "periodEnd": "2026-01-31",
+      "recorded": {}
+    },
+    {
+      "source": "schedule",
+      "label": "February 2026",
+      "state": null,
+      "rule": "id_monthly_february",
+      "election": null,
+      "dueOn": "2026-03-10",
+      "periodEnd": "2026-02-28",
+      "recorded": {}
+    },
+    {
+      "source": "schedule",
+      "label": "March 2026",
+      "state": null,
+      "rule": "id_monthly_march",
+      "election": null,
+      "dueOn": "2026-04-10",
+      "periodEnd": "2026-03-31",
+      "recorded": {}
+    },
+    {
+      "source": "schedule",
+      "label": "April 2026",
+      "state": null,
+      "rule": "id_monthly_april",
+      "election": null,
+      "dueOn": "2026-05-10",
+      "periodEnd": "2026-04-30",
+      "recorded": {}
+    },
+    {
+      "source": "schedule",
+      "label": "May 2026",
+      "state": null,
+      "rule": "id_monthly_may",
+      "election": null,
+      "dueOn": "2026-06-10",
+      "periodEnd": "2026-05-31",
+      "recorded": {}
+    },
+    {
+      "source": "schedule",
+      "label": "June 2026",
+      "state": null,
+      "rule": "id_monthly_june",
+      "election": null,
+      "dueOn": "2026-07-10",
+      "periodEnd": "2026-06-30",
+      "recorded": {}
+    },
+    {
+      "source": "schedule",
+      "label": "July 2026",
+      "state": null,
+      "rule": "id_monthly_july",
+      "election": null,
+      "dueOn": "2026-08-10",
+      "periodEnd": "2026-07-31",
+      "recorded": {}
+    },
+    {
+      "source": "schedule",
+      "label": "August 2026",
+      "state": null,
+      "rule": "id_monthly_august",
+      "election": null,
+      "dueOn": "2026-09-10",
+      "periodEnd": "2026-08-31",
+      "recorded": {}
+    },
+    {
+      "source": "schedule",
+      "label": "September 2026",
+      "state": null,
+      "rule": "id_monthly_september",
+      "election": null,
+      "dueOn": "2026-10-10",
+      "periodEnd": "2026-09-30",
+      "recorded": {}
+    },
+    {
+      "source": "schedule",
+      "label": "October 2026",
+      "state": null,
+      "rule": "id_monthly_october",
+      "election": null,
+      "dueOn": "2026-11-10",
+      "periodEnd": "2026-10-31",
+      "recorded": {}
+    },
+    {
+      "source": "schedule",
+      "label": "November 2026",
+      "state": null,
+      "rule": "id_monthly_november",
+      "election": null,
+      "dueOn": "2026-12-10",
+      "periodEnd": "2026-11-30",
+      "recorded": {}
+    },
+    {
+      "source": "schedule",
+      "label": "December 2026",
+      "state": null,
+      "rule": "id_monthly_december",
+      "election": null,
+      "dueOn": "2027-01-10",
+      "periodEnd": "2026-12-31",
+      "recorded": {}
+    }
+  ],
+  "notModeled": [
+    {
+      "label": "Annual Report 2026 (candidates not running in 2026)",
+      "date": "2026-12-31",
+      "dueOn": "2027-01-10",
+      "periodEnd": "2026-12-31",
+      "reason": "An annual report of a candidate with no 2026 election; every legislative seat is elected in 2026, so a legislative candidate files the December monthly report that day."
+    }
+  ],
+  "conflicts": []
+}

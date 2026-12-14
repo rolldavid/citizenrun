@@ -9,3 +9,5 @@ export type * from './types.ts';
 export * from './cycles.ts';
 export { composeStateRules, RulesCompositionError } from './compose.ts';
 export type { StateHolidays, StateRulesPart } from './compose.ts';
+export { federalFinanceRules, financeReportsFor, financeRulesFor } from './finance/index.ts';
+export type * from './finance/types.ts';

@@ -5,10 +5,23 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { fixtureRows, fundingFiles } from '../money/bundle-testing.ts';
 import { captureLogger } from '../testing/capture-log.ts';
 import { getTestBucket, resetStorage } from '../testing/setup.ts';
-import { bucketKeys, createDataBucket } from './bucket.ts';
+import {
+  bucketKeys,
+  createDataBucket,
+  equalTreatmentKey,
+  recordsStateKey,
+  versionMapKey,
+} from './bucket.ts';
 import type { DataBucket } from './bucket.ts';
 import type { FundingFiles } from './data-files-funding.ts';
-import { HousekeepingGuardError, PagesNamedSchema, housekeeping } from './housekeeping.ts';
+import {
+  HousekeepingGuardError,
+  HousekeepingRowError,
+  PagesNamedSchema,
+  housekeeping,
+  isKept,
+  recordsKeepSet,
+} from './housekeeping.ts';
 import { encodeNdjsonGz } from './ndjson.ts';
 
 const NOW = new Date('2026-11-16T12:00:00.000Z');
@@ -302,6 +315,28 @@ describe('housekeeping', () => {
     );
   });
 
+  it('browser collect plans older than 30 days by LastModified go; other browser state stays', async () => {
+    const { bucket } = await getTestBucket('data');
+    const plan = 'pipeline-state/browser/collect-plans/run-1.json';
+    const hostModes = bucketKeys.browserHostModes();
+    await put(bucket, [plan, hostModes]);
+    const uploaded = (await bucket.head(plan))?.lastModified ?? new Date();
+    const early = await housekeeping(
+      bucket,
+      new Date(uploaded.getTime() + 29 * DAY_MS),
+      captureLogger().log,
+    );
+    expect(early.collectPlans).toBe(0);
+    expect(await keysOf(bucket)).toEqual([hostModes, plan].sort());
+    const late = await housekeeping(
+      bucket,
+      new Date(uploaded.getTime() + 31 * DAY_MS),
+      captureLogger().log,
+    );
+    expect(late.collectPlans).toBe(1);
+    expect(await keysOf(bucket)).toEqual([hostModes]);
+  });
+
   it('run records and snapshots expire', async () => {
     const { bucket } = await getTestBucket('data');
     const recordId = '0193d2c4-7a1e-7c3b-9f00-5e1d2c3b4a59';
@@ -485,5 +520,219 @@ describe('housekeeping', () => {
     const done = lines.find((line) => line.parsed.event === 'housekeeping.done');
     expect(done?.parsed).toMatchObject({ dryRun: true, rawFilings: 1, datasets: 1 });
     expect(done?.raw).not.toContain('raw/filings');
+  });
+});
+
+/** A version-map row with every field of the records stages' row, the four hashes as given. */
+function versionMapRow(hashes: {
+  text?: string | null;
+  divisions?: readonly string[];
+  full?: string | null;
+  raw?: string | null;
+}): Record<string, unknown> {
+  return {
+    roll_call_key: 'house:119:2:323',
+    measure_key: 'us:119:hr:1',
+    version_key: 'us:119:hr:1:eh',
+    text_basis: 'whole',
+    text_sha256: hashes.text ?? null,
+    division_text_sha256: [...(hashes.divisions ?? [])],
+    full_text_sha256: hashes.full ?? null,
+    raw_sha256: hashes.raw ?? null,
+    reason: null,
+  };
+}
+
+async function putRows(
+  bucket: DataBucket,
+  key: string,
+  rows: readonly Record<string, unknown>[],
+): Promise<void> {
+  await bucket.putBytes(key, encodeNdjsonGz(rows), 'application/gzip');
+}
+
+/** The time `days` days after the LastModified of `key`. */
+async function daysAfter(bucket: DataBucket, key: string, days: number): Promise<Date> {
+  const uploaded = (await bucket.head(key))?.lastModified ?? new Date();
+  return new Date(uploaded.getTime() + days * DAY_MS);
+}
+
+describe('housekeeping of the records prefixes', () => {
+  it('equal treatment after 400 days', async () => {
+    const { bucket } = await getTestBucket('data');
+    const key = equalTreatmentKey('20251001T120000Z-money');
+    await put(bucket, [key]);
+    const { log, lines } = captureLogger();
+    const at399 = await housekeeping(bucket, await daysAfter(bucket, key, 399), log);
+    expect(at399.equalTreatment).toBe(0);
+    expect(await keysOf(bucket)).toEqual([key]);
+    const at401 = await housekeeping(bucket, await daysAfter(bucket, key, 401), log);
+    expect(at401.equalTreatment).toBe(1);
+    expect(await keysOf(bucket)).toEqual([]);
+    const counted = lines.filter(
+      (line) =>
+        line.parsed.event === 'housekeeping.deleted' &&
+        line.parsed.prefix === 'funding-private/equal-treatment/',
+    );
+    expect(counted.map((line) => line.parsed.deleted)).toEqual([0, 1]);
+    expect(lines.map((line) => line.raw).join('\n')).not.toContain('20251001T120000Z-money');
+  });
+
+  it('keeps texts a version map names', async () => {
+    const { bucket } = await getTestBucket('data');
+    const named = bucketKeys.textCache(hash('named text'));
+    const unnamed = bucketKeys.textCache(hash('unnamed text'));
+    await put(bucket, [named, unnamed]);
+    await putRows(bucket, versionMapKey('us-house'), [versionMapRow({ text: hash('named text') })]);
+    const report = await housekeeping(
+      bucket,
+      await daysAfter(bucket, named, 500),
+      captureLogger().log,
+    );
+    expect(report.cache).toBe(1);
+    expect(await keysOf(bucket)).toEqual([named, versionMapKey('us-house')].sort());
+  });
+
+  it('keeps division texts', async () => {
+    const { bucket } = await getTestBucket('data');
+    const divisions = [hash('division a'), hash('division b')];
+    const kept = divisions.map((sha) => bucketKeys.textCache(sha));
+    const full = bucketKeys.textCache(hash('full text'));
+    const orphan = bucketKeys.textCache(hash('orphan division'));
+    await put(bucket, [...kept, full, orphan]);
+    await putRows(bucket, versionMapKey('us-senate'), [
+      versionMapRow({ divisions, full: hash('full text') }),
+    ]);
+    const report = await housekeeping(
+      bucket,
+      await daysAfter(bucket, orphan, 500),
+      captureLogger().log,
+    );
+    expect(report.cache).toBe(1);
+    expect(await keysOf(bucket)).toEqual([...kept, full, versionMapKey('us-senate')].sort());
+  });
+
+  it('keeps findings texts', async () => {
+    const { bucket } = await getTestBucket('data');
+    const labelled = hash('labelled text');
+    const text = bucketKeys.textCache(labelled);
+    const orphan = bucketKeys.textCache(hash('never labelled'));
+    const findings = bucketKeys.labelFindings(labelled, 'LA');
+    await put(bucket, [text, orphan, findings]);
+    const report = await housekeeping(
+      bucket,
+      await daysAfter(bucket, text, 500),
+      captureLogger().log,
+    );
+    expect(report.cache).toBe(1);
+    expect(await keysOf(bucket)).toEqual([text, findings].sort());
+  });
+
+  it('keeps own-words texts', async () => {
+    const { bucket } = await getTestBucket('data');
+    const page = bucketKeys.textCache(hash('own words page'));
+    const orphan = bucketKeys.textCache(hash('old page'));
+    await put(bucket, [page, orphan]);
+    const pages = recordsStateKey('own-words-pages.ndjson.gz');
+    await putRows(bucket, pages, [
+      {
+        url: 'https://www.example.org/fixture-statement',
+        etag: null,
+        last_modified: null,
+        text_sha256: hash('own words page'),
+        checked_at: '2026-11-16T12:00:00.000Z',
+        quotes: [],
+      },
+    ]);
+    const report = await housekeeping(
+      bucket,
+      await daysAfter(bucket, page, 500),
+      captureLogger().log,
+    );
+    expect(report.cache).toBe(1);
+    expect(await keysOf(bucket)).toEqual([page, pages].sort());
+  });
+
+  it('keeps raw bodies a version map names', async () => {
+    const { bucket } = await getTestBucket('data');
+    const raw = bucketKeys.rawCache(hash('clerk xml'), 'xml');
+    const orphan = bucketKeys.rawCache(hash('other xml'), 'xml');
+    await put(bucket, [raw, orphan]);
+    await putRows(bucket, versionMapKey('us-house'), [versionMapRow({ raw: hash('clerk xml') })]);
+    const report = await housekeeping(
+      bucket,
+      await daysAfter(bucket, raw, 500),
+      captureLogger().log,
+    );
+    expect(report.cache).toBe(1);
+    expect(await keysOf(bucket)).toEqual([raw, versionMapKey('us-house')].sort());
+  });
+
+  it('reads a full version-map row', async () => {
+    const { bucket } = await getTestBucket('data');
+    const row = versionMapRow({
+      text: hash('t'),
+      divisions: [hash('d1'), hash('d2')],
+      full: hash('f'),
+      raw: hash('r'),
+    });
+    expect(Object.keys(row)).toEqual([
+      'roll_call_key',
+      'measure_key',
+      'version_key',
+      'text_basis',
+      'text_sha256',
+      'division_text_sha256',
+      'full_text_sha256',
+      'raw_sha256',
+      'reason',
+    ]);
+    await putRows(bucket, versionMapKey('nc-house'), [
+      row,
+      versionMapRow({ text: null }),
+      { ...versionMapRow({}), reason: 'no_version', version_key: null },
+    ]);
+    const { log, lines } = captureLogger();
+    const keep = await recordsKeepSet({ bucket, log });
+    expect([...keep.textKeys].sort()).toEqual(
+      [hash('t'), hash('d1'), hash('d2'), hash('f')].map((sha) => bucketKeys.textCache(sha)).sort(),
+    );
+    expect([...keep.rawHashes]).toEqual([hash('r')]);
+    expect(isKept(bucketKeys.textCache(hash('d2')), keep)).toBe(true);
+    expect(isKept(bucketKeys.rawCache(hash('r'), 'xml'), keep)).toBe(true);
+    expect(isKept(bucketKeys.rawCache(hash('r'), 'html'), keep)).toBe(true);
+    expect(isKept(bucketKeys.rawCache(hash('t'), 'xml'), keep)).toBe(false);
+    expect(isKept(bucketKeys.textCache(hash('r')), keep)).toBe(false);
+    expect(isKept('datasets/x/1/y.csv', keep)).toBe(false);
+    const counted = lines.find((line) => line.parsed.event === 'housekeeping.records_keep');
+    expect(counted?.parsed).toMatchObject({ versionMaps: 1, versionMapRows: 3, rawHashes: 1 });
+    expect(counted?.raw).not.toContain(hash('t'));
+  });
+
+  it('a row without the hash fields fails the run', async () => {
+    const { bucket } = await getTestBucket('data');
+    const old = bucketKeys.textCache(hash('old text'));
+    const raw = bucketKeys.rawFecFiling('C00797670', 2032495);
+    await put(bucket, [old, raw]);
+    const broken = Object.fromEntries(
+      Object.entries(versionMapRow({ text: hash('t') })).filter(
+        ([name]) => name !== 'division_text_sha256',
+      ),
+    );
+    await putRows(bucket, versionMapKey('us-house'), [versionMapRow({}), broken]);
+    const error = await housekeeping(
+      bucket,
+      await daysAfter(bucket, old, 500),
+      captureLogger().log,
+    ).catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(HousekeepingRowError);
+    expect(error).toMatchObject({
+      objectKey: versionMapKey('us-house'),
+      line: 2,
+      paths: ['division_text_sha256'],
+    });
+    expect((error as Error).message).toContain(versionMapKey('us-house'));
+    expect((error as Error).message).toContain('division_text_sha256');
+    expect(await keysOf(bucket)).toEqual([old, raw, versionMapKey('us-house')].sort());
   });
 });

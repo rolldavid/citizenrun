@@ -3,16 +3,20 @@
 // the fragment writes one school government type that is not elected and no office. The test checks
 // the fragment alone, the whole test template it makes with the schools part, that the fragment and
 // the part name no id between them, and that a school unit, built for the test and the saved
-// listing unit, matches the type and so takes no office.
+// listing unit, matches the type and so takes no office. The statute pass block checks the same on
+// the merged template with the state's module: no school or education office, so no power, term
+// start, pay or ceiling (D-942).
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { hiRules } from '@citizenrun/rules/states/hi';
 import { hiSchoolsPart } from '@citizenrun/rules/states/hi/schools';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
 import type { StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
@@ -31,6 +35,7 @@ import {
 import type { PilotRun } from './harness.ts';
 
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'hi', 'schools.yaml');
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'hi');
 const SAVED = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'hi', 'schools');
 const TODAY = '2026-12-07';
 const NOW = new Date('2026-12-07T12:00:00.000Z');
@@ -217,5 +222,86 @@ describe('Hawaii school and education fragment', () => {
     expect(officesOf(run, SCHOOL_UNIT)).toEqual([]);
     expect(placeholderCount(run, 'school_district')).toBe(0);
     expect(officesOf(run, SCHOOL_UNIT).flatMap((o) => electionsOf(run, o.slug))).toEqual([]);
+  });
+});
+
+describe('Hawaii statute pass, school', () => {
+  // The statute pass's school cases (powers, term start, pay and ceilings, superintendents, regents)
+  // have no subject in Hawaii: the Board of Education, the superintendent and the regents are
+  // appointed (Haw. Const. art. X, secs. 2, 3 and 6; HRS 302A-121), so these cases check that the
+  // merged template still elects none of them and that the school system expands to nothing.
+  let merged: StateTemplate;
+  let mergedRun: PilotRun;
+
+  beforeAll(async () => {
+    const { officeTypeIds, powerIds } = await loadReferenceIds(repoRoot());
+    const result = validateTemplateText(await readTemplateFile(TEMPLATE), {
+      state: 'HI',
+      officeTypeIds,
+      powerIds,
+      rules: hiRules,
+      isFixture: false,
+    });
+    if (!result.ok) {
+      throw new Error(result.errors.map((e) => `${e.path} ${e.message}`).join('; '));
+    }
+    merged = result.template;
+    mergedRun = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: hiRules,
+      units: await loadPilotUnits(SAVED),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  it('the merged template elects no school or education office', () => {
+    const entries = [
+      ...merged.government_types.flatMap((type) => type.offices),
+      ...merged.statewide,
+      ...merged.special_districts.flatMap((block) => block.offices),
+    ];
+    expect(entries.filter((entry) => SCHOOL_TYPES.has(entry.office_type))).toEqual([]);
+    const schoolTypes = merged.government_types.filter((type) => type.kind === 'school_district');
+    expect(
+      schoolTypes.map((type) => [
+        type.key,
+        type.elected.value,
+        type.elected.source_url,
+        type.elected.citation,
+        type.offices.length,
+      ]),
+    ).toEqual([
+      [
+        'school-district',
+        false,
+        'https://lrb.hawaii.gov/constitution/',
+        'Haw. Const. art. X, § 2',
+        0,
+      ],
+    ]);
+  });
+
+  it('the school system expands to no office, power, pay or ceiling', () => {
+    expect(officesOf(mergedRun, SCHOOL_UNIT)).toEqual([]);
+    expect(placeholderCount(mergedRun, 'school_district')).toBe(0);
+    const schoolOffices = mergedRun.expand.offices.filter((office) =>
+      SCHOOL_TYPES.has(office.office_type_id),
+    );
+    expect(schoolOffices).toEqual([]);
+    // Every power row belongs to an office of the run, and none to a school or education type.
+    const typeOf = new Map(
+      mergedRun.expand.offices.map((office) => [office.slug, office.office_type_id]),
+    );
+    const powerTypes = new Set(
+      mergedRun.expand.officePowers.map((row) => typeOf.get(row.office_key)),
+    );
+    expect(mergedRun.expand.officePowers.length).toBeGreaterThan(0);
+    expect(powerTypes.has(undefined)).toBe(false);
+    expect([...powerTypes].filter((type) => type !== undefined && SCHOOL_TYPES.has(type))).toEqual(
+      [],
+    );
+    // The state's own offices still expand from the saved state unit, so the run is not empty.
+    expect(officesOf(mergedRun, 'state:HI').length).toBeGreaterThan(0);
   });
 });

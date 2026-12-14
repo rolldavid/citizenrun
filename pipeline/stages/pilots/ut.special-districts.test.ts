@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { utRules } from '@citizenrun/rules/states/ut';
 import { utSpecialDistrictsPart } from '@citizenrun/rules/states/ut/special-districts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
@@ -303,5 +304,87 @@ describe('Utah special districts', () => {
     }
     // The ten placeholders above; the twelve classified units have none.
     expect(familyOffices).toBe(10);
+  });
+});
+
+// D-942: the statute pass on the merged template (the folder data/templates/ut), expanded with the
+// registered Utah module over this family's saved units. Utah writes no special-district office
+// entry: every block is appointed or landowner-elected by statute, and every other kind's board is
+// elected or appointed as the district's own creating petition, resolution or governing document
+// provides (17B-2a-305, 17B-2a-404, 17B-2a-604, 17B-2a-905, 17B-2a-1005, 17B-1-1402, 17D-1-301,
+// 17D-4-202, 11-13-206). So the pass has no entry for statute powers, a term start (17B-1-303) or
+// pay (17B-1-307: set by each board, no cap) to sit on, and these cases pin that.
+const MERGED = join(repoRoot(), 'data', 'templates', 'ut');
+
+describe('Utah statute pass, special-district', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: utRules,
+      units: await loadPilotUnits(join(FIXTURES, 'first')),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  it('the merged template gives no special-district block an office entry', () => {
+    const blocks = merged.template.template.special_districts;
+    expect(blocks.map((b) => [b.key, b.elected.value, b.offices.length])).toEqual([
+      ['irrigation-district', false, 0],
+      ['conservation-district', false, 0],
+      ['cemetery-maintenance-district', false, 0],
+      ['housing-authority', false, 0],
+      ['drainage-district', false, 0],
+      ['mosquito-abatement-district', false, 0],
+      ['small-public-transit-district', false, 0],
+      ['large-public-transit-district', false, 0],
+    ]);
+  });
+
+  it('a district left to its creation keeps a bare placeholder with no powers or pay', () => {
+    // special-district-other has no national default, and a placeholder takes no powers and no
+    // pay (PIPE-expand step 2), so each office has no power row and every pay column null.
+    for (const key of [
+      WEBER_BASIN_CONSERVANCY,
+      PROVO_METROPOLITAN_WATER,
+      WEBER_FIRE,
+      HOOPER_WATER_IMPROVEMENT,
+      CENTRAL_DAVIS_SEWER,
+      SOUTH_UTAH_VALLEY_ELECTRIC,
+    ]) {
+      const found = officesOf(merged, key);
+      expect(
+        found.map((o) => [
+          o.office_type_id,
+          o.placeholder,
+          o.pay_kind,
+          o.pay_amount_cents,
+          o.pay_period,
+          o.pay_max_cents,
+          o.pay_max_period,
+        ]),
+        key,
+      ).toEqual([['special-district-other', true, null, null, null, null, null]]);
+      const slugs = new Set(found.map((o) => o.slug));
+      expect(
+        merged.expand.officePowers.filter((p) => slugs.has(p.office_key)),
+        key,
+      ).toEqual([]);
+    }
+  });
+
+  it('an appointed or landowner-elected district gets no office on the merged template', () => {
+    for (const key of [
+      SPRINGVILLE_IRRIGATION,
+      DAVIS_CONSERVATION,
+      BEN_LOMOND_CEMETERY,
+      DAVIS_HOUSING,
+      BENJAMIN_DRAINAGE,
+      DAVIS_MOSQUITO,
+    ]) {
+      expect(officesOf(merged, key), key).toEqual([]);
+    }
   });
 });

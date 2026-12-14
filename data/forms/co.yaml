@@ -1,0 +1,42 @@
+# Colorado's official candidate forms (PIPE-forms, D-334): the Secretary of State's write-in
+# affidavits of intent for the offices filed with the state, and the campaign finance candidate
+# affidavit. A party or unaffiliated petition has no blank form: the Secretary of State prepares each
+# candidate's petition format, so neither has an entry. Self-nomination forms for special districts
+# are each district's own, and school director and municipal forms are the district's or the clerk's,
+# so they have no entry. The Secretary of State's terms forbid automated collection, so the pipeline
+# never requests these files: every entry is link only until the owner saves the file and seeds it
+# with pnpm run pipeline forms seed (D-989).
+- id: co-write-in-affidavit
+  kind: declaration
+  title: Write-In Affidavit of Intent
+  office_types:
+    - us-senate
+    - us-house
+    - governor
+    - secretary-of-state
+    - state-treasurer
+    - attorney-general
+    - university-regent
+    - state-senate
+    - state-house
+    - district-attorney
+  jurisdiction_key: null
+  ballot_line: write_in
+  source_url: https://www.sos.state.co.us/pubs/elections/Candidates/files/Write-inAffidavit.pdf
+  field_map: null
+- id: co-write-in-affidavit-state-board-of-education
+  kind: declaration
+  title: Write-In Affidavit of Intent, State Board of Education
+  office_types: [state-education-board]
+  jurisdiction_key: null
+  ballot_line: write_in
+  source_url: https://www.coloradosos.gov/pubs/elections/Candidates/files/WriteinAffidavitStateBoardEd.pdf
+  field_map: null
+- id: co-candidate-affidavit
+  kind: finance_registration
+  title: Candidate Affidavit (Form CPF 1)
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://www.coloradosos.gov/pubs/elections/CampaignFinance/forms/CPF_AFFIDAVIT.pdf
+  field_map: null

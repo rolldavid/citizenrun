@@ -44,8 +44,13 @@ special_districts:
         schedule: 'me_district_swcd'
         track_set: 'me_district_swcd_petition'
         partisan: null
-        powers: []
-        pay: null
+        powers:
+          - power: 'soil-water-conservation'
+            relevance: 3
+            source_url: 'https://legislature.maine.gov/statutes/12/title12sec6.html'
+            quote: 'To develop comprehensive plans for the conservation of soil resources, for the control and prevention of soil erosion, and for flood prevention or the conservation, development, utilization and disposal of water within the district'
+            citation: '12 M.R.S. 6(6)'
+        pay: { local: true }
         pay_range: null
         benefits: null
         eligibility: []

@@ -11,17 +11,19 @@ import { parse as parseCsv } from 'csv-parse/sync';
 import type { AllowedFilingRow, ElectionKind } from '@citizenrun/shared';
 import { filingKey } from '../../filing-key.ts';
 import { nameParts } from '../../name-parts.ts';
-import { filingParty } from '../../status-map.ts';
 import { FilingFetchError, FilingFormatError } from '../../types.ts';
 import type {
   FilingAdapter,
   MultiPartSource,
+  ParseContext,
   ParseResult,
   ParsedFiling,
   RawPart,
   RawSnapshot,
 } from '../../types.ts';
 import { electionOfLabel } from '../election-label.ts';
+import { resolveOffice } from './contest-map.ts';
+import { CO_SOS_PRESENCE, CO_SOS_WITHDRAWN, CO_SOS_WRITE_IN, coSosParty } from './status-map.ts';
 
 export const CO_SOS_SOURCE_ID = 'co-sos';
 export const CO_STATE = 'CO';
@@ -34,6 +36,9 @@ export const CO_SOS_COLUMNS: readonly string[] = [
   'Party',
   'Write in?',
 ];
+
+/** The lists write a name as it is spoken: `William W. Hood, III`. */
+export const CO_SOS_NAME_FORMAT: 'last_first' | 'first_last' = 'first_last';
 
 /** The combined body's header: each row's page and label, the page's columns, then whether the page strikes the row through. */
 const HEADER: readonly string[] = ['PartUrl', 'PartLabel', ...CO_SOS_COLUMNS, 'Struck'];
@@ -90,10 +95,17 @@ function pageRows(part: RawPart): { cells: string[]; struck: boolean }[] {
     if (cells.length !== CO_SOS_COLUMNS.length) {
       throw new FilingFormatError('a row does not fit the header');
     }
-    const struck = cells.some((cell) => {
-      const styled = [cell, ...$(cell).find('[style]').toArray()];
-      return styled.some((element) => /line-through/iu.test($(element).attr('style') ?? ''));
-    });
+    // Struck through: a cell whose text sits in an `s`, `strike` or `del` element, or in an
+    // element (the row included) whose style draws a line through it.
+    const struck =
+      /line-through/iu.test($(row).attr('style') ?? '') ||
+      cells.some((cell) => {
+        if ($(cell).find('s,strike,del').length > 0) {
+          return true;
+        }
+        const styled = [cell, ...$(cell).find('[style]').toArray()];
+        return styled.some((element) => /line-through/iu.test($(element).attr('style') ?? ''));
+      });
     out.push({ cells: cells.map((cell) => clean($(cell).text())), struck });
   }
   return out;
@@ -131,7 +143,7 @@ type Read = {
  * printed on the ballot); every other row is `on_ballot` (the lists are the ballot content certified
  * to the counties). A judge on the general list stands for retention.
  */
-function readRecord(record: readonly string[]): Read | 'skip' | null {
+function readRecord(record: readonly string[], parse: ParseContext): Read | 'skip' | null {
   if (record.length !== HEADER.length) {
     return null;
   }
@@ -156,31 +168,30 @@ function readRecord(record: readonly string[]): Read | 'skip' | null {
   const party = cell(record, COLUMN.party);
   const status =
     cell(record, COLUMN.struck) === 'Y'
-      ? 'withdrawn'
+      ? CO_SOS_WITHDRAWN
       : cell(record, COLUMN.writeIn).toUpperCase() === 'Y'
-        ? 'qualified'
-        : 'on_ballot';
+        ? CO_SOS_WRITE_IN
+        : CO_SOS_PRESENCE;
   const row: AllowedFilingRow = {
     name,
-    ...nameParts(name, 'first_last'),
+    ...nameParts(name, CO_SOS_NAME_FORMAT),
     office_text: office,
     district_text: district === '' || STATEWIDE.test(district) ? null : district,
     // A county court's district cell is its county.
     jurisdiction_text: /\bcounty court\b/iu.test(office) && district !== '' ? district : null,
-    party: party === '' ? null : filingParty(party),
+    party: party === '' ? null : coSosParty(party),
     filed_on: null,
     status,
     election_date: election.date,
     source_url: url,
   };
-  // Colorado has no expanded offices yet, so no row is placed; the worker's matcher takes them.
-  return { row, electionKind: kind, officeHint: null };
+  return { row, electionKind: kind, officeHint: resolveOffice(row, parse) };
 }
 
 const BOM = String.fromCharCode(0xfeff);
 
-/** Pure: the combined body of the lists to allow-listed rows. */
-export function parseCoLists(raw: Uint8Array): ParseResult {
+/** Pure: the combined body of the lists to allow-listed rows, each placed by the contest map. */
+export function parseCoLists(raw: Uint8Array, parse: ParseContext): ParseResult {
   let text = new TextDecoder('utf-8').decode(raw);
   if (text.startsWith(BOM)) {
     text = text.slice(BOM.length);
@@ -216,7 +227,7 @@ export function parseCoLists(raw: Uint8Array): ParseResult {
     if (writeIn !== '') {
       statusLabels.add(`write in:${writeIn}`);
     }
-    const read = readRecord(record);
+    const read = readRecord(record, parse);
     if (read === 'skip') {
       continue;
     }

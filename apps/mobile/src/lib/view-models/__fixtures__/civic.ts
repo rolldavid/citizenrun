@@ -218,6 +218,7 @@ export function fixtureDeclarationDetail(
       lowestConfidence: null,
       noticeKey: 'common:confirmBeforeFiling',
       filed: false,
+      financeReports: [],
     },
   };
 }

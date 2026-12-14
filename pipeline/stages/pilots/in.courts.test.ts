@@ -7,10 +7,15 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { inRules } from '@citizenrun/rules/states/in';
 import { inCourtsPart } from '@citizenrun/rules/states/in/courts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { parse as parseYaml } from 'yaml';
 import { FAMILY_OFFICE_TYPES } from '../../templates/families.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import { StateTemplateSchema } from '../../templates/schema.ts';
+import type { StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { templateOfficeEntries, validateTemplateText } from '../../templates/validate.ts';
@@ -228,10 +233,12 @@ describe('Indiana courts family', () => {
       'in_court_nonpartisan',
       false,
     ]);
+    // The Marion judges' retention statement has its own window (IC 33-33-49-13.3), so their track
+    // set is their own since the statute pass.
     expect(pick('marion-superior-court')).toEqual([
       36,
       'in_court_local_retention',
-      'in_court_retention',
+      'in_court_marion_retention',
       null,
     ]);
     expect(pick('st-joseph-superior-court')).toEqual([
@@ -304,8 +311,10 @@ describe('Indiana courts family', () => {
 
   it('elections follow the schedules', () => {
     // Window 2025-10-12 to 2029-11-15.
-    // The appellate judges the Judicial Branch lists for November 2026 stand for retention, with
-    // no filing track.
+    // The appellate judges the Judicial Branch lists for November 2026 stand for retention; each
+    // files the statement that asks for the question by noon July 15 (IC 33-24-2-2, IC 33-25-2-2,
+    // IC 33-26-2-3: the 2026 calendar). The wave read no statement, so this line expected none
+    // before the statute pass.
     for (const title of [
       'Judge, Court of Appeals of Indiana, Fourth District',
       'Judge, Court of Appeals of Indiana, Fifth District',
@@ -314,7 +323,15 @@ describe('Indiana courts family', () => {
       const slug = officeSlug(STATE_KEY, title);
       expect(electionView(slug), title).toEqual([['2026-11-03', 'retention', null]]);
       const retention = only(electionsOf(run, slug));
-      expect(tracksOf(run, retention.source_key), title).toEqual([]);
+      expect(
+        tracksOf(run, retention.source_key).map((t) => [
+          t.track,
+          t.closes_on,
+          t.closes_time,
+          t.where_to_file,
+        ]),
+        title,
+      ).toEqual([['incumbent', '2026-07-15', '12:00', 'the Indiana Secretary of State']]);
     }
     // No other court has an election year a source gives in the window (D-923).
     for (const title of [
@@ -408,3 +425,210 @@ const EXPECTED_STATE_OFFICES: readonly (readonly unknown[])[] = [
   ['Judge, Indiana Tax Court', 'state-appellate-judge', 1, 10, null, 'tiger:state:18'],
   ['Justice, Indiana Supreme Court', 'state-appellate-judge', 5, 10, null, 'tiger:state:18'],
 ];
+
+describe('Indiana statute pass, court', () => {
+  // The merged template (data/templates/in/) with the registered module, over the family's capture.
+  let merged: PilotRun;
+  let template: StateTemplate;
+
+  beforeAll(async () => {
+    const text = await readTemplateFile(join(repoRoot(), 'data', 'templates', 'in'));
+    template = StateTemplateSchema.parse(parseYaml(text));
+    merged = await runPilotExpansion({
+      templatePath: join(repoRoot(), 'data', 'templates', 'in'),
+      rules: inRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  const COURTS = 'https://www.in.gov/courts';
+  const CHART = `${COURTS}/files/in-court-structure-chart.txt`;
+  const TRIAL_SENTENCE = {
+    power_id: 'bail-and-sentencing',
+    relevance: 3,
+    quote:
+      'Trial courts have jurisdiction in all civil and criminal cases and appellate jurisdiction over city and town courts.',
+    source_url: CHART,
+  };
+  const TRIAL_HOUSING = {
+    power_id: 'housing-court',
+    relevance: 2,
+    quote:
+      'Landlord and tenant disputes, if the rent due at the time of filing is Ten Thousand dollars ($10,000.00) or less.',
+    source_url: `${COURTS}/files/small-claims-manual.pdf`,
+  };
+
+  function office(jurisdictionKey: string, title: string) {
+    const found = officesOf(merged, jurisdictionKey).filter((o) => o.title === title);
+    const [one] = found;
+    if (one === undefined || found.length !== 1) {
+      throw new Error(`expected one office ${title}, got ${String(found.length)}`);
+    }
+    return one;
+  }
+
+  function powersOf(jurisdictionKey: string, title: string) {
+    const slug = office(jurisdictionKey, title).slug;
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => ({
+        power_id: p.power_id,
+        relevance: p.relevance,
+        quote: p.quote,
+        source_url: p.source_url,
+      }));
+  }
+
+  it('statute powers carry their quotes', () => {
+    // The Judicial Branch's own description of each court's jurisdiction (its structure chart, the
+    // Tax Court's page, the small claims manual, the Center Township court's page).
+    for (const title of [
+      'Judge, Dearborn and Ohio Circuit Court',
+      'Judge, Dearborn Superior Court No. 1',
+      'Judge, Marion Circuit Court',
+      'Judge, Marion Superior Court',
+    ]) {
+      expect(powersOf(STATE_KEY, title), title).toEqual([TRIAL_SENTENCE, TRIAL_HOUSING]);
+    }
+    expect(powersOf(STATE_KEY, 'Justice, Indiana Supreme Court')).toEqual([
+      {
+        power_id: 'bail-and-sentencing',
+        relevance: 2,
+        quote:
+          'It has the power to review and revise sentences imposed by lower courts and exercises original exclusive jurisdiction in many other types of matters.',
+        source_url: CHART,
+      },
+    ]);
+    expect(powersOf(STATE_KEY, 'Judge, Indiana Tax Court')).toEqual([
+      {
+        power_id: 'assessment-appeals',
+        relevance: 2,
+        quote:
+          'The Tax Court has exclusive jurisdiction over any case that arises under the Indiana tax laws and that is an initial appeal of a final determination made by the Indiana Department of State Revenue or the Indiana Board of Tax Review.',
+        source_url: `${COURTS}/tax/about`,
+      },
+    ]);
+    // The small claims courts hear landlord and tenant claims, and no criminal case: the trial
+    // judge's sentencing default is not carried.
+    for (const [, name] of SMALL_CLAIMS_TOWNSHIPS) {
+      const title = `Judge, Marion County Small Claims Court, ${name} Township`;
+      expect(powersOf(STATE_KEY, title), title).toEqual([
+        {
+          power_id: 'housing-court',
+          relevance: 2,
+          quote:
+            'In manners involving landlord and tenant matters, the claim must be filed in the township where the real estate is located, unless there is no small claims court in that township.',
+          source_url: 'https://www.in.gov/townships/center49/small-claims-court/about-the-court/',
+        },
+      ]);
+    }
+    // A city court: misdemeanors beside the circuit and superior courts; no eviction power quoted.
+    expect(powersOf(LAWRENCEBURG, 'Judge, Lawrenceburg City Court')).toEqual([
+      {
+        power_id: 'bail-and-sentencing',
+        relevance: 2,
+        quote:
+          'City courts have 38 judges with limited jurisdiction, handling city ordinance violations, misdemeanors, and infractions.',
+        source_url: CHART,
+      },
+    ]);
+  });
+
+  it('defaults are replaced only where the statute speaks', () => {
+    // The appellate type has no default, and no page read gives the Court of Appeals a power an id
+    // covers: no rows.
+    for (const title of [
+      'Judge, Court of Appeals of Indiana, Fourth District',
+      'Judge, Court of Appeals of Indiana, Fifth District',
+    ]) {
+      expect(powersOf(STATE_KEY, title), title).toEqual([]);
+    }
+    // The St. Joseph Probate Court's entry (not in the saved units) keeps the trial judge's
+    // national defaults: no page read gives it a power an id covers.
+    const probate = template.statewide.find((e) => e.key === 'st-joseph-probate-court');
+    expect(probate?.powers).toEqual([]);
+  });
+
+  it('trial courts sit on their county unions', () => {
+    // The Dearborn and Ohio circuit: one judge for the two counties (IC 3-13-1-6(c), the 2026
+    // manual), six-year terms, on the county set of both counties.
+    const judge = office(STATE_KEY, 'Judge, Dearborn and Ohio Circuit Court');
+    expect([
+      judge.office_type_id,
+      judge.seats,
+      judge.term_years,
+      judge.partisan,
+      judge.district_key,
+    ]).toEqual(['trial-judge', 1, 6, true, 'county_union:IN:court-circuit-dearborn-ohio']);
+    expect(
+      template.county_sets.find((s) => s.id === 'court-circuit-dearborn-ohio')?.counties,
+    ).toEqual(['18029', '18115']);
+    // The Marion Circuit Court sits on the one-county union of Marion County.
+    expect(office(STATE_KEY, 'Judge, Marion Circuit Court').district_key).toBe(
+      'county_union:IN:court-marion',
+    );
+  });
+
+  it('the Supreme Court and the town courts carry their qualifications', () => {
+    const supreme = template.statewide.find((e) => e.key === 'supreme-court-justice');
+    expect(supreme?.eligibility.map((e) => [e.kind, e.value, e.source_url])).toEqual([
+      [
+        'other',
+        'practised law in Indiana at least ten years, or served at least five years as a trial court judge',
+        `${COURTS}/supreme/about`,
+      ],
+      ['other', 'must retire at age 75', `${COURTS}/supreme/about`],
+    ]);
+    const towns = template.government_types
+      .flatMap((g) => g.offices)
+      .filter((e) => e.key.endsWith('-town-court'));
+    expect(towns).toHaveLength(10);
+    for (const town of towns) {
+      expect(
+        town.eligibility.map((e) => [e.kind, e.citation]),
+        town.key,
+      ).toEqual([
+        ['registered_voter', '2026 Indiana Candidate Guide, IC 3-8-1-1.5(b)'],
+        ['other', '2026 Indiana Candidate Guide, IC 3-8-1-1.5(c)'],
+      ]);
+    }
+  });
+
+  it('the registered rules ask each retention judge for a statement', () => {
+    // The Marion Superior Court stands for retention in no year a source anchors (D-923); its
+    // statement, in a year it does, falls in the primary's declaration window.
+    const marion = office(STATE_KEY, 'Judge, Marion Superior Court');
+    expect(electionsOf(merged, marion.slug)).toEqual([]);
+    const ref = {
+      state: 'IN',
+      templateKey: 'marion-superior-court',
+      officeTypeId: marion.office_type_id,
+      jurisdictionKind: 'state' as const,
+      countyGeoid: null,
+      partisan: null,
+      schedule: 'in_court_local_retention',
+      trackSet: 'in_court_marion_retention',
+      staggerGroup: null,
+      termYears: 6,
+      payAnnualCents: null,
+      population: null,
+      derivedCycle: null,
+    };
+    expect(
+      inRules
+        .filingTracks({
+          office: ref,
+          contest: { date: '2028-11-07', kind: 'retention', party: null },
+        })
+        .map((t) => [t.track, t.opensOn?.value ?? null, t.closesOn.value]),
+    ).toEqual([['incumbent', '2028-01-05', '2028-02-04']]);
+    // The Tax Court's 2026 question: the judge's statement by noon July 15.
+    const tax = office(STATE_KEY, 'Judge, Indiana Tax Court');
+    const retention = only(electionsOf(merged, tax.slug));
+    expect(tracksOf(merged, retention.source_key).map((t) => [t.track, t.closes_on])).toEqual([
+      ['incumbent', '2026-07-15'],
+    ]);
+  });
+});

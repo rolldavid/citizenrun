@@ -1,0 +1,8 @@
+# DATA-funding-rule-m
+version: 1
+direct_cents: 50000000
+independent_cents: 100000000
+earmarked_cents: 100000000
+window: current_or_previous_cycle
+kept_for: cycle_and_next
+excluded: [party, candidate, leadership_pac, platform]

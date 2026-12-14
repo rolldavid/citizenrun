@@ -1,0 +1,79 @@
+# Hawaii's official candidate forms (PIPE-forms, D-334): the Office of Elections' Application for a
+# Nomination Paper, and the Campaign Spending Commission's candidate committee forms for State and County
+# candidates. The nomination paper itself, which carries the voters' signatures and the candidate's oath,
+# is issued to each candidate by the Office of Elections or a County Elections Division (or generated for
+# them by the online Candidate System) and is not published as a blank form, so it has no entry. The
+# committee's Organizational Report is filed in the Commission's online Candidate Filing System and has no
+# paper form. The State's Terms of Use, which cover every hawaii.gov site, forbid access through any
+# automated means, so every entry is link only and enters the bundle only from a copy the owner saves
+# in a browser and stores with pnpm pipeline forms seed (D-334).
+- id: hi-application-for-nomination-paper
+  kind: other
+  title: Application for a Nomination Paper
+  office_types:
+    - us-senate
+    - us-house
+    - governor
+    - statewide-executive-other
+    - state-senate
+    - state-house
+    - county-executive
+    - county-commission
+    - district-attorney
+    - mayor
+    - city-council
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://elections.hawaii.gov/wp-content/uploads/Application-for-a-Nomination-Paper-2.pdf
+  field_map: null
+- id: hi-candidate-committee-electronic-filing-form
+  kind: finance_registration
+  title: Candidate Committee Electronic Filing Form
+  office_types:
+    - governor
+    - statewide-executive-other
+    - state-senate
+    - state-house
+    - county-executive
+    - county-commission
+    - district-attorney
+    - mayor
+    - city-council
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://ags.hawaii.gov/campaign/files/2021/11/CC-EFF.pdf
+  field_map: null
+- id: hi-affidavit-expenditure-limits
+  kind: other
+  title: Affidavit To Voluntarily Agree With Campaign Expenditure Limits
+  office_types:
+    - governor
+    - statewide-executive-other
+    - state-senate
+    - state-house
+    - county-executive
+    - county-commission
+    - district-attorney
+    - mayor
+    - city-council
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://ags.hawaii.gov/campaign/files/2025/10/CC-Affidavit-Writable-2026.pdf
+  field_map: null
+- id: hi-statement-of-intent-public-funds
+  kind: other
+  title: Statement Of Intent To Seek Public Funds
+  office_types:
+    - governor
+    - statewide-executive-other
+    - state-senate
+    - state-house
+    - county-executive
+    - county-commission
+    - district-attorney
+    - mayor
+    - city-council
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://ags.hawaii.gov/campaign/files/2024/12/CC-Statement-Writable-2026.pdf
+  field_map: null

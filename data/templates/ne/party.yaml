@@ -51,7 +51,14 @@ party_committee:
       pay: null
       pay_range: null
       benefits: null
+      # A delegate files no candidate form, so the voters 32-707(2) names stand in place of the
+      # filing-form oath of eligibility_common (D-942).
       eligibility:
+        - kind: registered_voter
+          value: a registered voter in the county, for a delegate the convention selects to fill the quota
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-707
+          quote: If there is not a full quota of delegates for the county convention as established by the political party, the delegates at the county convention may select delegates to fill the quota from the registered voters affiliated with the political party in the county.
+          citation: Neb. Rev. Stat. 32-707(2)
         - kind: party_member
           value: a registered voter affiliated with the party in the county, for a delegate the convention selects to fill the quota
           source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-707

@@ -36,6 +36,8 @@ import {
   WV_COURT_CIRCUIT,
   WV_COURT_FAMILY,
   WV_COURT_MAGISTRATE,
+  WV_COURT_MUNICIPAL_LOCAL,
+  WV_COURT_MUNICIPAL_LOCAL_FILING,
   WV_COURT_NONPARTISAN,
   WV_COURT_SUPREME,
   primaryDay,
@@ -180,7 +182,9 @@ describe('WV courts rules', () => {
       WV_COURT_CIRCUIT,
       WV_COURT_FAMILY,
       WV_COURT_MAGISTRATE,
+      WV_COURT_MUNICIPAL_LOCAL,
       WV_COURT_NONPARTISAN,
+      WV_COURT_MUNICIPAL_LOCAL_FILING,
     ]);
     // Each id is named by an entry of data/templates/wv/courts.yaml: the family's expansion test
     // (pipeline/stages/pilots/wv.courts.test.ts) checks it on the fragment itself.
@@ -266,6 +270,23 @@ describe('WV courts rules', () => {
     expect(contestsOf(ELEVENTH_FAMILY_JUDGE, 2032)).toEqual([['2032-05-11', 'general', null]]);
     expect(contestsOf(ELEVENTH_FAMILY_JUDGE, 2028)).toEqual([]);
     expect(contestsOf(ELEVENTH_FAMILY_JUDGE, 2016)).toEqual([]);
+  });
+
+  it('an elected municipal judge on the municipality\u2019s own day gets no contest and no track', () => {
+    // § 8-10-2(a) leaves the judge to the charter, and § 8-5-5 the day to the municipality: no
+    // contest is computed (D-330), so no filing track either.
+    const judge = {
+      ...KANAWHA_MAGISTRATE,
+      templateKey: 'charleston-municipal-judge',
+      jurisdictionKind: 'city',
+      partisan: null,
+      schedule: WV_COURT_MUNICIPAL_LOCAL,
+      trackSet: WV_COURT_MUNICIPAL_LOCAL_FILING,
+    } as Office;
+    for (const year of [2026, 2027, 2028, 2030]) {
+      expect(contestsOf(judge, year), String(year)).toEqual([]);
+    }
+    expect(tracksFor(judge, { date: '2026-11-03', kind: 'general', party: null })).toEqual([]);
   });
 
   it('a circuit division with no candidate over 30 percent goes to a runoff in November', () => {

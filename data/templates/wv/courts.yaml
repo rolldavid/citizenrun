@@ -47,7 +47,12 @@ statewide:
       source_url: https://code.wvlegislature.gov/51-1-1/
       quote: Effective with the primary election of 2016, all elections for justices will be on a nonpartisan basis by division.
       citation: W. Va. Code § 51-1-1
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 2
+        source_url: https://code.wvlegislature.gov/62-1C-1/
+        quote: The amount of bail or the discretionary denial of bail at any stage of the proceedings may be reviewed by summary petition first to the lower appellate court, if any, and thereafter by summary petition to the Supreme Court of Appeals or any judge thereof.
+        citation: W. Va. Code § 62-1C-1(c)
     pay:
       kind: salary
       amount_cents: 14960000
@@ -219,7 +224,17 @@ statewide:
       source_url: https://code.wvlegislature.gov/3-1-17/
       quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
       citation: W. Va. Code § 3-1-17(c)
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://code.wvlegislature.gov/51-2-2/
+        quote: 'The circuit court shall have original and general jurisdiction in all of the following matters: (1) Habeas corpus; (2) Mandamus; (3) Quo warranto; (4) Prohibition; (5) Crimes; and (6) Misdemeanors.'
+        citation: W. Va. Code § 51-2-2(c)
+      - power: housing-court
+        relevance: 2
+        source_url: https://code.wvlegislature.gov/55-3A-1/
+        quote: A person desiring to remove a tenant from residential rental property may apply for relief to the magistrate court or the circuit court of the county in which the property is located, by verified petition,
+        citation: W. Va. Code § 55-3A-1(a)
     pay:
       kind: salary
       amount_cents: 13860000
@@ -303,7 +318,17 @@ statewide:
       source_url: https://code.wvlegislature.gov/3-1-17/
       quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
       citation: W. Va. Code § 3-1-17(c)
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://code.wvlegislature.gov/51-2-2/
+        quote: 'The circuit court shall have original and general jurisdiction in all of the following matters: (1) Habeas corpus; (2) Mandamus; (3) Quo warranto; (4) Prohibition; (5) Crimes; and (6) Misdemeanors.'
+        citation: W. Va. Code § 51-2-2(c)
+      - power: housing-court
+        relevance: 2
+        source_url: https://code.wvlegislature.gov/55-3A-1/
+        quote: A person desiring to remove a tenant from residential rental property may apply for relief to the magistrate court or the circuit court of the county in which the property is located, by verified petition,
+        citation: W. Va. Code § 55-3A-1(a)
     pay:
       kind: salary
       amount_cents: 13860000
@@ -387,7 +412,17 @@ statewide:
       source_url: https://code.wvlegislature.gov/3-1-17/
       quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
       citation: W. Va. Code § 3-1-17(c)
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://code.wvlegislature.gov/51-2-2/
+        quote: 'The circuit court shall have original and general jurisdiction in all of the following matters: (1) Habeas corpus; (2) Mandamus; (3) Quo warranto; (4) Prohibition; (5) Crimes; and (6) Misdemeanors.'
+        citation: W. Va. Code § 51-2-2(c)
+      - power: housing-court
+        relevance: 2
+        source_url: https://code.wvlegislature.gov/55-3A-1/
+        quote: A person desiring to remove a tenant from residential rental property may apply for relief to the magistrate court or the circuit court of the county in which the property is located, by verified petition,
+        citation: W. Va. Code § 55-3A-1(a)
     pay:
       kind: salary
       amount_cents: 13860000
@@ -476,7 +511,17 @@ statewide:
       source_url: https://code.wvlegislature.gov/3-1-17/
       quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
       citation: W. Va. Code § 3-1-17(c)
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://code.wvlegislature.gov/51-2-2/
+        quote: 'The circuit court shall have original and general jurisdiction in all of the following matters: (1) Habeas corpus; (2) Mandamus; (3) Quo warranto; (4) Prohibition; (5) Crimes; and (6) Misdemeanors.'
+        citation: W. Va. Code § 51-2-2(c)
+      - power: housing-court
+        relevance: 2
+        source_url: https://code.wvlegislature.gov/55-3A-1/
+        quote: A person desiring to remove a tenant from residential rental property may apply for relief to the magistrate court or the circuit court of the county in which the property is located, by verified petition,
+        citation: W. Va. Code § 55-3A-1(a)
     pay:
       kind: salary
       amount_cents: 13860000
@@ -560,7 +605,17 @@ statewide:
       source_url: https://code.wvlegislature.gov/3-1-17/
       quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
       citation: W. Va. Code § 3-1-17(c)
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://code.wvlegislature.gov/51-2-2/
+        quote: 'The circuit court shall have original and general jurisdiction in all of the following matters: (1) Habeas corpus; (2) Mandamus; (3) Quo warranto; (4) Prohibition; (5) Crimes; and (6) Misdemeanors.'
+        citation: W. Va. Code § 51-2-2(c)
+      - power: housing-court
+        relevance: 2
+        source_url: https://code.wvlegislature.gov/55-3A-1/
+        quote: A person desiring to remove a tenant from residential rental property may apply for relief to the magistrate court or the circuit court of the county in which the property is located, by verified petition,
+        citation: W. Va. Code § 55-3A-1(a)
     pay:
       kind: salary
       amount_cents: 13860000
@@ -649,7 +704,17 @@ statewide:
       source_url: https://code.wvlegislature.gov/3-1-17/
       quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
       citation: W. Va. Code § 3-1-17(c)
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://code.wvlegislature.gov/51-2-2/
+        quote: 'The circuit court shall have original and general jurisdiction in all of the following matters: (1) Habeas corpus; (2) Mandamus; (3) Quo warranto; (4) Prohibition; (5) Crimes; and (6) Misdemeanors.'
+        citation: W. Va. Code § 51-2-2(c)
+      - power: housing-court
+        relevance: 2
+        source_url: https://code.wvlegislature.gov/55-3A-1/
+        quote: A person desiring to remove a tenant from residential rental property may apply for relief to the magistrate court or the circuit court of the county in which the property is located, by verified petition,
+        citation: W. Va. Code § 55-3A-1(a)
     pay:
       kind: salary
       amount_cents: 13860000
@@ -733,7 +798,17 @@ statewide:
       source_url: https://code.wvlegislature.gov/3-1-17/
       quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
       citation: W. Va. Code § 3-1-17(c)
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://code.wvlegislature.gov/51-2-2/
+        quote: 'The circuit court shall have original and general jurisdiction in all of the following matters: (1) Habeas corpus; (2) Mandamus; (3) Quo warranto; (4) Prohibition; (5) Crimes; and (6) Misdemeanors.'
+        citation: W. Va. Code § 51-2-2(c)
+      - power: housing-court
+        relevance: 2
+        source_url: https://code.wvlegislature.gov/55-3A-1/
+        quote: A person desiring to remove a tenant from residential rental property may apply for relief to the magistrate court or the circuit court of the county in which the property is located, by verified petition,
+        citation: W. Va. Code § 55-3A-1(a)
     pay:
       kind: salary
       amount_cents: 13860000
@@ -817,7 +892,17 @@ statewide:
       source_url: https://code.wvlegislature.gov/3-1-17/
       quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
       citation: W. Va. Code § 3-1-17(c)
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://code.wvlegislature.gov/51-2-2/
+        quote: 'The circuit court shall have original and general jurisdiction in all of the following matters: (1) Habeas corpus; (2) Mandamus; (3) Quo warranto; (4) Prohibition; (5) Crimes; and (6) Misdemeanors.'
+        citation: W. Va. Code § 51-2-2(c)
+      - power: housing-court
+        relevance: 2
+        source_url: https://code.wvlegislature.gov/55-3A-1/
+        quote: A person desiring to remove a tenant from residential rental property may apply for relief to the magistrate court or the circuit court of the county in which the property is located, by verified petition,
+        citation: W. Va. Code § 55-3A-1(a)
     pay:
       kind: salary
       amount_cents: 13860000
@@ -901,7 +986,17 @@ statewide:
       source_url: https://code.wvlegislature.gov/3-1-17/
       quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
       citation: W. Va. Code § 3-1-17(c)
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://code.wvlegislature.gov/51-2-2/
+        quote: 'The circuit court shall have original and general jurisdiction in all of the following matters: (1) Habeas corpus; (2) Mandamus; (3) Quo warranto; (4) Prohibition; (5) Crimes; and (6) Misdemeanors.'
+        citation: W. Va. Code § 51-2-2(c)
+      - power: housing-court
+        relevance: 2
+        source_url: https://code.wvlegislature.gov/55-3A-1/
+        quote: A person desiring to remove a tenant from residential rental property may apply for relief to the magistrate court or the circuit court of the county in which the property is located, by verified petition,
+        citation: W. Va. Code § 55-3A-1(a)
     pay:
       kind: salary
       amount_cents: 13860000
@@ -985,7 +1080,17 @@ statewide:
       source_url: https://code.wvlegislature.gov/3-1-17/
       quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
       citation: W. Va. Code § 3-1-17(c)
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://code.wvlegislature.gov/51-2-2/
+        quote: 'The circuit court shall have original and general jurisdiction in all of the following matters: (1) Habeas corpus; (2) Mandamus; (3) Quo warranto; (4) Prohibition; (5) Crimes; and (6) Misdemeanors.'
+        citation: W. Va. Code § 51-2-2(c)
+      - power: housing-court
+        relevance: 2
+        source_url: https://code.wvlegislature.gov/55-3A-1/
+        quote: A person desiring to remove a tenant from residential rental property may apply for relief to the magistrate court or the circuit court of the county in which the property is located, by verified petition,
+        citation: W. Va. Code § 55-3A-1(a)
     pay:
       kind: salary
       amount_cents: 13860000
@@ -1069,7 +1174,17 @@ statewide:
       source_url: https://code.wvlegislature.gov/3-1-17/
       quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
       citation: W. Va. Code § 3-1-17(c)
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://code.wvlegislature.gov/51-2-2/
+        quote: 'The circuit court shall have original and general jurisdiction in all of the following matters: (1) Habeas corpus; (2) Mandamus; (3) Quo warranto; (4) Prohibition; (5) Crimes; and (6) Misdemeanors.'
+        citation: W. Va. Code § 51-2-2(c)
+      - power: housing-court
+        relevance: 2
+        source_url: https://code.wvlegislature.gov/55-3A-1/
+        quote: A person desiring to remove a tenant from residential rental property may apply for relief to the magistrate court or the circuit court of the county in which the property is located, by verified petition,
+        citation: W. Va. Code § 55-3A-1(a)
     pay:
       kind: salary
       amount_cents: 13860000
@@ -1158,7 +1273,17 @@ statewide:
       source_url: https://code.wvlegislature.gov/3-1-17/
       quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
       citation: W. Va. Code § 3-1-17(c)
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://code.wvlegislature.gov/51-2-2/
+        quote: 'The circuit court shall have original and general jurisdiction in all of the following matters: (1) Habeas corpus; (2) Mandamus; (3) Quo warranto; (4) Prohibition; (5) Crimes; and (6) Misdemeanors.'
+        citation: W. Va. Code § 51-2-2(c)
+      - power: housing-court
+        relevance: 2
+        source_url: https://code.wvlegislature.gov/55-3A-1/
+        quote: A person desiring to remove a tenant from residential rental property may apply for relief to the magistrate court or the circuit court of the county in which the property is located, by verified petition,
+        citation: W. Va. Code § 55-3A-1(a)
     pay:
       kind: salary
       amount_cents: 13860000
@@ -1247,7 +1372,17 @@ statewide:
       source_url: https://code.wvlegislature.gov/3-1-17/
       quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
       citation: W. Va. Code § 3-1-17(c)
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://code.wvlegislature.gov/51-2-2/
+        quote: 'The circuit court shall have original and general jurisdiction in all of the following matters: (1) Habeas corpus; (2) Mandamus; (3) Quo warranto; (4) Prohibition; (5) Crimes; and (6) Misdemeanors.'
+        citation: W. Va. Code § 51-2-2(c)
+      - power: housing-court
+        relevance: 2
+        source_url: https://code.wvlegislature.gov/55-3A-1/
+        quote: A person desiring to remove a tenant from residential rental property may apply for relief to the magistrate court or the circuit court of the county in which the property is located, by verified petition,
+        citation: W. Va. Code § 55-3A-1(a)
     pay:
       kind: salary
       amount_cents: 13860000
@@ -1331,7 +1466,17 @@ statewide:
       source_url: https://code.wvlegislature.gov/3-1-17/
       quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
       citation: W. Va. Code § 3-1-17(c)
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://code.wvlegislature.gov/51-2-2/
+        quote: 'The circuit court shall have original and general jurisdiction in all of the following matters: (1) Habeas corpus; (2) Mandamus; (3) Quo warranto; (4) Prohibition; (5) Crimes; and (6) Misdemeanors.'
+        citation: W. Va. Code § 51-2-2(c)
+      - power: housing-court
+        relevance: 2
+        source_url: https://code.wvlegislature.gov/55-3A-1/
+        quote: A person desiring to remove a tenant from residential rental property may apply for relief to the magistrate court or the circuit court of the county in which the property is located, by verified petition,
+        citation: W. Va. Code § 55-3A-1(a)
     pay:
       kind: salary
       amount_cents: 13860000
@@ -1415,7 +1560,17 @@ statewide:
       source_url: https://code.wvlegislature.gov/3-1-17/
       quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
       citation: W. Va. Code § 3-1-17(c)
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://code.wvlegislature.gov/51-2-2/
+        quote: 'The circuit court shall have original and general jurisdiction in all of the following matters: (1) Habeas corpus; (2) Mandamus; (3) Quo warranto; (4) Prohibition; (5) Crimes; and (6) Misdemeanors.'
+        citation: W. Va. Code § 51-2-2(c)
+      - power: housing-court
+        relevance: 2
+        source_url: https://code.wvlegislature.gov/55-3A-1/
+        quote: A person desiring to remove a tenant from residential rental property may apply for relief to the magistrate court or the circuit court of the county in which the property is located, by verified petition,
+        citation: W. Va. Code § 55-3A-1(a)
     pay:
       kind: salary
       amount_cents: 13860000
@@ -1499,7 +1654,17 @@ statewide:
       source_url: https://code.wvlegislature.gov/3-1-17/
       quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
       citation: W. Va. Code § 3-1-17(c)
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://code.wvlegislature.gov/51-2-2/
+        quote: 'The circuit court shall have original and general jurisdiction in all of the following matters: (1) Habeas corpus; (2) Mandamus; (3) Quo warranto; (4) Prohibition; (5) Crimes; and (6) Misdemeanors.'
+        citation: W. Va. Code § 51-2-2(c)
+      - power: housing-court
+        relevance: 2
+        source_url: https://code.wvlegislature.gov/55-3A-1/
+        quote: A person desiring to remove a tenant from residential rental property may apply for relief to the magistrate court or the circuit court of the county in which the property is located, by verified petition,
+        citation: W. Va. Code § 55-3A-1(a)
     pay:
       kind: salary
       amount_cents: 13860000
@@ -1583,7 +1748,17 @@ statewide:
       source_url: https://code.wvlegislature.gov/3-1-17/
       quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
       citation: W. Va. Code § 3-1-17(c)
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://code.wvlegislature.gov/51-2-2/
+        quote: 'The circuit court shall have original and general jurisdiction in all of the following matters: (1) Habeas corpus; (2) Mandamus; (3) Quo warranto; (4) Prohibition; (5) Crimes; and (6) Misdemeanors.'
+        citation: W. Va. Code § 51-2-2(c)
+      - power: housing-court
+        relevance: 2
+        source_url: https://code.wvlegislature.gov/55-3A-1/
+        quote: A person desiring to remove a tenant from residential rental property may apply for relief to the magistrate court or the circuit court of the county in which the property is located, by verified petition,
+        citation: W. Va. Code § 55-3A-1(a)
     pay:
       kind: salary
       amount_cents: 13860000
@@ -1672,7 +1847,17 @@ statewide:
       source_url: https://code.wvlegislature.gov/3-1-17/
       quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
       citation: W. Va. Code § 3-1-17(c)
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://code.wvlegislature.gov/51-2-2/
+        quote: 'The circuit court shall have original and general jurisdiction in all of the following matters: (1) Habeas corpus; (2) Mandamus; (3) Quo warranto; (4) Prohibition; (5) Crimes; and (6) Misdemeanors.'
+        citation: W. Va. Code § 51-2-2(c)
+      - power: housing-court
+        relevance: 2
+        source_url: https://code.wvlegislature.gov/55-3A-1/
+        quote: A person desiring to remove a tenant from residential rental property may apply for relief to the magistrate court or the circuit court of the county in which the property is located, by verified petition,
+        citation: W. Va. Code § 55-3A-1(a)
     pay:
       kind: salary
       amount_cents: 13860000
@@ -1761,7 +1946,17 @@ statewide:
       source_url: https://code.wvlegislature.gov/3-1-17/
       quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
       citation: W. Va. Code § 3-1-17(c)
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://code.wvlegislature.gov/51-2-2/
+        quote: 'The circuit court shall have original and general jurisdiction in all of the following matters: (1) Habeas corpus; (2) Mandamus; (3) Quo warranto; (4) Prohibition; (5) Crimes; and (6) Misdemeanors.'
+        citation: W. Va. Code § 51-2-2(c)
+      - power: housing-court
+        relevance: 2
+        source_url: https://code.wvlegislature.gov/55-3A-1/
+        quote: A person desiring to remove a tenant from residential rental property may apply for relief to the magistrate court or the circuit court of the county in which the property is located, by verified petition,
+        citation: W. Va. Code § 55-3A-1(a)
     pay:
       kind: salary
       amount_cents: 13860000
@@ -1845,7 +2040,17 @@ statewide:
       source_url: https://code.wvlegislature.gov/3-1-17/
       quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
       citation: W. Va. Code § 3-1-17(c)
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://code.wvlegislature.gov/51-2-2/
+        quote: 'The circuit court shall have original and general jurisdiction in all of the following matters: (1) Habeas corpus; (2) Mandamus; (3) Quo warranto; (4) Prohibition; (5) Crimes; and (6) Misdemeanors.'
+        citation: W. Va. Code § 51-2-2(c)
+      - power: housing-court
+        relevance: 2
+        source_url: https://code.wvlegislature.gov/55-3A-1/
+        quote: A person desiring to remove a tenant from residential rental property may apply for relief to the magistrate court or the circuit court of the county in which the property is located, by verified petition,
+        citation: W. Va. Code § 55-3A-1(a)
     pay:
       kind: salary
       amount_cents: 13860000
@@ -1929,7 +2134,17 @@ statewide:
       source_url: https://code.wvlegislature.gov/3-1-17/
       quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
       citation: W. Va. Code § 3-1-17(c)
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://code.wvlegislature.gov/51-2-2/
+        quote: 'The circuit court shall have original and general jurisdiction in all of the following matters: (1) Habeas corpus; (2) Mandamus; (3) Quo warranto; (4) Prohibition; (5) Crimes; and (6) Misdemeanors.'
+        citation: W. Va. Code § 51-2-2(c)
+      - power: housing-court
+        relevance: 2
+        source_url: https://code.wvlegislature.gov/55-3A-1/
+        quote: A person desiring to remove a tenant from residential rental property may apply for relief to the magistrate court or the circuit court of the county in which the property is located, by verified petition,
+        citation: W. Va. Code § 55-3A-1(a)
     pay:
       kind: salary
       amount_cents: 13860000
@@ -2013,7 +2228,17 @@ statewide:
       source_url: https://code.wvlegislature.gov/3-1-17/
       quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
       citation: W. Va. Code § 3-1-17(c)
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://code.wvlegislature.gov/51-2-2/
+        quote: 'The circuit court shall have original and general jurisdiction in all of the following matters: (1) Habeas corpus; (2) Mandamus; (3) Quo warranto; (4) Prohibition; (5) Crimes; and (6) Misdemeanors.'
+        citation: W. Va. Code § 51-2-2(c)
+      - power: housing-court
+        relevance: 2
+        source_url: https://code.wvlegislature.gov/55-3A-1/
+        quote: A person desiring to remove a tenant from residential rental property may apply for relief to the magistrate court or the circuit court of the county in which the property is located, by verified petition,
+        citation: W. Va. Code § 55-3A-1(a)
     pay:
       kind: salary
       amount_cents: 13860000
@@ -2097,7 +2322,17 @@ statewide:
       source_url: https://code.wvlegislature.gov/3-1-17/
       quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
       citation: W. Va. Code § 3-1-17(c)
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://code.wvlegislature.gov/51-2-2/
+        quote: 'The circuit court shall have original and general jurisdiction in all of the following matters: (1) Habeas corpus; (2) Mandamus; (3) Quo warranto; (4) Prohibition; (5) Crimes; and (6) Misdemeanors.'
+        citation: W. Va. Code § 51-2-2(c)
+      - power: housing-court
+        relevance: 2
+        source_url: https://code.wvlegislature.gov/55-3A-1/
+        quote: A person desiring to remove a tenant from residential rental property may apply for relief to the magistrate court or the circuit court of the county in which the property is located, by verified petition,
+        citation: W. Va. Code § 55-3A-1(a)
     pay:
       kind: salary
       amount_cents: 13860000
@@ -2181,7 +2416,17 @@ statewide:
       source_url: https://code.wvlegislature.gov/3-1-17/
       quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
       citation: W. Va. Code § 3-1-17(c)
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://code.wvlegislature.gov/51-2-2/
+        quote: 'The circuit court shall have original and general jurisdiction in all of the following matters: (1) Habeas corpus; (2) Mandamus; (3) Quo warranto; (4) Prohibition; (5) Crimes; and (6) Misdemeanors.'
+        citation: W. Va. Code § 51-2-2(c)
+      - power: housing-court
+        relevance: 2
+        source_url: https://code.wvlegislature.gov/55-3A-1/
+        quote: A person desiring to remove a tenant from residential rental property may apply for relief to the magistrate court or the circuit court of the county in which the property is located, by verified petition,
+        citation: W. Va. Code § 55-3A-1(a)
     pay:
       kind: salary
       amount_cents: 13860000
@@ -2265,7 +2510,17 @@ statewide:
       source_url: https://code.wvlegislature.gov/3-1-17/
       quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
       citation: W. Va. Code § 3-1-17(c)
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://code.wvlegislature.gov/51-2-2/
+        quote: 'The circuit court shall have original and general jurisdiction in all of the following matters: (1) Habeas corpus; (2) Mandamus; (3) Quo warranto; (4) Prohibition; (5) Crimes; and (6) Misdemeanors.'
+        citation: W. Va. Code § 51-2-2(c)
+      - power: housing-court
+        relevance: 2
+        source_url: https://code.wvlegislature.gov/55-3A-1/
+        quote: A person desiring to remove a tenant from residential rental property may apply for relief to the magistrate court or the circuit court of the county in which the property is located, by verified petition,
+        citation: W. Va. Code § 55-3A-1(a)
     pay:
       kind: salary
       amount_cents: 13860000
@@ -2349,7 +2604,17 @@ statewide:
       source_url: https://code.wvlegislature.gov/3-1-17/
       quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
       citation: W. Va. Code § 3-1-17(c)
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://code.wvlegislature.gov/51-2-2/
+        quote: 'The circuit court shall have original and general jurisdiction in all of the following matters: (1) Habeas corpus; (2) Mandamus; (3) Quo warranto; (4) Prohibition; (5) Crimes; and (6) Misdemeanors.'
+        citation: W. Va. Code § 51-2-2(c)
+      - power: housing-court
+        relevance: 2
+        source_url: https://code.wvlegislature.gov/55-3A-1/
+        quote: A person desiring to remove a tenant from residential rental property may apply for relief to the magistrate court or the circuit court of the county in which the property is located, by verified petition,
+        citation: W. Va. Code § 55-3A-1(a)
     pay:
       kind: salary
       amount_cents: 13860000
@@ -2433,7 +2698,17 @@ statewide:
       source_url: https://code.wvlegislature.gov/3-1-17/
       quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
       citation: W. Va. Code § 3-1-17(c)
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://code.wvlegislature.gov/51-2-2/
+        quote: 'The circuit court shall have original and general jurisdiction in all of the following matters: (1) Habeas corpus; (2) Mandamus; (3) Quo warranto; (4) Prohibition; (5) Crimes; and (6) Misdemeanors.'
+        citation: W. Va. Code § 51-2-2(c)
+      - power: housing-court
+        relevance: 2
+        source_url: https://code.wvlegislature.gov/55-3A-1/
+        quote: A person desiring to remove a tenant from residential rental property may apply for relief to the magistrate court or the circuit court of the county in which the property is located, by verified petition,
+        citation: W. Va. Code § 55-3A-1(a)
     pay:
       kind: salary
       amount_cents: 13860000
@@ -2517,7 +2792,17 @@ statewide:
       source_url: https://code.wvlegislature.gov/3-1-17/
       quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
       citation: W. Va. Code § 3-1-17(c)
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://code.wvlegislature.gov/51-2-2/
+        quote: 'The circuit court shall have original and general jurisdiction in all of the following matters: (1) Habeas corpus; (2) Mandamus; (3) Quo warranto; (4) Prohibition; (5) Crimes; and (6) Misdemeanors.'
+        citation: W. Va. Code § 51-2-2(c)
+      - power: housing-court
+        relevance: 2
+        source_url: https://code.wvlegislature.gov/55-3A-1/
+        quote: A person desiring to remove a tenant from residential rental property may apply for relief to the magistrate court or the circuit court of the county in which the property is located, by verified petition,
+        citation: W. Va. Code § 55-3A-1(a)
     pay:
       kind: salary
       amount_cents: 13860000
@@ -2601,7 +2886,17 @@ statewide:
       source_url: https://code.wvlegislature.gov/3-1-17/
       quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
       citation: W. Va. Code § 3-1-17(c)
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://code.wvlegislature.gov/51-2-2/
+        quote: 'The circuit court shall have original and general jurisdiction in all of the following matters: (1) Habeas corpus; (2) Mandamus; (3) Quo warranto; (4) Prohibition; (5) Crimes; and (6) Misdemeanors.'
+        citation: W. Va. Code § 51-2-2(c)
+      - power: housing-court
+        relevance: 2
+        source_url: https://code.wvlegislature.gov/55-3A-1/
+        quote: A person desiring to remove a tenant from residential rental property may apply for relief to the magistrate court or the circuit court of the county in which the property is located, by verified petition,
+        citation: W. Va. Code § 55-3A-1(a)
     pay:
       kind: salary
       amount_cents: 13860000
@@ -2685,7 +2980,17 @@ statewide:
       source_url: https://code.wvlegislature.gov/3-1-17/
       quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
       citation: W. Va. Code § 3-1-17(c)
-    powers: []
+    powers:
+      - power: bail-and-sentencing
+        relevance: 3
+        source_url: https://code.wvlegislature.gov/51-2-2/
+        quote: 'The circuit court shall have original and general jurisdiction in all of the following matters: (1) Habeas corpus; (2) Mandamus; (3) Quo warranto; (4) Prohibition; (5) Crimes; and (6) Misdemeanors.'
+        citation: W. Va. Code § 51-2-2(c)
+      - power: housing-court
+        relevance: 2
+        source_url: https://code.wvlegislature.gov/55-3A-1/
+        quote: A person desiring to remove a tenant from residential rental property may apply for relief to the magistrate court or the circuit court of the county in which the property is located, by verified petition,
+        citation: W. Va. Code § 55-3A-1(a)
     pay:
       kind: salary
       amount_cents: 13860000
@@ -5344,7 +5649,15 @@ government_types:
           quote: The magistrates of such courts shall hold their offices for the term of four years unless sooner removed or retired as authorized in this article.
           citation: W. Va. Const. art. VIII, § 10
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://code.wvlegislature.gov/50-1-1/
+          quote: The term of magistrates shall be for four years and shall begin on January 1, of the year following the year of election.
+          citation: W. Va. Code § 50-1-1
         retention: null
         schedule: wv_court_magistrate
         track_set: wv_court_nonpartisan
@@ -5353,7 +5666,17 @@ government_types:
           source_url: https://code.wvlegislature.gov/3-1-17/
           quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
           citation: W. Va. Code § 3-1-17(c)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://code.wvlegislature.gov/50-2-3/
+            quote: A magistrate shall have the authority to issue arrest warrants in all criminal matters, to issue warrants for search and seizure and, except in cases involving capital offenses, to set and admit to bail
+            citation: W. Va. Code § 50-2-3
+          - power: housing-court
+            relevance: 2
+            source_url: https://code.wvlegislature.gov/50-2-1/
+            quote: Magistrate courts shall have jurisdiction of all matters involving unlawful entry or detainer of real property or involving wrongful occupation of residential rental property, so long as the title to such property is not in dispute.
+            citation: W. Va. Code § 50-2-1
         pay:
           kind: salary
           amount_cents: 6325000
@@ -5417,7 +5740,15 @@ government_types:
           quote: The magistrates of such courts shall hold their offices for the term of four years unless sooner removed or retired as authorized in this article.
           citation: W. Va. Const. art. VIII, § 10
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://code.wvlegislature.gov/50-1-1/
+          quote: The term of magistrates shall be for four years and shall begin on January 1, of the year following the year of election.
+          citation: W. Va. Code § 50-1-1
         retention: null
         schedule: wv_court_magistrate
         track_set: wv_court_nonpartisan
@@ -5426,7 +5757,17 @@ government_types:
           source_url: https://code.wvlegislature.gov/3-1-17/
           quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
           citation: W. Va. Code § 3-1-17(c)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://code.wvlegislature.gov/50-2-3/
+            quote: A magistrate shall have the authority to issue arrest warrants in all criminal matters, to issue warrants for search and seizure and, except in cases involving capital offenses, to set and admit to bail
+            citation: W. Va. Code § 50-2-3
+          - power: housing-court
+            relevance: 2
+            source_url: https://code.wvlegislature.gov/50-2-1/
+            quote: Magistrate courts shall have jurisdiction of all matters involving unlawful entry or detainer of real property or involving wrongful occupation of residential rental property, so long as the title to such property is not in dispute.
+            citation: W. Va. Code § 50-2-1
         pay:
           kind: salary
           amount_cents: 6325000
@@ -5490,7 +5831,15 @@ government_types:
           quote: The magistrates of such courts shall hold their offices for the term of four years unless sooner removed or retired as authorized in this article.
           citation: W. Va. Const. art. VIII, § 10
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://code.wvlegislature.gov/50-1-1/
+          quote: The term of magistrates shall be for four years and shall begin on January 1, of the year following the year of election.
+          citation: W. Va. Code § 50-1-1
         retention: null
         schedule: wv_court_magistrate
         track_set: wv_court_nonpartisan
@@ -5499,7 +5848,17 @@ government_types:
           source_url: https://code.wvlegislature.gov/3-1-17/
           quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
           citation: W. Va. Code § 3-1-17(c)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://code.wvlegislature.gov/50-2-3/
+            quote: A magistrate shall have the authority to issue arrest warrants in all criminal matters, to issue warrants for search and seizure and, except in cases involving capital offenses, to set and admit to bail
+            citation: W. Va. Code § 50-2-3
+          - power: housing-court
+            relevance: 2
+            source_url: https://code.wvlegislature.gov/50-2-1/
+            quote: Magistrate courts shall have jurisdiction of all matters involving unlawful entry or detainer of real property or involving wrongful occupation of residential rental property, so long as the title to such property is not in dispute.
+            citation: W. Va. Code § 50-2-1
         pay:
           kind: salary
           amount_cents: 6325000
@@ -5563,7 +5922,15 @@ government_types:
           quote: The magistrates of such courts shall hold their offices for the term of four years unless sooner removed or retired as authorized in this article.
           citation: W. Va. Const. art. VIII, § 10
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://code.wvlegislature.gov/50-1-1/
+          quote: The term of magistrates shall be for four years and shall begin on January 1, of the year following the year of election.
+          citation: W. Va. Code § 50-1-1
         retention: null
         schedule: wv_court_magistrate
         track_set: wv_court_nonpartisan
@@ -5572,7 +5939,17 @@ government_types:
           source_url: https://code.wvlegislature.gov/3-1-17/
           quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
           citation: W. Va. Code § 3-1-17(c)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://code.wvlegislature.gov/50-2-3/
+            quote: A magistrate shall have the authority to issue arrest warrants in all criminal matters, to issue warrants for search and seizure and, except in cases involving capital offenses, to set and admit to bail
+            citation: W. Va. Code § 50-2-3
+          - power: housing-court
+            relevance: 2
+            source_url: https://code.wvlegislature.gov/50-2-1/
+            quote: Magistrate courts shall have jurisdiction of all matters involving unlawful entry or detainer of real property or involving wrongful occupation of residential rental property, so long as the title to such property is not in dispute.
+            citation: W. Va. Code § 50-2-1
         pay:
           kind: salary
           amount_cents: 6325000
@@ -5636,7 +6013,15 @@ government_types:
           quote: The magistrates of such courts shall hold their offices for the term of four years unless sooner removed or retired as authorized in this article.
           citation: W. Va. Const. art. VIII, § 10
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://code.wvlegislature.gov/50-1-1/
+          quote: The term of magistrates shall be for four years and shall begin on January 1, of the year following the year of election.
+          citation: W. Va. Code § 50-1-1
         retention: null
         schedule: wv_court_magistrate
         track_set: wv_court_nonpartisan
@@ -5645,7 +6030,17 @@ government_types:
           source_url: https://code.wvlegislature.gov/3-1-17/
           quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
           citation: W. Va. Code § 3-1-17(c)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://code.wvlegislature.gov/50-2-3/
+            quote: A magistrate shall have the authority to issue arrest warrants in all criminal matters, to issue warrants for search and seizure and, except in cases involving capital offenses, to set and admit to bail
+            citation: W. Va. Code § 50-2-3
+          - power: housing-court
+            relevance: 2
+            source_url: https://code.wvlegislature.gov/50-2-1/
+            quote: Magistrate courts shall have jurisdiction of all matters involving unlawful entry or detainer of real property or involving wrongful occupation of residential rental property, so long as the title to such property is not in dispute.
+            citation: W. Va. Code § 50-2-1
         pay:
           kind: salary
           amount_cents: 6325000
@@ -5709,7 +6104,15 @@ government_types:
           quote: The magistrates of such courts shall hold their offices for the term of four years unless sooner removed or retired as authorized in this article.
           citation: W. Va. Const. art. VIII, § 10
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://code.wvlegislature.gov/50-1-1/
+          quote: The term of magistrates shall be for four years and shall begin on January 1, of the year following the year of election.
+          citation: W. Va. Code § 50-1-1
         retention: null
         schedule: wv_court_magistrate
         track_set: wv_court_nonpartisan
@@ -5718,7 +6121,17 @@ government_types:
           source_url: https://code.wvlegislature.gov/3-1-17/
           quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
           citation: W. Va. Code § 3-1-17(c)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://code.wvlegislature.gov/50-2-3/
+            quote: A magistrate shall have the authority to issue arrest warrants in all criminal matters, to issue warrants for search and seizure and, except in cases involving capital offenses, to set and admit to bail
+            citation: W. Va. Code § 50-2-3
+          - power: housing-court
+            relevance: 2
+            source_url: https://code.wvlegislature.gov/50-2-1/
+            quote: Magistrate courts shall have jurisdiction of all matters involving unlawful entry or detainer of real property or involving wrongful occupation of residential rental property, so long as the title to such property is not in dispute.
+            citation: W. Va. Code § 50-2-1
         pay:
           kind: salary
           amount_cents: 6325000
@@ -5782,7 +6195,15 @@ government_types:
           quote: The magistrates of such courts shall hold their offices for the term of four years unless sooner removed or retired as authorized in this article.
           citation: W. Va. Const. art. VIII, § 10
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://code.wvlegislature.gov/50-1-1/
+          quote: The term of magistrates shall be for four years and shall begin on January 1, of the year following the year of election.
+          citation: W. Va. Code § 50-1-1
         retention: null
         schedule: wv_court_magistrate
         track_set: wv_court_nonpartisan
@@ -5791,7 +6212,17 @@ government_types:
           source_url: https://code.wvlegislature.gov/3-1-17/
           quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
           citation: W. Va. Code § 3-1-17(c)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://code.wvlegislature.gov/50-2-3/
+            quote: A magistrate shall have the authority to issue arrest warrants in all criminal matters, to issue warrants for search and seizure and, except in cases involving capital offenses, to set and admit to bail
+            citation: W. Va. Code § 50-2-3
+          - power: housing-court
+            relevance: 2
+            source_url: https://code.wvlegislature.gov/50-2-1/
+            quote: Magistrate courts shall have jurisdiction of all matters involving unlawful entry or detainer of real property or involving wrongful occupation of residential rental property, so long as the title to such property is not in dispute.
+            citation: W. Va. Code § 50-2-1
         pay:
           kind: salary
           amount_cents: 6325000
@@ -5855,7 +6286,15 @@ government_types:
           quote: The magistrates of such courts shall hold their offices for the term of four years unless sooner removed or retired as authorized in this article.
           citation: W. Va. Const. art. VIII, § 10
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://code.wvlegislature.gov/50-1-1/
+          quote: The term of magistrates shall be for four years and shall begin on January 1, of the year following the year of election.
+          citation: W. Va. Code § 50-1-1
         retention: null
         schedule: wv_court_magistrate
         track_set: wv_court_nonpartisan
@@ -5864,7 +6303,17 @@ government_types:
           source_url: https://code.wvlegislature.gov/3-1-17/
           quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
           citation: W. Va. Code § 3-1-17(c)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://code.wvlegislature.gov/50-2-3/
+            quote: A magistrate shall have the authority to issue arrest warrants in all criminal matters, to issue warrants for search and seizure and, except in cases involving capital offenses, to set and admit to bail
+            citation: W. Va. Code § 50-2-3
+          - power: housing-court
+            relevance: 2
+            source_url: https://code.wvlegislature.gov/50-2-1/
+            quote: Magistrate courts shall have jurisdiction of all matters involving unlawful entry or detainer of real property or involving wrongful occupation of residential rental property, so long as the title to such property is not in dispute.
+            citation: W. Va. Code § 50-2-1
         pay:
           kind: salary
           amount_cents: 6325000
@@ -5928,7 +6377,15 @@ government_types:
           quote: The magistrates of such courts shall hold their offices for the term of four years unless sooner removed or retired as authorized in this article.
           citation: W. Va. Const. art. VIII, § 10
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://code.wvlegislature.gov/50-1-1/
+          quote: The term of magistrates shall be for four years and shall begin on January 1, of the year following the year of election.
+          citation: W. Va. Code § 50-1-1
         retention: null
         schedule: wv_court_magistrate
         track_set: wv_court_nonpartisan
@@ -5937,7 +6394,17 @@ government_types:
           source_url: https://code.wvlegislature.gov/3-1-17/
           quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
           citation: W. Va. Code § 3-1-17(c)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://code.wvlegislature.gov/50-2-3/
+            quote: A magistrate shall have the authority to issue arrest warrants in all criminal matters, to issue warrants for search and seizure and, except in cases involving capital offenses, to set and admit to bail
+            citation: W. Va. Code § 50-2-3
+          - power: housing-court
+            relevance: 2
+            source_url: https://code.wvlegislature.gov/50-2-1/
+            quote: Magistrate courts shall have jurisdiction of all matters involving unlawful entry or detainer of real property or involving wrongful occupation of residential rental property, so long as the title to such property is not in dispute.
+            citation: W. Va. Code § 50-2-1
         pay:
           kind: salary
           amount_cents: 6325000
@@ -6001,7 +6468,15 @@ government_types:
           quote: The magistrates of such courts shall hold their offices for the term of four years unless sooner removed or retired as authorized in this article.
           citation: W. Va. Const. art. VIII, § 10
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://code.wvlegislature.gov/50-1-1/
+          quote: The term of magistrates shall be for four years and shall begin on January 1, of the year following the year of election.
+          citation: W. Va. Code § 50-1-1
         retention: null
         schedule: wv_court_magistrate
         track_set: wv_court_nonpartisan
@@ -6010,7 +6485,17 @@ government_types:
           source_url: https://code.wvlegislature.gov/3-1-17/
           quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
           citation: W. Va. Code § 3-1-17(c)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://code.wvlegislature.gov/50-2-3/
+            quote: A magistrate shall have the authority to issue arrest warrants in all criminal matters, to issue warrants for search and seizure and, except in cases involving capital offenses, to set and admit to bail
+            citation: W. Va. Code § 50-2-3
+          - power: housing-court
+            relevance: 2
+            source_url: https://code.wvlegislature.gov/50-2-1/
+            quote: Magistrate courts shall have jurisdiction of all matters involving unlawful entry or detainer of real property or involving wrongful occupation of residential rental property, so long as the title to such property is not in dispute.
+            citation: W. Va. Code § 50-2-1
         pay:
           kind: salary
           amount_cents: 6325000
@@ -6074,7 +6559,15 @@ government_types:
           quote: The magistrates of such courts shall hold their offices for the term of four years unless sooner removed or retired as authorized in this article.
           citation: W. Va. Const. art. VIII, § 10
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://code.wvlegislature.gov/50-1-1/
+          quote: The term of magistrates shall be for four years and shall begin on January 1, of the year following the year of election.
+          citation: W. Va. Code § 50-1-1
         retention: null
         schedule: wv_court_magistrate
         track_set: wv_court_nonpartisan
@@ -6083,7 +6576,17 @@ government_types:
           source_url: https://code.wvlegislature.gov/3-1-17/
           quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
           citation: W. Va. Code § 3-1-17(c)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://code.wvlegislature.gov/50-2-3/
+            quote: A magistrate shall have the authority to issue arrest warrants in all criminal matters, to issue warrants for search and seizure and, except in cases involving capital offenses, to set and admit to bail
+            citation: W. Va. Code § 50-2-3
+          - power: housing-court
+            relevance: 2
+            source_url: https://code.wvlegislature.gov/50-2-1/
+            quote: Magistrate courts shall have jurisdiction of all matters involving unlawful entry or detainer of real property or involving wrongful occupation of residential rental property, so long as the title to such property is not in dispute.
+            citation: W. Va. Code § 50-2-1
         pay:
           kind: salary
           amount_cents: 6325000
@@ -6147,7 +6650,15 @@ government_types:
           quote: The magistrates of such courts shall hold their offices for the term of four years unless sooner removed or retired as authorized in this article.
           citation: W. Va. Const. art. VIII, § 10
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://code.wvlegislature.gov/50-1-1/
+          quote: The term of magistrates shall be for four years and shall begin on January 1, of the year following the year of election.
+          citation: W. Va. Code § 50-1-1
         retention: null
         schedule: wv_court_magistrate
         track_set: wv_court_nonpartisan
@@ -6156,7 +6667,17 @@ government_types:
           source_url: https://code.wvlegislature.gov/3-1-17/
           quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
           citation: W. Va. Code § 3-1-17(c)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://code.wvlegislature.gov/50-2-3/
+            quote: A magistrate shall have the authority to issue arrest warrants in all criminal matters, to issue warrants for search and seizure and, except in cases involving capital offenses, to set and admit to bail
+            citation: W. Va. Code § 50-2-3
+          - power: housing-court
+            relevance: 2
+            source_url: https://code.wvlegislature.gov/50-2-1/
+            quote: Magistrate courts shall have jurisdiction of all matters involving unlawful entry or detainer of real property or involving wrongful occupation of residential rental property, so long as the title to such property is not in dispute.
+            citation: W. Va. Code § 50-2-1
         pay:
           kind: salary
           amount_cents: 6325000
@@ -6220,7 +6741,15 @@ government_types:
           quote: The magistrates of such courts shall hold their offices for the term of four years unless sooner removed or retired as authorized in this article.
           citation: W. Va. Const. art. VIII, § 10
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://code.wvlegislature.gov/50-1-1/
+          quote: The term of magistrates shall be for four years and shall begin on January 1, of the year following the year of election.
+          citation: W. Va. Code § 50-1-1
         retention: null
         schedule: wv_court_magistrate
         track_set: wv_court_nonpartisan
@@ -6229,7 +6758,17 @@ government_types:
           source_url: https://code.wvlegislature.gov/3-1-17/
           quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
           citation: W. Va. Code § 3-1-17(c)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://code.wvlegislature.gov/50-2-3/
+            quote: A magistrate shall have the authority to issue arrest warrants in all criminal matters, to issue warrants for search and seizure and, except in cases involving capital offenses, to set and admit to bail
+            citation: W. Va. Code § 50-2-3
+          - power: housing-court
+            relevance: 2
+            source_url: https://code.wvlegislature.gov/50-2-1/
+            quote: Magistrate courts shall have jurisdiction of all matters involving unlawful entry or detainer of real property or involving wrongful occupation of residential rental property, so long as the title to such property is not in dispute.
+            citation: W. Va. Code § 50-2-1
         pay:
           kind: salary
           amount_cents: 6325000
@@ -6293,7 +6832,15 @@ government_types:
           quote: The magistrates of such courts shall hold their offices for the term of four years unless sooner removed or retired as authorized in this article.
           citation: W. Va. Const. art. VIII, § 10
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://code.wvlegislature.gov/50-1-1/
+          quote: The term of magistrates shall be for four years and shall begin on January 1, of the year following the year of election.
+          citation: W. Va. Code § 50-1-1
         retention: null
         schedule: wv_court_magistrate
         track_set: wv_court_nonpartisan
@@ -6302,7 +6849,17 @@ government_types:
           source_url: https://code.wvlegislature.gov/3-1-17/
           quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
           citation: W. Va. Code § 3-1-17(c)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://code.wvlegislature.gov/50-2-3/
+            quote: A magistrate shall have the authority to issue arrest warrants in all criminal matters, to issue warrants for search and seizure and, except in cases involving capital offenses, to set and admit to bail
+            citation: W. Va. Code § 50-2-3
+          - power: housing-court
+            relevance: 2
+            source_url: https://code.wvlegislature.gov/50-2-1/
+            quote: Magistrate courts shall have jurisdiction of all matters involving unlawful entry or detainer of real property or involving wrongful occupation of residential rental property, so long as the title to such property is not in dispute.
+            citation: W. Va. Code § 50-2-1
         pay:
           kind: salary
           amount_cents: 6325000
@@ -6366,7 +6923,15 @@ government_types:
           quote: The magistrates of such courts shall hold their offices for the term of four years unless sooner removed or retired as authorized in this article.
           citation: W. Va. Const. art. VIII, § 10
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://code.wvlegislature.gov/50-1-1/
+          quote: The term of magistrates shall be for four years and shall begin on January 1, of the year following the year of election.
+          citation: W. Va. Code § 50-1-1
         retention: null
         schedule: wv_court_magistrate
         track_set: wv_court_nonpartisan
@@ -6375,7 +6940,17 @@ government_types:
           source_url: https://code.wvlegislature.gov/3-1-17/
           quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
           citation: W. Va. Code § 3-1-17(c)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://code.wvlegislature.gov/50-2-3/
+            quote: A magistrate shall have the authority to issue arrest warrants in all criminal matters, to issue warrants for search and seizure and, except in cases involving capital offenses, to set and admit to bail
+            citation: W. Va. Code § 50-2-3
+          - power: housing-court
+            relevance: 2
+            source_url: https://code.wvlegislature.gov/50-2-1/
+            quote: Magistrate courts shall have jurisdiction of all matters involving unlawful entry or detainer of real property or involving wrongful occupation of residential rental property, so long as the title to such property is not in dispute.
+            citation: W. Va. Code § 50-2-1
         pay:
           kind: salary
           amount_cents: 6325000
@@ -6439,7 +7014,15 @@ government_types:
           quote: The magistrates of such courts shall hold their offices for the term of four years unless sooner removed or retired as authorized in this article.
           citation: W. Va. Const. art. VIII, § 10
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://code.wvlegislature.gov/50-1-1/
+          quote: The term of magistrates shall be for four years and shall begin on January 1, of the year following the year of election.
+          citation: W. Va. Code § 50-1-1
         retention: null
         schedule: wv_court_magistrate
         track_set: wv_court_nonpartisan
@@ -6448,7 +7031,17 @@ government_types:
           source_url: https://code.wvlegislature.gov/3-1-17/
           quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
           citation: W. Va. Code § 3-1-17(c)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://code.wvlegislature.gov/50-2-3/
+            quote: A magistrate shall have the authority to issue arrest warrants in all criminal matters, to issue warrants for search and seizure and, except in cases involving capital offenses, to set and admit to bail
+            citation: W. Va. Code § 50-2-3
+          - power: housing-court
+            relevance: 2
+            source_url: https://code.wvlegislature.gov/50-2-1/
+            quote: Magistrate courts shall have jurisdiction of all matters involving unlawful entry or detainer of real property or involving wrongful occupation of residential rental property, so long as the title to such property is not in dispute.
+            citation: W. Va. Code § 50-2-1
         pay:
           kind: salary
           amount_cents: 6325000
@@ -6512,7 +7105,15 @@ government_types:
           quote: The magistrates of such courts shall hold their offices for the term of four years unless sooner removed or retired as authorized in this article.
           citation: W. Va. Const. art. VIII, § 10
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://code.wvlegislature.gov/50-1-1/
+          quote: The term of magistrates shall be for four years and shall begin on January 1, of the year following the year of election.
+          citation: W. Va. Code § 50-1-1
         retention: null
         schedule: wv_court_magistrate
         track_set: wv_court_nonpartisan
@@ -6521,7 +7122,17 @@ government_types:
           source_url: https://code.wvlegislature.gov/3-1-17/
           quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
           citation: W. Va. Code § 3-1-17(c)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://code.wvlegislature.gov/50-2-3/
+            quote: A magistrate shall have the authority to issue arrest warrants in all criminal matters, to issue warrants for search and seizure and, except in cases involving capital offenses, to set and admit to bail
+            citation: W. Va. Code § 50-2-3
+          - power: housing-court
+            relevance: 2
+            source_url: https://code.wvlegislature.gov/50-2-1/
+            quote: Magistrate courts shall have jurisdiction of all matters involving unlawful entry or detainer of real property or involving wrongful occupation of residential rental property, so long as the title to such property is not in dispute.
+            citation: W. Va. Code § 50-2-1
         pay:
           kind: salary
           amount_cents: 6325000
@@ -6585,7 +7196,15 @@ government_types:
           quote: The magistrates of such courts shall hold their offices for the term of four years unless sooner removed or retired as authorized in this article.
           citation: W. Va. Const. art. VIII, § 10
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://code.wvlegislature.gov/50-1-1/
+          quote: The term of magistrates shall be for four years and shall begin on January 1, of the year following the year of election.
+          citation: W. Va. Code § 50-1-1
         retention: null
         schedule: wv_court_magistrate
         track_set: wv_court_nonpartisan
@@ -6594,7 +7213,17 @@ government_types:
           source_url: https://code.wvlegislature.gov/3-1-17/
           quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
           citation: W. Va. Code § 3-1-17(c)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://code.wvlegislature.gov/50-2-3/
+            quote: A magistrate shall have the authority to issue arrest warrants in all criminal matters, to issue warrants for search and seizure and, except in cases involving capital offenses, to set and admit to bail
+            citation: W. Va. Code § 50-2-3
+          - power: housing-court
+            relevance: 2
+            source_url: https://code.wvlegislature.gov/50-2-1/
+            quote: Magistrate courts shall have jurisdiction of all matters involving unlawful entry or detainer of real property or involving wrongful occupation of residential rental property, so long as the title to such property is not in dispute.
+            citation: W. Va. Code § 50-2-1
         pay:
           kind: salary
           amount_cents: 6325000
@@ -6658,7 +7287,15 @@ government_types:
           quote: The magistrates of such courts shall hold their offices for the term of four years unless sooner removed or retired as authorized in this article.
           citation: W. Va. Const. art. VIII, § 10
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://code.wvlegislature.gov/50-1-1/
+          quote: The term of magistrates shall be for four years and shall begin on January 1, of the year following the year of election.
+          citation: W. Va. Code § 50-1-1
         retention: null
         schedule: wv_court_magistrate
         track_set: wv_court_nonpartisan
@@ -6667,7 +7304,17 @@ government_types:
           source_url: https://code.wvlegislature.gov/3-1-17/
           quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
           citation: W. Va. Code § 3-1-17(c)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://code.wvlegislature.gov/50-2-3/
+            quote: A magistrate shall have the authority to issue arrest warrants in all criminal matters, to issue warrants for search and seizure and, except in cases involving capital offenses, to set and admit to bail
+            citation: W. Va. Code § 50-2-3
+          - power: housing-court
+            relevance: 2
+            source_url: https://code.wvlegislature.gov/50-2-1/
+            quote: Magistrate courts shall have jurisdiction of all matters involving unlawful entry or detainer of real property or involving wrongful occupation of residential rental property, so long as the title to such property is not in dispute.
+            citation: W. Va. Code § 50-2-1
         pay:
           kind: salary
           amount_cents: 6325000
@@ -6731,7 +7378,15 @@ government_types:
           quote: The magistrates of such courts shall hold their offices for the term of four years unless sooner removed or retired as authorized in this article.
           citation: W. Va. Const. art. VIII, § 10
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://code.wvlegislature.gov/50-1-1/
+          quote: The term of magistrates shall be for four years and shall begin on January 1, of the year following the year of election.
+          citation: W. Va. Code § 50-1-1
         retention: null
         schedule: wv_court_magistrate
         track_set: wv_court_nonpartisan
@@ -6740,7 +7395,17 @@ government_types:
           source_url: https://code.wvlegislature.gov/3-1-17/
           quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
           citation: W. Va. Code § 3-1-17(c)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://code.wvlegislature.gov/50-2-3/
+            quote: A magistrate shall have the authority to issue arrest warrants in all criminal matters, to issue warrants for search and seizure and, except in cases involving capital offenses, to set and admit to bail
+            citation: W. Va. Code § 50-2-3
+          - power: housing-court
+            relevance: 2
+            source_url: https://code.wvlegislature.gov/50-2-1/
+            quote: Magistrate courts shall have jurisdiction of all matters involving unlawful entry or detainer of real property or involving wrongful occupation of residential rental property, so long as the title to such property is not in dispute.
+            citation: W. Va. Code § 50-2-1
         pay:
           kind: salary
           amount_cents: 6325000
@@ -6804,7 +7469,15 @@ government_types:
           quote: The magistrates of such courts shall hold their offices for the term of four years unless sooner removed or retired as authorized in this article.
           citation: W. Va. Const. art. VIII, § 10
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://code.wvlegislature.gov/50-1-1/
+          quote: The term of magistrates shall be for four years and shall begin on January 1, of the year following the year of election.
+          citation: W. Va. Code § 50-1-1
         retention: null
         schedule: wv_court_magistrate
         track_set: wv_court_nonpartisan
@@ -6813,7 +7486,17 @@ government_types:
           source_url: https://code.wvlegislature.gov/3-1-17/
           quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
           citation: W. Va. Code § 3-1-17(c)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://code.wvlegislature.gov/50-2-3/
+            quote: A magistrate shall have the authority to issue arrest warrants in all criminal matters, to issue warrants for search and seizure and, except in cases involving capital offenses, to set and admit to bail
+            citation: W. Va. Code § 50-2-3
+          - power: housing-court
+            relevance: 2
+            source_url: https://code.wvlegislature.gov/50-2-1/
+            quote: Magistrate courts shall have jurisdiction of all matters involving unlawful entry or detainer of real property or involving wrongful occupation of residential rental property, so long as the title to such property is not in dispute.
+            citation: W. Va. Code § 50-2-1
         pay:
           kind: salary
           amount_cents: 6325000
@@ -6877,7 +7560,15 @@ government_types:
           quote: The magistrates of such courts shall hold their offices for the term of four years unless sooner removed or retired as authorized in this article.
           citation: W. Va. Const. art. VIII, § 10
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://code.wvlegislature.gov/50-1-1/
+          quote: The term of magistrates shall be for four years and shall begin on January 1, of the year following the year of election.
+          citation: W. Va. Code § 50-1-1
         retention: null
         schedule: wv_court_magistrate
         track_set: wv_court_nonpartisan
@@ -6886,7 +7577,17 @@ government_types:
           source_url: https://code.wvlegislature.gov/3-1-17/
           quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
           citation: W. Va. Code § 3-1-17(c)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://code.wvlegislature.gov/50-2-3/
+            quote: A magistrate shall have the authority to issue arrest warrants in all criminal matters, to issue warrants for search and seizure and, except in cases involving capital offenses, to set and admit to bail
+            citation: W. Va. Code § 50-2-3
+          - power: housing-court
+            relevance: 2
+            source_url: https://code.wvlegislature.gov/50-2-1/
+            quote: Magistrate courts shall have jurisdiction of all matters involving unlawful entry or detainer of real property or involving wrongful occupation of residential rental property, so long as the title to such property is not in dispute.
+            citation: W. Va. Code § 50-2-1
         pay:
           kind: salary
           amount_cents: 6325000
@@ -6950,7 +7651,15 @@ government_types:
           quote: The magistrates of such courts shall hold their offices for the term of four years unless sooner removed or retired as authorized in this article.
           citation: W. Va. Const. art. VIII, § 10
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://code.wvlegislature.gov/50-1-1/
+          quote: The term of magistrates shall be for four years and shall begin on January 1, of the year following the year of election.
+          citation: W. Va. Code § 50-1-1
         retention: null
         schedule: wv_court_magistrate
         track_set: wv_court_nonpartisan
@@ -6959,7 +7668,17 @@ government_types:
           source_url: https://code.wvlegislature.gov/3-1-17/
           quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
           citation: W. Va. Code § 3-1-17(c)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://code.wvlegislature.gov/50-2-3/
+            quote: A magistrate shall have the authority to issue arrest warrants in all criminal matters, to issue warrants for search and seizure and, except in cases involving capital offenses, to set and admit to bail
+            citation: W. Va. Code § 50-2-3
+          - power: housing-court
+            relevance: 2
+            source_url: https://code.wvlegislature.gov/50-2-1/
+            quote: Magistrate courts shall have jurisdiction of all matters involving unlawful entry or detainer of real property or involving wrongful occupation of residential rental property, so long as the title to such property is not in dispute.
+            citation: W. Va. Code § 50-2-1
         pay:
           kind: salary
           amount_cents: 6325000
@@ -7023,7 +7742,15 @@ government_types:
           quote: The magistrates of such courts shall hold their offices for the term of four years unless sooner removed or retired as authorized in this article.
           citation: W. Va. Const. art. VIII, § 10
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://code.wvlegislature.gov/50-1-1/
+          quote: The term of magistrates shall be for four years and shall begin on January 1, of the year following the year of election.
+          citation: W. Va. Code § 50-1-1
         retention: null
         schedule: wv_court_magistrate
         track_set: wv_court_nonpartisan
@@ -7032,7 +7759,17 @@ government_types:
           source_url: https://code.wvlegislature.gov/3-1-17/
           quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
           citation: W. Va. Code § 3-1-17(c)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://code.wvlegislature.gov/50-2-3/
+            quote: A magistrate shall have the authority to issue arrest warrants in all criminal matters, to issue warrants for search and seizure and, except in cases involving capital offenses, to set and admit to bail
+            citation: W. Va. Code § 50-2-3
+          - power: housing-court
+            relevance: 2
+            source_url: https://code.wvlegislature.gov/50-2-1/
+            quote: Magistrate courts shall have jurisdiction of all matters involving unlawful entry or detainer of real property or involving wrongful occupation of residential rental property, so long as the title to such property is not in dispute.
+            citation: W. Va. Code § 50-2-1
         pay:
           kind: salary
           amount_cents: 6325000
@@ -7096,7 +7833,15 @@ government_types:
           quote: The magistrates of such courts shall hold their offices for the term of four years unless sooner removed or retired as authorized in this article.
           citation: W. Va. Const. art. VIII, § 10
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://code.wvlegislature.gov/50-1-1/
+          quote: The term of magistrates shall be for four years and shall begin on January 1, of the year following the year of election.
+          citation: W. Va. Code § 50-1-1
         retention: null
         schedule: wv_court_magistrate
         track_set: wv_court_nonpartisan
@@ -7105,7 +7850,17 @@ government_types:
           source_url: https://code.wvlegislature.gov/3-1-17/
           quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
           citation: W. Va. Code § 3-1-17(c)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://code.wvlegislature.gov/50-2-3/
+            quote: A magistrate shall have the authority to issue arrest warrants in all criminal matters, to issue warrants for search and seizure and, except in cases involving capital offenses, to set and admit to bail
+            citation: W. Va. Code § 50-2-3
+          - power: housing-court
+            relevance: 2
+            source_url: https://code.wvlegislature.gov/50-2-1/
+            quote: Magistrate courts shall have jurisdiction of all matters involving unlawful entry or detainer of real property or involving wrongful occupation of residential rental property, so long as the title to such property is not in dispute.
+            citation: W. Va. Code § 50-2-1
         pay:
           kind: salary
           amount_cents: 6325000
@@ -7169,7 +7924,15 @@ government_types:
           quote: The magistrates of such courts shall hold their offices for the term of four years unless sooner removed or retired as authorized in this article.
           citation: W. Va. Const. art. VIII, § 10
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://code.wvlegislature.gov/50-1-1/
+          quote: The term of magistrates shall be for four years and shall begin on January 1, of the year following the year of election.
+          citation: W. Va. Code § 50-1-1
         retention: null
         schedule: wv_court_magistrate
         track_set: wv_court_nonpartisan
@@ -7178,7 +7941,17 @@ government_types:
           source_url: https://code.wvlegislature.gov/3-1-17/
           quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
           citation: W. Va. Code § 3-1-17(c)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://code.wvlegislature.gov/50-2-3/
+            quote: A magistrate shall have the authority to issue arrest warrants in all criminal matters, to issue warrants for search and seizure and, except in cases involving capital offenses, to set and admit to bail
+            citation: W. Va. Code § 50-2-3
+          - power: housing-court
+            relevance: 2
+            source_url: https://code.wvlegislature.gov/50-2-1/
+            quote: Magistrate courts shall have jurisdiction of all matters involving unlawful entry or detainer of real property or involving wrongful occupation of residential rental property, so long as the title to such property is not in dispute.
+            citation: W. Va. Code § 50-2-1
         pay:
           kind: salary
           amount_cents: 6325000
@@ -7242,7 +8015,15 @@ government_types:
           quote: The magistrates of such courts shall hold their offices for the term of four years unless sooner removed or retired as authorized in this article.
           citation: W. Va. Const. art. VIII, § 10
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://code.wvlegislature.gov/50-1-1/
+          quote: The term of magistrates shall be for four years and shall begin on January 1, of the year following the year of election.
+          citation: W. Va. Code § 50-1-1
         retention: null
         schedule: wv_court_magistrate
         track_set: wv_court_nonpartisan
@@ -7251,7 +8032,17 @@ government_types:
           source_url: https://code.wvlegislature.gov/3-1-17/
           quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
           citation: W. Va. Code § 3-1-17(c)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://code.wvlegislature.gov/50-2-3/
+            quote: A magistrate shall have the authority to issue arrest warrants in all criminal matters, to issue warrants for search and seizure and, except in cases involving capital offenses, to set and admit to bail
+            citation: W. Va. Code § 50-2-3
+          - power: housing-court
+            relevance: 2
+            source_url: https://code.wvlegislature.gov/50-2-1/
+            quote: Magistrate courts shall have jurisdiction of all matters involving unlawful entry or detainer of real property or involving wrongful occupation of residential rental property, so long as the title to such property is not in dispute.
+            citation: W. Va. Code § 50-2-1
         pay:
           kind: salary
           amount_cents: 6325000
@@ -7315,7 +8106,15 @@ government_types:
           quote: The magistrates of such courts shall hold their offices for the term of four years unless sooner removed or retired as authorized in this article.
           citation: W. Va. Const. art. VIII, § 10
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://code.wvlegislature.gov/50-1-1/
+          quote: The term of magistrates shall be for four years and shall begin on January 1, of the year following the year of election.
+          citation: W. Va. Code § 50-1-1
         retention: null
         schedule: wv_court_magistrate
         track_set: wv_court_nonpartisan
@@ -7324,7 +8123,17 @@ government_types:
           source_url: https://code.wvlegislature.gov/3-1-17/
           quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
           citation: W. Va. Code § 3-1-17(c)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://code.wvlegislature.gov/50-2-3/
+            quote: A magistrate shall have the authority to issue arrest warrants in all criminal matters, to issue warrants for search and seizure and, except in cases involving capital offenses, to set and admit to bail
+            citation: W. Va. Code § 50-2-3
+          - power: housing-court
+            relevance: 2
+            source_url: https://code.wvlegislature.gov/50-2-1/
+            quote: Magistrate courts shall have jurisdiction of all matters involving unlawful entry or detainer of real property or involving wrongful occupation of residential rental property, so long as the title to such property is not in dispute.
+            citation: W. Va. Code § 50-2-1
         pay:
           kind: salary
           amount_cents: 6325000
@@ -7388,7 +8197,15 @@ government_types:
           quote: The magistrates of such courts shall hold their offices for the term of four years unless sooner removed or retired as authorized in this article.
           citation: W. Va. Const. art. VIII, § 10
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://code.wvlegislature.gov/50-1-1/
+          quote: The term of magistrates shall be for four years and shall begin on January 1, of the year following the year of election.
+          citation: W. Va. Code § 50-1-1
         retention: null
         schedule: wv_court_magistrate
         track_set: wv_court_nonpartisan
@@ -7397,7 +8214,17 @@ government_types:
           source_url: https://code.wvlegislature.gov/3-1-17/
           quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
           citation: W. Va. Code § 3-1-17(c)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://code.wvlegislature.gov/50-2-3/
+            quote: A magistrate shall have the authority to issue arrest warrants in all criminal matters, to issue warrants for search and seizure and, except in cases involving capital offenses, to set and admit to bail
+            citation: W. Va. Code § 50-2-3
+          - power: housing-court
+            relevance: 2
+            source_url: https://code.wvlegislature.gov/50-2-1/
+            quote: Magistrate courts shall have jurisdiction of all matters involving unlawful entry or detainer of real property or involving wrongful occupation of residential rental property, so long as the title to such property is not in dispute.
+            citation: W. Va. Code § 50-2-1
         pay:
           kind: salary
           amount_cents: 6325000
@@ -7461,7 +8288,15 @@ government_types:
           quote: The magistrates of such courts shall hold their offices for the term of four years unless sooner removed or retired as authorized in this article.
           citation: W. Va. Const. art. VIII, § 10
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://code.wvlegislature.gov/50-1-1/
+          quote: The term of magistrates shall be for four years and shall begin on January 1, of the year following the year of election.
+          citation: W. Va. Code § 50-1-1
         retention: null
         schedule: wv_court_magistrate
         track_set: wv_court_nonpartisan
@@ -7470,7 +8305,17 @@ government_types:
           source_url: https://code.wvlegislature.gov/3-1-17/
           quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
           citation: W. Va. Code § 3-1-17(c)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://code.wvlegislature.gov/50-2-3/
+            quote: A magistrate shall have the authority to issue arrest warrants in all criminal matters, to issue warrants for search and seizure and, except in cases involving capital offenses, to set and admit to bail
+            citation: W. Va. Code § 50-2-3
+          - power: housing-court
+            relevance: 2
+            source_url: https://code.wvlegislature.gov/50-2-1/
+            quote: Magistrate courts shall have jurisdiction of all matters involving unlawful entry or detainer of real property or involving wrongful occupation of residential rental property, so long as the title to such property is not in dispute.
+            citation: W. Va. Code § 50-2-1
         pay:
           kind: salary
           amount_cents: 6325000
@@ -7534,7 +8379,15 @@ government_types:
           quote: The magistrates of such courts shall hold their offices for the term of four years unless sooner removed or retired as authorized in this article.
           citation: W. Va. Const. art. VIII, § 10
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://code.wvlegislature.gov/50-1-1/
+          quote: The term of magistrates shall be for four years and shall begin on January 1, of the year following the year of election.
+          citation: W. Va. Code § 50-1-1
         retention: null
         schedule: wv_court_magistrate
         track_set: wv_court_nonpartisan
@@ -7543,7 +8396,17 @@ government_types:
           source_url: https://code.wvlegislature.gov/3-1-17/
           quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
           citation: W. Va. Code § 3-1-17(c)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://code.wvlegislature.gov/50-2-3/
+            quote: A magistrate shall have the authority to issue arrest warrants in all criminal matters, to issue warrants for search and seizure and, except in cases involving capital offenses, to set and admit to bail
+            citation: W. Va. Code § 50-2-3
+          - power: housing-court
+            relevance: 2
+            source_url: https://code.wvlegislature.gov/50-2-1/
+            quote: Magistrate courts shall have jurisdiction of all matters involving unlawful entry or detainer of real property or involving wrongful occupation of residential rental property, so long as the title to such property is not in dispute.
+            citation: W. Va. Code § 50-2-1
         pay:
           kind: salary
           amount_cents: 6325000
@@ -7607,7 +8470,15 @@ government_types:
           quote: The magistrates of such courts shall hold their offices for the term of four years unless sooner removed or retired as authorized in this article.
           citation: W. Va. Const. art. VIII, § 10
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://code.wvlegislature.gov/50-1-1/
+          quote: The term of magistrates shall be for four years and shall begin on January 1, of the year following the year of election.
+          citation: W. Va. Code § 50-1-1
         retention: null
         schedule: wv_court_magistrate
         track_set: wv_court_nonpartisan
@@ -7616,7 +8487,17 @@ government_types:
           source_url: https://code.wvlegislature.gov/3-1-17/
           quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
           citation: W. Va. Code § 3-1-17(c)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://code.wvlegislature.gov/50-2-3/
+            quote: A magistrate shall have the authority to issue arrest warrants in all criminal matters, to issue warrants for search and seizure and, except in cases involving capital offenses, to set and admit to bail
+            citation: W. Va. Code § 50-2-3
+          - power: housing-court
+            relevance: 2
+            source_url: https://code.wvlegislature.gov/50-2-1/
+            quote: Magistrate courts shall have jurisdiction of all matters involving unlawful entry or detainer of real property or involving wrongful occupation of residential rental property, so long as the title to such property is not in dispute.
+            citation: W. Va. Code § 50-2-1
         pay:
           kind: salary
           amount_cents: 6325000
@@ -7680,7 +8561,15 @@ government_types:
           quote: The magistrates of such courts shall hold their offices for the term of four years unless sooner removed or retired as authorized in this article.
           citation: W. Va. Const. art. VIII, § 10
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://code.wvlegislature.gov/50-1-1/
+          quote: The term of magistrates shall be for four years and shall begin on January 1, of the year following the year of election.
+          citation: W. Va. Code § 50-1-1
         retention: null
         schedule: wv_court_magistrate
         track_set: wv_court_nonpartisan
@@ -7689,7 +8578,17 @@ government_types:
           source_url: https://code.wvlegislature.gov/3-1-17/
           quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
           citation: W. Va. Code § 3-1-17(c)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://code.wvlegislature.gov/50-2-3/
+            quote: A magistrate shall have the authority to issue arrest warrants in all criminal matters, to issue warrants for search and seizure and, except in cases involving capital offenses, to set and admit to bail
+            citation: W. Va. Code § 50-2-3
+          - power: housing-court
+            relevance: 2
+            source_url: https://code.wvlegislature.gov/50-2-1/
+            quote: Magistrate courts shall have jurisdiction of all matters involving unlawful entry or detainer of real property or involving wrongful occupation of residential rental property, so long as the title to such property is not in dispute.
+            citation: W. Va. Code § 50-2-1
         pay:
           kind: salary
           amount_cents: 6325000
@@ -7753,7 +8652,15 @@ government_types:
           quote: The magistrates of such courts shall hold their offices for the term of four years unless sooner removed or retired as authorized in this article.
           citation: W. Va. Const. art. VIII, § 10
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://code.wvlegislature.gov/50-1-1/
+          quote: The term of magistrates shall be for four years and shall begin on January 1, of the year following the year of election.
+          citation: W. Va. Code § 50-1-1
         retention: null
         schedule: wv_court_magistrate
         track_set: wv_court_nonpartisan
@@ -7762,7 +8669,17 @@ government_types:
           source_url: https://code.wvlegislature.gov/3-1-17/
           quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
           citation: W. Va. Code § 3-1-17(c)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://code.wvlegislature.gov/50-2-3/
+            quote: A magistrate shall have the authority to issue arrest warrants in all criminal matters, to issue warrants for search and seizure and, except in cases involving capital offenses, to set and admit to bail
+            citation: W. Va. Code § 50-2-3
+          - power: housing-court
+            relevance: 2
+            source_url: https://code.wvlegislature.gov/50-2-1/
+            quote: Magistrate courts shall have jurisdiction of all matters involving unlawful entry or detainer of real property or involving wrongful occupation of residential rental property, so long as the title to such property is not in dispute.
+            citation: W. Va. Code § 50-2-1
         pay:
           kind: salary
           amount_cents: 6325000
@@ -7826,7 +8743,15 @@ government_types:
           quote: The magistrates of such courts shall hold their offices for the term of four years unless sooner removed or retired as authorized in this article.
           citation: W. Va. Const. art. VIII, § 10
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://code.wvlegislature.gov/50-1-1/
+          quote: The term of magistrates shall be for four years and shall begin on January 1, of the year following the year of election.
+          citation: W. Va. Code § 50-1-1
         retention: null
         schedule: wv_court_magistrate
         track_set: wv_court_nonpartisan
@@ -7835,7 +8760,17 @@ government_types:
           source_url: https://code.wvlegislature.gov/3-1-17/
           quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
           citation: W. Va. Code § 3-1-17(c)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://code.wvlegislature.gov/50-2-3/
+            quote: A magistrate shall have the authority to issue arrest warrants in all criminal matters, to issue warrants for search and seizure and, except in cases involving capital offenses, to set and admit to bail
+            citation: W. Va. Code § 50-2-3
+          - power: housing-court
+            relevance: 2
+            source_url: https://code.wvlegislature.gov/50-2-1/
+            quote: Magistrate courts shall have jurisdiction of all matters involving unlawful entry or detainer of real property or involving wrongful occupation of residential rental property, so long as the title to such property is not in dispute.
+            citation: W. Va. Code § 50-2-1
         pay:
           kind: salary
           amount_cents: 6325000
@@ -7899,7 +8834,15 @@ government_types:
           quote: The magistrates of such courts shall hold their offices for the term of four years unless sooner removed or retired as authorized in this article.
           citation: W. Va. Const. art. VIII, § 10
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://code.wvlegislature.gov/50-1-1/
+          quote: The term of magistrates shall be for four years and shall begin on January 1, of the year following the year of election.
+          citation: W. Va. Code § 50-1-1
         retention: null
         schedule: wv_court_magistrate
         track_set: wv_court_nonpartisan
@@ -7908,7 +8851,17 @@ government_types:
           source_url: https://code.wvlegislature.gov/3-1-17/
           quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
           citation: W. Va. Code § 3-1-17(c)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://code.wvlegislature.gov/50-2-3/
+            quote: A magistrate shall have the authority to issue arrest warrants in all criminal matters, to issue warrants for search and seizure and, except in cases involving capital offenses, to set and admit to bail
+            citation: W. Va. Code § 50-2-3
+          - power: housing-court
+            relevance: 2
+            source_url: https://code.wvlegislature.gov/50-2-1/
+            quote: Magistrate courts shall have jurisdiction of all matters involving unlawful entry or detainer of real property or involving wrongful occupation of residential rental property, so long as the title to such property is not in dispute.
+            citation: W. Va. Code § 50-2-1
         pay:
           kind: salary
           amount_cents: 6325000
@@ -7972,7 +8925,15 @@ government_types:
           quote: The magistrates of such courts shall hold their offices for the term of four years unless sooner removed or retired as authorized in this article.
           citation: W. Va. Const. art. VIII, § 10
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://code.wvlegislature.gov/50-1-1/
+          quote: The term of magistrates shall be for four years and shall begin on January 1, of the year following the year of election.
+          citation: W. Va. Code § 50-1-1
         retention: null
         schedule: wv_court_magistrate
         track_set: wv_court_nonpartisan
@@ -7981,7 +8942,17 @@ government_types:
           source_url: https://code.wvlegislature.gov/3-1-17/
           quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
           citation: W. Va. Code § 3-1-17(c)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://code.wvlegislature.gov/50-2-3/
+            quote: A magistrate shall have the authority to issue arrest warrants in all criminal matters, to issue warrants for search and seizure and, except in cases involving capital offenses, to set and admit to bail
+            citation: W. Va. Code § 50-2-3
+          - power: housing-court
+            relevance: 2
+            source_url: https://code.wvlegislature.gov/50-2-1/
+            quote: Magistrate courts shall have jurisdiction of all matters involving unlawful entry or detainer of real property or involving wrongful occupation of residential rental property, so long as the title to such property is not in dispute.
+            citation: W. Va. Code § 50-2-1
         pay:
           kind: salary
           amount_cents: 6325000
@@ -8045,7 +9016,15 @@ government_types:
           quote: The magistrates of such courts shall hold their offices for the term of four years unless sooner removed or retired as authorized in this article.
           citation: W. Va. Const. art. VIII, § 10
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://code.wvlegislature.gov/50-1-1/
+          quote: The term of magistrates shall be for four years and shall begin on January 1, of the year following the year of election.
+          citation: W. Va. Code § 50-1-1
         retention: null
         schedule: wv_court_magistrate
         track_set: wv_court_nonpartisan
@@ -8054,7 +9033,17 @@ government_types:
           source_url: https://code.wvlegislature.gov/3-1-17/
           quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
           citation: W. Va. Code § 3-1-17(c)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://code.wvlegislature.gov/50-2-3/
+            quote: A magistrate shall have the authority to issue arrest warrants in all criminal matters, to issue warrants for search and seizure and, except in cases involving capital offenses, to set and admit to bail
+            citation: W. Va. Code § 50-2-3
+          - power: housing-court
+            relevance: 2
+            source_url: https://code.wvlegislature.gov/50-2-1/
+            quote: Magistrate courts shall have jurisdiction of all matters involving unlawful entry or detainer of real property or involving wrongful occupation of residential rental property, so long as the title to such property is not in dispute.
+            citation: W. Va. Code § 50-2-1
         pay:
           kind: salary
           amount_cents: 6325000
@@ -8118,7 +9107,15 @@ government_types:
           quote: The magistrates of such courts shall hold their offices for the term of four years unless sooner removed or retired as authorized in this article.
           citation: W. Va. Const. art. VIII, § 10
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://code.wvlegislature.gov/50-1-1/
+          quote: The term of magistrates shall be for four years and shall begin on January 1, of the year following the year of election.
+          citation: W. Va. Code § 50-1-1
         retention: null
         schedule: wv_court_magistrate
         track_set: wv_court_nonpartisan
@@ -8127,7 +9124,17 @@ government_types:
           source_url: https://code.wvlegislature.gov/3-1-17/
           quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
           citation: W. Va. Code § 3-1-17(c)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://code.wvlegislature.gov/50-2-3/
+            quote: A magistrate shall have the authority to issue arrest warrants in all criminal matters, to issue warrants for search and seizure and, except in cases involving capital offenses, to set and admit to bail
+            citation: W. Va. Code § 50-2-3
+          - power: housing-court
+            relevance: 2
+            source_url: https://code.wvlegislature.gov/50-2-1/
+            quote: Magistrate courts shall have jurisdiction of all matters involving unlawful entry or detainer of real property or involving wrongful occupation of residential rental property, so long as the title to such property is not in dispute.
+            citation: W. Va. Code § 50-2-1
         pay:
           kind: salary
           amount_cents: 6325000
@@ -8191,7 +9198,15 @@ government_types:
           quote: The magistrates of such courts shall hold their offices for the term of four years unless sooner removed or retired as authorized in this article.
           citation: W. Va. Const. art. VIII, § 10
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://code.wvlegislature.gov/50-1-1/
+          quote: The term of magistrates shall be for four years and shall begin on January 1, of the year following the year of election.
+          citation: W. Va. Code § 50-1-1
         retention: null
         schedule: wv_court_magistrate
         track_set: wv_court_nonpartisan
@@ -8200,7 +9215,17 @@ government_types:
           source_url: https://code.wvlegislature.gov/3-1-17/
           quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
           citation: W. Va. Code § 3-1-17(c)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://code.wvlegislature.gov/50-2-3/
+            quote: A magistrate shall have the authority to issue arrest warrants in all criminal matters, to issue warrants for search and seizure and, except in cases involving capital offenses, to set and admit to bail
+            citation: W. Va. Code § 50-2-3
+          - power: housing-court
+            relevance: 2
+            source_url: https://code.wvlegislature.gov/50-2-1/
+            quote: Magistrate courts shall have jurisdiction of all matters involving unlawful entry or detainer of real property or involving wrongful occupation of residential rental property, so long as the title to such property is not in dispute.
+            citation: W. Va. Code § 50-2-1
         pay:
           kind: salary
           amount_cents: 6325000
@@ -8264,7 +9289,15 @@ government_types:
           quote: The magistrates of such courts shall hold their offices for the term of four years unless sooner removed or retired as authorized in this article.
           citation: W. Va. Const. art. VIII, § 10
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://code.wvlegislature.gov/50-1-1/
+          quote: The term of magistrates shall be for four years and shall begin on January 1, of the year following the year of election.
+          citation: W. Va. Code § 50-1-1
         retention: null
         schedule: wv_court_magistrate
         track_set: wv_court_nonpartisan
@@ -8273,7 +9306,17 @@ government_types:
           source_url: https://code.wvlegislature.gov/3-1-17/
           quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
           citation: W. Va. Code § 3-1-17(c)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://code.wvlegislature.gov/50-2-3/
+            quote: A magistrate shall have the authority to issue arrest warrants in all criminal matters, to issue warrants for search and seizure and, except in cases involving capital offenses, to set and admit to bail
+            citation: W. Va. Code § 50-2-3
+          - power: housing-court
+            relevance: 2
+            source_url: https://code.wvlegislature.gov/50-2-1/
+            quote: Magistrate courts shall have jurisdiction of all matters involving unlawful entry or detainer of real property or involving wrongful occupation of residential rental property, so long as the title to such property is not in dispute.
+            citation: W. Va. Code § 50-2-1
         pay:
           kind: salary
           amount_cents: 6325000
@@ -8337,7 +9380,15 @@ government_types:
           quote: The magistrates of such courts shall hold their offices for the term of four years unless sooner removed or retired as authorized in this article.
           citation: W. Va. Const. art. VIII, § 10
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://code.wvlegislature.gov/50-1-1/
+          quote: The term of magistrates shall be for four years and shall begin on January 1, of the year following the year of election.
+          citation: W. Va. Code § 50-1-1
         retention: null
         schedule: wv_court_magistrate
         track_set: wv_court_nonpartisan
@@ -8346,7 +9397,17 @@ government_types:
           source_url: https://code.wvlegislature.gov/3-1-17/
           quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
           citation: W. Va. Code § 3-1-17(c)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://code.wvlegislature.gov/50-2-3/
+            quote: A magistrate shall have the authority to issue arrest warrants in all criminal matters, to issue warrants for search and seizure and, except in cases involving capital offenses, to set and admit to bail
+            citation: W. Va. Code § 50-2-3
+          - power: housing-court
+            relevance: 2
+            source_url: https://code.wvlegislature.gov/50-2-1/
+            quote: Magistrate courts shall have jurisdiction of all matters involving unlawful entry or detainer of real property or involving wrongful occupation of residential rental property, so long as the title to such property is not in dispute.
+            citation: W. Va. Code § 50-2-1
         pay:
           kind: salary
           amount_cents: 6325000
@@ -8410,7 +9471,15 @@ government_types:
           quote: The magistrates of such courts shall hold their offices for the term of four years unless sooner removed or retired as authorized in this article.
           citation: W. Va. Const. art. VIII, § 10
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://code.wvlegislature.gov/50-1-1/
+          quote: The term of magistrates shall be for four years and shall begin on January 1, of the year following the year of election.
+          citation: W. Va. Code § 50-1-1
         retention: null
         schedule: wv_court_magistrate
         track_set: wv_court_nonpartisan
@@ -8419,7 +9488,17 @@ government_types:
           source_url: https://code.wvlegislature.gov/3-1-17/
           quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
           citation: W. Va. Code § 3-1-17(c)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://code.wvlegislature.gov/50-2-3/
+            quote: A magistrate shall have the authority to issue arrest warrants in all criminal matters, to issue warrants for search and seizure and, except in cases involving capital offenses, to set and admit to bail
+            citation: W. Va. Code § 50-2-3
+          - power: housing-court
+            relevance: 2
+            source_url: https://code.wvlegislature.gov/50-2-1/
+            quote: Magistrate courts shall have jurisdiction of all matters involving unlawful entry or detainer of real property or involving wrongful occupation of residential rental property, so long as the title to such property is not in dispute.
+            citation: W. Va. Code § 50-2-1
         pay:
           kind: salary
           amount_cents: 6325000
@@ -8483,7 +9562,15 @@ government_types:
           quote: The magistrates of such courts shall hold their offices for the term of four years unless sooner removed or retired as authorized in this article.
           citation: W. Va. Const. art. VIII, § 10
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://code.wvlegislature.gov/50-1-1/
+          quote: The term of magistrates shall be for four years and shall begin on January 1, of the year following the year of election.
+          citation: W. Va. Code § 50-1-1
         retention: null
         schedule: wv_court_magistrate
         track_set: wv_court_nonpartisan
@@ -8492,7 +9579,17 @@ government_types:
           source_url: https://code.wvlegislature.gov/3-1-17/
           quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
           citation: W. Va. Code § 3-1-17(c)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://code.wvlegislature.gov/50-2-3/
+            quote: A magistrate shall have the authority to issue arrest warrants in all criminal matters, to issue warrants for search and seizure and, except in cases involving capital offenses, to set and admit to bail
+            citation: W. Va. Code § 50-2-3
+          - power: housing-court
+            relevance: 2
+            source_url: https://code.wvlegislature.gov/50-2-1/
+            quote: Magistrate courts shall have jurisdiction of all matters involving unlawful entry or detainer of real property or involving wrongful occupation of residential rental property, so long as the title to such property is not in dispute.
+            citation: W. Va. Code § 50-2-1
         pay:
           kind: salary
           amount_cents: 6325000
@@ -8556,7 +9653,15 @@ government_types:
           quote: The magistrates of such courts shall hold their offices for the term of four years unless sooner removed or retired as authorized in this article.
           citation: W. Va. Const. art. VIII, § 10
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://code.wvlegislature.gov/50-1-1/
+          quote: The term of magistrates shall be for four years and shall begin on January 1, of the year following the year of election.
+          citation: W. Va. Code § 50-1-1
         retention: null
         schedule: wv_court_magistrate
         track_set: wv_court_nonpartisan
@@ -8565,7 +9670,17 @@ government_types:
           source_url: https://code.wvlegislature.gov/3-1-17/
           quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
           citation: W. Va. Code § 3-1-17(c)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://code.wvlegislature.gov/50-2-3/
+            quote: A magistrate shall have the authority to issue arrest warrants in all criminal matters, to issue warrants for search and seizure and, except in cases involving capital offenses, to set and admit to bail
+            citation: W. Va. Code § 50-2-3
+          - power: housing-court
+            relevance: 2
+            source_url: https://code.wvlegislature.gov/50-2-1/
+            quote: Magistrate courts shall have jurisdiction of all matters involving unlawful entry or detainer of real property or involving wrongful occupation of residential rental property, so long as the title to such property is not in dispute.
+            citation: W. Va. Code § 50-2-1
         pay:
           kind: salary
           amount_cents: 6325000
@@ -8629,7 +9744,15 @@ government_types:
           quote: The magistrates of such courts shall hold their offices for the term of four years unless sooner removed or retired as authorized in this article.
           citation: W. Va. Const. art. VIII, § 10
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://code.wvlegislature.gov/50-1-1/
+          quote: The term of magistrates shall be for four years and shall begin on January 1, of the year following the year of election.
+          citation: W. Va. Code § 50-1-1
         retention: null
         schedule: wv_court_magistrate
         track_set: wv_court_nonpartisan
@@ -8638,7 +9761,17 @@ government_types:
           source_url: https://code.wvlegislature.gov/3-1-17/
           quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
           citation: W. Va. Code § 3-1-17(c)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://code.wvlegislature.gov/50-2-3/
+            quote: A magistrate shall have the authority to issue arrest warrants in all criminal matters, to issue warrants for search and seizure and, except in cases involving capital offenses, to set and admit to bail
+            citation: W. Va. Code § 50-2-3
+          - power: housing-court
+            relevance: 2
+            source_url: https://code.wvlegislature.gov/50-2-1/
+            quote: Magistrate courts shall have jurisdiction of all matters involving unlawful entry or detainer of real property or involving wrongful occupation of residential rental property, so long as the title to such property is not in dispute.
+            citation: W. Va. Code § 50-2-1
         pay:
           kind: salary
           amount_cents: 6325000
@@ -8702,7 +9835,15 @@ government_types:
           quote: The magistrates of such courts shall hold their offices for the term of four years unless sooner removed or retired as authorized in this article.
           citation: W. Va. Const. art. VIII, § 10
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://code.wvlegislature.gov/50-1-1/
+          quote: The term of magistrates shall be for four years and shall begin on January 1, of the year following the year of election.
+          citation: W. Va. Code § 50-1-1
         retention: null
         schedule: wv_court_magistrate
         track_set: wv_court_nonpartisan
@@ -8711,7 +9852,17 @@ government_types:
           source_url: https://code.wvlegislature.gov/3-1-17/
           quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
           citation: W. Va. Code § 3-1-17(c)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://code.wvlegislature.gov/50-2-3/
+            quote: A magistrate shall have the authority to issue arrest warrants in all criminal matters, to issue warrants for search and seizure and, except in cases involving capital offenses, to set and admit to bail
+            citation: W. Va. Code § 50-2-3
+          - power: housing-court
+            relevance: 2
+            source_url: https://code.wvlegislature.gov/50-2-1/
+            quote: Magistrate courts shall have jurisdiction of all matters involving unlawful entry or detainer of real property or involving wrongful occupation of residential rental property, so long as the title to such property is not in dispute.
+            citation: W. Va. Code § 50-2-1
         pay:
           kind: salary
           amount_cents: 6325000
@@ -8775,7 +9926,15 @@ government_types:
           quote: The magistrates of such courts shall hold their offices for the term of four years unless sooner removed or retired as authorized in this article.
           citation: W. Va. Const. art. VIII, § 10
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://code.wvlegislature.gov/50-1-1/
+          quote: The term of magistrates shall be for four years and shall begin on January 1, of the year following the year of election.
+          citation: W. Va. Code § 50-1-1
         retention: null
         schedule: wv_court_magistrate
         track_set: wv_court_nonpartisan
@@ -8784,7 +9943,17 @@ government_types:
           source_url: https://code.wvlegislature.gov/3-1-17/
           quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
           citation: W. Va. Code § 3-1-17(c)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://code.wvlegislature.gov/50-2-3/
+            quote: A magistrate shall have the authority to issue arrest warrants in all criminal matters, to issue warrants for search and seizure and, except in cases involving capital offenses, to set and admit to bail
+            citation: W. Va. Code § 50-2-3
+          - power: housing-court
+            relevance: 2
+            source_url: https://code.wvlegislature.gov/50-2-1/
+            quote: Magistrate courts shall have jurisdiction of all matters involving unlawful entry or detainer of real property or involving wrongful occupation of residential rental property, so long as the title to such property is not in dispute.
+            citation: W. Va. Code § 50-2-1
         pay:
           kind: salary
           amount_cents: 6325000
@@ -8848,7 +10017,15 @@ government_types:
           quote: The magistrates of such courts shall hold their offices for the term of four years unless sooner removed or retired as authorized in this article.
           citation: W. Va. Const. art. VIII, § 10
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://code.wvlegislature.gov/50-1-1/
+          quote: The term of magistrates shall be for four years and shall begin on January 1, of the year following the year of election.
+          citation: W. Va. Code § 50-1-1
         retention: null
         schedule: wv_court_magistrate
         track_set: wv_court_nonpartisan
@@ -8857,7 +10034,17 @@ government_types:
           source_url: https://code.wvlegislature.gov/3-1-17/
           quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
           citation: W. Va. Code § 3-1-17(c)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://code.wvlegislature.gov/50-2-3/
+            quote: A magistrate shall have the authority to issue arrest warrants in all criminal matters, to issue warrants for search and seizure and, except in cases involving capital offenses, to set and admit to bail
+            citation: W. Va. Code § 50-2-3
+          - power: housing-court
+            relevance: 2
+            source_url: https://code.wvlegislature.gov/50-2-1/
+            quote: Magistrate courts shall have jurisdiction of all matters involving unlawful entry or detainer of real property or involving wrongful occupation of residential rental property, so long as the title to such property is not in dispute.
+            citation: W. Va. Code § 50-2-1
         pay:
           kind: salary
           amount_cents: 6325000
@@ -8921,7 +10108,15 @@ government_types:
           quote: The magistrates of such courts shall hold their offices for the term of four years unless sooner removed or retired as authorized in this article.
           citation: W. Va. Const. art. VIII, § 10
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://code.wvlegislature.gov/50-1-1/
+          quote: The term of magistrates shall be for four years and shall begin on January 1, of the year following the year of election.
+          citation: W. Va. Code § 50-1-1
         retention: null
         schedule: wv_court_magistrate
         track_set: wv_court_nonpartisan
@@ -8930,7 +10125,17 @@ government_types:
           source_url: https://code.wvlegislature.gov/3-1-17/
           quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
           citation: W. Va. Code § 3-1-17(c)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://code.wvlegislature.gov/50-2-3/
+            quote: A magistrate shall have the authority to issue arrest warrants in all criminal matters, to issue warrants for search and seizure and, except in cases involving capital offenses, to set and admit to bail
+            citation: W. Va. Code § 50-2-3
+          - power: housing-court
+            relevance: 2
+            source_url: https://code.wvlegislature.gov/50-2-1/
+            quote: Magistrate courts shall have jurisdiction of all matters involving unlawful entry or detainer of real property or involving wrongful occupation of residential rental property, so long as the title to such property is not in dispute.
+            citation: W. Va. Code § 50-2-1
         pay:
           kind: salary
           amount_cents: 6325000
@@ -8994,7 +10199,15 @@ government_types:
           quote: The magistrates of such courts shall hold their offices for the term of four years unless sooner removed or retired as authorized in this article.
           citation: W. Va. Const. art. VIII, § 10
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://code.wvlegislature.gov/50-1-1/
+          quote: The term of magistrates shall be for four years and shall begin on January 1, of the year following the year of election.
+          citation: W. Va. Code § 50-1-1
         retention: null
         schedule: wv_court_magistrate
         track_set: wv_court_nonpartisan
@@ -9003,7 +10216,17 @@ government_types:
           source_url: https://code.wvlegislature.gov/3-1-17/
           quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
           citation: W. Va. Code § 3-1-17(c)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://code.wvlegislature.gov/50-2-3/
+            quote: A magistrate shall have the authority to issue arrest warrants in all criminal matters, to issue warrants for search and seizure and, except in cases involving capital offenses, to set and admit to bail
+            citation: W. Va. Code § 50-2-3
+          - power: housing-court
+            relevance: 2
+            source_url: https://code.wvlegislature.gov/50-2-1/
+            quote: Magistrate courts shall have jurisdiction of all matters involving unlawful entry or detainer of real property or involving wrongful occupation of residential rental property, so long as the title to such property is not in dispute.
+            citation: W. Va. Code § 50-2-1
         pay:
           kind: salary
           amount_cents: 6325000
@@ -9067,7 +10290,15 @@ government_types:
           quote: The magistrates of such courts shall hold their offices for the term of four years unless sooner removed or retired as authorized in this article.
           citation: W. Va. Const. art. VIII, § 10
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://code.wvlegislature.gov/50-1-1/
+          quote: The term of magistrates shall be for four years and shall begin on January 1, of the year following the year of election.
+          citation: W. Va. Code § 50-1-1
         retention: null
         schedule: wv_court_magistrate
         track_set: wv_court_nonpartisan
@@ -9076,7 +10307,17 @@ government_types:
           source_url: https://code.wvlegislature.gov/3-1-17/
           quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
           citation: W. Va. Code § 3-1-17(c)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://code.wvlegislature.gov/50-2-3/
+            quote: A magistrate shall have the authority to issue arrest warrants in all criminal matters, to issue warrants for search and seizure and, except in cases involving capital offenses, to set and admit to bail
+            citation: W. Va. Code § 50-2-3
+          - power: housing-court
+            relevance: 2
+            source_url: https://code.wvlegislature.gov/50-2-1/
+            quote: Magistrate courts shall have jurisdiction of all matters involving unlawful entry or detainer of real property or involving wrongful occupation of residential rental property, so long as the title to such property is not in dispute.
+            citation: W. Va. Code § 50-2-1
         pay:
           kind: salary
           amount_cents: 6325000
@@ -9140,7 +10381,15 @@ government_types:
           quote: The magistrates of such courts shall hold their offices for the term of four years unless sooner removed or retired as authorized in this article.
           citation: W. Va. Const. art. VIII, § 10
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://code.wvlegislature.gov/50-1-1/
+          quote: The term of magistrates shall be for four years and shall begin on January 1, of the year following the year of election.
+          citation: W. Va. Code § 50-1-1
         retention: null
         schedule: wv_court_magistrate
         track_set: wv_court_nonpartisan
@@ -9149,7 +10398,17 @@ government_types:
           source_url: https://code.wvlegislature.gov/3-1-17/
           quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
           citation: W. Va. Code § 3-1-17(c)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://code.wvlegislature.gov/50-2-3/
+            quote: A magistrate shall have the authority to issue arrest warrants in all criminal matters, to issue warrants for search and seizure and, except in cases involving capital offenses, to set and admit to bail
+            citation: W. Va. Code § 50-2-3
+          - power: housing-court
+            relevance: 2
+            source_url: https://code.wvlegislature.gov/50-2-1/
+            quote: Magistrate courts shall have jurisdiction of all matters involving unlawful entry or detainer of real property or involving wrongful occupation of residential rental property, so long as the title to such property is not in dispute.
+            citation: W. Va. Code § 50-2-1
         pay:
           kind: salary
           amount_cents: 6325000
@@ -9213,7 +10472,15 @@ government_types:
           quote: The magistrates of such courts shall hold their offices for the term of four years unless sooner removed or retired as authorized in this article.
           citation: W. Va. Const. art. VIII, § 10
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://code.wvlegislature.gov/50-1-1/
+          quote: The term of magistrates shall be for four years and shall begin on January 1, of the year following the year of election.
+          citation: W. Va. Code § 50-1-1
         retention: null
         schedule: wv_court_magistrate
         track_set: wv_court_nonpartisan
@@ -9222,7 +10489,17 @@ government_types:
           source_url: https://code.wvlegislature.gov/3-1-17/
           quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
           citation: W. Va. Code § 3-1-17(c)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://code.wvlegislature.gov/50-2-3/
+            quote: A magistrate shall have the authority to issue arrest warrants in all criminal matters, to issue warrants for search and seizure and, except in cases involving capital offenses, to set and admit to bail
+            citation: W. Va. Code § 50-2-3
+          - power: housing-court
+            relevance: 2
+            source_url: https://code.wvlegislature.gov/50-2-1/
+            quote: Magistrate courts shall have jurisdiction of all matters involving unlawful entry or detainer of real property or involving wrongful occupation of residential rental property, so long as the title to such property is not in dispute.
+            citation: W. Va. Code § 50-2-1
         pay:
           kind: salary
           amount_cents: 6325000
@@ -9286,7 +10563,15 @@ government_types:
           quote: The magistrates of such courts shall hold their offices for the term of four years unless sooner removed or retired as authorized in this article.
           citation: W. Va. Const. art. VIII, § 10
         term_limit_terms: null
-        term_start: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://code.wvlegislature.gov/50-1-1/
+          quote: The term of magistrates shall be for four years and shall begin on January 1, of the year following the year of election.
+          citation: W. Va. Code § 50-1-1
         retention: null
         schedule: wv_court_magistrate
         track_set: wv_court_nonpartisan
@@ -9295,7 +10580,17 @@ government_types:
           source_url: https://code.wvlegislature.gov/3-1-17/
           quote: Effective with the primary election of 2016, all elections for judge of the circuit courts in the respective circuits and magistrates in each county will be elected on a nonpartisan basis and by division as set forth more fully in article five of this chapter.
           citation: W. Va. Code § 3-1-17(c)
-        powers: []
+        powers:
+          - power: bail-and-sentencing
+            relevance: 3
+            source_url: https://code.wvlegislature.gov/50-2-3/
+            quote: A magistrate shall have the authority to issue arrest warrants in all criminal matters, to issue warrants for search and seizure and, except in cases involving capital offenses, to set and admit to bail
+            citation: W. Va. Code § 50-2-3
+          - power: housing-court
+            relevance: 2
+            source_url: https://code.wvlegislature.gov/50-2-1/
+            quote: Magistrate courts shall have jurisdiction of all matters involving unlawful entry or detainer of real property or involving wrongful occupation of residential rental property, so long as the title to such property is not in dispute.
+            citation: W. Va. Code § 50-2-1
         pay:
           kind: salary
           amount_cents: 6325000
@@ -9332,6 +10627,64 @@ government_types:
             source_url: https://www.wvlegislature.gov/WVCODE/WV_CON.cfm
             quote: nor shall he become a candidate for any elective public office or nomination thereto, except a judicial office; and the violation of any of these provisions shall vacate his judicial office.
             citation: W. Va. Const. art. VIII, § 7
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: municipality
+    offices:
+      - key: charleston-municipal-judge
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^Charleston city$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Municipal Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://library.municode.com/wv/charleston/codes/code_of_ordinances
+            quote: 'Thereafter, the mayor, members of council, municipal judge and treasurer shall be elected at intervals of four years in conjunction with the state and county election administered by the clerk of the county court of Kanawha County, West Virginia'
+            citation: 'Charleston City Charter § 35'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://library.municode.com/wv/charleston/codes/code_of_ordinances
+          quote: 'Thereafter, the mayor, members of council, municipal judge and treasurer shall be elected at intervals of four years in conjunction with the state and county election administered by the clerk of the county court of Kanawha County, West Virginia'
+          citation: 'Charleston City Charter § 35'
+        term_limit_terms: null
+        schedule: wv_court_municipal_local
+        track_set: wv_court_municipal_local_filing
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: an attorney at law
+            source_url: https://library.municode.com/wv/charleston/codes/code_of_ordinances
+            quote: 'The municipal judge shall be an attorney at law and shall have attained the age of twenty-eight years at the date of the beginning of his term of service'
+            citation: 'Charleston City Charter § 45'
+          - kind: min_age
+            value: '28'
+            source_url: https://library.municode.com/wv/charleston/codes/code_of_ordinances
+            quote: 'The municipal judge shall be an attorney at law and shall have attained the age of twenty-eight years at the date of the beginning of his term of service'
+            citation: 'Charleston City Charter § 45'
+          - kind: residency
+            value: resident of West Virginia and of the City of Charleston for five years before the term begins
+            source_url: https://library.municode.com/wv/charleston/codes/code_of_ordinances
+            quote: 'shall have been a resident of this state for the period of five years and of the City of Charleston previous to the beginning of his term of service for the period of five years'
+            citation: 'Charleston City Charter § 45'
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: does not appear as counsel in any criminal case in any court during the term
+            source_url: https://library.municode.com/wv/charleston/codes/code_of_ordinances
+            quote: 'He shall not appear as counsel in any criminal case in any court during his term of service.'
+            citation: 'Charleston City Charter § 45'
         district: null
         wikidata_position: null
         roster_url: null

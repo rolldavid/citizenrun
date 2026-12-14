@@ -150,7 +150,12 @@ government_types:
           source_url: https://www.in.gov/sos/elections/files/2027%20Candidate%20Guide.FINAL.pdf
           quote: A candidate for the nomination for city office by the Democratic or Republican Party or their representative must file a declaration of candidacy with the county election board.
           citation: IC 3-8-2-6
-        powers: []
+        powers:
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.in.gov/sboa/files/Caldwell-2020-Regional-4-NEO-Salary-Ordinance.pdf
+            quote: 'Subject to the approval of the city legislative body, the city executive shall fix the compensation of each appointive officer, deputy, and other employee of the city.'
+            citation: IC 36-4-7-3
         pay:
           local: true
         pay_range: null
@@ -201,7 +206,12 @@ government_types:
           source_url: https://www.in.gov/sos/elections/files/2027%20Candidate%20Guide.FINAL.pdf
           quote: A candidate for the nomination for city office by the Democratic or Republican Party or their representative must file a declaration of candidacy with the county election board.
           citation: IC 3-8-2-6
-        powers: []
+        powers:
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://www.in.gov/sboa/files/Caldwell-2020-Regional-4-NEO-Salary-Ordinance.pdf
+            quote: 'The legislative body may reduce but may not increase any compensation fixed by the executive.'
+            citation: IC 36-4-7-3
         pay: null
         pay_range: null
         benefits: null
@@ -293,7 +303,17 @@ government_types:
           source_url: https://www.in.gov/sos/elections/files/2027%20Candidate%20Guide.FINAL.pdf
           quote: A candidate for the nomination for the office of town council member, town clerk-treasurer, or town judge by the Democratic or Republican Party or their representative must file a statement of economic interest and a declaration of candidacy with the county election board.
           citation: IC 3-8-2-5
-        powers: []
+        powers:
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://www.in.gov/sboa/files/SBOA-Clerk-Treasurers-and-Town-Councils.pdf
+            quote: 'The legislative body shall prepare an ordinance fixing the rate of taxation for the ensuing budget year and an ordinance making appropriations for the estimated department budgets and other town purposes'
+            citation: IC 36-5-3-4
+          - power: public-employee-bargaining
+            relevance: 3
+            source_url: https://www.in.gov/sboa/files/SBOA-Clerk-Treasurers-and-Town-Councils.pdf
+            quote: 'The legislative body shall provide reasonable compensation for other town officers and employees.'
+            citation: IC 36-5-3-2(b)
         pay: null
         pay_range: null
         benefits: null
@@ -330,7 +350,12 @@ government_types:
           source_url: https://www.in.gov/sos/elections/files/2027%20Candidate%20Guide.FINAL.pdf
           quote: A candidate for the nomination for the office of town council member, town clerk-treasurer, or town judge by the Democratic or Republican Party or their representative must file a statement of economic interest and a declaration of candidacy with the county election board.
           citation: IC 3-8-2-5
-        powers: []
+        powers:
+          - power: public-fund-investment
+            relevance: 3
+            source_url: https://www.in.gov/sboa/files/SBOA-Clerk-Treasurers-and-Town-Councils.pdf
+            quote: 'Manage the finances and accounts of the town and make investments of town money'
+            citation: IC 36-5-6-6
         pay:
           local: true
         pay_range: null
@@ -382,6 +407,15 @@ government_types:
           quote: The term of office shall be four (4) years and such term shall begin on the first day of January succeeding the election.
           citation: IC 3-10-2-13; IC 36-6-4-2
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://www.in.gov/sboa/files/TWPCH-02-2021.pdf
+          quote: The term of office shall be four (4) years and such term shall begin on the first day of January succeeding the election.
+          citation: IC 3-10-2-13; IC 36-6-4-2
         schedule: in_muni_township
         track_set: in_muni_partisan
         partisan:
@@ -441,6 +475,15 @@ government_types:
           quote: The term of office shall be for four years, or until their successors are elected and qualified, and shall begin on the first day of January succeeding their election.
           citation: IC 3-10-2-13; IC 36-6-6-3
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://www.in.gov/sboa/files/TWPCH-05-2021.pdf
+          quote: The term of office shall be for four years, or until their successors are elected and qualified, and shall begin on the first day of January succeeding their election.
+          citation: IC 3-10-2-13
         schedule: in_muni_township
         track_set: in_muni_partisan
         partisan:
@@ -448,7 +491,17 @@ government_types:
           source_url: https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1
           quote: A candidate for the nomination for a township office by the Democratic or Republican Party or their representative must file a statement of economic interest and declaration of candidacy with the county election board.
           citation: IC 3-8-2-6
-        powers: []
+        powers:
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://www.in.gov/sboa/files/TWPCH-05-2021.pdf
+            quote: 'To make appropriations and establish tax rates and levies for the ensuing year (no later than November 1) with notice given by the trustee.'
+            citation: IC 6-1.1-17-5
+          - power: public-employee-bargaining
+            relevance: 3
+            source_url: https://www.in.gov/sboa/files/TWPCH-02-2021.pdf
+            quote: 'The township board shall set the compensation of all officers and employees of the township.'
+            citation: IC 36-6-6-10
         pay:
           local: true
         pay_range: null

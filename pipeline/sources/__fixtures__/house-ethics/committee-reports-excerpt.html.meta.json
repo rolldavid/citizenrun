@@ -1,0 +1,11 @@
+{
+  "url": "https://ethics.house.gov/category/committee-reports/",
+  "fetchedAt": "2026-12-09T22:39:47.951Z",
+  "sha256": "a0fa71c39b60397c91c810a9d2d3afbd1e5e44f3cd0cabd67f7afa12d2cd8504",
+  "contentType": "text/html; charset=UTF-8",
+  "originalSha256": "fd391681af8d5543a7fff40cba70789b5f2fa29d8ac55aae18f11ccf6651535e",
+  "transformations": [
+    "converted CRLF line endings to LF",
+    "removed 1 listing entry naming a person who is not a Member"
+  ]
+}

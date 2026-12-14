@@ -1,0 +1,46 @@
+# Statute pay file for South Dakota (PIPE-pay, D-942). Each entry is read on its official page and
+# its quotes are grounded by the pay stage; a maximum is never pay (D-317).
+schema_version: 1
+state: SD
+entries:
+  - key: 'sd-rural-fire-protection-district-maximum'
+    office_types: ['fire-district-board']
+    applies_to:
+      jurisdiction_kind: 'special_district'
+      special_district_functions: ['24 - LOCAL FIRE PROTECTION']
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 4000
+      period: 'day'
+      annual_cap_cents: null
+      source_url: 'https://sdlegislature.gov/api/Statutes/34-31A-15.html'
+      quote: 'A rural fire protection district director may receive compensation for his services in an amount not to exceed forty dollars per day and may receive expenses, including traveling expenses, necessarily incurred in the discharge of his duties.'
+      citation: 'SDCL 34-31A-15'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Rural fire protection districts set their own board size (SDCL 34-31A-13), so their units take the placeholder office until a source gives each board; the maximum applies once their offices exist.'
+
+  - key: 'sd-ambulance-district-maximum'
+    office_types: ['special-district-other']
+    applies_to:
+      jurisdiction_kind: 'special_district'
+      special_district_functions: ['32 - HEALTH']
+      name_pattern: 'ambulance'
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max:
+      amount_cents: 4000
+      period: 'day'
+      annual_cap_cents: null
+      source_url: 'https://sdlegislature.gov/api/Statutes/34-11A-14.html'
+      quote: 'An ambulance district director may receive compensation for his services in an amount not to exceed forty dollars per day and may receive expenses, including traveling expenses, necessarily incurred in the discharge of his duties.'
+      citation: 'SDCL 34-11A-14'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: 'Ambulance districts set their own board size (SDCL 34-11A-12), so their units take the placeholder office, which carries no pay; the maximum applies once their offices exist.'

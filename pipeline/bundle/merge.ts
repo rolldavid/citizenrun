@@ -27,6 +27,7 @@ import type { OfficeRefRow } from '../stages/shared/office-ref.ts';
 import type { AssembledRows, OriginIndex } from './assemble.ts';
 import { settleDeadlineNotices } from './notices.ts';
 import type { NoticeOffice } from './notices.ts';
+import { appendAll } from '../lib/arrays.ts';
 
 const MS_PER_DAY = 86_400_000;
 const LEAN_LIMIT = 100; // B-districts: a lean is in points, -100 to 100
@@ -295,8 +296,8 @@ export function applyDeadlineNotices(
     });
     elections = [...elections, ...result.elections];
     tracks = [...tracks, ...result.tracks];
-    created.elections.push(...result.createdElections);
-    created.tracks.push(...result.createdTracks);
+    appendAll(created.elections, result.createdElections);
+    appendAll(created.tracks, result.createdTracks);
     for (const [name, value] of Object.entries(result.counts)) {
       counts[name] = (counts[name] ?? 0) + value;
     }

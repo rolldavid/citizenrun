@@ -19,9 +19,13 @@ import type {
   BOverrideResolution,
   BRecordReportResolution,
 } from '../money/types.ts';
-import { CheckResultSchema, MONEY_TARGETS, checkReport } from './check.ts';
+import { CheckResultSchema, MONEY_TARGETS, checkReport, isStateTarget } from './check.ts';
 import type { CheckResult } from './check.ts';
 import { readOverrideExport, readReportExports } from './exports.ts';
+import { topicOverrideResolution } from './records-resolutions.ts';
+import { TOPIC_TARGETS } from './records-types.ts';
+import { checkTopicReport } from './topics-check.ts';
+import type { TopicDisputeInput } from './topics-check.ts';
 
 /** `pipeline-state/funding/dispute-checks.json`: one check per report, made once. */
 export const DisputeChecksSchema = z.record(z.uuid(), CheckResultSchema);
@@ -123,6 +127,8 @@ export function overrideResolution(
       break;
     case 'finance_link': {
       const parsed = parseFinanceLinkKey(target);
+      // A state filer's link (`<ST>:<id>`) through a no_link entry of the same scope and filer.
+      const state = parsed === null ? null : /^([A-Z]{2}):(.+)$/.exec(parsed.filerId);
       repository =
         parsed !== null &&
         files.links.some(
@@ -130,7 +136,9 @@ export function overrideResolution(
             e.decision === 'no_link' &&
             e.person === parsed.personKey &&
             e.cycle === parsed.cycle &&
-            (e.fec_candidate_id === parsed.filerId || e.fec_committee_id === parsed.filerId) &&
+            (state === null
+              ? e.fec_candidate_id === parsed.filerId || e.fec_committee_id === parsed.filerId
+              : e.scope === state[1] && e.state_filer_id === state[2]) &&
             dated(e.decided_on),
         );
       break;
@@ -160,6 +168,7 @@ export function overrideResolution(
     case 'person_quote':
     case 'topic_line':
     case 'entity_topic_link':
+    case 'person_document':
       repository = false; // the record targets get no row from this loop
       break;
   }
@@ -180,7 +189,9 @@ function bump(counts: Record<string, number>, name: string): void {
  * The loop inside every money build: read the exports, check each open report on a money target
  * once (a check made before is read from `dispute-checks.json`, never fetched again), resolve every
  * report still exported, and resolve every active money override. The checks file keeps only the
- * reports still exported. `exportsDir` is the workflow's `--exports-dir`, or null.
+ * reports still exported. `exportsDir` is the workflow's `--exports-dir`, or null. With `topics`,
+ * the `entity_topic_link` and `topic_line` reports are checked and resolved (never `fixed`) and
+ * their overrides resolved; without it they are counted and get no row.
  */
 export async function runDisputeLoop(
   ctx: RunContext,
@@ -188,6 +199,7 @@ export async function runDisputeLoop(
   previous: PreviousBundle | null,
   files: FundingFiles,
   exportsDir: string | null = null,
+  topics?: TopicDisputeInput,
 ): Promise<DisputeOutcome> {
   const counts: Record<string, number> = {};
   const reports = await readReportExports(ctx, exportsDir);
@@ -197,13 +209,22 @@ export async function runDisputeLoop(
   const kept: Record<string, CheckResult> = {};
   const reportResolutions: BRecordReportResolution[] = [];
   for (const report of reports) {
-    if (!MONEY_TARGETS.has(report.target_type)) {
+    const topic = topics !== undefined && TOPIC_TARGETS.has(report.target_type);
+    if (!MONEY_TARGETS.has(report.target_type) && !topic) {
       bump(counts, 'record_targets_ignored');
+      continue;
+    }
+    if (isStateTarget(report)) {
+      // No check exists for a state target: no resolution row, nothing fetched; the admin keeps it.
+      bump(counts, 'state_target_unchecked');
       continue;
     }
     let check = known[report.report_id];
     if (check === undefined) {
-      check = await checkReport(ctx, report, build, previous, files);
+      check =
+        topics !== undefined && topic
+          ? await checkTopicReport(ctx, report, topics)
+          : await checkReport(ctx, report, build, previous, files);
       bump(counts, 'checked');
     } else {
       bump(counts, 'carried');
@@ -228,11 +249,13 @@ export async function runDisputeLoop(
   const overrideResolutions: BOverrideResolution[] = [];
   const applied: AppliedOverride[] = [];
   for (const override of overrides) {
-    if (!MONEY_TARGETS.has(override.target_type)) {
+    const topicResolution = topics === undefined ? null : topicOverrideResolution(override, topics);
+    if (!MONEY_TARGETS.has(override.target_type) && topicResolution === null) {
       bump(counts, 'record_overrides_ignored');
       continue;
     }
-    const resolution = overrideResolution(override, files, build.finance_filer_links);
+    const resolution =
+      topicResolution ?? overrideResolution(override, files, build.finance_filer_links);
     bump(counts, `override:${override.target_type}:${resolution.source}`);
     overrideResolutions.push(resolution);
     applied.push({ override, resolution });

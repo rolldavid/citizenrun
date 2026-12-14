@@ -91,6 +91,63 @@ export const SELECTORS = {
     officesNationwide: 'feed.offices-nationwide',
     officesSetLocation: 'feed.offices-set-location',
     officesEmpty: 'feed.offices-empty',
+    // The upload row of a post being sent, and its two actions when it fails.
+    upload: 'feed.upload',
+    uploadRetry: 'feed.upload-retry',
+    uploadDiscard: 'feed.upload-discard',
+    // A post the viewer made in this session, under the app bar.
+    ownPost: 'feed.own-post',
+  },
+  post: {
+    // Create: the pick stage.
+    fileInput: 'post.file-input',
+    capture: 'post.capture',
+    // The drop zone of the dialog is its choose button; the block around it derives its own id.
+    dropZone: 'post.drop-zone',
+    createDialog: 'post.create-dialog',
+    pausedBanner: 'post.paused-banner',
+    // The crop stage, and its ratio switch's options.
+    cropper: 'post.cropper',
+    cropperRatio: derived(
+      'post.cropper',
+      (ratio: 'square' | 'portrait') => `post.cropper-ratio-${ratio}`,
+    ),
+    cropConfirm: 'post.crop-confirm',
+    mediaStrip: 'post.media-strip',
+    // The details stage.
+    captionField: 'post.caption-field',
+    tagRow: 'post.tag-row',
+    tagSheet: 'post.tag-sheet',
+    // The tag sheet's grabber, which draws it down on a phone.
+    tagSheetPart: derived<'grabber'>('post.tag-sheet', () => 'post.tag-sheet-grabber'),
+    // The tag picker in the sheet: its search field, a result row by kind, a chosen tag by its id.
+    tagOffice: 'post.tag-office',
+    tagOfficeSearch: derived<'search'>('post.tag-office', () => 'post.tag-office-search'),
+    tagOfficeResult: derived(
+      'post.tag-office',
+      (kind: 'office' | 'person' | 'user') => `post.tag-office-${kind}`,
+    ),
+    tagOfficeChosen: derived('post.tag-office', (id: string) => `post.tag-office-chosen-${id}`),
+    submit: 'post.submit',
+    discard: 'post.discard',
+    keep: 'post.keep',
+    // The post page, and its dialog form at expanded.
+    card: 'post.card',
+    // The author row of the post page's side pane at expanded; its line under the name holds the age.
+    author: 'post.author',
+    media: 'post.media',
+    processing: 'post.processing',
+    actions: 'post.actions',
+    like: 'post.like',
+    menu: 'post.menu',
+    menuButton: 'post.menu-button',
+    commentRow: 'post.comment-row',
+    // The composer under the comments, and its parts.
+    commentField: derived<'field'>('post.comment', () => 'post.comment-field'),
+    commentSend: derived<'send'>('post.comment', () => 'post.comment-send'),
+    signIn: 'post.sign-in',
+    deleteConfirm: 'post.delete-confirm',
+    dialog: 'post.dialog',
   },
   office: {
     screen: 'office.screen',
@@ -137,6 +194,14 @@ export const SELECTORS = {
     declaredShowAll: 'office.declared-show-all',
     // The funding pointer under each listed person; the list is read by position.
     fundingPointer: 'office.funding-pointer',
+    recordPointer: 'office.record-pointer',
+    share: 'office.share',
+    // The posts block that tags the office, and its grid.
+    posts: 'office.posts',
+    postGrid: 'office.post-grid',
+    postsMore: 'office.posts-more',
+    // A declared runner's row menu, which offers Report.
+    runnerMenu: 'office.runner-menu',
   },
   run: {
     // The run plan: a sheet on a phone, a page wider.
@@ -250,6 +315,8 @@ export const SELECTORS = {
     mapUnsupported: 'explore.map-unsupported',
     mapRetry: 'explore.map-retry',
     retry: 'explore.retry',
+    // An account row of search.
+    searchAccount: 'explore.search-account',
   },
   activity: {
     screen: 'activity.screen',
@@ -260,25 +327,40 @@ export const SELECTORS = {
     pushSettings: 'activity.push-settings',
     emptyExplore: 'activity.empty-explore',
     retry: 'activity.retry',
+    // Follow on the row of a single new follower.
+    followBack: 'activity.follow-back',
   },
   profile: {
     screen: 'profile.screen',
     settings: 'profile.settings',
     header: 'profile.header',
     edit: 'profile.edit',
-    // One tab of C-Tabs per value: Running and Bookmarks.
-    tab: derived('profile.tab', (tab: 'running' | 'bookmarks') => 'profile.tab-' + tab),
+    // One tab of C-Tabs per value: Posts, Running and Bookmarks.
+    tab: derived('profile.tab', (tab: 'posts' | 'running' | 'bookmarks') => 'profile.tab-' + tab),
     runningList: 'profile.running-list',
     runningRow: 'profile.running-row',
     bookmarkGrid: 'profile.bookmark-grid',
     bookmarkRow: 'profile.bookmark-row',
     emptyExplore: 'profile.empty-explore',
     retry: 'profile.retry',
+    // Another user's profile, and the viewer's own posts.
+    menu: 'profile.menu',
+    follow: 'profile.follow',
+    followers: 'profile.followers',
+    following: 'profile.following',
+    followList: 'profile.follow-list',
+    unblock: 'profile.unblock',
+    // The grid of posts, and each cell by its post's id.
+    postGrid: 'profile.post-grid',
+    postCell: derived('profile.post-grid', (postId: string) => `profile.post-grid-${postId}`),
   },
   person: {
     screen: 'person.screen',
+    menu: 'person.menu',
+    postGrid: 'person.post-grid',
     // The fixed row that opens the person's Funding where the page shows "I'll help".
     fundingEntry: 'person.funding-entry',
+    recordEntry: 'person.record-entry',
   },
   settings: {
     rowProfile: 'settings.row-profile',
@@ -375,6 +457,9 @@ export const SELECTORS = {
     calendarRotateConfirm: 'settings.calendar-rotate-confirm',
     calendarDisable: 'settings.calendar-disable',
     rowCalendar: 'settings.row-calendar',
+    rowBlocked: 'settings.row-blocked',
+    blockedUnblock: 'settings.blocked-unblock',
+    privacyTags: 'settings.privacy-tags',
     logoutAll: 'settings.logout-all',
     logoutAllDialog: 'settings.logout-all-dialog',
     logoutAllCancel: 'settings.logout-all-cancel',
@@ -383,6 +468,9 @@ export const SELECTORS = {
   shell: {
     // A screen's back button in the app bar.
     appBarBack: 'shell.app-bar-back',
+    // "Open Create": the tab bar's Post item on a phone, the rail's on a wider window.
+    createOpenPhone: derived<'post'>('shell.tab', () => 'shell.tab-post'),
+    createOpenDesktop: derived<'post'>('shell.rail', () => 'shell.rail-post'),
   },
   system: {
     adultsOnly: 'system.adults-only',
@@ -396,6 +484,15 @@ export const SELECTORS = {
     agreementsPrivacy: 'system.agreements-privacy',
     agreementsDelete: 'system.agreements-delete',
     agreementsAgree: 'system.agreements-agree',
+    suspendedAppeal: 'system.suspended-appeal',
+    suspendedContinue: 'system.suspended-continue',
+    suspendedBanner: 'system.suspended-banner',
+  },
+  safety: {
+    reportSheet: 'safety.report-sheet',
+    blockDialog: 'safety.block-dialog',
+    blockConfirm: 'safety.block-confirm',
+    shareMenu: 'safety.share-menu',
   },
   funding: {
     // The section, inline on a person's page or on its own screen.
@@ -422,6 +519,7 @@ export const SELECTORS = {
     showAll: derived('funding.show-all', (group: string) => `funding.show-all-${group}`),
     showMore: derived('funding.show-more', (group: string) => `funding.show-more-${group}`),
     showFewer: derived('funding.show-fewer', (group: string) => `funding.show-fewer-${group}`),
+    topicRows: derived('funding.topic-rows', (group: string) => `funding.topic-rows-${group}`),
     ieNone: 'funding.ie-none',
     ieNoneReport: 'funding.ie-none-report',
     ieUnchecked: 'funding.ie-unchecked',
@@ -486,5 +584,101 @@ export const SELECTORS = {
       'record.report-sheet',
       (reason: string) => `record.report-sheet-reason-${reason}`,
     ),
+    // The Record section, on a person's page and on its own screen.
+    section: 'record.section',
+    methodLink: 'record.method-link',
+    coverage: 'record.coverage',
+    asOf: 'record.as-of',
+    summary: 'record.summary',
+    composition: 'record.composition',
+    footers: 'record.footers',
+    footersLink: derived('record.footers', (n: string) => `record.footers-link-${n}`),
+    otherTopic: 'record.section-other-topic',
+    // A topic of the section, by position from 0, and its parts.
+    topic: derived('record.topic', (n: string) => `record.topic-${n}`),
+    topicPart: derived(
+      'record.topic',
+      (
+        at: `${number}:${
+          | 'votes'
+          | 'quote'
+          | 'quote-source'
+          | 'quote-history'
+          | 'quote-report'
+          | 'reply'
+          | 'reply-edit'
+          | 'money-line'
+          | 'money-line-detail'
+          | 'money-line-detail-list'
+          | 'money-line-list'
+          | 'money-line-report'}`,
+      ) => {
+        const [n = '', part = ''] = at.split(':');
+        return `record.topic-${n}-${part}`;
+      },
+    ),
+    // A measure family of a topic, both by position from 0, and its parts.
+    topicFamily: derived('record.topic', (at: `${number}:${number}`) => {
+      const [n = '', m = ''] = at.split(':');
+      return `record.topic-${n}-family-${m}`;
+    }),
+    topicFamilyPart: derived(
+      'record.topic',
+      (at: `${number}:${number}:${'side-rule' | 'side-rule-detail' | 'report'}`) => {
+        const [n = '', m = '', part = ''] = at.split(':');
+        return `record.topic-${n}-family-${m}-${part}`;
+      },
+    ),
+    // The owner's reply editor and the dialog that confirms a removal.
+    replyEditor: 'record.reply-editor',
+    replyEditorPart: derived(
+      'record.reply-editor',
+      (part: 'field' | 'save' | 'remove' | 'error') => `record.reply-editor-${part}`,
+    ),
+    replyRemoveDialog: 'record.reply-remove-dialog',
+    replyRemoveDialogPart: derived(
+      'record.reply-remove-dialog',
+      (part: 'cancel' | 'confirm') => `record.reply-remove-dialog-${part}`,
+    ),
+    // A topic's statements, and each of them by position from 0.
+    quoteHistory: 'record.quote-history',
+    quoteHistoryItem: derived('record.quote-history', (n: string) => `record.quote-history-${n}`),
+    // The person's Record on a screen of its own.
+    screen: 'record.screen',
+    person: 'record.person',
+    notFound: 'record.not-found',
+    // One topic's receipts screen and its vote rows and detail sheet.
+    issueScreen: 'record.issue-screen',
+    issueShare: 'record.issue-share',
+    issueBody: 'record.issue-body',
+    issueTabs: 'record.issue-tabs',
+    issueTab: derived('record.issue-tabs', (tab: 'votes' | 'larger') => `record.issue-tabs-${tab}`),
+    issueNone: 'record.issue-none',
+    issueFamily: derived('record.issue-family', (m: string) => `record.issue-family-${m}`),
+    issueLarger: 'record.issue-larger',
+    issueQuote: 'record.issue-quote',
+    issueReply: 'record.issue-reply',
+    issueReplyEdit: 'record.issue-reply-edit',
+    issueMoneyLine: 'record.issue-money-line',
+    vote: derived('record.vote', (n: string) => `record.vote-${n}`),
+    voteReceipt: derived('record.vote', (n: string) => `record.vote-${n}-receipt`),
+    voteDetail: 'record.vote-detail',
+    voteDetailPart: derived(
+      'record.vote-detail',
+      (part: 'source' | 'measure' | 'report-vote' | 'report-label' | 'share') =>
+        `record.vote-detail-${part}`,
+    ),
+  },
+  measure: {
+    screen: 'measure.screen',
+    share: 'measure.share',
+    header: 'measure.header',
+    source: 'measure.source',
+    versions: 'measure.versions',
+    label: derived('measure.label', (n: string) => `measure.label-${n}`),
+    report: 'measure.report',
+    rollCall: derived('measure.roll-call', (n: string) => `measure.roll-call-${n}`),
+    changes: 'measure.changes',
+    notFound: 'measure.not-found',
   },
 } as const;

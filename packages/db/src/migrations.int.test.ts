@@ -28,6 +28,7 @@ import {
   insertPerson,
   insertPushTicket,
   insertPushToken,
+  insertRecordBody,
   insertResult,
   insertTileVersion,
   insertUser,
@@ -1634,7 +1635,7 @@ describe('the migrations', () => {
       firstName: 'José',
       lastName: "O'Brien-García",
     });
-    expect(person.nameKey).toBe('jose obriengarcia');
+    expect(person.nameKey).toBe('jose obrien garcia');
     const error = await getTestDb()
       .execute(sql`update people set name_key = 'fixture' where id = ${person.id}`)
       .then(
@@ -1645,7 +1646,7 @@ describe('the migrations', () => {
     const [stored] = await rows<{ key: string | null }>(
       sql`select name_key as key from people where id = ${person.id}`,
     );
-    expect(stored?.key).toBe('jose obriengarcia');
+    expect(stored?.key).toBe('jose obrien garcia');
   });
 
   it('app events are partitioned by month', async () => {
@@ -1831,9 +1832,9 @@ describe('the migrations', () => {
                  os_name_key('', '') as empty`,
     );
     expect(found).toEqual({
-      accented: 'jose obriengarcia',
+      accented: 'jose obrien garcia',
       lastOnly: 'cher',
-      spaced: 'marykate olsen',
+      spaced: 'mary kate olsen',
       nulls: null,
       empty: null,
     });
@@ -1900,7 +1901,7 @@ describe('the migrations', () => {
     const flags = await rows<{ key: string; enabled: boolean }>(
       sql`select key, enabled from app_flags order by key`,
     );
-    expect(flags).toHaveLength(13);
+    expect(flags).toHaveLength(14);
     expect(Object.fromEntries(flags.map((flag) => [flag.key, flag.enabled]))).toEqual({
       signups_open: true,
       posting_open: true,
@@ -1915,6 +1916,7 @@ describe('the migrations', () => {
       funding_on: false,
       records_on: false,
       topic_lines_on: false,
+      disclosures_on: false,
     });
   });
 
@@ -2343,8 +2345,9 @@ describe('the social and moderation tables', () => {
     expect(Object.fromEntries(launch.map((flag) => [flag.key, flag.enabled]))).toEqual(
       LAUNCH_FLAGS,
     );
-    // The other rows are the feature's switches, which the funding and record migrations insert off.
+    // The other rows are the feature's switches, which the funding, record and document migrations insert off.
     expect(flags.filter((flag) => !(flag.key in LAUNCH_FLAGS))).toEqual([
+      { key: 'disclosures_on', enabled: false, message: null, updated_by: null },
       { key: 'funding_on', enabled: false, message: null, updated_by: null },
       { key: 'records_on', enabled: false, message: null, updated_by: null },
       { key: 'topic_lines_on', enabled: false, message: null, updated_by: null },
@@ -2836,5 +2839,671 @@ describe('the social and moderation tables', () => {
       sql`select updated_by::text from app_flags where key = 'posting_open'`,
     );
     expect(switches).toEqual([{ updated_by: null }]);
+  });
+});
+
+describe('the person documents migration', () => {
+  async function violation(attempt: Promise<unknown>): Promise<unknown> {
+    const caught = await attempt.then(
+      () => null,
+      (error: unknown) => error,
+    );
+    const found = databaseError(caught);
+    return found === null ? null : { code: found.code, constraint: found.constraint };
+  }
+
+  it('disclosures_on exists and is off; an unknown flag key is still refused; a person_document report with a target id and a person id is stored', async () => {
+    const db = getTestDb();
+    expect(
+      await rows<{ enabled: boolean; message: string | null }>(
+        sql`select enabled, message from app_flags where key = 'disclosures_on'`,
+      ),
+    ).toEqual([{ enabled: false, message: null }]);
+    for (const key of ['disclosures', 'Disclosures_on', 'not_a_flag']) {
+      expect(await violation(db.execute(sql`insert into app_flags (key) values (${key})`))).toEqual(
+        {
+          code: CHECK_VIOLATION,
+          constraint: 'app_flags_key_check',
+        },
+      );
+    }
+
+    const person = await insertPerson(db);
+    const targetId = newId();
+    const report = (id: string, personId: string | null): Promise<unknown> =>
+      db.execute(
+        sql`insert into record_reports (id, channel, target_type, target_id, person_id, target_key,
+                                        source_url, source_host, reason, due_at, election_window)
+            values (${id}::uuid, 'app', 'person_document', ${targetId}::uuid, ${personId}::uuid,
+                    'doc:fixture-ethics:statement-1', 'https://fixture.example.test/documents/1',
+                    'fixture.example.test', 'wrong_person', '2026-06-08T00:00:00Z', false)`,
+      );
+    const reportId = newId();
+    await report(reportId, person.id);
+    expect(
+      await rows<{ target_type: string; person_id: string }>(
+        sql`select target_type, person_id::text from record_reports where id = ${reportId}::uuid`,
+      ),
+    ).toEqual([{ target_type: 'person_document', person_id: person.id }]);
+    expect(await violation(report(newId(), null))).toEqual({
+      code: CHECK_VIOLATION,
+      constraint: 'record_reports_target_parts_check',
+    });
+
+    const holdId = newId();
+    await db.execute(
+      sql`insert into record_holds (id, report_id, target_type, target_id, person_id, target_key, placed_by)
+          values (${holdId}::uuid, ${reportId}::uuid, 'person_document', ${targetId}::uuid,
+                  ${person.id}::uuid, 'doc:fixture-ethics:statement-1', 'report')`,
+    );
+    expect(
+      await violation(
+        db.execute(
+          sql`insert into record_holds (id, target_type, target_id, target_key, placed_by)
+              values (${newId()}::uuid, 'person_document', ${newId()}::uuid, 'doc:fixture-ethics:other', 'admin')`,
+        ),
+      ),
+    ).toEqual({ code: CHECK_VIOLATION, constraint: 'record_holds_target_parts_check' });
+    await db.execute(
+      sql`insert into record_overrides (id, report_id, target_type, target_id, person_id, target_key, action, value)
+          values (${newId()}::uuid, ${reportId}::uuid, 'person_document', ${targetId}::uuid,
+                  ${person.id}::uuid, 'doc:fixture-ethics:statement-1', 'withdraw',
+                  '{"target_type":"person_document","action":"withdraw"}'::jsonb)`,
+    );
+    expect(
+      await violation(
+        db.execute(
+          sql`insert into record_overrides (id, target_type, target_key, action, value)
+              values (${newId()}::uuid, 'person_document', 'doc:fixture-ethics:other', 'withdraw', '{}'::jsonb)`,
+        ),
+      ),
+    ).toEqual({ code: CHECK_VIOLATION, constraint: 'record_overrides_target_check' });
+  });
+
+  it('person_documents refuses a quote on a disclosure, an http link and an unknown kind', async () => {
+    const db = getTestDb();
+    const person = await insertPerson(db);
+    type DocumentValues = {
+      source_key: string;
+      family: string;
+      kind: string;
+      quote: string | null;
+      document_url: string;
+    };
+    const insert = (values: Partial<DocumentValues>): Promise<unknown> => {
+      const row: DocumentValues = {
+        source_key: 'doc:fixture-ethics:statement-1',
+        family: 'ethics',
+        kind: 'committee_statement',
+        quote: 'The committee closed its fixture review with no further action.',
+        document_url: 'https://fixture.example.test/documents/1.pdf',
+        ...values,
+      };
+      return db.execute(
+        sql`insert into person_documents (id, source_key, person_id, scope, family, kind, publisher, title,
+                                          quote, document_url, source_url, match_basis, checked_at)
+            values (${newId()}::uuid, ${row.source_key}, ${person.id}::uuid, 'US', ${row.family},
+                    ${row.kind}, 'fixture-ethics', 'Fixture statement', ${row.quote}, ${row.document_url},
+                    'https://fixture.example.test/documents/', 'title_name', now())`,
+      );
+    };
+    await insert({});
+    expect(await rows<{ n: number }>(sql`select count(*)::int as n from person_documents`)).toEqual(
+      [{ n: 1 }],
+    );
+    const cases: [Partial<DocumentValues>, string][] = [
+      [{ source_key: 'doc:fixture-ethics:statement-1' }, 'person_documents_source_key_key'],
+      [{ source_key: 'doc:fixture-ethics:a/b' }, 'person_documents_source_key_check'],
+      [
+        {
+          source_key: 'doc:fixture-ethics:2',
+          family: 'financial_disclosure',
+          kind: 'annual_report',
+        },
+        'person_documents_quote_check',
+      ],
+      [{ source_key: 'doc:fixture-ethics:3', quote: null }, 'person_documents_quote_check'],
+      [
+        { source_key: 'doc:fixture-ethics:4', document_url: 'http://fixture.example.test/4.pdf' },
+        'person_documents_urls_check',
+      ],
+      [{ source_key: 'doc:fixture-ethics:5', kind: 'score' }, 'person_documents_kind_check'],
+    ];
+    for (const [values, constraint] of cases) {
+      const found = await violation(insert(values));
+      expect(found, constraint).toEqual({
+        code: constraint.endsWith('_key') ? UNIQUE_VIOLATION : CHECK_VIOLATION,
+        constraint,
+      });
+    }
+  });
+});
+
+describe('the executive actions migration', () => {
+  async function violation(attempt: Promise<unknown>): Promise<unknown> {
+    const caught = await attempt.then(
+      () => null,
+      (error: unknown) => error,
+    );
+    const found = databaseError(caught);
+    return found === null ? null : { code: found.code, constraint: found.constraint };
+  }
+
+  it('creates the table with its indexes, keys and checks', async () => {
+    expect(
+      await namesOf(sql`select indexname as name from pg_indexes
+        where schemaname = 'public' and tablename = 'executive_actions'`),
+    ).toEqual([
+      'executive_actions_measure',
+      'executive_actions_office',
+      'executive_actions_person',
+      'executive_actions_pkey',
+      'executive_actions_source_key_key',
+    ]);
+    expect(
+      await namesOf(sql`select conname as name from pg_constraint
+        where conrelid = 'public.executive_actions'::regclass and contype in ('c', 'f')`),
+    ).toEqual([
+      'executive_actions_document_url_check',
+      'executive_actions_holder_check',
+      'executive_actions_kind_check',
+      'executive_actions_measure_check',
+      'executive_actions_measure_id_fkey',
+      'executive_actions_model_check',
+      'executive_actions_office_id_fkey',
+      'executive_actions_person_id_fkey',
+      'executive_actions_scope_check',
+      'executive_actions_source_key_check',
+      'executive_actions_source_url_check',
+    ]);
+  });
+
+  it('each check rejects a bad row', async () => {
+    const db = getTestDb();
+    const office = await insertOffice(db);
+    const person = await insertPerson(db);
+    const measureId = newId();
+    await db.execute(
+      sql`insert into measures (id, source_key, slug, scope, session, identifier, measure_type, title, source_url)
+          values (${measureId}::uuid, 'congress:119:hr:9001', 'us-119-h-r-9001-fixture', 'US', '119',
+                  'H.R. 9001', 'bill', 'Fixture bill', 'https://fixture.example.test/hr9001')`,
+    );
+    type ActionValues = {
+      source_key: string;
+      kind: string;
+      scope: string;
+      person_id: string | null;
+      holder_basis: string | null;
+      measure_key: string | null;
+      measure_id: string | null;
+      agreement_model: string | null;
+      source_url: string;
+      document_url: string | null;
+    };
+    let n = 0;
+    const insert = (values: Partial<ActionValues>): Promise<unknown> => {
+      n += 1;
+      const row: ActionValues = {
+        source_key: `exec:US:executive_order:${String(n)}`,
+        kind: 'executive_order',
+        scope: 'US',
+        person_id: person.id,
+        holder_basis: 'term_dates',
+        measure_key: null,
+        measure_id: null,
+        agreement_model: null,
+        source_url: 'https://fixture.example.test/orders/',
+        document_url: null,
+        ...values,
+      };
+      return db.execute(
+        sql`insert into executive_actions (id, source_key, kind, scope, office_id, person_id, holder_basis,
+                                           holder_conflict, measure_key, measure_id, title, action_date,
+                                           action_text, agreement_model, source_url, document_url, checked_at)
+            values (${newId()}::uuid, ${row.source_key}, ${row.kind}, ${row.scope}, ${office.id}::uuid,
+                    ${row.person_id}::uuid, ${row.holder_basis}, false, ${row.measure_key},
+                    ${row.measure_id}::uuid, 'Fixture act', '2025-03-14', 'Fixture words',
+                    ${row.agreement_model}, ${row.source_url}, ${row.document_url}, now())`,
+      );
+    };
+    await insert({ source_key: 'exec:US:executive_order:9000' });
+    await insert({
+      source_key: 'exec:US:bill_signed:congress:119:hr:9001',
+      kind: 'bill_signed',
+      measure_key: 'congress:119:hr:9001',
+      measure_id: measureId,
+    });
+    await insert({
+      source_key: 'exec:ZZ:agreement_287g:fixture-office@2025-03-14',
+      kind: 'agreement_287g',
+      scope: 'ZZ',
+      person_id: null,
+      holder_basis: null,
+      agreement_model: 'task_force',
+      document_url: 'https://fixture.example.test/agreements/1.pdf',
+    });
+    expect(
+      await rows<{ n: number }>(sql`select count(*)::int as n from executive_actions`),
+    ).toEqual([{ n: 3 }]);
+    const cases: [Partial<ActionValues>, string][] = [
+      [{ source_key: 'exec:US:executive_order:9000' }, 'executive_actions_source_key_key'],
+      [{ source_key: 'exec:us:executive_order:1' }, 'executive_actions_source_key_check'],
+      [
+        { source_key: `exec:US:executive_order:${'9'.repeat(280)}` },
+        'executive_actions_source_key_check',
+      ],
+      [
+        { source_key: 'exec:US:proclamation:1', kind: 'proclamation' },
+        'executive_actions_kind_check',
+      ],
+      [{ scope: 'USA' }, 'executive_actions_scope_check'],
+      [{ holder_basis: null }, 'executive_actions_holder_check'],
+      [{ person_id: null }, 'executive_actions_holder_check'],
+      [{ holder_basis: 'name' }, 'executive_actions_holder_check'],
+      [{ kind: 'bill_signed' }, 'executive_actions_measure_check'],
+      [{ measure_key: 'congress:119:hr:9001' }, 'executive_actions_measure_check'],
+      [{ measure_id: measureId }, 'executive_actions_measure_check'],
+      [{ kind: 'agreement_287g' }, 'executive_actions_model_check'],
+      [{ agreement_model: 'task_force' }, 'executive_actions_model_check'],
+      [{ kind: 'agreement_287g', agreement_model: 'patrol' }, 'executive_actions_model_check'],
+      [{ source_url: 'http://fixture.example.test/orders/' }, 'executive_actions_source_url_check'],
+      [
+        { document_url: 'http://fixture.example.test/1.txt' },
+        'executive_actions_document_url_check',
+      ],
+    ];
+    for (const [values, constraint] of cases) {
+      const found = await violation(insert(values));
+      expect(found, constraint).toEqual({
+        code: constraint.endsWith('_key') ? UNIQUE_VIOLATION : CHECK_VIOLATION,
+        constraint,
+      });
+    }
+    expect(await violation(insert({ person_id: newId() }))).toEqual({
+      code: '23503',
+      constraint: 'executive_actions_person_id_fkey',
+    });
+  });
+});
+
+// T-record_committees, T-committee_seats, T-member_attendance: the tables the committees and
+// attendance migration adds, their names and their checks.
+describe('the committees and attendance migration', () => {
+  const MIGRATION = '_add_committees_attendance';
+  const COMMITTEE_CONSTRAINTS = [
+    'record_committees_pkey',
+    'record_committees_source_key_key',
+    'record_committees_source_key_check',
+    'record_committees_scope_check',
+    'record_committees_chamber_check',
+    'record_committees_classification_check',
+    'record_committees_parent_check',
+    'record_committees_url_check',
+    'record_committees_source_url_check',
+    'record_committees_parent_id_fkey',
+  ];
+  const SEAT_CONSTRAINTS = [
+    'committee_seats_pkey',
+    'committee_seats_committee_id_fkey',
+    'committee_seats_person_id_fkey',
+    'committee_seats_role_check',
+    'committee_seats_side_check',
+    'committee_seats_rank_check',
+    'committee_seats_sources_check',
+  ];
+  const CONSTRAINTS = [
+    'member_attendance_kind_check',
+    'member_attendance_key_check',
+    'member_attendance_dates_check',
+    'member_attendance_counts_check',
+    'member_attendance_complete_check',
+    'member_attendance_source_url_check',
+  ];
+
+  async function violation(attempt: Promise<unknown>): Promise<unknown> {
+    const caught = await attempt.then(
+      () => null,
+      (error: unknown) => error,
+    );
+    const found = databaseError(caught);
+    return found === null ? null : { code: found.code, constraint: found.constraint };
+  }
+
+  it('applies on a database at the previous head', { timeout: 60_000 }, async () => {
+    const source = harnessSettings().migrationsDir;
+    const names = readdirSync(source).filter((name) => /^[0-9]{14}_/.test(name));
+    const ours = names.filter((name) => name.endsWith(MIGRATION));
+    expect(ours).toHaveLength(1);
+    const folder = mkdtempSync(join(tmpdir(), 'os-mig-'));
+    scratchFolders.push(folder);
+    cpSync(source, folder, { recursive: true });
+    const own = join(folder, ours[0] ?? '');
+    const held = mkdtempSync(join(tmpdir(), 'os-mig-held-'));
+    scratchFolders.push(held);
+    cpSync(own, held, { recursive: true });
+    rmSync(own, { recursive: true, force: true });
+    const url = await createScratchDatabase();
+    await runMigrations(url, { migrationsFolder: folder });
+    const client = await connectHarnessClient(url, 'os-test-migrations');
+    try {
+      const tables = `select table_name from information_schema.tables
+                      where table_name in ('record_committees', 'committee_seats', 'member_attendance')
+                      order by 1`;
+      const before = await client.query(tables);
+      expect(before.rowCount).toBe(0);
+      cpSync(held, own, { recursive: true });
+      await expect(runMigrations(url, { migrationsFolder: folder })).resolves.toMatchObject({
+        applied: 1,
+      });
+      const after = await client.query<{ name: string }>(
+        `select conname as name from pg_constraint
+         where conrelid = 'member_attendance'::regclass order by conname`,
+      );
+      expect(after.rows.map((row) => row.name)).toEqual(
+        [
+          ...CONSTRAINTS,
+          'member_attendance_pkey',
+          'member_attendance_body_id_fkey',
+          'member_attendance_person_id_fkey',
+        ].sort(),
+      );
+      const created = await client.query<{ table_name: string }>(tables);
+      expect(created.rows.map((row) => row.table_name)).toEqual([
+        'committee_seats',
+        'member_attendance',
+        'record_committees',
+      ]);
+      for (const [table, names] of [
+        ['record_committees', COMMITTEE_CONSTRAINTS],
+        ['committee_seats', SEAT_CONSTRAINTS],
+      ] as const) {
+        const found = await client.query<{ name: string }>(
+          `select conname as name from pg_constraint where conrelid = $1::regclass order by conname`,
+          [table],
+        );
+        expect(found.rows.map((row) => row.name)).toEqual([...names].sort());
+      }
+      const indexes = await client.query<{ indexname: string; indexdef: string }>(
+        `select indexname, indexdef from pg_indexes
+         where indexname in ('member_attendance_person', 'committee_seats_person',
+                             'record_committees_scope')
+         order by indexname`,
+      );
+      expect(indexes.rows.map((row) => row.indexname)).toEqual([
+        'committee_seats_person',
+        'member_attendance_person',
+        'record_committees_scope',
+      ]);
+      expect(indexes.rows[2]?.indexdef).toContain('WHERE (retired_at IS NULL)');
+      const cascade = await client.query<{ confdeltype: string }>(
+        `select confdeltype from pg_constraint where conname = 'committee_seats_committee_id_fkey'`,
+      );
+      expect(cascade.rows[0]?.confdeltype).toBe('c');
+    } finally {
+      await client.end();
+    }
+  });
+
+  it('record_committees stores a committee and a subcommittee and every check rejects a bad one', async () => {
+    const db = getTestDb();
+    type CommitteeValues = {
+      id: string;
+      source_key: string;
+      scope: string;
+      chamber: string;
+      parent_id: string | null;
+      classification: string;
+      url: string | null;
+      source_url: string;
+    };
+    const insert = (values: Partial<CommitteeValues>): Promise<unknown> => {
+      const row: CommitteeValues = {
+        id: newId(),
+        source_key: 'congress-committee:HSZZ',
+        scope: 'US',
+        chamber: 'house',
+        parent_id: null,
+        classification: 'committee',
+        url: 'https://fixture.example.test/committee',
+        source_url: 'https://fixture.example.test/committees.yaml',
+        ...values,
+      };
+      return db.execute(
+        sql`insert into record_committees (id, source_key, scope, chamber, parent_id,
+                                           classification, name, url, source_url, checked_at)
+            values (${row.id}::uuid, ${row.source_key}, ${row.scope}, ${row.chamber},
+                    ${row.parent_id}::uuid, ${row.classification}, 'Fixture Committee', ${row.url},
+                    ${row.source_url}, '2026-12-13T06:43:00Z'::timestamptz)`,
+      );
+    };
+    const parent = newId();
+    await insert({ id: parent });
+    await insert({
+      source_key: 'congress-committee:HSZZ01',
+      parent_id: parent,
+      classification: 'subcommittee',
+      url: null,
+    });
+    await insert({
+      source_key: 'openstates:ocd-organization/00000000-0000-4000-8000-200000000001',
+      scope: 'ZZ',
+      chamber: 'lower',
+    });
+    const cases: [Partial<CommitteeValues>, string][] = [
+      [{}, 'record_committees_source_key_key'],
+      [{ source_key: 'congress-committee:HSZZZ' }, 'record_committees_source_key_check'],
+      [
+        { source_key: 'openstates:ocd-person/00000000-0000-4000-8000-200000000001' },
+        'record_committees_source_key_check',
+      ],
+      [{ source_key: 'congress-committee:SSZZ', scope: 'us' }, 'record_committees_scope_check'],
+      [
+        { source_key: 'congress-committee:SSZZ', chamber: 'assembly' },
+        'record_committees_chamber_check',
+      ],
+      [
+        { source_key: 'congress-committee:SSZZ', classification: 'caucus' },
+        'record_committees_classification_check',
+      ],
+      [
+        { source_key: 'congress-committee:SSZZ', classification: 'subcommittee' },
+        'record_committees_parent_check',
+      ],
+      [
+        { source_key: 'congress-committee:SSZZ01', parent_id: parent },
+        'record_committees_parent_check',
+      ],
+      [
+        { source_key: 'congress-committee:SSZZ', url: 'http://fixture.example.test/c' },
+        'record_committees_url_check',
+      ],
+      [
+        { source_key: 'congress-committee:SSZZ', source_url: 'http://fixture.example.test/c' },
+        'record_committees_source_url_check',
+      ],
+    ];
+    for (const [values, constraint] of cases) {
+      const found = await violation(insert(values));
+      expect(found, constraint).toEqual({
+        code: constraint.endsWith('_key') ? UNIQUE_VIOLATION : CHECK_VIOLATION,
+        constraint,
+      });
+    }
+    const orphan = await violation(
+      insert({
+        source_key: 'congress-committee:SSZZ02',
+        parent_id: newId(),
+        classification: 'subcommittee',
+      }),
+    );
+    expect(orphan).toEqual({ code: '23503', constraint: 'record_committees_parent_id_fkey' });
+  });
+
+  it('committee_seats stores a seat, every check rejects a bad one, and a deleted committee takes its seats', async () => {
+    const db = getTestDb();
+    const person = await insertPerson(db);
+    const other = await insertPerson(db);
+    const committee = newId();
+    await db.execute(
+      sql`insert into record_committees (id, source_key, scope, chamber, classification, name,
+                                         url, source_url, checked_at)
+          values (${committee}::uuid, 'congress-committee:JSZZ', 'US', 'joint', 'committee',
+                  'Fixture Joint Committee', null, 'https://fixture.example.test/committees.yaml',
+                  '2026-12-13T06:43:00Z'::timestamptz)`,
+    );
+    type SeatValues = {
+      person_id: string;
+      role: string;
+      side: string | null;
+      rank: number | null;
+      sources: string[];
+    };
+    const insert = (values: Partial<SeatValues>): Promise<unknown> => {
+      const row: SeatValues = {
+        person_id: person.id,
+        role: 'ranking_member',
+        side: 'minority',
+        rank: 1,
+        sources: ['congress-committee-membership', 'house-clerk-members'],
+        ...values,
+      };
+      return db.execute(
+        sql`insert into committee_seats (committee_id, person_id, role, role_as_written, side,
+                                         rank, sources, conflict, checked_at)
+            values (${committee}::uuid, ${row.person_id}::uuid, ${row.role}, 'Ranking Member',
+                    ${row.side}, ${row.rank}, ${sql.param(row.sources)}::text[], false,
+                    '2026-12-13T06:43:00Z'::timestamptz)`,
+      );
+    };
+    await insert({});
+    const cases: [Partial<SeatValues>, string][] = [
+      [{}, 'committee_seats_pkey'],
+      [{ person_id: other.id, role: 'speaker' }, 'committee_seats_role_check'],
+      [{ person_id: other.id, side: 'neither' }, 'committee_seats_side_check'],
+      [{ person_id: other.id, rank: 0 }, 'committee_seats_rank_check'],
+      [{ person_id: other.id, sources: [] }, 'committee_seats_sources_check'],
+    ];
+    for (const [values, constraint] of cases) {
+      const found = await violation(insert(values));
+      expect(found, constraint).toEqual({
+        code: constraint.endsWith('_pkey') ? UNIQUE_VIOLATION : CHECK_VIOLATION,
+        constraint,
+      });
+    }
+    const missingPerson = await violation(insert({ person_id: newId() }));
+    expect(missingPerson).toEqual({ code: '23503', constraint: 'committee_seats_person_id_fkey' });
+    await insert({ person_id: other.id, role: 'member', side: null, rank: null });
+    await db.execute(sql`delete from record_committees where id = ${committee}::uuid`);
+    expect(
+      await rows<{ n: number }>(
+        sql`select count(*)::int as n from committee_seats where committee_id = ${committee}::uuid`,
+      ),
+    ).toEqual([{ n: 0 }]);
+  });
+
+  it('member_attendance stores a row and every check rejects a bad one', async () => {
+    const db = getTestDb();
+    const body = await insertRecordBody(db);
+    const person = await insertPerson(db);
+    type AttendanceValues = {
+      period_key: string;
+      period_kind: string;
+      period_from: string;
+      period_to: string;
+      roll_calls_held: number;
+      recorded: number;
+      present: number;
+      missed: number;
+      excused: number | null;
+      complete: boolean;
+      source_url: string;
+    };
+    const insert = (values: Partial<AttendanceValues>): Promise<unknown> => {
+      const row: AttendanceValues = {
+        period_key: 'c119',
+        period_kind: 'congress',
+        period_from: '2025-01-03',
+        period_to: '2026-12-12',
+        roll_calls_held: 20,
+        recorded: 19,
+        present: 17,
+        missed: 1,
+        excused: 1,
+        complete: true,
+        source_url: 'https://fixture.example.test/votes',
+        ...values,
+      };
+      return db.execute(
+        sql`insert into member_attendance (body_id, person_id, period_key, period_kind, period_from,
+                                           period_to, roll_calls_held, recorded, present, missed,
+                                           excused, complete, source_url, as_of)
+            values (${body.id}::uuid, ${person.id}::uuid, ${row.period_key}, ${row.period_kind},
+                    ${row.period_from}::date, ${row.period_to}::date, ${row.roll_calls_held},
+                    ${row.recorded}, ${row.present}, ${row.missed}, ${row.excused}, ${row.complete},
+                    ${row.source_url}, '2026-12-12'::date)`,
+      );
+    };
+    await insert({});
+    await insert({ period_key: 'term', period_kind: 'term', excused: null, present: 18 });
+    await insert({
+      period_key: 's2025-R',
+      period_kind: 'session',
+      recorded: 18,
+      present: 16,
+      complete: false,
+    });
+    expect(
+      await rows<{ n: number }>(sql`select count(*)::int as n from member_attendance`),
+    ).toEqual([{ n: 3 }]);
+    const cases: [Partial<AttendanceValues>, string][] = [
+      [{}, 'member_attendance_pkey'],
+      [{ period_key: 's1', period_kind: 'unknown' }, 'member_attendance_kind_check'],
+      [{ period_key: 'c1191' }, 'member_attendance_key_check'],
+      [{ period_key: 's a', period_kind: 'session' }, 'member_attendance_key_check'],
+      [{ period_key: 's2026', period_kind: 'congress' }, 'member_attendance_key_check'],
+      [{ period_key: 'c118', period_kind: 'session' }, 'member_attendance_key_check'],
+      [{ period_key: 'sterm', period_kind: 'term' }, 'member_attendance_key_check'],
+      [{ period_key: 'c117', period_to: '2025-01-02' }, 'member_attendance_dates_check'],
+      [
+        {
+          period_key: 'c116',
+          roll_calls_held: 0,
+          recorded: 0,
+          present: 0,
+          missed: 0,
+          excused: null,
+        },
+        'member_attendance_counts_check',
+      ],
+      [{ period_key: 'c115', recorded: 21, present: 19 }, 'member_attendance_counts_check'],
+      [{ period_key: 'c114', present: 18 }, 'member_attendance_counts_check'],
+      [{ period_key: 'c113', excused: -1, present: 19 }, 'member_attendance_counts_check'],
+      [{ period_key: 'c112', complete: false }, 'member_attendance_complete_check'],
+      [
+        { period_key: 'c111', recorded: 18, present: 16, complete: true },
+        'member_attendance_complete_check',
+      ],
+      [
+        { period_key: 'c110', source_url: 'http://fixture.example.test/votes' },
+        'member_attendance_source_url_check',
+      ],
+    ];
+    for (const [values, constraint] of cases) {
+      const found = await violation(insert(values));
+      expect(found, constraint).toEqual({
+        code: constraint.endsWith('_pkey') ? UNIQUE_VIOLATION : CHECK_VIOLATION,
+        constraint,
+      });
+    }
+    const missingBody = await violation(
+      db.execute(
+        sql`insert into member_attendance (body_id, person_id, period_key, period_kind, period_from,
+                                           period_to, roll_calls_held, recorded, present, missed,
+                                           excused, complete, source_url, as_of)
+            values (${newId()}::uuid, ${person.id}::uuid, 'term', 'term', '2025-01-03', '2025-01-04',
+                    1, 1, 1, 0, null, true, 'https://fixture.example.test/votes', '2025-01-04')`,
+      ),
+    );
+    expect(missingBody).toEqual({ code: '23503', constraint: 'member_attendance_body_id_fkey' });
   });
 });

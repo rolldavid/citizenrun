@@ -319,7 +319,8 @@ describe('Georgia, the merged template', () => {
       ['Judge of the Probate Court of Atkinson County', 'trial-judge', 1, false, atkinson],
     ]);
     // The superior courts and district attorneys of the two circuits the capture holds, each on
-    // its circuit's union of counties (O.C.G.A. § 15-6-2: twenty judges in Atlanta, two in Alapaha).
+    // its circuit's union of counties (O.C.G.A. § 15-6-2: twenty judges in Atlanta, three in
+    // Alapaha since H.B. 55 of 2025, the statute pass's count).
     expect(
       rows(capture('courts'), STATE).filter(
         (r) =>
@@ -343,7 +344,7 @@ describe('Georgia, the merged template', () => {
       [
         'Judge of the Superior Court, Alapaha Judicial Circuit',
         'trial-judge',
-        2,
+        3,
         false,
         'county_union:GA:court-alapaha-circuit',
       ],
@@ -429,12 +430,20 @@ describe('Georgia, the merged template', () => {
     }
   });
 
-  it('a consolidated government takes the county officers and no governing body yet', () => {
+  it('a consolidated government takes the county officers and its charter governing body', () => {
     // The seven consolidated and unified governments are city units of the base load. The
     // counties family's consolidated officers and the courts family's probate judge, chief
-    // magistrate and state court now hold for them, so PIPE-expand step 3 gives them no
-    // placeholder; their governing bodies wait for their charters (left for a follow-up).
+    // magistrate and state court hold for them; the municipal family's entries give the mayor and
+    // commission of the four whose charters were read (Athens-Clarke §§ 2-101, 3-101, 6-201;
+    // Macon-Bibb §§ 5, 9(a)).
     const athens = 'tiger:concity:1303436';
+    const athensDistricts = [1, 10, 2, 3, 4, 5, 6, 7, 8, 9].map((n): Row => [
+      `Athens-Clarke County unified government Commissioner, District ${String(n)}`,
+      'city-council',
+      1,
+      false,
+      `parent_fallback:${ATHENS_CLARKE}:district-${String(n)}`,
+    ]);
     expect(rows(capture('municipal'), ATHENS_CLARKE)).toEqual([
       [
         'Athens-Clarke County unified government Clerk of Superior Court',
@@ -443,6 +452,8 @@ describe('Georgia, the merged template', () => {
         false,
         athens,
       ],
+      ...athensDistricts,
+      ['Athens-Clarke County unified government Mayor', 'mayor', 1, false, athens],
       ['Athens-Clarke County unified government Sheriff', 'sheriff', 1, false, athens],
       [
         'Athens-Clarke County unified government Tax Commissioner',
@@ -456,14 +467,49 @@ describe('Georgia, the merged template', () => {
       ['Judge of the State Court of Clarke County', 'trial-judge', 2, false, athens],
     ]);
     const macon = 'tiger:place:1349008';
+    const maconDistricts = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((n): Row => [
+      `Macon-Bibb County Commissioner, District ${String(n)}`,
+      'city-council',
+      1,
+      false,
+      `parent_fallback:${MACON_BIBB}:district-${String(n)}`,
+    ]);
     expect(rows(capture('consolidated'), MACON_BIBB)).toEqual([
       ['Chief Magistrate of Bibb County', 'trial-judge', 1, false, macon],
       ['Judge of the Probate Court of Bibb County', 'trial-judge', 1, false, macon],
       ['Judge of the State Court of Bibb County', 'trial-judge', 2, false, macon],
       ['Macon-Bibb County Clerk of Superior Court', 'county-row-other', 1, false, macon],
+      ...maconDistricts,
+      ['Macon-Bibb County Mayor', 'mayor', 1, false, macon],
       ['Macon-Bibb County Sheriff', 'sheriff', 1, false, macon],
       ['Macon-Bibb County Tax Commissioner', 'county-treasurer', 1, false, macon],
     ]);
+  });
+
+  it('a consolidated government elects with the nonpartisan general election of its charter years', () => {
+    // Macon-Bibb: the first mayor and commissioners took office in January 2014 for three years
+    // (charter §§ 9(c), 10(b)), so their successors are elected in 2016 and every fourth year. In
+    // the window, 2028: the nonpartisan election on the general primary, Tuesday 23 May 2028 (168
+    // days before 7 November), its runoff on 20 June 2028; qualifying from Monday 6 March to Friday
+    // 10 March (O.C.G.A. § 21-2-132(c)(2)), no filing for the runoff.
+    const year2028: ElectionRow[] = [
+      ['2028-05-23', 'general', null, [['nonpartisan', '2028-03-06', '2028-03-10']]],
+      ['2028-06-20', 'general_runoff', null, []],
+    ];
+    expect(elections(capture('consolidated'), MACON_BIBB, 'Macon-Bibb County Mayor')).toEqual(
+      year2028,
+    );
+    expect(
+      elections(capture('consolidated'), MACON_BIBB, 'Macon-Bibb County Commissioner, District 4'),
+    ).toEqual(year2028);
+    // Athens-Clarke's charter states no year (§§ 9-102, 9-105): no election until a derived cycle.
+    expect(
+      elections(
+        capture('municipal'),
+        ATHENS_CLARKE,
+        'Athens-Clarke County unified government Mayor',
+      ),
+    ).toEqual([]);
   });
 
   it('elections follow the schedules', () => {
@@ -538,5 +584,203 @@ describe('Georgia, the merged template', () => {
         [],
       );
     }
+  });
+});
+
+describe('Georgia statute pass, merged', () => {
+  // One case for each family whose fragment the statute pass changed, each reading on the merged
+  // expansion over that family's saved units one value the family wrote, worked by hand from its
+  // fragment and the section it quotes.
+  const LIBRARY =
+    'https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library';
+  const CONSTITUTION = `${LIBRARY}/2ga-const-(v2)-2016-pdf.pdf?sfvrsn=f5de823e_0`;
+  const TITLE_15 = `${LIBRARY}/t15-ch1-11a-(v13)-pdf.pdf`;
+  const TITLE_46 = `${LIBRARY}/t46-(v34)-2025-pdf.pdf?sfvrsn=48adb3c4_0`;
+  const TITLE_42_R86 =
+    'https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.42.html';
+  const TITLES_1_TO_3 =
+    'https://archive.org/download/gov.ga.ocga.2024/T01-T03%20%28V3%29%202019.txt';
+  const JANUARY_1_AFTER = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+
+  type PowerRow = [string, number, string | null, string | null];
+
+  /** The office's power rows as the expansion writes them, by power id. */
+  function powersOf(run: PilotRun, jurisdictionKey: string, title: string): PowerRow[] {
+    const slug = officeByTitle(run, jurisdictionKey, title).slug;
+    return run.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p): PowerRow => [p.power_id, p.relevance, p.quote, p.source_url])
+      .sort(byFirst);
+  }
+
+  it('statewide: the Public Service Commission seats and the chambers', () => {
+    // O.C.G.A. § 46-2-23(a) (the rates and, for want of a large-load section, the large user's
+    // contract) and § 46-3A-2(c) (the integrated resource plan): the commission alone, so 3.
+    const rates =
+      '(a) The commission shall have exclusive power to determine what are just and reasonable rates and charges to be made by any person, firm, or corporation subject to its jurisdiction.';
+    expect(
+      powersOf(capture('statewide'), STATE, 'Public Service Commissioner, District 1'),
+    ).toEqual([
+      ['large-load-contracts', 3, rates, TITLE_46],
+      ['utility-rates', 3, rates, TITLE_46],
+      [
+        'utility-resource-plans',
+        3,
+        '(c) Within 120 days after the filing of each integrated resource plan, the commission shall approve and adopt an integrated resource plan.',
+        TITLE_46,
+      ],
+    ]);
+    // Const. art. III, § IV, ¶ I(a): the General Assembly meets on the second Monday in January.
+    for (const chamber of capture('statewide').template.template.legislature) {
+      expect(chamber.term_start?.value, chamber.office_type).toEqual({
+        month: 1,
+        day: null,
+        nth_weekday: { n: 2, weekday: 'mon' },
+        year_offset: 1,
+      });
+    }
+  });
+
+  it("counties: the sheriff's jail and the coroner's term", () => {
+    // O.C.G.A. § 42-4-4(a)(1), release 86: the sheriff keeps the jail.
+    expect(powersOf(capture('counties'), FULTON, 'Fulton County Sheriff')).toEqual([
+      [
+        'jail-and-patrol',
+        3,
+        'It shall be the duty of the sheriff: To take from the outgoing sheriff custody of the jail and the bodies of such persons as are confined therein, along with the warrant or cause of commitment;',
+        TITLE_42_R86,
+      ],
+    ]);
+    // § 45-16-1(a): "coroners shall hold their offices for four years" (the wave left it null).
+    expect(officeByTitle(capture('counties'), FULTON, 'Fulton County Coroner').term_years).toBe(4);
+  });
+
+  it("municipal: Atlanta's council carries the Constitution's article IX powers", () => {
+    const council = powersOf(capture('municipal'), ATLANTA, 'Atlanta city City Council President');
+    // Art. IX, § II, ¶ IV (zoning, 3), § IV, ¶ I(a) (taxation, 2) and § II, ¶ III(a)(1), (3), (4),
+    // (7), (12) (police, public health, streets, water and codes, each shared with the county: 2).
+    expect(council.map((r) => [r[0], r[1], r[3]])).toEqual([
+      ['building-energy-codes', 2, CONSTITUTION],
+      ['local-transport-funding', 2, CONSTITUTION],
+      ['police-jail-budget', 2, CONSTITUTION],
+      ['property-tax-levy', 2, CONSTITUTION],
+      ['public-health-programs', 2, CONSTITUTION],
+      ['water-supply-rates', 2, CONSTITUTION],
+      ['zoning-land-use', 3, CONSTITUTION],
+    ]);
+    expect(council.find((r) => r[0] === 'zoning-land-use')?.[2]).toBe(
+      'The governing authority of each county and of each municipality may adopt plans and may exercise the power of zoning.',
+    );
+    // Atlanta's charter was not read: the mayor keeps the type's three defaults, unquoted.
+    expect(powersOf(capture('municipal'), ATLANTA, 'Atlanta city Mayor')).toEqual([
+      ['public-employee-bargaining', 2, null, null],
+      ['rent-tenant-rules', 3, null, null],
+      ['zoning-land-use', 3, null, null],
+    ]);
+  });
+
+  it("schools: Gwinnett's board governs the system and certifies the school tax", () => {
+    const title = 'Gwinnett County Board of Education Member, District 1';
+    // Const. art. VIII, § V, ¶ II and § VI, ¶ I(a).
+    expect(powersOf(capture('schools'), GWINNETT_SCHOOLS, title)).toEqual([
+      [
+        'property-tax-levy',
+        2,
+        'The board of education of each school system shall annually certify to its fiscal authority or authorities a school tax not greater than 20 mills per dollar for the support and maintenance of education.',
+        CONSTITUTION,
+      ],
+      [
+        'school-governance',
+        3,
+        'Each school system shall be under the management and control of a board of education, the members of which shall be elected as provided by law.',
+        CONSTITUTION,
+      ],
+    ]);
+    const office = officeByTitle(capture('schools'), GWINNETT_SCHOOLS, title);
+    expect(office.eligibility).toContainEqual({
+      kind: 'residency',
+      value: 'resident of the territory of the school system',
+      quote: 'School board members shall reside within the territory embraced by the school system',
+      source_url: CONSTITUTION,
+      confidence: 'low',
+    });
+    // The board fixes its own members' pay (Ga. L. 1972, p. 4058, § 2(a)): `{ local: true }`.
+    expect([office.pay_kind, office.pay_amount_cents, office.pay_max_cents]).toEqual([
+      null,
+      null,
+      null,
+    ]);
+  });
+
+  it("special districts: a supervisor's powers wait on the Commission, and the pay is not known", () => {
+    const title = 'Altamaha Soil and Water Conservation District Supervisor, Appling County';
+    // O.C.G.A. §§ 2-6-32(a) and 2-6-33(8), each with the Commission's approval: 2.
+    expect(powersOf(capture('special-districts'), ALTAMAHA, title)).toEqual([
+      [
+        'public-employee-bargaining',
+        2,
+        'With the approval of the commission they may employ additional employees and agents, permanent and temporary, as they may require and may determine their qualifications, duties, and compensation.',
+        TITLES_1_TO_3,
+      ],
+      [
+        'soil-water-conservation',
+        2,
+        'To develop comprehensive plans for the conservation of soil resources and for the control and prevention of soil erosion within the district',
+        TITLES_1_TO_3,
+      ],
+    ]);
+    // The wave's "unpaid" against § 2-6-31(e)'s per diem: a conflict, so no pay is written.
+    const office = officeByTitle(capture('special-districts'), ALTAMAHA, title);
+    expect([office.pay_kind, office.pay_amount_cents, office.pay_annual_cents]).toEqual([
+      null,
+      null,
+      null,
+    ]);
+  });
+
+  it("courts: a county's chief magistrate", () => {
+    const title = 'Chief Magistrate of Atkinson County';
+    // O.C.G.A. § 15-10-2(a)(9) and (6): bail not committed elsewhere, and dispossessories.
+    expect(powersOf(capture('courts'), ATKINSON, title)).toEqual([
+      [
+        'bail-and-sentencing',
+        2,
+        '(9) The granting of bail in all cases where the granting of bail is not exclusively committed to some other court or officer;',
+        TITLE_15,
+      ],
+      [
+        'housing-court',
+        2,
+        '(6) The issuance of summons, trial of issues, and issuance of writs and judgments in dispossessory proceedings and distress warrant proceedings as provided in Articles 3 and 4 of Chapter 7 of Title 44;',
+        TITLE_15,
+      ],
+    ]);
+    // § 15-10-22(a)(2): "Be at least 25 years of age;".
+    const office = officeByTitle(capture('courts'), ATKINSON, title);
+    expect(office.eligibility?.filter((e) => e.kind === 'min_age')).toEqual([
+      {
+        kind: 'min_age',
+        value: '25',
+        quote: '(2) Be at least 25 years of age;',
+        source_url: TITLE_15,
+        confidence: 'low',
+      },
+    ]);
+    // § 15-10-20(c): "for a term beginning on the first day of January following his or her election."
+    const county = capture('courts').template.template.government_types.find(
+      (g) => g.key === 'county',
+    );
+    const entry = county?.offices.find((o) => o.key === 'chief-magistrate');
+    expect(entry?.term_start?.value).toEqual(JANUARY_1_AFTER);
+  });
+
+  it('party: a committee member takes only the state common row', () => {
+    // Title 21 fixes no term start and no qualification for a county executive committee member
+    // (§§ 21-2-111(a), (d), 21-2-8): the entry writes `term_start: null` and no row of its own.
+    expect(capture('party').template.template.party_committee.offices[0]?.term_start).toBeNull();
+    const [office] = officesOf(capture('party'), 'party:GA:13121:democratic');
+    expect(office?.eligibility?.map((e) => [e.kind, e.source_url, e.confidence])).toEqual([
+      ['registered_voter', CONSTITUTION, 'low'],
+    ]);
   });
 });

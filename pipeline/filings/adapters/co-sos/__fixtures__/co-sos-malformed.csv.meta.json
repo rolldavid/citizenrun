@@ -1,0 +1,11 @@
+{
+  "url": "https://www.coloradosos.gov/pubs/elections/vote/generalCandidates.html",
+  "fetchedAt": "2026-12-06T18:00:32.000Z",
+  "sha256": "b0320bface324db33c459566eacde52542ca46c5f17ecf38bfa3a578fbb7d923",
+  "contentType": "text/csv",
+  "originalSha256": "5fa347f86d81b2cc7e1dcf4dcc4f77657e7670478a1eaf10910fb4264c79c463",
+  "transformations": [
+    "a copy of co-sos-2026-12-06.csv: the same 20 data rows of 655",
+    "the Candidate name column of the header renamed to Candidate"
+  ]
+}

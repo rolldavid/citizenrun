@@ -1,0 +1,8 @@
+# Fixture DATA-records-corrections
+- target: person_quote
+  key: "bioguide:Z900001|healthcare|5ee063a4aa78c1f6"
+  action: withdraw
+  option: null
+  report_id: 00000000-0000-4000-8000-000000000110
+  override_id: 00000000-0000-4000-8000-000000000203
+  decided_on: "2026-11-20"

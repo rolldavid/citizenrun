@@ -5,7 +5,12 @@
 import { eachZone } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
 import { BERKS_COMMISSIONERS } from '../__fixtures__/pa/counties/offices.ts';
-import { SUPERIOR_COURT } from '../__fixtures__/pa/courts/offices.ts';
+import { PA_COURTS_RETENTION_FIXTURES } from '../__fixtures__/pa/courts/index.ts';
+import {
+  COMMON_PLEAS_ALLEGHENY,
+  DISTRICT_JUDGE_ALLEGHENY,
+  SUPERIOR_COURT,
+} from '../__fixtures__/pa/courts/offices.ts';
 import { PA_FIXTURES } from '../__fixtures__/pa/index.ts';
 import { OFFICES } from '../__fixtures__/pa/municipal/offices.ts';
 import { SCHOOL_DIRECTORS } from '../__fixtures__/pa/schools/offices.ts';
@@ -15,7 +20,7 @@ import { federalHolidays } from '../dates.ts';
 import { fixtureOffice, runStateRulesSuite } from '../testing/check-fixtures.ts';
 import type { RuleDeclaration } from '../testing/check-fixtures.ts';
 import { partRulesForTest } from '../testing/part.ts';
-import type { ContestRef, OfficeRef, TrackKind, TrackOut } from '../types.ts';
+import type { ContestRef, OfficeRef, RulesFixture, TrackKind, TrackOut } from '../types.ts';
 import { paRules } from './pa.ts';
 import { paCountiesPart } from './pa/counties.ts';
 import { paCourtsPart } from './pa/courts.ts';
@@ -59,6 +64,21 @@ function papersRolled(trackSet: string, caseId: string, unrolled: string): RuleD
   };
 }
 
+/** A retention declaration whose first Monday of January a published calendar moved back. */
+function retentionRolled(trackSet: string, caseId: string): RuleDeclaration {
+  return {
+    id: `pa.${trackSet}.incumbent`,
+    trackSet,
+    track: 'incumbent',
+    rolled: {
+      caseId,
+      field: 'closesOn',
+      unrolled: '2023-01-02',
+      direction: 'previous_business_day',
+    },
+  };
+}
+
 const STATEWIDE_PETITIONS =
   "Election Code §§ 908 and 913(d): the window runs from the 13th to the 10th Tuesday before the § 603(a) primary. The primary is the 4th Tuesday of April (April 22 to 28) in a presidential year and the 3rd Tuesday of May (May 15 to 21) in the other even years, so the 13th Tuesday falls January 21 to 27 or February 12 to 18 and the 10th Tuesday February 11 to 17 or March 6 to 12. No holiday of the Legal Holiday Law's section 1 or of 5 U.S.C. 6103 can fall on a Tuesday in those ranges: Dr. Martin Luther King, Jr. Day and Presidents' Day are Mondays, no fixed-date holiday falls in them, and Good Friday is a Friday no earlier than March 20";
 const MUNICIPAL_PETITIONS =
@@ -95,13 +115,20 @@ const declaredRules: readonly RuleDeclaration[] = [
   papersRolled('pa_court_cross_file', 'pa-2027-common-pleas-allegheny-papers', '2027-08-01'),
   // Party.
   neverRolls('pa_party_state_committee', STATE_COMMITTEE),
+  // Courts, the declaration of candidacy for retention (art. V, § 15(b)): the first Monday of
+  // January 2023 was the New Year's holiday (2 January), published as Friday, 30 December 2022.
+  retentionRolled('pa_court_partisan', 'pa-2023-retention-declaration-superior-court'),
+  retentionRolled('pa_court_cross_file', 'pa-2023-retention-declaration-common-pleas-allegheny'),
 ];
+
+/** Every fixture of the state: the families' and the courts family's retention declarations. */
+const STATE_FIXTURES: readonly RulesFixture[] = [...PA_FIXTURES, ...PA_COURTS_RETENTION_FIXTURES];
 
 describe('every family fixture reproduces the published calendars', () => {
   runStateRulesSuite({
     state: 'PA',
     rules: paRules,
-    fixtures: PA_FIXTURES,
+    fixtures: STATE_FIXTURES,
     declaredRules,
     // The General Assembly's statute hosts and the Department of State's.
     officialHosts: ['pa.gov', 'legis.state.pa.us', 'palegis.us'],
@@ -117,7 +144,7 @@ describe('every family fixture reproduces the published calendars', () => {
       'state-senate',
       'state-house',
       ...new Set(
-        PA_FIXTURES.flatMap((f) => f.cases)
+        STATE_FIXTURES.flatMap((f) => f.cases)
           .map((c) => c.office.officeTypeId)
           .filter((type) =>
             [
@@ -315,18 +342,32 @@ describe('Pennsylvania composed rules', () => {
     }
   });
 
-  it('retention has no track', () => {
+  it('a retention question takes the declaration of candidacy for retention', () => {
+    // Art. V, § 15(b): the declaration is due on or before the first Monday of January of the
+    // election's year, 4 January 2027, with the Secretary of the Commonwealth (42 Pa.C.S.
+    // § 3153(a)); it may be revoked until the thirteenth Tuesday before the 18 May 2027 municipal
+    // primary, 16 February (Election Code § 978.2).
     const superior = office(SUPERIOR_COURT, 'retention');
     const retention = paRules
       .contests({ office: superior, year: 2027 })
       .find((c) => c.kind === 'retention');
     expect(retention?.date).toBe('2027-11-02');
     expect(
-      paRules.filingTracks({
-        office: superior,
-        contest: { date: '2027-11-02', kind: 'retention', party: null },
-      }),
-    ).toEqual([]);
+      paRules
+        .filingTracks({
+          office: superior,
+          contest: { date: '2027-11-02', kind: 'retention', party: null },
+        })
+        .map((t) => [
+          t.track,
+          t.opensOn,
+          t.closesOn.value,
+          t.withdrawalDeadline?.value,
+          t.whereToFile?.value,
+        ]),
+    ).toEqual([
+      ['incumbent', null, '2027-01-04', '2027-02-16', 'the Secretary of the Commonwealth'],
+    ]);
   });
 
   it('county pay is left to each county: no countyPay', () => {
@@ -421,6 +462,106 @@ describe('Pennsylvania composed rules', () => {
     // published yet, so none is a fixture (D-380).
     for (const fixture of PA_FIXTURES) {
       expect(JSON.stringify(fixture), fixture.source.url).not.toMatch(/2028-\d\d-\d\d/);
+    }
+  });
+});
+
+describe('Pennsylvania statute pass, composed rules', () => {
+  const superior = office(SUPERIOR_COURT, 'statute-pass');
+  const allegheny = office(COMMON_PLEAS_ALLEGHENY, 'statute-pass');
+  const districtJudge = office(DISTRICT_JUDGE_ALLEGHENY, 'statute-pass');
+
+  it('retention contests are retention', async () => {
+    await eachZone(() => {
+      // Each by hand: the municipal election (the Tuesday after the first Monday of November) and
+      // the declaration's first Monday of January of the same year, moved to Friday 30 December
+      // 2022 in 2023; revocation on the thirteenth Tuesday before the third Tuesday of May.
+      for (const [ref, year, election, due, revoke] of [
+        [superior, 2025, '2025-11-04', '2025-01-06', '2025-02-18'],
+        [allegheny, 2023, '2023-11-07', '2022-12-30', '2023-02-14'],
+        [allegheny, 2021, '2021-11-02', '2021-01-04', '2021-02-16'],
+      ] as const) {
+        const retention = paRules
+          .contests({ office: ref, year })
+          .filter((c) => c.kind === 'retention');
+        expect(
+          retention.map((c) => [c.date, c.kind, c.party, c.electsOutright]),
+          `${ref.templateKey} ${String(year)}`,
+        ).toEqual([[election, 'retention', null, false]]);
+        expect(
+          paRules
+            .filingTracks({
+              office: ref,
+              contest: { date: election, kind: 'retention', party: null },
+            })
+            .map((t) => [
+              t.track,
+              t.closesOn.value,
+              t.withdrawalDeadline?.value,
+              t.fee,
+              t.signatures,
+            ]),
+          `${ref.templateKey} ${String(year)}`,
+        ).toEqual([['incumbent', due, revoke, null, null]]);
+      }
+      // Each published declaration through the composed module equals its fixture.
+      for (const fixture of PA_COURTS_RETENTION_FIXTURES) {
+        for (const fixtureCase of fixture.cases) {
+          expect(
+            paRules
+              .filingTracks({
+                office: office(fixtureCase.office, fixtureCase.id),
+                contest: fixtureCase.contest,
+              })
+              .map((t) => [t.track, t.closesOn.value, t.withdrawalDeadline?.value]),
+            fixtureCase.id,
+          ).toEqual(fixtureCase.expect.map((e) => [e.track, e.closesOn, e.withdrawalDeadline]));
+        }
+      }
+    });
+  });
+
+  it('a magisterial district judge stands for no retention', () => {
+    // Art. V, § 15(b) speaks of "a justice or judge"; the magisterial schedule gives no question.
+    expect(
+      paRules.contests({ office: districtJudge, year: 2027 }).filter((c) => c.kind === 'retention'),
+    ).toEqual([]);
+    expect(
+      paRules.filingTracks({
+        office: districtJudge,
+        contest: { date: '2027-11-02', kind: 'retention', party: null },
+      }),
+    ).toEqual([]);
+  });
+
+  it('no retention without an anchored year', () => {
+    // Retention questions fall at the municipal elections of odd years only (art. V, § 15(b)).
+    for (const ref of [superior, allegheny]) {
+      for (const year of [2024, 2026, 2028]) {
+        expect(
+          paRules.contests({ office: ref, year }).filter((c) => c.kind === 'retention'),
+          `${ref.templateKey} ${String(year)}`,
+        ).toEqual([]);
+      }
+    }
+  });
+
+  it('judicial contests follow their cycle', () => {
+    // Art. V, § 13(a): judges are elected at the municipal election, 2 November 2027, nominated at
+    // the 18 May 2027 primaries; none in 2028.
+    for (const ref of [superior, allegheny, districtJudge]) {
+      expect(
+        paRules
+          .contests({ office: ref, year: 2027 })
+          .filter((c) => c.kind !== 'retention')
+          .map((c) => [c.date, c.kind, c.party]),
+        ref.templateKey,
+      ).toEqual([
+        ['2027-05-18', 'primary', 'democratic'],
+        ['2027-05-18', 'primary', 'republican'],
+        ['2027-11-02', 'general', null],
+      ]);
+      expect(paRules.contests({ office: ref, year: 2028 }), ref.templateKey).toEqual([]);
     }
   });
 });

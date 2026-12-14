@@ -30,6 +30,15 @@ government_types:
           quote: 'The term of office for an individual elected to a local board of education is four years, beginning on the first Monday in January after the election.'
           citation: 'Utah Code 20A-14-203(2)(a)'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday: { n: 1, weekday: 'mon' }
+            year_offset: 1
+          source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S203_2025121120260208.html'
+          quote: 'The term of office for an individual elected to a local board of education is four years, beginning on the first Monday in January after the election.'
+          citation: 'Utah Code 20A-14-203(2)(a)'
         schedule: 'ut_school_board'
         track_set: 'ut_school_nonpartisan'
         partisan:
@@ -37,7 +46,27 @@ government_types:
           source_url: 'https://le.utah.gov/xcode/Title20A/Chapter9/C20A-9-S403_2026050620260506.html'
           quote: 'for a nonpartisan local school board position, nominated for that office.'
           citation: 'Utah Code 20A-9-403(4)(a)(ii)'
-        powers: []
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://le.utah.gov/xcode/Title53G/Chapter7/C53G-7-S303_2025110620251206.html'
+            quote: 'For a school district, before June 30 of each year, a local school board shall adopt a budget and make appropriations for the next fiscal year.'
+            citation: 'Utah Code 53G-7-303(2)(a)'
+          - power: 'school-tax-abatements'
+            relevance: 2
+            source_url: 'https://le.utah.gov/xcode/Title17C/Chapter5/C17C-5-S204_2019051420190514.html'
+            quote: "A taxing entity may agree to allow an agency to receive the taxing entity's project area funds by executing an interlocal agreement with the agency"
+            citation: 'Utah Code 17C-5-204(4)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://le.utah.gov/xcode/Title53F/Chapter8/C53F-8-S302_2018050820180508.html'
+            quote: "Subject to the other requirements of this section, a local school board may levy a tax to fund the school district's general fund."
+            citation: 'Utah Code 53F-8-302(2)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://le.utah.gov/xcode/Title53G/Chapter11/C53G-11-S207_2019051420190514.html'
+            quote: "shall post on the school district's website a collective bargaining agreement entered into by the local school board within 10 days of the ratification of the agreement"
+            citation: 'Utah Code 53G-11-207(2)(a)'
         pay:
           local: true
         pay_range: null
@@ -96,7 +125,12 @@ statewide:
       source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S104.1_2019051420190514.html'
       quote: 'The office of State Board of Education member may be filled by an individual running as a member of a political party, as unaffiliated, or as a write-in candidate.'
       citation: 'Utah Code 20A-14-104.1(2)'
-    powers: []
+    powers:
+      - power: 'state-education-policy'
+        relevance: 2
+        source_url: 'https://le.utah.gov/xcode/Title53E/Chapter3/C53E-3-S401_2026050620260506.html'
+        quote: "The state board has general control and supervision of the state's public education system."
+        citation: 'Utah Code 53E-3-401(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -152,7 +186,12 @@ statewide:
       source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S104.1_2019051420190514.html'
       quote: 'The office of State Board of Education member may be filled by an individual running as a member of a political party, as unaffiliated, or as a write-in candidate.'
       citation: 'Utah Code 20A-14-104.1(2)'
-    powers: []
+    powers:
+      - power: 'state-education-policy'
+        relevance: 2
+        source_url: 'https://le.utah.gov/xcode/Title53E/Chapter3/C53E-3-S401_2026050620260506.html'
+        quote: "The state board has general control and supervision of the state's public education system."
+        citation: 'Utah Code 53E-3-401(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -208,7 +247,12 @@ statewide:
       source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S104.1_2019051420190514.html'
       quote: 'The office of State Board of Education member may be filled by an individual running as a member of a political party, as unaffiliated, or as a write-in candidate.'
       citation: 'Utah Code 20A-14-104.1(2)'
-    powers: []
+    powers:
+      - power: 'state-education-policy'
+        relevance: 2
+        source_url: 'https://le.utah.gov/xcode/Title53E/Chapter3/C53E-3-S401_2026050620260506.html'
+        quote: "The state board has general control and supervision of the state's public education system."
+        citation: 'Utah Code 53E-3-401(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -264,7 +308,12 @@ statewide:
       source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S104.1_2019051420190514.html'
       quote: 'The office of State Board of Education member may be filled by an individual running as a member of a political party, as unaffiliated, or as a write-in candidate.'
       citation: 'Utah Code 20A-14-104.1(2)'
-    powers: []
+    powers:
+      - power: 'state-education-policy'
+        relevance: 2
+        source_url: 'https://le.utah.gov/xcode/Title53E/Chapter3/C53E-3-S401_2026050620260506.html'
+        quote: "The state board has general control and supervision of the state's public education system."
+        citation: 'Utah Code 53E-3-401(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -320,7 +369,12 @@ statewide:
       source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S104.1_2019051420190514.html'
       quote: 'The office of State Board of Education member may be filled by an individual running as a member of a political party, as unaffiliated, or as a write-in candidate.'
       citation: 'Utah Code 20A-14-104.1(2)'
-    powers: []
+    powers:
+      - power: 'state-education-policy'
+        relevance: 2
+        source_url: 'https://le.utah.gov/xcode/Title53E/Chapter3/C53E-3-S401_2026050620260506.html'
+        quote: "The state board has general control and supervision of the state's public education system."
+        citation: 'Utah Code 53E-3-401(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -376,7 +430,12 @@ statewide:
       source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S104.1_2019051420190514.html'
       quote: 'The office of State Board of Education member may be filled by an individual running as a member of a political party, as unaffiliated, or as a write-in candidate.'
       citation: 'Utah Code 20A-14-104.1(2)'
-    powers: []
+    powers:
+      - power: 'state-education-policy'
+        relevance: 2
+        source_url: 'https://le.utah.gov/xcode/Title53E/Chapter3/C53E-3-S401_2026050620260506.html'
+        quote: "The state board has general control and supervision of the state's public education system."
+        citation: 'Utah Code 53E-3-401(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -432,7 +491,12 @@ statewide:
       source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S104.1_2019051420190514.html'
       quote: 'The office of State Board of Education member may be filled by an individual running as a member of a political party, as unaffiliated, or as a write-in candidate.'
       citation: 'Utah Code 20A-14-104.1(2)'
-    powers: []
+    powers:
+      - power: 'state-education-policy'
+        relevance: 2
+        source_url: 'https://le.utah.gov/xcode/Title53E/Chapter3/C53E-3-S401_2026050620260506.html'
+        quote: "The state board has general control and supervision of the state's public education system."
+        citation: 'Utah Code 53E-3-401(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -488,7 +552,12 @@ statewide:
       source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S104.1_2019051420190514.html'
       quote: 'The office of State Board of Education member may be filled by an individual running as a member of a political party, as unaffiliated, or as a write-in candidate.'
       citation: 'Utah Code 20A-14-104.1(2)'
-    powers: []
+    powers:
+      - power: 'state-education-policy'
+        relevance: 2
+        source_url: 'https://le.utah.gov/xcode/Title53E/Chapter3/C53E-3-S401_2026050620260506.html'
+        quote: "The state board has general control and supervision of the state's public education system."
+        citation: 'Utah Code 53E-3-401(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -544,7 +613,12 @@ statewide:
       source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S104.1_2019051420190514.html'
       quote: 'The office of State Board of Education member may be filled by an individual running as a member of a political party, as unaffiliated, or as a write-in candidate.'
       citation: 'Utah Code 20A-14-104.1(2)'
-    powers: []
+    powers:
+      - power: 'state-education-policy'
+        relevance: 2
+        source_url: 'https://le.utah.gov/xcode/Title53E/Chapter3/C53E-3-S401_2026050620260506.html'
+        quote: "The state board has general control and supervision of the state's public education system."
+        citation: 'Utah Code 53E-3-401(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -600,7 +674,12 @@ statewide:
       source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S104.1_2019051420190514.html'
       quote: 'The office of State Board of Education member may be filled by an individual running as a member of a political party, as unaffiliated, or as a write-in candidate.'
       citation: 'Utah Code 20A-14-104.1(2)'
-    powers: []
+    powers:
+      - power: 'state-education-policy'
+        relevance: 2
+        source_url: 'https://le.utah.gov/xcode/Title53E/Chapter3/C53E-3-S401_2026050620260506.html'
+        quote: "The state board has general control and supervision of the state's public education system."
+        citation: 'Utah Code 53E-3-401(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -656,7 +735,12 @@ statewide:
       source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S104.1_2019051420190514.html'
       quote: 'The office of State Board of Education member may be filled by an individual running as a member of a political party, as unaffiliated, or as a write-in candidate.'
       citation: 'Utah Code 20A-14-104.1(2)'
-    powers: []
+    powers:
+      - power: 'state-education-policy'
+        relevance: 2
+        source_url: 'https://le.utah.gov/xcode/Title53E/Chapter3/C53E-3-S401_2026050620260506.html'
+        quote: "The state board has general control and supervision of the state's public education system."
+        citation: 'Utah Code 53E-3-401(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -712,7 +796,12 @@ statewide:
       source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S104.1_2019051420190514.html'
       quote: 'The office of State Board of Education member may be filled by an individual running as a member of a political party, as unaffiliated, or as a write-in candidate.'
       citation: 'Utah Code 20A-14-104.1(2)'
-    powers: []
+    powers:
+      - power: 'state-education-policy'
+        relevance: 2
+        source_url: 'https://le.utah.gov/xcode/Title53E/Chapter3/C53E-3-S401_2026050620260506.html'
+        quote: "The state board has general control and supervision of the state's public education system."
+        citation: 'Utah Code 53E-3-401(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -768,7 +857,12 @@ statewide:
       source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S104.1_2019051420190514.html'
       quote: 'The office of State Board of Education member may be filled by an individual running as a member of a political party, as unaffiliated, or as a write-in candidate.'
       citation: 'Utah Code 20A-14-104.1(2)'
-    powers: []
+    powers:
+      - power: 'state-education-policy'
+        relevance: 2
+        source_url: 'https://le.utah.gov/xcode/Title53E/Chapter3/C53E-3-S401_2026050620260506.html'
+        quote: "The state board has general control and supervision of the state's public education system."
+        citation: 'Utah Code 53E-3-401(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -824,7 +918,12 @@ statewide:
       source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S104.1_2019051420190514.html'
       quote: 'The office of State Board of Education member may be filled by an individual running as a member of a political party, as unaffiliated, or as a write-in candidate.'
       citation: 'Utah Code 20A-14-104.1(2)'
-    powers: []
+    powers:
+      - power: 'state-education-policy'
+        relevance: 2
+        source_url: 'https://le.utah.gov/xcode/Title53E/Chapter3/C53E-3-S401_2026050620260506.html'
+        quote: "The state board has general control and supervision of the state's public education system."
+        citation: 'Utah Code 53E-3-401(2)'
     pay: null
     pay_range: null
     benefits: null
@@ -880,7 +979,12 @@ statewide:
       source_url: 'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S104.1_2019051420190514.html'
       quote: 'The office of State Board of Education member may be filled by an individual running as a member of a political party, as unaffiliated, or as a write-in candidate.'
       citation: 'Utah Code 20A-14-104.1(2)'
-    powers: []
+    powers:
+      - power: 'state-education-policy'
+        relevance: 2
+        source_url: 'https://le.utah.gov/xcode/Title53E/Chapter3/C53E-3-S401_2026050620260506.html'
+        quote: "The state board has general control and supervision of the state's public education system."
+        citation: 'Utah Code 53E-3-401(2)'
     pay: null
     pay_range: null
     benefits: null

@@ -1,0 +1,11 @@
+{
+  "url": "https://wslwebservices.leg.wa.gov/LegislationService.asmx/GetLegislativeStatusChangesByDateRange?biennium=2025-26&beginDate=2026-03-05&endDate=2026-03-05",
+  "fetchedAt": "2026-12-10T00:58:16.491Z",
+  "contentType": "text/xml; charset=utf-8",
+  "originalSha256": "50b63cc2083cf9cd7d32843efe7e2756bd95d9cefe725bbdd6a1d203d1ea29e8",
+  "transformations": [
+    "kept the 10 LegislativeStatus elements of the bills ESHB 1155, ESHB 1795, HB 1796 and the one entry dated 2026-03-04, each byte for byte, of the 285 the answer holds",
+    "wrote each CRLF line ending as LF, the repository line ending"
+  ],
+  "sha256": "5c4a58bc0e345eee12747cf98d92c006a49ca696517eadcb99c625093f1aafc5"
+}

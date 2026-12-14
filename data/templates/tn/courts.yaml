@@ -34,9 +34,25 @@ statewide:
       quote: 'Every judge of the Supreme Court shall be thirty-five years of age, and shall before his election have been a resident of the state for five years. His term of service shall be eight years.'
       citation: 'Tenn. Const. art. VI, sec. 3'
     term_limit_terms: null
+    term_start:
+      value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'Elections for judicial and other civil officers shall be held on the first Thursday in August, one thousand eight hundred and seventy, and forever thereafter on the first Thursday in August next preceding the expiration of their respective terms of service. The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+      citation: 'Tenn. Const. art. VII, sec. 5'
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.17.html'
+        quote: 'If a majority of those voting on the question vote to retain the candidate, then the candidate is duly elected to the office and shall be given a certificate of election.'
+        citation: 'Tenn. Code Ann. 17-4-106(c)(1), Tennessee Code Annotated release 76 (2021)'
+      comparison: 'more_than'
     schedule: 'tn_court_retention'
     track_set: 'tn_court_retention'
-    partisan: null
+    partisan:
+      value: false
+      source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.17.html'
+      quote: 'If the declaration of candidacy is timely filed, then only the name of the candidate, without party designation, shall be submitted to the qualified voters of the state in the regular August election.'
+      citation: 'Tenn. Code Ann. 17-4-106(b)(1), Tennessee Code Annotated release 76 (2021)'
     powers: []
     pay: null
     pay_range: null
@@ -64,31 +80,62 @@ statewide:
       arrangement: 'at_large'
       count:
         value: 12
-        source_url: 'https://tncourts.gov/courts/court-appeals'
-        quote: 'The court has 12 members who sit in panels of three.'
-        citation: 'Tennessee Administrative Office of the Courts, Court of Appeals'
+        source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.16.html'
+        quote: 'The court of appeals shall be composed of twelve (12) judges, of whom no more than four (4) shall be residents of the same grand division of the state.'
+        citation: 'Tenn. Code Ann. 16-4-102(a), Tennessee Code Annotated release 76 (2021)'
       district_count: null
       label_pattern: null
     body_size:
       value: 12
-      source_url: 'https://tncourts.gov/courts/court-appeals'
-      quote: 'The court has 12 members who sit in panels of three.'
-      citation: 'Tennessee Administrative Office of the Courts, Court of Appeals'
+      source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.16.html'
+      quote: 'The court of appeals shall be composed of twelve (12) judges, of whom no more than four (4) shall be residents of the same grand division of the state.'
+      citation: 'Tenn. Code Ann. 16-4-102(a), Tennessee Code Annotated release 76 (2021)'
     stagger: []
     term_years:
       value: 8
-      source_url: 'https://tncourts.gov/courts/court-appeals'
-      quote: 'Judges of the Court of Appeals are elected on a “retain-replace” ballot every eight years.'
-      citation: 'Tennessee Administrative Office of the Courts, Court of Appeals'
+      source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.17.html'
+      quote: 'For a full eight-year term whenever an incumbent judge of the supreme court, the court of appeals, or the court of criminal appeals fails to file with the state election commission a written declaration of candidacy'
+      citation: 'Tenn. Code Ann. 17-4-101(a)(1), Tennessee Code Annotated release 76 (2021)'
     term_limit_terms: null
+    term_start:
+      value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'Elections for judicial and other civil officers shall be held on the first Thursday in August, one thousand eight hundred and seventy, and forever thereafter on the first Thursday in August next preceding the expiration of their respective terms of service. The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+      citation: 'Tenn. Const. art. VII, sec. 5'
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.17.html'
+        quote: 'If a majority of those voting on the question vote to retain the candidate, then the candidate is duly elected to the office and shall be given a certificate of election.'
+        citation: 'Tenn. Code Ann. 17-4-106(c)(1), Tennessee Code Annotated release 76 (2021)'
+      comparison: 'more_than'
     schedule: 'tn_court_retention'
     track_set: 'tn_court_retention'
-    partisan: null
+    partisan:
+      value: false
+      source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.17.html'
+      quote: 'If the declaration of candidacy is timely filed, then only the name of the candidate, without party designation, shall be submitted to the qualified voters of the state in the regular August election.'
+      citation: 'Tenn. Code Ann. 17-4-106(b)(1), Tennessee Code Annotated release 76 (2021)'
     powers: []
     pay: null
     pay_range: null
     benefits: null
-    eligibility: []
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.16.html'
+        quote: 'Immediately preceding appointment, each judge shall be at least thirty (30) years of age, shall have been a resident of the state for at least five (5) consecutive years, shall have been a resident of the grand division from which the judge is appointed for at least one (1) year, and shall be licensed to practice law in this state.'
+        citation: 'Tenn. Code Ann. 16-4-102(a), Tennessee Code Annotated release 76 (2021)'
+      - kind: 'residency'
+        value: 'resident of Tennessee for 5 consecutive years and of the grand division for 1 year'
+        source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.16.html'
+        quote: 'Immediately preceding appointment, each judge shall be at least thirty (30) years of age, shall have been a resident of the state for at least five (5) consecutive years, shall have been a resident of the grand division from which the judge is appointed for at least one (1) year, and shall be licensed to practice law in this state.'
+        citation: 'Tenn. Code Ann. 16-4-102(a), Tennessee Code Annotated release 76 (2021)'
+      - kind: 'other'
+        value: 'licensed to practise law in Tennessee'
+        source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.16.html'
+        quote: 'Immediately preceding appointment, each judge shall be at least thirty (30) years of age, shall have been a resident of the state for at least five (5) consecutive years, shall have been a resident of the grand division from which the judge is appointed for at least one (1) year, and shall be licensed to practice law in this state.'
+        citation: 'Tenn. Code Ann. 16-4-102(a), Tennessee Code Annotated release 76 (2021)'
     job_restrictions: []
     district: null
     wikidata_position: null
@@ -101,31 +148,62 @@ statewide:
       arrangement: 'at_large'
       count:
         value: 12
-        source_url: 'https://tncourts.gov/courts/court-criminal-appeals'
-        quote: 'The Tennessee General Assembly increased the membership of the court from nine to 12 on Sept. 1, 1996.'
-        citation: 'Tennessee Administrative Office of the Courts, Court of Criminal Appeals'
+        source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.16.html'
+        quote: 'The court of criminal appeals shall be composed of twelve (12) judges, of whom no more than four (4) shall reside in any grand division of the state.'
+        citation: 'Tenn. Code Ann. 16-5-102, Tennessee Code Annotated release 76 (2021)'
       district_count: null
       label_pattern: null
     body_size:
       value: 12
-      source_url: 'https://tncourts.gov/courts/court-criminal-appeals'
-      quote: 'The Tennessee General Assembly increased the membership of the court from nine to 12 on Sept. 1, 1996.'
-      citation: 'Tennessee Administrative Office of the Courts, Court of Criminal Appeals'
+      source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.16.html'
+      quote: 'The court of criminal appeals shall be composed of twelve (12) judges, of whom no more than four (4) shall reside in any grand division of the state.'
+      citation: 'Tenn. Code Ann. 16-5-102, Tennessee Code Annotated release 76 (2021)'
     stagger: []
     term_years:
       value: 8
-      source_url: 'https://tncourts.gov/courts/court-criminal-appeals'
-      quote: 'Court of Criminal Appeals judges are elected on a “retain-replace” ballot every eight years.'
-      citation: 'Tennessee Administrative Office of the Courts, Court of Criminal Appeals'
+      source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.17.html'
+      quote: 'For a full eight-year term whenever an incumbent judge of the supreme court, the court of appeals, or the court of criminal appeals fails to file with the state election commission a written declaration of candidacy'
+      citation: 'Tenn. Code Ann. 17-4-101(a)(1), Tennessee Code Annotated release 76 (2021)'
     term_limit_terms: null
+    term_start:
+      value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'Elections for judicial and other civil officers shall be held on the first Thursday in August, one thousand eight hundred and seventy, and forever thereafter on the first Thursday in August next preceding the expiration of their respective terms of service. The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+      citation: 'Tenn. Const. art. VII, sec. 5'
+    retention:
+      threshold_pct:
+        value: 50
+        source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.17.html'
+        quote: 'If a majority of those voting on the question vote to retain the candidate, then the candidate is duly elected to the office and shall be given a certificate of election.'
+        citation: 'Tenn. Code Ann. 17-4-106(c)(1), Tennessee Code Annotated release 76 (2021)'
+      comparison: 'more_than'
     schedule: 'tn_court_retention'
     track_set: 'tn_court_retention'
-    partisan: null
+    partisan:
+      value: false
+      source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.17.html'
+      quote: 'If the declaration of candidacy is timely filed, then only the name of the candidate, without party designation, shall be submitted to the qualified voters of the state in the regular August election.'
+      citation: 'Tenn. Code Ann. 17-4-106(b)(1), Tennessee Code Annotated release 76 (2021)'
     powers: []
     pay: null
     pay_range: null
     benefits: null
-    eligibility: []
+    eligibility:
+      - kind: 'min_age'
+        value: '30'
+        source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.16.html'
+        quote: 'Immediately preceding appointment, each judge shall be at least thirty (30) years of age, shall have been a resident of the state for at least five (5) consecutive years, shall have been a resident of the grand division from which the judge is appointed for at least one (1) year.'
+        citation: 'Tenn. Code Ann. 16-5-102, Tennessee Code Annotated release 76 (2021)'
+      - kind: 'residency'
+        value: 'resident of Tennessee for 5 consecutive years and of the grand division for 1 year'
+        source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.16.html'
+        quote: 'Immediately preceding appointment, each judge shall be at least thirty (30) years of age, shall have been a resident of the state for at least five (5) consecutive years, shall have been a resident of the grand division from which the judge is appointed for at least one (1) year.'
+        citation: 'Tenn. Code Ann. 16-5-102, Tennessee Code Annotated release 76 (2021)'
+      - kind: 'other'
+        value: 'licensed to practise law in Tennessee'
+        source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.16.html'
+        quote: 'The judges shall be duly licensed to practice law in this state.'
+        citation: 'Tenn. Code Ann. 16-5-102, Tennessee Code Annotated release 76 (2021)'
     job_restrictions: []
     district: null
     wikidata_position: null
@@ -155,6 +233,11 @@ statewide:
       quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
       citation: 'Tenn. Const. art. VI, sec. 5'
     term_limit_terms: null
+    term_start:
+      value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'Elections for judicial and other civil officers shall be held on the first Thursday in August, one thousand eight hundred and seventy, and forever thereafter on the first Thursday in August next preceding the expiration of their respective terms of service. The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+      citation: 'Tenn. Const. art. VII, sec. 5'
     schedule: 'tn_court_unscheduled'
     track_set: 'tn_county_partisan'
     partisan:
@@ -162,7 +245,12 @@ statewide:
       source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
       quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
       citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.08.html'
+        quote: 'Each district attorney general: Shall prosecute in the courts of the district all violations of the state criminal statutes and perform all prosecutorial functions attendant thereto'
+        citation: 'Tenn. Code Ann. 8-7-103(1), Tennessee Code Annotated release 76 (2021)'
     pay: null
     pay_range: null
     benefits: null
@@ -206,6 +294,11 @@ statewide:
       quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
       citation: 'Tenn. Const. art. VI, sec. 5'
     term_limit_terms: null
+    term_start:
+      value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'Elections for judicial and other civil officers shall be held on the first Thursday in August, one thousand eight hundred and seventy, and forever thereafter on the first Thursday in August next preceding the expiration of their respective terms of service. The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+      citation: 'Tenn. Const. art. VII, sec. 5'
     schedule: 'tn_court_unscheduled'
     track_set: 'tn_county_partisan'
     partisan:
@@ -213,7 +306,12 @@ statewide:
       source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
       quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
       citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.08.html'
+        quote: 'Each district attorney general: Shall prosecute in the courts of the district all violations of the state criminal statutes and perform all prosecutorial functions attendant thereto'
+        citation: 'Tenn. Code Ann. 8-7-103(1), Tennessee Code Annotated release 76 (2021)'
     pay: null
     pay_range: null
     benefits: null
@@ -257,6 +355,11 @@ statewide:
       quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
       citation: 'Tenn. Const. art. VI, sec. 5'
     term_limit_terms: null
+    term_start:
+      value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'Elections for judicial and other civil officers shall be held on the first Thursday in August, one thousand eight hundred and seventy, and forever thereafter on the first Thursday in August next preceding the expiration of their respective terms of service. The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+      citation: 'Tenn. Const. art. VII, sec. 5'
     schedule: 'tn_court_unscheduled'
     track_set: 'tn_county_partisan'
     partisan:
@@ -264,7 +367,12 @@ statewide:
       source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
       quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
       citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.08.html'
+        quote: 'Each district attorney general: Shall prosecute in the courts of the district all violations of the state criminal statutes and perform all prosecutorial functions attendant thereto'
+        citation: 'Tenn. Code Ann. 8-7-103(1), Tennessee Code Annotated release 76 (2021)'
     pay: null
     pay_range: null
     benefits: null
@@ -312,6 +420,11 @@ statewide:
       quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
       citation: 'Tenn. Const. art. VI, sec. 5'
     term_limit_terms: null
+    term_start:
+      value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'Elections for judicial and other civil officers shall be held on the first Thursday in August, one thousand eight hundred and seventy, and forever thereafter on the first Thursday in August next preceding the expiration of their respective terms of service. The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+      citation: 'Tenn. Const. art. VII, sec. 5'
     schedule: 'tn_county_partisan'
     track_set: 'tn_county_partisan'
     partisan:
@@ -319,7 +432,12 @@ statewide:
       source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
       quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
       citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.08.html'
+        quote: 'Each district attorney general: Shall prosecute in the courts of the district all violations of the state criminal statutes and perform all prosecutorial functions attendant thereto'
+        citation: 'Tenn. Code Ann. 8-7-103(1), Tennessee Code Annotated release 76 (2021)'
     pay: null
     pay_range: null
     benefits: null
@@ -363,6 +481,11 @@ statewide:
       quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
       citation: 'Tenn. Const. art. VI, sec. 5'
     term_limit_terms: null
+    term_start:
+      value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'Elections for judicial and other civil officers shall be held on the first Thursday in August, one thousand eight hundred and seventy, and forever thereafter on the first Thursday in August next preceding the expiration of their respective terms of service. The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+      citation: 'Tenn. Const. art. VII, sec. 5'
     schedule: 'tn_court_unscheduled'
     track_set: 'tn_county_partisan'
     partisan:
@@ -370,7 +493,12 @@ statewide:
       source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
       quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
       citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.08.html'
+        quote: 'Each district attorney general: Shall prosecute in the courts of the district all violations of the state criminal statutes and perform all prosecutorial functions attendant thereto'
+        citation: 'Tenn. Code Ann. 8-7-103(1), Tennessee Code Annotated release 76 (2021)'
     pay: null
     pay_range: null
     benefits: null
@@ -414,6 +542,11 @@ statewide:
       quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
       citation: 'Tenn. Const. art. VI, sec. 5'
     term_limit_terms: null
+    term_start:
+      value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'Elections for judicial and other civil officers shall be held on the first Thursday in August, one thousand eight hundred and seventy, and forever thereafter on the first Thursday in August next preceding the expiration of their respective terms of service. The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+      citation: 'Tenn. Const. art. VII, sec. 5'
     schedule: 'tn_court_unscheduled'
     track_set: 'tn_county_partisan'
     partisan:
@@ -421,7 +554,12 @@ statewide:
       source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
       quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
       citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.08.html'
+        quote: 'Each district attorney general: Shall prosecute in the courts of the district all violations of the state criminal statutes and perform all prosecutorial functions attendant thereto'
+        citation: 'Tenn. Code Ann. 8-7-103(1), Tennessee Code Annotated release 76 (2021)'
     pay: null
     pay_range: null
     benefits: null
@@ -465,6 +603,11 @@ statewide:
       quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
       citation: 'Tenn. Const. art. VI, sec. 5'
     term_limit_terms: null
+    term_start:
+      value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'Elections for judicial and other civil officers shall be held on the first Thursday in August, one thousand eight hundred and seventy, and forever thereafter on the first Thursday in August next preceding the expiration of their respective terms of service. The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+      citation: 'Tenn. Const. art. VII, sec. 5'
     schedule: 'tn_court_unscheduled'
     track_set: 'tn_county_partisan'
     partisan:
@@ -472,7 +615,12 @@ statewide:
       source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
       quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
       citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.08.html'
+        quote: 'Each district attorney general: Shall prosecute in the courts of the district all violations of the state criminal statutes and perform all prosecutorial functions attendant thereto'
+        citation: 'Tenn. Code Ann. 8-7-103(1), Tennessee Code Annotated release 76 (2021)'
     pay: null
     pay_range: null
     benefits: null
@@ -516,6 +664,11 @@ statewide:
       quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
       citation: 'Tenn. Const. art. VI, sec. 5'
     term_limit_terms: null
+    term_start:
+      value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'Elections for judicial and other civil officers shall be held on the first Thursday in August, one thousand eight hundred and seventy, and forever thereafter on the first Thursday in August next preceding the expiration of their respective terms of service. The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+      citation: 'Tenn. Const. art. VII, sec. 5'
     schedule: 'tn_court_unscheduled'
     track_set: 'tn_county_partisan'
     partisan:
@@ -523,7 +676,12 @@ statewide:
       source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
       quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
       citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.08.html'
+        quote: 'Each district attorney general: Shall prosecute in the courts of the district all violations of the state criminal statutes and perform all prosecutorial functions attendant thereto'
+        citation: 'Tenn. Code Ann. 8-7-103(1), Tennessee Code Annotated release 76 (2021)'
     pay: null
     pay_range: null
     benefits: null
@@ -567,6 +725,11 @@ statewide:
       quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
       citation: 'Tenn. Const. art. VI, sec. 5'
     term_limit_terms: null
+    term_start:
+      value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'Elections for judicial and other civil officers shall be held on the first Thursday in August, one thousand eight hundred and seventy, and forever thereafter on the first Thursday in August next preceding the expiration of their respective terms of service. The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+      citation: 'Tenn. Const. art. VII, sec. 5'
     schedule: 'tn_court_unscheduled'
     track_set: 'tn_county_partisan'
     partisan:
@@ -574,7 +737,12 @@ statewide:
       source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
       quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
       citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.08.html'
+        quote: 'Each district attorney general: Shall prosecute in the courts of the district all violations of the state criminal statutes and perform all prosecutorial functions attendant thereto'
+        citation: 'Tenn. Code Ann. 8-7-103(1), Tennessee Code Annotated release 76 (2021)'
     pay: null
     pay_range: null
     benefits: null
@@ -618,6 +786,11 @@ statewide:
       quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
       citation: 'Tenn. Const. art. VI, sec. 5'
     term_limit_terms: null
+    term_start:
+      value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'Elections for judicial and other civil officers shall be held on the first Thursday in August, one thousand eight hundred and seventy, and forever thereafter on the first Thursday in August next preceding the expiration of their respective terms of service. The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+      citation: 'Tenn. Const. art. VII, sec. 5'
     schedule: 'tn_court_unscheduled'
     track_set: 'tn_county_partisan'
     partisan:
@@ -625,7 +798,12 @@ statewide:
       source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
       quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
       citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.08.html'
+        quote: 'Each district attorney general: Shall prosecute in the courts of the district all violations of the state criminal statutes and perform all prosecutorial functions attendant thereto'
+        citation: 'Tenn. Code Ann. 8-7-103(1), Tennessee Code Annotated release 76 (2021)'
     pay: null
     pay_range: null
     benefits: null
@@ -669,6 +847,11 @@ statewide:
       quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
       citation: 'Tenn. Const. art. VI, sec. 5'
     term_limit_terms: null
+    term_start:
+      value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'Elections for judicial and other civil officers shall be held on the first Thursday in August, one thousand eight hundred and seventy, and forever thereafter on the first Thursday in August next preceding the expiration of their respective terms of service. The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+      citation: 'Tenn. Const. art. VII, sec. 5'
     schedule: 'tn_court_unscheduled'
     track_set: 'tn_county_partisan'
     partisan:
@@ -676,7 +859,12 @@ statewide:
       source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
       quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
       citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.08.html'
+        quote: 'Each district attorney general: Shall prosecute in the courts of the district all violations of the state criminal statutes and perform all prosecutorial functions attendant thereto'
+        citation: 'Tenn. Code Ann. 8-7-103(1), Tennessee Code Annotated release 76 (2021)'
     pay: null
     pay_range: null
     benefits: null
@@ -720,6 +908,11 @@ statewide:
       quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
       citation: 'Tenn. Const. art. VI, sec. 5'
     term_limit_terms: null
+    term_start:
+      value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'Elections for judicial and other civil officers shall be held on the first Thursday in August, one thousand eight hundred and seventy, and forever thereafter on the first Thursday in August next preceding the expiration of their respective terms of service. The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+      citation: 'Tenn. Const. art. VII, sec. 5'
     schedule: 'tn_court_unscheduled'
     track_set: 'tn_county_partisan'
     partisan:
@@ -727,7 +920,12 @@ statewide:
       source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
       quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
       citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.08.html'
+        quote: 'Each district attorney general: Shall prosecute in the courts of the district all violations of the state criminal statutes and perform all prosecutorial functions attendant thereto'
+        citation: 'Tenn. Code Ann. 8-7-103(1), Tennessee Code Annotated release 76 (2021)'
     pay: null
     pay_range: null
     benefits: null
@@ -771,6 +969,11 @@ statewide:
       quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
       citation: 'Tenn. Const. art. VI, sec. 5'
     term_limit_terms: null
+    term_start:
+      value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'Elections for judicial and other civil officers shall be held on the first Thursday in August, one thousand eight hundred and seventy, and forever thereafter on the first Thursday in August next preceding the expiration of their respective terms of service. The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+      citation: 'Tenn. Const. art. VII, sec. 5'
     schedule: 'tn_court_unscheduled'
     track_set: 'tn_county_partisan'
     partisan:
@@ -778,7 +981,12 @@ statewide:
       source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
       quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
       citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.08.html'
+        quote: 'Each district attorney general: Shall prosecute in the courts of the district all violations of the state criminal statutes and perform all prosecutorial functions attendant thereto'
+        citation: 'Tenn. Code Ann. 8-7-103(1), Tennessee Code Annotated release 76 (2021)'
     pay: null
     pay_range: null
     benefits: null
@@ -822,6 +1030,11 @@ statewide:
       quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
       citation: 'Tenn. Const. art. VI, sec. 5'
     term_limit_terms: null
+    term_start:
+      value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'Elections for judicial and other civil officers shall be held on the first Thursday in August, one thousand eight hundred and seventy, and forever thereafter on the first Thursday in August next preceding the expiration of their respective terms of service. The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+      citation: 'Tenn. Const. art. VII, sec. 5'
     schedule: 'tn_court_unscheduled'
     track_set: 'tn_county_partisan'
     partisan:
@@ -829,7 +1042,12 @@ statewide:
       source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
       quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
       citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.08.html'
+        quote: 'Each district attorney general: Shall prosecute in the courts of the district all violations of the state criminal statutes and perform all prosecutorial functions attendant thereto'
+        citation: 'Tenn. Code Ann. 8-7-103(1), Tennessee Code Annotated release 76 (2021)'
     pay: null
     pay_range: null
     benefits: null
@@ -873,6 +1091,11 @@ statewide:
       quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
       citation: 'Tenn. Const. art. VI, sec. 5'
     term_limit_terms: null
+    term_start:
+      value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'Elections for judicial and other civil officers shall be held on the first Thursday in August, one thousand eight hundred and seventy, and forever thereafter on the first Thursday in August next preceding the expiration of their respective terms of service. The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+      citation: 'Tenn. Const. art. VII, sec. 5'
     schedule: 'tn_court_unscheduled'
     track_set: 'tn_county_partisan'
     partisan:
@@ -880,7 +1103,12 @@ statewide:
       source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
       quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
       citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.08.html'
+        quote: 'Each district attorney general: Shall prosecute in the courts of the district all violations of the state criminal statutes and perform all prosecutorial functions attendant thereto'
+        citation: 'Tenn. Code Ann. 8-7-103(1), Tennessee Code Annotated release 76 (2021)'
     pay: null
     pay_range: null
     benefits: null
@@ -924,6 +1152,11 @@ statewide:
       quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
       citation: 'Tenn. Const. art. VI, sec. 5'
     term_limit_terms: null
+    term_start:
+      value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'Elections for judicial and other civil officers shall be held on the first Thursday in August, one thousand eight hundred and seventy, and forever thereafter on the first Thursday in August next preceding the expiration of their respective terms of service. The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+      citation: 'Tenn. Const. art. VII, sec. 5'
     schedule: 'tn_court_unscheduled'
     track_set: 'tn_county_partisan'
     partisan:
@@ -931,7 +1164,12 @@ statewide:
       source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
       quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
       citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.08.html'
+        quote: 'Each district attorney general: Shall prosecute in the courts of the district all violations of the state criminal statutes and perform all prosecutorial functions attendant thereto'
+        citation: 'Tenn. Code Ann. 8-7-103(1), Tennessee Code Annotated release 76 (2021)'
     pay: null
     pay_range: null
     benefits: null
@@ -975,6 +1213,11 @@ statewide:
       quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
       citation: 'Tenn. Const. art. VI, sec. 5'
     term_limit_terms: null
+    term_start:
+      value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'Elections for judicial and other civil officers shall be held on the first Thursday in August, one thousand eight hundred and seventy, and forever thereafter on the first Thursday in August next preceding the expiration of their respective terms of service. The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+      citation: 'Tenn. Const. art. VII, sec. 5'
     schedule: 'tn_court_unscheduled'
     track_set: 'tn_county_partisan'
     partisan:
@@ -982,7 +1225,12 @@ statewide:
       source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
       quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
       citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.08.html'
+        quote: 'Each district attorney general: Shall prosecute in the courts of the district all violations of the state criminal statutes and perform all prosecutorial functions attendant thereto'
+        citation: 'Tenn. Code Ann. 8-7-103(1), Tennessee Code Annotated release 76 (2021)'
     pay: null
     pay_range: null
     benefits: null
@@ -1026,6 +1274,11 @@ statewide:
       quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
       citation: 'Tenn. Const. art. VI, sec. 5'
     term_limit_terms: null
+    term_start:
+      value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'Elections for judicial and other civil officers shall be held on the first Thursday in August, one thousand eight hundred and seventy, and forever thereafter on the first Thursday in August next preceding the expiration of their respective terms of service. The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+      citation: 'Tenn. Const. art. VII, sec. 5'
     schedule: 'tn_court_unscheduled'
     track_set: 'tn_county_partisan'
     partisan:
@@ -1033,7 +1286,12 @@ statewide:
       source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
       quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
       citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.08.html'
+        quote: 'Each district attorney general: Shall prosecute in the courts of the district all violations of the state criminal statutes and perform all prosecutorial functions attendant thereto'
+        citation: 'Tenn. Code Ann. 8-7-103(1), Tennessee Code Annotated release 76 (2021)'
     pay: null
     pay_range: null
     benefits: null
@@ -1077,6 +1335,11 @@ statewide:
       quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
       citation: 'Tenn. Const. art. VI, sec. 5'
     term_limit_terms: null
+    term_start:
+      value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'Elections for judicial and other civil officers shall be held on the first Thursday in August, one thousand eight hundred and seventy, and forever thereafter on the first Thursday in August next preceding the expiration of their respective terms of service. The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+      citation: 'Tenn. Const. art. VII, sec. 5'
     schedule: 'tn_court_unscheduled'
     track_set: 'tn_county_partisan'
     partisan:
@@ -1084,7 +1347,12 @@ statewide:
       source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
       quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
       citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.08.html'
+        quote: 'Each district attorney general: Shall prosecute in the courts of the district all violations of the state criminal statutes and perform all prosecutorial functions attendant thereto'
+        citation: 'Tenn. Code Ann. 8-7-103(1), Tennessee Code Annotated release 76 (2021)'
     pay: null
     pay_range: null
     benefits: null
@@ -1128,6 +1396,11 @@ statewide:
       quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
       citation: 'Tenn. Const. art. VI, sec. 5'
     term_limit_terms: null
+    term_start:
+      value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'Elections for judicial and other civil officers shall be held on the first Thursday in August, one thousand eight hundred and seventy, and forever thereafter on the first Thursday in August next preceding the expiration of their respective terms of service. The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+      citation: 'Tenn. Const. art. VII, sec. 5'
     schedule: 'tn_court_unscheduled'
     track_set: 'tn_county_partisan'
     partisan:
@@ -1135,7 +1408,12 @@ statewide:
       source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
       quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
       citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.08.html'
+        quote: 'Each district attorney general: Shall prosecute in the courts of the district all violations of the state criminal statutes and perform all prosecutorial functions attendant thereto'
+        citation: 'Tenn. Code Ann. 8-7-103(1), Tennessee Code Annotated release 76 (2021)'
     pay: null
     pay_range: null
     benefits: null
@@ -1179,6 +1457,11 @@ statewide:
       quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
       citation: 'Tenn. Const. art. VI, sec. 5'
     term_limit_terms: null
+    term_start:
+      value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'Elections for judicial and other civil officers shall be held on the first Thursday in August, one thousand eight hundred and seventy, and forever thereafter on the first Thursday in August next preceding the expiration of their respective terms of service. The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+      citation: 'Tenn. Const. art. VII, sec. 5'
     schedule: 'tn_court_unscheduled'
     track_set: 'tn_county_partisan'
     partisan:
@@ -1186,7 +1469,12 @@ statewide:
       source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
       quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
       citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.08.html'
+        quote: 'Each district attorney general: Shall prosecute in the courts of the district all violations of the state criminal statutes and perform all prosecutorial functions attendant thereto'
+        citation: 'Tenn. Code Ann. 8-7-103(1), Tennessee Code Annotated release 76 (2021)'
     pay: null
     pay_range: null
     benefits: null
@@ -1230,6 +1518,11 @@ statewide:
       quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
       citation: 'Tenn. Const. art. VI, sec. 5'
     term_limit_terms: null
+    term_start:
+      value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'Elections for judicial and other civil officers shall be held on the first Thursday in August, one thousand eight hundred and seventy, and forever thereafter on the first Thursday in August next preceding the expiration of their respective terms of service. The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+      citation: 'Tenn. Const. art. VII, sec. 5'
     schedule: 'tn_court_unscheduled'
     track_set: 'tn_county_partisan'
     partisan:
@@ -1237,7 +1530,12 @@ statewide:
       source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
       quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
       citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.08.html'
+        quote: 'Each district attorney general: Shall prosecute in the courts of the district all violations of the state criminal statutes and perform all prosecutorial functions attendant thereto'
+        citation: 'Tenn. Code Ann. 8-7-103(1), Tennessee Code Annotated release 76 (2021)'
     pay: null
     pay_range: null
     benefits: null
@@ -1281,6 +1579,11 @@ statewide:
       quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
       citation: 'Tenn. Const. art. VI, sec. 5'
     term_limit_terms: null
+    term_start:
+      value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'Elections for judicial and other civil officers shall be held on the first Thursday in August, one thousand eight hundred and seventy, and forever thereafter on the first Thursday in August next preceding the expiration of their respective terms of service. The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+      citation: 'Tenn. Const. art. VII, sec. 5'
     schedule: 'tn_court_unscheduled'
     track_set: 'tn_county_partisan'
     partisan:
@@ -1288,7 +1591,12 @@ statewide:
       source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
       quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
       citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.08.html'
+        quote: 'Each district attorney general: Shall prosecute in the courts of the district all violations of the state criminal statutes and perform all prosecutorial functions attendant thereto'
+        citation: 'Tenn. Code Ann. 8-7-103(1), Tennessee Code Annotated release 76 (2021)'
     pay: null
     pay_range: null
     benefits: null
@@ -1332,6 +1640,11 @@ statewide:
       quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
       citation: 'Tenn. Const. art. VI, sec. 5'
     term_limit_terms: null
+    term_start:
+      value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'Elections for judicial and other civil officers shall be held on the first Thursday in August, one thousand eight hundred and seventy, and forever thereafter on the first Thursday in August next preceding the expiration of their respective terms of service. The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+      citation: 'Tenn. Const. art. VII, sec. 5'
     schedule: 'tn_court_unscheduled'
     track_set: 'tn_county_partisan'
     partisan:
@@ -1339,7 +1652,12 @@ statewide:
       source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
       quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
       citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.08.html'
+        quote: 'Each district attorney general: Shall prosecute in the courts of the district all violations of the state criminal statutes and perform all prosecutorial functions attendant thereto'
+        citation: 'Tenn. Code Ann. 8-7-103(1), Tennessee Code Annotated release 76 (2021)'
     pay: null
     pay_range: null
     benefits: null
@@ -1383,6 +1701,11 @@ statewide:
       quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
       citation: 'Tenn. Const. art. VI, sec. 5'
     term_limit_terms: null
+    term_start:
+      value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'Elections for judicial and other civil officers shall be held on the first Thursday in August, one thousand eight hundred and seventy, and forever thereafter on the first Thursday in August next preceding the expiration of their respective terms of service. The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+      citation: 'Tenn. Const. art. VII, sec. 5'
     schedule: 'tn_court_unscheduled'
     track_set: 'tn_county_partisan'
     partisan:
@@ -1390,7 +1713,12 @@ statewide:
       source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
       quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
       citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.08.html'
+        quote: 'Each district attorney general: Shall prosecute in the courts of the district all violations of the state criminal statutes and perform all prosecutorial functions attendant thereto'
+        citation: 'Tenn. Code Ann. 8-7-103(1), Tennessee Code Annotated release 76 (2021)'
     pay: null
     pay_range: null
     benefits: null
@@ -1434,6 +1762,11 @@ statewide:
       quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
       citation: 'Tenn. Const. art. VI, sec. 5'
     term_limit_terms: null
+    term_start:
+      value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'Elections for judicial and other civil officers shall be held on the first Thursday in August, one thousand eight hundred and seventy, and forever thereafter on the first Thursday in August next preceding the expiration of their respective terms of service. The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+      citation: 'Tenn. Const. art. VII, sec. 5'
     schedule: 'tn_court_unscheduled'
     track_set: 'tn_county_partisan'
     partisan:
@@ -1441,7 +1774,12 @@ statewide:
       source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
       quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
       citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.08.html'
+        quote: 'Each district attorney general: Shall prosecute in the courts of the district all violations of the state criminal statutes and perform all prosecutorial functions attendant thereto'
+        citation: 'Tenn. Code Ann. 8-7-103(1), Tennessee Code Annotated release 76 (2021)'
     pay: null
     pay_range: null
     benefits: null
@@ -1485,6 +1823,11 @@ statewide:
       quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
       citation: 'Tenn. Const. art. VI, sec. 5'
     term_limit_terms: null
+    term_start:
+      value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'Elections for judicial and other civil officers shall be held on the first Thursday in August, one thousand eight hundred and seventy, and forever thereafter on the first Thursday in August next preceding the expiration of their respective terms of service. The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+      citation: 'Tenn. Const. art. VII, sec. 5'
     schedule: 'tn_court_unscheduled'
     track_set: 'tn_county_partisan'
     partisan:
@@ -1492,7 +1835,12 @@ statewide:
       source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
       quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
       citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.08.html'
+        quote: 'Each district attorney general: Shall prosecute in the courts of the district all violations of the state criminal statutes and perform all prosecutorial functions attendant thereto'
+        citation: 'Tenn. Code Ann. 8-7-103(1), Tennessee Code Annotated release 76 (2021)'
     pay: null
     pay_range: null
     benefits: null
@@ -1536,6 +1884,11 @@ statewide:
       quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
       citation: 'Tenn. Const. art. VI, sec. 5'
     term_limit_terms: null
+    term_start:
+      value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'Elections for judicial and other civil officers shall be held on the first Thursday in August, one thousand eight hundred and seventy, and forever thereafter on the first Thursday in August next preceding the expiration of their respective terms of service. The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+      citation: 'Tenn. Const. art. VII, sec. 5'
     schedule: 'tn_court_unscheduled'
     track_set: 'tn_county_partisan'
     partisan:
@@ -1543,7 +1896,12 @@ statewide:
       source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
       quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
       citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.08.html'
+        quote: 'Each district attorney general: Shall prosecute in the courts of the district all violations of the state criminal statutes and perform all prosecutorial functions attendant thereto'
+        citation: 'Tenn. Code Ann. 8-7-103(1), Tennessee Code Annotated release 76 (2021)'
     pay: null
     pay_range: null
     benefits: null
@@ -1587,6 +1945,11 @@ statewide:
       quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
       citation: 'Tenn. Const. art. VI, sec. 5'
     term_limit_terms: null
+    term_start:
+      value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'Elections for judicial and other civil officers shall be held on the first Thursday in August, one thousand eight hundred and seventy, and forever thereafter on the first Thursday in August next preceding the expiration of their respective terms of service. The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+      citation: 'Tenn. Const. art. VII, sec. 5'
     schedule: 'tn_court_unscheduled'
     track_set: 'tn_county_partisan'
     partisan:
@@ -1594,7 +1957,12 @@ statewide:
       source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
       quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
       citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.08.html'
+        quote: 'Each district attorney general: Shall prosecute in the courts of the district all violations of the state criminal statutes and perform all prosecutorial functions attendant thereto'
+        citation: 'Tenn. Code Ann. 8-7-103(1), Tennessee Code Annotated release 76 (2021)'
     pay: null
     pay_range: null
     benefits: null
@@ -1642,6 +2010,11 @@ statewide:
       quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
       citation: 'Tenn. Const. art. VI, sec. 5'
     term_limit_terms: null
+    term_start:
+      value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'Elections for judicial and other civil officers shall be held on the first Thursday in August, one thousand eight hundred and seventy, and forever thereafter on the first Thursday in August next preceding the expiration of their respective terms of service. The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+      citation: 'Tenn. Const. art. VII, sec. 5'
     schedule: 'tn_county_partisan'
     track_set: 'tn_county_partisan'
     partisan:
@@ -1649,7 +2022,12 @@ statewide:
       source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
       quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
       citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.08.html'
+        quote: 'Each district attorney general: Shall prosecute in the courts of the district all violations of the state criminal statutes and perform all prosecutorial functions attendant thereto'
+        citation: 'Tenn. Code Ann. 8-7-103(1), Tennessee Code Annotated release 76 (2021)'
     pay: null
     pay_range: null
     benefits: null
@@ -1697,6 +2075,11 @@ statewide:
       quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
       citation: 'Tenn. Const. art. VI, sec. 5'
     term_limit_terms: null
+    term_start:
+      value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'Elections for judicial and other civil officers shall be held on the first Thursday in August, one thousand eight hundred and seventy, and forever thereafter on the first Thursday in August next preceding the expiration of their respective terms of service. The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+      citation: 'Tenn. Const. art. VII, sec. 5'
     schedule: 'tn_county_partisan'
     track_set: 'tn_county_partisan'
     partisan:
@@ -1704,7 +2087,12 @@ statewide:
       source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
       quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
       citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.08.html'
+        quote: 'Each district attorney general: Shall prosecute in the courts of the district all violations of the state criminal statutes and perform all prosecutorial functions attendant thereto'
+        citation: 'Tenn. Code Ann. 8-7-103(1), Tennessee Code Annotated release 76 (2021)'
     pay: null
     pay_range: null
     benefits: null
@@ -1752,6 +2140,11 @@ statewide:
       quote: 'An attorney for the state for any circuit or district, for which a judge having criminal jurisdiction shall be provided by law, shall be elected by the qualified voters of such circuit or district, and shall hold his office for a term of eight years, and shall have been a resident of the state five years, and of the circuit or district one year.'
       citation: 'Tenn. Const. art. VI, sec. 5'
     term_limit_terms: null
+    term_start:
+      value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+      source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+      quote: 'Elections for judicial and other civil officers shall be held on the first Thursday in August, one thousand eight hundred and seventy, and forever thereafter on the first Thursday in August next preceding the expiration of their respective terms of service. The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+      citation: 'Tenn. Const. art. VII, sec. 5'
     schedule: 'tn_county_partisan'
     track_set: 'tn_county_partisan'
     partisan:
@@ -1759,7 +2152,12 @@ statewide:
       source_url: 'https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2026/TNCodeBill_Volume1_2026.pdf'
       quote: 'Statewide political parties may nominate their candidates for any office other than those required by § 2-13-202 to be nominated in a primary election by any method authorized under the rules of the party or by primary election under this title.'
       citation: 'Tenn. Code Ann. 2-13-203(a)(1)'
-    powers: []
+    powers:
+      - power: 'charging-decisions'
+        relevance: 3
+        source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.08.html'
+        quote: 'Each district attorney general: Shall prosecute in the courts of the district all violations of the state criminal statutes and perform all prosecutorial functions attendant thereto'
+        citation: 'Tenn. Code Ann. 8-7-103(1), Tennessee Code Annotated release 76 (2021)'
     pay: null
     pay_range: null
     benefits: null
@@ -2144,10 +2542,25 @@ government_types:
           quote: 'Section 4. The Judges of the Circuit and Chancery Courts, and of other inferior Courts, shall be elected by the qualified voters of the district or circuit to which they are to be assigned. Every Judge of such Courts shall be thirty years of age, and shall before his election, have been a resident of the State for five years, and of the circuit or district one year. His term of service shall be eight years.'
           citation: 'Tenn. Const. art. VI, sec. 4'
         term_limit_terms: null
+        term_start:
+          value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+          quote: 'Elections for judicial and other civil officers shall be held on the first Thursday in August, one thousand eight hundred and seventy, and forever thereafter on the first Thursday in August next preceding the expiration of their respective terms of service. The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+          citation: 'Tenn. Const. art. VII, sec. 5'
         schedule: tn_court_shelby
         track_set: tn_court_shelby
         partisan: null
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.40.html'
+            quote: 'sentences in felony and misdemeanor cases shall be imposed by the court.'
+            citation: 'Tenn. Code Ann. 40-35-203(a), Tennessee Code Annotated release 76 (2021)'
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.29.html'
+            quote: 'The action for the recovery of the possession of land, given in this chapter, may also be originally instituted in the circuit court'
+            citation: 'Tenn. Code Ann. 29-18-108, Tennessee Code Annotated release 76 (2021)'
         pay: null
         pay_range: null
         benefits: null
@@ -2199,6 +2612,11 @@ government_types:
           quote: 'Section 4. The Judges of the Circuit and Chancery Courts, and of other inferior Courts, shall be elected by the qualified voters of the district or circuit to which they are to be assigned. Every Judge of such Courts shall be thirty years of age, and shall before his election, have been a resident of the State for five years, and of the circuit or district one year. His term of service shall be eight years.'
           citation: 'Tenn. Const. art. VI, sec. 4'
         term_limit_terms: null
+        term_start:
+          value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+          quote: 'Elections for judicial and other civil officers shall be held on the first Thursday in August, one thousand eight hundred and seventy, and forever thereafter on the first Thursday in August next preceding the expiration of their respective terms of service. The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+          citation: 'Tenn. Const. art. VII, sec. 5'
         schedule: tn_court_shelby
         track_set: tn_court_shelby
         partisan: null
@@ -2254,6 +2672,11 @@ government_types:
           quote: 'Section 4. The Judges of the Circuit and Chancery Courts, and of other inferior Courts, shall be elected by the qualified voters of the district or circuit to which they are to be assigned. Every Judge of such Courts shall be thirty years of age, and shall before his election, have been a resident of the State for five years, and of the circuit or district one year. His term of service shall be eight years.'
           citation: 'Tenn. Const. art. VI, sec. 4'
         term_limit_terms: null
+        term_start:
+          value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+          quote: 'Elections for judicial and other civil officers shall be held on the first Thursday in August, one thousand eight hundred and seventy, and forever thereafter on the first Thursday in August next preceding the expiration of their respective terms of service. The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+          citation: 'Tenn. Const. art. VII, sec. 5'
         schedule: tn_court_shelby
         track_set: tn_court_shelby
         partisan: null
@@ -2261,7 +2684,17 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: min_age
+            value: '30'
+            source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+            quote: 'Every judge of such courts shall be thirty years of age, and shall before his election, have been a resident of the state for five years, and of the circuit or district one year.'
+            citation: 'Tenn. Const. art. VI, sec. 4'
+          - kind: residency
+            value: 'resident of Tennessee for 5 years and of the circuit or district for 1 year'
+            source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+            quote: 'Every judge of such courts shall be thirty years of age, and shall before his election, have been a resident of the state for five years, and of the circuit or district one year.'
+            citation: 'Tenn. Const. art. VI, sec. 4'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -2294,10 +2727,20 @@ government_types:
           quote: 'Section 4. The Judges of the Circuit and Chancery Courts, and of other inferior Courts, shall be elected by the qualified voters of the district or circuit to which they are to be assigned. Every Judge of such Courts shall be thirty years of age, and shall before his election, have been a resident of the State for five years, and of the circuit or district one year. His term of service shall be eight years.'
           citation: 'Tenn. Const. art. VI, sec. 4'
         term_limit_terms: null
+        term_start:
+          value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+          quote: 'Elections for judicial and other civil officers shall be held on the first Thursday in August, one thousand eight hundred and seventy, and forever thereafter on the first Thursday in August next preceding the expiration of their respective terms of service. The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+          citation: 'Tenn. Const. art. VII, sec. 5'
         schedule: tn_court_shelby
         track_set: tn_court_shelby
         partisan: null
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 3
+            source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.40.html'
+            quote: 'sentences in felony and misdemeanor cases shall be imposed by the court.'
+            citation: 'Tenn. Code Ann. 40-35-203(a), Tennessee Code Annotated release 76 (2021)'
         pay: null
         pay_range: null
         benefits: null
@@ -2349,10 +2792,20 @@ government_types:
           quote: 'Section 4. The Judges of the Circuit and Chancery Courts, and of other inferior Courts, shall be elected by the qualified voters of the district or circuit to which they are to be assigned. Every Judge of such Courts shall be thirty years of age, and shall before his election, have been a resident of the State for five years, and of the circuit or district one year. His term of service shall be eight years.'
           citation: 'Tenn. Const. art. VI, sec. 4'
         term_limit_terms: null
+        term_start:
+          value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+          quote: 'Elections for judicial and other civil officers shall be held on the first Thursday in August, one thousand eight hundred and seventy, and forever thereafter on the first Thursday in August next preceding the expiration of their respective terms of service. The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+          citation: 'Tenn. Const. art. VII, sec. 5'
         schedule: tn_court_shelby
         track_set: tn_court_shelby
         partisan: null
-        powers: []
+        powers:
+          - power: 'housing-court'
+            relevance: 2
+            source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.29.html'
+            quote: 'All cases of forcible entry and detainer, forcible detainer, and unlawful detainer, may be tried before any one (1) judge of the court of general sessions of the county in which the acts are committed, who shall decide the particular case, and all questions of law and fact arising.'
+            citation: 'Tenn. Code Ann. 29-18-107, Tennessee Code Annotated release 76 (2021)'
         pay: null
         pay_range: null
         benefits: null
@@ -2404,10 +2857,20 @@ government_types:
           quote: 'Section 4. The Judges of the Circuit and Chancery Courts, and of other inferior Courts, shall be elected by the qualified voters of the district or circuit to which they are to be assigned. Every Judge of such Courts shall be thirty years of age, and shall before his election, have been a resident of the State for five years, and of the circuit or district one year. His term of service shall be eight years.'
           citation: 'Tenn. Const. art. VI, sec. 4'
         term_limit_terms: null
+        term_start:
+          value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+          quote: 'Elections for judicial and other civil officers shall be held on the first Thursday in August, one thousand eight hundred and seventy, and forever thereafter on the first Thursday in August next preceding the expiration of their respective terms of service. The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+          citation: 'Tenn. Const. art. VII, sec. 5'
         schedule: tn_court_shelby
         track_set: tn_court_shelby
         partisan: null
-        powers: []
+        powers:
+          - power: 'bail-and-sentencing'
+            relevance: 2
+            source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.40.html'
+            quote: 'the court of general sessions is vested with jurisdiction to try and determine and render final judgment in all misdemeanor cases brought before the court by warrant or information where the person charged with the misdemeanor enters a plea of guilty in writing or requests a trial upon the merits and expressly waives an indictment, presentment, grand jury investigation and jury trial. The waiver shall be in writing as provided in Rule 5 of the Tennessee Rules of Criminal Procedure. In such cases, the trial shall proceed before the court without the intervention of a jury, and the court shall enter judgment, and, as an incident thereto, may inflict punishment within the limits provided by law for the particular offense as the court may determine proper under the peculiar circumstances of the case.'
+            citation: 'Tenn. Code Ann. 40-1-109, Tennessee Code Annotated release 76 (2021)'
         pay: null
         pay_range: null
         benefits: null
@@ -2459,6 +2922,11 @@ government_types:
           quote: 'Section 4. The Judges of the Circuit and Chancery Courts, and of other inferior Courts, shall be elected by the qualified voters of the district or circuit to which they are to be assigned. Every Judge of such Courts shall be thirty years of age, and shall before his election, have been a resident of the State for five years, and of the circuit or district one year. His term of service shall be eight years.'
           citation: 'Tenn. Const. art. VI, sec. 4'
         term_limit_terms: null
+        term_start:
+          value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+          quote: 'Elections for judicial and other civil officers shall be held on the first Thursday in August, one thousand eight hundred and seventy, and forever thereafter on the first Thursday in August next preceding the expiration of their respective terms of service. The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+          citation: 'Tenn. Const. art. VII, sec. 5'
         schedule: tn_court_shelby
         track_set: tn_court_shelby
         partisan: null
@@ -2466,7 +2934,17 @@ government_types:
         pay: null
         pay_range: null
         benefits: null
-        eligibility: []
+        eligibility:
+          - kind: min_age
+            value: '30'
+            source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+            quote: 'Every judge of such courts shall be thirty years of age, and shall before his election, have been a resident of the state for five years, and of the circuit or district one year.'
+            citation: 'Tenn. Const. art. VI, sec. 4'
+          - kind: residency
+            value: 'resident of Tennessee for 5 years and of the circuit or district for 1 year'
+            source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+            quote: 'Every judge of such courts shall be thirty years of age, and shall before his election, have been a resident of the state for five years, and of the circuit or district one year.'
+            citation: 'Tenn. Const. art. VI, sec. 4'
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -2499,6 +2977,11 @@ government_types:
           quote: 'Section 4. The Judges of the Circuit and Chancery Courts, and of other inferior Courts, shall be elected by the qualified voters of the district or circuit to which they are to be assigned. Every Judge of such Courts shall be thirty years of age, and shall before his election, have been a resident of the State for five years, and of the circuit or district one year. His term of service shall be eight years.'
           citation: 'Tenn. Const. art. VI, sec. 4'
         term_limit_terms: null
+        term_start:
+          value: { month: 9, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://criminalcourt.knoxcounty.org/assets/pdfs/Tennessee-Constitution.pdf'
+          quote: 'Elections for judicial and other civil officers shall be held on the first Thursday in August, one thousand eight hundred and seventy, and forever thereafter on the first Thursday in August next preceding the expiration of their respective terms of service. The term of each officer so elected shall be computed from the first day of September next succeeding his election.'
+          citation: 'Tenn. Const. art. VII, sec. 5'
         schedule: tn_court_shelby
         track_set: tn_court_shelby
         partisan: null

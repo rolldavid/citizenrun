@@ -1,0 +1,31 @@
+{
+  "jurisdiction": "MI",
+  "cycle": 2026,
+  "calendar": "refused",
+  "sources": [
+    {
+      "id": "statute_233",
+      "title": "MCL 169.233",
+      "url": "https://legislature.mi.gov/Laws/MCL?objectName=mcl-169-233",
+      "retrievedOn": "2026-12-09",
+      "sha256": "d9278832e415c93245bb57ecb279260ffe6b965827462e42535068358bcf1914"
+    },
+    {
+      "id": "statute_235",
+      "title": "MCL 169.235",
+      "url": "https://legislature.mi.gov/Laws/MCL?objectName=mcl-169-235",
+      "retrievedOn": "2026-12-09",
+      "sha256": "32357e4b7e7b6305a2afffb3b7c49739f84f01907b477e641bbe98e08aa70f7f"
+    },
+    {
+      "id": "statute_236",
+      "title": "MCL 169.236",
+      "url": "https://legislature.mi.gov/Laws/MCL?objectName=mcl-169-236",
+      "retrievedOn": "2026-12-09",
+      "sha256": "42af3305960b18612b72b25cee5b447130d74479763ac1cb9dd0c340ff63bd6d"
+    }
+  ],
+  "reports": [],
+  "notModeled": [],
+  "conflicts": []
+}

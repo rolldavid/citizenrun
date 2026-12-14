@@ -1,0 +1,22 @@
+# DATA-records-daily (Washington). Sessions: the rows of the Open States monthly dump of 2026-12
+# (opencivicdata_legislativesession) for 2025 to 2027, read 2026-12-09. Own source: the
+# legislature's roll-call listing, opened 2026-12-09.
+state: WA
+openstates:
+  jurisdiction: 'ocd-jurisdiction/country:us/state:wa/government'
+  sessions:
+    - id: '2025-2026'
+      name: '2025-2026 Regular Session'
+      start: 2025-01-13
+      end: 2026-03-06
+    - id: '2027-2028'
+      name: '2027-2028 Regular Session'
+      start: 2027-01-11
+      end: 2028-04-26
+own_source:
+  host: wslwebservices.leg.wa.gov
+  listing_url: 'https://wslwebservices.leg.wa.gov/LegislationService.asmx?op=GetRollCalls'
+  format: soap_xml
+  parser: wa-lws
+  reason: null
+chambers: [wa-house, wa-senate]

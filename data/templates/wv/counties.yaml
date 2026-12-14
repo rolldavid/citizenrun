@@ -56,6 +56,15 @@ government_types:
           quote: 'The commissioners shall be elected by the voters of the county, and hold their office for a term of six years, except that at the first meeting of said commissioners they shall designate by lot, or otherwise in such manner as they may determine, one of their number, who shall hold his office for a term of two years, one for four years, and one for six years, so that one shall be elected every two years; but no two of said commissioners shall be elected from the same magisterial district.'
           citation: 'W. Va. Const. art. IX, § 10'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://code.wvlegislature.gov/6-5-1/'
+          quote: 'the county commissioners, prosecuting attorneys, surveyors of land, assessors, sheriffs, clerks of the circuit, or other inferior courts, clerks of the county commissions, magistrates, on January 1, next after their election.'
+          citation: 'W. Va. Code § 6-5-1'
         schedule: 'wv_county_partisan'
         track_set: 'wv_county_partisan'
         partisan:
@@ -63,7 +72,47 @@ government_types:
           source_url: 'https://code.wvlegislature.gov/3-5-4/'
           quote: 'At each primary election, the candidate or candidates of each political party for all offices to be filled at the ensuing general election by the voters of the entire state, of each congressional district, of each state senatorial district, of each delegate district, and of each county in the state shall be nominated by the voters of the different political parties, except that no presidential elector shall be nominated at a primary election.'
           citation: 'W. Va. Code § 3-5-4(a)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/8A-7-1/'
+            quote: 'The governing body of a municipality or a county may regulate land use within its jurisdiction by:'
+            citation: 'W. Va. Code § 8A-7-1(a)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/7-1-3/'
+            quote: 'They shall also, under the rules as now are, or may be prescribed by law, have the superintendence and administration of the internal police and fiscal affairs of their counties, including the establishment and regulation of roads, ways, streets, avenues, drives and the like, and the naming or renaming thereof, in cooperation with local postal authorities, the Division of Highways and the directors of county emergency communications centers, to assure uniform, nonduplicative conversion of all rural routes to city-type addressing on a permanent basis, bridges, public landings, ferries and mills, with authority to lay and disburse the county levies.'
+            citation: 'W. Va. Code § 7-1-3(a)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/7-7-7/'
+            quote: 'The county commission shall, prior to March 29 of each year by order fix the total amount of money to be expended by the county for the ensuing fiscal year, which amount shall include the compensation of county assistants, deputies and employees.'
+            citation: 'W. Va. Code § 7-7-7(c)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/7-7-7/'
+            quote: 'The county commission shall, prior to March 29 of each year by order fix the total amount of money to be expended by the county for the ensuing fiscal year, which amount shall include the compensation of county assistants, deputies and employees.'
+            citation: 'W. Va. Code § 7-7-7(c)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/16-2-3/'
+            quote: 'A county commission shall create, establish and maintain a county board of health if no other local board of health organized under this article is established and responsible for public health in the service area.'
+            citation: 'W. Va. Code § 16-2-3'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/11-3-24/'
+            quote: 'The county commission shall annually, not later than February 1 of the tax year, meet as a board of equalization and review for the purpose of reviewing and equalizing the assessment made by the assessor.'
+            citation: 'W. Va. Code § 11-3-24(a)'
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/3-6-9/'
+            quote: 'The commissioners of the county commission shall be ex officio a board of canvassers and, as such, shall keep in a well-bound book, marked "election record", a complete record of all their proceedings in ascertaining and declaring the results of every election in their respective counties.'
+            citation: 'W. Va. Code § 3-6-9(a)'
+          - power: 'poll-worker-appointments'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/3-1-30/'
+            quote: '(c) The governing body responsible for appointing election officials is: (1) The county commission for any primary, general, or special election ordered by the county commission and any joint county and municipal election;'
+            citation: 'W. Va. Code § 3-1-30(c)(1)'
         pay:
           rule: 'county_pay'
         pay_range:
@@ -116,6 +165,15 @@ government_types:
           quote: 'The Berkeley County Commission is comprised of five members elected by countywide vote to serve six-year terms.'
           citation: 'Berkeley County Commission, County Commission page'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://code.wvlegislature.gov/6-5-1/'
+          quote: 'the county commissioners, prosecuting attorneys, surveyors of land, assessors, sheriffs, clerks of the circuit, or other inferior courts, clerks of the county commissions, magistrates, on January 1, next after their election.'
+          citation: 'W. Va. Code § 6-5-1'
         schedule: 'wv_county_partisan'
         track_set: 'wv_county_partisan'
         partisan:
@@ -123,7 +181,47 @@ government_types:
           source_url: 'https://code.wvlegislature.gov/3-5-4/'
           quote: 'At each primary election, the candidate or candidates of each political party for all offices to be filled at the ensuing general election by the voters of the entire state, of each congressional district, of each state senatorial district, of each delegate district, and of each county in the state shall be nominated by the voters of the different political parties, except that no presidential elector shall be nominated at a primary election.'
           citation: 'W. Va. Code § 3-5-4(a)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/8A-7-1/'
+            quote: 'The governing body of a municipality or a county may regulate land use within its jurisdiction by:'
+            citation: 'W. Va. Code § 8A-7-1(a)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/7-1-3/'
+            quote: 'They shall also, under the rules as now are, or may be prescribed by law, have the superintendence and administration of the internal police and fiscal affairs of their counties, including the establishment and regulation of roads, ways, streets, avenues, drives and the like, and the naming or renaming thereof, in cooperation with local postal authorities, the Division of Highways and the directors of county emergency communications centers, to assure uniform, nonduplicative conversion of all rural routes to city-type addressing on a permanent basis, bridges, public landings, ferries and mills, with authority to lay and disburse the county levies.'
+            citation: 'W. Va. Code § 7-1-3(a)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/7-7-7/'
+            quote: 'The county commission shall, prior to March 29 of each year by order fix the total amount of money to be expended by the county for the ensuing fiscal year, which amount shall include the compensation of county assistants, deputies and employees.'
+            citation: 'W. Va. Code § 7-7-7(c)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/7-7-7/'
+            quote: 'The county commission shall, prior to March 29 of each year by order fix the total amount of money to be expended by the county for the ensuing fiscal year, which amount shall include the compensation of county assistants, deputies and employees.'
+            citation: 'W. Va. Code § 7-7-7(c)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/16-2-3/'
+            quote: 'A county commission shall create, establish and maintain a county board of health if no other local board of health organized under this article is established and responsible for public health in the service area.'
+            citation: 'W. Va. Code § 16-2-3'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/11-3-24/'
+            quote: 'The county commission shall annually, not later than February 1 of the tax year, meet as a board of equalization and review for the purpose of reviewing and equalizing the assessment made by the assessor.'
+            citation: 'W. Va. Code § 11-3-24(a)'
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/3-6-9/'
+            quote: 'The commissioners of the county commission shall be ex officio a board of canvassers and, as such, shall keep in a well-bound book, marked "election record", a complete record of all their proceedings in ascertaining and declaring the results of every election in their respective counties.'
+            citation: 'W. Va. Code § 3-6-9(a)'
+          - power: 'poll-worker-appointments'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/3-1-30/'
+            quote: '(c) The governing body responsible for appointing election officials is: (1) The county commission for any primary, general, or special election ordered by the county commission and any joint county and municipal election;'
+            citation: 'W. Va. Code § 3-1-30(c)(1)'
         pay:
           rule: 'county_pay'
         pay_range:
@@ -188,6 +286,15 @@ government_types:
           quote: 'The commissioners shall be elected by the voters of the county, and hold their office for a term of six years, except that at the first meeting of said commissioners they shall designate by lot, or otherwise in such manner as they may determine, one of their number, who shall hold his office for a term of two years, one for four years, and one for six years, so that one shall be elected every two years; but no two of said commissioners shall be elected from the same magisterial district.'
           citation: 'W. Va. Const. art. IX, § 10'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://code.wvlegislature.gov/6-5-1/'
+          quote: 'the county commissioners, prosecuting attorneys, surveyors of land, assessors, sheriffs, clerks of the circuit, or other inferior courts, clerks of the county commissions, magistrates, on January 1, next after their election.'
+          citation: 'W. Va. Code § 6-5-1'
         schedule: 'wv_county_partisan'
         track_set: 'wv_county_partisan'
         partisan:
@@ -195,7 +302,47 @@ government_types:
           source_url: 'https://code.wvlegislature.gov/3-5-4/'
           quote: 'At each primary election, the candidate or candidates of each political party for all offices to be filled at the ensuing general election by the voters of the entire state, of each congressional district, of each state senatorial district, of each delegate district, and of each county in the state shall be nominated by the voters of the different political parties, except that no presidential elector shall be nominated at a primary election.'
           citation: 'W. Va. Code § 3-5-4(a)'
-        powers: []
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/8A-7-1/'
+            quote: 'The governing body of a municipality or a county may regulate land use within its jurisdiction by:'
+            citation: 'W. Va. Code § 8A-7-1(a)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/7-1-3/'
+            quote: 'They shall also, under the rules as now are, or may be prescribed by law, have the superintendence and administration of the internal police and fiscal affairs of their counties, including the establishment and regulation of roads, ways, streets, avenues, drives and the like, and the naming or renaming thereof, in cooperation with local postal authorities, the Division of Highways and the directors of county emergency communications centers, to assure uniform, nonduplicative conversion of all rural routes to city-type addressing on a permanent basis, bridges, public landings, ferries and mills, with authority to lay and disburse the county levies.'
+            citation: 'W. Va. Code § 7-1-3(a)'
+          - power: 'police-jail-budget'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/7-7-7/'
+            quote: 'The county commission shall, prior to March 29 of each year by order fix the total amount of money to be expended by the county for the ensuing fiscal year, which amount shall include the compensation of county assistants, deputies and employees.'
+            citation: 'W. Va. Code § 7-7-7(c)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/7-7-7/'
+            quote: 'The county commission shall, prior to March 29 of each year by order fix the total amount of money to be expended by the county for the ensuing fiscal year, which amount shall include the compensation of county assistants, deputies and employees.'
+            citation: 'W. Va. Code § 7-7-7(c)'
+          - power: 'public-health-programs'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/16-2-3/'
+            quote: 'A county commission shall create, establish and maintain a county board of health if no other local board of health organized under this article is established and responsible for public health in the service area.'
+            citation: 'W. Va. Code § 16-2-3'
+          - power: 'assessment-appeals'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/11-3-24/'
+            quote: 'The county commission shall annually, not later than February 1 of the tax year, meet as a board of equalization and review for the purpose of reviewing and equalizing the assessment made by the assessor.'
+            citation: 'W. Va. Code § 11-3-24(a)'
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/3-6-9/'
+            quote: 'The commissioners of the county commission shall be ex officio a board of canvassers and, as such, shall keep in a well-bound book, marked "election record", a complete record of all their proceedings in ascertaining and declaring the results of every election in their respective counties.'
+            citation: 'W. Va. Code § 3-6-9(a)'
+          - power: 'poll-worker-appointments'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/3-1-30/'
+            quote: '(c) The governing body responsible for appointing election officials is: (1) The county commission for any primary, general, or special election ordered by the county commission and any joint county and municipal election;'
+            citation: 'W. Va. Code § 3-1-30(c)(1)'
         pay:
           rule: 'county_pay'
         pay_range:
@@ -249,6 +396,15 @@ government_types:
           quote: 'The voters of each county shall elect a clerk of the county commission, whose term of office shall be six years.'
           citation: 'W. Va. Const. art. IX, § 12'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://code.wvlegislature.gov/6-5-1/'
+          quote: 'the county commissioners, prosecuting attorneys, surveyors of land, assessors, sheriffs, clerks of the circuit, or other inferior courts, clerks of the county commissions, magistrates, on January 1, next after their election.'
+          citation: 'W. Va. Code § 6-5-1'
         schedule: 'wv_county_partisan'
         track_set: 'wv_county_partisan'
         partisan:
@@ -256,7 +412,22 @@ government_types:
           source_url: 'https://code.wvlegislature.gov/3-5-4/'
           quote: 'At each primary election, the candidate or candidates of each political party for all offices to be filled at the ensuing general election by the voters of the entire state, of each congressional district, of each state senatorial district, of each delegate district, and of each county in the state shall be nominated by the voters of the different political parties, except that no presidential elector shall be nominated at a primary election.'
           citation: 'W. Va. Code § 3-5-4(a)'
-        powers: []
+        powers:
+          - power: 'election-administration'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/3-2-4/'
+            quote: 'Subject to the authority of the Secretary of State, the clerk of the county commission shall be the chief registration authority in each respective county and all subdivisions therein, and shall supervise their deputies, employees, and registrars in the performance of their respective duties.'
+            citation: 'W. Va. Code § 3-2-4(a)'
+          - power: 'poll-worker-appointments'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/3-1-30/'
+            quote: 'The clerk of the county commission shall appoint qualified persons to fill all vacancies existing after all previously appointed alternates have been assigned'
+            citation: 'W. Va. Code § 3-1-30(g)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/7-7-7/'
+            quote: 'The county clerk, circuit clerk, sheriff, county assessor and prosecuting attorney shall then fix the compensation of their assistants, deputies and employees based on the total amount of money designated for expenditure by their respective offices by the county commission and the amount expended shall not exceed the total expenditure designated by the county commission for each office.'
+            citation: 'W. Va. Code § 7-7-7(d)'
         pay:
           rule: 'county_pay'
         pay_range:
@@ -310,6 +481,15 @@ government_types:
           quote: 'The voters of each county shall elect a clerk of the circuit court, whose term of office shall be six years'
           citation: 'W. Va. Const. art. VIII, § 9'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://code.wvlegislature.gov/6-5-1/'
+          quote: 'the county commissioners, prosecuting attorneys, surveyors of land, assessors, sheriffs, clerks of the circuit, or other inferior courts, clerks of the county commissions, magistrates, on January 1, next after their election.'
+          citation: 'W. Va. Code § 6-5-1'
         schedule: 'wv_county_partisan'
         track_set: 'wv_county_partisan'
         partisan:
@@ -317,7 +497,12 @@ government_types:
           source_url: 'https://code.wvlegislature.gov/3-5-4/'
           quote: 'At each primary election, the candidate or candidates of each political party for all offices to be filled at the ensuing general election by the voters of the entire state, of each congressional district, of each state senatorial district, of each delegate district, and of each county in the state shall be nominated by the voters of the different political parties, except that no presidential elector shall be nominated at a primary election.'
           citation: 'W. Va. Code § 3-5-4(a)'
-        powers: []
+        powers:
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/7-7-7/'
+            quote: 'The county clerk, circuit clerk, sheriff, county assessor and prosecuting attorney shall then fix the compensation of their assistants, deputies and employees based on the total amount of money designated for expenditure by their respective offices by the county commission and the amount expended shall not exceed the total expenditure designated by the county commission for each office.'
+            citation: 'W. Va. Code § 7-7-7(d)'
         pay:
           rule: 'county_pay'
         pay_range:
@@ -375,6 +560,15 @@ government_types:
           source_url: 'https://www.wvlegislature.gov/WVCODE/WV_CON.cfm'
           quote: 'A person who has been elected or who has served as sheriff during all or any part of two consecutive terms shall be ineligible for the office of sheriff during any part of the term immediately following the second of the two consecutive terms.'
           citation: 'W. Va. Const. art. IX, § 3'
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://code.wvlegislature.gov/6-5-1/'
+          quote: 'the county commissioners, prosecuting attorneys, surveyors of land, assessors, sheriffs, clerks of the circuit, or other inferior courts, clerks of the county commissions, magistrates, on January 1, next after their election.'
+          citation: 'W. Va. Code § 6-5-1'
         schedule: 'wv_county_partisan'
         track_set: 'wv_county_partisan'
         partisan:
@@ -382,7 +576,17 @@ government_types:
           source_url: 'https://code.wvlegislature.gov/3-5-4/'
           quote: 'At each primary election, the candidate or candidates of each political party for all offices to be filled at the ensuing general election by the voters of the entire state, of each congressional district, of each state senatorial district, of each delegate district, and of each county in the state shall be nominated by the voters of the different political parties, except that no presidential elector shall be nominated at a primary election.'
           citation: 'W. Va. Code § 3-5-4(a)'
-        powers: []
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/7-8-2/'
+            quote: 'The sheriff of every county shall be the keeper of the jail thereof, but he may, with the assent of the county commission, appoint a jailer of the said county, and may take from him a bond with security conditioned for the faithful performance of his duties.'
+            citation: 'W. Va. Code § 7-8-2(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/7-7-7/'
+            quote: 'The county clerk, circuit clerk, sheriff, county assessor and prosecuting attorney shall then fix the compensation of their assistants, deputies and employees based on the total amount of money designated for expenditure by their respective offices by the county commission and the amount expended shall not exceed the total expenditure designated by the county commission for each office.'
+            citation: 'W. Va. Code § 7-7-7(d)'
         pay:
           rule: 'county_pay'
         pay_range:
@@ -441,6 +645,15 @@ government_types:
           quote: 'The voters of each county shall elect a surveyor of lands, a prosecuting attorney, a sheriff, and one and not more than two assessors, who shall hold their respective offices for the term of four years.'
           citation: 'W. Va. Const. art. IX, § 1'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://code.wvlegislature.gov/6-5-1/'
+          quote: 'the county commissioners, prosecuting attorneys, surveyors of land, assessors, sheriffs, clerks of the circuit, or other inferior courts, clerks of the county commissions, magistrates, on January 1, next after their election.'
+          citation: 'W. Va. Code § 6-5-1'
         schedule: 'wv_county_partisan'
         track_set: 'wv_county_partisan'
         partisan:
@@ -448,7 +661,17 @@ government_types:
           source_url: 'https://code.wvlegislature.gov/3-5-4/'
           quote: 'At each primary election, the candidate or candidates of each political party for all offices to be filled at the ensuing general election by the voters of the entire state, of each congressional district, of each state senatorial district, of each delegate district, and of each county in the state shall be nominated by the voters of the different political parties, except that no presidential elector shall be nominated at a primary election.'
           citation: 'W. Va. Code § 3-5-4(a)'
-        powers: []
+        powers:
+          - power: 'charging-decisions'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/7-4-1/'
+            quote: 'The prosecuting attorney shall attend to the criminal business of the state in the county in which he or she is elected and qualified and when the prosecuting attorney has information of the violation of any penal law committed within the county, the prosecuting attorney shall institute and prosecute all necessary and proper proceedings against the offender and may, in such case, issue or cause to be issued a summons for any witness the prosecuting attorney considers material.'
+            citation: 'W. Va. Code § 7-4-1(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/7-7-7/'
+            quote: 'The county clerk, circuit clerk, sheriff, county assessor and prosecuting attorney shall then fix the compensation of their assistants, deputies and employees based on the total amount of money designated for expenditure by their respective offices by the county commission and the amount expended shall not exceed the total expenditure designated by the county commission for each office.'
+            citation: 'W. Va. Code § 7-7-7(d)'
         pay:
           rule: 'county_pay'
         pay_range:
@@ -507,6 +730,15 @@ government_types:
           quote: 'Each county in this state shall constitute one assessment district and shall elect one assessor, whose term of office shall be four years.'
           citation: 'W. Va. Code § 11-2-1'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://code.wvlegislature.gov/6-5-1/'
+          quote: 'the county commissioners, prosecuting attorneys, surveyors of land, assessors, sheriffs, clerks of the circuit, or other inferior courts, clerks of the county commissions, magistrates, on January 1, next after their election.'
+          citation: 'W. Va. Code § 6-5-1'
         schedule: 'wv_county_partisan'
         track_set: 'wv_county_partisan'
         partisan:
@@ -514,7 +746,17 @@ government_types:
           source_url: 'https://code.wvlegislature.gov/3-5-4/'
           quote: 'At each primary election, the candidate or candidates of each political party for all offices to be filled at the ensuing general election by the voters of the entire state, of each congressional district, of each state senatorial district, of each delegate district, and of each county in the state shall be nominated by the voters of the different political parties, except that no presidential elector shall be nominated at a primary election.'
           citation: 'W. Va. Code § 3-5-4(a)'
-        powers: []
+        powers:
+          - power: 'property-assessment'
+            relevance: 3
+            source_url: 'https://code.wvlegislature.gov/11-3-2/'
+            quote: 'On July 1, in each year, the assessors and their deputies shall begin the work of assessment in their respective counties, and shall, from that date, diligently and continuously pursue with all reasonable dispatch, their work of assessment until the same is completed:'
+            citation: 'W. Va. Code § 11-3-2'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://code.wvlegislature.gov/7-7-7/'
+            quote: 'The county clerk, circuit clerk, sheriff, county assessor and prosecuting attorney shall then fix the compensation of their assistants, deputies and employees based on the total amount of money designated for expenditure by their respective offices by the county commission and the amount expended shall not exceed the total expenditure designated by the county commission for each office.'
+            citation: 'W. Va. Code § 7-7-7(d)'
         pay:
           rule: 'county_pay'
         pay_range:
@@ -573,6 +815,15 @@ government_types:
           quote: 'The voters of each county shall elect a surveyor of lands, a prosecuting attorney, a sheriff, and one and not more than two assessors, who shall hold their respective offices for the term of four years.'
           citation: 'W. Va. Const. art. IX, § 1'
         term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://code.wvlegislature.gov/6-5-1/'
+          quote: 'the county commissioners, prosecuting attorneys, surveyors of land, assessors, sheriffs, clerks of the circuit, or other inferior courts, clerks of the county commissions, magistrates, on January 1, next after their election.'
+          citation: 'W. Va. Code § 6-5-1'
         schedule: 'wv_county_partisan'
         track_set: 'wv_county_partisan'
         partisan:

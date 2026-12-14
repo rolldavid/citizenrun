@@ -232,7 +232,12 @@ statewide:
       source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
       quote: 'In 2026, major party candidates for statewide office – Secretary of State, State Comptroller, and Treasurer of State – are nominated at their party’s convention and will not appear on the primary election ballot held in May.'
       citation: 'IC 3-8-4-2'
-    powers: []
+    powers:
+      - power: 'election-administration'
+        relevance: 2
+        source_url: 'https://www.in.gov/sos/elections/files/2026-Election-Administrators-Manual.FINAL.pdf'
+        quote: 'The Secretary of State shall adopt an order that determines the elections that are subject to a PEA and rules necessary to implement and administer PEA.'
+        citation: 'IC 3-12-13-7'
     pay: null
     pay_range: null
     benefits: null
@@ -428,7 +433,12 @@ legislature:
         quote: '(1) Be a United States citizen at the time of election;'
         citation: 'IC 3-8-1-13'
       - kind: 'residency'
-        value: 'resided in Indiana for at least two years and in the senate district for at least one year before the election'
+        value: 'resided in Indiana for at least two years before the election'
+        source_url: 'https://www.in.gov/sos/elections/files/2024-Candidate-Guide.FINAL.pdf'
+        quote: '(2) Have resided in the state for at least two (2) years and in the senate district for at least one (1) year before the election; and'
+        citation: 'IC 3-8-1-13'
+      - kind: 'residency'
+        value: 'resided in the senate district for at least one year before the election'
         source_url: 'https://www.in.gov/sos/elections/files/2024-Candidate-Guide.FINAL.pdf'
         quote: '(2) Have resided in the state for at least two (2) years and in the senate district for at least one (1) year before the election; and'
         citation: 'IC 3-8-1-13'
@@ -437,7 +447,17 @@ legislature:
         source_url: 'https://www.in.gov/sos/elections/files/2024-Candidate-Guide.FINAL.pdf'
         quote: '(3) Be at least twenty-five (25) years old upon taking office;'
         citation: 'IC 3-8-1-13'
-    job_restrictions: []
+      - kind: 'other'
+        value: 'not disqualified for having given or offered a bribe, threat or reward to procure the election'
+        source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+        quote: "(1) the person gave or offered a bribe, threat, or reward to procure the person's election, as provided in Article 2, Section 6 of the Constitution of the State of Indiana;"
+        citation: 'IC 3-8-1-5(d)(1); Ind. Const. art. 2, sec. 6'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not hold more than one lucrative office at the same time'
+        source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+        quote: 'The Indiana State Constitution (Article 2, Section 9) provides that no person is eligible to hold more than one lucrative office at the same time.'
+        citation: 'Ind. Const. art. 2, sec. 9'
   - office_type: 'state-house'
     title: 'Indiana State Representative, District {label}'
     seats_per_district: null
@@ -468,7 +488,12 @@ legislature:
         quote: '(1) Be a United States citizen at the time of the election;'
         citation: 'IC 3-8-1-14'
       - kind: 'residency'
-        value: 'resided in Indiana for at least two years and in the house district for at least one year before the election'
+        value: 'resided in Indiana for at least two years before the election'
+        source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+        quote: '(2) Have resided in the state for at least two (2) years and in the house district for at least one (1) year before the election; and'
+        citation: 'IC 3-8-1-14'
+      - kind: 'residency'
+        value: 'resided in the house district for at least one year before the election'
         source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
         quote: '(2) Have resided in the state for at least two (2) years and in the house district for at least one (1) year before the election; and'
         citation: 'IC 3-8-1-14'
@@ -477,7 +502,17 @@ legislature:
         source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
         quote: '(3) Be at least twenty-one (21) years old upon taking office;'
         citation: 'IC 3-8-1-14'
-    job_restrictions: []
+      - kind: 'other'
+        value: 'not disqualified for having given or offered a bribe, threat or reward to procure the election'
+        source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+        quote: "(1) the person gave or offered a bribe, threat, or reward to procure the person's election, as provided in Article 2, Section 6 of the Constitution of the State of Indiana;"
+        citation: 'IC 3-8-1-5(d)(1); Ind. Const. art. 2, sec. 6'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not hold more than one lucrative office at the same time'
+        source_url: 'https://www.in.gov/dA/1eada35c3e/2026-Candidate-Guide.FINAL.pdf?language_id=1'
+        quote: 'The Indiana State Constitution (Article 2, Section 9) provides that no person is eligible to hold more than one lucrative office at the same time.'
+        citation: 'Ind. Const. art. 2, sec. 9'
 federal:
   us_house:
     partisan:

@@ -28,6 +28,12 @@ import {
   RubricVersionSchema,
   Sha256Schema,
 } from './kinds-common.ts';
+import { BExecutiveActionSchema } from './records-executive-schemas.ts';
+import {
+  BCommitteeSeatSchema,
+  BMemberAttendanceSchema,
+  BRecordCommitteeSchema,
+} from './records-service-schemas.ts';
 
 // The row schemas of the records kind. Each refines, after its fields, every check constraint of
 // its table that reads only the row; the issue message is the constraint's name. A key is compared
@@ -627,6 +633,91 @@ export const BPersonQuoteSchema = z
     );
   });
 
+/** A source id of data/sources.yaml: the publisher of a person document. */
+export const DocumentPublisherSchema = z
+  .string()
+  .max(60)
+  .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+const PERSON_DOCUMENT_KEY = /^doc:[a-z0-9-]+:[A-Za-z0-9._-]{1,120}$/; // person_documents_source_key_check
+export const FINANCIAL_DISCLOSURE_KINDS = [
+  'annual_report',
+  'periodic_transaction_report',
+  'candidate_report',
+  'new_member_report',
+  'termination_report',
+  'amendment',
+  'extension',
+  'statement_of_economic_interest',
+] as const;
+export const ETHICS_DOCUMENT_KINDS = [
+  'committee_report',
+  'committee_statement',
+  'conduct_referral',
+  'public_letter',
+  'state_final_order',
+] as const;
+const FD_KINDS: readonly string[] = FINANCIAL_DISCLOSURE_KINDS;
+const ETHICS_KINDS: readonly string[] = ETHICS_DOCUMENT_KINDS;
+
+/**
+ * B-person_documents (T-person_documents): a financial disclosure filing's link, or an ethics
+ * document's link with one grounded sentence of it. `quote_text_sha256` is bundle-only: the hash of
+ * the fetched text the quote grounds in, listed in the manifest's `document_texts`.
+ */
+export const BPersonDocumentSchema = z
+  .strictObject({
+    source_key: z.string().max(200), // doc:<source id>:<document id>
+    person_key: PersonKeySchema,
+    scope: RecordScopeSchema,
+    family: z.enum(['financial_disclosure', 'ethics']),
+    kind: z.enum([...FINANCIAL_DISCLOSURE_KINDS, ...ETHICS_DOCUMENT_KINDS]),
+    publisher: DocumentPublisherSchema,
+    title: text(400),
+    quote: text(600).nullable(),
+    report_year: z.int().min(1900).max(2100).nullable(),
+    filed_on: IsoDateSchema.nullable(),
+    published_on: IsoDateSchema.nullable(),
+    disposition: text(200).nullable(),
+    filing_type_code: text(40).nullable(),
+    document_url: SafeUrlSchema,
+    source_url: SafeUrlSchema,
+    match_basis: z.enum(['state_district_name', 'filing_name', 'title_name', 'reviewed_alias']),
+    checked_at: IsoInstantSchema,
+    quote_text_sha256: Sha256Schema.nullable(),
+  })
+  .superRefine((d, ctx) => {
+    check(ctx, PERSON_DOCUMENT_KEY.test(d.source_key), 'person_documents_source_key_check');
+    check(
+      ctx,
+      d.source_key.startsWith(`doc:${d.publisher}:`),
+      'source_key must be the document key of its publisher',
+    );
+    check(
+      ctx,
+      d.family === 'financial_disclosure'
+        ? FD_KINDS.includes(d.kind)
+        : ETHICS_KINDS.includes(d.kind),
+      'person_documents_kind_check',
+    );
+    check(
+      ctx,
+      d.family === 'ethics'
+        ? d.quote !== null && d.quote.length >= 20 && d.quote.length <= 600
+        : d.quote === null,
+      'person_documents_quote_check',
+    );
+    check(
+      ctx,
+      (d.quote === null) === (d.quote_text_sha256 === null),
+      'quote_text_sha256 must name the text of a quote, and only then',
+    );
+    check(
+      ctx,
+      d.disposition === null || d.kind === 'state_final_order',
+      'person_documents_disposition_check',
+    );
+  });
+
 /** The files of a revision 7 records bundle, in load order. */
 export const RECORDS_FILES_R7 = [
   'record_bodies',
@@ -646,8 +737,28 @@ export const RECORDS_FILES_R7 = [
 ] as const;
 export type RecordsFileName = (typeof RECORDS_FILES_R7)[number];
 
-/** Which part a file is cut by: none, the measure part, or the body key. */
-export const RECORDS_FILE_PART: { readonly [F in RecordsFileName]: 'none' | 'measure' | 'body' } = {
+/** The files of a revision 16 records bundle, in load order: revision 7's and the person documents. */
+export const RECORDS_FILES_R16 = [...RECORDS_FILES_R7, 'person_documents'] as const;
+/** The files of a revision 18 records bundle, in load order: revision 16's and the executive actions. */
+export const RECORDS_FILES_R18 = [...RECORDS_FILES_R16, 'executive_actions'] as const;
+/** The files of a revision 19 records bundle, in load order: revision 18's, the committees and their seats, and attendance (D-1014). */
+export const RECORDS_FILES_R19 = [
+  ...RECORDS_FILES_R18,
+  'record_committees',
+  'committee_seats',
+  'member_attendance',
+] as const;
+/** The first revision of the committee and attendance files; a bundle below it has none of them. */
+export const RECORDS_SERVICE_REVISION = 19;
+/** Any file a records bundle may carry and the loader stages; a file a lower revision lacks leaves its table untouched. */
+export type RecordsLoadFileName = (typeof RECORDS_FILES_R19)[number];
+/** The files the pipeline's records writer composes: every file but the executive actions, which the bundle adds itself. */
+export type RecordsBundleFileName = Exclude<RecordsLoadFileName, 'executive_actions'>;
+/** How a records file is cut: unparted, by measure part, by body key, or by record scope (`US` or a state code). */
+export type RecordsFilePart = 'none' | 'measure' | 'body' | 'scope';
+
+/** Which part a file is cut by: none, the measure part, the body key, or the record scope (`US` or a state code). */
+export const RECORDS_FILE_PART: { readonly [F in RecordsLoadFileName]: RecordsFilePart } = {
   record_bodies: 'none',
   issue_families: 'none',
   measures: 'measure',
@@ -662,10 +773,15 @@ export const RECORDS_FILE_PART: { readonly [F in RecordsFileName]: 'none' | 'mea
   label_changes: 'none',
   override_resolutions: 'none',
   record_report_resolutions: 'none',
+  person_documents: 'none',
+  executive_actions: 'scope',
+  record_committees: 'scope',
+  committee_seats: 'scope',
+  member_attendance: 'body',
 };
 
 /** The strict row schema of each records file. */
-export const RECORDS_ROW_SCHEMAS: { readonly [F in RecordsFileName]: z.ZodType } = {
+export const RECORDS_ROW_SCHEMAS: { readonly [F in RecordsLoadFileName]: z.ZodType } = {
   record_bodies: BRecordBodySchema,
   issue_families: BIssueFamilySchema,
   measures: BMeasureSchema,
@@ -680,6 +796,11 @@ export const RECORDS_ROW_SCHEMAS: { readonly [F in RecordsFileName]: z.ZodType }
   label_changes: BLabelChangeSchema,
   override_resolutions: BOverrideResolutionSchema,
   record_report_resolutions: BRecordReportResolutionSchema,
+  person_documents: BPersonDocumentSchema,
+  executive_actions: BExecutiveActionSchema,
+  record_committees: BRecordCommitteeSchema,
+  committee_seats: BCommitteeSeatSchema,
+  member_attendance: BMemberAttendanceSchema,
 };
 
 export type BRecordBody = z.infer<typeof BRecordBodySchema>;
@@ -693,4 +814,5 @@ export type BMemberVote = z.infer<typeof BMemberVoteSchema>;
 export type BRecordBodyMember = z.infer<typeof BRecordBodyMemberSchema>;
 export type BPositionClaim = z.infer<typeof BPositionClaimSchema>;
 export type BPersonQuote = z.infer<typeof BPersonQuoteSchema>;
+export type BPersonDocument = z.infer<typeof BPersonDocumentSchema>;
 export type Evidence = z.infer<typeof EvidenceSchema>;

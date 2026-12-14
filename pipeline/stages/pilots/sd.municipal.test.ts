@@ -9,9 +9,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules } from '@citizenrun/rules';
 import type { StateRulesPart } from '@citizenrun/rules';
+import { sdRules } from '@citizenrun/rules/states/sd';
 import { sdMunicipalPart } from '@citizenrun/rules/states/sd/municipal';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment, serializeTemplate } from '../../templates/fragments.ts';
+import type { OfficeEntry } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { loadReferenceIds } from '../shared/reference.ts';
@@ -227,5 +229,215 @@ describe('South Dakota municipal family', () => {
       expect(officesOf(run, key).length, key).toBeGreaterThan(0);
     }
     expect(run.deadlines.checks.find((c) => c.name === 'rules_plausible')?.passed).toBe(true);
+  });
+});
+
+// The statute pass (D-942): the merged template, the folder data/templates/sd/, expanded with the
+// registered module over the same saved units. Each power below is written by hand from the
+// section the fragment cites; the quote of each row is the fragment entry's own.
+const MERGED = join(repoRoot(), 'data', 'templates', 'sd');
+const law = (section: string): string => `https://sdlegislature.gov/api/Statutes/${section}.html`;
+const ABOUT_THE_COUNCIL = 'https://www.siouxfalls.gov/government/council/about-the-council';
+
+type PowerRow = readonly [power: string, relevance: number, sourceUrl: string];
+
+// Title 9, Title 11 and chapters 3-18 and 10-6 grant these to every municipality or its governing
+// body; a home rule charter city keeps them (the governing body is its council).
+const COUNCIL_POWERS: readonly PowerRow[] = [
+  ['zoning-land-use', 3, law('11-4-1')],
+  ['building-energy-codes', 2, law('11-10-12')],
+  ['tax-abatements', 2, law('10-6-138')],
+  ['police-jail-budget', 2, law('9-29-18')],
+  ['public-health-programs', 2, law('9-32-1')],
+  ['local-transport-funding', 3, law('9-45-1')],
+  ['property-tax-levy', 2, law('9-21-19')],
+  ['public-employee-bargaining', 3, law('3-18-8')],
+  ['poll-worker-appointments', 3, law('9-13-16.1')],
+  ['local-campaign-finance', 2, law('9-12-16')],
+  ['public-fund-investment', 2, law('9-22-6')],
+  ['assessment-appeals', 2, law('10-11-13')],
+  ['water-supply-rates', 2, law('9-47-1')],
+  ['public-power-governance', 2, law('9-39-1')],
+];
+// The mayor shares each ordinance and resolution of the council through the veto.
+const MAYOR_POWERS: readonly PowerRow[] = [
+  ['zoning-land-use', 2, ABOUT_THE_COUNCIL],
+  ['property-tax-levy', 2, ABOUT_THE_COUNCIL],
+  ['public-employee-bargaining', 2, ABOUT_THE_COUNCIL],
+];
+const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
+  'sioux-falls-mayor': MAYOR_POWERS,
+  'sioux-falls-council-at-large': COUNCIL_POWERS,
+  'sioux-falls-council-districts': COUNCIL_POWERS,
+  'governing-body': COUNCIL_POWERS,
+  // Title 8 and 31-13-1: the board shares the levy and the roads with the annual meeting's voters.
+  'township-supervisors': [
+    ['local-transport-funding', 2, law('31-13-1')],
+    ['property-tax-levy', 2, law('8-10-2')],
+    ['assessment-appeals', 2, law('8-5-6')],
+    ['public-fund-investment', 2, law('8-10-5')],
+    ['local-campaign-finance', 2, law('8-3-21')],
+  ],
+  'township-clerk': [['election-administration', 2, law('8-3-17')]],
+  'township-treasurer': [['public-fund-investment', 2, law('8-7-2')]],
+};
+
+describe('South Dakota statute pass, municipal', () => {
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: MERGED,
+      rules: sdRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  function entry(key: string): OfficeEntry {
+    const found = merged.template.template.government_types
+      .flatMap((t) => t.offices)
+      .filter((o) => o.key === key);
+    const [only] = found;
+    if (only === undefined || found.length !== 1) {
+      throw new Error(`expected one entry ${key}, got ${String(found.length)}`);
+    }
+    return only;
+  }
+
+  function mergedOffice(jurisdictionKey: string, title: string) {
+    const found = officesOf(merged, jurisdictionKey).filter((o) => o.title === title);
+    const [only] = found;
+    if (only === undefined || found.length !== 1) {
+      throw new Error(`expected one office ${title}, got ${String(found.length)}`);
+    }
+    return only;
+  }
+
+  function powersOf(jurisdictionKey: string, title: string) {
+    const slug = mergedOffice(jurisdictionKey, title).slug;
+    return merged.expand.officePowers.filter((p) => p.office_key === slug);
+  }
+
+  const byPower = (a: PowerRow, b: PowerRow): number => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
+
+  /** The office's rows equal the expected list, and each row carries its entry's quote. */
+  function expectPowers(jurisdictionKey: string, title: string, entryKey: string): void {
+    const rows = powersOf(jurisdictionKey, title);
+    expect(
+      rows.map((p): PowerRow => [p.power_id, p.relevance, p.source_url ?? '']).sort(byPower),
+      title,
+    ).toEqual([...(STATUTE_POWERS[entryKey] ?? [])].sort(byPower));
+    const quotes = new Map(entry(entryKey).powers.map((p) => [p.power, p.quote]));
+    for (const row of rows) {
+      expect(row.quote, `${title} ${row.power_id}`).not.toBeNull();
+      expect(row.quote, `${title} ${row.power_id}`).toBe(quotes.get(row.power_id));
+    }
+  }
+
+  it('statute powers carry their quotes', () => {
+    // Every entry of the fragment carries the list above, in the fragment's own order.
+    for (const type of fragment.template.government_types) {
+      for (const o of type.offices) {
+        expect(
+          entry(o.key).powers.map((p): PowerRow => [p.power, p.relevance, p.source_url]),
+          o.key,
+        ).toEqual(STATUTE_POWERS[o.key]);
+        for (const p of entry(o.key).powers) {
+          expect(p.citation.trim(), `${o.key} ${p.power}`).not.toBe('');
+          expect(p.quote.trim(), `${o.key} ${p.power}`).not.toBe('');
+        }
+      }
+    }
+    expectPowers(SIOUX_FALLS, 'Sioux Falls city Mayor', 'sioux-falls-mayor');
+    expect(powersOf(SIOUX_FALLS, 'Sioux Falls city Mayor')[0]?.quote).toBe(
+      'If an ordinance or resolution is vetoed by the Mayor, the veto may be overridden by an affirmative vote by 6 or more Council members.',
+    );
+    expectPowers(SIOUX_FALLS, 'Sioux Falls city Council, At Large', 'sioux-falls-council-at-large');
+    for (let n = 1; n <= 5; n += 1) {
+      expectPowers(
+        SIOUX_FALLS,
+        `Sioux Falls city Council, District ${String(n)}`,
+        'sioux-falls-council-districts',
+      );
+    }
+    expect(
+      powersOf(SIOUX_FALLS, 'Sioux Falls city Council, District 3').find(
+        (p) => p.power_id === 'poll-worker-appointments',
+      )?.quote,
+    ).toBe(
+      'Each voting precinct shall be presided over by an election board consisting of a minimum of two precinct deputies and one precinct superintendent appointed by the governing body.',
+    );
+    expectPowers(WALL_LAKE, 'Wall Lake township Clerk', 'township-clerk');
+    expectPowers(WALL_LAKE, 'Wall Lake township Treasurer', 'township-treasurer');
+    expect(powersOf(WALL_LAKE, 'Wall Lake township Treasurer')[0]?.quote).toBe(
+      'The township treasurer shall receive and take charge of all money belonging to the township or which is by law required to be paid into the township treasury',
+    );
+  });
+
+  it("the statute's list replaces the national defaults", () => {
+    // The mayor's defaults (zoning 3, rent and tenant rules 3, bargaining 2) give way to the three
+    // shared rows; the council's twelve defaults to its fourteen quoted rows. No row is unquoted.
+    const mayor = powersOf(SIOUX_FALLS, 'Sioux Falls city Mayor');
+    expect(mayor.find((p) => p.power_id === 'rent-tenant-rules')).toBeUndefined();
+    expect(mayor.find((p) => p.power_id === 'zoning-land-use')?.relevance).toBe(2);
+    const council = powersOf(SIOUX_FALLS, 'Sioux Falls city Council, At Large');
+    for (const dropped of ['rent-tenant-rules', 'utility-rates', 'local-wage-labor-standards']) {
+      expect(
+        council.find((p) => p.power_id === dropped),
+        dropped,
+      ).toBeUndefined();
+    }
+    expect(council.find((p) => p.power_id === 'local-campaign-finance')?.relevance).toBe(2);
+    expect(council.filter((p) => p.quote === null)).toEqual([]);
+  });
+
+  it("a placeholder body keeps its entry's powers out of the expansion", () => {
+    // The governing body each municipality sizes and the township board whose size no section
+    // states are placeholders (PIPE-expand step 2): their entries cite the powers, and their
+    // offices carry none.
+    for (const [key, title, entryKey] of [
+      [VALLEY_SPRINGS, 'Valley Springs city Governing Body', 'governing-body'],
+      [SHERMAN, 'Sherman town Governing Body', 'governing-body'],
+      [WALL_LAKE, 'Wall Lake township Board of Supervisors', 'township-supervisors'],
+    ] as const) {
+      expect(entry(entryKey).powers.length, entryKey).toBeGreaterThan(0);
+      expect(powersOf(key, title), title).toEqual([]);
+    }
+  });
+
+  it('terms that begin at a meeting or on qualifying carry no term start', () => {
+    // A municipal officer takes office on filing the oath within ten days after the first meeting
+    // of the month after the election (9-13-28); Sioux Falls's charter starts council terms "no
+    // later than whichever day the City Council meets during the third week of May"; a township
+    // officer takes the oath within ten days of the notice (8-4-3). None is a month with a day or
+    // an nth weekday, so no entry of this family has a term start.
+    for (const key of Object.keys(STATUTE_POWERS)) {
+      expect(entry(key).term_start, key).toBeNull();
+    }
+  });
+
+  it('elected superintendents, regents and township officers: the township officers', () => {
+    // SDCL 8-3-13: "a clerk and a treasurer shall be elected" at each annual meeting.
+    for (const key of ['township-clerk', 'township-treasurer']) {
+      const e = entry(key);
+      expect([e.office_type, e.schedule, e.track_set, e.applies_to, e.pay], key).toEqual([
+        'township-officer',
+        'sd_muni_township_meeting',
+        'sd_muni_meeting',
+        null,
+        { local: true },
+      ]);
+    }
+    expect(
+      officesOf(merged, WALL_LAKE)
+        .filter((o) => o.office_type_id === 'township-officer')
+        .map((o): [string, number, number | null] => [o.title, o.seats, o.term_years])
+        .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)),
+    ).toEqual([
+      ['Wall Lake township Clerk', 1, 1],
+      ['Wall Lake township Treasurer', 1, 1],
+    ]);
   });
 });

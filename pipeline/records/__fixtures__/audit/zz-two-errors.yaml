@@ -1,0 +1,223 @@
+# Fixture audits file: a second error; the run fails.
+body: us-house
+runs:
+  - run_id: 00000000-0000-4000-8000-000000000001
+    drawn_on: 2027-01-02
+    rubric_version: '2027.1'
+    recall_by: agent
+    labels: []
+    lines: []
+    recall:
+      - { measure: 'congress:119:hr:3000', belongs_under: null }
+      - { measure: 'congress:119:hr:3001', belongs_under: null }
+      - { measure: 'congress:119:hr:3002', belongs_under: null }
+      - { measure: 'congress:119:hr:3003', belongs_under: null }
+      - { measure: 'congress:119:hr:3004', belongs_under: climate }
+      - { measure: 'congress:119:hr:3005', belongs_under: null }
+      - { measure: 'congress:119:hr:3006', belongs_under: null }
+      - { measure: 'congress:119:hr:3007', belongs_under: null }
+      - { measure: 'congress:119:hr:3008', belongs_under: null }
+      - { measure: 'congress:119:hr:3009', belongs_under: null }
+      - { measure: 'congress:119:hr:3010', belongs_under: null }
+      - { measure: 'congress:119:hr:3011', belongs_under: null }
+      - { measure: 'congress:119:hr:3012', belongs_under: null }
+      - { measure: 'congress:119:hr:3013', belongs_under: null }
+      - { measure: 'congress:119:hr:3014', belongs_under: null }
+      - { measure: 'congress:119:hr:3015', belongs_under: null }
+      - { measure: 'congress:119:hr:3016', belongs_under: null }
+      - { measure: 'congress:119:hr:3017', belongs_under: null }
+      - { measure: 'congress:119:hr:3018', belongs_under: null }
+      - { measure: 'congress:119:hr:3019', belongs_under: null }
+      - { measure: 'congress:119:hr:3020', belongs_under: null }
+      - { measure: 'congress:119:hr:3021', belongs_under: null }
+      - { measure: 'congress:119:hr:3022', belongs_under: null }
+      - { measure: 'congress:119:hr:3023', belongs_under: null }
+      - { measure: 'congress:119:hr:3024', belongs_under: null }
+      - { measure: 'congress:119:hr:3025', belongs_under: null }
+      - { measure: 'congress:119:hr:3026', belongs_under: null }
+      - { measure: 'congress:119:hr:3027', belongs_under: null }
+      - { measure: 'congress:119:hr:3028', belongs_under: null }
+      - { measure: 'congress:119:hr:3029', belongs_under: null }
+    composition_signed_on: null
+    result: in_progress
+    monthly: []
+  - run_id: 00000000-0000-4000-8000-000000000005
+    drawn_on: 2027-01-10
+    rubric_version: '2027.1'
+    recall_by: owner
+    labels:
+      - { label: 'congress:119:hr:2000@eh|climate|climate.fixture-a', verdict: correct }
+      - { label: 'congress:119:hr:2001@eh|healthcare|healthcare.fixture-b', verdict: correct }
+      - { label: 'congress:119:hr:2002@eh|transit|transit.fixture-c', verdict: correct }
+      - { label: 'congress:119:hr:2003@eh|climate|climate.fixture-a', verdict: correct }
+      - { label: 'congress:119:hr:2004@eh|healthcare|healthcare.fixture-b', verdict: correct }
+      - { label: 'congress:119:hr:2005@eh|transit|transit.fixture-c', verdict: correct }
+      - { label: 'congress:119:hr:2006@eh|climate|climate.fixture-a', verdict: correct }
+      - { label: 'congress:119:hr:2007@eh|healthcare|healthcare.fixture-b', verdict: correct }
+      - { label: 'congress:119:hr:2008@eh|transit|transit.fixture-c', verdict: correct }
+      - { label: 'congress:119:hr:2009@eh|climate|climate.fixture-a', verdict: correct }
+      - { label: 'congress:119:hr:2010@eh|healthcare|healthcare.fixture-b', verdict: error }
+      - { label: 'congress:119:hr:2011@eh|transit|transit.fixture-c', verdict: correct }
+      - { label: 'congress:119:hr:2012@eh|climate|climate.fixture-a', verdict: correct }
+      - { label: 'congress:119:hr:2013@eh|healthcare|healthcare.fixture-b', verdict: correct }
+      - { label: 'congress:119:hr:2014@eh|transit|transit.fixture-c', verdict: correct }
+      - { label: 'congress:119:hr:2015@eh|climate|climate.fixture-a', verdict: correct }
+      - { label: 'congress:119:hr:2016@eh|healthcare|healthcare.fixture-b', verdict: correct }
+      - { label: 'congress:119:hr:2017@eh|transit|transit.fixture-c', verdict: correct }
+      - { label: 'congress:119:hr:2018@eh|climate|climate.fixture-a', verdict: correct }
+      - { label: 'congress:119:hr:2019@eh|healthcare|healthcare.fixture-b', verdict: correct }
+      - { label: 'congress:119:hr:2020@eh|transit|transit.fixture-c', verdict: correct }
+      - { label: 'congress:119:hr:2021@eh|climate|climate.fixture-a', verdict: correct }
+      - { label: 'congress:119:hr:2022@eh|healthcare|healthcare.fixture-b', verdict: correct }
+      - { label: 'congress:119:hr:2023@eh|transit|transit.fixture-c', verdict: correct }
+      - { label: 'congress:119:hr:2024@eh|climate|climate.fixture-a', verdict: correct }
+      - { label: 'congress:119:hr:2025@eh|healthcare|healthcare.fixture-b', verdict: correct }
+      - { label: 'congress:119:hr:2026@eh|transit|transit.fixture-c', verdict: correct }
+      - { label: 'congress:119:hr:2027@eh|climate|climate.fixture-a', verdict: correct }
+      - { label: 'congress:119:hr:2028@eh|healthcare|healthcare.fixture-b', verdict: correct }
+      - { label: 'congress:119:hr:2029@eh|transit|transit.fixture-c', verdict: correct }
+      - { label: 'congress:119:hr:2030@eh|climate|climate.fixture-a', verdict: correct }
+      - { label: 'congress:119:hr:2031@eh|healthcare|healthcare.fixture-b', verdict: correct }
+      - { label: 'congress:119:hr:2032@eh|transit|transit.fixture-c', verdict: correct }
+      - { label: 'congress:119:hr:2033@eh|climate|climate.fixture-a', verdict: correct }
+      - { label: 'congress:119:hr:2034@eh|healthcare|healthcare.fixture-b', verdict: correct }
+      - { label: 'congress:119:hr:2035@eh|transit|transit.fixture-c', verdict: correct }
+      - { label: 'congress:119:hr:2036@eh|climate|climate.fixture-a', verdict: correct }
+      - { label: 'congress:119:hr:2037@eh|healthcare|healthcare.fixture-b', verdict: correct }
+      - { label: 'congress:119:hr:2038@eh|transit|transit.fixture-c', verdict: correct }
+      - { label: 'congress:119:hr:2039@eh|climate|climate.fixture-a', verdict: correct }
+      - { label: 'congress:119:hr:2040@eh|healthcare|healthcare.fixture-b', verdict: correct }
+      - { label: 'congress:119:hr:2041@eh|transit|transit.fixture-c', verdict: correct }
+      - { label: 'congress:119:hr:2042@eh|climate|climate.fixture-a', verdict: correct }
+      - { label: 'congress:119:hr:2043@eh|healthcare|healthcare.fixture-b', verdict: correct }
+      - { label: 'congress:119:hr:2044@eh|transit|transit.fixture-c', verdict: correct }
+      - { label: 'congress:119:hr:2045@eh|climate|climate.fixture-a', verdict: correct }
+      - { label: 'congress:119:hr:2046@eh|healthcare|healthcare.fixture-b', verdict: correct }
+      - { label: 'congress:119:hr:2047@eh|transit|transit.fixture-c', verdict: correct }
+      - { label: 'congress:119:hr:2048@eh|climate|climate.fixture-a', verdict: correct }
+      - { label: 'congress:119:hr:2049@eh|healthcare|healthcare.fixture-b', verdict: correct }
+      - { label: 'congress:119:hr:2050@eh|transit|transit.fixture-c', verdict: correct }
+      - { label: 'congress:119:hr:2051@eh|climate|climate.fixture-a', verdict: correct }
+      - { label: 'congress:119:hr:2052@eh|healthcare|healthcare.fixture-b', verdict: correct }
+      - { label: 'congress:119:hr:2053@eh|transit|transit.fixture-c', verdict: correct }
+      - { label: 'congress:119:hr:2054@eh|climate|climate.fixture-a', verdict: correct }
+      - { label: 'congress:119:hr:2055@eh|healthcare|healthcare.fixture-b', verdict: correct }
+      - { label: 'congress:119:hr:2056@eh|transit|transit.fixture-c', verdict: correct }
+      - { label: 'congress:119:hr:2057@eh|climate|climate.fixture-a', verdict: correct }
+      - { label: 'congress:119:hr:2058@eh|healthcare|healthcare.fixture-b', verdict: correct }
+      - { label: 'congress:119:hr:2059@eh|transit|transit.fixture-c', verdict: correct }
+      - { label: 'congress:119:hr:2060@eh|climate|climate.fixture-a', verdict: correct }
+      - { label: 'congress:119:hr:2061@eh|healthcare|healthcare.fixture-b', verdict: correct }
+      - { label: 'congress:119:hr:2062@eh|transit|transit.fixture-c', verdict: correct }
+      - { label: 'congress:119:hr:2063@eh|climate|climate.fixture-a', verdict: correct }
+      - { label: 'congress:119:hr:2064@eh|healthcare|healthcare.fixture-b', verdict: correct }
+      - { label: 'congress:119:hr:2065@eh|transit|transit.fixture-c', verdict: correct }
+      - { label: 'congress:119:hr:2066@eh|climate|climate.fixture-a', verdict: correct }
+      - { label: 'congress:119:hr:2067@eh|healthcare|healthcare.fixture-b', verdict: correct }
+      - { label: 'congress:119:hr:2068@eh|transit|transit.fixture-c', verdict: correct }
+      - { label: 'congress:119:hr:2069@eh|climate|climate.fixture-a', verdict: correct }
+      - { label: 'congress:119:hr:2070@eh|healthcare|healthcare.fixture-b', verdict: correct }
+      - { label: 'congress:119:hr:2071@eh|transit|transit.fixture-c', verdict: correct }
+      - { label: 'congress:119:hr:2072@eh|climate|climate.fixture-a', verdict: correct }
+      - { label: 'congress:119:hr:2073@eh|healthcare|healthcare.fixture-b', verdict: correct }
+      - { label: 'congress:119:hr:2074@eh|transit|transit.fixture-c', verdict: correct }
+      - { label: 'congress:119:hr:2075@eh|climate|climate.fixture-a', verdict: correct }
+      - { label: 'congress:119:hr:2076@eh|healthcare|healthcare.fixture-b', verdict: correct }
+      - { label: 'congress:119:hr:2077@eh|transit|transit.fixture-c', verdict: correct }
+      - { label: 'congress:119:hr:2078@eh|climate|climate.fixture-a', verdict: correct }
+      - { label: 'congress:119:hr:2079@eh|healthcare|healthcare.fixture-b', verdict: correct }
+      - { label: 'congress:119:hr:2080@eh|transit|transit.fixture-c', verdict: error }
+      - { label: 'congress:119:hr:2081@eh|climate|climate.fixture-a', verdict: correct }
+      - { label: 'congress:119:hr:2082@eh|healthcare|healthcare.fixture-b', verdict: correct }
+      - { label: 'congress:119:hr:2083@eh|transit|transit.fixture-c', verdict: correct }
+      - { label: 'congress:119:hr:2084@eh|climate|climate.fixture-a', verdict: correct }
+      - { label: 'congress:119:hr:2085@eh|healthcare|healthcare.fixture-b', verdict: correct }
+      - { label: 'congress:119:hr:2086@eh|transit|transit.fixture-c', verdict: correct }
+      - { label: 'congress:119:hr:2087@eh|climate|climate.fixture-a', verdict: correct }
+      - { label: 'congress:119:hr:2088@eh|healthcare|healthcare.fixture-b', verdict: correct }
+      - { label: 'congress:119:hr:2089@eh|transit|transit.fixture-c', verdict: correct }
+      - { label: 'congress:119:hr:2090@eh|climate|climate.fixture-a', verdict: correct }
+      - { label: 'congress:119:hr:2091@eh|healthcare|healthcare.fixture-b', verdict: correct }
+      - { label: 'congress:119:hr:2092@eh|transit|transit.fixture-c', verdict: correct }
+      - { label: 'congress:119:hr:2093@eh|climate|climate.fixture-a', verdict: correct }
+      - { label: 'congress:119:hr:2094@eh|healthcare|healthcare.fixture-b', verdict: correct }
+      - { label: 'congress:119:hr:2095@eh|transit|transit.fixture-c', verdict: correct }
+      - { label: 'congress:119:hr:2096@eh|climate|climate.fixture-a', verdict: correct }
+      - { label: 'congress:119:hr:2097@eh|healthcare|healthcare.fixture-b', verdict: correct }
+      - { label: 'congress:119:hr:2098@eh|transit|transit.fixture-c', verdict: correct }
+      - { label: 'congress:119:hr:2099@eh|climate|climate.fixture-a', verdict: correct }
+      - { label: 'congress:119:hr:2100@eh|healthcare|healthcare.fixture-b', verdict: correct }
+      - { label: 'congress:119:hr:2101@eh|transit|transit.fixture-c', verdict: correct }
+      - { label: 'congress:119:hr:2102@eh|climate|climate.fixture-a', verdict: correct }
+      - { label: 'congress:119:hr:2103@eh|healthcare|healthcare.fixture-b', verdict: correct }
+      - { label: 'congress:119:hr:2104@eh|transit|transit.fixture-c', verdict: correct }
+      - { label: 'congress:119:hr:2105@eh|climate|climate.fixture-a', verdict: correct }
+      - { label: 'congress:119:hr:2106@eh|healthcare|healthcare.fixture-b', verdict: correct }
+      - { label: 'congress:119:hr:2107@eh|transit|transit.fixture-c', verdict: correct }
+      - { label: 'congress:119:hr:2108@eh|climate|climate.fixture-a', verdict: correct }
+      - { label: 'congress:119:hr:2109@eh|healthcare|healthcare.fixture-b', verdict: correct }
+    lines:
+      - { claim: 'bioguide:Z900001|us-house|healthcare.fixture-b|votes', verdict: true }
+      - { claim: 'bioguide:Z900002|us-house|transit.fixture-c|votes', verdict: true }
+      - { claim: 'bioguide:Z900003|us-house|climate.fixture-a|votes', verdict: true }
+      - { claim: 'bioguide:Z900004|us-house|healthcare.fixture-b|votes', verdict: true }
+      - { claim: 'bioguide:Z900005|us-house|transit.fixture-c|votes', verdict: true }
+      - { claim: 'bioguide:Z900006|us-house|climate.fixture-a|votes', verdict: true }
+      - { claim: 'bioguide:Z900007|us-house|healthcare.fixture-b|votes', verdict: true }
+      - { claim: 'bioguide:Z900008|us-house|transit.fixture-c|votes', verdict: true }
+      - { claim: 'bioguide:Z900009|us-house|climate.fixture-a|votes', verdict: true }
+      - { claim: 'bioguide:Z900010|us-house|healthcare.fixture-b|votes', verdict: true }
+      - { claim: 'bioguide:Z900011|us-house|transit.fixture-c|votes', verdict: true }
+      - { claim: 'bioguide:Z900012|us-house|climate.fixture-a|votes', verdict: true }
+      - { claim: 'bioguide:Z900013|us-house|healthcare.fixture-b|votes', verdict: true }
+      - { claim: 'bioguide:Z900014|us-house|transit.fixture-c|votes', verdict: true }
+      - { claim: 'bioguide:Z900015|us-house|climate.fixture-a|votes', verdict: true }
+      - { claim: 'bioguide:Z900016|us-house|healthcare.fixture-b|votes', verdict: true }
+      - { claim: 'bioguide:Z900017|us-house|transit.fixture-c|votes', verdict: true }
+      - { claim: 'bioguide:Z900018|us-house|climate.fixture-a|votes', verdict: true }
+      - { claim: 'bioguide:Z900019|us-house|healthcare.fixture-b|votes', verdict: true }
+      - { claim: 'bioguide:Z900020|us-house|transit.fixture-c|votes', verdict: true }
+      - { claim: 'bioguide:Z900021|us-house|climate.fixture-a|votes', verdict: true }
+      - { claim: 'bioguide:Z900022|us-house|healthcare.fixture-b|votes', verdict: true }
+      - { claim: 'bioguide:Z900023|us-house|transit.fixture-c|votes', verdict: true }
+      - { claim: 'bioguide:Z900024|us-house|climate.fixture-a|votes', verdict: true }
+      - { claim: 'bioguide:Z900025|us-house|healthcare.fixture-b|votes', verdict: true }
+      - { claim: 'bioguide:Z900026|us-house|transit.fixture-c|votes', verdict: true }
+      - { claim: 'bioguide:Z900027|us-house|climate.fixture-a|votes', verdict: true }
+      - { claim: 'bioguide:Z900028|us-house|healthcare.fixture-b|votes', verdict: true }
+      - { claim: 'bioguide:Z900029|us-house|transit.fixture-c|votes', verdict: true }
+      - { claim: 'bioguide:Z900030|us-house|climate.fixture-a|votes', verdict: true }
+    recall:
+      - { measure: 'congress:119:hr:3000', belongs_under: null }
+      - { measure: 'congress:119:hr:3001', belongs_under: null }
+      - { measure: 'congress:119:hr:3002', belongs_under: null }
+      - { measure: 'congress:119:hr:3003', belongs_under: null }
+      - { measure: 'congress:119:hr:3004', belongs_under: null }
+      - { measure: 'congress:119:hr:3005', belongs_under: null }
+      - { measure: 'congress:119:hr:3006', belongs_under: null }
+      - { measure: 'congress:119:hr:3007', belongs_under: null }
+      - { measure: 'congress:119:hr:3008', belongs_under: null }
+      - { measure: 'congress:119:hr:3009', belongs_under: null }
+      - { measure: 'congress:119:hr:3010', belongs_under: null }
+      - { measure: 'congress:119:hr:3011', belongs_under: null }
+      - { measure: 'congress:119:hr:3012', belongs_under: null }
+      - { measure: 'congress:119:hr:3013', belongs_under: null }
+      - { measure: 'congress:119:hr:3014', belongs_under: null }
+      - { measure: 'congress:119:hr:3015', belongs_under: null }
+      - { measure: 'congress:119:hr:3016', belongs_under: null }
+      - { measure: 'congress:119:hr:3017', belongs_under: null }
+      - { measure: 'congress:119:hr:3018', belongs_under: null }
+      - { measure: 'congress:119:hr:3019', belongs_under: null }
+      - { measure: 'congress:119:hr:3020', belongs_under: null }
+      - { measure: 'congress:119:hr:3021', belongs_under: null }
+      - { measure: 'congress:119:hr:3022', belongs_under: null }
+      - { measure: 'congress:119:hr:3023', belongs_under: null }
+      - { measure: 'congress:119:hr:3024', belongs_under: null }
+      - { measure: 'congress:119:hr:3025', belongs_under: null }
+      - { measure: 'congress:119:hr:3026', belongs_under: null }
+      - { measure: 'congress:119:hr:3027', belongs_under: null }
+      - { measure: 'congress:119:hr:3028', belongs_under: null }
+      - { measure: 'congress:119:hr:3029', belongs_under: null }
+    composition_signed_on: 2027-01-20
+    result: failed
+    monthly: []

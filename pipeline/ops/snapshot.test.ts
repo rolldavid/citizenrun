@@ -1,7 +1,10 @@
 import { OpsSnapshotSchema } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
+import { bucketKeys } from '../lib/bucket.ts';
+import { HostModesFileSchema } from '../lib/fetch/host-modes.ts';
 import { repoRoot } from '../lib/paths.ts';
 import { fixtureContext } from '../owner-saves/__fixtures__/zz-fixtures.ts';
+import { captureLogger } from '../testing/capture-log.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import {
   DOWN_HOST,
@@ -64,6 +67,64 @@ describe('the ops snapshot', () => {
     });
     expect(lines[1]).toBe('sources not fresh: 2');
     expect(lines[3]).toBe('coverage states: not known yet');
+  });
+
+  it('reads the host modes into the blockers: a host flipped to browser-local is a follow-up', async () => {
+    const bucket = createMemoryBucket();
+    await bucket.putJson(
+      bucketKeys.browserHostModes(),
+      {
+        'flipped.example.gov': {
+          mode: 'browser-local',
+          consecutive_challenges: 2,
+          last_result: 'challenge',
+          last_checked_at: '2026-12-06T02:37:00.000Z',
+          since: '2026-12-06T02:37:00.000Z',
+          strike_basis: 'challenge_page',
+        },
+        'struck-once.example.gov': {
+          mode: 'browser',
+          consecutive_challenges: 1,
+          last_result: 'challenge',
+          last_checked_at: '2026-12-06T02:37:00.000Z',
+          since: '2026-12-06T02:37:00.000Z',
+          strike_basis: 'challenge_page',
+        },
+      },
+      HostModesFileSchema,
+    );
+    const { snapshot } = await buildOpsSnapshot(fixtureContext(bucket, { now: NOW }), {
+      repoRoot: repoRoot(),
+    });
+    expect(
+      snapshot.blockers.find((row) => row.key === 'technical:flipped.example.gov'),
+    ).toMatchObject({
+      kind: 'technical',
+      action: 'follow_up_package',
+      reason: 'flipped_browser_local',
+      evidence: { from: 'host_registry', since: '2026-12-06T02:37:00.000Z', count: null },
+    });
+    expect(snapshot.blockers.some((row) => row.host === 'struck-once.example.gov')).toBe(false);
+  });
+
+  it('an invalid host-modes file is logged and read as none', async () => {
+    const bucket = createMemoryBucket();
+    await bucket.putBytes(
+      bucketKeys.browserHostModes(),
+      Buffer.from('{"flipped.example.gov":{"mode":"sideways"}}'),
+      'application/json',
+    );
+    const { log, lines } = captureLogger();
+    const { snapshot } = await buildOpsSnapshot(fixtureContext(bucket, { now: NOW, log }), {
+      repoRoot: repoRoot(),
+    });
+    expect(snapshot.blockers.some((row) => row.host === 'flipped.example.gov')).toBe(false);
+    expect(
+      lines.some(
+        (line) =>
+          line.parsed.event === 'ops_snapshot.input_invalid' && line.parsed.input === 'host_modes',
+      ),
+    ).toBe(true);
   });
 
   it('an empty home gives null parts and still lists the schedules', async () => {

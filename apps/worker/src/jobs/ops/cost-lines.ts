@@ -18,6 +18,8 @@ export const UPLOAD_GROWTH_MONTHLY_MAX_BYTES = 100 * BYTES_PER_GB; // J-cost.che
 export const EMAIL_QUOTA_ALERT_SHARE = 0.8; // J-cost.check email_month, email_day
 /** The geocoding lines alert at 80 per cent of their cap. */
 export const GEO_CAP_ALERT_SHARE = 0.8; // J-cost.check geocoding, geocoding_day
+/** The worker's AI line alerts above 80 per cent of AI_BUDGET_USD. */
+export const AI_WORKER_ALERT_SHARE = 0.8; // J-cost.check
 /** The tile line alerts above 50,000 uncached builds a day. */
 export const TILE_BUILDS_DAILY_MAX = 50_000; // J-cost.check tile_builds
 /** The upload line multiplies a day's bytes by this many days. */
@@ -35,15 +37,25 @@ export type CostLineResult = {
     | 'signin_ceiling'
     | 'geocoding'
     | 'geocoding_day'
-    | 'tile_builds';
+    | 'tile_builds'
+    | 'ai_worker';
   value: number;
   projected: number;
   threshold: number;
   over: boolean;
 };
 
-/** A line of the daily spend projection (D-405). */
+/**
+ * A line of the daily spend projection (D-405). `compute` answers null when the line does not apply
+ * in this environment: the worker's AI line without an AI budget.
+ */
 export type CostLine = {
+  line: CostLineResult['line'];
+  compute(ctx: JobContext): Promise<CostLineResult | null>;
+};
+
+/** A cost line that applies in every environment, so it always answers. */
+export type CostLineAlways = {
   line: CostLineResult['line'];
   compute(ctx: JobContext): Promise<CostLineResult>;
 };
@@ -72,7 +84,7 @@ export async function sumBucketBytes(buckets: readonly Bucket[]): Promise<number
  * their projected monthly cost in cents, over above STORAGE_THRESHOLD_CENTS. The `legal` bucket is
  * never listed (INV-43). A listing error is thrown.
  */
-export const storageLine: CostLine = {
+export const storageLine: CostLineAlways = {
   line: 'storage',
   async compute(ctx) {
     const totalBytes = await sumBucketBytes([
@@ -193,6 +205,39 @@ export function tileBuildsLine(yesterdayCount: number): CostLineResult {
   };
 }
 
+// Micro-USD in a dollar, the unit of every ledger amount.
+const MICRO_USD_PER_USD = 1_000_000;
+
+// Micro-USD as US dollars rounded to cents.
+function dollarsOf(microUsd: number): number {
+  return Math.round(microUsd / (MICRO_USD_PER_USD / 100)) / 100;
+}
+
+/**
+ * The `ai_worker` line (D-283): this month's screening spend projected to the month's end, over
+ * above AI_WORKER_ALERT_SHARE of the budget, compared in unrounded micro-USD. Null when the worker
+ * has no AI budget (a `local` or `ci` worker without the screening key). The three amounts are US
+ * dollars rounded to cents, which the operator reads against AI_BUDGET_USD.
+ */
+export function aiWorkerLine(
+  spendMicroUsd: number,
+  budgetMicroUsd: number | null,
+  now: Date,
+): CostLineResult | null {
+  if (budgetMicroUsd === null) {
+    return null;
+  }
+  const projected = projectMonth(spendMicroUsd, now);
+  const threshold = AI_WORKER_ALERT_SHARE * budgetMicroUsd;
+  return {
+    line: 'ai_worker',
+    value: dollarsOf(spendMicroUsd),
+    projected: dollarsOf(projected),
+    threshold: dollarsOf(threshold),
+    over: projected > threshold,
+  };
+}
+
 // One usage counter's count for one period; a missing row is 0.
 async function readCounter(
   ctx: JobContext,
@@ -290,6 +335,29 @@ export const tileBuildsCostLine: CostLine = {
   },
 };
 
+/**
+ * The `ai_worker` line over this UTC month's `ai_spend`: settled cost plus the reservations not yet
+ * settled, against the worker's AI budget; null without one.
+ */
+export const aiWorkerCostLine: CostLine = {
+  line: 'ai_worker',
+  async compute(ctx) {
+    const budget = ctx.env.aiBudgetMicroUsd;
+    if (budget === null) {
+      return null;
+    }
+    const now = ctx.now();
+    // index: ai_spend_month
+    const rows = await ctx.db.execute<{ total: string | number }>(
+      sql`select coalesce(sum(case when settled_at is null then reserved_micro_usd
+                                   else coalesce(cost_micro_usd, 0) end), 0)::bigint as total
+          from ai_spend where month = ${monthPeriod(now)}::date`,
+      'objects',
+    );
+    return aiWorkerLine(Number(rows[0]?.total ?? 0), budget, now);
+  },
+};
+
 /** Every cost line J-cost.check reads. */
 export const COST_LINES: readonly CostLine[] = [
   storageLine,
@@ -300,4 +368,5 @@ export const COST_LINES: readonly CostLine[] = [
   geocodingCostLine,
   geocodingDayCostLine,
   tileBuildsCostLine,
+  aiWorkerCostLine,
 ];

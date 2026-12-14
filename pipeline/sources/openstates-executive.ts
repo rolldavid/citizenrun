@@ -21,6 +21,12 @@ const TARBALL_FILE = 'main.tar.gz';
 export const EXECUTIVE_PATH = /^[^/]+\/data\/([a-z]{2})\/executive\/[^/]+\.yml$/;
 /** The legislator files of the same tarball (PIPE-known-bodies step 5). */
 export const LEGISLATURE_PATH = /^[^/]+\/data\/([a-z]{2})\/legislature\/[^/]+\.yml$/;
+/** The committee files of the same tarball (`data/<st>/committees/*.yml`). */
+export const COMMITTEES_PATH = /^[^/]+\/data\/([a-z]{2})\/committees\/[^/]+\.yml$/;
+/** The municipality holder files of the same tarball (`data/<st>/municipalities/*.yml`). */
+export const MUNICIPALITIES_PATH = /^[^/]+\/data\/([a-z]{2})\/municipalities\/[^/]+\.yml$/;
+/** The municipality jurisdiction index of the same tarball (`data/<st>/municipalities.yml`). */
+export const MUNICIPALITIES_INDEX_PATH = /^[^/]+\/data\/([a-z]{2})\/municipalities\.yml$/;
 const COMMIT = /^[0-9a-f]{40}$/;
 
 /** A tar stream that does not follow the ustar layout. The message never holds file content. */
@@ -226,6 +232,7 @@ export type ExecutivePerson = {
   roles: readonly { type: string; startDate: string | null; endDate: string | null }[];
   links: readonly string[];
   sources: readonly string[];
+  otherNames?: readonly string[];
 };
 
 const DateValue = z
@@ -256,6 +263,10 @@ const ExecutiveFileSchema = z.object({
     .optional(),
   links: UrlList.optional(),
   sources: UrlList.optional(),
+  other_names: z
+    .array(z.object({ name: z.string().min(1).max(200) }))
+    .max(50)
+    .optional(),
 });
 
 const blankToNull = (value: string | undefined): string | null => {
@@ -294,11 +305,26 @@ export function parseExecutive(text: string, state: string): ExecutivePerson | n
     })),
     links: (file.links ?? []).map((link) => link.url),
     sources: (file.sources ?? []).map((source) => source.url),
+    otherNames: (file.other_names ?? [])
+      .map((entry) => entry.name.replace(/\s+/g, ' ').trim())
+      .filter((entry) => entry !== ''),
   };
 }
 
 export type ExecutiveOfficeType =
-  'governor' | 'lieutenant_governor' | 'secretary-of-state' | 'attorney-general';
+  | 'governor'
+  | 'lieutenant_governor'
+  | 'secretary-of-state'
+  | 'attorney-general'
+  | 'mayor'
+  | 'state-treasurer'
+  | 'auditor'
+  | 'agriculture-commissioner'
+  | 'insurance-commissioner'
+  | 'labor-commissioner'
+  | 'superintendent'
+  | 'utility-commission'
+  | 'oil-gas-land-commission';
 
 /** The office type of an Open States executive role, or null for every other role. */
 export function executiveOfficeType(roleType: string): ExecutiveOfficeType | null {
@@ -314,6 +340,43 @@ export function executiveOfficeType(roleType: string): ExecutiveOfficeType | nul
     case 'attorney general':
     case 'attorney_general':
       return 'attorney-general';
+    case 'mayor':
+      return 'mayor';
+    case 'treasurer':
+    case 'state treasurer':
+    case 'state_treasurer':
+    case 'comptroller':
+    case 'controller':
+      return 'state-treasurer';
+    case 'auditor':
+    case 'state auditor':
+    case 'state_auditor':
+    case 'auditor general':
+      return 'auditor';
+    case 'agriculture commissioner':
+    case 'commissioner of agriculture':
+    case 'agriculture_commissioner':
+      return 'agriculture-commissioner';
+    case 'insurance commissioner':
+    case 'commissioner of insurance':
+    case 'insurance_commissioner':
+      return 'insurance-commissioner';
+    case 'labor commissioner':
+    case 'commissioner of labor':
+    case 'labor_commissioner':
+      return 'labor-commissioner';
+    case 'superintendent of public instruction':
+    case 'state superintendent':
+    case 'superintendent_of_public_instruction':
+      return 'superintendent';
+    case 'public service commissioner':
+    case 'public utilities commissioner':
+    case 'public utility commissioner':
+      return 'utility-commission';
+    case 'land commissioner':
+    case 'railroad commissioner':
+    case 'commissioner of public lands':
+      return 'oil-gas-land-commission';
     default:
       return null;
   }

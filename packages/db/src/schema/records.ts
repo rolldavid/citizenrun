@@ -889,3 +889,79 @@ export const positionClaimEvidence = pgTable(
 
 export type PositionClaimEvidenceRow = typeof positionClaimEvidence.$inferSelect;
 export type NewPositionClaimEvidenceRow = typeof positionClaimEvidence.$inferInsert;
+
+/**
+ * An official document about an officeholder or a filed candidate (T-person_documents): a
+ * financial disclosure filing's link, or an ethics document's link with its grounded quote. No
+ * column holds an amount, an asset, a transaction or a family member's name.
+ */
+export const personDocuments = pgTable(
+  'person_documents',
+  {
+    id: uuid('id').primaryKey(),
+    sourceKey: text('source_key').notNull(),
+    personId: uuid('person_id').notNull(),
+    scope: text('scope').notNull(),
+    family: text('family').notNull(),
+    kind: text('kind').notNull(),
+    publisher: text('publisher').notNull(),
+    title: text('title').notNull(),
+    quote: text('quote'),
+    reportYear: integer('report_year'),
+    filedOn: date('filed_on', { mode: 'string' }),
+    publishedOn: date('published_on', { mode: 'string' }),
+    disposition: text('disposition'),
+    filingTypeCode: text('filing_type_code'),
+    documentUrl: text('document_url').notNull(),
+    sourceUrl: text('source_url').notNull(),
+    matchBasis: text('match_basis').notNull(),
+    checkedAt: timestamp('checked_at', { withTimezone: true, mode: 'date' }).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    foreignKey({
+      name: 'person_documents_person_id_fkey',
+      columns: [table.personId],
+      foreignColumns: [people.id],
+    }),
+    unique('person_documents_source_key_key').on(table.sourceKey),
+    check(
+      'person_documents_source_key_check',
+      sql`source_key ~ '^doc:[a-z0-9-]+:[A-Za-z0-9._-]{1,120}$'`,
+    ),
+    check('person_documents_family_check', sql`family in ('financial_disclosure', 'ethics')`),
+    check(
+      'person_documents_kind_check',
+      sql`(family = 'financial_disclosure' and kind in ('annual_report', 'periodic_transaction_report', 'candidate_report',
+        'new_member_report', 'termination_report', 'amendment', 'extension', 'statement_of_economic_interest'))
+      or (family = 'ethics' and kind in ('committee_report', 'committee_statement', 'conduct_referral', 'public_letter',
+        'state_final_order'))`,
+    ),
+    check(
+      'person_documents_quote_check',
+      sql`(family = 'ethics' and quote is not null and char_length(quote) between 20 and 600)
+      or (family = 'financial_disclosure' and quote is null)`,
+    ),
+    check(
+      'person_documents_disposition_check',
+      sql`disposition is null or kind = 'state_final_order'`,
+    ),
+    check(
+      'person_documents_urls_check',
+      sql`document_url ~ '^https://' and source_url ~ '^https://'`,
+    ),
+    check('person_documents_scope_check', sql`scope = 'US' or scope ~ '^[A-Z]{2}$'`),
+    check(
+      'person_documents_basis_check',
+      sql`match_basis in ('state_district_name', 'filing_name', 'title_name', 'reviewed_alias')`,
+    ),
+    index('person_documents_person').on(
+      table.personId,
+      table.family,
+      sql`coalesce(published_on, filed_on) desc`,
+    ),
+  ],
+);
+
+export type PersonDocumentRow = typeof personDocuments.$inferSelect;
+export type NewPersonDocumentRow = typeof personDocuments.$inferInsert;

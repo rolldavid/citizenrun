@@ -1,0 +1,10 @@
+{
+  "url": "https://www.fec.gov/files/bulk-downloads/data.fec.gov/lobbyist_bundle.csv",
+  "fetchedAt": "2026-12-10T08:50:57.501Z",
+  "sha256": "2bc38fac6f858f655fcf0922146daac293f989b1f754eb6280ea2d58dcc8c573",
+  "contentType": "text/csv",
+  "originalSha256": "9a3c5e6765e72259b3efd8f77533eddf11353337c3a0eaabbf13790880c21dc0",
+  "transformations": [
+    "cut to the header and the first 20 rows whose Committee_Id is C00000935"
+  ]
+}

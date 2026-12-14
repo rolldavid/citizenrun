@@ -734,6 +734,75 @@ describe('runFilings', () => {
     expect(result.exitCode).toBe(1);
   });
 
+  describe('a source the pipeline may never fetch (D-1005)', () => {
+    const refusing = (id: string, reason: 'disallowed' | 'challenge' | 'fetch_failed') =>
+      fakeAdapter({
+        id,
+        state: 'ZZ',
+        class: 'single_file',
+        conditional: true,
+        bodies: [],
+        rows: (raw) => parseNames(raw),
+        fetch: () => Promise.reject(new FilingFetchError(reason)),
+      });
+
+    it('its refusal is left for local collection and does not fail the run', async () => {
+      const { log, lines } = captureLogger();
+      const bucket = await windowBucket();
+      const result = await runFilings(filingsRunContext({ bucket, now: NOW, log }), {
+        ...RUN,
+        adapters: [
+          adapter('zz-beta', [body(['Fixture Person'])]),
+          refusing('zz-local', 'disallowed'),
+        ],
+        localOnly: new Set(['zz-local']),
+        // As a state job of the schedule runs it: the run publishes once, after every job.
+        publish: false,
+      });
+      expect(result.outcomes.map((o) => [o.source, o.outcome, o.reason])).toEqual([
+        ['zz-beta', 'full', null],
+        ['zz-local', 'none', 'disallowed'],
+      ]);
+      expect(result.exitCode).toBe(0);
+      const events = lines.map((line) => line.parsed.event);
+      expect(events).toContain('filings.source_local_only');
+      expect(events).not.toContain('filings.source_failed');
+    });
+
+    it('a challenge or a failed fetch of a source CI may fetch still fails the run', async () => {
+      for (const reason of ['challenge', 'fetch_failed'] as const) {
+        const bucket = await windowBucket();
+        const result = await runFilings(filingsRunContext({ bucket, now: NOW }), {
+          ...RUN,
+          adapters: [refusing('zz-local', 'disallowed'), refusing('zz-remote', reason)],
+          localOnly: new Set(['zz-local']),
+        });
+        expect(result.outcomes.map((o) => [o.source, o.reason])).toEqual([
+          ['zz-local', 'disallowed'],
+          ['zz-remote', reason],
+        ]);
+        expect(result.exitCode).toBe(1);
+      }
+    });
+
+    it('a refusal of a source CI may fetch, or a failed fetch of a local one, still fails', async () => {
+      const cases = [
+        { adapter: refusing('zz-remote', 'disallowed'), localOnly: new Set(['zz-local']) },
+        { adapter: refusing('zz-local', 'fetch_failed'), localOnly: new Set(['zz-local']) },
+        { adapter: refusing('zz-local', 'disallowed'), localOnly: undefined },
+      ];
+      for (const entry of cases) {
+        const bucket = await windowBucket();
+        const result = await runFilings(filingsRunContext({ bucket, now: NOW }), {
+          ...RUN,
+          adapters: [entry.adapter],
+          ...(entry.localOnly === undefined ? {} : { localOnly: entry.localOnly }),
+        });
+        expect(result.exitCode).toBe(1);
+      }
+    });
+  });
+
   it('an unexpected parse failure is none with parse_failed', async () => {
     const bucket = await windowBucket();
     const broken = adapter('zz-alpha', [body(['Fixture Person'])], {

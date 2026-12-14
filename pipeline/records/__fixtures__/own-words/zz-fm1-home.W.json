@@ -1,0 +1,14 @@
+{
+  "kind": "own_words",
+  "page_url": "https://www.fm1.example.test/",
+  "text_sha256": "d5e74d316380eed0bbfe4a64d40921daed1034853ba8b79d4757c4b714eced28",
+  "model": "claude-haiku-5-5",
+  "stop": "end_turn",
+  "quotes": [
+    {
+      "issue": "water-land",
+      "quote": "I will always fight to protect the water in our rivers and lakes."
+    }
+  ],
+  "dropped": { "ungrounded": 0, "length": 0, "unknown_issue": 0 }
+}

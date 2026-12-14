@@ -1,0 +1,228 @@
+{
+  "jurisdiction": "AZ",
+  "cycle": 2026,
+  "calendar": "read",
+  "sources": [
+    {
+      "id": "statute",
+      "title": "A.R.S. § 16-927: Campaign finance reporting period",
+      "url": "https://www.azleg.gov/ars/16/00927.htm",
+      "retrievedOn": "2026-12-08",
+      "sha256": "687e53ed411c38ce634afe84d81816cbc82985a3d7f0452a1508b60972946e74"
+    },
+    {
+      "id": "calendar",
+      "title": "Campaign Finance Reporting Periods (Citizens Clean Elections Commission)",
+      "url": "https://www.azcleanelections.gov/run-for-office/campaign-finance-reporting-periods",
+      "retrievedOn": "2026-12-08",
+      "sha256": "1e9e1a58e7ff422feb480b8e0c918a7626149d86ebabfdd77fa28a32ebc337c0"
+    }
+  ],
+  "reports": [
+    {
+      "source": "calendar",
+      "label": "2025 Cumulative Report",
+      "state": null,
+      "rule": "az_leg_annual",
+      "election": null,
+      "dueOn": "2026-01-15",
+      "periodEnd": "2025-12-31",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "2025 Statewide 1st Quarter Report",
+      "state": null,
+      "rule": "az_sw_q1",
+      "election": null,
+      "dueOn": "2025-04-21",
+      "periodEnd": "2025-03-31",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "2025 Statewide 2nd Quarter Report",
+      "state": null,
+      "rule": "az_sw_q2",
+      "election": null,
+      "dueOn": "2025-07-21",
+      "periodEnd": "2025-06-30",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "2025 Statewide 3rd Quarter Report",
+      "state": null,
+      "rule": "az_sw_q3",
+      "election": null,
+      "dueOn": "2025-10-20",
+      "periodEnd": "2025-09-30",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "2025 Statewide 4th Quarter Report",
+      "state": null,
+      "rule": "az_sw_q4",
+      "election": null,
+      "dueOn": "2026-01-20",
+      "periodEnd": "2025-12-31",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "2026 1st Quarter Report",
+      "state": null,
+      "rule": "az_sw_q1",
+      "election": null,
+      "dueOn": "2026-04-15",
+      "periodEnd": "2026-03-31",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "2026 2nd Quarter Report",
+      "state": null,
+      "rule": "az_sw_q2",
+      "election": null,
+      "dueOn": "2026-07-15",
+      "periodEnd": "2026-06-30",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "Post Primary Election Report",
+      "state": null,
+      "rule": "az_sw_post_primary",
+      "election": {
+        "date": "2026-07-21",
+        "kind": "primary"
+      },
+      "dueOn": "2026-08-05",
+      "periodEnd": "2026-07-21",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "2026 3rd Quarter Report",
+      "state": null,
+      "rule": "az_sw_q3",
+      "election": null,
+      "dueOn": "2026-10-15",
+      "periodEnd": "2026-09-30",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "2026 4th Quarter Report",
+      "state": null,
+      "rule": "az_sw_q4",
+      "election": null,
+      "dueOn": "2027-01-15",
+      "periodEnd": "2026-12-31",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "2026 1st Quarter Report",
+      "state": null,
+      "rule": "az_leg_q1",
+      "election": null,
+      "dueOn": "2026-04-15",
+      "periodEnd": "2026-03-31",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "2026 2nd Quarter Report",
+      "state": null,
+      "rule": "az_leg_q2",
+      "election": null,
+      "dueOn": "2026-07-15",
+      "periodEnd": "2026-06-30",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "Post Primary Election Report",
+      "state": null,
+      "rule": "az_leg_post_primary",
+      "election": {
+        "date": "2026-07-21",
+        "kind": "primary"
+      },
+      "dueOn": "2026-08-05",
+      "periodEnd": "2026-07-21",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "2026 3rd Quarter Report",
+      "state": null,
+      "rule": "az_leg_q3",
+      "election": null,
+      "dueOn": "2026-10-15",
+      "periodEnd": "2026-09-30",
+      "recorded": {}
+    },
+    {
+      "source": "calendar",
+      "label": "2026 4th Quarter Report",
+      "state": null,
+      "rule": "az_leg_q4",
+      "election": null,
+      "dueOn": "2027-01-15",
+      "periodEnd": "2026-12-31",
+      "recorded": {}
+    }
+  ],
+  "notModeled": [
+    {
+      "label": "Qualifying Period Recap Report",
+      "date": "2026-07-21",
+      "dueOn": "2026-07-20",
+      "periodEnd": "2026-07-14",
+      "reason": "Filed by Clean Elections candidates only (A.R.S. § 16-940 and following), not by every candidate under § 16-927."
+    },
+    {
+      "label": "Primary Recap Report",
+      "date": "2026-07-21",
+      "dueOn": "2026-07-26",
+      "periodEnd": "2026-07-22",
+      "reason": "Filed by Clean Elections candidates only (A.R.S. § 16-940 and following), not by every candidate under § 16-927."
+    },
+    {
+      "label": "General Recap Report",
+      "date": "2026-11-03",
+      "dueOn": "2026-11-08",
+      "periodEnd": "2026-11-03",
+      "reason": "Filed by Clean Elections candidates only (A.R.S. § 16-940 and following), not by every candidate under § 16-927."
+    }
+  ],
+  "conflicts": [
+    {
+      "rule": "az_sw_q1",
+      "label": "2025 Statewide 1st Quarter Report",
+      "computed": "2025-04-15",
+      "published": "2025-04-21"
+    },
+    {
+      "rule": "az_sw_q2",
+      "label": "2025 Statewide 2nd Quarter Report",
+      "computed": "2025-07-15",
+      "published": "2025-07-21"
+    },
+    {
+      "rule": "az_sw_q3",
+      "label": "2025 Statewide 3rd Quarter Report",
+      "computed": "2025-10-15",
+      "published": "2025-10-20"
+    },
+    {
+      "rule": "az_sw_q4",
+      "label": "2025 Statewide 4th Quarter Report",
+      "computed": "2026-01-15",
+      "published": "2026-01-20"
+    }
+  ]
+}

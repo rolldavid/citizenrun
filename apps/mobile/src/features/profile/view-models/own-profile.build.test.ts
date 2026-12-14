@@ -37,8 +37,8 @@ const LOADED: PagedQueryFacts = {
 };
 
 describe('the own profile builder', () => {
-  it('defaults to running', () => {
-    expect(OWN_PROFILE_TABS).toEqual(['running', 'bookmarks']);
+  it('opens Running for a runner and Posts otherwise', () => {
+    expect(OWN_PROFILE_TABS).toEqual(['posts', 'running', 'bookmarks']);
     expect(defaultTab(['running', 'bookmarks'], true)).toBe('running');
     expect(defaultTab(['running', 'bookmarks'], false)).toBe('running');
     expect(defaultTab(['posts', 'running', 'bookmarks'], false)).toBe('posts');

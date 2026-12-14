@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-03-05 09:35:35.385811+00",
+      "2024-10-03 05:50:24.690716+00",
+      "{}",
+      "ocd-vote/e4880be5-1245-41a6-8cf7-aecb58bc1e2e",
+      "",
+      "RECONSIDER",
+      "{passage}",
+      "2023-03-28",
+      "pass",
+      "ocd-bill/203ccf11-ae8a-458c-8579-a232d8c18f1e",
+      null,
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "ocd-organization/a26314f0-dc6f-4cfc-99ca-dee4bafc9d4c",
+      "0",
+      "https://legislature.maine.gov/LawMakerWeb/rollcall.asp?ID=280085078&chamber=House&serialnumber=10"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "33016691-c020-42cb-909b-7fbebb2db74d",
+        "yes",
+        "79",
+        "ocd-vote/e4880be5-1245-41a6-8cf7-aecb58bc1e2e"
+      ],
+      [
+        "0e21d6ae-4096-4150-b4d9-022ce964dc60",
+        "no",
+        "58",
+        "ocd-vote/e4880be5-1245-41a6-8cf7-aecb58bc1e2e"
+      ],
+      [
+        "00f947ec-063a-49ae-8bfd-4d49954cc194",
+        "other",
+        "13",
+        "ocd-vote/e4880be5-1245-41a6-8cf7-aecb58bc1e2e"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2022-12-29 06:07:26.51596+00",
+      "2023-04-11 12:34:19.919926+00",
+      "{\"ld_number\": \"LD 32\"}",
+      "ocd-bill/203ccf11-ae8a-458c-8579-a232d8c18f1e",
+      "LD 32",
+      "An Act To Update The Maine State Grant Program",
+      "{bill}",
+      "{\"FINANCE AUTHORITY\",PROGRAMS,\"STATE GRANT PROGRAM\"}",
+      "ocd-organization/fe33521e-3c48-445a-adf7-75ff8a7674e4",
+      "3281ccc2-421c-490c-b6e7-fd4768bbe915",
+      "2023-01-04",
+      "2023-04-10",
+      "Signed by Governor",
+      "2023-04-06",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "888176e1-7471-4775-bcb1-b453eb63104e",
+        "Documents and Disposition",
+        "",
+        "ocd-bill/203ccf11-ae8a-458c-8579-a232d8c18f1e",
+        "{}",
+        ""
+      ],
+      [
+        "2bec7c5d-46fc-4f9f-8e0c-c25371241b3d",
+        "Adopted Amendments",
+        "",
+        "ocd-bill/203ccf11-ae8a-458c-8579-a232d8c18f1e",
+        "{}",
+        ""
+      ],
+      [
+        "8b774170-b855-4964-85c9-7b66b6b8c10f",
+        "Final Disposition",
+        "",
+        "ocd-bill/203ccf11-ae8a-458c-8579-a232d8c18f1e",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

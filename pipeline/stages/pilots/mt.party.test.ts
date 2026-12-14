@@ -1,17 +1,20 @@
 // Montana's party family (the male and female precinct committee representatives) checked as its own
 // fragment, before the state's folder has state.yaml. Every expected value below is written by hand
 // from data/templates/mt/party.yaml, MCA 13-1-107, 13-10-201, 13-38-201 and 13-38-202 and the
-// family's part.
+// family's part. The statute pass's block reads the merged folder with the registered module
+// (D-942, D-950).
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { mtRules } from '@citizenrun/rules/states/mt';
 import { mtPartyPart } from '@citizenrun/rules/states/mt/party';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
-import type { PartyCommittee } from '../../templates/schema.ts';
+import { readTemplateFile } from '../../templates/load.ts';
+import type { PartyCommittee, StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
@@ -25,6 +28,7 @@ const TODAY = '2026-12-07';
 const NOW = new Date('2026-12-07T12:00:00.000Z');
 
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'mt', 'party.yaml');
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'mt');
 const SOURCE = 'https://mca.legmt.gov/bills/mca/title_0130/chapter_0380/part_0020/';
 const MALE_KEY = 'precinct-committee-male';
 const FEMALE_KEY = 'precinct-committee-female';
@@ -172,10 +176,14 @@ describe('Montana party family', () => {
       [
         ['residency', 'MCA 13-38-201(1)'],
         ['registered_voter', 'MCA 13-38-201(1)'],
+        ['other', 'MCA 13-38-201(1)'],
+        ['other', 'MCA 13-38-201(1)'],
       ],
       [
         ['residency', 'MCA 13-38-201(1)'],
         ['registered_voter', 'MCA 13-38-201(1)'],
+        ['other', 'MCA 13-38-201(1)'],
+        ['other', 'MCA 13-38-201(1)'],
       ],
     ]);
   });
@@ -254,5 +262,116 @@ describe('Montana party family', () => {
         ['write_in', null, '2028-03-08', '17:00'],
       ],
     ]);
+  });
+});
+
+describe('Montana statute pass, party', () => {
+  const URL_201 = `${SOURCE}section_0010/0130-0380-0020-0010.html`;
+  const URL_ART_IV_4 =
+    'https://mca.legmt.gov/bills/mca/title_0000/article_0040/part_0010/section_0040/0000-0040-0010-0040.html';
+  const RESIDENTS =
+    'The committee representatives must be residents and registered voters of the precinct.';
+  const EACH_SEX =
+    'Each political party shall appoint or elect at each primary election one person of each sex, as defined in 1-1-209, to serve as committee representatives for each election precinct.';
+  const ONE_PARTY =
+    'An individual may not be appointed or elected to serve as a committee representative for more than one political party during the same 2-year term.';
+  /** Each entry's rows, by hand from 13-38-201(1), in the fragment's order. */
+  const rowsOf = (sex: 'male' | 'female') => [
+    ['residency', 'resident of the precinct', RESIDENTS],
+    ['registered_voter', 'registered voter of the precinct', RESIDENTS],
+    [
+      'other',
+      `${sex}, as defined in MCA 1-1-209: each party has one committee representative of each sex per precinct`,
+      EACH_SEX,
+    ],
+    [
+      'other',
+      'not a committee representative of another political party in the same 2-year term',
+      ONE_PARTY,
+    ],
+  ];
+
+  let merged: StateTemplate;
+  let mergedRun: PilotRun;
+
+  beforeAll(async () => {
+    const { officeTypeIds, powerIds } = await loadReferenceIds(repoRoot());
+    const validated = validateTemplateText(await readTemplateFile(TEMPLATE), {
+      state: 'MT',
+      officeTypeIds,
+      powerIds,
+      rules: mtRules,
+      isFixture: false,
+    });
+    if (!validated.ok) {
+      throw new Error(validated.errors.map((e) => `${e.path} ${e.message}`).join('; '));
+    }
+    merged = validated.template;
+    mergedRun = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: mtRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  it('party offices carry their statute fields', () => {
+    const offices = merged.party_committee.offices;
+    expect(offices.map((o) => o.key)).toEqual([MALE_KEY, FEMALE_KEY]);
+    for (const [index, sex] of [
+      [0, 'male'],
+      [1, 'female'],
+    ] as const) {
+      const entry = offices[index];
+      // 13-38-202(4) runs the term from the date of election or appointment, which no term-start
+      // rule (a month with a fixed day or an nth weekday) states: none is written.
+      expect(entry?.term_start).toBeNull();
+      expect(mergedRun.template.template.party_committee.offices[index]?.term_start).toBeNull();
+      expect(entry?.term_years?.value).toBe(2);
+      expect(entry?.eligibility.map((row) => [row.kind, row.value, row.quote])).toEqual(
+        rowsOf(sex),
+      );
+      for (const row of entry?.eligibility ?? []) {
+        expect([row.source_url, row.citation]).toEqual([URL_201, 'MCA 13-38-201(1)']);
+      }
+      expect(entry?.job_restrictions).toEqual([]);
+    }
+
+    // The state's common row (art. IV, section 4) is registered_voter; each entry's own row of
+    // that kind takes its place.
+    expect(merged.eligibility_common.map((row) => [row.kind, row.source_url])).toEqual([
+      ['registered_voter', URL_ART_IV_4],
+    ]);
+
+    // Every county party of the saved counties carries the fragment's four rows, in kind order.
+    for (const geoid of ['30029', '30053']) {
+      for (const party of ['democratic', 'republican']) {
+        const countyOffices = officesOf(mergedRun, `party:MT:${geoid}:${party}`);
+        expect(
+          countyOffices.map((o) => [o.office_type_id, o.party_selection, o.term_years]),
+        ).toEqual([
+          ['party-precinct-committee', 'primary_ballot', 2],
+          ['party-precinct-committee', 'primary_ballot', 2],
+        ]);
+        for (const [sex, label] of [
+          ['male', 'Male'],
+          ['female', 'Female'],
+        ] as const) {
+          const office = countyOffices.find((o) => o.title.endsWith(`(${label})`));
+          expect(office?.eligibility).toEqual(
+            rowsOf(sex).map(([kind, value, quote]) => ({
+              kind,
+              value,
+              quote,
+              source_url: URL_201,
+              // The harness grounds nothing, so one ungrounded source is low.
+              confidence: 'low',
+            })),
+          );
+          expect(office?.eligibility?.some((row) => row.source_url === URL_ART_IV_4)).toBe(false);
+        }
+      }
+    }
   });
 });

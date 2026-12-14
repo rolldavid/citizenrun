@@ -6,10 +6,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { msRules } from '@citizenrun/rules/states/ms';
 import { msPartyPart } from '@citizenrun/rules/states/ms/party';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
 import type { PartyCommittee, StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
@@ -22,6 +24,7 @@ import type { PilotRun } from './harness.ts';
 const TODAY = '2026-12-04';
 const NOW = new Date('2026-12-04T12:00:00.000Z');
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'ms', 'party.yaml');
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'ms');
 const UNITS = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'ms', 'party');
 
 /** The two parties of the Secretary of State's 2023 statewide primary sample ballots. */
@@ -151,8 +154,12 @@ describe('Mississippi party family', () => {
     ]);
     // § 23-15-1054(3): a person convicted of a felony is barred from serving.
     const [office] = committee.offices;
+    // § 23-15-1054(1): a temporary committee's members are qualified electors of the county and of
+    // the party's political faith.
     expect(office?.eligibility.map((e) => [e.kind, e.citation])).toEqual([
       ['other', 'Miss. Code Ann. § 23-15-1054(3)'],
+      ['registered_voter', 'Miss. Code Ann. § 23-15-1054(1)'],
+      ['party_member', 'Miss. Code Ann. § 23-15-1054(1)'],
     ]);
   });
 
@@ -213,5 +220,124 @@ describe('Mississippi party family', () => {
       }
     }
     expect(run.deadlines.tracks).toEqual([]);
+  });
+});
+
+/** H.B. 467 (2017), the Legislature's print of §§ 23-15-1053 and 23-15-1054 as last amended. */
+const URL_HB_467 =
+  'https://billstatus.ls.state.ms.us/documents/2017/html/HB/0400-0499/HB0467SG.htm';
+const QUOTE_1054_1 =
+  "select qualified electors of that county and of that party's political faith to serve on a temporary county executive committee until members of a county executive committee are elected at the next regular election for executive committees.";
+/** S.B. 2394 (2019), the Legislature's unmarked print of § 23-15-263(2). */
+const URL_SB_2394 =
+  'https://billstatus.ls.state.ms.us/documents/2019/html/SB/2300-2399/SB2394IN.htm';
+const QUOTE_263_2 =
+  'A member of a county executive committee shall be automatically disqualified to serve on the county executive committee, and shall be considered to have resigned therefrom, upon his qualification as a candidate for any elective office. The provisions of this subsection shall not apply to a member of a county executive committee who qualifies as a candidate for a municipal elective office.';
+/** The Secretary of State's pamphlet setting out § 23-15-1054(3). */
+const URL_PAMPHLET =
+  'https://www.sos.ms.gov/content/documents/Elections/Political%20Party%20Pamphlet.pdf';
+/** Miss. Const. art. 12, § 250, the state's common registered_voter rule. */
+const URL_CONSTITUTION =
+  'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf';
+
+describe('Mississippi statute pass, party', () => {
+  let merged: StateTemplate;
+  let mergedRun: PilotRun;
+
+  beforeAll(async () => {
+    const { officeTypeIds, powerIds } = await loadReferenceIds(repoRoot());
+    const validated = validateTemplateText(await readTemplateFile(TEMPLATE), {
+      state: 'MS',
+      officeTypeIds,
+      powerIds,
+      rules: msRules,
+      isFixture: false,
+    });
+    if (!validated.ok) {
+      throw new Error(validated.errors.map((e) => `${e.path} ${e.message}`).join('; '));
+    }
+    merged = validated.template;
+    mergedRun = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: msRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  it('party offices carry their statute fields', () => {
+    expect(merged.party_committee.offices.map((o) => o.key)).toEqual([
+      'county-executive-committee-member',
+    ]);
+    const [entry] = merged.party_committee.offices;
+    // The code fixes no term and no term start for a committee member (§§ 23-15-1053, 23-15-1054).
+    expect(entry?.term_start).toBeNull();
+    expect(entry?.term_years).toBeNull();
+    expect(mergedRun.template.template.party_committee.offices[0]?.term_start).toBeNull();
+    expect(
+      entry?.eligibility.map((row) => [row.kind, row.value, row.source_url, row.citation]),
+    ).toEqual([
+      [
+        'other',
+        'not convicted of a felony in a court of Mississippi, another state or the United States',
+        URL_PAMPHLET,
+        'Miss. Code Ann. § 23-15-1054(3)',
+      ],
+      [
+        'registered_voter',
+        'a qualified elector of the county, for a member of a temporary county executive committee',
+        URL_HB_467,
+        'Miss. Code Ann. § 23-15-1054(1)',
+      ],
+      [
+        'party_member',
+        "of the party's political faith, for a member of a temporary county executive committee",
+        URL_HB_467,
+        'Miss. Code Ann. § 23-15-1054(1)',
+      ],
+    ]);
+    expect(entry?.eligibility[1]?.quote).toBe(QUOTE_1054_1);
+    expect(entry?.eligibility[2]?.quote).toBe(QUOTE_1054_1);
+    expect(entry?.job_restrictions).toEqual([
+      {
+        kind: 'resign_to_run',
+        value:
+          'qualifying as a candidate for any elective office other than a municipal office disqualifies a member, who is considered to have resigned',
+        source_url: URL_SB_2394,
+        quote: QUOTE_263_2,
+        citation: 'Miss. Code Ann. § 23-15-263(2)',
+      },
+    ]);
+
+    // The state's common registered_voter row (the Constitution's) gives way to the entry's own.
+    expect(merged.eligibility_common.map((row) => [row.kind, row.source_url])).toContainEqual([
+      'registered_voter',
+      URL_CONSTITUTION,
+    ]);
+    const rows = [...(entry?.eligibility ?? []), ...(entry?.job_restrictions ?? [])];
+    expect(rows).toHaveLength(4);
+    for (const [geoid] of COUNTIES) {
+      for (const party of PARTIES) {
+        const offices = officesOf(mergedRun, `party:MS:${geoid}:${party}`);
+        expect(offices.map((o) => o.office_type_id)).toEqual(['party-committee']);
+        const [office] = offices;
+        const got = office?.eligibility ?? [];
+        expect(got).toHaveLength(4);
+        // The harness grounds nothing, so each row is one ungrounded source: low.
+        for (const row of rows) {
+          expect(got).toContainEqual({
+            kind: row.kind,
+            value: row.value,
+            quote: row.quote,
+            source_url: row.source_url,
+            confidence: 'low',
+          });
+        }
+        expect(got.some((row) => row.source_url === URL_CONSTITUTION)).toBe(false);
+        expect(office?.party_selection).toBe('party_meeting');
+        expect(electionsOf(mergedRun, office?.slug ?? '')).toEqual([]);
+      }
+    }
   });
 });

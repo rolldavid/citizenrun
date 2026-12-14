@@ -32,6 +32,10 @@ export const BundleFileNameSchema = z.enum([
   'parties',
   'elector_contests',
   'district_registrations',
+  'finance_report_deadlines',
+  'campaign_links',
+  'legislative_committees',
+  'committee_memberships',
   'zip_centroids',
   'geometry',
 ]);
@@ -59,6 +63,10 @@ export const FILE_FIRST_REVISION: Readonly<Record<BundleFileName, number>> = {
   parties: 8, // D-944
   elector_contests: 9, // D-943
   district_registrations: 11, // D-942
+  finance_report_deadlines: 15, // D-945
+  campaign_links: 15, // D-945
+  legislative_committees: 17,
+  committee_memberships: 17,
   zip_centroids: 0,
   geometry: 0,
 };

@@ -1,0 +1,130 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2025-06-06 11:06:52.375723+00",
+      "2026-10-17 07:28:34.147223+00",
+      "{}",
+      "ocd-vote/86a287ec-510f-49ae-af95-63df29ed75a7",
+      "H-RC 339",
+      "ACC REPORT \"B\" ONTP",
+      "{passage}",
+      "2025-06-05",
+      "fail",
+      "ocd-bill/d182c632-bee2-4461-87c0-d2ccf739d1ae",
+      null,
+      "4e34f525-02ab-4b1b-9763-d6e247bc3674",
+      "ocd-organization/a26314f0-dc6f-4cfc-99ca-dee4bafc9d4c",
+      "0",
+      "https://legislature.maine.gov/LawMakerWeb/rollcall.asp?ID=280095780&chamber=House&serialnumber=339"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "e2e7d1f1-918d-49f8-9af5-6e40a6a9c71e",
+        "yes",
+        "65",
+        "ocd-vote/86a287ec-510f-49ae-af95-63df29ed75a7"
+      ],
+      [
+        "531febaf-a649-424a-a1f9-aaa0787cea67",
+        "no",
+        "76",
+        "ocd-vote/86a287ec-510f-49ae-af95-63df29ed75a7"
+      ],
+      [
+        "91f648bd-ecb9-4cf1-b78a-6ac15c3f40e0",
+        "other",
+        "10",
+        "ocd-vote/86a287ec-510f-49ae-af95-63df29ed75a7"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-01-13 20:30:31.49582+00",
+      "2026-10-17 07:14:22.360003+00",
+      "{\"ld_number\": \"LD 195\"}",
+      "ocd-bill/d182c632-bee2-4461-87c0-d2ccf739d1ae",
+      "LD 195",
+      "An Act To Create The Small Business Capital Savings Account Program",
+      "{bill}",
+      "{\"BUSINESS PRACTICES\",\"BUSINESS SAVINGS ACCOUNTS\",\"CAPITAL SAVINGS PROGRAM\"}",
+      "ocd-organization/fe33521e-3c48-445a-adf7-75ff8a7674e4",
+      "4e34f525-02ab-4b1b-9763-d6e247bc3674",
+      "2025-01-14",
+      "2026-04-29",
+      "Died in Possession of the Senate when the Legislature adjourned Sine Die and was PLACED IN THE LEGISLATIVE FILES. (DEAD)",
+      "2025-06-25",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "497f7c93-b621-48e9-82d2-25287915a4ca",
+        "LD 195 SP 95",
+        "",
+        "ocd-bill/d182c632-bee2-4461-87c0-d2ccf739d1ae",
+        "{}",
+        ""
+      ],
+      [
+        "58f6f1df-2462-4274-85af-17dfdda5929a",
+        "Amendment C-A (S-252)",
+        "",
+        "ocd-bill/d182c632-bee2-4461-87c0-d2ccf739d1ae",
+        "{}",
+        "amendment"
+      ]
+    ]
+  }
+}
