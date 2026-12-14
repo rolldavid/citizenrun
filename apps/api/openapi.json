@@ -1108,6 +1108,71 @@
               "issueCodes"
             ]
           },
+          "stateLobbying": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "scope": {
+                  "type": "string",
+                  "pattern": "^[A-Z]{2}$"
+                },
+                "year": {
+                  "type": "integer",
+                  "minimum": 2000,
+                  "maximum": 2100
+                },
+                "employerName": {
+                  "type": "string"
+                },
+                "compensationCents": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "expensesCents": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "crossCheck": {
+                  "type": "string",
+                  "enum": [
+                    "agrees",
+                    "conflict",
+                    "single_source"
+                  ]
+                },
+                "crossCheckCents": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "sourceUrl": {
+                  "type": "string"
+                },
+                "checkedAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "scope",
+                "year",
+                "employerName",
+                "compensationCents",
+                "expensesCents",
+                "crossCheck",
+                "crossCheckCents",
+                "sourceUrl",
+                "checkedAt"
+              ],
+              "additionalProperties": false
+            }
+          },
           "links": {
             "type": "array",
             "items": {
@@ -1140,6 +1205,7 @@
           "transfers",
           "filers",
           "registrant",
+          "stateLobbying",
           "links",
           "changes",
           "itemUrl"
@@ -9723,6 +9789,12 @@
               "null"
             ]
           },
+          "lobbying": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StateLobbyingLine"
+            }
+          },
           "footer": {
             "$ref": "#/components/schemas/RenderedLine"
           },
@@ -9744,6 +9816,7 @@
           "stateSummary",
           "asFiled",
           "stateSiteUrl",
+          "lobbying",
           "footer",
           "itemUrl"
         ]
@@ -13215,6 +13288,77 @@
         "required": [
           "email"
         ]
+      },
+      "StateLobbyingLine": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "official_employment",
+              "official_benefit"
+            ]
+          },
+          "year": {
+            "type": "integer",
+            "minimum": 2000,
+            "maximum": 2100
+          },
+          "employerName": {
+            "type": "string"
+          },
+          "roleText": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "benefitKind": {
+            "type": "string",
+            "enum": [
+              "employment",
+              "entertainment",
+              "gift",
+              "travel",
+              "other"
+            ]
+          },
+          "amountCents": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "amountText": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sourceUrl": {
+            "type": "string"
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "key",
+          "kind",
+          "year",
+          "employerName",
+          "roleText",
+          "benefitKind",
+          "amountCents",
+          "amountText",
+          "sourceUrl",
+          "checkedAt"
+        ],
+        "additionalProperties": false
       },
       "SuggestPlacesBody": {
         "type": "object",

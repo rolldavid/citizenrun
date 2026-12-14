@@ -30,6 +30,7 @@ import type { RenderedLine } from '@citizenrun/shared/record';
 import { topicListsPublished } from '../records/context.ts';
 import { committeeCorrectionItems } from '../records/correction-items.ts';
 import { loadMoneyChanges } from './changes.ts';
+import { committeeStateLobbying } from './lobbying.ts';
 import { asFilerStatus } from './rows.ts';
 import type { FundingReadContext } from './rows.ts';
 import { committeeTopics, listedOnATopic } from './topics.ts';
@@ -258,13 +259,14 @@ export async function buildCommitteeDetail(
   }
   const name = entity.displayName ?? entity.nameAsFiled;
   const cycles = ctx.moneyScopes.get(FEDERAL)?.loadedCycles ?? [];
-  const [links, filers, reach, totals, changeLog, topics] = await Promise.all([
+  const [links, filers, reach, totals, changeLog, topics, stateLobbying] = await Promise.all([
     entityLinksFrom(tx, entity.id),
     filersFor(tx, [entity.id], cycles),
     entityReachRows(tx, entity.id),
     entityReceiptTotals(tx, entity.id),
     committeeCorrectionItems(tx, ctx, entity.id),
     committeeTopics(tx, ctx, { id: entity.id, fecId }),
+    committeeStateLobbying(tx, ctx, entity.id),
   ]);
   const changes = await loadMoneyChanges(tx, {
     rowKeys: totals.map((r) => r.key),
@@ -381,6 +383,7 @@ export async function buildCommitteeDetail(
           ];
     }),
     registrant: null,
+    stateLobbying,
     links: FEC_ID.test(fecId)
       ? byPeriod.filter((f) => f.cycle % 2 === 0).map((f) => committeeLink(fecId, f.cycle, name))
       : [],
