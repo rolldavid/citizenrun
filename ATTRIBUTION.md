@@ -88,3 +88,6 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Washington State Public Disclosure Commission: https://data.wa.gov/
 - Washington State Public Disclosure Commission: https://data.wa.gov/
 - Washington State Public Disclosure Commission: https://data.wa.gov/
+- Washington State Public Disclosure Commission: https://data.wa.gov/
+- Washington State Public Disclosure Commission: https://data.wa.gov/
+- Washington State Public Disclosure Commission: https://data.wa.gov/

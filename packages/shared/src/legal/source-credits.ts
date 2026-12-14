@@ -82,4 +82,7 @@ export const SOURCE_CREDITS: readonly { name: string; url: string | null }[] = [
   { name: 'Washington State Public Disclosure Commission', url: 'https://data.wa.gov/' },
   { name: 'Washington State Public Disclosure Commission', url: 'https://data.wa.gov/' },
   { name: 'Washington State Public Disclosure Commission', url: 'https://data.wa.gov/' },
+  { name: 'Washington State Public Disclosure Commission', url: 'https://data.wa.gov/' },
+  { name: 'Washington State Public Disclosure Commission', url: 'https://data.wa.gov/' },
+  { name: 'Washington State Public Disclosure Commission', url: 'https://data.wa.gov/' },
 ] as const;

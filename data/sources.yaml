@@ -13743,6 +13743,175 @@
   cadence: daily
   schedule: { workflow: pipeline-records.yml, job: documents, cron: '47 16 * * *' }
 
+- id: wa-pdc-lobby-employers
+  kind: dataset
+  name: Washington PDC lobbyist employers summary (biux-xiwe)
+  publisher: Washington State Public Disclosure Commission
+  url: https://data.wa.gov/resource/biux-xiwe.json
+  terms_url: https://data.wa.gov/d/biux-xiwe
+  terms_read_on: 2026-12-13
+  basis: 'The catalog licence field reads See Terms of Use. Condition of release, verbatim: "This publication and or referenced documents constitutes a list of individuals prepared by the Washington State Public Disclosure Commission and may not be used for commercial purposes." (RCW 42.56.070(9), AGO 1975 No. 15). Used because the service is non-commercial (docs/crawl-policy.md).'
+  licence_spdx: LicenseRef-WA-PDC-terms
+  attribution: Washington State Public Disclosure Commission
+  robots_checked_on: 2026-12-13
+  ci_status: unknown
+  state: WA
+  hosts: [data.wa.gov]
+  robots_decisions:
+    - {
+        url: 'https://data.wa.gov/resource/biux-xiwe.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-13,
+      }
+  fields:
+    [
+      id,
+      year,
+      employer_name,
+      employer_email,
+      employer_phone,
+      employer_address,
+      employer_city,
+      employer_state,
+      employer_zip,
+      employer_country,
+      compensation,
+      expenditures,
+      agg_contrib,
+      ballot_prop,
+      entertain,
+      vendor,
+      expert_retain,
+      inform_material,
+      lobbying_comm,
+      ie_in_support,
+      itemized_exp,
+      other_l3_exp,
+      political,
+      corr_compensation,
+      corr_expend,
+      total_exp,
+      l3_nid,
+      employer_nid,
+      url,
+    ]
+  notes: 'Socrata SoQL, one row per lobbyist employer and year (L3 annual reports) from 2016. Read through the fetcher on 2026-12-13: the metadata https://data.wa.gov/api/views/biux-xiwe.json names it "Lobbyist Employers Summary", posting frequency Daily, 29 columns in the order of fields, 17,453 rows, rowsUpdatedAt 2026-12-14T02:59:00Z; its description ends with the condition of release quoted in basis. data.wa.gov links no Terms of Use page, so the dataset page is the terms_url; the PDC privacy notice https://www.pdc.wa.gov/privacy-notice says the site''s information may be distributed or copied and forbids commercial use of lists of individuals. robots.txt has no rule for /resource/ or /api/views/. Kept: id (employer_nid-year), year, employer_nid, employer_name (read in memory and named only through the reviewed list), compensation, expenditures (the expenses total; total_exp adds other report lines and is not read) and url (the L3 report on my.pdc.wa.gov, linked, never fetched). Never requested: employer_email, employer_phone, employer_address, employer_city, employer_state, employer_zip, employer_country and the itemised lines. Each run first reads rowsUpdatedAt from the metadata and reads rows only when it changed (D-945).'
+  fetch_class: api
+  cadence: daily
+  schedule: { none: 'Read by the state lobbying run, whose workflow is not yet in place.' }
+
+- id: wa-pdc-lobby-sources
+  kind: dataset
+  name: Washington PDC lobbyist compensation and expenses by source (9nnw-c693)
+  publisher: Washington State Public Disclosure Commission
+  url: https://data.wa.gov/resource/9nnw-c693.json
+  terms_url: https://data.wa.gov/d/9nnw-c693
+  terms_read_on: 2026-12-13
+  basis: 'The catalog licence field reads Public Domain. Condition of release, verbatim: "This publication constitutes a list of individuals prepared by the Washington State Public Disclosure Commission and may not be used for commercial purposes." (RCW 42.56.070(9), AGO 1975 No. 15). Used because the service is non-commercial (docs/crawl-policy.md).'
+  licence_spdx: LicenseRef-WA-PDC-terms
+  attribution: Washington State Public Disclosure Commission
+  robots_checked_on: 2026-12-13
+  ci_status: unknown
+  state: WA
+  hosts: [data.wa.gov]
+  robots_decisions:
+    - {
+        url: 'https://data.wa.gov/resource/9nnw-c693.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-13,
+      }
+  fields:
+    [
+      id,
+      report_number,
+      origin,
+      filer_id,
+      filer_name,
+      type,
+      funding_source_id,
+      funding_source,
+      filing_period,
+      first_filed_at,
+      receipt_date,
+      employer_id,
+      employer_name,
+      compensation,
+      sub_lobbyist_compensation,
+      net_compensation,
+      personal_expenses,
+      entertainment,
+      contributions,
+      advertising,
+      political_ads,
+      independent_expenditures_candidate,
+      independent_expenditures_ballot,
+      other,
+      direct_expenses,
+      indirect_expenses,
+      contributions_total,
+      total_expenses,
+      net_total,
+      employment_registration_id,
+      employment_type,
+      contractor_id,
+      contractor_name,
+      url,
+    ]
+  notes: 'Socrata SoQL, one row per client and monthly L2 report from 2016, the cross-check source. Read through the fetcher on 2026-12-13: the metadata https://data.wa.gov/api/views/9nnw-c693.json names it "Lobbyist Compensation and Expenses by Source", posting frequency Daily, 34 columns in the order of fields, 343,369 rows, rowsUpdatedAt 2026-12-14T01:07:04Z; its description ends with the condition of release quoted in basis. type is Employer (a client paid) or Lobbyist (a firm''s own expenses no client repaid). data.wa.gov links no Terms of Use page, so the dataset page is the terms_url. robots.txt has no rule for /resource/ or /api/views/. Kept: id, report_number, type, filing_period (the period), employer_id and employer_name (the client; the employer_nid of wa-pdc-lobby-employers; the name in memory only), compensation and total_expenses (the totals) and url (the L2 report on my.pdc.wa.gov, linked). Dropped at parse or never requested: filer_id and filer_name (the lobbyist), funding_source_id and funding_source, contractor_id and contractor_name (a firm), employment_registration_id and the itemised lines. Each run first reads rowsUpdatedAt and reads rows only when it changed (D-945).'
+  fetch_class: api
+  cadence: daily
+  schedule: { none: 'Read by the state lobbying run, whose workflow is not yet in place.' }
+
+- id: wa-pdc-lobby-l7
+  kind: dataset
+  name: Washington PDC L7 employment of legislators and state officials (ef7g-tyg8)
+  publisher: Washington State Public Disclosure Commission
+  url: https://data.wa.gov/resource/ef7g-tyg8.json
+  terms_url: https://data.wa.gov/d/ef7g-tyg8
+  terms_read_on: 2026-12-13
+  basis: 'The catalog licence field reads See Terms of Use. Condition of release, verbatim: "This publication constitutes a list of individuals prepared by the Washington State Public Disclosure Commission and may not be used for commercial purposes." (RCW 42.56.070(9), AGO 1975 No. 15). Used because the service is non-commercial (docs/crawl-policy.md).'
+  licence_spdx: LicenseRef-WA-PDC-terms
+  attribution: Washington State Public Disclosure Commission
+  robots_checked_on: 2026-12-13
+  ci_status: unknown
+  state: WA
+  hosts: [data.wa.gov]
+  robots_decisions:
+    - {
+        url: 'https://data.wa.gov/resource/ef7g-tyg8.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-13,
+      }
+  fields:
+    [
+      id,
+      report_number,
+      amended_by,
+      amends,
+      receipt_date,
+      firm_id,
+      client_id,
+      lobbyist_type,
+      lobbyist_name,
+      lobbyist_address,
+      lobbyist_city,
+      lobbyist_state,
+      lobbyist_postcode,
+      employee_name,
+      lobbyist_employment_compensation,
+      lobbyist_employment_description,
+      public_employment_description,
+      user_data,
+      pdc_report_url,
+    ]
+  notes: 'Socrata SoQL, one row per L7 report that a lobbyist or lobbyist employer employs a legislator, legislative employee, board or commission member or state employee, from 28 November 2023. Read through the fetcher on 2026-12-13: the metadata https://data.wa.gov/api/views/ef7g-tyg8.json names it "L7 - Employment of Legislators and State Officials", posting frequency Daily, 19 columns in the order of fields, 16 rows (lobbyist_type Client 9, Firm 7), rowsUpdatedAt 2026-12-10T18:49:11Z; its description ends with the condition of release quoted in basis. data.wa.gov links no Terms of Use page, so the dataset page is the terms_url. robots.txt has no rule for /resource/ or /api/views/. Kept: id, report_number, amended_by, amends, receipt_date, client_id, lobbyist_type, employee_name (in memory only, for the reviewed official match), lobbyist_employment_compensation, lobbyist_employment_description, public_employment_description and pdc_report_url (the report, linked). Dropped at parse: lobbyist_name, lobbyist_address, lobbyist_city, lobbyist_state, lobbyist_postcode, firm_id and user_data (it repeats the filer''s details). Each run first reads rowsUpdatedAt and reads rows only when it changed (D-945).'
+  fetch_class: api
+  cadence: daily
+  schedule: { none: 'Read by the state lobbying run, whose workflow is not yet in place.' }
+
 - id: ny-ethics-enforcement
   kind: dataset
   name: New York Commission on Ethics and Lobbying in Government enforcement actions
