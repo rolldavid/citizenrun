@@ -91,6 +91,8 @@ const BAR_GROUND: ViewStyle = { zIndex: z.sticky };
 const GROW: ViewStyle = { flexGrow: 1 };
 const ROW: ViewStyle = { flex: 1, flexDirection: 'row' };
 const OFFLINE: ViewStyle = { paddingVertical: space.x3 };
+// Under the shell's banner where a list's first item follows it: the band of ground between feed items.
+const UNDER_BANNER: ViewStyle = { height: space.feedGap };
 /**
  * The scroll area fills the box that clips it, so its focus ring is drawn inside its edge, with the
  * ring's gap between the two.
@@ -552,6 +554,8 @@ export function Screen({
       <View style={outOf(frame.box)}>
         {bar}
         {shellBanner}
+        {/* The offline line keeps its own room; without it the first item would touch the banner. */}
+        {shellBanner === null || offlineLine !== null ? null : <View style={UNDER_BANNER} />}
         {offlineLine}
       </View>
     ) : null;

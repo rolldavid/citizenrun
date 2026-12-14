@@ -524,6 +524,30 @@ describe('Screen', () => {
     expect(scrollOf(STATES.homeAppBar.testID).contains(screen.getByRole('img'))).toBe(true);
   });
 
+  it("keeps the feed's gap between the shell's banner and the first item of Home's list", () => {
+    setViewport(...COMPACT);
+    const banner = <Text role="body">Suspended</Text>;
+    const listed = { scroll: false, children: <ListProbe /> } as const;
+    draw(inShell({ banner }, { ...STATES.homeAppBar, ...listed }));
+    const list = screen.getByTestId('probe.list');
+    const band = screen.getByText('Suspended').nextElementSibling;
+    if (!(band instanceof HTMLElement)) throw new Error('nothing follows the banner');
+    expect(list.contains(band)).toBe(true);
+    expect(band.style.height).toBe(`${String(space.feedGap)}px`);
+    expect(band.textContent).toBe('');
+    expect(follows(band, screen.getByText('First office'))).toBe(true);
+
+    // The offline line has room of its own above and below it, so no band stands between the two.
+    draw(inShell({ banner }, { ...STATES.homeAppBar, ...listed, offline: true }));
+    const line = screen.getByText('Suspended').nextElementSibling;
+    expect(line?.contains(screen.getByText(OFFLINE))).toBe(true);
+
+    // No banner, no band: the first item follows the bar as it always did.
+    draw(inShell({}, { ...STATES.homeAppBar, ...listed }));
+    const top = screen.getByTestId('probe.list').firstElementChild;
+    expect(top?.querySelector(`[style*="height: ${String(space.feedGap)}px"]`)).toBeNull();
+  });
+
   it('sets a screen bar as wide as the content under it from medium up', () => {
     /** The box round the bar's title, and the ground round that box; null where the bar has none. */
     const barBoxOf = (
