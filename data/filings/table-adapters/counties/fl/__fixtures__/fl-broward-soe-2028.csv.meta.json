@@ -1,0 +1,13 @@
+{
+  "url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=broward&election=151",
+  "fetchedAt": "2026-12-14T20:03:25.000Z",
+  "sha256": "16b713d429aa0dad219aec6c9b5c28ed1389ec1f3063d8914c30c5fe6bf6b57b",
+  "contentType": "application/vnd.ms-excel",
+  "originalSha256": "bf7127274c218d71d3836f75732d3f14ccb9dc3fda1e9184b2d4d3fe66278539",
+  "transformations": [
+    "columns Address1, City, State and Zip overwritten with 123 Fixture St, Testville, ZZ and 00000 in every kept row; Address2 emptied",
+    "column email overwritten with fixture@example.test in every kept row",
+    "columns phone1 and phone2 overwritten with 555-0100 where the list gave a value, left empty where it gave none",
+    "fields quoted only where needed, and CRLF line ends converted to LF"
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "rows": [
+    {
+      "filing_key": "FL|fl-flagler-soe-municipal-2027|2027-03-02|beverly beach mayor|Stephen Emmett",
+      "election_kind": "general",
+      "row": {
+        "name": "Stephen Emmett",
+        "first_name": "Stephen",
+        "middle_name": null,
+        "last_name": "Emmett",
+        "suffix": null,
+        "office_text": "Beverly Beach Mayor",
+        "district_text": null,
+        "jurisdiction_text": null,
+        "party": null,
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2027-03-02",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=flagler&election=42"
+      }
+    },
+    {
+      "filing_key": "FL|fl-flagler-soe-municipal-2027|2027-03-02|beverly beach town commissioner|Jeffrey Donald Schuitema",
+      "election_kind": "general",
+      "row": {
+        "name": "Jeffrey Donald Schuitema",
+        "first_name": "Jeffrey",
+        "middle_name": "Donald",
+        "last_name": "Schuitema",
+        "suffix": null,
+        "office_text": "Beverly Beach Town Commissioner",
+        "district_text": null,
+        "jurisdiction_text": null,
+        "party": null,
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2027-03-02",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=flagler&election=42"
+      }
+    },
+    {
+      "filing_key": "FL|fl-flagler-soe-municipal-2027|2027-03-02|beverly beach town commissioner|Kyle Christian Blake",
+      "election_kind": "general",
+      "row": {
+        "name": "Kyle Christian Blake",
+        "first_name": "Kyle",
+        "middle_name": "Christian",
+        "last_name": "Blake",
+        "suffix": null,
+        "office_text": "Beverly Beach Town Commissioner",
+        "district_text": null,
+        "jurisdiction_text": null,
+        "party": null,
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2027-03-02",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=flagler&election=42"
+      }
+    },
+    {
+      "filing_key": "FL|fl-flagler-soe-municipal-2027|2027-03-02|beverly beach town commissioner|Philip M. Krakowski",
+      "election_kind": "general",
+      "row": {
+        "name": "Philip M. Krakowski",
+        "first_name": "Philip",
+        "middle_name": "M.",
+        "last_name": "Krakowski",
+        "suffix": null,
+        "office_text": "Beverly Beach Town Commissioner",
+        "district_text": null,
+        "jurisdiction_text": null,
+        "party": null,
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2027-03-02",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=flagler&election=42"
+      }
+    },
+    {
+      "filing_key": "FL|fl-flagler-soe-municipal-2027|2027-03-02|flagler beach mayor|Joseph Kenneth Bryan",
+      "election_kind": "general",
+      "row": {
+        "name": "Joseph Kenneth Bryan",
+        "first_name": "Joseph",
+        "middle_name": "Kenneth",
+        "last_name": "Bryan",
+        "suffix": null,
+        "office_text": "Flagler Beach Mayor",
+        "district_text": null,
+        "jurisdiction_text": null,
+        "party": null,
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2027-03-02",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=flagler&election=42"
+      }
+    },
+    {
+      "filing_key": "FL|fl-flagler-soe-municipal-2027|2027-03-02|flagler beach city commissioner|Hugh John \"Trey\" Jones III",
+      "election_kind": "general",
+      "row": {
+        "name": "Hugh John \"Trey\" Jones III",
+        "first_name": "Hugh",
+        "middle_name": "John",
+        "last_name": "Jones",
+        "suffix": "iii",
+        "office_text": "Flagler Beach City Commissioner",
+        "district_text": null,
+        "jurisdiction_text": null,
+        "party": null,
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2027-03-02",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=flagler&election=42"
+      }
+    }
+  ],
+  "errors": 0,
+  "partyLabels": [],
+  "statusLabels": [
+    "Filed"
+  ]
+}

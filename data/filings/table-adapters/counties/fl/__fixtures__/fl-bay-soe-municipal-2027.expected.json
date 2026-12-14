@@ -1,0 +1,163 @@
+{
+  "rows": [
+    {
+      "filing_key": "FL|fl-bay-soe-municipal-2027|2027-04-20|lynn haven mayor|Dave Lowery",
+      "election_kind": "general",
+      "row": {
+        "name": "Dave Lowery",
+        "first_name": "Dave",
+        "middle_name": null,
+        "last_name": "Lowery",
+        "suffix": null,
+        "office_text": "Lynn Haven Mayor",
+        "district_text": null,
+        "jurisdiction_text": null,
+        "party": null,
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2027-04-20",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=bay&election=37"
+      }
+    },
+    {
+      "filing_key": "FL|fl-bay-soe-municipal-2027|2027-04-20|lynn haven mayor|Johnnie Beshearse",
+      "election_kind": "general",
+      "row": {
+        "name": "Johnnie Beshearse",
+        "first_name": "Johnnie",
+        "middle_name": null,
+        "last_name": "Beshearse",
+        "suffix": null,
+        "office_text": "Lynn Haven Mayor",
+        "district_text": null,
+        "jurisdiction_text": null,
+        "party": null,
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2027-04-20",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=bay&election=37"
+      }
+    },
+    {
+      "filing_key": "FL|fl-bay-soe-municipal-2027|2027-04-20|lynn haven commissioner seat 1|Judy Tinder",
+      "election_kind": "general",
+      "row": {
+        "name": "Judy Tinder",
+        "first_name": "Judy",
+        "middle_name": null,
+        "last_name": "Tinder",
+        "suffix": null,
+        "office_text": "Lynn Haven Commissioner Seat 1",
+        "district_text": "1",
+        "jurisdiction_text": null,
+        "party": null,
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2027-04-20",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=bay&election=37"
+      }
+    },
+    {
+      "filing_key": "FL|fl-bay-soe-municipal-2027|2027-04-20|lynn haven commissioner seat 2|Jamie Marler",
+      "election_kind": "general",
+      "row": {
+        "name": "Jamie Marler",
+        "first_name": "Jamie",
+        "middle_name": null,
+        "last_name": "Marler",
+        "suffix": null,
+        "office_text": "Lynn Haven Commissioner Seat 2",
+        "district_text": "2",
+        "jurisdiction_text": null,
+        "party": null,
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2027-04-20",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=bay&election=37"
+      }
+    },
+    {
+      "filing_key": "FL|fl-bay-soe-municipal-2027|2027-04-20|lynn haven commissioner seat 2|Jeffrey Snyder",
+      "election_kind": "general",
+      "row": {
+        "name": "Jeffrey Snyder",
+        "first_name": "Jeffrey",
+        "middle_name": null,
+        "last_name": "Snyder",
+        "suffix": null,
+        "office_text": "Lynn Haven Commissioner Seat 2",
+        "district_text": "2",
+        "jurisdiction_text": null,
+        "party": null,
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2027-04-20",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=bay&election=37"
+      }
+    },
+    {
+      "filing_key": "FL|fl-bay-soe-municipal-2027|2027-04-20|lynn haven commissioner seat 2|Michelle Smith",
+      "election_kind": "general",
+      "row": {
+        "name": "Michelle Smith",
+        "first_name": "Michelle",
+        "middle_name": null,
+        "last_name": "Smith",
+        "suffix": null,
+        "office_text": "Lynn Haven Commissioner Seat 2",
+        "district_text": "2",
+        "jurisdiction_text": null,
+        "party": null,
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2027-04-20",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=bay&election=37"
+      }
+    },
+    {
+      "filing_key": "FL|fl-bay-soe-municipal-2027|2027-04-20|lynn haven commissioner seat 4|Corey Langford",
+      "election_kind": "general",
+      "row": {
+        "name": "Corey Langford",
+        "first_name": "Corey",
+        "middle_name": null,
+        "last_name": "Langford",
+        "suffix": null,
+        "office_text": "Lynn Haven Commissioner Seat 4",
+        "district_text": "4",
+        "jurisdiction_text": null,
+        "party": null,
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2027-04-20",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=bay&election=37"
+      }
+    },
+    {
+      "filing_key": "FL|fl-bay-soe-municipal-2027|2027-04-20|panama city mayor|Allan Branch",
+      "election_kind": "general",
+      "row": {
+        "name": "Allan Branch",
+        "first_name": "Allan",
+        "middle_name": null,
+        "last_name": "Branch",
+        "suffix": null,
+        "office_text": "Panama City Mayor",
+        "district_text": null,
+        "jurisdiction_text": null,
+        "party": null,
+        "filed_on": null,
+        "status": "filed",
+        "election_date": "2027-04-20",
+        "source_url": "https://www.voterfocus.com/CampaignFinance/export.php?op=candidates&county=bay&election=37"
+      }
+    }
+  ],
+  "errors": 0,
+  "partyLabels": [
+    "NON"
+  ],
+  "statusLabels": [
+    "Prefiled"
+  ]
+}
