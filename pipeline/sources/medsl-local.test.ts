@@ -232,6 +232,18 @@ describe('MEDSL LOCAL rows', () => {
     }
   });
 
+  it('a date written M/D/YY in the row year is read as YYYY-MM-DD; another year is bad_date', async () => {
+    const header =
+      'year,stage,special,state_po,office,district,candidate,party_simplified,writein,votes,magnitude,date,dataverse,county_fips,county_name,jurisdiction_fips,jurisdiction_name';
+    const line = (date: string) =>
+      `2022,GEN,FALSE,ZZ,FIXTURE BOARD,,Fixture Alpha,NONPARTISAN,FALSE,5,1,${date},LOCAL,99001,FIXTURE COUNTY,99001,FIXTURE COUNTY`;
+    const out = await collect([header, line('11/8/22'), line('11/8/21')].join('\n'), 'ZZ');
+    expect(out.map((row) => ('skip' in row ? row.skip : row.date))).toEqual([
+      '2022-11-08',
+      'bad_date',
+    ]);
+  });
+
   it('readsAsLocal takes the values as the file writes them', () => {
     expect(readsAsLocal({ dataverse: 'local', year: '2024', office: 'X' })).toBe(true);
     expect(readsAsLocal({ dataverse: '', year: ' 2022 ', office: ' fixture  board ' })).toBe(true);
