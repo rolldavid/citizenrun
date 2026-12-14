@@ -48,13 +48,13 @@ government_types:
         term_years:
           value: 4
           source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-380-384'
-          quote: 'After the initial terms under subsection (5), each member of the school board of a community district shall be elected at the November regular election date for a term of 4 years beginning on January 1 following the member''s election.'
+          quote: "After the initial terms under subsection (5), each member of the school board of a community district shall be elected at the November regular election date for a term of 4 years beginning on January 1 following the member's election."
           citation: 'MCL 380.384(6)'
         term_limit_terms: null
         term_start:
           value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
           source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-380-384'
-          quote: 'After the initial terms under subsection (5), each member of the school board of a community district shall be elected at the November regular election date for a term of 4 years beginning on January 1 following the member''s election.'
+          quote: "After the initial terms under subsection (5), each member of the school board of a community district shall be elected at the November regular election date for a term of 4 years beginning on January 1 following the member's election."
           citation: 'MCL 380.384(6)'
         schedule: 'mi_school_board'
         track_set: 'mi_school_nonpartisan'
@@ -82,7 +82,7 @@ government_types:
         elected_in_part:
           value: true
           source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-302'
-          quote: 'At least 1 school board member for a school district must be elected at each of the school district''s regular elections held as provided in section 642c.'
+          quote: "At least 1 school board member for a school district must be elected at each of the school district's regular elections held as provided in section 642c."
           citation: 'MCL 168.302'
       # Every other local board keeps the number of members it had before July 1, 1996 unless its
       # electors change it, with terms of 4 or 6 years as its bylaws provide (MCL 380.11a(7), (8)); no
@@ -103,7 +103,7 @@ government_types:
         term_start:
           value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
           source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-302'
-          quote: 'A school board member''s term begins on January 1 immediately following the election.'
+          quote: "A school board member's term begins on January 1 immediately following the election."
           citation: 'MCL 168.302'
         schedule: 'mi_school_board'
         track_set: 'mi_school_nonpartisan'
@@ -173,7 +173,7 @@ government_types:
         term_start:
           value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
           source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-302'
-          quote: 'A school board member''s term begins on January 1 immediately following the election.'
+          quote: "A school board member's term begins on January 1 immediately following the election."
           citation: 'MCL 168.302'
         schedule: 'mi_school_board'
         track_set: 'mi_school_nonpartisan'
@@ -201,7 +201,7 @@ government_types:
         elected_in_part:
           value: true
           source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-302'
-          quote: 'At least 1 school board member for a school district must be elected at each of the school district''s regular elections held as provided in section 642c.'
+          quote: "At least 1 school board member for a school district must be elected at each of the school district's regular elections held as provided in section 642c."
           citation: 'MCL 168.302'
       # The community college district of an intermediate district of more than 1,500,000 people
       # (MCL 389.81): nine trustees, one from each trustee district, nominated at the August
