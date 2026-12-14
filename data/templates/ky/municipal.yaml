@@ -1,0 +1,357 @@
+schema_version: 1
+state: KY
+calendar_pages:
+  - url: https://web.sos.ky.gov/CandidateFilingDocuments/Mayor_NonPartisan.pdf
+    scope: city
+    notes: The Secretary of State's filing packet for nonpartisan mayoral candidates, reissued for each cycle with the earliest filing date and both latest filing dates (with and without a nonpartisan primary).
+  - url: https://web.sos.ky.gov/CandidateFilingDocuments/Citylegislative_NonPartisan.pdf
+    scope: city
+    notes: The Secretary of State's filing packet for nonpartisan city legislative body candidates, reissued for each cycle with the earliest filing date and both latest filing dates.
+  - url: https://web.sos.ky.gov/CandidateFilingDocuments/Citylegislative_Independent.pdf
+    scope: city
+    notes: The Secretary of State's filing packet for independent, political group and political organization candidates for a city legislative body, with the cycle's petition dates.
+government_types:
+  - key: city
+    kind: city
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58058
+      quote: A mayor shall be elected by the voters of each city at a regular election.
+      citation: KRS 83A.040(1)
+    offices:
+      - key: ky-muni-louisville-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: ^Louisville/Jefferson County metro government$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=55789
+            quote: All executive and administrative power of the government shall be vested in the office of the mayor.
+            citation: KRS 67C.105(1)
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=55789
+          quote: The mayor shall be nominated and elected in nonpartisan elections for a term of four (4) years in the same election years as other local government officials as regulated by the regular election laws of the Commonwealth.
+          citation: KRS 67C.105(2)(a)
+        term_limit_terms:
+          value: 2
+          source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=55789
+          quote: After January 1, 2023, the mayor may serve for no more than two (2) consecutive terms, after which time he or she shall be prohibited from running for election or being appointed as mayor for a period of at least four (4) years.
+          citation: KRS 67C.105(2)(c)
+        schedule: ky_muni_metro
+        track_set: ky_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=55789
+          quote: The mayor shall be nominated and elected in nonpartisan elections for a term of four (4) years in the same election years as other local government officials as regulated by the regular election laws of the Commonwealth.
+          citation: KRS 67C.105(2)(a)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '21'
+            source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=55789
+            quote: The mayor shall be at least twenty-one (21) years old, a qualified voter, and a resident of the territory encompassing the consolidated local government for a period of at least one (1) year prior to his or her election as mayor.
+            citation: KRS 67C.105(3)
+          - kind: registered_voter
+            value: a qualified voter
+            source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=55789
+            quote: The mayor shall be at least twenty-one (21) years old, a qualified voter, and a resident of the territory encompassing the consolidated local government for a period of at least one (1) year prior to his or her election as mayor.
+            citation: KRS 67C.105(3)
+          - kind: residency
+            value: resident of the consolidated local government's territory for 1 year before the election
+            source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=55789
+            quote: The mayor shall be at least twenty-one (21) years old, a qualified voter, and a resident of the territory encompassing the consolidated local government for a period of at least one (1) year prior to his or her election as mayor.
+            citation: KRS 67C.105(3)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: ky-muni-louisville-council
+        office_type: city-council
+        applies_to:
+          name_pattern: ^Louisville/Jefferson County metro government$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 26
+            source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57991
+            quote: There shall be twenty-six (26) council districts.
+            citation: KRS 67C.103(2)
+          label_pattern: District {n}
+        body_size:
+          value: 26
+          source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57991
+          quote: The members of the council shall be nominated and elected by district. There shall be only one (1) council member elected from each council district.
+          citation: KRS 67C.103(1)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57991
+          quote: The consolidated local government council members shall serve for a term of four (4) years beginning on the first Monday in January following their election
+          citation: KRS 67C.103(4)
+        term_limit_terms: null
+        schedule: ky_muni_metro
+        track_set: ky_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57991
+          quote: The members of a consolidated local government council shall be nominated and elected from the district in which they reside in nonpartisan elections.
+          citation: KRS 67C.103(5)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57991
+            quote: No person shall be eligible to serve as a member of a consolidated local government council unless he or she is at least eighteen (18) years old, a qualified voter, and a resident within the territory of the consolidated local government and the district that he or she seeks to represent for at least one (1) year immediately prior to the person's election.
+            citation: KRS 67C.103(6)
+          - kind: registered_voter
+            value: a qualified voter
+            source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57991
+            quote: No person shall be eligible to serve as a member of a consolidated local government council unless he or she is at least eighteen (18) years old, a qualified voter, and a resident within the territory of the consolidated local government and the district that he or she seeks to represent for at least one (1) year immediately prior to the person's election.
+            citation: KRS 67C.103(6)
+          - kind: residency
+            value: resident of the district for 1 year before the election and throughout the term
+            source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57991
+            quote: A council member shall continue to reside within the district from which he or she was elected throughout the term of office.
+            citation: KRS 67C.103(6)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: ky-muni-lexington-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: ^Lexington-Fayette urban county$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ky_muni_urban_county
+        track_set: ky_muni_urban_county_filing
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: ky-muni-lexington-council-district
+        office_type: city-council
+        applies_to:
+          name_pattern: ^Lexington-Fayette urban county$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 12
+            source_url: https://www.lexingtonky.gov/government/office-urban-county-council/councilmembers
+            quote: The 12 district councilmembers serve two-year terms and represent a specific district within the county.
+            citation: Lexington-Fayette Urban County Government, Councilmembers
+          label_pattern: District {n}
+        body_size:
+          value: 15
+          source_url: https://www.lexingtonky.gov/government/office-urban-county-council/councilmembers
+          quote: The Lexington Fayette Urban County Council has 15 members.
+          citation: Lexington-Fayette Urban County Government, Councilmembers
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.lexingtonky.gov/government/office-urban-county-council/councilmembers
+          quote: The 12 district councilmembers serve two-year terms and represent a specific district within the county.
+          citation: Lexington-Fayette Urban County Government, Councilmembers
+        term_limit_terms: null
+        schedule: ky_muni_urban_county
+        track_set: ky_muni_urban_county_filing
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: ky-muni-lexington-council-at-large
+        office_type: city-council
+        applies_to:
+          name_pattern: ^Lexington-Fayette urban county$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council Member At-Large'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://www.lexingtonky.gov/government/office-urban-county-council/councilmembers
+            quote: The vice mayor Two at-large councilmembers 12 district councilmembers
+            citation: Lexington-Fayette Urban County Government, Councilmembers
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 15
+          source_url: https://www.lexingtonky.gov/government/office-urban-county-council/councilmembers
+          quote: The Lexington Fayette Urban County Council has 15 members.
+          citation: Lexington-Fayette Urban County Government, Councilmembers
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.lexingtonky.gov/government/office-urban-county-council/councilmembers
+          quote: The Vice Mayor and at-large councilmembers serve four-year terms and represent the entirety of Fayette County.
+          citation: Lexington-Fayette Urban County Government, Councilmembers
+        term_limit_terms: null
+        schedule: ky_muni_urban_county
+        track_set: ky_muni_urban_county_filing
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: ky-muni-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: ' city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58058
+            quote: A mayor shall be elected by the voters of each city at a regular election.
+            citation: KRS 83A.040(1)
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58058
+          quote: His or her term of office shall begin on the first day of January following his or her election and shall be for four (4) years and until his or her successor qualifies.
+          citation: KRS 83A.040(1)
+        term_limit_terms: null
+        schedule: ky_muni_quadrennial
+        track_set: ky_muni_partisan
+        partisan:
+          value: true
+          source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43601
+          quote: Election of city officers shall be governed by general election laws as provided in KRS Chapters 116 through 121 unless the city legislative body prescribes by ordinance that election of city officers shall be under nonpartisan city election laws as provided in KRS 83A.045, 83A.170, 83A.175 and 83A.047.
+          citation: KRS 83A.050(1)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '21'
+            source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58058
+            quote: A mayor shall be at least twenty-one (21) years of age, shall be a qualified voter in the city, and shall reside in the city throughout his or her term of office.
+            citation: KRS 83A.040(1)
+          - kind: registered_voter
+            value: a qualified voter in the city
+            source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58058
+            quote: A mayor shall be at least twenty-one (21) years of age, shall be a qualified voter in the city, and shall reside in the city throughout his or her term of office.
+            citation: KRS 83A.040(1)
+          - kind: residency
+            value: resident of the city for 1 year before the election and throughout the term
+            source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58058
+            quote: A candidate for mayor shall be a resident of the city for not less than one (1) year prior to his or her election.
+            citation: KRS 83A.040(1)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: ky-muni-legislative-body
+        office_type: city-council
+        applies_to:
+          name_pattern: ' city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} City Legislative Body'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58058
+          quote: His or her term of office shall begin on the first day of January following his or her election and shall be for two (2) years, except as provided by KRS 83A.050.
+          citation: KRS 83A.040(4)
+        term_limit_terms: null
+        schedule: ky_muni_biennial
+        track_set: ky_muni_partisan
+        partisan:
+          value: true
+          source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43601
+          quote: Election of city officers shall be governed by general election laws as provided in KRS Chapters 116 through 121 unless the city legislative body prescribes by ordinance that election of city officers shall be under nonpartisan city election laws as provided in KRS 83A.045, 83A.170, 83A.175 and 83A.047.
+          citation: KRS 83A.050(1)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: min_age
+            value: '18'
+            source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58058
+            quote: A member shall be at least eighteen (18) years of age, shall be a qualified voter in the city, and shall reside in the city throughout his or her term of office.
+            citation: KRS 83A.040(4)
+          - kind: registered_voter
+            value: a qualified voter in the city
+            source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58058
+            quote: A member shall be at least eighteen (18) years of age, shall be a qualified voter in the city, and shall reside in the city throughout his or her term of office.
+            citation: KRS 83A.040(4)
+          - kind: residency
+            value: resident of the city for 1 year before the election and throughout the term
+            source_url: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=58058
+            quote: A candidate for a legislative body shall be a resident of the city for not less than one (1) year prior to his or her election.
+            citation: KRS 83A.040(4)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
