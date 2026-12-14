@@ -1,0 +1,238 @@
+// The export store of the state results exports: one export per site of a date for a county
+// source, the tallies of a date's exports cached together, and the certified status an export
+// states (amendment A1). The exports are made-up fixtures.
+import { gunzipSync } from 'node:zlib';
+import { describe, expect, it } from 'vitest';
+import type { PipelineEnv } from '../../env.ts';
+import type { DataBucket } from '../../lib/bucket.ts';
+import { NO_FETCHER, createRunContext } from '../../lib/runner.ts';
+import type { RunContext } from '../../lib/runner.ts';
+import { storedZip } from '../../lib/zip.fixtures.ts';
+import { captureLogger } from '../../testing/capture-log.ts';
+import { createMemoryBucket } from '../../testing/memory-bucket.ts';
+import {
+  ExportSidecarSchema,
+  TalliesFileSchema,
+  carriesLabel,
+  exportKey,
+  exportsByDate,
+  listStoredExports,
+  readDateTallies,
+  readTallies,
+  statesCertified,
+} from './store.ts';
+import { ResultsFormatError } from './types.ts';
+import type { ContestTally, StateResultsSource, StoredExport } from './types.ts';
+
+const ENV: PipelineEnv = Object.freeze({
+  DATA_BUCKET: 'fixture',
+  DATA_ENDPOINT: 'http://localhost:8333',
+  DATA_REGION: 'us-east-1',
+  DATA_ACCESS_KEY_ID: 'fixture',
+  DATA_SECRET_ACCESS_KEY: 'fixture',
+  S3_FORCE_PATH_STYLE: true,
+  LOG_LEVEL: 'error',
+  PIPELINE_RUN_ID: 'fixture-run',
+  FEC_API_KEY: null,
+  PIPELINE_SCRATCH_URL: null,
+  ANTHROPIC_API_KEY: null,
+  AI_BUDGET_USD: null,
+  AI_LABELS_BUDGET_USD: null,
+  isCi: false,
+});
+
+const DATE = '2022-11-08';
+
+function context(bucket: DataBucket): RunContext {
+  return createRunContext({
+    env: ENV,
+    now: new Date('2026-12-14T12:00:00.000Z'),
+    bucket,
+    fetcher: NO_FETCHER,
+    log: captureLogger().log,
+  });
+}
+
+/** A made-up tally per export: the contest is named by the export's text. */
+function tallyOf(text: string): ContestTally {
+  return {
+    contestName: text,
+    jurisdictionText: null,
+    districtText: null,
+    partyText: null,
+    electionLabel: null,
+    magnitude: 1,
+    candidates: [{ name: 'Fixture Candidate', partyText: null, votes: 1, writeIn: false }],
+    writeInTotal: 0,
+  };
+}
+
+/** A made-up source whose export is its contest's name as text; `bad` fails to parse. */
+function fakeSource(
+  id: 'clarity-enr' | 'enhanced-voting',
+  opts: { several?: boolean; label?: string | null; parses?: { n: number } } = {},
+): StateResultsSource {
+  return {
+    id,
+    state: 'PA',
+    status: 'export',
+    resolver: 'inventory',
+    certifiedLabel: opts.label ?? null,
+    ...(opts.several === true ? { severalPerDate: true } : {}),
+    parserVersion: 1,
+    listDates: () => Promise.resolve([]),
+    fetchDate: () => Promise.resolve(null),
+    parse(raw) {
+      if (opts.parses !== undefined) opts.parses.n += 1;
+      const text = Buffer.from(raw).toString('utf8');
+      if (text === 'bad') return Promise.reject(new ResultsFormatError(id, 'not of its format'));
+      return Promise.resolve([tallyOf(text)]);
+    },
+  };
+}
+
+/** Stores `body` as `file` of `id`'s export of DATE, downloaded on `downloadedOn`. */
+async function store(
+  bucket: DataBucket,
+  id: 'clarity-enr' | 'enhanced-voting',
+  file: string,
+  downloadedOn: string,
+  body: string,
+): Promise<string> {
+  const key = exportKey(id, DATE, downloadedOn, file);
+  const written = await bucket.putBytes(key, Buffer.from(body, 'utf8'), 'application/octet-stream');
+  await bucket.putJson(
+    `${key}.json`,
+    {
+      url: `https://example.test/${file}`,
+      fetched_at: `${downloadedOn}T12:00:00.000Z`,
+      sha256: written.sha256,
+      etag: null,
+      last_modified: null,
+      bytes: written.bytes,
+    },
+    ExportSidecarSchema,
+  );
+  return key;
+}
+
+describe('listStoredExports', () => {
+  it('a county source keeps the newest download of each site of a date', async () => {
+    const bucket = createMemoryBucket();
+    await store(bucket, 'clarity-enr', '42001-detail.zip', '2022-11-10', 'A old');
+    await store(bucket, 'clarity-enr', '42001-detail.zip', '2022-11-20', 'A new');
+    // Not modified on the later download: its earlier copy stands.
+    await store(bucket, 'clarity-enr', '42003-detail.zip', '2022-11-10', 'B');
+    const ctx = context(bucket);
+    const several = await listStoredExports(ctx, fakeSource('clarity-enr', { several: true }));
+    expect(several.map((s) => s.objectKey)).toEqual([
+      'datasets/clarity-enr-20221108/2022-11-20/42001-detail.zip',
+      'datasets/clarity-enr-20221108/2022-11-10/42003-detail.zip',
+    ]);
+    // A source with one export per date keeps the newest download of the date.
+    const one = await listStoredExports(ctx, fakeSource('clarity-enr'));
+    expect(one.map((s) => s.objectKey)).toEqual([
+      'datasets/clarity-enr-20221108/2022-11-20/42001-detail.zip',
+    ]);
+    expect([...exportsByDate(several).keys()]).toEqual([DATE]);
+  });
+
+  it('an export that is itself JSON is not taken for a sidecar', async () => {
+    const bucket = createMemoryBucket();
+    await store(bucket, 'enhanced-voting', '06067-2022-General-data.json', '2022-12-09', 'A');
+    const stored = await listStoredExports(
+      context(bucket),
+      fakeSource('enhanced-voting', { several: true }),
+    );
+    expect(stored.map((s) => s.objectKey)).toEqual([
+      'datasets/enhanced-voting-20221108/2022-12-09/06067-2022-General-data.json',
+    ]);
+  });
+});
+
+describe('readDateTallies', () => {
+  it('reads every export of the date once, caches them together and keeps the other sources', async () => {
+    const bucket = createMemoryBucket();
+    await store(bucket, 'clarity-enr', '42001-detail.zip', '2022-11-10', 'A');
+    await store(bucket, 'clarity-enr', '42003-detail.zip', '2022-11-10', 'B');
+    await store(bucket, 'enhanced-voting', '42005-data.json', '2022-11-10', 'C');
+    const ctx = context(bucket);
+    const parses = { n: 0 };
+    const county = fakeSource('clarity-enr', { several: true, parses });
+    const other = fakeSource('enhanced-voting', { several: true, parses });
+    const exports = await listStoredExports(ctx, county);
+    const first = await readDateTallies(ctx, county, DATE, exports);
+    expect(first.read.map((r) => r.tallies[0]?.contestName)).toEqual(['A', 'B']);
+    await readDateTallies(ctx, other, DATE, await listStoredExports(ctx, other));
+    expect(parses.n).toBe(3);
+    // Both sources' entries sit in the date's one file; a second read parses nothing.
+    const again = await readDateTallies(ctx, county, DATE, exports);
+    expect(parses.n).toBe(3);
+    expect(again.read).toEqual(first.read);
+    const file = TalliesFileSchema.parse(
+      JSON.parse(
+        gunzipSync(
+          (await bucket.getBytes('pipeline-state/results/PA/2022-11-08.json.gz')) ??
+            new Uint8Array(),
+        ).toString('utf8'),
+      ),
+    );
+    expect(file.exports.map((e) => [e.source_id, e.object_key.split('/').at(-1)])).toEqual([
+      ['clarity-enr', '42001-detail.zip'],
+      ['clarity-enr', '42003-detail.zip'],
+      ['enhanced-voting', '42005-data.json'],
+    ]);
+    // A new parser version parses again.
+    await readDateTallies(ctx, { ...county, parserVersion: 2 }, DATE, exports);
+    expect(parses.n).toBe(5);
+  });
+
+  it('an export not of its format is listed and the others are read', async () => {
+    const bucket = createMemoryBucket();
+    await store(bucket, 'clarity-enr', '42001-detail.zip', '2022-11-10', 'A');
+    await store(bucket, 'clarity-enr', '42003-detail.zip', '2022-11-10', 'bad');
+    const ctx = context(bucket);
+    const county = fakeSource('clarity-enr', { several: true });
+    const exports = await listStoredExports(ctx, county);
+    const { read, failed } = await readDateTallies(ctx, county, DATE, exports);
+    expect(read.map((r) => r.tallies[0]?.contestName)).toEqual(['A']);
+    expect(failed.map((f) => f.stored.objectKey.split('/').at(-1))).toEqual(['42003-detail.zip']);
+    // One export read alone rejects when it is not of its format.
+    const bad = exports.find((s) => s.objectKey.endsWith('42003-detail.zip')) as StoredExport;
+    await expect(readTallies(ctx, county, bad)).rejects.toThrow(ResultsFormatError);
+  });
+});
+
+describe('statesCertified', () => {
+  const stored: StoredExport = {
+    date: DATE,
+    objectKey: 'datasets/clarity-enr-20221108/2022-11-10/x',
+    url: 'https://example.test/x',
+    sha256: '0'.repeat(64),
+    etag: null,
+    lastModified: null,
+    fetchedAt: '2022-11-10T12:00:00.000Z',
+  };
+
+  it("the source's recorded label, in the bytes or in a file of the archive", async () => {
+    const labelled = fakeSource('clarity-enr', { label: 'Official Results' });
+    const text = Buffer.from('<ElectionName>2022 General - Official Results</ElectionName>');
+    expect(await statesCertified(labelled, stored, text)).toBe(true);
+    const zip = storedZip([
+      { name: 'summary.csv', data: Buffer.from('a,b') },
+      { name: 'detail.xml', data: text },
+    ]);
+    expect(await statesCertified(labelled, stored, new Uint8Array(zip))).toBe(true);
+    expect(await carriesLabel('clarity-enr', new Uint8Array(zip), 'official results')).toBe(false);
+    // No label recorded: the export states nothing.
+    expect(await statesCertified(fakeSource('clarity-enr'), stored, text)).toBe(false);
+  });
+
+  it("a source's own reading of the export wins over its label", async () => {
+    const own: StateResultsSource = {
+      ...fakeSource('enhanced-voting', { label: 'Official Results' }),
+      certifiedStored: () => Promise.resolve(false),
+    };
+    expect(await statesCertified(own, stored, Buffer.from('Official Results', 'utf8'))).toBe(false);
+  });
+});

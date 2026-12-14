@@ -1,11 +1,13 @@
 // The export store of PIPE-results-state: one dataset id per election date, so
 // PIPE-housekeeping's two editions per dataset keep every election's export and the previous
-// download of a re-fetched one; the parsed tallies of each export under pipeline-state/results/.
+// download of a re-fetched one; the parsed tallies of a date's exports under
+// pipeline-state/results/, each with whether the export itself states it is certified (A1).
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { Hex64Schema, IsoDateSchema, IsoInstantSchema } from '@citizenrun/shared';
 import { z } from 'zod';
 import { BucketKeyError, bucketKeys } from '../../lib/bucket.ts';
 import type { RunContext } from '../../lib/runner.ts';
+import { decodeText, withZip } from './read.ts';
 import { ResultsFetchError, ResultsFormatError } from './types.ts';
 import type {
   ContestTally,
@@ -47,12 +49,26 @@ const ContestTallySchema = z.strictObject({
   writeInTotal: z.int().min(0),
 });
 
-/** `pipeline-state/results/<ST>/<YYYY-MM-DD>.json.gz`: one export's tallies, its hash and the parser version. */
-export const TalliesFileSchema = z.strictObject({
+/** One stored export's tallies with its hash, the parser version and what it states about certification. */
+const CachedExportSchema = z.strictObject({
+  source_id: z.string().regex(/^[a-z][a-z-]{0,59}$/u),
+  object_key: z.string().min(1).max(1024),
   source_sha256: Hex64Schema,
   parser_version: z.int().min(1),
+  /** True when the export itself states its results are certified or official (amendment A1). */
+  certified_stated: z.boolean(),
   tallies: z.array(ContestTallySchema),
 });
+
+/**
+ * `pipeline-state/results/<ST>/<YYYY-MM-DD>.json.gz`: the tallies of every stored export of the
+ * date, of every source of the state (a county source stores one export per county site).
+ */
+export const TalliesFileSchema = z.strictObject({
+  exports: z.array(CachedExportSchema).max(5000),
+});
+type TalliesFile = z.infer<typeof TalliesFileSchema>;
+type CachedExport = z.infer<typeof CachedExportSchema>;
 
 /** `pipeline-state/results/<ST>/listing.json`: the newest date listing of a source that has one. */
 export const ListingFileSchema = z.strictObject({
@@ -63,6 +79,10 @@ export type ListingFile = z.infer<typeof ListingFileSchema>;
 
 const STATE = /^[A-Z]{2}$/;
 const DATASET_KEY = /^datasets\/([a-z-]+)-(\d{8})\/(\d{4}-\d{2}-\d{2})\/([^/]+)\.json$/;
+
+function byteOrder(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
 
 function compactDate(date: string): string {
   return IsoDateSchema.parse(date).replaceAll('-', '');
@@ -186,24 +206,37 @@ export async function downloadExport(
   }
 }
 
-/** The newest download per election date. */
+/**
+ * The newest download per election date; for a source that stores one export per site of a date
+ * (`severalPerDate`), the newest download of each stored file of the date, so a site that answered
+ * "not modified" on a later download keeps its earlier copy.
+ */
 export async function listStoredExports(
   ctx: RunContext,
-  source: Pick<StateResultsSource, 'id'>,
+  source: Pick<StateResultsSource, 'id'> & { readonly severalPerDate?: boolean },
 ): Promise<readonly StoredExport[]> {
-  const newest = new Map<string, { download: string; sidecarKey: string }>();
+  const several = source.severalPerDate === true;
+  const newest = new Map<string, { date: string; download: string; sidecarKey: string }>();
+  const keys = new Set<string>();
   for await (const object of ctx.bucket.list(`${bucketKeys.datasetsRoot()}${source.id}-`)) {
-    const match = DATASET_KEY.exec(object.key);
-    if (match === null || match[1] !== source.id) continue;
+    keys.add(object.key);
+  }
+  for (const key of [...keys].sort()) {
+    const match = DATASET_KEY.exec(key);
+    // A sidecar is `<export>.json` beside its export; an export that is itself JSON is not one.
+    if (match === null || match[1] !== source.id || !keys.has(key.slice(0, -'.json'.length))) {
+      continue;
+    }
     const date = isoOfCompact(match[2] ?? '');
     const download = match[3] ?? '';
-    const known = newest.get(date);
+    const slot = several ? `${date}/${match[4] ?? ''}` : date;
+    const known = newest.get(slot);
     if (known === undefined || download > known.download) {
-      newest.set(date, { download, sidecarKey: object.key });
+      newest.set(slot, { date, download, sidecarKey: key });
     }
   }
   const stored: StoredExport[] = [];
-  for (const [date, { sidecarKey }] of [...newest].sort(([a], [b]) => (a < b ? -1 : 1))) {
+  for (const [, { date, sidecarKey }] of [...newest].sort(([a], [b]) => (a < b ? -1 : 1))) {
     const sidecar = await ctx.bucket.getJson(sidecarKey, ExportSidecarSchema);
     if (sidecar === null) continue;
     stored.push({
@@ -219,49 +252,184 @@ export async function listStoredExports(
   return stored;
 }
 
-async function readCachedTallies(
-  ctx: RunContext,
-  key: string,
-): Promise<z.infer<typeof TalliesFileSchema> | null> {
+async function readCachedTallies(ctx: RunContext, key: string): Promise<TalliesFile | null> {
   const bytes = await ctx.bucket.getBytes(key);
   if (bytes === null) return null;
   try {
     return TalliesFileSchema.parse(JSON.parse(gunzipSync(bytes).toString('utf8')));
   } catch {
-    // A cache that cannot be read is parsed again and rewritten.
+    // A cache that cannot be read (or one of the earlier one-export shape) is parsed again and rewritten.
     return null;
   }
 }
 
-/** The tallies of one stored export: the cache when its hash and parser version match, else a fresh parse that rewrites the cache. */
+const ZIP_MAGIC = [0x50, 0x4b, 0x03, 0x04] as const;
+
+/** True when the bytes, or a file of the archive they are, carry `label` as written. */
+export async function carriesLabel(
+  sourceId: string,
+  raw: Uint8Array,
+  label: string,
+): Promise<boolean> {
+  if (!ZIP_MAGIC.every((byte, index) => raw[index] === byte)) {
+    return decodeText(raw).includes(label);
+  }
+  try {
+    return await withZip(sourceId, raw, async (archive) => {
+      for (const name of archive.names) {
+        if (decodeText(await archive.read(name)).includes(label)) return true;
+      }
+      return false;
+    });
+  } catch (error) {
+    if (error instanceof ResultsFormatError) return false;
+    throw error;
+  }
+}
+
+/**
+ * True when the stored export states its results are certified or official (amendment A1): the
+ * source's own reading of it (an Enhanced Voting answer's official flag, a county adapter's label),
+ * else the source's recorded certified label found in it. False with neither.
+ */
+export async function statesCertified(
+  source: StateResultsSource,
+  stored: StoredExport,
+  raw: Uint8Array,
+): Promise<boolean> {
+  if (source.certifiedStored !== undefined) return source.certifiedStored(stored, raw);
+  const label = source.certifiedLabel ?? null;
+  if (label === null || label === '') return false;
+  return carriesLabel(source.id, raw, label);
+}
+
+/** One stored export read: its tallies and whether it states its results are certified. */
+export type ReadExport = {
+  readonly stored: StoredExport;
+  readonly tallies: readonly ContestTally[];
+  readonly certifiedStated: boolean;
+};
+
+function cacheHit(
+  entry: CachedExport | undefined,
+  source: StateResultsSource,
+  stored: StoredExport,
+): entry is CachedExport {
+  return (
+    entry !== undefined &&
+    entry.source_sha256 === stored.sha256 &&
+    entry.parser_version === source.parserVersion
+  );
+}
+
+/**
+ * The tallies of the stored exports of one date of one source: the cache entry of each export
+ * whose hash and parser version match, else a fresh parse; the date's cache file is rewritten once
+ * when any export was parsed, keeping the other sources' entries. With `complete` the exports are
+ * every stored export of the source's date, so the source's entries of other files are dropped.
+ * An export that is not of its format is listed in `failed` with its error, and the others are read.
+ */
+export async function readDateTallies(
+  ctx: RunContext,
+  source: StateResultsSource,
+  date: string,
+  exports: readonly StoredExport[],
+  complete = true,
+): Promise<{
+  readonly read: readonly ReadExport[];
+  readonly failed: readonly { readonly stored: StoredExport; readonly error: ResultsFormatError }[];
+}> {
+  const key = bucketKeys.resultsState(source.state, date);
+  const cached = await readCachedTallies(ctx, key);
+  const byObject = new Map(
+    (cached?.exports ?? [])
+      .filter((entry) => entry.source_id === source.id)
+      .map((entry) => [entry.object_key, entry] as const),
+  );
+  const read: ReadExport[] = [];
+  const failed: { stored: StoredExport; error: ResultsFormatError }[] = [];
+  const entries: CachedExport[] = [];
+  let parsed = false;
+  for (const stored of exports) {
+    const hit = byObject.get(stored.objectKey);
+    if (cacheHit(hit, source, stored)) {
+      read.push({ stored, tallies: hit.tallies, certifiedStated: hit.certified_stated });
+      entries.push(hit);
+      continue;
+    }
+    let entry: CachedExport;
+    try {
+      const raw = await ctx.bucket.getBytes(stored.objectKey);
+      if (raw === null) {
+        throw new ResultsFormatError(source.id, 'the stored export is missing');
+      }
+      const tallies =
+        source.parseStored === undefined
+          ? await source.parse(raw, stored.date)
+          : await source.parseStored(stored, raw);
+      entry = CachedExportSchema.parse({
+        source_id: source.id,
+        object_key: stored.objectKey,
+        source_sha256: stored.sha256,
+        parser_version: source.parserVersion,
+        certified_stated: await statesCertified(source, stored, raw),
+        tallies,
+      });
+    } catch (error) {
+      if (!(error instanceof ResultsFormatError)) throw error;
+      failed.push({ stored, error });
+      continue;
+    }
+    parsed = true;
+    read.push({ stored, tallies: entry.tallies, certifiedStated: entry.certified_stated });
+    entries.push(entry);
+  }
+  const kept = new Set(entries.map((entry) => entry.object_key));
+  const stale = complete && [...byObject.keys()].some((objectKey) => !kept.has(objectKey));
+  if (parsed || stale) {
+    const others = (cached?.exports ?? []).filter(
+      (entry) => entry.source_id !== source.id || (!complete && !kept.has(entry.object_key)),
+    );
+    const file = TalliesFileSchema.parse({
+      exports: [...others, ...entries].sort(
+        (a, b) => byteOrder(a.source_id, b.source_id) || byteOrder(a.object_key, b.object_key),
+      ),
+    });
+    await ctx.bucket.putBytes(
+      key,
+      new Uint8Array(gzipSync(Buffer.from(JSON.stringify(file), 'utf8'))),
+      'application/gzip',
+    );
+  }
+  return { read, failed };
+}
+
+/**
+ * The tallies of one stored export (readDateTallies over that export alone, the date's other
+ * entries kept); rejects with ResultsFormatError when it is not of its format.
+ */
 export async function readTallies(
   ctx: RunContext,
   source: StateResultsSource,
   stored: StoredExport,
 ): Promise<readonly ContestTally[]> {
-  const key = bucketKeys.resultsState(source.state, stored.date);
-  const cached = await readCachedTallies(ctx, key);
-  if (
-    cached !== null &&
-    cached.source_sha256 === stored.sha256 &&
-    cached.parser_version === source.parserVersion
-  ) {
-    return cached.tallies;
+  const { read, failed } = await readDateTallies(ctx, source, stored.date, [stored], false);
+  const [problem] = failed;
+  if (problem !== undefined) throw problem.error;
+  return read[0]?.tallies ?? [];
+}
+
+/** The stored exports by election date, ascending. */
+export function exportsByDate(
+  stored: readonly StoredExport[],
+): ReadonlyMap<string, readonly StoredExport[]> {
+  const byDate = new Map<string, StoredExport[]>();
+  for (const item of [...stored].sort(
+    (a, b) => byteOrder(a.date, b.date) || byteOrder(a.objectKey, b.objectKey),
+  )) {
+    const list = byDate.get(item.date) ?? [];
+    list.push(item);
+    byDate.set(item.date, list);
   }
-  const raw = await ctx.bucket.getBytes(stored.objectKey);
-  if (raw === null) {
-    throw new ResultsFormatError(source.id, 'the stored export is missing');
-  }
-  const tallies = await source.parse(raw, stored.date);
-  const file = TalliesFileSchema.parse({
-    source_sha256: stored.sha256,
-    parser_version: source.parserVersion,
-    tallies,
-  });
-  await ctx.bucket.putBytes(
-    key,
-    new Uint8Array(gzipSync(Buffer.from(JSON.stringify(file), 'utf8'))),
-    'application/gzip',
-  );
-  return file.tallies;
+  return byDate;
 }
