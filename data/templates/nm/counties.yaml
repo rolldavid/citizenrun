@@ -1722,20 +1722,20 @@ government_types:
           arrangement: 'at_large'
           count:
             value: 1
-            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
             quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
             citation: 'N.M. Const. art. VI, § 24'
           district_count: null
           label_pattern: null
         body_size:
           value: 1
-          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
           quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
           citation: 'N.M. Const. art. VI, § 24'
         stagger: []
         term_years:
           value: 4
-          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
           quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
           citation: 'N.M. Const. art. VI, § 24'
         term_limit_terms: null
@@ -1767,12 +1767,12 @@ government_types:
         eligibility:
           - kind: 'other'
             value: 'learned in the law'
-            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
             quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
             citation: 'N.M. Const. art. VI, § 24'
           - kind: 'residency'
             value: 'resident of New Mexico for the three years before the election'
-            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
             quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
             citation: 'N.M. Const. art. VI, § 24'
           - kind: 'residency'
@@ -1796,20 +1796,20 @@ government_types:
           arrangement: 'at_large'
           count:
             value: 1
-            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
             quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
             citation: 'N.M. Const. art. VI, § 24'
           district_count: null
           label_pattern: null
         body_size:
           value: 1
-          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
           quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
           citation: 'N.M. Const. art. VI, § 24'
         stagger: []
         term_years:
           value: 4
-          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
           quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
           citation: 'N.M. Const. art. VI, § 24'
         term_limit_terms: null
@@ -1841,12 +1841,12 @@ government_types:
         eligibility:
           - kind: 'other'
             value: 'learned in the law'
-            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
             quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
             citation: 'N.M. Const. art. VI, § 24'
           - kind: 'residency'
             value: 'resident of New Mexico for the three years before the election'
-            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
             quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
             citation: 'N.M. Const. art. VI, § 24'
           - kind: 'residency'
@@ -1869,20 +1869,20 @@ government_types:
           arrangement: 'at_large'
           count:
             value: 1
-            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
             quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
             citation: 'N.M. Const. art. VI, § 24'
           district_count: null
           label_pattern: null
         body_size:
           value: 1
-          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
           quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
           citation: 'N.M. Const. art. VI, § 24'
         stagger: []
         term_years:
           value: 4
-          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
           quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
           citation: 'N.M. Const. art. VI, § 24'
         term_limit_terms: null
@@ -1914,12 +1914,12 @@ government_types:
         eligibility:
           - kind: 'other'
             value: 'learned in the law'
-            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
             quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
             citation: 'N.M. Const. art. VI, § 24'
           - kind: 'residency'
             value: 'resident of New Mexico for the three years before the election'
-            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
             quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
             citation: 'N.M. Const. art. VI, § 24'
           - kind: 'residency'
@@ -1942,20 +1942,20 @@ government_types:
           arrangement: 'at_large'
           count:
             value: 1
-            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
             quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
             citation: 'N.M. Const. art. VI, § 24'
           district_count: null
           label_pattern: null
         body_size:
           value: 1
-          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
           quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
           citation: 'N.M. Const. art. VI, § 24'
         stagger: []
         term_years:
           value: 4
-          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
           quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
           citation: 'N.M. Const. art. VI, § 24'
         term_limit_terms: null
@@ -1987,12 +1987,12 @@ government_types:
         eligibility:
           - kind: 'other'
             value: 'learned in the law'
-            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
             quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
             citation: 'N.M. Const. art. VI, § 24'
           - kind: 'residency'
             value: 'resident of New Mexico for the three years before the election'
-            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
             quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
             citation: 'N.M. Const. art. VI, § 24'
           - kind: 'residency'
@@ -2016,20 +2016,20 @@ government_types:
           arrangement: 'at_large'
           count:
             value: 1
-            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
             quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
             citation: 'N.M. Const. art. VI, § 24'
           district_count: null
           label_pattern: null
         body_size:
           value: 1
-          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
           quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
           citation: 'N.M. Const. art. VI, § 24'
         stagger: []
         term_years:
           value: 4
-          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
           quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
           citation: 'N.M. Const. art. VI, § 24'
         term_limit_terms: null
@@ -2061,12 +2061,12 @@ government_types:
         eligibility:
           - kind: 'other'
             value: 'learned in the law'
-            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
             quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
             citation: 'N.M. Const. art. VI, § 24'
           - kind: 'residency'
             value: 'resident of New Mexico for the three years before the election'
-            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
             quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
             citation: 'N.M. Const. art. VI, § 24'
           - kind: 'residency'
@@ -2090,20 +2090,20 @@ government_types:
           arrangement: 'at_large'
           count:
             value: 1
-            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
             quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
             citation: 'N.M. Const. art. VI, § 24'
           district_count: null
           label_pattern: null
         body_size:
           value: 1
-          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
           quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
           citation: 'N.M. Const. art. VI, § 24'
         stagger: []
         term_years:
           value: 4
-          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
           quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
           citation: 'N.M. Const. art. VI, § 24'
         term_limit_terms: null
@@ -2135,12 +2135,12 @@ government_types:
         eligibility:
           - kind: 'other'
             value: 'learned in the law'
-            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
             quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
             citation: 'N.M. Const. art. VI, § 24'
           - kind: 'residency'
             value: 'resident of New Mexico for the three years before the election'
-            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
             quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
             citation: 'N.M. Const. art. VI, § 24'
           - kind: 'residency'
@@ -2164,20 +2164,20 @@ government_types:
           arrangement: 'at_large'
           count:
             value: 1
-            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
             quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
             citation: 'N.M. Const. art. VI, § 24'
           district_count: null
           label_pattern: null
         body_size:
           value: 1
-          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
           quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
           citation: 'N.M. Const. art. VI, § 24'
         stagger: []
         term_years:
           value: 4
-          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
           quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
           citation: 'N.M. Const. art. VI, § 24'
         term_limit_terms: null
@@ -2209,12 +2209,12 @@ government_types:
         eligibility:
           - kind: 'other'
             value: 'learned in the law'
-            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
             quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
             citation: 'N.M. Const. art. VI, § 24'
           - kind: 'residency'
             value: 'resident of New Mexico for the three years before the election'
-            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
             quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
             citation: 'N.M. Const. art. VI, § 24'
           - kind: 'residency'
@@ -2238,20 +2238,20 @@ government_types:
           arrangement: 'at_large'
           count:
             value: 1
-            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
             quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
             citation: 'N.M. Const. art. VI, § 24'
           district_count: null
           label_pattern: null
         body_size:
           value: 1
-          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
           quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
           citation: 'N.M. Const. art. VI, § 24'
         stagger: []
         term_years:
           value: 4
-          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
           quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
           citation: 'N.M. Const. art. VI, § 24'
         term_limit_terms: null
@@ -2283,12 +2283,12 @@ government_types:
         eligibility:
           - kind: 'other'
             value: 'learned in the law'
-            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
             quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
             citation: 'N.M. Const. art. VI, § 24'
           - kind: 'residency'
             value: 'resident of New Mexico for the three years before the election'
-            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
             quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
             citation: 'N.M. Const. art. VI, § 24'
           - kind: 'residency'
@@ -2312,20 +2312,20 @@ government_types:
           arrangement: 'at_large'
           count:
             value: 1
-            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
             quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
             citation: 'N.M. Const. art. VI, § 24'
           district_count: null
           label_pattern: null
         body_size:
           value: 1
-          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
           quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
           citation: 'N.M. Const. art. VI, § 24'
         stagger: []
         term_years:
           value: 4
-          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
           quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
           citation: 'N.M. Const. art. VI, § 24'
         term_limit_terms: null
@@ -2357,12 +2357,12 @@ government_types:
         eligibility:
           - kind: 'other'
             value: 'learned in the law'
-            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
             quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
             citation: 'N.M. Const. art. VI, § 24'
           - kind: 'residency'
             value: 'resident of New Mexico for the three years before the election'
-            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
             quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
             citation: 'N.M. Const. art. VI, § 24'
           - kind: 'residency'
@@ -2386,20 +2386,20 @@ government_types:
           arrangement: 'at_large'
           count:
             value: 1
-            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
             quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
             citation: 'N.M. Const. art. VI, § 24'
           district_count: null
           label_pattern: null
         body_size:
           value: 1
-          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
           quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
           citation: 'N.M. Const. art. VI, § 24'
         stagger: []
         term_years:
           value: 4
-          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
           quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
           citation: 'N.M. Const. art. VI, § 24'
         term_limit_terms: null
@@ -2431,12 +2431,12 @@ government_types:
         eligibility:
           - kind: 'other'
             value: 'learned in the law'
-            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
             quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
             citation: 'N.M. Const. art. VI, § 24'
           - kind: 'residency'
             value: 'resident of New Mexico for the three years before the election'
-            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
             quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
             citation: 'N.M. Const. art. VI, § 24'
           - kind: 'residency'
@@ -2473,7 +2473,7 @@ government_types:
         stagger: []
         term_years:
           value: 4
-          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
           quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
           citation: 'N.M. Const. art. VI, § 24'
         term_limit_terms: null
@@ -2505,12 +2505,12 @@ government_types:
         eligibility:
           - kind: 'other'
             value: 'learned in the law'
-            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
             quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
             citation: 'N.M. Const. art. VI, § 24'
           - kind: 'residency'
             value: 'resident of New Mexico for the three years before the election'
-            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
             quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
             citation: 'N.M. Const. art. VI, § 24'
           - kind: 'residency'
@@ -2546,7 +2546,7 @@ government_types:
         stagger: []
         term_years:
           value: 4
-          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
           quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
           citation: 'N.M. Const. art. VI, § 24'
         term_limit_terms: null
@@ -2578,12 +2578,12 @@ government_types:
         eligibility:
           - kind: 'other'
             value: 'learned in the law'
-            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
             quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
             citation: 'N.M. Const. art. VI, § 24'
           - kind: 'residency'
             value: 'resident of New Mexico for the three years before the election'
-            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
             quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
             citation: 'N.M. Const. art. VI, § 24'
           - kind: 'residency'
@@ -2606,20 +2606,20 @@ government_types:
           arrangement: 'at_large'
           count:
             value: 1
-            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
             quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
             citation: 'N.M. Const. art. VI, § 24'
           district_count: null
           label_pattern: null
         body_size:
           value: 1
-          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
           quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
           citation: 'N.M. Const. art. VI, § 24'
         stagger: []
         term_years:
           value: 4
-          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
           quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
           citation: 'N.M. Const. art. VI, § 24'
         term_limit_terms: null
@@ -2651,12 +2651,12 @@ government_types:
         eligibility:
           - kind: 'other'
             value: 'learned in the law'
-            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
             quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
             citation: 'N.M. Const. art. VI, § 24'
           - kind: 'residency'
             value: 'resident of New Mexico for the three years before the election'
-            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
             quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
             citation: 'N.M. Const. art. VI, § 24'
           - kind: 'residency'
@@ -2680,20 +2680,20 @@ government_types:
           arrangement: 'at_large'
           count:
             value: 1
-            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
             quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
             citation: 'N.M. Const. art. VI, § 24'
           district_count: null
           label_pattern: null
         body_size:
           value: 1
-          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
           quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
           citation: 'N.M. Const. art. VI, § 24'
         stagger: []
         term_years:
           value: 4
-          source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+          source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
           quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
           citation: 'N.M. Const. art. VI, § 24'
         term_limit_terms: null
@@ -2725,12 +2725,12 @@ government_types:
         eligibility:
           - kind: 'other'
             value: 'learned in the law'
-            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
             quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
             citation: 'N.M. Const. art. VI, § 24'
           - kind: 'residency'
             value: 'resident of New Mexico for the three years before the election'
-            source_url: 'https://www.sos.nm.gov/wp-content/uploads/2025/01/NM_Constitution_-2025-for-SOS.pdf'
+            source_url: 'https://nmonesource.com/nmos/c/en/5916/1/document.do'
             quote: 'There shall be a district attorney for each judicial district, who shall be learned in the law, and who shall have been a resident of New Mexico for three years next prior to his election, shall be the law officer of the state and of the counties within his district, shall be elected for a term of four years, and shall perform such duties and receive such salary as may be prescribed by law.'
             citation: 'N.M. Const. art. VI, § 24'
           - kind: 'residency'
