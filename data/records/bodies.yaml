@@ -215,6 +215,42 @@
   minutes_url: null
   official_hosts: [lis.virginia.gov, legacylis.virginia.gov]
   sort: 520
+- key: al-house
+  name: Alabama House of Representatives
+  tier: state
+  scope: AL
+  state: AL
+  office_type_ids: [state-house]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: off
+  clerk_contact_url: null
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2023-03-07
+  minutes_url: null
+  official_hosts: [alison.legislature.state.al.us, alaleg.gov]
+  sort: 530
+- key: al-senate
+  name: Alabama State Senate
+  tier: state
+  scope: AL
+  state: AL
+  office_type_ids: [state-senate]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: off
+  clerk_contact_url: null
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2023-03-07
+  minutes_url: null
+  official_hosts: [alison.legislature.state.al.us, alaleg.gov]
+  sort: 540
 - key: az-house
   name: Arizona House of Representatives
   tier: state
