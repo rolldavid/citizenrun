@@ -1,0 +1,11 @@
+{
+  "url": "https://web.archive.org/web/20260224161453id_/https://www.ohiosos.gov/elections/elections-officials/county-boards-of-elections-directory/",
+  "fetchedAt": "2026-12-14T17:30:00.000Z",
+  "sha256": "1a43c80c0018d97d92ae3a3a0c9129bed8d4ace8662894c598f10d677b2ca3c1",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "a47e7e94988b85194c0aba3bc95531220cc98c827510e5a90ef11859e6738dfe",
+  "transformations": [
+    "the Internet Archive capture of 2026-02-24, cut to the entries of four counties",
+    "street addresses and phone numbers replaced with example values; the encoded email links emptied"
+  ]
+}
