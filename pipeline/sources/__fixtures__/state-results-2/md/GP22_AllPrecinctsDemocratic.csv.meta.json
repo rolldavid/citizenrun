@@ -1,0 +1,12 @@
+{
+  "url": "https://elections.maryland.gov/elections/archive/2022/election_data/GP22_AllPrecinctsDemocratic.csv",
+  "fetchedAt": "2026-12-14T15:20:00.000Z",
+  "sha256": "9686a002a73f3bf99b8d6dae80efc3e8ac8ecea8f8de52f7d4637f51a01aee98",
+  "contentType": "application/octet-stream",
+  "originalSha256": "7b70a1b1f951c46d30aefb4e400c811c054e73575d7613d5585c1905892ace36",
+  "transformations": [
+    "kept the header line and the rows of two contests of county 01 (Allegany), unchanged and in file order",
+    "Governor and County Commissioner",
+    "CRLF line ends converted to LF, as the repository stores text files with LF"
+  ]
+}
