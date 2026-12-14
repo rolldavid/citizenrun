@@ -2328,6 +2328,77 @@ describe('the state, local and lobbying reference files', () => {
     expect(bad.join('\n')).toContain('[0].client');
   });
 
+  describe('legistar clients: the executive_actions key', () => {
+    const client = {
+      client: 'fixtureville',
+      jurisdiction: 'census:990003',
+      body: 'legistar:fixtureville',
+      office_type_ids: ['city-council'],
+      action_rules: [{ action_name: 'Passed', final: true }],
+      from: '2023-01-01',
+    };
+    const verified = {
+      veto_status_names: ['Vetoed'],
+      veto_action_names: ['Vetoed by the Mayor'],
+      verified_on: '2026-12-13',
+    };
+    function problems(entry: Record<string, unknown>): string[] {
+      const parsed = LegistarClientsFileSchema.safeParse([entry]);
+      return parsed.success
+        ? []
+        : parsed.error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`);
+    }
+
+    it('is optional, and a verified entry passes', () => {
+      expect(problems(client)).toEqual([]);
+      expect(problems({ ...client, executive_actions: verified })).toEqual([]);
+      const [parsed] = LegistarClientsFileSchema.parse([
+        { ...client, executive_actions: verified },
+      ]);
+      expect(parsed?.executive_actions).toEqual(verified);
+    });
+
+    it('an entry missing verified_on fails', () => {
+      const unverified = {
+        veto_status_names: verified.veto_status_names,
+        veto_action_names: verified.veto_action_names,
+      };
+      expect(problems({ ...client, executive_actions: unverified })).toEqual([
+        expect.stringContaining('0.executive_actions.verified_on'),
+      ]);
+    });
+
+    it('an entry with no veto status or action name, a repeated name or another key fails', () => {
+      expect(
+        problems({ ...client, executive_actions: { ...verified, veto_status_names: [] } }).join(),
+      ).toContain('0.executive_actions.veto_status_names');
+      expect(
+        problems({ ...client, executive_actions: { ...verified, veto_action_names: [] } }).join(),
+      ).toContain('0.executive_actions.veto_action_names');
+      expect(
+        problems({
+          ...client,
+          executive_actions: { ...verified, veto_action_names: ['Vetoed', 'Vetoed'] },
+        }).join(),
+      ).toContain('0.executive_actions.veto_action_names.1: names are distinct');
+      expect(
+        problems({
+          ...client,
+          executive_actions: { ...verified, veto_status_names: [' Vetoed'] },
+        }).join(),
+      ).toContain('0.executive_actions.veto_status_names.0');
+      expect(
+        problems({ ...client, executive_actions: { ...verified, signed: ['Signed'] } }).join(),
+      ).toContain('executive_actions');
+      expect(
+        problems({
+          ...client,
+          executive_actions: { ...verified, verified_on: '13 December 2026' },
+        }).join(),
+      ).toContain('0.executive_actions.verified_on');
+    });
+  });
+
   it('prior office: dates in order', async () => {
     const dates = await fixtureProblems('prior-office-dates', PriorOfficeFileSchema);
     expect(dates.join('\n')).toContain('from is on or before to');

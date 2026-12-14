@@ -1,6 +1,6 @@
 // The Legistar Web API (https://webapi.legistar.com/v1/<client>/): each government client's
-// bodies, the office records of a body, persons and events. Every request goes through the
-// pipeline's fetcher as `api` class (D-331, D-796); replies are capped at 1,000 rows, so the
+// bodies, the office records of a body, persons and events, and the matter statuses, matters and
+// matter histories mayoral vetoes are read from. Every request goes through the pipeline's fetcher as `api` class (D-331, D-796); replies are capped at 1,000 rows, so the
 // list readers page with `$top` and `$skip`, ordered by the entity's id.
 import { assertNever } from '@citizenrun/shared';
 import { z } from 'zod';
@@ -567,4 +567,205 @@ export async function legistarEvents(
       (body === null || row.bodyId === body) &&
       changedSince(row.lastModified, since),
   );
+}
+
+// --- matters: statuses, matters in a status and their histories (PIPE-records-executive) ---
+
+/** One matter status of a client, named as the client names it. */
+export type LegistarMatterStatus = {
+  readonly id: string;
+  readonly name: string;
+  /** The active flag; null when the reply has none. */
+  readonly active: boolean | null;
+};
+
+/** One matter (a bill, resolution or other item) as the readers keep it. No sponsor is read. */
+export type LegistarMatter = {
+  readonly id: string;
+  /** The matter's GUID when the reply gives one in GUID form; its public page needs it. */
+  readonly guid: string | null;
+  /** The file number as written. */
+  readonly file: string | null;
+  readonly name: string | null;
+  readonly title: string | null;
+  readonly typeName: string | null;
+  readonly statusId: string | null;
+  readonly statusName: string | null;
+  readonly lastModified: string | null;
+};
+
+/** One row of a matter's history: an action taken on it, as the client records it. */
+export type LegistarMatterHistory = {
+  /** The action's name as written; a row without one is dropped. */
+  readonly actionName: string;
+  /** The date part of the action date, never converted; a row without one is dropped. */
+  readonly actionDate: string;
+  readonly actionBodyName: string | null;
+  readonly actionText: string | null;
+};
+
+const GUID = /^[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}$/;
+
+const MatterStatusRowSchema = z.object({
+  MatterStatusId: IdSchema,
+  MatterStatusName: z.string(),
+  MatterStatusActiveFlag: z.number().nullish(),
+});
+
+/** `matterstatuses`: id, the name as written and the active flag. */
+export function parseLegistarMatterStatuses(json: unknown): LegistarMatterStatus[] {
+  return parseList(json, MatterStatusRowSchema, (row) => {
+    const name = asWritten(row.MatterStatusName);
+    const flag = row.MatterStatusActiveFlag;
+    return name === null
+      ? null
+      : {
+          id: row.MatterStatusId,
+          name,
+          active: flag === null || flag === undefined ? null : flag === 1,
+        };
+  });
+}
+
+const MatterRowSchema = z.object({
+  MatterId: IdSchema,
+  MatterGuid: TextSchema,
+  MatterFile: TextSchema,
+  MatterName: TextSchema,
+  MatterTitle: TextSchema,
+  MatterTypeName: TextSchema,
+  MatterStatusId: IdSchema.nullish(),
+  MatterStatusName: TextSchema,
+  MatterLastModifiedUtc: TextSchema,
+});
+
+/**
+ * `matters`: id, GUID (when in GUID form), file number, name and title as written, type, status
+ * and last change. Sponsors, texts and attachments are never read.
+ */
+export function parseLegistarMatters(json: unknown): LegistarMatter[] {
+  return parseList(json, MatterRowSchema, (row) => {
+    const guid = trimmed(row.MatterGuid);
+    return {
+      id: row.MatterId,
+      guid: guid !== null && GUID.test(guid) ? guid : null,
+      file: asWritten(row.MatterFile),
+      name: asWritten(row.MatterName),
+      title: asWritten(row.MatterTitle),
+      typeName: trimmed(row.MatterTypeName),
+      statusId: row.MatterStatusId ?? null,
+      statusName: asWritten(row.MatterStatusName),
+      lastModified: utcInstant(row.MatterLastModifiedUtc),
+    };
+  });
+}
+
+const MatterHistoryRowSchema = z.object({
+  MatterHistoryActionName: TextSchema,
+  MatterHistoryActionDate: TextSchema,
+  MatterHistoryActionBodyName: TextSchema,
+  MatterHistoryActionText: TextSchema,
+});
+
+/**
+ * `matters/<id>/histories`: the action's name, date (the date part), body name and text, as
+ * written. Every other key of a row (the mover, the seconder, the tally) is dropped.
+ */
+export function parseLegistarMatterHistories(json: unknown): LegistarMatterHistory[] {
+  return parseList(json, MatterHistoryRowSchema, (row) => {
+    const actionName = asWritten(row.MatterHistoryActionName);
+    const actionDate = datePart(row.MatterHistoryActionDate);
+    return actionName === null || actionDate === null
+      ? null
+      : {
+          actionName,
+          actionDate,
+          actionBodyName: asWritten(row.MatterHistoryActionBodyName),
+          actionText: asWritten(row.MatterHistoryActionText),
+        };
+  });
+}
+
+/** A last-modified bound: a `YYYY-MM-DD` date or an ISO 8601 UTC instant. */
+function sinceValue(value: string): string {
+  return DATE.test(value) ? value : instant(value);
+}
+
+/** Every matter status of `client`: `GET /v1/<client>/matterstatuses`, one request. */
+export async function listMatterStatuses(
+  ctx: RunContext,
+  client: string,
+): Promise<LegistarMatterStatus[]> {
+  return parseLegistarMatterStatuses(await getJson(ctx, legistarUrl(client, 'matterstatuses', {})));
+}
+
+/**
+ * The `$filter` of one status: `MatterStatusId eq <id>`, and `MatterLastModifiedUtc ge
+ * datetime'<since>'` when `since` is set.
+ */
+export function matterStatusFilter(statusId: string, since: string | null): string {
+  const parts = [`MatterStatusId eq ${numericId(statusId, 'matter status')}`];
+  if (since !== null) {
+    parts.push(`MatterLastModifiedUtc ge datetime'${sinceValue(since)}'`);
+  }
+  return parts.join(' and ');
+}
+
+/**
+ * The matters whose status is one of `statusIds` and, with `since` (a date or a UTC instant),
+ * that last changed at or after it: one paged request per status, ordered by `MatterId`. The
+ * server's filter is checked again on every row; each matter is kept once, in id order.
+ */
+export async function listMattersByStatus(
+  ctx: RunContext,
+  client: string,
+  statusIds: readonly string[],
+  since: string | null,
+): Promise<LegistarMatter[]> {
+  const ids = [...new Set(statusIds)].map((id) => numericId(id, 'matter status'));
+  const bound = since === null ? null : sinceValue(since);
+  const byId = new Map<string, LegistarMatter>();
+  for (const id of ids) {
+    const rows = await legistarPaged(
+      ctx,
+      client,
+      'matters',
+      { $filter: matterStatusFilter(id, bound), $orderby: 'MatterId' },
+      parseLegistarMatters,
+    );
+    for (const row of rows) {
+      if (row.statusId === id && changedSince(row.lastModified, bound) && !byId.has(row.id)) {
+        byId.set(row.id, row);
+      }
+    }
+  }
+  return [...byId.values()].sort((a, b) => Number(a.id) - Number(b.id));
+}
+
+/** The history of matter `matterId`: `GET /v1/<client>/matters/<id>/histories`, one request. */
+export async function listMatterHistories(
+  ctx: RunContext,
+  client: string,
+  matterId: string,
+): Promise<LegistarMatterHistory[]> {
+  const id = numericId(matterId, 'matter');
+  return parseLegistarMatterHistories(
+    await getJson(ctx, legistarUrl(client, `matters/${id}/histories`, {})),
+  );
+}
+
+/**
+ * A matter's public page, `https://<client>.legistar.com/LegislationDetail.aspx?ID=<id>&GUID=<guid>`,
+ * when the API gave its GUID; else the matter's API URL.
+ */
+export function legistarMatterUrl(
+  client: string,
+  matter: Pick<LegistarMatter, 'id' | 'guid'>,
+): string {
+  const id = numericId(matter.id, 'matter');
+  const apiUrl = legistarUrl(client, `matters/${id}`, {});
+  if (matter.guid === null || !GUID.test(matter.guid)) {
+    return apiUrl;
+  }
+  return `https://${client.toLowerCase()}.legistar.com/LegislationDetail.aspx?ID=${id}&GUID=${matter.guid}`;
 }
