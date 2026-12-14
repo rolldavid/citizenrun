@@ -1,0 +1,354 @@
+// Alabama's statewide family (D-950): its fragment checked alone, the fragment expanded over the
+// saved state unit and stage 2's office refs with the family's part, and stage 2's House and Senate
+// offices over two saved districts of each chamber. Stage 2 ran before the state had a template, so
+// its refs carry no schedule; the test gives four of them what stage 2 gives a ref from the
+// fragment's legislature and federal entries, written by hand. Every expected value below is worked
+// by hand from the fragment, the saved units and the cited sections, never computed by the code
+// under test. The test asserts only on this family's offices.
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { BDistrictSchema } from '@citizenrun/shared';
+import { composeStateRules } from '@citizenrun/rules';
+import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { alHolidays } from '@citizenrun/rules/states/al/holidays';
+import { alStatewidePart } from '@citizenrun/rules/states/al/statewide';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { checkFragment } from '../../templates/fragments.ts';
+import { fragmentTemplateForTest } from '../../templates/testing.ts';
+import type { FragmentTemplate } from '../../templates/testing.ts';
+import { validateTemplateText } from '../../templates/validate.ts';
+import { buildKnownBodies } from '../s02-known.ts';
+import { knownInput } from '../s02-known.fixtures.ts';
+import type { OfficeRefRow } from '../shared/office-ref.ts';
+import { loadReferenceIds } from '../shared/reference.ts';
+import { repoRoot } from '../shared/repo.ts';
+import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion, tracksOf } from './harness.ts';
+import type { PilotRun } from './harness.ts';
+
+const FRAGMENT = join(repoRoot(), 'data', 'templates', 'al', 'statewide.yaml');
+const UNITS = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'al', 'statewide');
+const LEGISLATIVE_DISTRICTS = join(UNITS, 'legislative-districts.ndjson');
+const TODAY = '2026-12-10';
+const NOW = new Date('2026-12-10T12:00:00.000Z');
+const STATE = 'state:AL';
+const STATE_DISTRICT = 'tiger:state:01';
+
+/** The ids the stubbed sections name, answered with no contest and no track. */
+function stubSections(ids: { schedules: string[]; trackSets: string[] }): StateRulesPart {
+  return {
+    family: 'stubbed-sections',
+    schedules: ids.schedules,
+    trackSets: ids.trackSets,
+    runPlanOfficeTypes: [],
+    contests: () => [],
+    filingTracks: () => [],
+    certificationDate: () => null,
+    runPlan: () => null,
+  };
+}
+
+/** Every schedule and track-set id the merged template names that this family's part does not. */
+function stubbedIds(fragment: FragmentTemplate): { schedules: string[]; trackSets: string[] } {
+  const schedules = new Set<string>();
+  const trackSets = new Set<string>();
+  for (const match of fragment.text.matchAll(/^\s*schedule: '?([a-z0-9_]+)'?$/gm)) {
+    schedules.add(match[1] ?? '');
+  }
+  for (const match of fragment.text.matchAll(/^\s*track_set: '?([a-z0-9_]+)'?$/gm)) {
+    trackSets.add(match[1] ?? '');
+  }
+  return {
+    schedules: [...schedules].filter((id) => !alStatewidePart.schedules.includes(id)),
+    trackSets: [...trackSets].filter((id) => !alStatewidePart.trackSets.includes(id)),
+  };
+}
+
+const PARTISAN: Partial<OfficeRefRow> = { track_set: 'al_partisan', partisan: true };
+const BIENNIAL: Partial<OfficeRefRow> = { ...PARTISAN, schedule: 'al_biennial' };
+/** A chamber's ref: one group of every district, elected every fourth year from 2022 (§ 46(a)). */
+const CHAMBER: Partial<OfficeRefRow> = {
+  ...PARTISAN,
+  schedule: 'al_quadrennial',
+  stagger: [{ group: 'A', seats: 1, every: 4, first: 2022 }],
+  stagger_group: 'A',
+  term_years: 4,
+};
+/** What stage 2 gives a ref from the fragment (PIPE-known-bodies), by district, written by hand. */
+const FROM_FRAGMENT: Readonly<Record<string, Partial<OfficeRefRow>>> = {
+  'tiger:sldu:01001': CHAMBER,
+  'tiger:sldl:01001': CHAMBER,
+  'tiger:cd:0101': BIENNIAL,
+};
+
+let fragment: FragmentTemplate;
+let rules: StateRules;
+let run: PilotRun;
+let dir: string;
+let refs: readonly OfficeRefRow[];
+
+beforeAll(async () => {
+  fragment = await fragmentTemplateForTest(FRAGMENT);
+  rules = composeStateRules({
+    state: 'AL',
+    holidays: alHolidays,
+    parts: [alStatewidePart, stubSections(stubbedIds(fragment))],
+  });
+  dir = await mkdtemp(join(tmpdir(), 'al-statewide-'));
+  const templatePath = join(dir, 'al.yaml');
+  await writeFile(templatePath, fragment.text);
+  const units = await loadPilotUnits(UNITS);
+  refs = units.knownRefs.map((ref) => {
+    const own = FROM_FRAGMENT[ref.district_key];
+    if (own !== undefined) {
+      return { ...ref, ...own };
+    }
+    // The U.S. Senate seat of the class elected in 2026.
+    if (ref.office_type_id === 'us-senate' && ref.stagger[0]?.first === 2026) {
+      return { ...ref, ...BIENNIAL };
+    }
+    return ref;
+  });
+  run = await runPilotExpansion({
+    templatePath,
+    rules,
+    units: { ...units, knownRefs: refs },
+    today: TODAY,
+    now: NOW,
+  });
+}, 120_000);
+
+afterAll(async () => {
+  await rm(dir, { recursive: true, force: true });
+});
+
+function refOf(predicate: (ref: OfficeRefRow) => boolean): OfficeRefRow {
+  const found = refs.filter(predicate);
+  expect(found).toHaveLength(1);
+  const [only] = found;
+  if (only === undefined) {
+    throw new Error('no such ref');
+  }
+  return only;
+}
+
+function dates(slug: string): readonly string[] {
+  return electionsOf(run, slug).map(
+    (e) => `${e.election_date} ${e.kind}${e.party === null ? '' : ` ${e.party}`}`,
+  );
+}
+
+function stateOffice(title: string): string {
+  const office = officesOf(run, STATE).find((o) => o.title === title);
+  return office?.slug ?? '';
+}
+
+/** An even year's contests as the window lists them: each party's primary and runoff, the general. */
+const cycle = (primary: string, runoff: string, general: string) => [
+  `${primary} primary democratic`,
+  `${primary} primary republican`,
+  `${runoff} primary_runoff democratic`,
+  `${runoff} primary_runoff republican`,
+  `${general} general`,
+];
+// The window runs from 2025-11-05 (400 days back) to 2029-12-09.
+// 2026: the Tuesday before Memorial Day (25 May) is 19 May (§ 17-13-3(a) as amended by Act
+// 2025-283); the runoff four Tuesdays later, 16 June; the general on 3 November.
+const Y2026 = cycle('2026-05-19', '2026-06-16', '2026-11-03');
+// 2028, a presidential year: the first Tuesday in March, 7 March (§ 17-13-3(b)); the runoff four
+// Tuesdays later, 4 April; the general on 7 November.
+const Y2028 = cycle('2028-03-07', '2028-04-04', '2028-11-07');
+
+const EXECUTIVES = [
+  ['attorney-general', 'Attorney General of Alabama'],
+  ['statewide-executive-other', 'Commissioner of Agriculture and Industries of Alabama'],
+  ['governor', 'Governor of Alabama'],
+  ['statewide-executive-other', 'Lieutenant Governor of Alabama'],
+  ['secretary-of-state', 'Secretary of State of Alabama'],
+  ['statewide-executive-other', 'State Auditor of Alabama'],
+  ['state-treasurer', 'State Treasurer of Alabama'],
+] as const;
+
+const COMMISSION = [
+  'President, Public Service Commission',
+  'Public Service Commissioner, Place 1',
+  'Public Service Commissioner, Place 2',
+] as const;
+
+describe('AL statewide family', () => {
+  it('the fragment checks alone', async () => {
+    const text = await readFile(FRAGMENT, 'utf8');
+    const reference = await loadReferenceIds(repoRoot());
+    expect(checkFragment(text, 'statewide', reference, { state: 'AL' })).toEqual({ ok: true });
+  });
+
+  it('the template validates', async () => {
+    const reference = await loadReferenceIds(repoRoot());
+    const result = validateTemplateText(fragment.text, {
+      state: 'AL',
+      ...reference,
+      rules,
+      isFixture: false,
+    });
+    expect(result.ok ? [] : result.errors.map((error) => error.path)).toEqual([]);
+    expect(fragment.stubbed).not.toContain('statewide');
+    expect(fragment.stubbed).not.toContain('legislature');
+    expect(fragment.template.statewide.map((entry) => entry.key)).toEqual([
+      'governor',
+      'lieutenant-governor',
+      'attorney-general',
+      'secretary-of-state',
+      'state-treasurer',
+      'state-auditor',
+      'commissioner-of-agriculture-and-industries',
+      'public-service-commission-president',
+      'public-service-commission-place-1',
+      'public-service-commission-place-2',
+    ]);
+    expect(fragment.template.legislature.map((chamber) => chamber.office_type)).toEqual([
+      'state-senate',
+      'state-house',
+    ]);
+    expect(fragment.template.parties_with_primaries).toEqual(['democratic', 'republican']);
+  });
+
+  it('every id the part exports is named by the fragment', async () => {
+    const text = await readFile(FRAGMENT, 'utf8');
+    for (const id of alStatewidePart.schedules) {
+      expect(text).toContain(`schedule: '${id}'`);
+    }
+    for (const id of alStatewidePart.trackSets) {
+      expect(text).toContain(`track_set: '${id}'`);
+    }
+  });
+
+  it('each saved unit expands to its offices', () => {
+    const state = officesOf(run, STATE);
+    const executives = state
+      .filter((o) => EXECUTIVES.some(([, title]) => title === o.title))
+      .map((o) => [o.office_type_id, o.title, o.seats, o.district_key])
+      .sort((a, b) => (String(a[1]) < String(b[1]) ? -1 : 1));
+    expect(executives).toEqual(EXECUTIVES.map(([type, title]) => [type, title, 1, STATE_DISTRICT]));
+    // Stage 2's refs: 35 Senate districts, 105 House districts, 7 congressional districts and the
+    // two U.S. Senate seats.
+    const count = (type: string) => refs.filter((r) => r.office_type_id === type).length;
+    expect([
+      count('state-senate'),
+      count('state-house'),
+      count('us-house'),
+      count('us-senate'),
+    ]).toEqual([35, 105, 7, 2]);
+    // No member-elected retirement-system trustee is written (no free source gave the seats).
+    expect(state.filter((o) => o.office_type_id === 'pension-board')).toEqual([]);
+  });
+
+  it('the Public Service Commission is statewide', () => {
+    // A president and two associates, each elected by the qualified electors of the state
+    // (§ 37-1-3(a)(2)).
+    const seats = officesOf(run, STATE)
+      .filter((o) => o.office_type_id === 'utility-commission')
+      .map((o) => [o.title, o.seats, o.district_key])
+      .sort((a, b) => (String(a[0]) < String(b[0]) ? -1 : 1));
+    expect(seats).toEqual(COMMISSION.map((title) => [title, 1, STATE_DISTRICT]));
+  });
+
+  it('elections follow the schedules', () => {
+    // The executive officers are elected in 1902 and every fourth year (Const. § 114): 2026 only
+    // in the window.
+    for (const [, title] of EXECUTIVES) {
+      expect(dates(stateOffice(title)), title).toEqual(Y2026);
+    }
+    // The president was last elected statewide in 2024, before the window (§ 37-1-3(a)(2) as
+    // amended: every four years from 1940 until 2028); the associates in 2022 and 2026.
+    expect(dates(stateOffice(COMMISSION[0]))).toEqual([]);
+    expect(dates(stateOffice(COMMISSION[1]))).toEqual(Y2026);
+    expect(dates(stateOffice(COMMISSION[2]))).toEqual(Y2026);
+    // The Legislature: 1906 and every fourth year (Const. § 46(a)), so 2026 only.
+    expect(dates(refOf((r) => r.district_key === 'tiger:sldu:01001').slug)).toEqual(Y2026);
+    expect(dates(refOf((r) => r.district_key === 'tiger:sldl:01001').slug)).toEqual(Y2026);
+    // The seats in Congress: every even year.
+    expect(dates(refOf((r) => r.district_key === 'tiger:cd:0101').slug)).toEqual([
+      ...Y2026,
+      ...Y2028,
+    ]);
+    // The seat elected in 2026 also shows its next regular general, 2 November 2032 (D-940).
+    expect(
+      dates(refOf((r) => r.office_type_id === 'us-senate' && r.stagger[0]?.first === 2026).slug),
+    ).toEqual([...Y2026, '2032-11-02 general']);
+  });
+
+  it('the 2026 papers of a state senator', () => {
+    // The 2026 Administrative Calendar: a party candidate's declaration with the state party chair
+    // by 5 PM on Friday 23 January (116 days before the primary); an independent's petition with
+    // the Secretary of State by 5 PM on the day of the primary. A runoff takes no filing.
+    const senator = refOf((r) => r.district_key === 'tiger:sldu:01001');
+    const elections = electionsOf(run, senator.slug);
+    const primary = elections.find((e) => e.kind === 'primary' && e.party === 'republican');
+    const general = elections.find((e) => e.kind === 'general');
+    const runoff = elections.find((e) => e.kind === 'primary_runoff');
+    const shape = (key: string | undefined) =>
+      tracksOf(run, key ?? '').map((t) => [
+        t.track,
+        t.opens_on,
+        t.closes_on,
+        t.closes_time,
+        t.petition_due,
+      ]);
+    expect(shape(primary?.source_key)).toEqual([
+      ['party_primary', null, '2026-01-23', '17:00', null],
+    ]);
+    expect(shape(general?.source_key)).toEqual([
+      ['independent', null, '2026-05-19', '17:00', null],
+    ]);
+    expect(shape(runoff?.source_key)).toEqual([]);
+  });
+
+  it('House and Senate districts elect one member each', async () => {
+    const text = await readFile(LEGISLATIVE_DISTRICTS, 'utf8');
+    const districts = text
+      .split('\n')
+      .filter((line) => line !== '')
+      .map((line) => BDistrictSchema.parse(JSON.parse(line)));
+    expect(districts.map((d) => d.source_key)).toEqual([
+      'tiger:sldl:01001',
+      'tiger:sldl:01105',
+      'tiger:sldu:01001',
+      'tiger:sldu:01035',
+    ]);
+    const known = buildKnownBodies(
+      await knownInput({
+        state: 'AL',
+        stateFips: '01',
+        stateName: 'Alabama',
+        today: '2026-06-01',
+        now: new Date('2026-06-01T12:00:00.000Z'),
+        districts,
+        template: run.template,
+        rules,
+        openStates: [],
+        legislators: [],
+      }),
+    );
+    const offices = known.offices
+      .filter((o) => o.office_type_id === 'state-house' || o.office_type_id === 'state-senate')
+      .map((o) => [o.district_key, o.title, o.seats])
+      .sort((a, b) => (String(a[0]) < String(b[0]) ? -1 : 1));
+    expect(offices).toEqual([
+      ['tiger:sldl:01001', 'State Representative, District 1', 1],
+      ['tiger:sldl:01105', 'State Representative, District 105', 1],
+      ['tiger:sldu:01001', 'State Senator, District 1', 1],
+      ['tiger:sldu:01035', 'State Senator, District 35', 1],
+    ]);
+    const chamberRefs = known.officeRefs
+      .filter((r) => r.office_type_id === 'state-house' || r.office_type_id === 'state-senate')
+      .sort((a, b) => (a.district_key < b.district_key ? -1 : 1))
+      .map((r) => [r.district_key, r.seats, r.schedule, r.stagger, r.term_years]);
+    const group = [{ group: 'A', seats: 1, every: 4, first: 2022 }];
+    expect(chamberRefs).toEqual([
+      ['tiger:sldl:01001', 1, 'al_quadrennial', group, 4],
+      ['tiger:sldl:01105', 1, 'al_quadrennial', group, 4],
+      ['tiger:sldu:01001', 1, 'al_quadrennial', group, 4],
+      ['tiger:sldu:01035', 1, 'al_quadrennial', group, 4],
+    ]);
+  });
+});

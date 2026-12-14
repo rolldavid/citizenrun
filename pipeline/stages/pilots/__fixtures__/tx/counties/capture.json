@@ -1,0 +1,26 @@
+{
+  "state": "TX",
+  "counties": [
+    "48167",
+    "48119",
+    "48159",
+    "48223"
+  ],
+  "captured_at": "2026-12-09T08:42:26.900Z",
+  "stage1_finished_at": "2026-12-06T18:20:15.376Z",
+  "stage2_finished_at": "2026-12-04T11:39:18.423Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 5,
+    "districts": 5,
+    "district_fallbacks": 0,
+    "geometry": 5,
+    "listing": 4,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the rows of the counties 48167, 48119, 48159, 48223 and the state's own jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Cut to the state and the four county units with their districts; no stage 2 office ref."
+  ]
+}
