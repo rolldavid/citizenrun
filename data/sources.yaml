@@ -13799,7 +13799,7 @@
   notes: 'Socrata SoQL, one row per lobbyist employer and year (L3 annual reports) from 2016. Read through the fetcher on 2026-12-13: the metadata https://data.wa.gov/api/views/biux-xiwe.json names it "Lobbyist Employers Summary", posting frequency Daily, 29 columns in the order of fields, 17,453 rows, rowsUpdatedAt 2026-12-14T02:59:00Z; its description ends with the condition of release quoted in basis. data.wa.gov links no Terms of Use page, so the dataset page is the terms_url; the PDC privacy notice https://www.pdc.wa.gov/privacy-notice says the site''s information may be distributed or copied and forbids commercial use of lists of individuals. robots.txt has no rule for /resource/ or /api/views/. Kept: id (employer_nid-year), year, employer_nid, employer_name (read in memory and named only through the reviewed list), compensation, expenditures (the expenses total; total_exp adds other report lines and is not read) and url (the L3 report on my.pdc.wa.gov, linked, never fetched). Never requested: employer_email, employer_phone, employer_address, employer_city, employer_state, employer_zip, employer_country and the itemised lines. Each run first reads rowsUpdatedAt from the metadata and reads rows only when it changed (D-945).'
   fetch_class: api
   cadence: daily
-  schedule: { none: 'Read by the state lobbying run, whose workflow is not yet in place.' }
+  schedule: { workflow: pipeline-money.yml, job: lobbying, cron: '47 10 * * *' }
 
 - id: wa-pdc-lobby-sources
   kind: dataset
@@ -13862,7 +13862,7 @@
   notes: 'Socrata SoQL, one row per client and monthly L2 report from 2016, the cross-check source. Read through the fetcher on 2026-12-13: the metadata https://data.wa.gov/api/views/9nnw-c693.json names it "Lobbyist Compensation and Expenses by Source", posting frequency Daily, 34 columns in the order of fields, 343,369 rows, rowsUpdatedAt 2026-12-14T01:07:04Z; its description ends with the condition of release quoted in basis. type is Employer (a client paid) or Lobbyist (a firm''s own expenses no client repaid). data.wa.gov links no Terms of Use page, so the dataset page is the terms_url. robots.txt has no rule for /resource/ or /api/views/. Kept: id, report_number, type, filing_period (the period), employer_id and employer_name (the client; the employer_nid of wa-pdc-lobby-employers; the name in memory only), compensation and total_expenses (the totals) and url (the L2 report on my.pdc.wa.gov, linked). Dropped at parse or never requested: filer_id and filer_name (the lobbyist), funding_source_id and funding_source, contractor_id and contractor_name (a firm), employment_registration_id and the itemised lines. Each run first reads rowsUpdatedAt and reads rows only when it changed (D-945).'
   fetch_class: api
   cadence: daily
-  schedule: { none: 'Read by the state lobbying run, whose workflow is not yet in place.' }
+  schedule: { workflow: pipeline-money.yml, job: lobbying, cron: '47 10 * * *' }
 
 - id: wa-pdc-lobby-l7
   kind: dataset
@@ -13910,7 +13910,7 @@
   notes: 'Socrata SoQL, one row per L7 report that a lobbyist or lobbyist employer employs a legislator, legislative employee, board or commission member or state employee, from 28 November 2023. Read through the fetcher on 2026-12-13: the metadata https://data.wa.gov/api/views/ef7g-tyg8.json names it "L7 - Employment of Legislators and State Officials", posting frequency Daily, 19 columns in the order of fields, 16 rows (lobbyist_type Client 9, Firm 7), rowsUpdatedAt 2026-12-10T18:49:11Z; its description ends with the condition of release quoted in basis. data.wa.gov links no Terms of Use page, so the dataset page is the terms_url. robots.txt has no rule for /resource/ or /api/views/. Kept: id, report_number, amended_by, amends, receipt_date, client_id, lobbyist_type, employee_name (in memory only, for the reviewed official match), lobbyist_employment_compensation, lobbyist_employment_description, public_employment_description and pdc_report_url (the report, linked). Dropped at parse: lobbyist_name, lobbyist_address, lobbyist_city, lobbyist_state, lobbyist_postcode, firm_id and user_data (it repeats the filer''s details). Each run first reads rowsUpdatedAt and reads rows only when it changed (D-945).'
   fetch_class: api
   cadence: daily
-  schedule: { none: 'Read by the state lobbying run, whose workflow is not yet in place.' }
+  schedule: { workflow: pipeline-money.yml, job: lobbying, cron: '47 10 * * *' }
 
 - id: ny-lobby-client-semiannual
   kind: dataset
@@ -13985,7 +13985,7 @@
       name: 'COELIG semi-annual posting of the Client Semi-Annual Report data on Open NY',
       every_days: 184,
     }
-  schedule: { none: 'Read by the state lobbying run, whose workflow is not yet in place.' }
+  schedule: { workflow: pipeline-money.yml, job: lobbying, cron: '47 10 * * *' }
 
 - id: ny-lobby-bimonthly
   kind: dataset
@@ -14062,7 +14062,7 @@
       name: 'COELIG semi-annual posting of the Lobbyist Bi-Monthly Report data on Open NY',
       every_days: 184,
     }
-  schedule: { none: 'Read by the state lobbying run, whose workflow is not yet in place.' }
+  schedule: { workflow: pipeline-money.yml, job: lobbying, cron: '47 10 * * *' }
 
 - id: tx-lobby-activities
   kind: dataset
@@ -14440,7 +14440,7 @@
   notes: 'One zip of ten CSV files and LobbyLAR-ReadMe.txt, the record layouts (linked "CSV Record Layouts" from the agency page). The Lobby Reports page https://www.ethics.texas.gov/data-reports/lobby/ ("Database of Lobby Activities Report") says "This file is updated daily and reflects data filed through the previous business day"; that page is hashed daily for change. Read through the fetcher on 2026-12-13: 200, application/zip, 17,404,048 bytes, Last-Modified Sun, 13 Dec 2026 06:40:34 GMT and no ETag; files holds each CSV''s header. Each row is a Lobby Activities report (Form LA) line of a registered lobbyist (filerName, dropped at parse). LaCvr.csv carries the report totals, among them the benefits to state senators, representatives, other elected officials and employees (totalBenefitStateSen to totalBenefitGuest); LaFood, LaEnt, LaGift, LaAwrd, LaTran and LaEvnt name each recipient (recipientName*, in memory only, for the reviewed official match); LaI4E names the persons on whose behalf a report was filed (onbehalfName, the employer, named only through the reviewed list; its address and phone columns are dropped). Restaurant, lodging and entertainment venue names and addresses are dropped. robots.txt of prd.tecprd.ethicsefile.com disallows /public/lobby/ for every agent; recorded only (D-982).'
   fetch_class: dataset
   cadence: daily
-  schedule: { none: 'Read by the state lobbying run, whose workflow is not yet in place.' }
+  schedule: { workflow: pipeline-money.yml, job: lobbying, cron: '47 10 * * *' }
 
 - id: ca-lobby-calaccess
   kind: dataset
@@ -14592,7 +14592,7 @@
   notes: 'The lobbying tables of the CAL-ACCESS export (the zip of ca-calaccess, kept in its dataset editions), linked from https://www.sos.ca.gov/campaign-lobbying/helpful-resources/raw-data-campaign-finance-and-lobbying-activity ("updated once per day"). Streamed through the fetcher on 2026-12-13: 200, 1,611,544,379 bytes, ETag and Last-Modified Sun, 13 Dec 2026 10:06:08 GMT; files holds the header of each table read. Read: the quarterly Form 635 reports of lobbyist employers and coalitions (CVR_LOBBY_DISCLOSURE_CD, latest AMEND_ID); the filer is the employer, named only through the reviewed list, and a filer with a first name is dropped. SMRY_CD lines A to D are the payments: A and B (in-house lobbyists, firms) the compensation, C and D (activity expenses, other payments) the expenses. The cross-check is Part III: F635P3A line 1, LPAY_CD F635P3B PER_TOTAL, LEXP_CD F635P3C AMOUNT and F635P3D line 3; of the 77,322 reports of 2022 to 2026 the itemized payments agreed with line B in 76,405 and the activity expenses with line C in 77,188. LEXP_CD names each person an expense benefited and their position (BENE_NAME in memory only, for the reviewed match). Dropped at parse: lobbyist, firm and payee names, cities, states, ZIPs, phones, signer and preparer. Not read: Forms 615, 625 and 645, whose expenses do not name the employer, and LOBBYIST_EMPLOYER1 to 3 and LOBBYIST_FIRM_EMPLOYER1 and 2, which hold no session from 2021 on. The zip''s Last-Modified is checked daily by a conditional request. campaignfinance.cdn.sos.ca.gov answered 403 to robots.txt (no rules, absent).'
   fetch_class: dataset
   cadence: daily
-  schedule: { none: 'Read by the state lobbying run, whose workflow is not yet in place.' }
+  schedule: { workflow: pipeline-money.yml, job: lobbying, cron: '47 10 * * *' }
 
 - id: ny-ethics-enforcement
   kind: dataset
