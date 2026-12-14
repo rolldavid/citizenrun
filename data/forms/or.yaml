@@ -64,7 +64,7 @@
   jurisdiction_key: null
   ballot_line: write_in
   source_url: https://sos.oregon.gov/elections/Documents/SEL105D.pdf
-  field_map: null
+  field_map: data/forms/or/or-sel-105d.fieldmap.yaml
 - id: or-sel-105n
   kind: other
   title: Write-In Candidate Nomination - Precinct Committeeperson (SEL 105N)
@@ -73,7 +73,7 @@
   jurisdiction_key: null
   ballot_line: write_in
   source_url: https://sos.oregon.gov/elections/Documents/SEL105N.pdf
-  field_map: null
+  field_map: data/forms/or/or-sel-105n.fieldmap.yaml
 - id: or-sel-110
   kind: declaration
   title: Candidate Filing - Minor Political Party (SEL 110)
@@ -89,7 +89,7 @@
   jurisdiction_key: null
   ballot_line: null
   source_url: https://sos.oregon.gov/elections/Documents/SEL110.pdf
-  field_map: null
+  field_map: data/forms/or/or-sel-110.fieldmap.yaml
 - id: or-sel-114
   kind: declaration
   title: Candidate Filing - Individual Electors-Nonaffiliated (SEL 114)
@@ -105,7 +105,7 @@
   jurisdiction_key: null
   ballot_line: independent
   source_url: https://sos.oregon.gov/elections/Documents/SEL114.pdf
-  field_map: null
+  field_map: data/forms/or/or-sel-114.fieldmap.yaml
 - id: or-sel-115
   kind: declaration
   title: Candidate Filing - Assembly of Electors-Nonaffiliated (SEL 115)
@@ -121,7 +121,7 @@
   jurisdiction_key: null
   ballot_line: independent
   source_url: https://sos.oregon.gov/elections/Documents/SEL115.pdf
-  field_map: null
+  field_map: data/forms/or/or-sel-115.fieldmap.yaml
 - id: or-sel-102
   kind: petition
   title: Candidate Signature Sheet - Major Party (SEL 102)
@@ -137,7 +137,7 @@
   jurisdiction_key: null
   ballot_line: null
   source_url: https://sos.oregon.gov/elections/Documents/SEL102.pdf
-  field_map: null
+  field_map: data/forms/or/or-sel-102.fieldmap.yaml
 - id: or-sel-121
   kind: petition
   title: Candidate Signature Sheet - Nonpartisan (SEL 121)
@@ -166,7 +166,7 @@
   jurisdiction_key: null
   ballot_line: null
   source_url: https://sos.oregon.gov/elections/Documents/SEL121.pdf
-  field_map: null
+  field_map: data/forms/or/or-sel-121.fieldmap.yaml
 - id: or-sel-122
   kind: petition
   title: Candidate Signature Sheet - Individual Electors (SEL 122)
@@ -182,7 +182,7 @@
   jurisdiction_key: null
   ballot_line: independent
   source_url: https://sos.oregon.gov/elections/Documents/SEL122.pdf
-  field_map: null
+  field_map: data/forms/or/or-sel-122.fieldmap.yaml
 - id: or-sel-116
   kind: petition
   title: Candidate Signature Sheet - Assembly of Electors (SEL 116)
@@ -198,7 +198,7 @@
   jurisdiction_key: null
   ballot_line: independent
   source_url: https://sos.oregon.gov/elections/Documents/SEL116.pdf
-  field_map: null
+  field_map: data/forms/or/or-sel-116.fieldmap.yaml
 - id: or-sel-338
   kind: other
   title: Petition Submission - Candidate, Voters' Pamphlet (SEL 338)
@@ -206,7 +206,7 @@
   jurisdiction_key: null
   ballot_line: null
   source_url: https://sos.oregon.gov/elections/Documents/SEL338.pdf
-  field_map: null
+  field_map: data/forms/or/or-sel-338.fieldmap.yaml
 - id: or-sel-141
   kind: declaration
   title: Candidate Filing - Write-In Acceptance Form (SEL 141)
@@ -214,7 +214,7 @@
   jurisdiction_key: null
   ballot_line: write_in
   source_url: https://sos.oregon.gov/elections/Documents/SEL141.pdf
-  field_map: null
+  field_map: data/forms/or/or-sel-141.fieldmap.yaml
 - id: or-sel-150
   kind: other
   title: Candidate Filing - Withdrawal (SEL 150)
@@ -222,7 +222,7 @@
   jurisdiction_key: null
   ballot_line: null
   source_url: https://sos.oregon.gov/elections/Documents/SEL150.pdf
-  field_map: null
+  field_map: data/forms/or/or-sel-150.fieldmap.yaml
 - id: or-sel-220
   kind: finance_registration
   title: Statement of Organization for a Candidate Committee (SEL 220)
@@ -230,7 +230,7 @@
   jurisdiction_key: null
   ballot_line: null
   source_url: https://sos.oregon.gov/elections/Documents/SEL220.pdf
-  field_map: null
+  field_map: data/forms/or/or-sel-220.fieldmap.yaml
 - id: or-pc-7
   kind: finance_registration
   title: Certificate of Limited Contributions and Expenditures (PC 7)
