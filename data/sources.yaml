@@ -950,15 +950,19 @@
   attribution: U.S. Senate
   robots_checked_on: 2026-12-14
   ci_status: unknown
-  notes: 'HTTP 200 with the XML file from a local run on 2026-12-14 (21 committee files, each answered 200; robots.txt of www.senate.gov allows them); one file per Senate committee, holding its subcommittees. The file names each member by name, state and party and carries no bioguide or LIS member id, so a seat is matched only where a member element carries one of those ids; every other Senate seat is counted unmatched and no Senate omission is raised for its committee. Used only to cross-check congress-committee-membership. A refused host is queued for a hand save (OI-local-fetches).'
+  notes: 'HTTP 200 with the XML file from a local run on 2026-12-14 (21 committee files, each answered 200; robots.txt of www.senate.gov allows them); one file per Senate committee, holding its subcommittees. The file names each member by name, state and party and carries no bioguide or LIS member id. A member is matched by a bioguide or LIS member id when its element carries one, else by exact state and last name against the current senators of congress-legislators, only when exactly one current senator of that state has that last name; the state and last name are held in memory for the match and never written. Every other Senate seat is counted unmatched and no Senate omission is raised for its committee. Used only to cross-check congress-committee-membership. A refused host is queued for a hand save (OI-local-fetches).'
   hosts: [www.senate.gov]
   cadence: daily
   fetch_class: adapter
   fields:
     - committee_membership/committees/committee_code
     - committee_membership/committees/members/member/position
+    - committee_membership/committees/members/member/state
+    - committee_membership/committees/members/member/name/last
     - committee_membership/committees/subcommittee/committee_code
     - committee_membership/committees/subcommittee/members/member/position
+    - committee_membership/committees/subcommittee/members/member/state
+    - committee_membership/committees/subcommittee/members/member/name/last
   credit: false
   schedule: { workflow: pipeline-records.yml, job: committees, cron: '43 6 * * *' }
 

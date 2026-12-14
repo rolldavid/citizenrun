@@ -8,12 +8,15 @@ import {
   CongressCommitteesFormatError,
   MEMBERSHIP_URL,
   loadCongressCommittees,
+  matchSenator,
   normaliseRole,
   parseClerkAssignments,
   parseCommittees,
   parseMembership,
   parseSenateMembership,
+  resolveSenateSeat,
   senateMembershipUrl,
+  senatorIndex,
 } from './congress-committees.ts';
 import { scriptedRun } from './dataset.fixtures.ts';
 import type { Answer } from './dataset.fixtures.ts';
@@ -311,6 +314,8 @@ describe('loadCongressCommittees', () => {
       [MEMBERSHIP_URL]: 'dataset',
       [CLERK_MEMBERS_URL]: 'adapter',
       [senateMembershipUrl('SSAF')]: 'adapter',
+      // The Senate file names members by state and last name: the legislators file matches them.
+      [LEGISLATORS_URL]: 'dataset',
     });
   });
 
@@ -400,5 +405,95 @@ describe('loadCongressCommittees', () => {
   it('an unavailable committees file fails the run', async () => {
     const { ctx } = scriptedRun(() => ({ kind: 'disallowed', reason: 'blocked_host' }));
     await expect(loadCongressCommittees(ctx)).rejects.toThrow(/unavailable/);
+  });
+});
+
+// Fixture senators: invented ids and names, not real members.
+const SENATORS_CSV =
+  'last_name,first_name,type,state,bioguide_id,lis_id\n' +
+  'Fixturely,Ann,sen,ZZ,Z000011,S901\n' +
+  'Samename,Bea,sen,ZY,Z000012,S902\n' +
+  'Samename,Cal,sen,ZY,Z000013,S903\n' +
+  'Fixturely,Dee,rep,ZX,Z000014,\n';
+
+describe('the Senate member match by state and last name', () => {
+  it('matches only when exactly one current senator of the state has the last name', async () => {
+    const index = await senatorIndex(SENATORS_CSV);
+    expect(matchSenator(index, 'ZZ', 'Fixturely')).toBe('Z000011');
+    // Two current senators of ZY share the name: ambiguous, so no match.
+    expect(matchSenator(index, 'ZY', 'Samename')).toBeNull();
+    // A representative is not a senator; another state's senator is not this state's.
+    expect(matchSenator(index, 'ZX', 'Fixturely')).toBeNull();
+    expect(matchSenator(index, 'ZY', 'Fixturely')).toBeNull();
+    // Exact keys only: no case folding, no partial name.
+    expect(matchSenator(index, 'ZZ', 'fixturely')).toBeNull();
+    expect(matchSenator(index, 'ZZ', 'Fixture')).toBeNull();
+    expect(matchSenator(index, null, 'Fixturely')).toBeNull();
+    expect(matchSenator(index, 'ZZ', null)).toBeNull();
+  });
+
+  it('prefers the bioguide id, then the lis id, then the name match', async () => {
+    const index = await senatorIndex(SENATORS_CSV);
+    const seat = { thomasId: 'SSZZ', position: 'Member', state: 'ZZ', lastName: 'Fixturely' };
+    expect(resolveSenateSeat({ ...seat, bioguide: 'Z000099', lisId: 'S902' }, index)).toEqual({
+      thomasId: 'SSZZ',
+      bioguide: 'Z000099',
+      lisId: 'S902',
+      position: 'Member',
+    });
+    expect(resolveSenateSeat({ ...seat, bioguide: null, lisId: 'S902' }, index).bioguide).toBe(
+      'Z000012',
+    );
+    expect(resolveSenateSeat({ ...seat, bioguide: null, lisId: null }, index).bioguide).toBe(
+      'Z000011',
+    );
+    expect(
+      resolveSenateSeat(
+        { ...seat, bioguide: null, lisId: null, state: 'ZY', lastName: 'Samename' },
+        index,
+      ),
+    ).toEqual({ thomasId: 'SSZZ', bioguide: null, lisId: null, position: 'Member' });
+  });
+
+  it('loadCongressCommittees matches the Senate file by state and last name and leaves the ambiguous member unmatched', async () => {
+    const committees = '- type: senate\n  name: A Senate committee\n  thomas_id: SSZZ\n';
+    const member = (last: string, state: string, position: string) =>
+      `<member><name><first>Fixture</first><last>${last}</last></name><state>${state}</state>` +
+      `<party>X</party><position>${position}</position></member>`;
+    const answers = {
+      [COMMITTEES_URL]: { kind: 'body', contentType: 'text/yaml', body: committees },
+      [MEMBERSHIP_URL]: {
+        kind: 'body',
+        contentType: 'text/yaml',
+        body: 'SSZZ:\n- bioguide: Z000011\n- bioguide: Z000012\n',
+      },
+      [CLERK_MEMBERS_URL]: {
+        kind: 'body',
+        contentType: 'text/xml',
+        body: '<MemberData><members/></MemberData>',
+      },
+      [senateMembershipUrl('SSZZ')]: {
+        kind: 'body',
+        contentType: 'text/xml',
+        body:
+          '<committee_membership><committees><committee_code>SSZZ00</committee_code><members>' +
+          member('Fixturely', 'ZZ', 'Chairman') +
+          member('Samename', 'ZY', 'Member') +
+          member('Nobody', 'ZZ', 'Member') +
+          '</members></committees></committee_membership>',
+      },
+      [LEGISLATORS_URL]: { kind: 'body', contentType: 'text/csv', body: SENATORS_CSV },
+    } satisfies Record<string, Answer>;
+    const { ctx } = scriptedRun((url) => answers[url]);
+    const loaded = await loadCongressCommittees(ctx);
+    expect(loaded.senate).toEqual({
+      lists: ['SSZZ'],
+      missing: [],
+      seats: [
+        { thomasId: 'SSZZ', bioguide: 'Z000011', lisId: null, position: 'Chairman' },
+        { thomasId: 'SSZZ', bioguide: null, lisId: null, position: 'Member' },
+        { thomasId: 'SSZZ', bioguide: null, lisId: null, position: 'Member' },
+      ],
+    });
   });
 });

@@ -3,7 +3,8 @@
 // the House Clerk's `MemberData.xml` and, when www.senate.gov answers, the Senate's committee
 // membership XML. Only committee ids, types, names, links, member bioguide ids, sides, ranks and
 // titles are read; names of members, addresses, phones, parties and every other key are dropped as
-// each file is parsed (D-084).
+// each file is parsed (D-084), except a Senate member's state and last name, held in memory only
+// to match the member to a current senator and dropped once matched.
 import { Readable } from 'node:stream';
 import type { COMMITTEE_ROLES } from '@citizenrun/shared';
 import { z } from 'zod';
@@ -108,6 +109,7 @@ const THOMAS = /^[A-Z]{4}$/;
 const THOMAS_ANY = /^[A-Z]{4}([0-9]{2})?$/;
 const SUB_DIGITS = /^[0-9]{2}$/;
 const LIS = /^S\d{3}$/;
+const STATE = /^[A-Z]{2}$/;
 const NAME_MAX = 300;
 
 function blank(value: string | null | undefined): string | null {
@@ -371,16 +373,31 @@ function senateThomasId(code: string | null): string | null {
  * CongressCommitteesFormatError.
  */
 export function parseSenateMembership(xml: string): SenateSeat[] {
-  return readSenateFile(xml).seats;
+  return readSenateFile(xml).seats.map(seatOnly);
 }
 
-function readSenateFile(xml: string): { lists: string[]; seats: SenateSeat[] } {
+function seatOnly(seat: SenateSeatRead): SenateSeat {
+  return {
+    thomasId: seat.thomasId,
+    bioguide: seat.bioguide,
+    lisId: seat.lisId,
+    position: seat.position,
+  };
+}
+
+/** A Senate seat as read, with the member's state and last name for the match; never written. */
+export type SenateSeatRead = SenateSeat & {
+  readonly state: string | null;
+  readonly lastName: string | null;
+};
+
+function readSenateFile(xml: string): { lists: string[]; seats: SenateSeatRead[] } {
   const root = record(record(parseXml(xml))['committee_membership']);
   if (!('committees' in root)) {
     throw new CongressCommitteesFormatError('a Senate membership file has no committee');
   }
   const lists: string[] = [];
-  const seats: SenateSeat[] = [];
+  const seats: SenateSeatRead[] = [];
   const read = (block: Record<string, unknown>): void => {
     const thomasId = senateThomasId(str(block['committee_code']));
     if (thomasId === null) {
@@ -393,11 +410,14 @@ function readSenateFile(xml: string): { lists: string[]; seats: SenateSeat[] } {
       const member = record(rawMember);
       const bioguide = str(member['bioguide_id']) ?? str(member['bioguide']);
       const lisId = str(member['lis_member_id']);
+      const state = str(member['state']);
       seats.push({
         thomasId,
         bioguide: bioguide !== null && BIOGUIDE.test(bioguide) ? bioguide : null,
         lisId: lisId !== null && LIS.test(lisId) ? lisId : null,
         position: str(member['position']),
+        state: state !== null && STATE.test(state) ? state : null,
+        lastName: str(record(member['name'])['last']),
       });
     }
   };
@@ -476,11 +496,26 @@ async function datasetText(
   return new TextDecoder('utf-8').decode(bytes);
 }
 
-/** The Senate's `lis_id` to bioguide ids, from the run's legislators file (08's CSV). */
-async function bioguideByLis(ctx: RunContext): Promise<ReadonlyMap<string, string>> {
-  const { text } = await loadLegislators(ctx);
-  const out = new Map<string, string>();
-  let columns: { bioguide: number; lis: number } | null = null;
+/** The current senators of congress-legislators, by `lis_id` and by state and last name. */
+export type SenatorIndex = {
+  readonly byLis: ReadonlyMap<string, string>;
+  /** `<state>|<last name>` to the bioguide id of every current senator with that key. */
+  readonly byStateLast: ReadonlyMap<string, readonly string[]>;
+};
+
+function nameKey(state: string, lastName: string): string {
+  return `${state}|${lastName.normalize('NFC').trim()}`;
+}
+
+/**
+ * The index of the legislators file (08's CSV): every member's `lis_id`, and every current
+ * senator (`type` `sen`) by state and last name. A column the file lacks leaves its map empty.
+ */
+export async function senatorIndex(text: string): Promise<SenatorIndex> {
+  const byLis = new Map<string, string>();
+  const byStateLast = new Map<string, string[]>();
+  let columns: { bioguide: number; lis: number; type: number; state: number; last: number } | null =
+    null;
   for await (const { record: row } of readDelimited(Readable.from([Buffer.from(text, 'utf8')]), {
     delimiter: ',',
     header: true,
@@ -488,22 +523,79 @@ async function bioguideByLis(ctx: RunContext): Promise<ReadonlyMap<string, strin
   })) {
     if (columns === null) {
       const header = row.map((name) => name.trim());
-      columns = { bioguide: header.indexOf('bioguide_id'), lis: header.indexOf('lis_id') };
-      if (columns.bioguide < 0 || columns.lis < 0) return out;
+      columns = {
+        bioguide: header.indexOf('bioguide_id'),
+        lis: header.indexOf('lis_id'),
+        type: header.indexOf('type'),
+        state: header.indexOf('state'),
+        last: header.indexOf('last_name'),
+      };
+      if (columns.bioguide < 0) break;
       continue;
     }
-    const bioguide = (row[columns.bioguide] ?? '').trim();
-    const lis = (row[columns.lis] ?? '').trim();
-    if (BIOGUIDE.test(bioguide) && LIS.test(lis)) out.set(lis, bioguide);
+    const cell = (index: number): string => (index < 0 ? '' : (row[index] ?? '').trim());
+    const bioguide = cell(columns.bioguide);
+    if (!BIOGUIDE.test(bioguide)) continue;
+    const lis = cell(columns.lis);
+    if (LIS.test(lis)) byLis.set(lis, bioguide);
+    const state = cell(columns.state);
+    const last = cell(columns.last);
+    if (cell(columns.type) === 'sen' && STATE.test(state) && last !== '') {
+      const key = nameKey(state, last);
+      byStateLast.set(key, [...(byStateLast.get(key) ?? []), bioguide]);
+    }
   }
-  return out;
+  return { byLis, byStateLast };
+}
+
+/**
+ * The bioguide id of a Senate member the file names by state and last name only: an exact key
+ * match against the current senators, given only when exactly one current senator of that state
+ * has that last name. Otherwise null, and the seat stays unmatched and counted (D-944: never
+ * matched by similarity).
+ */
+export function matchSenator(
+  index: SenatorIndex,
+  state: string | null,
+  lastName: string | null,
+): string | null {
+  if (state === null || lastName === null) return null;
+  const found = index.byStateLast.get(nameKey(state, lastName)) ?? [];
+  return found.length === 1 ? (found[0] ?? null) : null;
+}
+
+/**
+ * A Senate seat's bioguide id: its own, else the one congress-legislators maps its
+ * `lis_member_id` to, else the exact state and last name match of matchSenator.
+ */
+export function resolveSenateSeat(seat: SenateSeatRead, index: SenatorIndex): SenateSeat {
+  if (seat.bioguide !== null) return seatOnly(seat);
+  const byLis = seat.lisId === null ? undefined : index.byLis.get(seat.lisId);
+  return {
+    ...seatOnly(seat),
+    bioguide: byLis ?? matchSenator(index, seat.state, seat.lastName),
+  };
+}
+
+/**
+ * The current senators of the run's legislators file; with the file unavailable, an empty index,
+ * so the Senate seats stay unmatched and counted and the run goes on.
+ */
+async function senatorsOf(ctx: RunContext): Promise<SenatorIndex> {
+  try {
+    return await senatorIndex((await loadLegislators(ctx)).text);
+  } catch (error) {
+    if (!(error instanceof DatasetUnavailableError)) throw error;
+    ctx.log.warn('committees.senators_unavailable', { reason: error.reason });
+    return { byLis: new Map(), byStateLast: new Map() };
+  }
 }
 
 /**
  * The Senate's files of every Senate committee, one request each (class `adapter`). A committee
  * whose file the host answers with a page is `missing`; any other failure is a refusal of the host
- * and the Senate is not used at all in this run. A member who carries only a `lis_member_id` is
- * given the bioguide id congress-legislators maps it to.
+ * and the Senate is not used at all in this run. A member who carries no bioguide id is given
+ * the one resolveSenateSeat finds; a member it finds none for keeps a null bioguide id.
  */
 async function loadSenate(
   ctx: RunContext,
@@ -511,7 +603,7 @@ async function loadSenate(
 ): Promise<SenateMembership | { refused: string }> {
   const lists: string[] = [];
   const missing: string[] = [];
-  const seats: SenateSeat[] = [];
+  const seats: SenateSeatRead[] = [];
   const senate = committees
     .filter((c) => c.type === 'senate' && c.parentThomasId === null)
     .map((c) => c.thomasId)
@@ -541,14 +633,14 @@ async function loadSenate(
     lists.push(...file.lists);
     seats.push(...file.seats);
   }
-  let byLis: ReadonlyMap<string, string> | null = null;
+  let index: SenatorIndex | null = null;
   const resolved: SenateSeat[] = [];
   for (const seat of seats) {
-    if (seat.bioguide === null && seat.lisId !== null) {
-      byLis ??= await bioguideByLis(ctx);
-      resolved.push({ ...seat, bioguide: byLis.get(seat.lisId) ?? null });
+    if (seat.bioguide === null) {
+      index ??= await senatorsOf(ctx);
+      resolved.push(resolveSenateSeat(seat, index));
     } else {
-      resolved.push(seat);
+      resolved.push(seatOnly(seat));
     }
   }
   return { lists: [...new Set(lists)].sort(byteOrder), missing, seats: resolved };

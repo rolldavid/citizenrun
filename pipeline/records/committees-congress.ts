@@ -19,7 +19,7 @@ import type {
 } from '../sources/congress-committees.ts';
 import { normaliseRole } from '../sources/congress-committees.ts';
 
-/** One row of B-legislative_committees. */
+/** One row of B-record_committees. */
 export type CongressCommitteeRow = {
   readonly source_key: string;
   readonly scope: 'US';
@@ -80,7 +80,7 @@ export type CongressCommitteeReport = {
     readonly answer: 'ok' | 'refused';
     readonly lists: number;
     readonly missing_files: number;
-    /** Senate seats whose member the file names by no bioguide id or mapped lis id. */
+    /** Senate seats whose member no bioguide id, mapped lis id or single state and last name match names. */
     readonly unmatched: number;
   };
 };
