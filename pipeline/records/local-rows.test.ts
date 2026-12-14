@@ -46,17 +46,20 @@ function fixtureRows(
   });
 }
 
+// The saved clients' replies and the main body id each one's head reads.
+const SAVED_CITIES = {
+  seattle: { replies: seattleReplies, mainBody: '138' },
+  a2gov: { replies: a2govReplies, mainBody: '1' },
+  emeryville: { replies: emeryvilleReplies, mainBody: '1' },
+} as const;
+
 async function savedCity(
   slug: 'seattle' | 'a2gov' | 'emeryville',
 ): Promise<{ run: ClientRun; rows: LocalBodyRows }> {
-  const replies =
-    slug === 'seattle'
-      ? await seattleReplies()
-      : slug === 'a2gov'
-        ? await a2govReplies()
-        : await emeryvilleReplies();
+  const saved = SAVED_CITIES[slug];
+  const replies = await saved.replies();
   const { ctx } = harness(fromReplies(replies));
-  const mainBody = slug === 'seattle' ? '138' : '1';
+  const mainBody = saved.mainBody;
   const input = clientInput(slug, {
     state: {
       main_body_id: mainBody,
