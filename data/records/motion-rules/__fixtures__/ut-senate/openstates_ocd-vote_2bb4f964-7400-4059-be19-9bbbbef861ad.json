@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2026-06-17 00:04:46.860927+00",
+      "2026-06-17 00:04:46.860953+00",
+      "{}",
+      "ocd-vote/2bb4f964-7400-4059-be19-9bbbbef861ad",
+      "176-S",
+      "Senate/ failed",
+      "{passage}",
+      "2026-02-03T21:49:13+00:00",
+      "fail",
+      "ocd-bill/372eacd4-e309-4b69-97d0-6532f6c47d15",
+      null,
+      "b2ef8233-caff-4596-b5d6-e2f6fe538bea",
+      "ocd-organization/98cb21d7-f3ae-416b-93e7-df3da962aff9",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "63afc0ac-c101-4a48-a04f-36f4617f585e",
+        "yes",
+        "10",
+        "ocd-vote/2bb4f964-7400-4059-be19-9bbbbef861ad"
+      ],
+      [
+        "1d439173-0351-41e6-a7c9-29a0d1ddac0f",
+        "no",
+        "16",
+        "ocd-vote/2bb4f964-7400-4059-be19-9bbbbef861ad"
+      ],
+      [
+        "26170f53-13f9-4585-a389-2d4abbd653b8",
+        "other",
+        "3",
+        "ocd-vote/2bb4f964-7400-4059-be19-9bbbbef861ad"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2025-12-30 21:07:06.50688+00",
+      "2026-10-27 13:50:11.667967+00",
+      "{}",
+      "ocd-bill/372eacd4-e309-4b69-97d0-6532f6c47d15",
+      "SB 53",
+      "Public Land Management Advisory Board Amendments",
+      "{bill}",
+      "{\"Natural Resources\",\"Public Lands\",\"State Lands\"}",
+      "ocd-organization/98cb21d7-f3ae-416b-93e7-df3da962aff9",
+      "b2ef8233-caff-4596-b5d6-e2f6fe538bea",
+      "2025-12-29T19:43:41+00:00",
+      "2026-03-07T06:59:59+00:00",
+      "Senate/ filed",
+      null,
+      "[{\"url\": null, \"expires\": null, \"citation\": \"63L-9-104\", \"effective\": null, \"publication\": \"Utah Code\", \"citation_type\": \"proposed\"}]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "831e87ab-87f8-4947-93e0-66e5313731fb",
+        "Introduced",
+        "",
+        "ocd-bill/372eacd4-e309-4b69-97d0-6532f6c47d15",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,138 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-03-03 12:39:09.514494+00",
+      "2023-04-10 20:46:39.364873+00",
+      "{}",
+      "ocd-vote/46836c81-c4c8-4941-bd24-7e7432a2236d",
+      "53",
+      "Senate Conference Committee - Final Passage",
+      "{passage}",
+      "2023-03-02",
+      "pass",
+      "ocd-bill/ddc81155-af53-4311-b65c-bafff6590ae2",
+      null,
+      "ac859f40-840f-4d9e-a27e-56b652fa14c0",
+      "ocd-organization/c7625e7e-dc12-49cf-aa73-fa96c5bf4b11",
+      "0",
+      null
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "eece17d7-f524-4467-89ff-5df24c527a34",
+        "yes",
+        "22",
+        "ocd-vote/46836c81-c4c8-4941-bd24-7e7432a2236d"
+      ],
+      [
+        "bc3316db-0a07-4867-a851-4434e8005359",
+        "no",
+        "6",
+        "ocd-vote/46836c81-c4c8-4941-bd24-7e7432a2236d"
+      ],
+      [
+        "451643b2-0bce-490a-aa6b-660cc0dc5935",
+        "other",
+        "1",
+        "ocd-vote/46836c81-c4c8-4941-bd24-7e7432a2236d"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2022-12-21 08:04:16.366693+00",
+      "2023-04-10 20:44:52.629398+00",
+      "{}",
+      "ocd-bill/ddc81155-af53-4311-b65c-bafff6590ae2",
+      "HB 54",
+      "H.B. 54 Tax Revisions",
+      "{bill}",
+      "{\"Corporate Tax\",Food,\"Income Tax\",\"Individual Income Tax\",\"Revenue and Taxation\",\"Sales and Use Tax\",\"Tax Credits\"}",
+      "ocd-organization/c7625e7e-dc12-49cf-aa73-fa96c5bf4b11",
+      "ac859f40-840f-4d9e-a27e-56b652fa14c0",
+      "2022-12-20",
+      "2023-03-22",
+      "Governor Signed",
+      "2023-03-03",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "f8690872-8c61-4590-a106-210e614d3d9a",
+        "Introduced",
+        "",
+        "ocd-bill/ddc81155-af53-4311-b65c-bafff6590ae2",
+        "{}",
+        ""
+      ],
+      [
+        "f282b8ed-8be0-4e6a-b82b-003d8125ac74",
+        "Enrolled",
+        "",
+        "ocd-bill/ddc81155-af53-4311-b65c-bafff6590ae2",
+        "{}",
+        ""
+      ],
+      [
+        "193b3667-947f-40cc-81fc-b746c0afc955",
+        "Conference Committee Report 1",
+        "",
+        "ocd-bill/ddc81155-af53-4311-b65c-bafff6590ae2",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}
