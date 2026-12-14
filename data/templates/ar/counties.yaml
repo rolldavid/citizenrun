@@ -1,0 +1,2649 @@
+schema_version: 1
+state: 'AR'
+county_pay: 'local'
+calendar_pages:
+  - url: 'https://pulaskiclerkar.gov/departments/elections/'
+    scope: 'county'
+    notes: 'Pulaski County Circuit and County Clerk: elections, with candidate filing for county, township and school offices'
+  - url: 'https://www.sebastiancountyar.gov/Departments/County-Clerk/Election-Info'
+    scope: 'county'
+    notes: 'Sebastian County: election details'
+  - url: 'https://www.votefaulknerar.gov/upcoming-elections/'
+    scope: 'county'
+    notes: 'Faulkner County Election Commission: upcoming elections'
+county_sets:
+  - id: 'pa-district-1'
+    name: 'First Judicial District'
+    counties:
+      - '05037'
+      - '05077'
+      - '05095'
+      - '05107'
+      - '05123'
+      - '05147'
+    source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+    quote: 'First Judicial District Cross, Lee, Monroe, Phillips, St. Francis, and Woodruff'
+    citation: 'Ark. Const. amend. 80, § 20; judicial districts (State Board of Election Commissioners, Running for Public Office (2026 Edition), district composition)'
+  - id: 'pa-district-2'
+    name: 'Second Judicial District'
+    counties:
+      - '05021'
+      - '05031'
+      - '05035'
+      - '05055'
+      - '05093'
+      - '05111'
+    source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+    quote: 'Second Judicial District Clay, Craighead, Crittenden, Greene, Mississippi, and Poinsett'
+    citation: 'Ark. Const. amend. 80, § 20; judicial districts (State Board of Election Commissioners, Running for Public Office (2026 Edition), district composition)'
+  - id: 'pa-district-3'
+    name: 'Third Judicial District'
+    counties:
+      - '05067'
+      - '05075'
+      - '05121'
+      - '05135'
+    source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+    quote: 'Third Judicial District Jackson, Lawrence, Randolph, and Sharp'
+    citation: 'Ark. Const. amend. 80, § 20; judicial districts (State Board of Election Commissioners, Running for Public Office (2026 Edition), district composition)'
+  - id: 'pa-district-4'
+    name: 'Fourth Judicial District'
+    counties:
+      - '05087'
+      - '05143'
+    source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+    quote: 'Fourth Judicial District Madison and Washington'
+    citation: 'Ark. Const. amend. 80, § 20; judicial districts (State Board of Election Commissioners, Running for Public Office (2026 Edition), district composition)'
+  - id: 'pa-district-5'
+    name: 'Fifth Judicial District'
+    counties:
+      - '05047'
+      - '05071'
+      - '05115'
+    source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+    quote: 'Fifth Judicial District Franklin, Johnson, and Pope'
+    citation: 'Ark. Const. amend. 80, § 20; judicial districts (State Board of Election Commissioners, Running for Public Office (2026 Edition), district composition)'
+  - id: 'pa-district-6'
+    name: 'Sixth Judicial District'
+    counties:
+      - '05105'
+      - '05119'
+    source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+    quote: 'Sixth Judicial District Perry and Pulaski'
+    citation: 'Ark. Const. amend. 80, § 20; judicial districts (State Board of Election Commissioners, Running for Public Office (2026 Edition), district composition)'
+  - id: 'pa-district-7'
+    name: 'Seventh Judicial District'
+    counties:
+      - '05053'
+      - '05059'
+    source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+    quote: 'Seventh Judicial District Grant and Hot Spring'
+    citation: 'Ark. Const. amend. 80, § 20; judicial districts (State Board of Election Commissioners, Running for Public Office (2026 Edition), district composition)'
+  - id: 'pa-district-8-north'
+    name: 'Eighth Judicial District-North'
+    counties:
+      - '05057'
+      - '05099'
+    source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+    quote: 'Eighth Judicial District-North Hempstead and Nevada'
+    citation: 'Ark. Const. amend. 80, § 20; judicial districts (State Board of Election Commissioners, Running for Public Office (2026 Edition), district composition)'
+  - id: 'pa-district-8-south'
+    name: 'Eighth Judicial District-South'
+    counties:
+      - '05073'
+      - '05091'
+    source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+    quote: 'Eighth Judicial District-South Lafayette and Miller'
+    citation: 'Ark. Const. amend. 80, § 20; judicial districts (State Board of Election Commissioners, Running for Public Office (2026 Edition), district composition)'
+  - id: 'pa-district-9-east'
+    name: 'Ninth Judicial District-East'
+    counties:
+      - '05019'
+    source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+    quote: 'Ninth Judicial District-East Clark'
+    citation: 'Ark. Const. amend. 80, § 20; judicial districts (State Board of Election Commissioners, Running for Public Office (2026 Edition), district composition)'
+  - id: 'pa-district-9-west'
+    name: 'Ninth Judicial District-West'
+    counties:
+      - '05061'
+      - '05081'
+      - '05109'
+      - '05133'
+    source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+    quote: 'Ninth Judicial District-West Howard, Little River, Pike, and Sevier'
+    citation: 'Ark. Const. amend. 80, § 20; judicial districts (State Board of Election Commissioners, Running for Public Office (2026 Edition), district composition)'
+  - id: 'pa-district-10'
+    name: 'Tenth Judicial District'
+    counties:
+      - '05003'
+      - '05011'
+      - '05017'
+      - '05041'
+      - '05043'
+    source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+    quote: 'Tenth Judicial District Ashley, Bradley, Chicot, Desha, and Drew'
+    citation: 'Ark. Const. amend. 80, § 20; judicial districts (State Board of Election Commissioners, Running for Public Office (2026 Edition), district composition)'
+  - id: 'pa-district-11-east'
+    name: 'Eleventh Judicial District-East'
+    counties:
+      - '05001'
+    source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+    quote: 'Eleventh Judicial District-East Arkansas'
+    citation: 'Ark. Const. amend. 80, § 20; judicial districts (State Board of Election Commissioners, Running for Public Office (2026 Edition), district composition)'
+  - id: 'pa-district-11-west'
+    name: 'Eleventh Judicial District-West'
+    counties:
+      - '05069'
+      - '05079'
+    source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+    quote: 'Eleventh Judicial District-West Jefferson and Lincoln'
+    citation: 'Ark. Const. amend. 80, § 20; judicial districts (State Board of Election Commissioners, Running for Public Office (2026 Edition), district composition)'
+  - id: 'pa-district-12'
+    name: 'Twelfth Judicial District'
+    counties:
+      - '05131'
+    source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+    quote: 'Twelfth Judicial District Sebastian'
+    citation: 'Ark. Const. amend. 80, § 20; judicial districts (State Board of Election Commissioners, Running for Public Office (2026 Edition), district composition)'
+  - id: 'pa-district-13'
+    name: 'Thirteenth Judicial District'
+    counties:
+      - '05013'
+      - '05025'
+      - '05027'
+      - '05039'
+      - '05103'
+      - '05139'
+    source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+    quote: 'Thirteenth Judicial District Calhoun, Cleveland, Columbia, Dallas, Ouachita, and Union'
+    citation: 'Ark. Const. amend. 80, § 20; judicial districts (State Board of Election Commissioners, Running for Public Office (2026 Edition), district composition)'
+  - id: 'pa-district-14'
+    name: 'Fourteenth Judicial District'
+    counties:
+      - '05005'
+      - '05009'
+      - '05089'
+      - '05101'
+    source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+    quote: 'Fourteenth Judicial District Baxter, Boone, Marion, and Newton'
+    citation: 'Ark. Const. amend. 80, § 20; judicial districts (State Board of Election Commissioners, Running for Public Office (2026 Edition), district composition)'
+  - id: 'pa-district-15'
+    name: 'Fifteenth Judicial District'
+    counties:
+      - '05029'
+      - '05083'
+      - '05127'
+      - '05149'
+    source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+    quote: 'Fifteenth Judicial District Conway, Logan, Scott, and Yell'
+    citation: 'Ark. Const. amend. 80, § 20; judicial districts (State Board of Election Commissioners, Running for Public Office (2026 Edition), district composition)'
+  - id: 'pa-district-16'
+    name: 'Sixteenth Judicial District'
+    counties:
+      - '05023'
+      - '05049'
+      - '05063'
+      - '05065'
+      - '05137'
+    source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+    quote: 'Sixteenth Judicial District Cleburne, Fulton, Independence, Izard, and Stone'
+    citation: 'Ark. Const. amend. 80, § 20; judicial districts (State Board of Election Commissioners, Running for Public Office (2026 Edition), district composition)'
+  - id: 'pa-district-17'
+    name: 'Seventeenth Judicial District'
+    counties:
+      - '05117'
+      - '05145'
+    source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+    quote: 'Seventeenth Judicial District Prairie and White'
+    citation: 'Ark. Const. amend. 80, § 20; judicial districts (State Board of Election Commissioners, Running for Public Office (2026 Edition), district composition)'
+  - id: 'pa-district-18-east'
+    name: 'Eighteenth Judicial District-East'
+    counties:
+      - '05051'
+    source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+    quote: 'Eighteenth Judicial District-East Garland'
+    citation: 'Ark. Const. amend. 80, § 20; judicial districts (State Board of Election Commissioners, Running for Public Office (2026 Edition), district composition)'
+  - id: 'pa-district-18-west'
+    name: 'Eighteenth Judicial District-West'
+    counties:
+      - '05097'
+      - '05113'
+    source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+    quote: 'Eighteenth Judicial District-West Montgomery and Polk'
+    citation: 'Ark. Const. amend. 80, § 20; judicial districts (State Board of Election Commissioners, Running for Public Office (2026 Edition), district composition)'
+  - id: 'pa-district-19-east'
+    name: 'Nineteenth Judicial District-East'
+    counties:
+      - '05015'
+    source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+    quote: 'Nineteenth Judicial District-East Carroll'
+    citation: 'Ark. Const. amend. 80, § 20; judicial districts (State Board of Election Commissioners, Running for Public Office (2026 Edition), district composition)'
+  - id: 'pa-district-19-west'
+    name: 'Nineteenth Judicial District-West'
+    counties:
+      - '05007'
+    source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+    quote: 'Nineteenth Judicial District-West Benton'
+    citation: 'Ark. Const. amend. 80, § 20; judicial districts (State Board of Election Commissioners, Running for Public Office (2026 Edition), district composition)'
+  - id: 'pa-district-20'
+    name: 'Twentieth Judicial District'
+    counties:
+      - '05045'
+      - '05129'
+      - '05141'
+    source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+    quote: 'Twentieth Judicial District Faulkner, Searcy, and Van Buren'
+    citation: 'Ark. Const. amend. 80, § 20; judicial districts (State Board of Election Commissioners, Running for Public Office (2026 Edition), district composition)'
+  - id: 'pa-district-21'
+    name: 'Twenty-first Judicial District'
+    counties:
+      - '05033'
+    source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+    quote: 'Twenty-first Judicial District Crawford'
+    citation: 'Ark. Const. amend. 80, § 20; judicial districts (State Board of Election Commissioners, Running for Public Office (2026 Edition), district composition)'
+  - id: 'pa-district-22'
+    name: 'Twenty-second Judicial District'
+    counties:
+      - '05125'
+    source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+    quote: 'Twenty-second Judicial District Saline'
+    citation: 'Ark. Const. amend. 80, § 20; judicial districts (State Board of Election Commissioners, Running for Public Office (2026 Edition), district composition)'
+  - id: 'pa-district-23'
+    name: 'Twenty-third Judicial District'
+    counties:
+      - '05085'
+    source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+    quote: 'Twenty-third Judicial District Lonoke'
+    citation: 'Ark. Const. amend. 80, § 20; judicial districts (State Board of Election Commissioners, Running for Public Office (2026 Edition), district composition)'
+government_types:
+  - key: 'county'
+    kind: 'county'
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'County Offices: Sheriff, Circuit Clerk, County Clerk, Assessor, Coroner, Treasurer, Tax Collector – Four-year term of office Article 7, §§ 19, 46; Amendment 95'
+      citation: 'Ark. Const. art. 7, §§ 19, 46; Amendment 95 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+    offices:
+      - key: 'county-judge'
+        office_type: 'county-executive'
+        applies_to: null
+        title: '{jurisdiction} Judge'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+            quote: 'County Judge: [Article 7, §29; Article 19, §4; A.C.A. §§14-14-1301, Amendment 95] Four year term of office'
+            citation: 'Ark. Const. art. 7, § 29; Amendment 95; Ark. Code § 14-14-1301 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+          quote: 'County Judge: [Article 7, §29; Article 19, §4; A.C.A. §§14-14-1301, Amendment 95] Four year term of office'
+          citation: 'Ark. Const. art. 7, § 29; Amendment 95; Ark. Code § 14-14-1301 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2026
+        term_years:
+          value: 4
+          source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+          quote: 'County Judge: [Article 7, §29; Article 19, §4; A.C.A. §§14-14-1301, Amendment 95] Four year term of office'
+          citation: 'Ark. Const. art. 7, § 29; Amendment 95; Ark. Code § 14-14-1301 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+        term_limit_terms: null
+        schedule: 'ar_county_partisan'
+        track_set: 'ar_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+          quote: 'County, Municipalities with Partisan Elections, and Township Offices: Must file a signed affidavit of eligibility with the secretary of the county committee of the political party stating that the candidate is eligible to serve in the office he or she seeks.'
+          citation: 'Ark. Code §§ 7-7-203, 7-7-301 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of Arkansas for 2 years before the election and of the county'
+            source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+            quote: 'Must be an Arkansas resident two (2) years before election Must be a resident of the county at time of election and during term of office'
+            citation: 'Ark. Const. art. 7, § 29; Ark. Code § 14-14-1301 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+          - kind: 'min_age'
+            value: '25'
+            source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+            quote: 'Must be a resident of the county at time of election and during term of office Must be a minimum of twenty-five (25) years of age'
+            citation: 'Ark. Const. art. 7, § 29; Ark. Code § 14-14-1301 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'sheriff'
+        office_type: 'sheriff'
+        applies_to: null
+        title: '{jurisdiction} Sheriff'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+            quote: 'County Offices: Sheriff, Circuit Clerk, County Clerk, Assessor, Coroner, Treasurer, Tax Collector – Four-year term of office Article 7, §§ 19, 46; Amendment 95'
+            citation: 'Ark. Const. art. 7, §§ 19, 46; Amendment 95 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+          quote: 'County Offices: Sheriff, Circuit Clerk, County Clerk, Assessor, Coroner, Treasurer, Tax Collector – Four-year term of office Article 7, §§ 19, 46; Amendment 95'
+          citation: 'Ark. Const. art. 7, §§ 19, 46; Amendment 95 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2026
+        term_years:
+          value: 4
+          source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+          quote: 'County Offices: Sheriff, Circuit Clerk, County Clerk, Assessor, Coroner, Treasurer, Tax Collector – Four-year term of office Article 7, §§ 19, 46; Amendment 95'
+          citation: 'Ark. Const. art. 7, §§ 19, 46; Amendment 95 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+        term_limit_terms: null
+        schedule: 'ar_county_partisan'
+        track_set: 'ar_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+          quote: 'County, Municipalities with Partisan Elections, and Township Offices: Must file a signed affidavit of eligibility with the secretary of the county committee of the political party stating that the candidate is eligible to serve in the office he or she seeks.'
+          citation: 'Ark. Code §§ 7-7-203, 7-7-301 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county'
+            source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+            quote: 'Must reside within their respective township, justice of the peace district, or county to be represented Article 19, §4; A.C.A. §14-14-1306'
+            citation: 'Ark. Const. art. 19, § 4; Ark. Code § 14-14-1306 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+          - kind: 'min_age'
+            value: '18'
+            source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+            quote: 'county to be represented Article 19, §4; A.C.A. §14-14-1306 Must be a minimum of eighteen (18) years of age Article 3, §1'
+            citation: 'Ark. Const. art. 3, § 1 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'circuit-clerk'
+        office_type: 'county-row-other'
+        applies_to: null
+        title: '{jurisdiction} Circuit Clerk'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+            quote: 'County Offices: Sheriff, Circuit Clerk, County Clerk, Assessor, Coroner, Treasurer, Tax Collector – Four-year term of office Article 7, §§ 19, 46; Amendment 95'
+            citation: 'Ark. Const. art. 7, §§ 19, 46; Amendment 95 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+          quote: 'County Offices: Sheriff, Circuit Clerk, County Clerk, Assessor, Coroner, Treasurer, Tax Collector – Four-year term of office Article 7, §§ 19, 46; Amendment 95'
+          citation: 'Ark. Const. art. 7, §§ 19, 46; Amendment 95 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2026
+        term_years:
+          value: 4
+          source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+          quote: 'County Offices: Sheriff, Circuit Clerk, County Clerk, Assessor, Coroner, Treasurer, Tax Collector – Four-year term of office Article 7, §§ 19, 46; Amendment 95'
+          citation: 'Ark. Const. art. 7, §§ 19, 46; Amendment 95 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+        term_limit_terms: null
+        schedule: 'ar_county_partisan'
+        track_set: 'ar_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+          quote: 'County, Municipalities with Partisan Elections, and Township Offices: Must file a signed affidavit of eligibility with the secretary of the county committee of the political party stating that the candidate is eligible to serve in the office he or she seeks.'
+          citation: 'Ark. Code §§ 7-7-203, 7-7-301 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county'
+            source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+            quote: 'Must reside within their respective township, justice of the peace district, or county to be represented Article 19, §4; A.C.A. §14-14-1306'
+            citation: 'Ark. Const. art. 19, § 4; Ark. Code § 14-14-1306 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+          - kind: 'min_age'
+            value: '18'
+            source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+            quote: 'county to be represented Article 19, §4; A.C.A. §14-14-1306 Must be a minimum of eighteen (18) years of age Article 3, §1'
+            citation: 'Ark. Const. art. 3, § 1 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'assessor'
+        office_type: 'county-assessor'
+        applies_to: null
+        title: '{jurisdiction} Assessor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+            quote: 'County Offices: Sheriff, Circuit Clerk, County Clerk, Assessor, Coroner, Treasurer, Tax Collector – Four-year term of office Article 7, §§ 19, 46; Amendment 95'
+            citation: 'Ark. Const. art. 7, §§ 19, 46; Amendment 95 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+          quote: 'County Offices: Sheriff, Circuit Clerk, County Clerk, Assessor, Coroner, Treasurer, Tax Collector – Four-year term of office Article 7, §§ 19, 46; Amendment 95'
+          citation: 'Ark. Const. art. 7, §§ 19, 46; Amendment 95 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2026
+        term_years:
+          value: 4
+          source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+          quote: 'County Offices: Sheriff, Circuit Clerk, County Clerk, Assessor, Coroner, Treasurer, Tax Collector – Four-year term of office Article 7, §§ 19, 46; Amendment 95'
+          citation: 'Ark. Const. art. 7, §§ 19, 46; Amendment 95 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+        term_limit_terms: null
+        schedule: 'ar_county_partisan'
+        track_set: 'ar_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+          quote: 'County, Municipalities with Partisan Elections, and Township Offices: Must file a signed affidavit of eligibility with the secretary of the county committee of the political party stating that the candidate is eligible to serve in the office he or she seeks.'
+          citation: 'Ark. Code §§ 7-7-203, 7-7-301 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county'
+            source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+            quote: 'Must reside within their respective township, justice of the peace district, or county to be represented Article 19, §4; A.C.A. §14-14-1306'
+            citation: 'Ark. Const. art. 19, § 4; Ark. Code § 14-14-1306 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+          - kind: 'min_age'
+            value: '18'
+            source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+            quote: 'county to be represented Article 19, §4; A.C.A. §14-14-1306 Must be a minimum of eighteen (18) years of age Article 3, §1'
+            citation: 'Ark. Const. art. 3, § 1 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'coroner'
+        office_type: 'county-row-other'
+        applies_to: null
+        title: '{jurisdiction} Coroner'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+            quote: 'County Offices: Sheriff, Circuit Clerk, County Clerk, Assessor, Coroner, Treasurer, Tax Collector – Four-year term of office Article 7, §§ 19, 46; Amendment 95'
+            citation: 'Ark. Const. art. 7, §§ 19, 46; Amendment 95 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+          quote: 'County Offices: Sheriff, Circuit Clerk, County Clerk, Assessor, Coroner, Treasurer, Tax Collector – Four-year term of office Article 7, §§ 19, 46; Amendment 95'
+          citation: 'Ark. Const. art. 7, §§ 19, 46; Amendment 95 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2026
+        term_years:
+          value: 4
+          source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+          quote: 'County Offices: Sheriff, Circuit Clerk, County Clerk, Assessor, Coroner, Treasurer, Tax Collector – Four-year term of office Article 7, §§ 19, 46; Amendment 95'
+          citation: 'Ark. Const. art. 7, §§ 19, 46; Amendment 95 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+        term_limit_terms: null
+        schedule: 'ar_county_partisan'
+        track_set: 'ar_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+          quote: 'County, Municipalities with Partisan Elections, and Township Offices: Must file a signed affidavit of eligibility with the secretary of the county committee of the political party stating that the candidate is eligible to serve in the office he or she seeks.'
+          citation: 'Ark. Code §§ 7-7-203, 7-7-301 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county'
+            source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+            quote: 'Must reside within their respective township, justice of the peace district, or county to be represented Article 19, §4; A.C.A. §14-14-1306'
+            citation: 'Ark. Const. art. 19, § 4; Ark. Code § 14-14-1306 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+          - kind: 'min_age'
+            value: '18'
+            source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+            quote: 'county to be represented Article 19, §4; A.C.A. §14-14-1306 Must be a minimum of eighteen (18) years of age Article 3, §1'
+            citation: 'Ark. Const. art. 3, § 1 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'treasurer'
+        office_type: 'county-treasurer'
+        applies_to: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+            quote: 'County Offices: Sheriff, Circuit Clerk, County Clerk, Assessor, Coroner, Treasurer, Tax Collector – Four-year term of office Article 7, §§ 19, 46; Amendment 95'
+            citation: 'Ark. Const. art. 7, §§ 19, 46; Amendment 95 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+          quote: 'County Offices: Sheriff, Circuit Clerk, County Clerk, Assessor, Coroner, Treasurer, Tax Collector – Four-year term of office Article 7, §§ 19, 46; Amendment 95'
+          citation: 'Ark. Const. art. 7, §§ 19, 46; Amendment 95 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2026
+        term_years:
+          value: 4
+          source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+          quote: 'County Offices: Sheriff, Circuit Clerk, County Clerk, Assessor, Coroner, Treasurer, Tax Collector – Four-year term of office Article 7, §§ 19, 46; Amendment 95'
+          citation: 'Ark. Const. art. 7, §§ 19, 46; Amendment 95 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+        term_limit_terms: null
+        schedule: 'ar_county_partisan'
+        track_set: 'ar_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+          quote: 'County, Municipalities with Partisan Elections, and Township Offices: Must file a signed affidavit of eligibility with the secretary of the county committee of the political party stating that the candidate is eligible to serve in the office he or she seeks.'
+          citation: 'Ark. Code §§ 7-7-203, 7-7-301 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county'
+            source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+            quote: 'Must reside within their respective township, justice of the peace district, or county to be represented Article 19, §4; A.C.A. §14-14-1306'
+            citation: 'Ark. Const. art. 19, § 4; Ark. Code § 14-14-1306 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+          - kind: 'min_age'
+            value: '18'
+            source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+            quote: 'county to be represented Article 19, §4; A.C.A. §14-14-1306 Must be a minimum of eighteen (18) years of age Article 3, §1'
+            citation: 'Ark. Const. art. 3, § 1 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'surveyor'
+        office_type: 'county-row-other'
+        applies_to: null
+        title: '{jurisdiction} Surveyor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://arkleg.state.ar.us/Home/FTPDocument?path=%2FBills%2F2015%2FPublic%2FHJR1027.pdf'
+            quote: 'Surveyor; county surveyor for the term of two four (4) years, with such'
+            citation: 'Ark. Const. art. 7, § 46, as amended by Amendment 95 (HJR 1027 of 2015)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://arkleg.state.ar.us/Home/FTPDocument?path=%2FBills%2F2015%2FPublic%2FHJR1027.pdf'
+          quote: 'Surveyor; county surveyor for the term of two four (4) years, with such'
+          citation: 'Ark. Const. art. 7, § 46, as amended by Amendment 95 (HJR 1027 of 2015)'
+        stagger:
+          - group: 'A'
+            seats: 1
+            every: 4
+            first: 2026
+        term_years:
+          value: 4
+          source_url: 'https://arkleg.state.ar.us/Home/FTPDocument?path=%2FBills%2F2015%2FPublic%2FHJR1027.pdf'
+          quote: 'Surveyor; county surveyor for the term of two four (4) years, with such'
+          citation: 'Ark. Const. art. 7, § 46, as amended by Amendment 95 (HJR 1027 of 2015)'
+        term_limit_terms: null
+        schedule: 'ar_county_partisan'
+        track_set: 'ar_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+          quote: 'County, Municipalities with Partisan Elections, and Township Offices: Must file a signed affidavit of eligibility with the secretary of the county committee of the political party stating that the candidate is eligible to serve in the office he or she seeks.'
+          citation: 'Ark. Code §§ 7-7-203, 7-7-301 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county'
+            source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+            quote: 'Must reside within their respective township, justice of the peace district, or county to be represented Article 19, §4; A.C.A. §14-14-1306'
+            citation: 'Ark. Const. art. 19, § 4; Ark. Code § 14-14-1306 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+          - kind: 'min_age'
+            value: '21'
+            source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+            quote: 'Must be over the age of twenty-one (21)'
+            citation: 'County Surveyor qualifications (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+          - kind: 'other'
+            value: 'registered as a professional surveyor by the State Board of Licensure for Professional Engineers and Professional Surveyors'
+            source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+            quote: 'Must be registered as a professional surveyor by the State Board of Licensure for Professional Engineers and Professional Surveyors'
+            citation: 'County Surveyor qualifications (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'justices-of-the-peace-15'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: null
+          population_min: 200000
+          population_max: null
+        title: '{jurisdiction} Justice of the Peace, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 15
+            source_url: 'https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Boundaries/FeatureServer/19'
+            quote: 'The number of convenient quorum court districts to be established in each county shall be determined according to the following population categories: Quorum Court Districts Population 9 0 to 19,999 11 20,000 to 49,999 13 50,000 to 199,999 15 200,000 and above'
+            citation: 'Ark. Code § 14-14-402 (Secretary of State, justice of the peace district layer)'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 15
+          source_url: 'https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Boundaries/FeatureServer/19'
+          quote: 'The number of convenient quorum court districts to be established in each county shall be determined according to the following population categories: Quorum Court Districts Population 9 0 to 19,999 11 20,000 to 49,999 13 50,000 to 199,999 15 200,000 and above'
+          citation: 'Ark. Code § 14-14-402 (Secretary of State, justice of the peace district layer)'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+          quote: 'Township Offices: Justices of the Peace, Constables – Two-year term of office Article 7, §§ 38, 47'
+          citation: 'Ark. Const. art. 7, §§ 38, 47 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+        term_limit_terms: null
+        schedule: 'ar_county_partisan'
+        track_set: 'ar_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+          quote: 'County, Municipalities with Partisan Elections, and Township Offices: Must file a signed affidavit of eligibility with the secretary of the county committee of the political party stating that the candidate is eligible to serve in the office he or she seeks.'
+          citation: 'Ark. Code §§ 7-7-203, 7-7-301 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the justice of the peace district'
+            source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+            quote: 'Must reside within their respective township, justice of the peace district, or county to be represented Article 19, §4; A.C.A. §14-14-1306'
+            citation: 'Ark. Const. art. 19, § 4; Ark. Code § 14-14-1306 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+          - kind: 'min_age'
+            value: '18'
+            source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+            quote: 'county to be represented Article 19, §4; A.C.A. §14-14-1306 Must be a minimum of eighteen (18) years of age Article 3, §1'
+            citation: 'Ark. Const. art. 3, § 1 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'justices-of-the-peace-13'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: null
+          population_min: 50000
+          population_max: 199999
+        title: '{jurisdiction} Justice of the Peace, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 13
+            source_url: 'https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Boundaries/FeatureServer/19'
+            quote: 'The number of convenient quorum court districts to be established in each county shall be determined according to the following population categories: Quorum Court Districts Population 9 0 to 19,999 11 20,000 to 49,999 13 50,000 to 199,999 15 200,000 and above'
+            citation: 'Ark. Code § 14-14-402 (Secretary of State, justice of the peace district layer)'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 13
+          source_url: 'https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Boundaries/FeatureServer/19'
+          quote: 'The number of convenient quorum court districts to be established in each county shall be determined according to the following population categories: Quorum Court Districts Population 9 0 to 19,999 11 20,000 to 49,999 13 50,000 to 199,999 15 200,000 and above'
+          citation: 'Ark. Code § 14-14-402 (Secretary of State, justice of the peace district layer)'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+          quote: 'Township Offices: Justices of the Peace, Constables – Two-year term of office Article 7, §§ 38, 47'
+          citation: 'Ark. Const. art. 7, §§ 38, 47 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+        term_limit_terms: null
+        schedule: 'ar_county_partisan'
+        track_set: 'ar_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+          quote: 'County, Municipalities with Partisan Elections, and Township Offices: Must file a signed affidavit of eligibility with the secretary of the county committee of the political party stating that the candidate is eligible to serve in the office he or she seeks.'
+          citation: 'Ark. Code §§ 7-7-203, 7-7-301 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the justice of the peace district'
+            source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+            quote: 'Must reside within their respective township, justice of the peace district, or county to be represented Article 19, §4; A.C.A. §14-14-1306'
+            citation: 'Ark. Const. art. 19, § 4; Ark. Code § 14-14-1306 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+          - kind: 'min_age'
+            value: '18'
+            source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+            quote: 'county to be represented Article 19, §4; A.C.A. §14-14-1306 Must be a minimum of eighteen (18) years of age Article 3, §1'
+            citation: 'Ark. Const. art. 3, § 1 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'justices-of-the-peace-11'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: null
+          population_min: 20000
+          population_max: 49999
+        title: '{jurisdiction} Justice of the Peace, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 11
+            source_url: 'https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Boundaries/FeatureServer/19'
+            quote: 'The number of convenient quorum court districts to be established in each county shall be determined according to the following population categories: Quorum Court Districts Population 9 0 to 19,999 11 20,000 to 49,999 13 50,000 to 199,999 15 200,000 and above'
+            citation: 'Ark. Code § 14-14-402 (Secretary of State, justice of the peace district layer)'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 11
+          source_url: 'https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Boundaries/FeatureServer/19'
+          quote: 'The number of convenient quorum court districts to be established in each county shall be determined according to the following population categories: Quorum Court Districts Population 9 0 to 19,999 11 20,000 to 49,999 13 50,000 to 199,999 15 200,000 and above'
+          citation: 'Ark. Code § 14-14-402 (Secretary of State, justice of the peace district layer)'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+          quote: 'Township Offices: Justices of the Peace, Constables – Two-year term of office Article 7, §§ 38, 47'
+          citation: 'Ark. Const. art. 7, §§ 38, 47 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+        term_limit_terms: null
+        schedule: 'ar_county_partisan'
+        track_set: 'ar_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+          quote: 'County, Municipalities with Partisan Elections, and Township Offices: Must file a signed affidavit of eligibility with the secretary of the county committee of the political party stating that the candidate is eligible to serve in the office he or she seeks.'
+          citation: 'Ark. Code §§ 7-7-203, 7-7-301 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the justice of the peace district'
+            source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+            quote: 'Must reside within their respective township, justice of the peace district, or county to be represented Article 19, §4; A.C.A. §14-14-1306'
+            citation: 'Ark. Const. art. 19, § 4; Ark. Code § 14-14-1306 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+          - kind: 'min_age'
+            value: '18'
+            source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+            quote: 'county to be represented Article 19, §4; A.C.A. §14-14-1306 Must be a minimum of eighteen (18) years of age Article 3, §1'
+            citation: 'Ark. Const. art. 3, § 1 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'justices-of-the-peace-hempstead'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Hempstead County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Justice of the Peace, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 11
+            source_url: 'https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Boundaries/FeatureServer/19/query?where=county%3D%27Hempstead%27&outFields=county%2Cfips%2Cdistrict%2Cpop2020&returnDistinctValues=true&returnGeometry=false&orderByFields=district&f=pjson'
+            quote: '"county": "Hempstead", "fips": "057", "district": "11", "pop2020": 1868.0'
+            citation: 'Ark. Code § 14-14-402; Secretary of State, justice of the peace district layer: Hempstead County districts'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 11
+          source_url: 'https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Boundaries/FeatureServer/19/query?where=county%3D%27Hempstead%27&outFields=county%2Cfips%2Cdistrict%2Cpop2020&returnDistinctValues=true&returnGeometry=false&orderByFields=district&f=pjson'
+          quote: '"county": "Hempstead", "fips": "057", "district": "11", "pop2020": 1868.0'
+          citation: 'Ark. Code § 14-14-402; Secretary of State, justice of the peace district layer: Hempstead County districts'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+          quote: 'Township Offices: Justices of the Peace, Constables – Two-year term of office Article 7, §§ 38, 47'
+          citation: 'Ark. Const. art. 7, §§ 38, 47 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+        term_limit_terms: null
+        schedule: 'ar_county_partisan'
+        track_set: 'ar_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+          quote: 'County, Municipalities with Partisan Elections, and Township Offices: Must file a signed affidavit of eligibility with the secretary of the county committee of the political party stating that the candidate is eligible to serve in the office he or she seeks.'
+          citation: 'Ark. Code §§ 7-7-203, 7-7-301 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the justice of the peace district'
+            source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+            quote: 'Must reside within their respective township, justice of the peace district, or county to be represented Article 19, §4; A.C.A. §14-14-1306'
+            citation: 'Ark. Const. art. 19, § 4; Ark. Code § 14-14-1306 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+          - kind: 'min_age'
+            value: '18'
+            source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+            quote: 'county to be represented Article 19, §4; A.C.A. §14-14-1306 Must be a minimum of eighteen (18) years of age Article 3, §1'
+            citation: 'Ark. Const. art. 3, § 1 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'justices-of-the-peace-9'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^(?!Hempstead County$)'
+          population_min: null
+          population_max: 19999
+        title: '{jurisdiction} Justice of the Peace, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 9
+            source_url: 'https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Boundaries/FeatureServer/19'
+            quote: 'The number of convenient quorum court districts to be established in each county shall be determined according to the following population categories: Quorum Court Districts Population 9 0 to 19,999 11 20,000 to 49,999 13 50,000 to 199,999 15 200,000 and above'
+            citation: 'Ark. Code § 14-14-402 (Secretary of State, justice of the peace district layer)'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 9
+          source_url: 'https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Boundaries/FeatureServer/19'
+          quote: 'The number of convenient quorum court districts to be established in each county shall be determined according to the following population categories: Quorum Court Districts Population 9 0 to 19,999 11 20,000 to 49,999 13 50,000 to 199,999 15 200,000 and above'
+          citation: 'Ark. Code § 14-14-402 (Secretary of State, justice of the peace district layer)'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+          quote: 'Township Offices: Justices of the Peace, Constables – Two-year term of office Article 7, §§ 38, 47'
+          citation: 'Ark. Const. art. 7, §§ 38, 47 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+        term_limit_terms: null
+        schedule: 'ar_county_partisan'
+        track_set: 'ar_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+          quote: 'County, Municipalities with Partisan Elections, and Township Offices: Must file a signed affidavit of eligibility with the secretary of the county committee of the political party stating that the candidate is eligible to serve in the office he or she seeks.'
+          citation: 'Ark. Code §§ 7-7-203, 7-7-301 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the justice of the peace district'
+            source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+            quote: 'Must reside within their respective township, justice of the peace district, or county to be represented Article 19, §4; A.C.A. §14-14-1306'
+            citation: 'Ark. Const. art. 19, § 4; Ark. Code § 14-14-1306 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+          - kind: 'min_age'
+            value: '18'
+            source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+            quote: 'county to be represented Article 19, §4; A.C.A. §14-14-1306 Must be a minimum of eighteen (18) years of age Article 3, §1'
+            citation: 'Ark. Const. art. 3, § 1 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+statewide:
+  - key: 'prosecuting-attorney-district-1'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'Prosecuting Attorney, First Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+      citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+      citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+    term_limit_terms: null
+    schedule: 'ar_county_prosecutor'
+    track_set: 'ar_county_prosecutor'
+    partisan:
+      value: false
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Nonpartisan Judicial Offices & Prosecuting Attorneys [A.C.A. §§7-6-102, 7-10-103]'
+      citation: 'Ark. Code §§ 7-6-102, 7-10-103 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the judicial district from which elected, at the time of election and during the term'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must reside within judicial circuit from which elected and shall reside there at time of election and during period of service Amendment 80, §20'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+      - kind: 'min_age'
+        value: '18'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a minimum of eighteen (18) years of age Amendment 51, §6; Article 3, §1'
+        citation: 'Ark. Const. amend. 51, § 6; art. 3, § 1 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+      - kind: 'other'
+        value: 'licensed attorney in Arkansas for at least four years immediately before taking office'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a licensed attorney in Arkansas for at least four (4) years immediately preceding the date of assuming office Amendment 80, §20'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+    job_restrictions: []
+    district:
+      county_union: 'pa-district-1'
+    wikidata_position: null
+    roster_url: null
+  - key: 'prosecuting-attorney-district-2'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'Prosecuting Attorney, Second Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+      citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+      citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+    term_limit_terms: null
+    schedule: 'ar_county_prosecutor'
+    track_set: 'ar_county_prosecutor'
+    partisan:
+      value: false
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Nonpartisan Judicial Offices & Prosecuting Attorneys [A.C.A. §§7-6-102, 7-10-103]'
+      citation: 'Ark. Code §§ 7-6-102, 7-10-103 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the judicial district from which elected, at the time of election and during the term'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must reside within judicial circuit from which elected and shall reside there at time of election and during period of service Amendment 80, §20'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+      - kind: 'min_age'
+        value: '18'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a minimum of eighteen (18) years of age Amendment 51, §6; Article 3, §1'
+        citation: 'Ark. Const. amend. 51, § 6; art. 3, § 1 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+      - kind: 'other'
+        value: 'licensed attorney in Arkansas for at least four years immediately before taking office'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a licensed attorney in Arkansas for at least four (4) years immediately preceding the date of assuming office Amendment 80, §20'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+    job_restrictions: []
+    district:
+      county_union: 'pa-district-2'
+    wikidata_position: null
+    roster_url: null
+  - key: 'prosecuting-attorney-district-3'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'Prosecuting Attorney, Third Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+      citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+      citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+    term_limit_terms: null
+    schedule: 'ar_county_prosecutor'
+    track_set: 'ar_county_prosecutor'
+    partisan:
+      value: false
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Nonpartisan Judicial Offices & Prosecuting Attorneys [A.C.A. §§7-6-102, 7-10-103]'
+      citation: 'Ark. Code §§ 7-6-102, 7-10-103 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the judicial district from which elected, at the time of election and during the term'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must reside within judicial circuit from which elected and shall reside there at time of election and during period of service Amendment 80, §20'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+      - kind: 'min_age'
+        value: '18'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a minimum of eighteen (18) years of age Amendment 51, §6; Article 3, §1'
+        citation: 'Ark. Const. amend. 51, § 6; art. 3, § 1 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+      - kind: 'other'
+        value: 'licensed attorney in Arkansas for at least four years immediately before taking office'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a licensed attorney in Arkansas for at least four (4) years immediately preceding the date of assuming office Amendment 80, §20'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+    job_restrictions: []
+    district:
+      county_union: 'pa-district-3'
+    wikidata_position: null
+    roster_url: null
+  - key: 'prosecuting-attorney-district-4'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'Prosecuting Attorney, Fourth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+      citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+      citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+    term_limit_terms: null
+    schedule: 'ar_county_prosecutor'
+    track_set: 'ar_county_prosecutor'
+    partisan:
+      value: false
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Nonpartisan Judicial Offices & Prosecuting Attorneys [A.C.A. §§7-6-102, 7-10-103]'
+      citation: 'Ark. Code §§ 7-6-102, 7-10-103 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the judicial district from which elected, at the time of election and during the term'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must reside within judicial circuit from which elected and shall reside there at time of election and during period of service Amendment 80, §20'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+      - kind: 'min_age'
+        value: '18'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a minimum of eighteen (18) years of age Amendment 51, §6; Article 3, §1'
+        citation: 'Ark. Const. amend. 51, § 6; art. 3, § 1 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+      - kind: 'other'
+        value: 'licensed attorney in Arkansas for at least four years immediately before taking office'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a licensed attorney in Arkansas for at least four (4) years immediately preceding the date of assuming office Amendment 80, §20'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+    job_restrictions: []
+    district:
+      county_union: 'pa-district-4'
+    wikidata_position: null
+    roster_url: null
+  - key: 'prosecuting-attorney-district-5'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'Prosecuting Attorney, Fifth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+      citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+      citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+    term_limit_terms: null
+    schedule: 'ar_county_prosecutor'
+    track_set: 'ar_county_prosecutor'
+    partisan:
+      value: false
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Nonpartisan Judicial Offices & Prosecuting Attorneys [A.C.A. §§7-6-102, 7-10-103]'
+      citation: 'Ark. Code §§ 7-6-102, 7-10-103 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the judicial district from which elected, at the time of election and during the term'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must reside within judicial circuit from which elected and shall reside there at time of election and during period of service Amendment 80, §20'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+      - kind: 'min_age'
+        value: '18'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a minimum of eighteen (18) years of age Amendment 51, §6; Article 3, §1'
+        citation: 'Ark. Const. amend. 51, § 6; art. 3, § 1 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+      - kind: 'other'
+        value: 'licensed attorney in Arkansas for at least four years immediately before taking office'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a licensed attorney in Arkansas for at least four (4) years immediately preceding the date of assuming office Amendment 80, §20'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+    job_restrictions: []
+    district:
+      county_union: 'pa-district-5'
+    wikidata_position: null
+    roster_url: null
+  - key: 'prosecuting-attorney-district-6'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'Prosecuting Attorney, Sixth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+      citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+      citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+    term_limit_terms: null
+    schedule: 'ar_county_prosecutor'
+    track_set: 'ar_county_prosecutor'
+    partisan:
+      value: false
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Nonpartisan Judicial Offices & Prosecuting Attorneys [A.C.A. §§7-6-102, 7-10-103]'
+      citation: 'Ark. Code §§ 7-6-102, 7-10-103 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the judicial district from which elected, at the time of election and during the term'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must reside within judicial circuit from which elected and shall reside there at time of election and during period of service Amendment 80, §20'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+      - kind: 'min_age'
+        value: '18'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a minimum of eighteen (18) years of age Amendment 51, §6; Article 3, §1'
+        citation: 'Ark. Const. amend. 51, § 6; art. 3, § 1 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+      - kind: 'other'
+        value: 'licensed attorney in Arkansas for at least four years immediately before taking office'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a licensed attorney in Arkansas for at least four (4) years immediately preceding the date of assuming office Amendment 80, §20'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+    job_restrictions: []
+    district:
+      county_union: 'pa-district-6'
+    wikidata_position: null
+    roster_url: null
+  - key: 'prosecuting-attorney-district-7'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'Prosecuting Attorney, Seventh Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+      citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+      citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+    term_limit_terms: null
+    schedule: 'ar_county_prosecutor'
+    track_set: 'ar_county_prosecutor'
+    partisan:
+      value: false
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Nonpartisan Judicial Offices & Prosecuting Attorneys [A.C.A. §§7-6-102, 7-10-103]'
+      citation: 'Ark. Code §§ 7-6-102, 7-10-103 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the judicial district from which elected, at the time of election and during the term'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must reside within judicial circuit from which elected and shall reside there at time of election and during period of service Amendment 80, §20'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+      - kind: 'min_age'
+        value: '18'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a minimum of eighteen (18) years of age Amendment 51, §6; Article 3, §1'
+        citation: 'Ark. Const. amend. 51, § 6; art. 3, § 1 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+      - kind: 'other'
+        value: 'licensed attorney in Arkansas for at least four years immediately before taking office'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a licensed attorney in Arkansas for at least four (4) years immediately preceding the date of assuming office Amendment 80, §20'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+    job_restrictions: []
+    district:
+      county_union: 'pa-district-7'
+    wikidata_position: null
+    roster_url: null
+  - key: 'prosecuting-attorney-district-8-north'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'Prosecuting Attorney, Eighth Judicial District-North'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+      citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+      citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+    term_limit_terms: null
+    schedule: 'ar_county_prosecutor'
+    track_set: 'ar_county_prosecutor'
+    partisan:
+      value: false
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Nonpartisan Judicial Offices & Prosecuting Attorneys [A.C.A. §§7-6-102, 7-10-103]'
+      citation: 'Ark. Code §§ 7-6-102, 7-10-103 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the judicial district from which elected, at the time of election and during the term'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must reside within judicial circuit from which elected and shall reside there at time of election and during period of service Amendment 80, §20'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+      - kind: 'min_age'
+        value: '18'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a minimum of eighteen (18) years of age Amendment 51, §6; Article 3, §1'
+        citation: 'Ark. Const. amend. 51, § 6; art. 3, § 1 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+      - kind: 'other'
+        value: 'licensed attorney in Arkansas for at least four years immediately before taking office'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a licensed attorney in Arkansas for at least four (4) years immediately preceding the date of assuming office Amendment 80, §20'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+    job_restrictions: []
+    district:
+      county_union: 'pa-district-8-north'
+    wikidata_position: null
+    roster_url: null
+  - key: 'prosecuting-attorney-district-8-south'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'Prosecuting Attorney, Eighth Judicial District-South'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+      citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+      citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+    term_limit_terms: null
+    schedule: 'ar_county_prosecutor'
+    track_set: 'ar_county_prosecutor'
+    partisan:
+      value: false
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Nonpartisan Judicial Offices & Prosecuting Attorneys [A.C.A. §§7-6-102, 7-10-103]'
+      citation: 'Ark. Code §§ 7-6-102, 7-10-103 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the judicial district from which elected, at the time of election and during the term'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must reside within judicial circuit from which elected and shall reside there at time of election and during period of service Amendment 80, §20'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+      - kind: 'min_age'
+        value: '18'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a minimum of eighteen (18) years of age Amendment 51, §6; Article 3, §1'
+        citation: 'Ark. Const. amend. 51, § 6; art. 3, § 1 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+      - kind: 'other'
+        value: 'licensed attorney in Arkansas for at least four years immediately before taking office'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a licensed attorney in Arkansas for at least four (4) years immediately preceding the date of assuming office Amendment 80, §20'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+    job_restrictions: []
+    district:
+      county_union: 'pa-district-8-south'
+    wikidata_position: null
+    roster_url: null
+  - key: 'prosecuting-attorney-district-9-east'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'Prosecuting Attorney, Ninth Judicial District-East'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+      citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+      citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+    term_limit_terms: null
+    schedule: 'ar_county_prosecutor'
+    track_set: 'ar_county_prosecutor'
+    partisan:
+      value: false
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Nonpartisan Judicial Offices & Prosecuting Attorneys [A.C.A. §§7-6-102, 7-10-103]'
+      citation: 'Ark. Code §§ 7-6-102, 7-10-103 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the judicial district from which elected, at the time of election and during the term'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must reside within judicial circuit from which elected and shall reside there at time of election and during period of service Amendment 80, §20'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+      - kind: 'min_age'
+        value: '18'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a minimum of eighteen (18) years of age Amendment 51, §6; Article 3, §1'
+        citation: 'Ark. Const. amend. 51, § 6; art. 3, § 1 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+      - kind: 'other'
+        value: 'licensed attorney in Arkansas for at least four years immediately before taking office'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a licensed attorney in Arkansas for at least four (4) years immediately preceding the date of assuming office Amendment 80, §20'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+    job_restrictions: []
+    district:
+      county_union: 'pa-district-9-east'
+    wikidata_position: null
+    roster_url: null
+  - key: 'prosecuting-attorney-district-9-west'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'Prosecuting Attorney, Ninth Judicial District-West'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+      citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+      citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+    term_limit_terms: null
+    schedule: 'ar_county_prosecutor'
+    track_set: 'ar_county_prosecutor'
+    partisan:
+      value: false
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Nonpartisan Judicial Offices & Prosecuting Attorneys [A.C.A. §§7-6-102, 7-10-103]'
+      citation: 'Ark. Code §§ 7-6-102, 7-10-103 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the judicial district from which elected, at the time of election and during the term'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must reside within judicial circuit from which elected and shall reside there at time of election and during period of service Amendment 80, §20'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+      - kind: 'min_age'
+        value: '18'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a minimum of eighteen (18) years of age Amendment 51, §6; Article 3, §1'
+        citation: 'Ark. Const. amend. 51, § 6; art. 3, § 1 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+      - kind: 'other'
+        value: 'licensed attorney in Arkansas for at least four years immediately before taking office'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a licensed attorney in Arkansas for at least four (4) years immediately preceding the date of assuming office Amendment 80, §20'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+    job_restrictions: []
+    district:
+      county_union: 'pa-district-9-west'
+    wikidata_position: null
+    roster_url: null
+  - key: 'prosecuting-attorney-district-10'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'Prosecuting Attorney, Tenth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+      citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+      citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+    term_limit_terms: null
+    schedule: 'ar_county_prosecutor'
+    track_set: 'ar_county_prosecutor'
+    partisan:
+      value: false
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Nonpartisan Judicial Offices & Prosecuting Attorneys [A.C.A. §§7-6-102, 7-10-103]'
+      citation: 'Ark. Code §§ 7-6-102, 7-10-103 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the judicial district from which elected, at the time of election and during the term'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must reside within judicial circuit from which elected and shall reside there at time of election and during period of service Amendment 80, §20'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+      - kind: 'min_age'
+        value: '18'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a minimum of eighteen (18) years of age Amendment 51, §6; Article 3, §1'
+        citation: 'Ark. Const. amend. 51, § 6; art. 3, § 1 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+      - kind: 'other'
+        value: 'licensed attorney in Arkansas for at least four years immediately before taking office'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a licensed attorney in Arkansas for at least four (4) years immediately preceding the date of assuming office Amendment 80, §20'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+    job_restrictions: []
+    district:
+      county_union: 'pa-district-10'
+    wikidata_position: null
+    roster_url: null
+  - key: 'prosecuting-attorney-district-11-east'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'Prosecuting Attorney, Eleventh Judicial District-East'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+      citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+      citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+    term_limit_terms: null
+    schedule: 'ar_county_prosecutor'
+    track_set: 'ar_county_prosecutor'
+    partisan:
+      value: false
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Nonpartisan Judicial Offices & Prosecuting Attorneys [A.C.A. §§7-6-102, 7-10-103]'
+      citation: 'Ark. Code §§ 7-6-102, 7-10-103 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the judicial district from which elected, at the time of election and during the term'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must reside within judicial circuit from which elected and shall reside there at time of election and during period of service Amendment 80, §20'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+      - kind: 'min_age'
+        value: '18'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a minimum of eighteen (18) years of age Amendment 51, §6; Article 3, §1'
+        citation: 'Ark. Const. amend. 51, § 6; art. 3, § 1 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+      - kind: 'other'
+        value: 'licensed attorney in Arkansas for at least four years immediately before taking office'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a licensed attorney in Arkansas for at least four (4) years immediately preceding the date of assuming office Amendment 80, §20'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+    job_restrictions: []
+    district:
+      county_union: 'pa-district-11-east'
+    wikidata_position: null
+    roster_url: null
+  - key: 'prosecuting-attorney-district-11-west'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'Prosecuting Attorney, Eleventh Judicial District-West'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+      citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+      citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+    term_limit_terms: null
+    schedule: 'ar_county_prosecutor'
+    track_set: 'ar_county_prosecutor'
+    partisan:
+      value: false
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Nonpartisan Judicial Offices & Prosecuting Attorneys [A.C.A. §§7-6-102, 7-10-103]'
+      citation: 'Ark. Code §§ 7-6-102, 7-10-103 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the judicial district from which elected, at the time of election and during the term'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must reside within judicial circuit from which elected and shall reside there at time of election and during period of service Amendment 80, §20'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+      - kind: 'min_age'
+        value: '18'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a minimum of eighteen (18) years of age Amendment 51, §6; Article 3, §1'
+        citation: 'Ark. Const. amend. 51, § 6; art. 3, § 1 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+      - kind: 'other'
+        value: 'licensed attorney in Arkansas for at least four years immediately before taking office'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a licensed attorney in Arkansas for at least four (4) years immediately preceding the date of assuming office Amendment 80, §20'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+    job_restrictions: []
+    district:
+      county_union: 'pa-district-11-west'
+    wikidata_position: null
+    roster_url: null
+  - key: 'prosecuting-attorney-district-12'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'Prosecuting Attorney, Twelfth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+      citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+      citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+    term_limit_terms: null
+    schedule: 'ar_county_prosecutor'
+    track_set: 'ar_county_prosecutor'
+    partisan:
+      value: false
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Nonpartisan Judicial Offices & Prosecuting Attorneys [A.C.A. §§7-6-102, 7-10-103]'
+      citation: 'Ark. Code §§ 7-6-102, 7-10-103 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the judicial district from which elected, at the time of election and during the term'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must reside within judicial circuit from which elected and shall reside there at time of election and during period of service Amendment 80, §20'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+      - kind: 'min_age'
+        value: '18'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a minimum of eighteen (18) years of age Amendment 51, §6; Article 3, §1'
+        citation: 'Ark. Const. amend. 51, § 6; art. 3, § 1 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+      - kind: 'other'
+        value: 'licensed attorney in Arkansas for at least four years immediately before taking office'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a licensed attorney in Arkansas for at least four (4) years immediately preceding the date of assuming office Amendment 80, §20'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+    job_restrictions: []
+    district:
+      county_union: 'pa-district-12'
+    wikidata_position: null
+    roster_url: null
+  - key: 'prosecuting-attorney-district-13'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'Prosecuting Attorney, Thirteenth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+      citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+      citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+    term_limit_terms: null
+    schedule: 'ar_county_prosecutor'
+    track_set: 'ar_county_prosecutor'
+    partisan:
+      value: false
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Nonpartisan Judicial Offices & Prosecuting Attorneys [A.C.A. §§7-6-102, 7-10-103]'
+      citation: 'Ark. Code §§ 7-6-102, 7-10-103 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the judicial district from which elected, at the time of election and during the term'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must reside within judicial circuit from which elected and shall reside there at time of election and during period of service Amendment 80, §20'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+      - kind: 'min_age'
+        value: '18'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a minimum of eighteen (18) years of age Amendment 51, §6; Article 3, §1'
+        citation: 'Ark. Const. amend. 51, § 6; art. 3, § 1 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+      - kind: 'other'
+        value: 'licensed attorney in Arkansas for at least four years immediately before taking office'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a licensed attorney in Arkansas for at least four (4) years immediately preceding the date of assuming office Amendment 80, §20'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+    job_restrictions: []
+    district:
+      county_union: 'pa-district-13'
+    wikidata_position: null
+    roster_url: null
+  - key: 'prosecuting-attorney-district-14'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'Prosecuting Attorney, Fourteenth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+      citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+      citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+    term_limit_terms: null
+    schedule: 'ar_county_prosecutor'
+    track_set: 'ar_county_prosecutor'
+    partisan:
+      value: false
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Nonpartisan Judicial Offices & Prosecuting Attorneys [A.C.A. §§7-6-102, 7-10-103]'
+      citation: 'Ark. Code §§ 7-6-102, 7-10-103 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the judicial district from which elected, at the time of election and during the term'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must reside within judicial circuit from which elected and shall reside there at time of election and during period of service Amendment 80, §20'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+      - kind: 'min_age'
+        value: '18'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a minimum of eighteen (18) years of age Amendment 51, §6; Article 3, §1'
+        citation: 'Ark. Const. amend. 51, § 6; art. 3, § 1 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+      - kind: 'other'
+        value: 'licensed attorney in Arkansas for at least four years immediately before taking office'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a licensed attorney in Arkansas for at least four (4) years immediately preceding the date of assuming office Amendment 80, §20'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+    job_restrictions: []
+    district:
+      county_union: 'pa-district-14'
+    wikidata_position: null
+    roster_url: null
+  - key: 'prosecuting-attorney-district-15'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'Prosecuting Attorney, Fifteenth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+      citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+      citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+    term_limit_terms: null
+    schedule: 'ar_county_prosecutor'
+    track_set: 'ar_county_prosecutor'
+    partisan:
+      value: false
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Nonpartisan Judicial Offices & Prosecuting Attorneys [A.C.A. §§7-6-102, 7-10-103]'
+      citation: 'Ark. Code §§ 7-6-102, 7-10-103 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the judicial district from which elected, at the time of election and during the term'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must reside within judicial circuit from which elected and shall reside there at time of election and during period of service Amendment 80, §20'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+      - kind: 'min_age'
+        value: '18'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a minimum of eighteen (18) years of age Amendment 51, §6; Article 3, §1'
+        citation: 'Ark. Const. amend. 51, § 6; art. 3, § 1 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+      - kind: 'other'
+        value: 'licensed attorney in Arkansas for at least four years immediately before taking office'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a licensed attorney in Arkansas for at least four (4) years immediately preceding the date of assuming office Amendment 80, §20'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+    job_restrictions: []
+    district:
+      county_union: 'pa-district-15'
+    wikidata_position: null
+    roster_url: null
+  - key: 'prosecuting-attorney-district-16'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'Prosecuting Attorney, Sixteenth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+      citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+      citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+    term_limit_terms: null
+    schedule: 'ar_county_prosecutor'
+    track_set: 'ar_county_prosecutor'
+    partisan:
+      value: false
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Nonpartisan Judicial Offices & Prosecuting Attorneys [A.C.A. §§7-6-102, 7-10-103]'
+      citation: 'Ark. Code §§ 7-6-102, 7-10-103 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the judicial district from which elected, at the time of election and during the term'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must reside within judicial circuit from which elected and shall reside there at time of election and during period of service Amendment 80, §20'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+      - kind: 'min_age'
+        value: '18'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a minimum of eighteen (18) years of age Amendment 51, §6; Article 3, §1'
+        citation: 'Ark. Const. amend. 51, § 6; art. 3, § 1 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+      - kind: 'other'
+        value: 'licensed attorney in Arkansas for at least four years immediately before taking office'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a licensed attorney in Arkansas for at least four (4) years immediately preceding the date of assuming office Amendment 80, §20'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+    job_restrictions: []
+    district:
+      county_union: 'pa-district-16'
+    wikidata_position: null
+    roster_url: null
+  - key: 'prosecuting-attorney-district-17'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'Prosecuting Attorney, Seventeenth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+      citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+      citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+    term_limit_terms: null
+    schedule: 'ar_county_prosecutor'
+    track_set: 'ar_county_prosecutor'
+    partisan:
+      value: false
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Nonpartisan Judicial Offices & Prosecuting Attorneys [A.C.A. §§7-6-102, 7-10-103]'
+      citation: 'Ark. Code §§ 7-6-102, 7-10-103 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the judicial district from which elected, at the time of election and during the term'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must reside within judicial circuit from which elected and shall reside there at time of election and during period of service Amendment 80, §20'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+      - kind: 'min_age'
+        value: '18'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a minimum of eighteen (18) years of age Amendment 51, §6; Article 3, §1'
+        citation: 'Ark. Const. amend. 51, § 6; art. 3, § 1 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+      - kind: 'other'
+        value: 'licensed attorney in Arkansas for at least four years immediately before taking office'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a licensed attorney in Arkansas for at least four (4) years immediately preceding the date of assuming office Amendment 80, §20'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+    job_restrictions: []
+    district:
+      county_union: 'pa-district-17'
+    wikidata_position: null
+    roster_url: null
+  - key: 'prosecuting-attorney-district-18-east'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'Prosecuting Attorney, Eighteenth Judicial District-East'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+      citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+      citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+    term_limit_terms: null
+    schedule: 'ar_county_prosecutor'
+    track_set: 'ar_county_prosecutor'
+    partisan:
+      value: false
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Nonpartisan Judicial Offices & Prosecuting Attorneys [A.C.A. §§7-6-102, 7-10-103]'
+      citation: 'Ark. Code §§ 7-6-102, 7-10-103 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the judicial district from which elected, at the time of election and during the term'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must reside within judicial circuit from which elected and shall reside there at time of election and during period of service Amendment 80, §20'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+      - kind: 'min_age'
+        value: '18'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a minimum of eighteen (18) years of age Amendment 51, §6; Article 3, §1'
+        citation: 'Ark. Const. amend. 51, § 6; art. 3, § 1 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+      - kind: 'other'
+        value: 'licensed attorney in Arkansas for at least four years immediately before taking office'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a licensed attorney in Arkansas for at least four (4) years immediately preceding the date of assuming office Amendment 80, §20'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+    job_restrictions: []
+    district:
+      county_union: 'pa-district-18-east'
+    wikidata_position: null
+    roster_url: null
+  - key: 'prosecuting-attorney-district-18-west'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'Prosecuting Attorney, Eighteenth Judicial District-West'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+      citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+      citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+    term_limit_terms: null
+    schedule: 'ar_county_prosecutor'
+    track_set: 'ar_county_prosecutor'
+    partisan:
+      value: false
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Nonpartisan Judicial Offices & Prosecuting Attorneys [A.C.A. §§7-6-102, 7-10-103]'
+      citation: 'Ark. Code §§ 7-6-102, 7-10-103 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the judicial district from which elected, at the time of election and during the term'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must reside within judicial circuit from which elected and shall reside there at time of election and during period of service Amendment 80, §20'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+      - kind: 'min_age'
+        value: '18'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a minimum of eighteen (18) years of age Amendment 51, §6; Article 3, §1'
+        citation: 'Ark. Const. amend. 51, § 6; art. 3, § 1 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+      - kind: 'other'
+        value: 'licensed attorney in Arkansas for at least four years immediately before taking office'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a licensed attorney in Arkansas for at least four (4) years immediately preceding the date of assuming office Amendment 80, §20'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+    job_restrictions: []
+    district:
+      county_union: 'pa-district-18-west'
+    wikidata_position: null
+    roster_url: null
+  - key: 'prosecuting-attorney-district-19-east'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'Prosecuting Attorney, Nineteenth Judicial District-East'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+      citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+      citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+    term_limit_terms: null
+    schedule: 'ar_county_prosecutor'
+    track_set: 'ar_county_prosecutor'
+    partisan:
+      value: false
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Nonpartisan Judicial Offices & Prosecuting Attorneys [A.C.A. §§7-6-102, 7-10-103]'
+      citation: 'Ark. Code §§ 7-6-102, 7-10-103 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the judicial district from which elected, at the time of election and during the term'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must reside within judicial circuit from which elected and shall reside there at time of election and during period of service Amendment 80, §20'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+      - kind: 'min_age'
+        value: '18'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a minimum of eighteen (18) years of age Amendment 51, §6; Article 3, §1'
+        citation: 'Ark. Const. amend. 51, § 6; art. 3, § 1 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+      - kind: 'other'
+        value: 'licensed attorney in Arkansas for at least four years immediately before taking office'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a licensed attorney in Arkansas for at least four (4) years immediately preceding the date of assuming office Amendment 80, §20'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+    job_restrictions: []
+    district:
+      county_union: 'pa-district-19-east'
+    wikidata_position: null
+    roster_url: null
+  - key: 'prosecuting-attorney-district-19-west'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'Prosecuting Attorney, Nineteenth Judicial District-West'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+      citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+      citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+    term_limit_terms: null
+    schedule: 'ar_county_prosecutor'
+    track_set: 'ar_county_prosecutor'
+    partisan:
+      value: false
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Nonpartisan Judicial Offices & Prosecuting Attorneys [A.C.A. §§7-6-102, 7-10-103]'
+      citation: 'Ark. Code §§ 7-6-102, 7-10-103 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the judicial district from which elected, at the time of election and during the term'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must reside within judicial circuit from which elected and shall reside there at time of election and during period of service Amendment 80, §20'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+      - kind: 'min_age'
+        value: '18'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a minimum of eighteen (18) years of age Amendment 51, §6; Article 3, §1'
+        citation: 'Ark. Const. amend. 51, § 6; art. 3, § 1 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+      - kind: 'other'
+        value: 'licensed attorney in Arkansas for at least four years immediately before taking office'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a licensed attorney in Arkansas for at least four (4) years immediately preceding the date of assuming office Amendment 80, §20'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+    job_restrictions: []
+    district:
+      county_union: 'pa-district-19-west'
+    wikidata_position: null
+    roster_url: null
+  - key: 'prosecuting-attorney-district-20'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'Prosecuting Attorney, Twentieth Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+      citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+      citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+    term_limit_terms: null
+    schedule: 'ar_county_prosecutor'
+    track_set: 'ar_county_prosecutor'
+    partisan:
+      value: false
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Nonpartisan Judicial Offices & Prosecuting Attorneys [A.C.A. §§7-6-102, 7-10-103]'
+      citation: 'Ark. Code §§ 7-6-102, 7-10-103 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the judicial district from which elected, at the time of election and during the term'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must reside within judicial circuit from which elected and shall reside there at time of election and during period of service Amendment 80, §20'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+      - kind: 'min_age'
+        value: '18'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a minimum of eighteen (18) years of age Amendment 51, §6; Article 3, §1'
+        citation: 'Ark. Const. amend. 51, § 6; art. 3, § 1 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+      - kind: 'other'
+        value: 'licensed attorney in Arkansas for at least four years immediately before taking office'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a licensed attorney in Arkansas for at least four (4) years immediately preceding the date of assuming office Amendment 80, §20'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+    job_restrictions: []
+    district:
+      county_union: 'pa-district-20'
+    wikidata_position: null
+    roster_url: null
+  - key: 'prosecuting-attorney-district-21'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'Prosecuting Attorney, Twenty-first Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+      citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+      citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+    term_limit_terms: null
+    schedule: 'ar_county_prosecutor'
+    track_set: 'ar_county_prosecutor'
+    partisan:
+      value: false
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Nonpartisan Judicial Offices & Prosecuting Attorneys [A.C.A. §§7-6-102, 7-10-103]'
+      citation: 'Ark. Code §§ 7-6-102, 7-10-103 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the judicial district from which elected, at the time of election and during the term'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must reside within judicial circuit from which elected and shall reside there at time of election and during period of service Amendment 80, §20'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+      - kind: 'min_age'
+        value: '18'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a minimum of eighteen (18) years of age Amendment 51, §6; Article 3, §1'
+        citation: 'Ark. Const. amend. 51, § 6; art. 3, § 1 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+      - kind: 'other'
+        value: 'licensed attorney in Arkansas for at least four years immediately before taking office'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a licensed attorney in Arkansas for at least four (4) years immediately preceding the date of assuming office Amendment 80, §20'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+    job_restrictions: []
+    district:
+      county_union: 'pa-district-21'
+    wikidata_position: null
+    roster_url: null
+  - key: 'prosecuting-attorney-district-22'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'Prosecuting Attorney, Twenty-second Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+      citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+      citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+    term_limit_terms: null
+    schedule: 'ar_county_prosecutor'
+    track_set: 'ar_county_prosecutor'
+    partisan:
+      value: false
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Nonpartisan Judicial Offices & Prosecuting Attorneys [A.C.A. §§7-6-102, 7-10-103]'
+      citation: 'Ark. Code §§ 7-6-102, 7-10-103 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the judicial district from which elected, at the time of election and during the term'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must reside within judicial circuit from which elected and shall reside there at time of election and during period of service Amendment 80, §20'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+      - kind: 'min_age'
+        value: '18'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a minimum of eighteen (18) years of age Amendment 51, §6; Article 3, §1'
+        citation: 'Ark. Const. amend. 51, § 6; art. 3, § 1 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+      - kind: 'other'
+        value: 'licensed attorney in Arkansas for at least four years immediately before taking office'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a licensed attorney in Arkansas for at least four (4) years immediately preceding the date of assuming office Amendment 80, §20'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+    job_restrictions: []
+    district:
+      county_union: 'pa-district-22'
+    wikidata_position: null
+    roster_url: null
+  - key: 'prosecuting-attorney-district-23'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'Prosecuting Attorney, Twenty-third Judicial District'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+      citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 2026
+    term_years:
+      value: 4
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Prosecuting Attorneys are elected by district for a four-year term of office.'
+      citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition), offices up for election)'
+    term_limit_terms: null
+    schedule: 'ar_county_prosecutor'
+    track_set: 'ar_county_prosecutor'
+    partisan:
+      value: false
+      source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+      quote: 'Nonpartisan Judicial Offices & Prosecuting Attorneys [A.C.A. §§7-6-102, 7-10-103]'
+      citation: 'Ark. Code §§ 7-6-102, 7-10-103 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'residency'
+        value: 'resident of the judicial district from which elected, at the time of election and during the term'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must reside within judicial circuit from which elected and shall reside there at time of election and during period of service Amendment 80, §20'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+      - kind: 'min_age'
+        value: '18'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a minimum of eighteen (18) years of age Amendment 51, §6; Article 3, §1'
+        citation: 'Ark. Const. amend. 51, § 6; art. 3, § 1 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+      - kind: 'other'
+        value: 'licensed attorney in Arkansas for at least four years immediately before taking office'
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+        quote: 'Must be a licensed attorney in Arkansas for at least four (4) years immediately preceding the date of assuming office Amendment 80, §20'
+        citation: 'Ark. Const. amend. 80, § 20 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+    job_restrictions: []
+    district:
+      county_union: 'pa-district-23'
+    wikidata_position: null
+    roster_url: null
