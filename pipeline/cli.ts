@@ -59,6 +59,7 @@ import {
   runFilings,
   writeRunPlan,
 } from './filings/run.ts';
+import { localOnlySources } from './filings/local-only.ts';
 import { openWindows } from './filings/windows.ts';
 import { FilingsSeedError, SeedManifestSchema, seedFilings } from './filings/seed.ts';
 import type { FilingAdapter } from './filings/types.ts';
@@ -1419,6 +1420,11 @@ function filingsCommand(deps: CliDeps): Command {
         jurisdictions: registry.jurisdictions,
         publish: !noPublish,
         plan: noPublish ? await readRunPlan(ctx.bucket, ctx.runId) : null,
+        localOnly: localOnlySources(
+          registry.adapters,
+          await loadSources(),
+          await readRecordedHostModes(ctx.bucket),
+        ),
       });
       if (args.dryRun) {
         for (const o of result.outcomes) {
