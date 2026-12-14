@@ -21,6 +21,7 @@ import { SHARD_KEY } from './crawl/change-events.ts';
 import { dryRunShard, makeDayPlan, reportTotals, runShard, writeDayPlan } from './crawl/daily.ts';
 import { SHARD_MINUTES } from './crawl/plan.ts';
 import { crawlRegistry } from './crawl/registry-read.ts';
+import { bodiesDiscoverStage } from './crawl/bodies-discover.ts';
 import { CRAWL_CATEGORIES, loadCrawlRegistries } from './crawl/registry-schema.ts';
 import type { CrawlCategory } from './crawl/registry-schema.ts';
 import { SHARD_BUDGET_MINUTES, gatherSizingInput, sizeCrawl } from './crawl/sizing.ts';
@@ -96,7 +97,7 @@ import type {
 } from './lib/data-files.ts';
 import { openBrowserSession, refusePathFromRows } from './lib/fetch/browser.ts';
 import { openBrowserPath } from './lib/fetch/browser-path.ts';
-import type { BrowserSession } from './lib/fetch/browser.ts';
+import type { BrowserSession, FormBrowserSession } from './lib/fetch/browser.ts';
 import { systemClock } from './lib/fetch/clock.ts';
 import { createFetcher, termsUnreadSourceIds } from './lib/fetch/fetcher.ts';
 import type { PipelineFetcher } from './lib/fetch/fetcher.ts';
@@ -238,7 +239,15 @@ import { runResults, s07Results } from './stages/s07-results.ts';
 import { planResults } from './stages/s07-results-plan.ts';
 import type { ResultsPart } from './stages/s07-results.ts';
 import { s09People } from './stages/s09-people.ts';
-import { LOCAL_COUNTS, localRunCounts, s09Local } from './stages/s09-local.ts';
+import {
+  LOCAL_COUNTS,
+  LOCAL_REQUEST_BUDGET,
+  discoveryCandidates,
+  localRunCounts,
+  presetLocalBrowser,
+  presetLocalBudget,
+  s09Local,
+} from './stages/s09-local.ts';
 import { s11Lean } from './stages/s11-lean.ts';
 import { loadFormsLibrary, s12Forms } from './stages/s12-forms.ts';
 import { loadFundingFiles } from './lib/data-files-funding.ts';
@@ -2365,20 +2374,38 @@ function legistarDiscoverCommand(): Command {
   };
 }
 
-const LOCAL_BODIES_USAGE = 'local-bodies --state <ST[,ST...]|all> [--dry-run]';
+const LOCAL_BODIES_USAGE =
+  'local-bodies --state <ST[,ST...]|all> [--dry-run] [--legistar-budget <1-700>] [--plan-out <path>]';
+const LEGISTAR_BUDGET = 'legistar-budget';
+const LOCAL_BODIES_FLAGS: ReadonlySet<string> = new Set([PLAN_OUT, LEGISTAR_BUDGET]);
+
+/** The `--legistar-budget` of `local-bodies`, 700 when absent; null when it is not 1 to 700. */
+function legistarBudget(args: ParsedArgs): number | null {
+  const text = args.flags.get(LEGISTAR_BUDGET);
+  if (text === undefined) {
+    return LOCAL_REQUEST_BUDGET;
+  }
+  const budget = /^[1-9]\d{0,2}$/.test(text) ? Number(text) : Number.NaN;
+  return budget >= 1 && budget <= LOCAL_REQUEST_BUDGET ? budget : null;
+}
 
 /**
  * `local-bodies` (PIPE-local-bodies, stage 9b): one process for every state asked, so the day's
- * Legistar budget is shared by all of them (D-770); prints the counts of the process.
+ * Legistar budget is shared by all of them (D-770); a run split across processes gives each its
+ * share with `--legistar-budget`. With `--plan-out` it writes only the states it would run. The
+ * PA directory's export opens the browser on first use when the run has one. Prints the counts of
+ * the process.
  */
 function localBodiesCommand(module: StageModule): Command {
   return {
     name: 'local-bodies',
     usage: LOCAL_BODIES_USAGE,
-    needsFetcher: () => true,
+    needsFetcher: (args) => !args.flags.has(PLAN_OUT),
     beforeEnv(args) {
       if (
-        args.flags.size > 0 ||
+        [...args.flags.keys()].some((flag) => !LOCAL_BODIES_FLAGS.has(flag)) ||
+        args.flags.get(PLAN_OUT) === '' ||
+        legistarBudget(args) === null ||
         args.states === null ||
         (args.states !== 'all' && args.states.includes('US'))
       ) {
@@ -2387,7 +2414,106 @@ function localBodiesCommand(module: StageModule): Command {
       }
       return Promise.resolve(null);
     },
+    async run(ctx, args, fetcher) {
+      const planOut = args.flags.get(PLAN_OUT);
+      if (planOut !== undefined) {
+        const all = await module.states(ctx);
+        const wanted = args.states;
+        const states =
+          wanted === null || wanted === 'all' ? all : all.filter((code) => wanted.includes(code));
+        writeFileSync(planOut, `${JSON.stringify({ states })}\n`);
+        return 0;
+      }
+      presetLocalBudget(ctx, legistarBudget(args) ?? LOCAL_REQUEST_BUDGET);
+      // The PA export's form session, opened on first use when the run has a browser.
+      const form: { opened: Promise<FormBrowserSession> | null } = { opened: null };
+      if (ctx.env.PIPELINE_BROWSER === true && fetcher !== null) {
+        presetLocalBrowser(ctx, () => (form.opened ??= openBrowserSession(fetcher, ctx.log)));
+      }
+      try {
+        const { exitCode, summaries } = await runStage(module, ctx, args.states ?? 'all', {
+          dryRun: args.dryRun,
+        });
+        if (args.dryRun) {
+          for (const summary of summaries) {
+            const files = summary.files
+              .map((file) => `${file.name} ${String(file.rows)}`)
+              .join(', ');
+            console.log(`dry run ${summary.state}: ${summary.status}; ${files}`);
+          }
+        }
+        const counts = localRunCounts(ctx);
+        console.log(
+          `local-bodies: ${LOCAL_COUNTS.map((name) => `${name}=${String(counts[name])}`).join(' ')}`,
+        );
+        return exitCode;
+      } finally {
+        if (form.opened !== null) {
+          try {
+            await (await form.opened).close();
+          } catch {
+            // A session that failed to open has nothing to close.
+          }
+        }
+      }
+    },
+  };
+}
+
+const BODIES_DISCOVER_USAGE =
+  'bodies-discover --state <ST,ST|all> [--budget-minutes <1-340>] [--dry-run] [--plan-out <path>]';
+const BODIES_DISCOVER_FLAGS: ReadonlySet<string> = new Set([PLAN_OUT, BUDGET_MINUTES]);
+
+/** The `--budget-minutes` of `bodies-discover`; null for none, undefined when it is not 1 to 340. */
+function bodiesBudgetMinutes(args: ParsedArgs): number | null | undefined {
+  const text = args.flags.get(BUDGET_MINUTES);
+  if (text === undefined) {
+    return null;
+  }
+  const minutes = /^[1-9]\d{0,2}$/.test(text) ? Number(text) : Number.NaN;
+  return minutes >= 1 && minutes <= 340 ? minutes : undefined;
+}
+
+/**
+ * `bodies-discover` (the `governing_body` crawl category; D-1016, D-1017 B1): discovers the
+ * governing bodies of each state's counties, cities, townships, school districts and special
+ * districts and their pages into `stage-out/s09-bodies/<ST>/`, trying the candidate sites the state
+ * directories and special-district rosters gave stage 9b beside the unit's own. `--budget-minutes`
+ * stops starting units after that long (the rest keep their previous rows); `--plan-out` writes
+ * only the states it would run.
+ */
+function bodiesDiscoverCommand(): Command {
+  return {
+    name: 'bodies-discover',
+    usage: BODIES_DISCOVER_USAGE,
+    needsFetcher: (args) => !args.flags.has(PLAN_OUT),
+    beforeEnv(args) {
+      if (
+        [...args.flags.keys()].some((flag) => !BODIES_DISCOVER_FLAGS.has(flag)) ||
+        args.flags.get(PLAN_OUT) === '' ||
+        bodiesBudgetMinutes(args) === undefined ||
+        args.states === null ||
+        (args.states !== 'all' && args.states.includes('US'))
+      ) {
+        console.error(`usage: pnpm run pipeline ${BODIES_DISCOVER_USAGE}`);
+        return Promise.resolve(2);
+      }
+      return Promise.resolve(null);
+    },
     async run(ctx, args) {
+      const module = bodiesDiscoverStage({
+        extraCandidates: discoveryCandidates,
+        budgetMinutes: bodiesBudgetMinutes(args) ?? null,
+      });
+      const planOut = args.flags.get(PLAN_OUT);
+      if (planOut !== undefined) {
+        const all = await module.states(ctx);
+        const wanted = args.states;
+        const states =
+          wanted === null || wanted === 'all' ? all : all.filter((code) => wanted.includes(code));
+        writeFileSync(planOut, `${JSON.stringify({ states })}\n`);
+        return 0;
+      }
       const { exitCode, summaries } = await runStage(module, ctx, args.states ?? 'all', {
         dryRun: args.dryRun,
       });
@@ -2397,10 +2523,6 @@ function localBodiesCommand(module: StageModule): Command {
           console.log(`dry run ${summary.state}: ${summary.status}; ${files}`);
         }
       }
-      const counts = localRunCounts(ctx);
-      console.log(
-        `local-bodies: ${LOCAL_COUNTS.map((name) => `${name}=${String(counts[name])}`).join(' ')}`,
-      );
       return exitCode;
     },
   };
@@ -4164,6 +4286,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
       module: stages.people,
     }),
     localBodiesCommand(stages['local-bodies']),
+    bodiesDiscoverCommand(),
     resultsCommand(stages.results),
     stageCommand({
       name: 'money',

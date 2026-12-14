@@ -1,15 +1,20 @@
 // Stage 9 (PIPE-people-photos): officeholders with licence-checked photos, statewide holders,
 // every person's aliases, every holder's party with its proof (PIPE-party, D-944) and, under `US`,
-// the national given-name aliases.
+// the national given-name aliases. A local roster holder stage 9b already merged with its other
+// sources is left to stage 9b; the others carry the seat and term end their page states (B4).
 import {
   BJurisdictionSchema,
   BOfficeholderSchema,
   BPersonSchema,
   BResultSchema,
+  nameKey,
+  parseName,
 } from '@citizenrun/shared';
-import type { BOfficeholder, BPerson, PhotoRecord } from '@citizenrun/shared';
+import type { BOfficeholder, BPerson, FieldMetaRow, PhotoRecord } from '@citizenrun/shared';
 import { z } from 'zod';
+import { termEndDate } from '../extract/holder-details.ts';
 import { HolderRowSchema, S06_EXTRACT_FILES } from '../extract/stage6-files.ts';
+import type { HolderRow } from '../extract/stage6-files.ts';
 import { FILINGS_STAGE, readSourceRows } from '../filings/state-files.ts';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { ConflictRow } from '../lib/conflicts.ts';
@@ -67,6 +72,7 @@ import { ASSET_PREFIX, photosDetail, resolvePhotos } from './people/photos.ts';
 import { ROSTER_COUNTS } from './people/roster.ts';
 import { replaceConflicts } from './s02-known.ts';
 import { OFFICE_REFS_FILE, OfficeRefRowSchema } from './shared/office-ref.ts';
+import type { OfficeRefRow } from './shared/office-ref.ts';
 import { PERSON_SOURCES_FILE, PersonSourceRowSchema } from './shared/person-source.ts';
 import { StageFileInvalid, listStageStates, loadStageRows } from './shared/stage-io.ts';
 import { appendAll } from '../lib/arrays.ts';
@@ -559,6 +565,147 @@ async function resolvePeopleParty(
   };
 }
 
+/** The name key of a person: its parsed first and last name. */
+function personNameKey(person: Pick<BPerson, 'name' | 'first_name' | 'last_name'>): string | null {
+  if ((person.first_name ?? null) !== null || (person.last_name ?? null) !== null) {
+    return nameKey(person.first_name ?? null, person.last_name ?? null);
+  }
+  const parts = parseName(person.name, 'auto');
+  return nameKey(parts.first, parts.last);
+}
+
+/** Stage 9b's current local holders of a state, by office: the name keys and the person keys. */
+export type LocalHeld = ReadonlyMap<
+  string,
+  { readonly names: ReadonlySet<string>; readonly people: ReadonlySet<string> }
+>;
+
+/** Stage 9b's latest current holders of the state, by office; empty when it has no output. */
+async function localHeld(ctx: RunContext, state: string): Promise<LocalHeld> {
+  let people: readonly BPerson[] | null;
+  let holders: readonly BOfficeholder[] | null;
+  try {
+    people = await loadStageRows(ctx, 's09-local', state, 'people', BPersonSchema);
+    holders = await loadStageRows(ctx, 's09-local', state, 'officeholders', BOfficeholderSchema);
+  } catch (error) {
+    if (error instanceof StageFileInvalid) {
+      ctx.log.warn('people.local_unreadable', { state });
+      return new Map();
+    }
+    throw error;
+  }
+  const byKey = new Map((people ?? []).map((person) => [person.source_key, person]));
+  const out = new Map<string, { names: Set<string>; people: Set<string> }>();
+  for (const row of holders ?? []) {
+    if (row.until !== null) continue;
+    const entry = out.get(row.office_key) ?? {
+      names: new Set<string>(),
+      people: new Set<string>(),
+    };
+    entry.people.add(row.person_key);
+    const person = byKey.get(row.person_key);
+    const key = person === undefined ? null : personNameKey(person);
+    if (key !== null) entry.names.add(key);
+    out.set(row.office_key, entry);
+  }
+  return out;
+}
+
+/**
+ * B4 on stage 6's local roster holders: a holder stage 9b already holds (the same person key, or the
+ * same name on the office) is left to stage 9b, which merged it with its other sources; any other
+ * carries its page's proof and the seat and term end the page states (B3), each at medium. A term
+ * end given only to the month leaves the column null. Statewide holders are unchanged.
+ */
+export function applyLocalRosters(input: {
+  readonly state: string;
+  readonly built: HoldersOutput;
+  readonly holderRows: readonly HolderRow[];
+  readonly officeRefs: readonly OfficeRefRow[];
+  readonly local: LocalHeld;
+}): HoldersOutput {
+  const statewide = new Set(
+    input.officeRefs
+      .filter((ref) => ref.jurisdiction_key === `state:${input.state}`)
+      .map((ref) => ref.slug),
+  );
+  const people = new Map(input.built.people.map((person) => [person.source_key, person]));
+  const rowsByOffice = new Map<string, HolderRow[]>();
+  for (const row of input.holderRows) {
+    if (row.evidence_kind === 'scanned') continue;
+    const list = rowsByOffice.get(row.office_key) ?? [];
+    list.push(row);
+    rowsByOffice.set(row.office_key, list);
+  }
+  let left = 0;
+  let detailed = 0;
+  const officeholders: BOfficeholder[] = [];
+  for (const row of input.built.officeholders) {
+    if (!row.person_key.startsWith('roster:') || statewide.has(row.office_key)) {
+      officeholders.push(row);
+      continue;
+    }
+    const person = people.get(row.person_key);
+    const key = person === undefined ? null : personNameKey(person);
+    const held = input.local.get(row.office_key);
+    if (
+      held !== undefined &&
+      (held.people.has(row.person_key) || (key !== null && held.names.has(key)))
+    ) {
+      left += 1;
+      continue;
+    }
+    const pages = (rowsByOffice.get(row.office_key) ?? [])
+      .filter(
+        (page) => personNameKey({ name: page.name, first_name: null, last_name: null }) === key,
+      )
+      .sort((a, b) => (a.url < b.url ? -1 : a.url > b.url ? 1 : 0));
+    const first = pages[0];
+    if (first === undefined) {
+      officeholders.push(row);
+      continue;
+    }
+    const proof = (quote: string): FieldMetaRow => ({
+      source_url: first.url,
+      quote,
+      confidence: 'medium',
+      checked_at: first.checked_at,
+    });
+    const seat = pages.find((page) => page.seat_label !== undefined)?.seat_label ?? null;
+    const ended = pages.find((page) => page.term_end !== undefined);
+    const termEnd = ended?.term_end === undefined ? null : termEndDate(ended.term_end);
+    const meta: Record<string, FieldMetaRow> = { ...row.field_meta };
+    meta['person'] ??= proof(first.quote);
+    if (termEnd !== null && ended !== undefined && row.term_end === null) {
+      meta['term_end'] = {
+        source_url: ended.url,
+        quote: ended.term_end_quote ?? ended.quote,
+        confidence: 'medium',
+        checked_at: ended.checked_at,
+      };
+    }
+    if (seat !== null || termEnd !== null) detailed += 1;
+    officeholders.push(
+      BOfficeholderSchema.parse({
+        ...row,
+        seat_label: row.seat_label ?? seat,
+        term_end: row.term_end ?? termEnd,
+        field_meta: meta,
+      }),
+    );
+  }
+  const used = new Set(officeholders.map((row) => row.person_key));
+  const kept = (personKey: string) => !personKey.startsWith('roster:') || used.has(personKey);
+  return {
+    ...input.built,
+    people: input.built.people.filter((person) => kept(person.source_key)),
+    aliases: input.built.aliases.filter((alias) => kept(alias.person_key)),
+    officeholders,
+    candidates: input.built.candidates.filter((candidate) => kept(candidate.personKey)),
+    counts: { ...input.built.counts, roster_in_local: left, roster_detailed: detailed },
+  };
+}
+
 async function runState(
   ctx: RunContext,
   deps: S09Deps,
@@ -661,7 +808,7 @@ async function runState(
   }
 
   const parties = await loadParties();
-  const built = buildHolders({
+  const merged = buildHolders({
     state,
     today: ctx.today,
     now: ctx.now,
@@ -678,6 +825,13 @@ async function runState(
     parties,
     holderRows,
     photoTerms: await loadPhotoTerms(),
+  });
+  const built = applyLocalRosters({
+    state,
+    built: merged,
+    holderRows,
+    officeRefs,
+    local: await localHeld(ctx, state),
   });
   const party = await resolvePeopleParty(ctx, state, built, parties);
   Object.assign(datasets, party.datasets);
@@ -720,6 +874,11 @@ async function runState(
           `executives=${count('executives')} executive_ambiguous=${count('executive_ambiguous')} ` +
           `wikidata=${count('wikidata')} wikidata_failed=${String(wikidataFailed)} ` +
           ROSTER_COUNTS.map((name) => `${name}=${count(name)}`).join(' '),
+      },
+      {
+        name: 'local_rosters',
+        passed: true,
+        detail: `roster_in_local=${count('roster_in_local')} roster_detailed=${count('roster_detailed')}`,
       },
       { name: 'party', passed: true, detail: party.detail },
       ...party.checks,
