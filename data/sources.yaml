@@ -13912,6 +13912,807 @@
   cadence: daily
   schedule: { none: 'Read by the state lobbying run, whose workflow is not yet in place.' }
 
+- id: ny-lobby-client-semiannual
+  kind: dataset
+  name: New York COELIG Client Semi-Annual Report (qym9-xzj6)
+  publisher: New York State Commission on Ethics and Lobbying in Government
+  url: https://data.ny.gov/resource/qym9-xzj6.json
+  terms_url: https://data.ny.gov/dataset/OPEN-NY-Terms-Of-Use/77gx-ii52
+  terms_read_on: 2026-12-13
+  basis: 'OPEN-NY Terms of Use: the public may "freely download and use this Content", re-uses must be lawful, and no attribution is required. Their acceptable-use list forbids reaching the site "through unauthorized means, including ... by using an automated device, script, bot, spider, crawler or scraper"; the SODA API the portal publishes for programs is the means used.'
+  licence_spdx: null
+  attribution: New York State Commission on Ethics and Lobbying in Government
+  robots_checked_on: 2026-12-13
+  ci_status: unknown
+  state: NY
+  hosts: [data.ny.gov]
+  robots_decisions:
+    - {
+        url: 'https://data.ny.gov/resource/qym9-xzj6.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-13,
+      }
+  fields:
+    [
+      form_submission_id,
+      reporting_year,
+      reporting_period,
+      filing_type,
+      contractual_client_name,
+      beneficial_client,
+      principal_lobbyist,
+      type_of_lobbying_relationship,
+      level_of_government,
+      current_period_compensation,
+      current_period_reimbursement,
+      lobbying_expenses_less_than_75,
+      lobbying_expenses_for_non_lobbying_employees,
+      itemized_expense_amount,
+      itemized_expense_type,
+      itemized_expense_paid_to,
+      itemized_expense_reimbursed_to_lobbyist,
+      itemized_expense_purpose,
+      itemized_expense_date,
+      itemized_expense_details_name,
+      itemized_expense_details_title,
+      itemized_expense_details_amount,
+      itemized_expense_details_employer,
+      unstructured_coalition_name,
+      unstructured_coalition_contribution,
+      was_an_expense_incurred_on_behalf_of_unstructured_coalition,
+      total_amount_of_the_expense_incurred_on_behalf_of_unstructured_coalition,
+      was_the_expense_paid_for,
+      if_pooled_funds_were_used_member_s_portion_of_incurred_expense,
+      total_contribution_amount,
+      unstructured_coalition_contribution_expense,
+      lobbying_subjects,
+      type_of_lobbying_focus,
+      focus_identifying_number,
+      type_of_lobbying_communication,
+      government_body,
+      monitoring_only,
+      parties_lobbied,
+      first_and_last_name_or_title_of_person_lobbied,
+      unit_division_department_or_social_media_platform_lobbied,
+      unique_id,
+    ]
+  notes: 'Socrata SoQL, one row per line of a Client Semi-Annual report (January to June, July to December) from 2019. Read through the fetcher on 2026-12-13: the metadata https://data.ny.gov/api/views/qym9-xzj6.json names it "Client Semi-Annual Report: Beginning 2019", posting frequency Semi-Annually, attribution NYS Commission on Ethics and Lobbying in Government (COELIG), 41 columns in the order of fields, rowsUpdatedAt 2026-10-20T19:58:23Z. The client is contractual_client_name (beneficial_client when another party benefits); current_period_compensation and current_period_reimbursement are the period totals. itemized_expense_details_name, _title and _employer name the person an itemized expense was for (titles seen include staff and patients as well as officials), and first_and_last_name_or_title_of_person_lobbied names the person lobbied; read in memory only, for the reviewed official match. principal_lobbyist, unstructured_coalition_name and itemized_expense_paid_to may name a lobbyist, a firm or a payee and are dropped at parse. The agency download page https://ethics.ny.gov/lobbying-data-0 ("COELIG Data on Open NY") is hashed daily for change, and each run first reads rowsUpdatedAt (D-945). robots.txt of data.ny.gov disallows only /browse query paths.'
+  fetch_class: api
+  cadence: on_publication
+  publication:
+    {
+      name: 'COELIG semi-annual posting of the Client Semi-Annual Report data on Open NY',
+      every_days: 184,
+    }
+  schedule: { none: 'Read by the state lobbying run, whose workflow is not yet in place.' }
+
+- id: ny-lobby-bimonthly
+  kind: dataset
+  name: New York COELIG Lobbyist Bi-Monthly Reports (t9kf-dqbc)
+  publisher: New York State Commission on Ethics and Lobbying in Government
+  url: https://data.ny.gov/resource/t9kf-dqbc.json
+  terms_url: https://data.ny.gov/dataset/OPEN-NY-Terms-Of-Use/77gx-ii52
+  terms_read_on: 2026-12-13
+  basis: 'OPEN-NY Terms of Use: the public may "freely download and use this Content", re-uses must be lawful, and no attribution is required. Their acceptable-use list forbids reaching the site "through unauthorized means, including ... by using an automated device, script, bot, spider, crawler or scraper"; the SODA API the portal publishes for programs is the means used.'
+  licence_spdx: null
+  attribution: New York State Commission on Ethics and Lobbying in Government
+  robots_checked_on: 2026-12-13
+  ci_status: unknown
+  state: NY
+  hosts: [data.ny.gov]
+  robots_decisions:
+    - {
+        url: 'https://data.ny.gov/resource/t9kf-dqbc.json',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-13,
+      }
+  fields:
+    [
+      form_submission_id,
+      reporting_year,
+      filing_type,
+      reporting_period,
+      principal_lobbyist_name,
+      contractual_client_name,
+      beneficial_client_name,
+      co_lobbyist,
+      sub_lobbyist,
+      individual_lobbyist_name,
+      compensation,
+      reimbursed_expenses,
+      expenses_less_than_75,
+      lobbying_expenses_for_non,
+      itemized_expenses,
+      expense_type,
+      expense_paid_to,
+      expense_reimbursed_by_client,
+      expense_purpose,
+      expense_date,
+      expense_details_name,
+      expense_details_title,
+      expense_details_employer,
+      expense_details_amount,
+      coalition_name,
+      contribution_amount,
+      was_an_expense_incurred_on,
+      total_amount_of_the_expense,
+      was_the_expense_paid_for,
+      if_pooled_funds_were_used,
+      total_contribution_amount,
+      coalition_contribution_expense,
+      lobbying_subjects,
+      level_of_government,
+      lobbying_focus_type,
+      focus_identifying_number,
+      type_of_lobbying_communication,
+      government_body,
+      monitoring_only,
+      party_name,
+      person_lobbied,
+      department_lobbied,
+      unique_id,
+    ]
+  notes: 'Socrata SoQL, one row per line of a principal lobbyist''s Bi-Monthly report from 2019, the cross-check source for the clients'' semi-annual totals. Read through the fetcher on 2026-12-13: the metadata https://data.ny.gov/api/views/t9kf-dqbc.json names it "Lobbyist Bi-Monthly Reports: Beginning 2019", posting frequency Semi-annually, 43 columns in the order of fields, rowsUpdatedAt 2026-10-22T01:21:18Z. Kept: form_submission_id, reporting_year, reporting_period, contractual_client_name and beneficial_client_name (the client, named only through the reviewed list), compensation and reimbursed_expenses (summed per client and period), expense_details_name, _title and _employer and person_lobbied (in memory only, for the reviewed official match). Dropped at parse: principal_lobbyist_name, co_lobbyist, sub_lobbyist, individual_lobbyist_name (lobbyists and firms), expense_paid_to and coalition_name. The agency download page https://ethics.ny.gov/lobbying-data-0 is hashed daily for change, and each run first reads rowsUpdatedAt (D-945).'
+  fetch_class: api
+  cadence: on_publication
+  publication:
+    {
+      name: 'COELIG semi-annual posting of the Lobbyist Bi-Monthly Report data on Open NY',
+      every_days: 184,
+    }
+  schedule: { none: 'Read by the state lobbying run, whose workflow is not yet in place.' }
+
+- id: tx-lobby-activities
+  kind: dataset
+  name: Texas Ethics Commission lobby activities reports database (TEC_LA_CSV.zip)
+  publisher: Texas Ethics Commission
+  url: https://prd.tecprd.ethicsefile.com/public/lobby/public/TEC_LA_CSV.zip
+  terms_url: https://www.ethics.texas.gov/sitepolicies/
+  terms_read_on: 2026-12-13
+  basis: 'Reports filed with the Texas Ethics Commission and published by it. The site policies page, read through the fetcher on 2026-12-13, describes site logging and security monitoring only and states no restriction on reuse or automated access.'
+  licence_spdx: null
+  attribution: Texas Ethics Commission
+  robots_checked_on: 2026-12-13
+  ci_status: unknown
+  state: TX
+  hosts: [prd.tecprd.ethicsefile.com]
+  robots_decisions:
+    - {
+        url: 'https://prd.tecprd.ethicsefile.com/public/lobby/public/TEC_LA_CSV.zip',
+        decision: disallowed,
+        rule: 'Disallow: /public/lobby/',
+        checked_on: 2026-12-13,
+      }
+    - {
+        url: 'https://www.ethics.texas.gov/data-reports/lobby/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-13,
+      }
+  validators: { etag: false, last_modified: true, checked_on: 2026-12-13 }
+  files:
+    - name: LaCvr.csv
+      columns:
+        [
+          recordType,
+          formTypeCd,
+          reportTypeCd,
+          reportInfoIdent,
+          applicableYear,
+          filerIdent,
+          filerTypeCd,
+          filerName,
+          filerSort,
+          dueDt,
+          receivedDt,
+          periodStartDt,
+          periodEndDt,
+          filedDt,
+          regReportInfoIdent,
+          sourceCategoryCd,
+          filerPersentTypeCd,
+          filerNameOrganization,
+          filerNameLast,
+          filerNameSuffixCd,
+          filerNameFirst,
+          filerNamePrefixCd,
+          filerNameShort,
+          signerPrintedName,
+          onbehalfFlag,
+          totalExpendTransportation,
+          totalExpendFood,
+          totalExpendEntertainment,
+          totalExpendGift,
+          totalExpendAward,
+          totalExpendEvent,
+          totalExpendMedia,
+          totalBenefitStateSen,
+          totalBenefitStateRep,
+          totalBenefitOtherElected,
+          totalBenefitLegEmpl,
+          totalBenefitExecEmpl,
+          totalBenefitFamily,
+          totalBenefitEvent,
+          totalBenefitGuest,
+          lobbyistRegisteredDt,
+          lobbyistTerminatedDt,
+          corrExplMemo,
+          coverSheetMemo,
+          subjectMatterMemo,
+          docketsMemo,
+        ]
+    - name: LaI4E.csv
+      columns:
+        [
+          recordType,
+          formTypeCd,
+          reportTypeCd,
+          reportInfoIdent,
+          applicableYear,
+          filerIdent,
+          filerTypeCd,
+          filerName,
+          filerSort,
+          dueDt,
+          receivedDt,
+          periodStartDt,
+          periodEndDt,
+          lobbyExpendOnbehalfId,
+          onbehalfName,
+          onbehalfMailingAddr1,
+          onbehalfMailingAddr2,
+          onbehalfMailingCity,
+          onbehalfMailingStateCd,
+          onbehalfMailingCountyCd,
+          onbehalfMailingCountryCd,
+          onbehalfMailingPostalCode,
+          onbehalfMailingRegion,
+          onbehalfPrimaryUsaPhoneFlag,
+          onbehalfPrimaryPhoneNumber,
+          onbehalfPrimaryPhoneExt,
+        ]
+    - name: LaSub.csv
+      columns:
+        [
+          recordType,
+          formTypeCd,
+          reportTypeCd,
+          reportInfoIdent,
+          applicableYear,
+          filerIdent,
+          filerTypeCd,
+          filerName,
+          filerSort,
+          dueDt,
+          receivedDt,
+          periodStartDt,
+          periodEndDt,
+          lobbyFormType,
+          lobbySubjectmatterId,
+          subjectMatterCd,
+          subjectMatterCodeValue,
+          subjectMatterDescr,
+        ]
+    - name: LaDock.csv
+      columns:
+        [
+          recordType,
+          formTypeCd,
+          reportTypeCd,
+          reportInfoIdent,
+          applicableYear,
+          filerIdent,
+          filerTypeCd,
+          filerName,
+          filerSort,
+          dueDt,
+          receivedDt,
+          periodStartDt,
+          periodEndDt,
+          lobbyFormType,
+          lobbyDocketdesigId,
+          designationText,
+          agencyName,
+        ]
+    - name: LaTran.csv
+      columns:
+        [
+          recordType,
+          formTypeCd,
+          reportTypeCd,
+          reportInfoIdent,
+          applicableYear,
+          filerIdent,
+          filerTypeCd,
+          filerName,
+          filerSort,
+          dueDt,
+          receivedDt,
+          periodStartDt,
+          periodEndDt,
+          lobbyActivityId,
+          lobactivityTravelId,
+          creditCardFlag,
+          lobbyActivityPeriodCd,
+          recipientPersentTypeCd,
+          recipientNameOrganization,
+          recipientNameLast,
+          recipientNameSuffixCd,
+          recipientNameFirst,
+          recipientNamePrefixCd,
+          recipientNameShort,
+          lodgingName,
+          lodgingStreetAddr1,
+          lodgingStreetAddr2,
+          lodgingStreetCity,
+          lodgingStreetStateCd,
+          lodgingStreetCountryCd,
+          lodgingStreetPostalCode,
+          lodgingStreetRegion,
+          checkInDt,
+          checkOutDt,
+          transportationTypeCd,
+          transportationTypeDescr,
+          departureCity,
+          departureDt,
+          arrivalCity,
+          arrivalDt,
+          travelPurpose,
+        ]
+    - name: LaFood.csv
+      columns:
+        [
+          recordType,
+          formTypeCd,
+          reportTypeCd,
+          reportInfoIdent,
+          applicableYear,
+          filerIdent,
+          filerTypeCd,
+          filerName,
+          filerSort,
+          dueDt,
+          receivedDt,
+          periodStartDt,
+          periodEndDt,
+          lobbyActivityId,
+          creditCardFlag,
+          activityDate,
+          activityAmountCd,
+          activityExactAmount,
+          activityAmountRangeLow,
+          activityAmountRangeHigh,
+          recipientPersentTypeCd,
+          recipientNameOrganization,
+          recipientNameLast,
+          recipientNameSuffixCd,
+          recipientNameFirst,
+          recipientNamePrefixCd,
+          recipientNameShort,
+          restaurantName,
+          restaurantStreetCity,
+          restaurantStreetStateCd,
+          restaurantStreetCountryCd,
+          restaurantStreetPostalCode,
+          restaurantStreetRegion,
+        ]
+    - name: LaEnt.csv
+      columns:
+        [
+          recordType,
+          formTypeCd,
+          reportTypeCd,
+          reportInfoIdent,
+          applicableYear,
+          filerIdent,
+          filerTypeCd,
+          filerName,
+          filerSort,
+          dueDt,
+          receivedDt,
+          periodStartDt,
+          periodEndDt,
+          lobbyActivityId,
+          creditCardFlag,
+          activityDate,
+          activityAmountCd,
+          activityExactAmount,
+          activityAmountRangeLow,
+          activityAmountRangeHigh,
+          recipientPersentTypeCd,
+          recipientNameOrganization,
+          recipientNameLast,
+          recipientNameSuffixCd,
+          recipientNameFirst,
+          recipientNamePrefixCd,
+          recipientNameShort,
+          entertainmentName,
+          entertainmentStreetAddr1,
+          entertainmentStreetAddr2,
+          entertainmentStreetCity,
+          entertainmentStreetStateCd,
+          entertainmentStreetCountryCd,
+          entertainmentStreetPostalCode,
+          entertainmentStreetRegion,
+        ]
+    - name: LaGift.csv
+      columns:
+        [
+          recordType,
+          formTypeCd,
+          reportTypeCd,
+          reportInfoIdent,
+          applicableYear,
+          filerIdent,
+          filerTypeCd,
+          filerName,
+          filerSort,
+          dueDt,
+          receivedDt,
+          periodStartDt,
+          periodEndDt,
+          lobbyActivityId,
+          creditCardFlag,
+          lobbyActivityPeriodCd,
+          activityDescription,
+          activityAmountCd,
+          activityExactAmount,
+          activityAmountRangeLow,
+          activityAmountRangeHigh,
+          recipientPersentTypeCd,
+          recipientNameOrganization,
+          recipientNameLast,
+          recipientNameSuffixCd,
+          recipientNameFirst,
+          recipientNamePrefixCd,
+          recipientNameShort,
+        ]
+    - name: LaAwrd.csv
+      columns:
+        [
+          recordType,
+          formTypeCd,
+          reportTypeCd,
+          reportInfoIdent,
+          applicableYear,
+          filerIdent,
+          filerTypeCd,
+          filerName,
+          filerSort,
+          dueDt,
+          receivedDt,
+          periodStartDt,
+          periodEndDt,
+          lobbyActivityId,
+          creditCardFlag,
+          lobbyActivityPeriodCd,
+          activityDescription,
+          activityAmountCd,
+          activityExactAmount,
+          activityAmountRangeLow,
+          activityAmountRangeHigh,
+          recipientPersentTypeCd,
+          recipientNameOrganization,
+          recipientNameLast,
+          recipientNameSuffixCd,
+          recipientNameFirst,
+          recipientNamePrefixCd,
+          recipientNameShort,
+        ]
+    - name: LaEvnt.csv
+      columns:
+        [
+          recordType,
+          formTypeCd,
+          reportTypeCd,
+          reportInfoIdent,
+          applicableYear,
+          filerIdent,
+          filerTypeCd,
+          filerName,
+          filerSort,
+          dueDt,
+          receivedDt,
+          periodStartDt,
+          periodEndDt,
+          lobbyActivityId,
+          creditCardFlag,
+          activityDate,
+          activityDescription,
+          lobbyEventKindCd,
+          recipientPersentTypeCd,
+          recipientNameOrganization,
+          recipientNameLast,
+          recipientNameSuffixCd,
+          recipientNameFirst,
+          recipientNamePrefixCd,
+          recipientNameShort,
+          beneficiaryPersentTypeCd,
+          beneficiaryNameOrganization,
+          beneficiaryNameLast,
+          beneficiaryNameSuffixCd,
+          beneficiaryNameFirst,
+          beneficiaryNamePrefixCd,
+          beneficiaryNameShort,
+        ]
+  notes: 'One zip of ten CSV files and LobbyLAR-ReadMe.txt, the record layouts (linked "CSV Record Layouts" from the agency page). The Lobby Reports page https://www.ethics.texas.gov/data-reports/lobby/ ("Database of Lobby Activities Report") says "This file is updated daily and reflects data filed through the previous business day"; that page is hashed daily for change. Read through the fetcher on 2026-12-13: 200, application/zip, 17,404,048 bytes, Last-Modified Sun, 13 Dec 2026 06:40:34 GMT and no ETag; files holds each CSV''s header. Each row is a Lobby Activities report (Form LA) line of a registered lobbyist (filerName, dropped at parse). LaCvr.csv carries the report totals, among them the benefits to state senators, representatives, other elected officials and employees (totalBenefitStateSen to totalBenefitGuest); LaFood, LaEnt, LaGift, LaAwrd, LaTran and LaEvnt name each recipient (recipientName*, in memory only, for the reviewed official match); LaI4E names the persons on whose behalf a report was filed (onbehalfName, the employer, named only through the reviewed list; its address and phone columns are dropped). Restaurant, lodging and entertainment venue names and addresses are dropped. robots.txt of prd.tecprd.ethicsefile.com disallows /public/lobby/ for every agent; recorded only (D-982).'
+  fetch_class: dataset
+  cadence: daily
+  schedule: { none: 'Read by the state lobbying run, whose workflow is not yet in place.' }
+
+- id: ca-lobby-calaccess
+  kind: dataset
+  name: CAL-ACCESS raw data, lobbying tables (dbwebexport.zip)
+  publisher: California Secretary of State
+  url: https://campaignfinance.cdn.sos.ca.gov/dbwebexport.zip
+  terms_url: https://www.sos.ca.gov/administration/privacy-policy/
+  terms_read_on: 2026-12-13
+  basis: 'Public records of the Secretary of State, offered as raw data "to allow people with technical expertise to create their own databases". The privacy policy, read through the fetcher on 2026-12-13, concerns information the office collects and states no restriction on reuse or automated access.'
+  licence_spdx: null
+  attribution: California Secretary of State
+  robots_checked_on: 2026-12-13
+  ci_status: unknown
+  state: CA
+  hosts: [campaignfinance.cdn.sos.ca.gov]
+  robots_decisions:
+    - {
+        url: 'https://campaignfinance.cdn.sos.ca.gov/dbwebexport.zip',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-13,
+      }
+    - {
+        url: 'https://www.sos.ca.gov/campaign-lobbying/helpful-resources/raw-data-campaign-finance-and-lobbying-activity',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-13,
+      }
+  validators: { etag: true, last_modified: true, checked_on: 2026-12-13 }
+  files:
+    - name: CalAccess/DATA/LOBBYIST_EMPLOYER1_CD.TSV
+      columns:
+        [
+          EMPLOYER_ID,
+          SESSION_ID,
+          EMPLOYER_NAME,
+          CURRENT_QTR_AMT,
+          SESSION_TOTAL_AMT,
+          CONTRIBUTOR_ID,
+          INTEREST_CD,
+          INTEREST_NAME,
+          SESSION_YR_1,
+          SESSION_YR_2,
+          YR_1_YTD_AMT,
+          YR_2_YTD_AMT,
+          QTR_1,
+          QTR_2,
+          QTR_3,
+          QTR_4,
+          QTR_5,
+          QTR_6,
+          QTR_7,
+          QTR_8,
+        ]
+    - name: CalAccess/DATA/LOBBYIST_EMPLOYER2_CD.TSV
+      columns:
+        [
+          EMPLOYER_ID,
+          SESSION_ID,
+          EMPLOYER_NAME,
+          CURRENT_QTR_AMT,
+          SESSION_TOTAL_AMT,
+          CONTRIBUTOR_ID,
+          INTEREST_CD,
+          INTEREST_NAME,
+          SESSION_YR_1,
+          SESSION_YR_2,
+          YR_1_YTD_AMT,
+          YR_2_YTD_AMT,
+          QTR_1,
+          QTR_2,
+          QTR_3,
+          QTR_4,
+          QTR_5,
+          QTR_6,
+          QTR_7,
+          QTR_8,
+        ]
+    - name: CalAccess/DATA/LOBBYIST_EMPLOYER3_CD.TSV
+      columns:
+        [
+          EMPLOYER_ID,
+          SESSION_ID,
+          EMPLOYER_NAME,
+          CURRENT_QTR_AMT,
+          SESSION_TOTAL_AMT,
+          CONTRIBUTOR_ID,
+          INTEREST_CD,
+          INTEREST_NAME,
+          SESSION_YR_1,
+          SESSION_YR_2,
+          YR_1_YTD_AMT,
+          YR_2_YTD_AMT,
+          QTR_1,
+          QTR_2,
+          QTR_3,
+          QTR_4,
+          QTR_5,
+          QTR_6,
+          QTR_7,
+          QTR_8,
+        ]
+    - name: CalAccess/DATA/LOBBYIST_FIRM_EMPLOYER1_CD.TSV
+      columns:
+        [
+          FIRM_ID,
+          FILING_ID,
+          FILING_SEQUENCE,
+          FIRM_NAME,
+          EMPLOYER_NAME,
+          RPT_START,
+          RPT_END,
+          PER_TOTAL,
+          CUM_TOTAL,
+          LBY_ACTVTY,
+          EXT_LBY_ACTVTY,
+        ]
+    - name: CalAccess/DATA/LOBBYIST_FIRM_EMPLOYER2_CD.TSV
+      columns:
+        [
+          FIRM_ID,
+          FILING_ID,
+          FILING_SEQUENCE,
+          FIRM_NAME,
+          EMPLOYER_NAME,
+          RPT_START,
+          RPT_END,
+          PER_TOTAL,
+          CUM_TOTAL,
+          LBY_ACTVTY,
+          EXT_LBY_ACTVTY,
+        ]
+    - name: CalAccess/DATA/CVR_LOBBY_DISCLOSURE_CD.TSV
+      columns:
+        [
+          FILING_ID,
+          AMEND_ID,
+          REC_TYPE,
+          FORM_TYPE,
+          SENDER_ID,
+          FILER_ID,
+          ENTITY_CD,
+          FILER_NAML,
+          FILER_NAMF,
+          FILER_NAMT,
+          FILER_NAMS,
+          REPORT_NUM,
+          RPT_DATE,
+          FROM_DATE,
+          THRU_DATE,
+          CUM_BEG_DT,
+          FIRM_ID,
+          FIRM_NAME,
+          FIRM_CITY,
+          FIRM_ST,
+          FIRM_ZIP4,
+          FIRM_PHON,
+          MAIL_CITY,
+          MAIL_ST,
+          MAIL_ZIP4,
+          MAIL_PHON,
+          SIG_DATE,
+          SIG_LOC,
+          SIG_NAML,
+          SIG_NAMF,
+          SIG_NAMT,
+          SIG_NAMS,
+          PRN_NAML,
+          PRN_NAMF,
+          PRN_NAMT,
+          PRN_NAMS,
+          SIG_TITLE,
+          NOPART1_CB,
+          NOPART2_CB,
+          PART1_1_CB,
+          PART1_2_CB,
+          CTRIB_N_CB,
+          CTRIB_Y_CB,
+          LBY_ACTVTY,
+          LOBBY_N_CB,
+          LOBBY_Y_CB,
+          MAJOR_NAML,
+          MAJOR_NAMF,
+          MAJOR_NAMT,
+          MAJOR_NAMS,
+          RCPCMTE_NM,
+          RCPCMTE_ID,
+        ]
+    - name: CalAccess/DATA/LEXP_CD.TSV
+      columns:
+        [
+          FILING_ID,
+          AMEND_ID,
+          LINE_ITEM,
+          REC_TYPE,
+          FORM_TYPE,
+          TRAN_ID,
+          RECSUBTYPE,
+          ENTITY_CD,
+          PAYEE_NAML,
+          PAYEE_NAMF,
+          PAYEE_NAMT,
+          PAYEE_NAMS,
+          PAYEE_CITY,
+          PAYEE_ST,
+          PAYEE_ZIP4,
+          CREDCARDCO,
+          BENE_NAME,
+          BENE_POSIT,
+          BENE_AMT,
+          EXPN_DSCR,
+          EXPN_DATE,
+          AMOUNT,
+          MEMO_CODE,
+          MEMO_REFNO,
+          BAKREF_TID,
+        ]
+    - name: CalAccess/DATA/LPAY_CD.TSV
+      columns:
+        [
+          FILING_ID,
+          AMEND_ID,
+          LINE_ITEM,
+          REC_TYPE,
+          FORM_TYPE,
+          TRAN_ID,
+          ENTITY_CD,
+          EMPLR_NAML,
+          EMPLR_NAMF,
+          EMPLR_NAMT,
+          EMPLR_NAMS,
+          EMPLR_CITY,
+          EMPLR_ST,
+          EMPLR_ZIP4,
+          EMPLR_PHON,
+          LBY_ACTVTY,
+          FEES_AMT,
+          REIMB_AMT,
+          ADVAN_AMT,
+          ADVAN_DSCR,
+          PER_TOTAL,
+          CUM_TOTAL,
+          MEMO_CODE,
+          MEMO_REFNO,
+          BAKREF_TID,
+          EMPLR_ID,
+        ]
+    - name: CalAccess/DATA/FILER_FILINGS_CD.TSV
+      columns:
+        [
+          FILER_ID,
+          FILING_ID,
+          PERIOD_ID,
+          FORM_ID,
+          FILING_SEQUENCE,
+          FILING_DATE,
+          STMNT_TYPE,
+          STMNT_STATUS,
+          SESSION_ID,
+          USER_ID,
+          SPECIAL_AUDIT,
+          FINE_AUDIT,
+          RPT_START,
+          RPT_END,
+          RPT_DATE,
+          FILING_TYPE,
+        ]
+  notes: 'The lobbying tables of the Secretary of State''s CAL-ACCESS export (the same zip as ca-calaccess), linked "CAL-ACCESS raw data (ZIP)" from https://www.sos.ca.gov/campaign-lobbying/helpful-resources/raw-data-campaign-finance-and-lobbying-activity, which says "The raw data extracts are updated once per day"; that page is hashed daily for change. Streamed once through the fetcher on 2026-12-13: 200, 1,611,544,379 bytes, ETag and Last-Modified Sun, 13 Dec 2026 10:06:08 GMT, 130 entries; files holds the header of each lobbying table read. LOBBYIST_EMPLOYER1 to 3 give each employer''s quarter and session totals (EMPLOYER_NAME, named only through the reviewed list); LOBBYIST_FIRM_EMPLOYER1 and 2 give the per-period payments of each employer to a firm, the cross-check; LEXP_CD (activity expenses, Forms 615, 625, 635 and 645) names the person benefiting and their official position (BENE_NAME, BENE_POSIT, BENE_AMT; in memory only, for the reviewed official match). Dropped at parse: lobbyist and firm names, payee names, every city, state, ZIP, phone and the signer and preparer columns. calaccess-documentation.zip on the same host (CalAccessTablesWeb.pdf) describes the tables. campaignfinance.cdn.sos.ca.gov answered 403 to robots.txt (no rules, absent).'
+  fetch_class: dataset
+  cadence: daily
+  schedule: { none: 'Read by the state lobbying run, whose workflow is not yet in place.' }
+
 - id: ny-ethics-enforcement
   kind: dataset
   name: New York Commission on Ethics and Lobbying in Government enforcement actions
