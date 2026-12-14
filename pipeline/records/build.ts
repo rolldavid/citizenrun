@@ -103,7 +103,13 @@ import {
   writeStabilitySample,
 } from './reports-stability.ts';
 import type { StabilityReport } from './reports-stability.ts';
-import { familyVersionMap, issueFamilyRows, rubricFamilies, rubricForPrompt } from './rubric.ts';
+import {
+  familyCountryMap,
+  familyVersionMap,
+  issueFamilyRows,
+  rubricFamilies,
+  rubricForPrompt,
+} from './rubric.ts';
 import { mergeDailyAdditions, readDailyAdditions } from './openstates.ts';
 import { buildSponsorshipClaims } from './sponsors.ts';
 import type { RecordsRollCallRow } from './rows.ts';
@@ -420,6 +426,7 @@ export async function runRecordsBuild(
   const method = createRecordsMethod(files, inputs.rubric);
   const families = issueFamilyRows(inputs.rubric);
   const familyVersions = familyVersionMap(inputs.rubric);
+  const familyCountries = familyCountryMap(inputs.rubric);
   const reads = new BuildReads(ctx.bucket);
   const measuresByKey = new Map(ingest.measures.map((row) => [row.source_key, row]));
   const versionsByKey = new Map(ingest.versions.map((row) => [row.source_key, row]));
@@ -479,6 +486,7 @@ export async function runRecordsBuild(
         versionsByKey,
         screenKeywords: inputs.screenKeywords,
         familyVersions,
+        familyCountries,
         labelBlockChars: method.labelBlockChars(),
         screenBlockChars: screenFixedBlock().length,
         now: ctx.now,
