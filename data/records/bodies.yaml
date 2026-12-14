@@ -863,6 +863,42 @@
   minutes_url: null
   official_hosts: [nebraskalegislature.gov]
   sort: 2310
+- key: nh-house
+  name: New Hampshire House of Representatives
+  tier: state
+  scope: NH
+  state: NH
+  office_type_ids: [state-house]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: off
+  clerk_contact_url: https://gc.nh.gov/house/staff/clerksOffice.aspx
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2023-01-01
+  minutes_url: null
+  official_hosts: [gc.nh.gov, www.gencourt.state.nh.us]
+  sort: 2330
+- key: nh-senate
+  name: New Hampshire State Senate
+  tier: state
+  scope: NH
+  state: NH
+  office_type_ids: [state-senate]
+  jurisdiction: null
+  legistar_client: null
+  source: openstates
+  screen: off
+  clerk_contact_url: https://gc.nh.gov/senate/clerk/clerk.aspx
+  coverage: votes
+  coverage_reason: null
+  stage_target: listed
+  window_from: 2023-01-01
+  minutes_url: null
+  official_hosts: [gc.nh.gov, www.gencourt.state.nh.us]
+  sort: 2340
 - key: nj-house
   name: New Jersey General Assembly
   tier: state
