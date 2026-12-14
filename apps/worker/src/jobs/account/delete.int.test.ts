@@ -182,6 +182,7 @@ const NOT_USER_DATA: Readonly<Record<string, string>> = {
   position_claims: 'public civic record; no user column',
   position_claim_evidence: 'public civic record; no user column',
   record_body_members: 'public civic record; no user column',
+  member_attendance: 'public civic record; no user column',
   person_quotes: 'public civic record; no user column',
   person_documents: 'public civic record; no user column',
   entity_topic_links: 'public civic record; no user column',

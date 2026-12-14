@@ -214,6 +214,7 @@ const RETENTION_CLASSIFICATION: Readonly<Record<string, Classification>> = {
   roll_calls: { none: 'replaced by each records bundle load' },
   member_votes: { none: 'replaced by each records bundle load' },
   record_body_members: { none: 'replaced by each records bundle load' },
+  member_attendance: { none: 'replaced by each records bundle load' },
   position_claims: { none: 'replaced by each records bundle load' },
   position_claim_evidence: { none: 'replaced by each records bundle load' },
   person_quotes: { none: 'replaced by each records bundle load' },
