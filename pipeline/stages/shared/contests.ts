@@ -1,6 +1,6 @@
 // The election window, the stagger filter, the check that a cited source gives an office's election
 // years, and the next electing contest (PIPE-expand steps 8 and 10, P8-20, D-923).
-import { addDays, daysBefore } from '@citizenrun/rules';
+import { addDays, daysBefore, inCycle } from '@citizenrun/rules';
 import type { ContestOut, OfficeRef, StateRules } from '@citizenrun/rules';
 import { toRulesOfficeRef } from './office-ref.ts';
 import type { OfficeRefRow } from './office-ref.ts';
@@ -222,7 +222,9 @@ function staggerGroupsOf(ref: OfficeRefRow): OfficeRefRow['stagger'] {
  * elects in part at each regular election with no stated split (`elected_in_part`, D-993 item 1)
  * keeps every contest of its schedule, with its seats up null. An office with no
  * schedule, and a party committee not chosen on the primary ballot (D-318), has none, and its years
- * are not counted unknown. A party committee's contests carry the office's party.
+ * are not counted unknown. A party committee's contests carry the office's party. An unstaggered
+ * office the rules elect more often than its term, with no years of its own, keeps the contests of
+ * its result-derived cycle's years when it has one (D-942 O-A); its years are unknown otherwise.
  */
 export function officeContests(
   ref: OfficeRefRow,
@@ -251,6 +253,9 @@ export function officeContests(
   // D-993 item 1: a body the law elects in part at each regular election, with no stated split,
   // is elected at each of them; which seats are up is not known.
   const inPart = ref.elected_in_part === true && groups.length === 0;
+  // D-942 O-A: the years of the office's result-derived cycle, when the rules elect it more often
+  // than its term and cite no years of their own; null when the rules' years stand.
+  let cycleYear: ((year: number) => boolean) | null = null;
   if (groups.length === 0 && term !== null && !inPart) {
     const from = firstYear - term;
     const to = lastYear + term;
@@ -269,14 +274,21 @@ export function officeContests(
       ) &&
       !keyedYears(contestsOf, unkeyedOf, from, to)
     ) {
-      return YEARS_UNKNOWN;
+      const cycle = ref.derived_cycle ?? null;
+      if (cycle === null) {
+        return YEARS_UNKNOWN;
+      }
+      // A module that dates the schedule's every contest leaves the office's own years to its
+      // cycle, as a module reading the cycle itself (cycleOf) would keep them.
+      cycleYear = (year) => inCycle(cycle, year);
     }
   }
+  const inYears = (date: string) => cycleYear === null || cycleYear(yearOf(date));
 
   const kept: WindowContest[] = [];
   for (const year of window.years) {
     for (const contest of contestsOf(year)) {
-      if (contest.date < window.from || contest.date > window.to) {
+      if (contest.date < window.from || contest.date > window.to || !inYears(contest.date)) {
         continue;
       }
       let seatsUp: number | null = inPart ? null : ref.seats;
@@ -305,7 +317,8 @@ export function officeContests(
   }
   // None in the window: the years are unknown when no year around it holds a contest either.
   const ever = contestsFrom(contestsOf, firstYear - PROBE_YEARS, lastYear + PROBE_YEARS).some(
-    (contest) => groups.length === 0 || inGroups(contest.date).length > 0,
+    (contest) =>
+      inYears(contest.date) && (groups.length === 0 || inGroups(contest.date).length > 0),
   );
   return ever ? NO_CONTESTS : YEARS_UNKNOWN;
 }
