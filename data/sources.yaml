@@ -1213,12 +1213,11 @@
   attribution: 'MIT Election Data and Science Lab, 2022, "Precinct-Level Returns 2018 by Individual State", https://doi.org/10.7910/DVN/NVQYMG, Harvard Dataverse, V1'
   robots_checked_on: 2026-11-29
   ci_status: unknown
-  notes: DOI 10.7910/DVN/NVQYMG, version 1.1, released 2022-11-03. The dataset asks for a guestbook answer (guestbook 458) before a file is downloaded (its access API answers 400), so its files are seeded by hand, each under its original name, 2018-<st>-precinct-general.csv, for all 50 states and DC. Its codebook is behind the same guestbook and was not read; the non-vote markers used are those of the 2024 codebook (OVERVOTES, UNDERVOTES, WRITE-IN). The lab's local returns of 2018 are a separate national dataset, Local Precinct-Level Returns 2018 (doi:10.7910/DVN/CHYXUP, one file LOCAL_precinct_general.csv behind the same guestbook), which no reader covers yet. A search of the lab's collection for primary and runoff returns found none (only Primary Election Laws, State by State, doi:10.7910/DVN/5R7TAN, which holds no returns). robots.txt of dataverse.harvard.edu answered 202 with no rules.
+  notes: DOI 10.7910/DVN/NVQYMG, version 1.1, released 2022-11-03. The dataset asks for a guestbook answer (guestbook 458) before a file is downloaded (its access API answers 400), and the pipeline never answers one. Its metadata, with each file's MD5, is read without the guestbook; each state's file is read from the lab's GitHub copy (medsl-precinct-2018-github) when the CSV in it has that MD5, and a state whose copy is missing or differs is seeded by hand (OI-medsl-guestbook) under its original name, 2018-<st>-precinct-general.csv, for all 50 states and DC. Its codebook is behind the same guestbook and was not read; the non-vote markers used are those of the 2024 codebook (OVERVOTES, UNDERVOTES, WRITE-IN). The lab's local returns of 2018 are a separate national dataset, Local Precinct-Level Returns 2018 (doi:10.7910/DVN/CHYXUP, one file LOCAL_precinct_general.csv behind the same guestbook), which no reader covers yet. A search of the lab's collection for primary and runoff returns found none (only Primary Election Laws, State by State, doi:10.7910/DVN/5R7TAN, which holds no returns). robots.txt of dataverse.harvard.edu answered 202 with no rules.
   hosts: [doi.org, dataverse.harvard.edu]
   cadence: on_publication
   fetch_class: dataset
-  schedule:
-    by_hand: 'Seeded by hand with pnpm pipeline datasets seed, because the download sits behind a guestbook (OI-medsl-guestbook).'
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication: { name: 'MEDSL precinct returns after each general election', every_days: 760 }
 
 - id: medsl-precinct-2020
@@ -1233,12 +1232,11 @@
   attribution: 'MIT Election Data and Science Lab, 2022, "Precinct-Level Returns 2020 by Individual State", https://doi.org/10.7910/DVN/NT66Z3, Harvard Dataverse, V8'
   robots_checked_on: 2026-11-29
   ci_status: unknown
-  notes: DOI 10.7910/DVN/NT66Z3, version 8.0, released 2026-03-02. The dataset asks for a guestbook answer (guestbook 458) before a file is downloaded (its access API answers 400), so its files are seeded by hand, each under its original name, 2020-<st>-precinct-general.csv for all 50 states and DC except Indiana's 2020_in_precinct_general.csv. Its codebook is behind the same guestbook and was not read; the non-vote markers used are those of the 2024 codebook (OVERVOTES, UNDERVOTES, WRITE-IN). North Carolina has two files, 2020-nc-precinct-general.csv and 2020-nc-precinct-general-sorted.csv. The lab publishes no separate local returns dataset for 2020; whether the by-state files carry LOCAL rows is read once they are seeded.
+  notes: DOI 10.7910/DVN/NT66Z3, version 8.0, released 2026-03-02. The dataset asks for a guestbook answer (guestbook 458) before a file is downloaded (its access API answers 400), and the pipeline never answers one. Its metadata, with each file's MD5, is read without the guestbook; each state's file is read from the lab's GitHub copy (medsl-precinct-2020-github) when the CSV in it has that MD5, and a state whose copy is missing or differs is seeded by hand (OI-medsl-guestbook) under its original name, 2020-<st>-precinct-general.csv for all 50 states and DC except Indiana's 2020_in_precinct_general.csv. The files replaced after March 2022 (California, Oregon and Virginia) and Indiana, which the copy lacks, are expected to stay seeded by hand. Its codebook is behind the same guestbook and was not read; the non-vote markers used are those of the 2024 codebook (OVERVOTES, UNDERVOTES, WRITE-IN). North Carolina has two files, 2020-nc-precinct-general.csv and 2020-nc-precinct-general-sorted.csv. The lab publishes no separate local returns dataset for 2020; whether the by-state files carry LOCAL rows is read once they are seeded.
   hosts: [doi.org, dataverse.harvard.edu]
   cadence: on_publication
   fetch_class: dataset
-  schedule:
-    by_hand: 'Seeded by hand with pnpm pipeline datasets seed, because the download sits behind a guestbook (OI-medsl-guestbook).'
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication: { name: 'MEDSL precinct returns after each general election', every_days: 760 }
 
 - id: medsl-precinct-2022
@@ -1278,6 +1276,46 @@
   fetch_class: dataset
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication: { name: 'MEDSL precinct returns after each general election', every_days: 760 }
+
+- id: medsl-precinct-2018-github
+  kind: dataset
+  name: Precinct-Level Returns 2018 by Individual State, the lab's GitHub copy
+  publisher: MIT Election Data and Science Lab
+  url: https://github.com/MEDSL/2018-elections-official/tree/42055b11dcd5477bc125cdec5a18fbcc60fb6bed/individual_states
+  terms_url: https://docs.github.com/en/site-policy/github-terms/github-terms-of-service
+  terms_read_on: 2026-12-14
+  basis: The lab's own repository, with no licence file. A state file is read only when the CSV inside its zip has the MD5 the Dataverse lists for that state's original upload of doi:10.7910/DVN/NVQYMG, so it is that file, which the lab dedicates to the public domain under CC0 1.0.
+  licence_spdx: CC0-1.0
+  attribution: 'MIT Election Data and Science Lab, 2022, "Precinct-Level Returns 2018 by Individual State", https://doi.org/10.7910/DVN/NVQYMG, Harvard Dataverse, V1'
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  notes: 'Read at the pinned commit 42055b11dcd5477bc125cdec5a18fbcc60fb6bed, the head of master on 2026-12-14 (the README calls the repository deprecated and points to the Dataverse). individual_states holds 51 zips, 2018-<st>-precinct-general.zip, about 104 MB in all; the folder last changed on 2022-11-01, two days before the Dataverse release. Checked on 2026-12-14 with one request: the CSV inside 2018-ak-precinct-general.zip has MD5 490b8f4fe24d42baeb350e88f37cd9ed, the Dataverse MD5 of 2018-ak-precinct-general.csv. Stored and credited under medsl-precinct-2018. raw.githubusercontent.com has no robots.txt (404).'
+  hosts: [github.com, raw.githubusercontent.com]
+  cadence: on_publication
+  fetch_class: dataset
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication: { name: 'MEDSL precinct returns after each general election', every_days: 760 }
+  credit: false
+
+- id: medsl-precinct-2020-github
+  kind: dataset
+  name: Precinct-Level Returns 2020 by Individual State, the lab's GitHub copy
+  publisher: MIT Election Data and Science Lab
+  url: https://github.com/MEDSL/2020-elections-official/tree/ad22f37e3f1e3355f078ba5a1efce6c221333ef1/individual_states
+  terms_url: https://docs.github.com/en/site-policy/github-terms/github-terms-of-service
+  terms_read_on: 2026-12-14
+  basis: The lab's own repository, with no licence file. A state file is read only when the CSV inside its zip has the MD5 the Dataverse lists for that state's original upload of doi:10.7910/DVN/NT66Z3, so it is that file, which the lab dedicates to the public domain under CC0 1.0.
+  licence_spdx: CC0-1.0
+  attribution: 'MIT Election Data and Science Lab, 2022, "Precinct-Level Returns 2020 by Individual State", https://doi.org/10.7910/DVN/NT66Z3, Harvard Dataverse, V8'
+  robots_checked_on: 2026-12-14
+  ci_status: unknown
+  notes: 'Read at the pinned commit ad22f37e3f1e3355f078ba5a1efce6c221333ef1 of 2022-03-14, the last with every state file: the next commit cut individual_states to local returns when the data moved to the Dataverse, and the state files were deleted from main in October 2023 (the README calls the repository deprecated). 50 zips, 2020-<st>-precinct-general.zip, with no Indiana file. Checked on 2026-12-14 with one request: the CSV inside 2020-dc-precinct-general.zip has MD5 929a3dd61a78b82cd07be271e62ea4d7, the Dataverse MD5 of 2020-dc-precinct-general.csv. A state whose Dataverse file was replaced later (California, Oregon, Virginia) does not match and stays seeded by hand. Stored and credited under medsl-precinct-2020. raw.githubusercontent.com has no robots.txt (404).'
+  hosts: [github.com, raw.githubusercontent.com]
+  cadence: on_publication
+  fetch_class: dataset
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication: { name: 'MEDSL precinct returns after each general election', every_days: 760 }
+  credit: false
 
 - id: tiger-cd-past
   kind: dataset
@@ -14695,7 +14733,7 @@
       FinancialDisclosure/Member/FilingDate,
       FinancialDisclosure/Member/DocID,
     ]
-  notes: "Read through the fetcher on 2026-12-09. The Financial Disclosure page loads its download view from /FinancialDisclosure/ViewReport, which links <YYYY>FD.zip for 2008 to 2026. 2026FD.zip (67,645 bytes; ETag and Last-Modified sent) holds 2026FD.xml and 2026FD.txt, the same rows tab-delimited with the header Prefix, Last, First, Suffix, FilingType, StateDst, Year, FilingDate, DocID. fields are the XML element paths; Prefix and Suffix are often empty and StateDst and FilingDate are empty on some rows. FilingType codes in the 2026 index: A, C, D, H, P, T, W, X. Each code as the Clerk's search results name it (the Financial Disclosure Reports Database's Filing column, read against the DocIDs of the 2021 to 2026 indexes on 2026-12-13): A FD Amendment, B Blind Trust, C Candidate/Misc, D FEC Non-Filer, E Term. Exemption, G Gift Waiver, H New Filer, O FD Original, P PTR Original, T Termination, W Withdrawal, X Extension. Only the index is read; the filed PDFs are linked, never fetched (D-942). The file linked from the Clerk's pages as member_info/Terms_of_Service.pdf is the list of Members' terms of service in office, not terms of use; the use restriction is stated on the search page given as terms_url. robots.txt answered 404 (absent)."
+  notes: "Read through the fetcher on 2026-12-09. The Financial Disclosure page loads its download view from /FinancialDisclosure/ViewReport, which links <YYYY>FD.zip for 2008 to 2026. 2026FD.zip (67,645 bytes; ETag and Last-Modified sent) holds 2026FD.xml and 2026FD.txt, the same rows tab-delimited with the header Prefix, Last, First, Suffix, FilingType, StateDst, Year, FilingDate, DocID. fields are the XML element paths; Prefix and Suffix are often empty and StateDst and FilingDate are empty on some rows. FilingType codes in the 2026 index: A, C, D, H, P, T, W, X. Each code as the Clerk's search results name it (the Financial Disclosure Reports Database's Filing column, read against the DocIDs of the 2021 to 2026 indexes on 2026-12-13): A FD Amendment, B Blind Trust, C Candidate/Misc, D FEC Non-Filer, E Term. Exemption, G Gift Waiver, H New Filer, O FD Original, P PTR Original, T Termination, W Withdrawal, X Extension. Every index from 2018 is read; the 2018, 2019 and 2020 indexes, read on 2026-12-14, have the same header and no code outside these. Only the index is read; the filed PDFs are linked, never fetched (D-942). The file linked from the Clerk's pages as member_info/Terms_of_Service.pdf is the list of Members' terms of service in office, not terms of use; the use restriction is stated on the search page given as terms_url. robots.txt answered 404 (absent)."
   fetch_class: dataset
   cadence: on_publication
   publication:

@@ -2256,7 +2256,7 @@ describe('the state, local and lobbying reference files', () => {
 
   it('form3lThresholdFor returns null for a missing year', () => {
     const { form3lThresholds } = loadFundingFiles(repoRoot());
-    expect(form3lThresholdFor(form3lThresholds, 2019)).toBeNull();
+    expect(form3lThresholdFor(form3lThresholds, 2016)).toBeNull();
   });
 
   it('lda registrants: digits only and no name key', async () => {

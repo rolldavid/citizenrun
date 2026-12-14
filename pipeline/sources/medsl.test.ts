@@ -28,6 +28,7 @@ import {
   yearChecked,
 } from './medsl.ts';
 import type { DataverseDataset, MedslRow, MedslSkip } from './medsl.ts';
+import { MEDSL_MIRRORS, mirrorUrl } from './medsl-mirror.ts';
 
 const FIXTURES = join(import.meta.dirname, '..', '__fixtures__', 's07');
 const MEDSL_FIXTURES = join(import.meta.dirname, '__fixtures__', 'medsl');
@@ -1003,19 +1004,23 @@ describe('loadMedslYear over the saved releases', () => {
     expect(await linesFrom(year)).toHaveLength(43);
   });
 
-  it('2018 is needs_seed behind the guestbook, naming the file, DOI and file id to seed', async () => {
+  it('2018 is needs_seed behind the guestbook with no GitHub copy, naming the file, DOI, file id and copy', async () => {
     const meta = await savedMetadata(2018);
     const refused: Answer = { kind: 'error', status: 400, reason: 'http_status' };
     const { ctx, fetcher } = scriptedRun(savedDataverse(2018, meta, () => refused));
+    const mirror = MEDSL_MIRRORS[2018];
+    if (mirror === undefined) {
+      throw new Error('2018 has a GitHub copy');
+    }
     await expect(loadMedslYear(ctx, 2018, 'NC')).resolves.toEqual({
       status: 'needs_seed',
       datasetId: 'medsl-precinct-2018',
-      detail: `guestbook;file=2018-nc-precinct-general.csv;doi=doi:10.7910/DVN/NVQYMG;url=${DATAVERSE}/api/access/datafile/6692617`,
+      detail: `guestbook;mirror_missing;file=2018-nc-precinct-general.csv;doi=doi:10.7910/DVN/NVQYMG;url=${DATAVERSE}/api/access/datafile/6692617;mirror=${mirrorUrl(mirror, 2018, 'NC')}`,
     });
     await expect(loadMedslYear(ctx, 2018, 'AK')).resolves.toEqual({
       status: 'needs_seed',
       datasetId: 'medsl-precinct-2018',
-      detail: `guestbook;file=2018-ak-precinct-general.csv;doi=doi:10.7910/DVN/NVQYMG;url=${DATAVERSE}/api/access/datafile/6692597?format=original`,
+      detail: `guestbook;mirror_missing;file=2018-ak-precinct-general.csv;doi=doi:10.7910/DVN/NVQYMG;url=${DATAVERSE}/api/access/datafile/6692597?format=original;mirror=${mirrorUrl(mirror, 2018, 'AK')}`,
     });
     expect(fetcher.requests.filter((request) => request.req.method === 'POST')).toEqual([]);
   });
