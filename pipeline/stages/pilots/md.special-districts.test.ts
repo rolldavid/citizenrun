@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { mdRules } from '@citizenrun/rules/states/md';
 import { mdSpecialDistrictsPart } from '@citizenrun/rules/states/md/special-districts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
@@ -19,6 +20,7 @@ import type { PilotRun } from './harness.ts';
 const TODAY = '2026-01-15';
 const NOW = new Date('2026-01-15T12:00:00.000Z');
 const FRAGMENT = join(repoRoot(), 'data', 'templates', 'md', 'special-districts.yaml');
+const TEMPLATE = join(repoRoot(), 'data', 'templates', 'md');
 const FIXTURE = join(
   repoRoot(),
   'pipeline',
@@ -248,3 +250,200 @@ const ELECTIONS_DRUMMOND: [string, string, string, string | null][] = [
   ["Drummond Citizens' Committee", '2027-05-03', 'general', null],
   ["Drummond Citizens' Committee", '2028-05-01', 'general', null],
 ];
+
+// The statute pass on the merged template (D-942): the powers of the two elected special taxing
+// district boards from their own chapters of the Montgomery County Code (ch. 66, Friendship Heights;
+// ch. 65, Drummond), on each village's copy. Neither chapter fixes the day a term begins (members
+// qualify by the fourth Monday in May, § 66-4(a), or within twenty days, § 65-5) nor says what a
+// member is paid, so both stay null and the family's offices carry no pay columns.
+describe('Maryland statute pass, special-district', () => {
+  const FH_CODE =
+    'https://friendshipheightsmd.gov/wp-content/uploads/2026/04/montgomerycounty-md-1.pdf';
+  const DRUMMOND_CODE =
+    'https://drummondmd.gov/wp-content/uploads/2024/10/montgomerycounty-md-1.pdf';
+  const FH_POWERS = [
+    {
+      power: 'property-tax-levy',
+      relevance: 2,
+      source_url: FH_CODE,
+      quote:
+        'the rate, not less than four cents ($0.04) nor more than twenty cents ($0.20) on each one hundred dollars ($100.00) of the assessable value of the real property other than operating real property of a public utility and not less than ten cents ($0.10) nor more than fifty cents ($0.50) on each one hundred dollars ($100.00) of the assessable value of personal property and operating real property of a public utility in the villages, which is specified to it on or before June 1 by the village council after public hearing held thereon by the village council',
+      citation: 'Montgomery County Code § 66-2',
+    },
+    {
+      power: 'local-transport-funding',
+      relevance: 2,
+      source_url: FH_CODE,
+      quote:
+        'The "Friendship Heights Village Council" may pave, grade, macadamize or otherwise improve the streets, roads, lanes, or sidewalks within the taxable area.',
+      citation: 'Montgomery County Code § 66-9(b)',
+    },
+    {
+      power: 'building-energy-codes',
+      relevance: 2,
+      source_url: FH_CODE,
+      quote:
+        'The "Friendship Heights Village Council," subject to the approval of the county council, may adopt regulations with respect to dumping of garbage, sanitation, erection of buildings, care of property',
+      citation: 'Montgomery County Code § 66-7',
+    },
+    {
+      power: 'poll-worker-appointments',
+      relevance: 3,
+      source_url: FH_CODE,
+      quote:
+        'the election shall be conducted by at least four (4) judges of election and at least four (4) clerks, and whatever assistant judges and clerks as may be necessary, to be appointed by the village council',
+      citation: 'Montgomery County Code § 66-4(d)',
+    },
+    {
+      power: 'public-fund-investment',
+      relevance: 3,
+      source_url: FH_CODE,
+      quote:
+        'shall deposit all funds coming into his hands, as such, in whatever depositary or depositaries as directed by the majority vote of the village council',
+      citation: 'Montgomery County Code § 66-12',
+    },
+  ];
+  const DRUMMOND_POWERS = [
+    {
+      power: 'property-tax-levy',
+      relevance: 2,
+      source_url: DRUMMOND_CODE,
+      quote:
+        'the amount of said reduction to be determined by the said committee and specified in the said notification to the county council; and upon receipt of such notification, the board of county council of Montgomery County is authorized, empowered and directed to make a levy less than the said fourteen cents ($0.14) or thirty-five cents ($0.35) in the amount determined and specified by the said committee',
+      citation: 'Montgomery County Code § 65-4',
+    },
+    {
+      power: 'local-transport-funding',
+      relevance: 2,
+      source_url: DRUMMOND_CODE,
+      quote:
+        "Said Drummond Citizens' Committee is empowered to grade, pave, macadamize or otherwise improve any existing street, road or lane, or any street, road or lane which has been or may be acquired and opened for public use, and to lay sidewalks and curbs thereon",
+      citation: 'Montgomery County Code § 65-6(a)',
+    },
+    {
+      power: 'building-energy-codes',
+      relevance: 2,
+      source_url: DRUMMOND_CODE,
+      quote:
+        'for enforcing such building, sanitary and other regulations as said committee, subject to the approval of the county council may prescribe for said village, or for any part thereof',
+      citation: 'Montgomery County Code § 65-3',
+    },
+    {
+      power: 'poll-worker-appointments',
+      relevance: 3,
+      source_url: DRUMMOND_CODE,
+      quote:
+        'said elections shall be conducted by three (3) judges of election and two (2) clerks, to be appointed by said committee',
+      citation: 'Montgomery County Code § 65-5',
+    },
+    {
+      power: 'public-fund-investment',
+      relevance: 3,
+      source_url: DRUMMOND_CODE,
+      quote:
+        'shall deposit all funds coming into his hands, as such, in depositary or depositaries as may be designated by the majority vote of the said committee',
+      citation: 'Montgomery County Code § 65-11',
+    },
+  ];
+  const BOARDS = [
+    ['village-of-friendship-heights', 'friendship-heights-village-council', FRIENDSHIP_HEIGHTS],
+    ['village-of-drummond', 'drummond-citizens-committee', DRUMMOND],
+  ] as const;
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    merged = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: mdRules,
+      units: await loadPilotUnits(FIXTURE),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 60_000);
+
+  function entry(blockKey: string, officeKey: string) {
+    const block = merged.template.template.special_districts.find((b) => b.key === blockKey);
+    const found = block?.offices.find((o) => o.key === officeKey);
+    if (found === undefined) {
+      throw new Error(`no ${officeKey} entry in the merged template`);
+    }
+    return found;
+  }
+
+  function board(jurisdictionKey: string) {
+    const found = officesOf(merged, jurisdictionKey).filter((o) => !o.placeholder);
+    const [office] = found;
+    if (office === undefined || found.length !== 1) {
+      throw new Error(`expected one elected board, got ${String(found.length)}`);
+    }
+    return office;
+  }
+
+  function powerRows(slug: string) {
+    return merged.expand.officePowers
+      .filter((p) => p.office_key === slug)
+      .map((p) => [p.power_id, p.relevance, p.quote, p.source_url]);
+  }
+
+  /** The expansion writes one row a power id, in power id order. */
+  function expectedRows(powers: typeof FH_POWERS) {
+    return powers
+      .map((p) => [p.power, p.relevance, p.quote, p.source_url])
+      .sort((a, b) => String(a[0]).localeCompare(String(b[0])));
+  }
+
+  it('statute powers carry their quotes', () => {
+    expect(entry(BOARDS[0][0], BOARDS[0][1]).powers).toEqual(FH_POWERS);
+    expect(entry(BOARDS[1][0], BOARDS[1][1]).powers).toEqual(DRUMMOND_POWERS);
+    const fh = board(FRIENDSHIP_HEIGHTS);
+    expect([fh.title, fh.office_type_id]).toEqual([
+      'Friendship Heights Village Council',
+      'special-district-other',
+    ]);
+    expect(powerRows(fh.slug)).toEqual(expectedRows(FH_POWERS));
+    const drummond = board(DRUMMOND);
+    expect([drummond.title, drummond.office_type_id]).toEqual([
+      "Drummond Citizens' Committee",
+      'special-district-other',
+    ]);
+    expect(powerRows(drummond.slug)).toEqual(expectedRows(DRUMMOND_POWERS));
+  });
+
+  it('a placeholder district carries no powers', () => {
+    // Districts no block classifies take the placeholder office: no chapter was read for them, and
+    // `special-district-other` has no national defaults (D-319).
+    for (const key of [OAKMONT, NASSAWANGO_DITCH, EASTERN_SHORE_LIBRARY]) {
+      const [office] = officesOf(merged, key);
+      expect(office?.placeholder, key).toBe(true);
+      expect(powerRows(office?.slug ?? ''), key).toEqual([]);
+    }
+  });
+
+  it('terms start as the law says', () => {
+    // §§ 66-4(a) and 65-5 fix when members qualify, not the day a term begins: no term start.
+    for (const [blockKey, officeKey] of BOARDS) {
+      expect(entry(blockKey, officeKey).term_start, officeKey).toBeNull();
+    }
+  });
+
+  it('school and district pay and ceilings', () => {
+    // Neither chapter sets a member's pay or a ceiling (the election judges' pay of §§ 66-4(d) and
+    // 65-5 is not the board's), so no pay is written and the offices carry no pay columns.
+    for (const [blockKey, officeKey, unit] of BOARDS) {
+      expect(entry(blockKey, officeKey).pay, officeKey).toBeNull();
+      expect(entry(blockKey, officeKey).pay_range, officeKey).toBeNull();
+      const office = board(unit);
+      expect(
+        [
+          office.pay_kind,
+          office.pay_amount_cents,
+          office.pay_period,
+          office.pay_annual_cents,
+          office.pay_max_cents,
+          office.pay_max_period,
+        ],
+        officeKey,
+      ).toEqual([null, null, null, null, null, null]);
+    }
+  });
+});
