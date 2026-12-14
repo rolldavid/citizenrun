@@ -41,6 +41,8 @@ export type { GateFault, HoldFault } from './bundle-faults.ts';
 export { fetchPresignedGet } from './presigned-get.ts';
 export { buildPolicyForm, uploadWithPolicy } from './upload-with-policy.ts';
 export { seedUsersStep } from '../seed/steps/010-users.ts';
+export { runSeed, SEED_STEPS, ensureSeedQueues } from '../seed/index.ts';
+export { restorePowersAfterEach } from './keep-powers.ts';
 export { SEED_USER_IDS } from '../seed/ids.ts';
 export { captureLogs } from './logs.ts';
 export { saveExchange, type ExchangeRequest, type ExchangeResponse } from './evidence.ts';

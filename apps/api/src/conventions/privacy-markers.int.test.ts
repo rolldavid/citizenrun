@@ -26,6 +26,7 @@ import {
   insertPostTag,
   insertPushToken,
   insertUser,
+  insertUserAffinity,
   registerScanValue,
   setUserDistricts,
   setUserIssues,
@@ -41,7 +42,7 @@ import { resetRecordContextCache } from '../services/records/context.ts';
 import { insertBallotShape } from '../services/run/__fixtures__/ballot-shapes.fixtures.ts';
 import { createTestApp } from '../testing/app.ts';
 import type { TestApp } from '../testing/app.ts';
-import { signIn } from '../testing/auth.ts';
+import { signIn, signInAdmin } from '../testing/auth.ts';
 import { insertIdentity } from '../testing/factories.ts';
 import type { TestAuth } from '../testing/request.ts';
 
@@ -139,6 +140,8 @@ function explicitParameters(
     listPersonPosts: [{ path: { id: target.personId }, query: {}, reads: 'publicAuthor' }],
     // B's own feed: its first page, built from B's follows and places.
     getFeed: [{ query: {} }],
+    // B's own suggestions, the right column's three and the longest list.
+    listSuggestions: [{ query: {} }, { query: { limit: '30' } }],
   };
 }
 
@@ -413,6 +416,8 @@ async function insertTarget(testApp: TestApp, issueIds: readonly string[]): Prom
       closes_time: null,
     },
   });
+  // A's affinity weights (milestone 6), with the marker in a key.
+  await insertUserAffinity(db, { userId: user.id, kind: 'issue', key: value, weight: 0.3 });
   return {
     userId: user.id,
     handle: user.handle ?? '',
@@ -499,6 +504,8 @@ describe('the private columns', () => {
 
     const target = await insertTarget(testApp, issueIds);
     const viewer = await insertViewer(testApp, issueIds);
+    // An admin reads A's columns through no GET route either.
+    const admin = (await signInAdmin(testApp.deps.db, 'bearer')).auth;
     const forbidden = forbiddenTexts(target);
     const feedForbidden = feedForbiddenTexts(target);
 
@@ -542,6 +549,11 @@ describe('the private columns', () => {
       .from(notifications)
       .where(eq(notifications.userId, target.userId));
     expect(JSON.stringify(reminders)).toContain(target.privateDeclarationId);
+    const affinities = await testApp.deps.db.execute<{ key: string }>(
+      sql`select key from user_affinities where user_id = ${target.userId}::uuid`,
+      'objects',
+    );
+    expect(affinities.map((row) => row.key)).toEqual([marker()]);
 
     // The money fixture, with Funding on: its open report's note holds the marker.
     const money = await insertMoneySurfaceFixture(testApp.deps.db);
@@ -564,10 +576,11 @@ describe('the private columns', () => {
       for (const parameters of explicit[operation.operationId] ?? [{ query: {} }]) {
         const path = filledPath(operation.path, parameters.path);
         const { query } = parameters;
-        for (const auth of [null, viewer]) {
+        for (const auth of [null, viewer, admin]) {
           const response = await testApp.request.get(path, { auth, client: IOS, query });
           const body = (await response.text()).toLowerCase();
-          const label = `${operation.operationId} as ${auth === null ? 'logged out' : 'B'}`;
+          const who = auth === null ? 'logged out' : auth === admin ? 'an admin' : 'B';
+          const label = `${operation.operationId} as ${who}`;
           if (parameters.reads === 'ownFeed') {
             // A's own calendar, with A's link: events, and none of the private values.
             expect(response.status, label).toBe(200);
