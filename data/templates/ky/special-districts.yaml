@@ -246,7 +246,6 @@ special_districts:
         - '41 - INDUSTRIAL DEVELOPMENT'
       name_patterns:
         - '\briverport\b'
-        - '\bport authority$'
     offices: []
   # Waste management districts (KRS 109.115): directors appointed as the fiscal court determines.
   - key: 'waste-management-district'
@@ -283,6 +282,25 @@ special_districts:
       function_names:
         - '94 - PUBLIC MASS TRANSIT UTILITY'
       name_patterns: []
+    offices: []
+  # Public road districts (KRS chapter 184): three directors appointed by the county
+  # judge/executive.
+  - key: 'road-district'
+    enabling_statute:
+      value: 'KRS chapter 184 (public road districts; the board of directors in 184.060)'
+      source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=5886'
+      quote: 'In the event that a road district is created pursuant to KRS 65.810 and 184.020, the county judge/executive shall appoint, with the approval of the fiscal court, three (3) persons as members of the road district board of directors, whose duty it shall be to control and manage the affairs of the district.'
+      citation: 'KRS 184.060(1)'
+    elected:
+      value: false
+      source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=5886'
+      quote: 'In the event that a road district is created pursuant to KRS 65.810 and 184.020, the county judge/executive shall appoint, with the approval of the fiscal court, three (3) persons as members of the road district board of directors, whose duty it shall be to control and manage the affairs of the district.'
+      citation: 'KRS 184.060(1)'
+    classifier:
+      function_names:
+        - '44 - HIGHWAYS'
+      name_patterns:
+        - '\broad (taxing )?district$'
     offices: []
   # Levee districts (KRS chapter 266): commissioners appointed by the county judge/executive.
   - key: 'levee-district'
