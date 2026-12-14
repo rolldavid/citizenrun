@@ -21,6 +21,7 @@ on:
             money-raw,
             money-build,
             money-bundle,
+            money-state,
           ]
         default: money-conduits
       environment:
@@ -41,6 +42,10 @@ on:
         description: Read everything and write nothing (the chain passes it on)
         type: boolean
         default: false
+      state:
+        description: A state code, for money-state
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -112,11 +117,17 @@ jobs:
       - run: pnpm run pipeline money-bulk
       - run: pnpm run pipeline money-links
       - run: pnpm run pipeline money-raw
-      - run: pnpm run pipeline money-build
-      - run: pnpm run pipeline money-bundle --exports-dir "$RUNNER_TEMP/money-exports" --artifact-dir "$RUNNER_TEMP/money-artifact"
+      - id: build
+        run: pnpm run pipeline money-build
+      - id: state
+        name: money-state
+        run: pnpm run pipeline money-state --state all
+      - id: bundle
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: pnpm run pipeline money-bundle --exports-dir "$RUNNER_TEMP/money-exports" --artifact-dir "$RUNNER_TEMP/money-artifact"
       # The version comes from the artifact file money-bundle writes only for a published bundle.
       - id: published
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.bundle.outcome == 'success' }}
         run: |
           f="$RUNNER_TEMP/money-artifact/promote.json"
           if [ -f "$f" ]; then
@@ -124,7 +135,7 @@ jobs:
           else
             echo "version=" >> "$GITHUB_OUTPUT"
           fi
-      - if: ${{ vars.RAILWAY_PRODUCTION_READY == 'true' && steps.published.outputs.version != '' }}
+      - if: ${{ !cancelled() && steps.bundle.outcome == 'success' && vars.RAILWAY_PRODUCTION_READY == 'true' && steps.published.outputs.version != '' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: money-${{ steps.published.outputs.version }}
@@ -209,6 +220,7 @@ jobs:
       FROM: ${{ inputs.from }}
       COMMITTEE: ${{ inputs.committee }}
       DRY_RUN: ${{ inputs.dry_run && 'true' || 'false' }}
+      STATE: ${{ inputs.state }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
@@ -237,6 +249,10 @@ jobs:
               'money-raw --backfill') p money-raw --backfill $one ;;
               'money-build') p money-build ;;
               'money-bundle') p money-bundle ;;
+              'money-state')
+                echo "$STATE" | grep -Eq '^[A-Z]{2}$' || { echo "state must be two capital letters"; exit 2; }
+                [ "$DRY_RUN" = true ] && { echo "money-state has no dry run"; exit 2; }
+                pnpm run pipeline money-state --state "$STATE" 2>&1 | tee -a "$out" ;;
               *) echo "unknown command"; exit 2 ;;
             esac
             exit 0
