@@ -1,7 +1,8 @@
 // PIPE-records-bundle step 5: the byte-stable files in the load order, every measure part and
 // every body part present, empty when it has no row, so a missing row always means removed
-// (PC12B-48); a local body's measures in its own `legistar:<client>` part; the local bodies'
-// datasets and credits; the bundle's ATTRIBUTION.md; and the manifest.
+// (PC12B-48); a local body's measures in its own `legistar:<client>` part; the committee scope
+// parts of every scope that has committees; the local bodies' datasets and credits; the bundle's
+// ATTRIBUTION.md; and the manifest.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BRAND, BUNDLE_SCHEMA_REVISION, BUNDLE_SCHEMA_VERSION } from '@citizenrun/shared';
@@ -28,6 +29,7 @@ import type { StageMeta } from '../lib/runner.ts';
 import { parseYamlWith } from '../lib/yaml.ts';
 import { byteOrder } from './bundle-assemble.ts';
 import type { FinalRows } from './bundle-assemble.ts';
+import type { ServiceRows } from './bundle-rows.ts';
 
 /** One encoded file of the bundle: its name, part, path and bytes. */
 export type EncodedFile = {
@@ -126,8 +128,11 @@ export function rowParts(
 /**
  * Every file of the bundle in the load order: unparted files once, each measure-part file once per
  * scope in `scopes`' order then once per local part in `localParts`' order, and each body-part
- * file once per body in `bodies`' order, each sorted by `source_key`, keys in schema order, gzip
- * level 9 with a fixed header (PIPE-bundle-writer step 10). Every part is written, empty or not.
+ * file once per body in `bodies`' order; then the committee files once per scope of
+ * `service.committeeScopes` (scope parts, 12a 7.1) and the attendance file once per body (body
+ * parts). Each is sorted by `source_key`, keys in schema order, gzip level 9 with a fixed header
+ * (PIPE-bundle-writer step 10), so an unchanged part keeps its SHA-256. Every part is written,
+ * empty or not.
  */
 export function encodeRecordsFiles(
   rows: FinalRows,
@@ -136,6 +141,8 @@ export function encodeRecordsFiles(
     bodies: readonly string[];
     partOf: (file: RecordsFileName, row: unknown) => string | null;
     localParts?: readonly string[];
+    /** The committee and attendance rows; none when absent. */
+    service?: ServiceRows;
   },
 ): EncodedFile[] {
   const out: EncodedFile[] = [];
@@ -149,6 +156,29 @@ export function encodeRecordsFiles(
       const encoded = encodeFile(selected, RECORDS_ROW_SCHEMAS[name], name);
       out.push({ name, part, path: filePath(name, part), ...encoded });
     }
+  }
+  for (const name of ['record_committees', 'committee_seats'] as const) {
+    const all = i.service?.[name] ?? [];
+    for (const scope of i.service?.committeeScopes ?? []) {
+      const selected = all.filter((entry) => entry.scope === scope).map((entry) => entry.row);
+      const encoded = encodeFile(selected, RECORDS_ROW_SCHEMAS[name], name);
+      out.push({ name, part: scope, path: filePath(name, scope), ...encoded });
+    }
+  }
+  const attendance = i.service?.member_attendance ?? [];
+  for (const body of i.bodies) {
+    const selected = attendance.filter((row) => (row as { body_key?: unknown }).body_key === body);
+    const encoded = encodeFile(
+      selected,
+      RECORDS_ROW_SCHEMAS.member_attendance,
+      'member_attendance',
+    );
+    out.push({
+      name: 'member_attendance',
+      part: body,
+      path: filePath('member_attendance', body),
+      ...encoded,
+    });
   }
   return out;
 }
@@ -166,8 +196,10 @@ export function greatestRubricVersion(families: readonly BIssueFamily[]): string
   return best?.text ?? null;
 }
 
-/** The union of the scope outputs' datasets; the later download date wins when an id repeats. */
-export function unionDatasets(metas: readonly StageMeta[]): KindManifest['datasets'] {
+/** The union of the stage outputs' datasets; the later download date wins when an id repeats. */
+export function unionDatasets(
+  metas: readonly Pick<StageMeta, 'datasets'>[],
+): KindManifest['datasets'] {
   const out: KindManifest['datasets'] = {};
   for (const meta of metas) {
     for (const [id, dataset] of Object.entries(meta.datasets)) {

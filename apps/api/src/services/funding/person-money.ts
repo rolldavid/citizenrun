@@ -19,6 +19,7 @@ import type {
   MoneyGroupName,
   MoneyPeriod,
   PersonMoney,
+  StateLobbyingLine,
 } from '@citizenrun/shared';
 import {
   compareRows,
@@ -37,6 +38,7 @@ import type { NoneLine } from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';
 import { resolvePerson } from '../people/resolve-person.ts';
 import { loadMoneyChanges } from './changes.ts';
+import { personLobbyingLines } from './lobbying.ts';
 import { applyRaceRule } from './race.ts';
 import { buildPeriodRows } from './rows.ts';
 import type { FundingReadContext, PeriodPerson, PeriodRow } from './rows.ts';
@@ -334,7 +336,7 @@ function seatOf(cycles: readonly MoneyPersonCycleRow[]): PersonMoney['seat'] {
   };
 }
 
-function notCovered(person: PeriodPerson): PersonMoney {
+function notCovered(person: PeriodPerson, lobbying: StateLobbyingLine[]): PersonMoney {
   return {
     personId: person.id,
     name: person.name,
@@ -349,6 +351,7 @@ function notCovered(person: PeriodPerson): PersonMoney {
     stateSummary: null,
     asFiled: false,
     stateSiteUrl: null,
+    lobbying,
     footer: LIMITS_FOOTER,
     itemUrl: `/c/${person.slug}/funding`,
   };
@@ -368,9 +371,13 @@ export async function buildPersonMoney(
   if (person === null) {
     return 'not_found';
   }
-  const cycles = await federalCycles(tx, person.id);
+  const [cycles, lobbying] = await Promise.all([
+    federalCycles(tx, person.id),
+    // The answered scope's lobbying lines: `[]` for `federal` (D-942).
+    personLobbyingLines(tx, ctx, person.id, FEDERAL),
+  ]);
   if (cycles.length === 0) {
-    return notCovered(person);
+    return notCovered(person, lobbying);
   }
   const { defaultCycle, soFarCycle } = windowOfCycles(cycles);
   const kept = query.cycle === undefined ? cycles : cycles.filter((c) => c.cycle === query.cycle);
@@ -427,6 +434,7 @@ export async function buildPersonMoney(
     stateSummary: null,
     asFiled: false,
     stateSiteUrl: null,
+    lobbying,
     footer: LIMITS_FOOTER,
     itemUrl: `/c/${person.slug}/funding`,
   };

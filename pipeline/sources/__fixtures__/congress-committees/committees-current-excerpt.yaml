@@ -1,0 +1,121 @@
+- type: house
+  name: House Committee on Agriculture
+  url: https://agriculture.house.gov/
+  minority_url: https://republicans-agriculture.house.gov
+  thomas_id: HSAG
+  house_committee_id: AG
+  subcommittees:
+  - name: Forestry and Horticulture
+    thomas_id: '15'
+    address: 1301 LHOB; Washington, DC 20515
+    phone: (202) 225-2171
+  - name: Commodity Markets, Digital Assets, and Rural Development
+    thomas_id: '22'
+    address: 1301 LHOB; Washington, DC 20515
+    phone: (202) 225-2171
+  - name: General Farm Commodities, Risk Management, and Credit
+    thomas_id: '16'
+    address: 1301 LHOB; Washington, DC 20515
+    phone: (202) 225-2171
+  - name: Livestock, Dairy, and Poultry
+    thomas_id: '29'
+    address: 1301 LHOB; Washington, DC 20515
+    phone: (202) 225-2171
+  - name: Conservation, Research, and Biotechnology
+    thomas_id: '14'
+    address: 1301 LHOB; Washington, DC 20515
+    phone: (202) 225-2171
+  - name: Nutrition and Foreign Agriculture
+    thomas_id: '03'
+    address: 1301 LHOB; Washington, DC 20515
+    phone: (202) 225-2171
+  address: 1301 LHOB; Washington, DC 20515-6001
+  phone: (202) 225-2171
+  rss_url: https://agriculture.house.gov/Rss.aspx?GroupID=1
+  jurisdiction: The House Committee on Agriculture has legislative jurisdiction over
+    agriculture, food, rural development, and forestry.
+  youtube_id: UCOWh2WJxPywHIaccDWb8Mvg
+- type: house
+  name: House Permanent Select Committee on Intelligence
+  url: https://intelligence.house.gov/
+  minority_url: https://republicans-intelligence.house.gov/
+  thomas_id: HLIG
+  house_committee_id: IG
+  subcommittees:
+  - name: Oversight and Investigations
+    thomas_id: '09'
+    address: HVC304 CAPITOL; Washington, DC 20515
+    phone: (202) 225-4121
+  - name: Central Intelligence Agency
+    thomas_id: '01'
+    address: HVC304 CAPITOL; Washington, DC 20515
+    phone: (202) 225-4121
+  - name: National Security Agency and Cyber
+    thomas_id: '02'
+    address: HVC304 CAPITOL; Washington, DC 20515
+    phone: (202) 225-4121
+  - name: Defense Intelligence and Overhead Architecture
+    thomas_id: '04'
+    address: HVC304 CAPITOL; Washington, DC 20515
+    phone: (202) 225-4121
+  - name: National Intelligence Enterprise
+    thomas_id: '06'
+    address: HVC304 CAPITOL; Washington, DC 20515
+    phone: (202) 225-4121
+  - name: Open Source Intelligence
+    thomas_id: '11'
+    address: HVC304 CAPITOL; Washington, DC 20515
+    phone: (202) 225-4121
+  address: HVC304 CAPITOL; Washington, DC 20515-6415
+  phone: (202) 225-4121
+  jurisdiction: The United States House Permanent Select Committee on Intelligence
+    (HPSCI) is a committee of the United States House of Representatives. Created
+    in 1977, HPSCI is charged with oversight of the United States Intelligence Community—which
+    includes the intelligence and intelligence-related activities of the following
+    seventeen elements of the U.S. Government—and the Military Intelligence Program.
+  jurisdiction_source: https://intelligence.house.gov/about/history-and-jurisdiction.htm
+  youtube_id: UCMF5z6BIrwwQTtcj2cacBPw
+- type: joint
+  name: Joint Economic Committee
+  url: http://www.jec.senate.gov/
+  thomas_id: JSEC
+  house_committee_id: EC
+  senate_committee_id: JSEC
+  rss_url: http://www.jec.senate.gov/republicans/public/?a=RSS.Feed
+  minority_rss_url: http://www.jec.senate.gov/public/?a=RSS.Feed
+  wikipedia: Joint Economic Committee
+  youtube_id: UCbNWSrKyYBP5iIZKT35LSGA
+  address: SD-G01 DSOB; Washington, DC 20510-6432
+  phone: (202) 224-5171
+- type: senate
+  name: Senate Committee on Agriculture, Nutrition, and Forestry
+  url: http://www.agriculture.senate.gov/
+  thomas_id: SSAF
+  senate_committee_id: SSAF
+  subcommittees:
+  - name: Commodities, Derivatives, Risk Management, and Trade
+    thomas_id: '13'
+    wikipedia: United States Senate Agriculture Subcommittee on Commodities, Markets,
+      Trade and Risk Management
+  - name: Conservation, Forestry, Natural Resources, and Biotechnology
+    thomas_id: '14'
+    wikipedia: United States Senate Agriculture Subcommittee on Conservation, Forestry
+      and Natural Resources
+  - name: Rural Development, Energy, and Credit
+    thomas_id: '15'
+    wikipedia: United States Senate Agriculture Subcommittee on Jobs, Rural Economic
+      Growth and Energy Innovation
+  - name: Food and Nutrition, Specialty Crops, Organics, and Research
+    thomas_id: '16'
+    wikipedia: United States Senate Agriculture Subcommittee on Nutrition, Specialty
+      Crops, Food and Agricultural Research
+  - name: Livestock, Dairy, Poultry, and Food Safety
+    thomas_id: '17'
+    wikipedia: United States Senate Agriculture Subcommittee on Livestock, Dairy,
+      Poultry, Marketing and Agriculture Security
+  rss_url: http://www.ag.senate.gov/rss/feeds/?type=press&amp;groups=democrat
+  minority_rss_url: http://www.ag.senate.gov/rss/feeds/?type=press&amp;groups=republican
+  wikipedia: United States Senate Committee on Agriculture, Nutrition and Forestry
+  jurisdiction: The Senate Committee on Agriculture has legislative jurisdiction over
+    agriculture, food, and nutrition.
+  jurisdiction_source: https://www.agriculture.senate.gov/about/jurisdiction

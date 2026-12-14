@@ -1,0 +1,731 @@
+schema_version: 1
+state: 'WI'
+county_pay: 'local'
+calendar_pages:
+  - url: 'https://elections.countyofdane.com/'
+    scope: 'county'
+    notes: 'Dane County Clerk, Elections: candidate information, county election dates and notices'
+  - url: 'https://www.waukeshacounty.gov/county-clerks-office/election-information/'
+    scope: 'county'
+    notes: 'Waukesha County Clerk, Election Information: county election dates, notices and results'
+  - url: 'https://www.browncountywi.gov/departments/county-clerk/elections/'
+    scope: 'county'
+    notes: 'Brown County Clerk, Elections: candidate information, county election dates and notices'
+government_types:
+  - key: 'county'
+    kind: 'county'
+    unit_type_codes: null
+    school_levels: null
+    elected:
+      value: true
+      source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.10'
+      quote: 'The boards of the several counties shall be composed of representatives from within the county who are elected and compensated as provided in this section.'
+      citation: 'Wis. Stat. 59.10'
+    offices:
+      - key: 'board-of-supervisors'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^(?!(Milwaukee|Menominee) County$)'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Supervisors'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.10'
+          quote: 'Supervisors are county officers, shall be elected for 2-year terms at the election to be held on the first Tuesday in April in even-numbered years and shall take office on the 3rd Tuesday in April of that year.'
+          citation: 'Wis. Stat. 59.10(3)(d)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'wi_county_board'
+        track_set: 'wi_county_spring'
+        partisan:
+          value: false
+          source_url: 'https://docs.legis.wisconsin.gov/misc/lrb/blue_book/2025_2026/210_officials_and_employees.pdf'
+          quote: 'The county board is composed of supervisors who are elected at the nonpartisan spring election for two-year terms'
+          citation: 'Wisconsin Blue Book 2025–2026, Statistics and Reference: Officials, Wisconsin county officers, note'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an elector of the supervisory district'
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.20'
+            quote: 'No person may file nomination papers as a candidate for, have his or her name placed on a ballot for election to, or hold the office of county supervisor who is not an elector of the supervisory district from which he or she is chosen.'
+            citation: 'Wis. Stat. 59.20(1)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: 'board-of-supervisors-milwaukee'
+        office_type: 'county-commission'
+        applies_to:
+          name_pattern: '^Milwaukee County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Supervisors'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 2
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.10'
+          quote: 'For an election that is held in 2016 and thereafter, supervisors shall be elected for 2-year terms at the election to be held on the first Tuesday in April next preceding the expiration of their respective terms, and shall take office on the 3rd Monday in April following their election.'
+          citation: 'Wis. Stat. 59.10(2)(b)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'wi_county_board'
+        track_set: 'wi_county_spring'
+        partisan:
+          value: false
+          source_url: 'https://docs.legis.wisconsin.gov/misc/lrb/blue_book/2025_2026/210_officials_and_employees.pdf'
+          quote: 'The county board is composed of supervisors who are elected at the nonpartisan spring election for two-year terms'
+          citation: 'Wisconsin Blue Book 2025–2026, Statistics and Reference: Officials, Wisconsin county officers, note'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an elector of the supervisory district'
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.20'
+            quote: 'No person may file nomination papers as a candidate for, have his or her name placed on a ballot for election to, or hold the office of county supervisor who is not an elector of the supervisory district from which he or she is chosen.'
+            citation: 'Wis. Stat. 59.20(1)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+      - key: 'county-executive'
+        office_type: 'county-executive'
+        applies_to:
+          name_pattern: '^(Brown|Dane|Fond [Dd]u Lac|Kenosha|Manitowoc|Milwaukee|Outagamie|Portage|Racine|Washington|Waukesha|Winnebago) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Executive'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://docs.legis.wisconsin.gov/misc/lrb/blue_book/2025_2026/090_local_government_in_wisconsin.pdf'
+            quote: 'Twelve counties have a county executive, including Wisconsin’s eight most populous counties.'
+            citation: 'Wisconsin Blue Book 2025–2026, About Wisconsin: Local government'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://docs.legis.wisconsin.gov/misc/lrb/blue_book/2025_2026/090_local_government_in_wisconsin.pdf'
+          quote: 'Twelve counties have a county executive, including Wisconsin’s eight most populous counties.'
+          citation: 'Wisconsin Blue Book 2025–2026, About Wisconsin: Local government'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.17'
+          quote: 'The county executive shall be elected the same as a county executive is elected under par. (a) for a term of 4 years commencing with the first spring election occurring at least 120 days after the creation of the office and shall take office on the 3rd Tuesday in April of that year.'
+          citation: 'Wis. Stat. 59.17(1)(b)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'wi_county_executive'
+        track_set: 'wi_county_spring'
+        partisan:
+          value: false
+          source_url: 'https://docs.legis.wisconsin.gov/misc/lrb/blue_book/2025_2026/090_local_government_in_wisconsin.pdf'
+          quote: 'A county executive is elected for a four-year term at the nonpartisan spring election.'
+          citation: 'Wisconsin Blue Book 2025–2026, About Wisconsin: Local government'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'a resident of the county'
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.17'
+            quote: 'The county executive shall be elected from residents of the county at large by a majority vote of all qualified electors in the county voting in the election.'
+            citation: 'Wis. Stat. 59.17(1)(a)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'comptroller'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Milwaukee County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Comptroller'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.20'
+            quote: 'Beginning in 2012 and quadrennially thereafter, a comptroller shall be chosen at the spring election by the electors of each county having a population of 750,000 or more for the term of 4 years.'
+            citation: 'Wis. Stat. 59.20(2)(am)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.20'
+          quote: 'Beginning in 2012 and quadrennially thereafter, a comptroller shall be chosen at the spring election by the electors of each county having a population of 750,000 or more for the term of 4 years.'
+          citation: 'Wis. Stat. 59.20(2)(am)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.20'
+          quote: 'Beginning in 2012 and quadrennially thereafter, a comptroller shall be chosen at the spring election by the electors of each county having a population of 750,000 or more for the term of 4 years.'
+          citation: 'Wis. Stat. 59.20(2)(am)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'wi_county_comptroller'
+        track_set: 'wi_county_spring'
+        partisan:
+          value: false
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/5.02'
+          quote: '“Spring election” means the election held on the first Tuesday in April to elect judicial, educational and municipal officers, nonpartisan county officers and sewerage commissioners and to express preferences for the person to be the presidential candidate for each party in a year in which electors for president and vice president are to be elected.'
+          citation: 'Wis. Stat. 5.02(21)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an elector of the county'
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.20'
+            quote: 'No person may file nomination papers as a candidate for, have his or her name placed on a ballot for election to, or hold a county elective office who is not an elector of the county.'
+            citation: 'Wis. Stat. 59.20(1)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'sheriff'
+        office_type: 'sheriff'
+        applies_to: null
+        title: '{jurisdiction} Sheriff'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.20'
+            quote: 'Beginning in 2006 and quadrennially thereafter, a sheriff shall be chosen at the general election by the electors of each county for the term of 4 years.'
+            citation: 'Wis. Stat. 59.20(2)(b)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.20'
+          quote: 'Beginning in 2006 and quadrennially thereafter, a sheriff shall be chosen at the general election by the electors of each county for the term of 4 years.'
+          citation: 'Wis. Stat. 59.20(2)(b)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.20'
+          quote: 'Beginning in 2006 and quadrennially thereafter, a sheriff shall be chosen at the general election by the electors of each county for the term of 4 years.'
+          citation: 'Wis. Stat. 59.20(2)(b)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'wi_county_officer_2006'
+        track_set: 'wi_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://docs.legis.wisconsin.gov/misc/lrb/blue_book/2025_2026/090_local_government_in_wisconsin.pdf'
+          quote: 'Apart from its supervisors and county executive (if any), the elected officers of a county, including the sheriff, district attorney, clerk, and treasurer, are elected for four-year terms at the partisan general election.'
+          citation: 'Wisconsin Blue Book 2025–2026, About Wisconsin: Local government'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an elector of the county'
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.20'
+            quote: 'No person may file nomination papers as a candidate for, have his or her name placed on a ballot for election to, or hold a county elective office who is not an elector of the county.'
+            citation: 'Wis. Stat. 59.20(1)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'clerk-of-circuit-court'
+        office_type: 'county-row-other'
+        applies_to: null
+        title: '{jurisdiction} Clerk of Circuit Court'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.20'
+            quote: 'Beginning in 2006 and quadrennially thereafter, a clerk of circuit court shall be chosen at the general election for the term of 4 years by the electors of each county, subject to removal as provided by law.'
+            citation: 'Wis. Stat. 59.20(2)(bm)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.20'
+          quote: 'Beginning in 2006 and quadrennially thereafter, a clerk of circuit court shall be chosen at the general election for the term of 4 years by the electors of each county, subject to removal as provided by law.'
+          citation: 'Wis. Stat. 59.20(2)(bm)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.20'
+          quote: 'Beginning in 2006 and quadrennially thereafter, a clerk of circuit court shall be chosen at the general election for the term of 4 years by the electors of each county, subject to removal as provided by law.'
+          citation: 'Wis. Stat. 59.20(2)(bm)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'wi_county_officer_2006'
+        track_set: 'wi_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://docs.legis.wisconsin.gov/misc/lrb/blue_book/2025_2026/090_local_government_in_wisconsin.pdf'
+          quote: 'Apart from its supervisors and county executive (if any), the elected officers of a county, including the sheriff, district attorney, clerk, and treasurer, are elected for four-year terms at the partisan general election.'
+          citation: 'Wisconsin Blue Book 2025–2026, About Wisconsin: Local government'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an elector of the county'
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.20'
+            quote: 'No person may file nomination papers as a candidate for, have his or her name placed on a ballot for election to, or hold a county elective office who is not an elector of the county.'
+            citation: 'Wis. Stat. 59.20(1)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'coroner-ashland-to-kewaunee'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(Ashland|Bayfield|Buffalo|Chippewa|Clark|Crawford|Florence|Grant|Green|Iowa|Iron|Kewaunee) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Coroner'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.20'
+            quote: 'Except as provided in this paragraph, beginning in 2006 and quadrennially thereafter, a coroner shall be chosen at the general election by the electors of each county in which there is a coroner, for the term of 4 years.'
+            citation: 'Wis. Stat. 59.20(2)(b)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.20'
+          quote: 'Except as provided in this paragraph, beginning in 2006 and quadrennially thereafter, a coroner shall be chosen at the general election by the electors of each county in which there is a coroner, for the term of 4 years.'
+          citation: 'Wis. Stat. 59.20(2)(b)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.20'
+          quote: 'Except as provided in this paragraph, beginning in 2006 and quadrennially thereafter, a coroner shall be chosen at the general election by the electors of each county in which there is a coroner, for the term of 4 years.'
+          citation: 'Wis. Stat. 59.20(2)(b)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'wi_county_officer_2006'
+        track_set: 'wi_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://docs.legis.wisconsin.gov/misc/lrb/blue_book/2025_2026/090_local_government_in_wisconsin.pdf'
+          quote: 'Apart from its supervisors and county executive (if any), the elected officers of a county, including the sheriff, district attorney, clerk, and treasurer, are elected for four-year terms at the partisan general election.'
+          citation: 'Wisconsin Blue Book 2025–2026, About Wisconsin: Local government'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an elector of the county'
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.20'
+            quote: 'No person may file nomination papers as a candidate for, have his or her name placed on a ballot for election to, or hold a county elective office who is not an elector of the county.'
+            citation: 'Wis. Stat. 59.20(1)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'coroner-lafayette-to-wood'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(Lafayette|Langlade|Lincoln|Manitowoc|Outagamie|Pepin|Price|Richland|Sauk|Shawano|Trempealeau|Vernon|Washburn|Wood) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Coroner'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.20'
+            quote: 'Except as provided in this paragraph, beginning in 2006 and quadrennially thereafter, a coroner shall be chosen at the general election by the electors of each county in which there is a coroner, for the term of 4 years.'
+            citation: 'Wis. Stat. 59.20(2)(b)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.20'
+          quote: 'Except as provided in this paragraph, beginning in 2006 and quadrennially thereafter, a coroner shall be chosen at the general election by the electors of each county in which there is a coroner, for the term of 4 years.'
+          citation: 'Wis. Stat. 59.20(2)(b)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.20'
+          quote: 'Except as provided in this paragraph, beginning in 2006 and quadrennially thereafter, a coroner shall be chosen at the general election by the electors of each county in which there is a coroner, for the term of 4 years.'
+          citation: 'Wis. Stat. 59.20(2)(b)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'wi_county_officer_2006'
+        track_set: 'wi_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://docs.legis.wisconsin.gov/misc/lrb/blue_book/2025_2026/090_local_government_in_wisconsin.pdf'
+          quote: 'Apart from its supervisors and county executive (if any), the elected officers of a county, including the sheriff, district attorney, clerk, and treasurer, are elected for four-year terms at the partisan general election.'
+          citation: 'Wisconsin Blue Book 2025–2026, About Wisconsin: Local government'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an elector of the county'
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.20'
+            quote: 'No person may file nomination papers as a candidate for, have his or her name placed on a ballot for election to, or hold a county elective office who is not an elector of the county.'
+            citation: 'Wis. Stat. 59.20(1)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-clerk'
+        office_type: 'county-clerk'
+        applies_to: null
+        title: '{jurisdiction} Clerk'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.20'
+            quote: 'Beginning in 2008 and quadrennially thereafter, a register of deeds, county clerk, and county treasurer shall be chosen at the general election by the electors of each county for the term of 4 years.'
+            citation: 'Wis. Stat. 59.20(2)(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.20'
+          quote: 'Beginning in 2008 and quadrennially thereafter, a register of deeds, county clerk, and county treasurer shall be chosen at the general election by the electors of each county for the term of 4 years.'
+          citation: 'Wis. Stat. 59.20(2)(a)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.20'
+          quote: 'Beginning in 2008 and quadrennially thereafter, a register of deeds, county clerk, and county treasurer shall be chosen at the general election by the electors of each county for the term of 4 years.'
+          citation: 'Wis. Stat. 59.20(2)(a)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'wi_county_officer_2008'
+        track_set: 'wi_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://docs.legis.wisconsin.gov/misc/lrb/blue_book/2025_2026/090_local_government_in_wisconsin.pdf'
+          quote: 'Apart from its supervisors and county executive (if any), the elected officers of a county, including the sheriff, district attorney, clerk, and treasurer, are elected for four-year terms at the partisan general election.'
+          citation: 'Wisconsin Blue Book 2025–2026, About Wisconsin: Local government'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an elector of the county'
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.20'
+            quote: 'No person may file nomination papers as a candidate for, have his or her name placed on a ballot for election to, or hold a county elective office who is not an elector of the county.'
+            citation: 'Wis. Stat. 59.20(1)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'county-treasurer'
+        office_type: 'county-treasurer'
+        applies_to: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.20'
+            quote: 'Beginning in 2008 and quadrennially thereafter, a register of deeds, county clerk, and county treasurer shall be chosen at the general election by the electors of each county for the term of 4 years.'
+            citation: 'Wis. Stat. 59.20(2)(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.20'
+          quote: 'Beginning in 2008 and quadrennially thereafter, a register of deeds, county clerk, and county treasurer shall be chosen at the general election by the electors of each county for the term of 4 years.'
+          citation: 'Wis. Stat. 59.20(2)(a)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.20'
+          quote: 'Beginning in 2008 and quadrennially thereafter, a register of deeds, county clerk, and county treasurer shall be chosen at the general election by the electors of each county for the term of 4 years.'
+          citation: 'Wis. Stat. 59.20(2)(a)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'wi_county_officer_2008'
+        track_set: 'wi_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://docs.legis.wisconsin.gov/misc/lrb/blue_book/2025_2026/090_local_government_in_wisconsin.pdf'
+          quote: 'Apart from its supervisors and county executive (if any), the elected officers of a county, including the sheriff, district attorney, clerk, and treasurer, are elected for four-year terms at the partisan general election.'
+          citation: 'Wisconsin Blue Book 2025–2026, About Wisconsin: Local government'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an elector of the county'
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.20'
+            quote: 'No person may file nomination papers as a candidate for, have his or her name placed on a ballot for election to, or hold a county elective office who is not an elector of the county.'
+            citation: 'Wis. Stat. 59.20(1)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'register-of-deeds'
+        office_type: 'county-row-other'
+        applies_to: null
+        title: '{jurisdiction} Register of Deeds'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.20'
+            quote: 'Beginning in 2008 and quadrennially thereafter, a register of deeds, county clerk, and county treasurer shall be chosen at the general election by the electors of each county for the term of 4 years.'
+            citation: 'Wis. Stat. 59.20(2)(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.20'
+          quote: 'Beginning in 2008 and quadrennially thereafter, a register of deeds, county clerk, and county treasurer shall be chosen at the general election by the electors of each county for the term of 4 years.'
+          citation: 'Wis. Stat. 59.20(2)(a)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.20'
+          quote: 'Beginning in 2008 and quadrennially thereafter, a register of deeds, county clerk, and county treasurer shall be chosen at the general election by the electors of each county for the term of 4 years.'
+          citation: 'Wis. Stat. 59.20(2)(a)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'wi_county_officer_2008'
+        track_set: 'wi_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://docs.legis.wisconsin.gov/misc/lrb/blue_book/2025_2026/090_local_government_in_wisconsin.pdf'
+          quote: 'Apart from its supervisors and county executive (if any), the elected officers of a county, including the sheriff, district attorney, clerk, and treasurer, are elected for four-year terms at the partisan general election.'
+          citation: 'Wisconsin Blue Book 2025–2026, About Wisconsin: Local government'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an elector of the county'
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.20'
+            quote: 'No person may file nomination papers as a candidate for, have his or her name placed on a ballot for election to, or hold a county elective office who is not an elector of the county.'
+            citation: 'Wis. Stat. 59.20(1)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'surveyor'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Vilas County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Surveyor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.20'
+            quote: 'Except as provided in this paragraph, beginning in 2008 and quadrennially thereafter, a surveyor shall be chosen at the general election by the electors of each county in which the office of surveyor is filled by election, for the term of 4 years.'
+            citation: 'Wis. Stat. 59.20(2)(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.20'
+          quote: 'Except as provided in this paragraph, beginning in 2008 and quadrennially thereafter, a surveyor shall be chosen at the general election by the electors of each county in which the office of surveyor is filled by election, for the term of 4 years.'
+          citation: 'Wis. Stat. 59.20(2)(a)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.20'
+          quote: 'Except as provided in this paragraph, beginning in 2008 and quadrennially thereafter, a surveyor shall be chosen at the general election by the electors of each county in which the office of surveyor is filled by election, for the term of 4 years.'
+          citation: 'Wis. Stat. 59.20(2)(a)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'wi_county_officer_2008'
+        track_set: 'wi_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://docs.legis.wisconsin.gov/misc/lrb/blue_book/2025_2026/090_local_government_in_wisconsin.pdf'
+          quote: 'Apart from its supervisors and county executive (if any), the elected officers of a county, including the sheriff, district attorney, clerk, and treasurer, are elected for four-year terms at the partisan general election.'
+          citation: 'Wisconsin Blue Book 2025–2026, About Wisconsin: Local government'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'an elector of the county'
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/59.20'
+            quote: 'No person may file nomination papers as a candidate for, have his or her name placed on a ballot for election to, or hold a county elective office who is not an elector of the county.'
+            citation: 'Wis. Stat. 59.20(1)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'district-attorney'
+        office_type: 'district-attorney'
+        applies_to:
+          name_pattern: '^(?!(Shawano|Menominee) County$)'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} District Attorney'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/978.01'
+            quote: 'There shall be 71 district attorneys elected for full terms at the general election held in 2008 and quadrennially thereafter. The regular term of office for each district attorney is 4 years, commencing on the first Monday of January next succeeding his or her election. Each county is a prosecutorial unit and shall elect a district attorney, except that Shawano and Menominee counties form one 2-county prosecutorial unit and shall elect a single district attorney by the combined electorate of the 2 counties.'
+            citation: 'Wis. Stat. 978.01(1)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/978.01'
+          quote: 'There shall be 71 district attorneys elected for full terms at the general election held in 2008 and quadrennially thereafter. The regular term of office for each district attorney is 4 years, commencing on the first Monday of January next succeeding his or her election. Each county is a prosecutorial unit and shall elect a district attorney, except that Shawano and Menominee counties form one 2-county prosecutorial unit and shall elect a single district attorney by the combined electorate of the 2 counties.'
+          citation: 'Wis. Stat. 978.01(1)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://docs.legis.wisconsin.gov/document/statutes/978.01'
+          quote: 'There shall be 71 district attorneys elected for full terms at the general election held in 2008 and quadrennially thereafter. The regular term of office for each district attorney is 4 years, commencing on the first Monday of January next succeeding his or her election. Each county is a prosecutorial unit and shall elect a district attorney, except that Shawano and Menominee counties form one 2-county prosecutorial unit and shall elect a single district attorney by the combined electorate of the 2 counties.'
+          citation: 'Wis. Stat. 978.01(1)'
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: 'wi_county_da'
+        track_set: 'wi_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://docs.legis.wisconsin.gov/misc/lrb/blue_book/2025_2026/090_local_government_in_wisconsin.pdf'
+          quote: 'Apart from its supervisors and county executive (if any), the elected officers of a county, including the sheriff, district attorney, clerk, and treasurer, are elected for four-year terms at the partisan general election.'
+          citation: 'Wisconsin Blue Book 2025–2026, About Wisconsin: Local government'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'other'
+            value: 'licensed to practice law in Wisconsin and a resident of the prosecutorial unit'
+            source_url: 'https://docs.legis.wisconsin.gov/document/statutes/978.02'
+            quote: 'No person is eligible to hold the office of district attorney unless he or she is licensed to practice law in this state and resides in the prosecutorial unit from which he or she was elected.'
+            citation: 'Wis. Stat. 978.02'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+county_sets:
+  - id: 'wi-da-shawano-menominee'
+    name: 'Shawano and Menominee Counties prosecutorial unit'
+    counties:
+      - '55115'
+      - '55078'
+    source_url: 'https://docs.legis.wisconsin.gov/document/statutes/978.01'
+    citation: 'Wis. Stat. 978.01(1)'
+    quote: 'Each county is a prosecutorial unit and shall elect a district attorney, except that Shawano and Menominee counties form one 2-county prosecutorial unit and shall elect a single district attorney by the combined electorate of the 2 counties.'
+statewide:
+  - key: 'district-attorney-shawano-menominee'
+    office_type: 'district-attorney'
+    applies_to: null
+    title: 'District Attorney, Shawano and Menominee Counties'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/978.01'
+        quote: 'There shall be 71 district attorneys elected for full terms at the general election held in 2008 and quadrennially thereafter. The regular term of office for each district attorney is 4 years, commencing on the first Monday of January next succeeding his or her election. Each county is a prosecutorial unit and shall elect a district attorney, except that Shawano and Menominee counties form one 2-county prosecutorial unit and shall elect a single district attorney by the combined electorate of the 2 counties.'
+        citation: 'Wis. Stat. 978.01(1)'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://docs.legis.wisconsin.gov/document/statutes/978.01'
+      quote: 'There shall be 71 district attorneys elected for full terms at the general election held in 2008 and quadrennially thereafter. The regular term of office for each district attorney is 4 years, commencing on the first Monday of January next succeeding his or her election. Each county is a prosecutorial unit and shall elect a district attorney, except that Shawano and Menominee counties form one 2-county prosecutorial unit and shall elect a single district attorney by the combined electorate of the 2 counties.'
+      citation: 'Wis. Stat. 978.01(1)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://docs.legis.wisconsin.gov/document/statutes/978.01'
+      quote: 'There shall be 71 district attorneys elected for full terms at the general election held in 2008 and quadrennially thereafter. The regular term of office for each district attorney is 4 years, commencing on the first Monday of January next succeeding his or her election. Each county is a prosecutorial unit and shall elect a district attorney, except that Shawano and Menominee counties form one 2-county prosecutorial unit and shall elect a single district attorney by the combined electorate of the 2 counties.'
+      citation: 'Wis. Stat. 978.01(1)'
+    term_limit_terms: null
+    term_start: null
+    retention: null
+    schedule: 'wi_county_da'
+    track_set: 'wi_county_partisan'
+    partisan:
+      value: true
+      source_url: 'https://docs.legis.wisconsin.gov/misc/lrb/blue_book/2025_2026/090_local_government_in_wisconsin.pdf'
+      quote: 'Apart from its supervisors and county executive (if any), the elected officers of a county, including the sheriff, district attorney, clerk, and treasurer, are elected for four-year terms at the partisan general election.'
+      citation: 'Wisconsin Blue Book 2025–2026, About Wisconsin: Local government'
+    powers: []
+    pay:
+      local: true
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'licensed to practice law in Wisconsin and a resident of the prosecutorial unit'
+        source_url: 'https://docs.legis.wisconsin.gov/document/statutes/978.02'
+        quote: 'No person is eligible to hold the office of district attorney unless he or she is licensed to practice law in this state and resides in the prosecutorial unit from which he or she was elected.'
+        citation: 'Wis. Stat. 978.02'
+    job_restrictions: []
+    district:
+      county_union: 'wi-da-shawano-menominee'
+    wikidata_position: null
+    roster_url: null

@@ -1,0 +1,27 @@
+{
+  "state": "AR",
+  "counties": [
+    "05119",
+    "05031",
+    "05005",
+    "05013"
+  ],
+  "captured_at": "2026-12-10T05:57:03.694Z",
+  "stage1_finished_at": "2026-12-06T18:17:45.315Z",
+  "stage2_finished_at": "2026-12-04T11:37:44.149Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 5,
+    "districts": 5,
+    "district_fallbacks": 0,
+    "geometry": 5,
+    "listing": 4,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept the rows of the counties 05119, 05031, 05005, 05013 and the state's own jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Cut to the state and the county units: the courts family writes only statewide entries, some on a county union.",
+    "Kept no stage 2 office ref: the court offices read none."
+  ]
+}

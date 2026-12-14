@@ -2599,6 +2599,7 @@ describe('the records workflow', () => {
       'records-build',
       'records-documents',
       'records-bundle',
+      'records-committees',
     ]) {
       const other = { schedule: '', name: 'workflow_dispatch', command };
       expect(holds(condition('states-plan'), other), command).toBe(false);
@@ -2613,6 +2614,53 @@ describe('the records workflow', () => {
     expect(refused.calls).toEqual([]);
   });
 
+  it('a dispatch of records-committees runs the committees job alone, as its daily cron does', () => {
+    const daily = { schedule: '43 6 * * *', name: 'schedule', command: '' };
+    const dispatch = { schedule: '', name: 'workflow_dispatch', command: 'records-committees' };
+    const condition = (job: string): string => {
+      const found = records.jobs[job];
+      if (found?.if === undefined) throw new Error(`no condition on ${job}`);
+      return found.if;
+    };
+    expect(holds(condition('committees'), daily)).toBe(true);
+    expect(holds(condition('committees'), dispatch)).toBe(true);
+    for (const job of [
+      'reports-pull',
+      'congress',
+      'states-plan',
+      'weekly-words',
+      'weekly-words-states',
+      'documents-plan',
+      'documents',
+      'documents-bundle',
+      'executive-checks',
+      'local',
+      'dispatch',
+    ]) {
+      expect(holds(condition(job), dispatch), job).toBe(false);
+    }
+    // No other dispatch or cron starts it.
+    for (const command of [
+      'records-audit',
+      'records-notice-list',
+      'own-words',
+      'records-build',
+      'records-documents',
+      'records-bundle',
+      'records-states',
+    ]) {
+      const other = { schedule: '', name: 'workflow_dispatch', command };
+      expect(holds(condition('committees'), other), command).toBe(false);
+    }
+    for (const cron of ['11 7 * * *', '19 8 * * 3', DOCUMENTS_DAILY, '17 6 * * *', '29 9 * * 6']) {
+      expect(holds(condition('committees'), { ...daily, schedule: cron }), cron).toBe(false);
+    }
+    // The dispatch job's script refuses the command if it were ever reached.
+    const refused = runDispatchStep({ COMMAND: 'records-committees' });
+    expect(refused.status).toBe(1);
+    expect(refused.calls).toEqual([]);
+  });
+
   it('every disclosure and ethics source is scheduled on the documents job', async () => {
     const rows = (await loadSources()).filter((entry) =>
       (DOCUMENT_SOURCES as readonly string[]).includes(entry.id),
@@ -2623,6 +2671,129 @@ describe('the records workflow', () => {
         workflow: 'pipeline-records.yml',
         job: 'documents',
         cron: DOCUMENTS_DAILY,
+      });
+    }
+  });
+});
+
+/** The money workflow, read loosely like the records workflow. */
+const money = z
+  .looseObject({
+    on: z.looseObject({ schedule: z.array(z.strictObject({ cron: z.string() })) }),
+    jobs: z.record(z.string(), JobSchema.extend({ outputs: z.unknown().optional() })),
+  })
+  .parse(parse(text('pipeline-money.yml')));
+const LOBBYING_DAILY = '47 10 * * *';
+/** The datasets of the state lobbying run (PIPE-money-lobbying-state). */
+const LOBBYING_SOURCES = [
+  'wa-pdc-lobby-employers',
+  'wa-pdc-lobby-sources',
+  'wa-pdc-lobby-l7',
+  'ny-lobby-client-semiannual',
+  'ny-lobby-bimonthly',
+  'tx-lobby-activities',
+  'ca-lobby-calaccess',
+] as const;
+
+/**
+ * Runs the change-test step of the money workflow's lobbying job in bash, with `pnpm` replaced by
+ * a stub printing `lines`: the exit status, the stub's arguments and what reached $GITHUB_OUTPUT.
+ */
+function runLobbyingStep(
+  lines: readonly string[],
+  env: Readonly<Record<string, string>> = {},
+): { status: number; args: string[]; output: string } {
+  const dir = mkdtempSync(join(tmpdir(), 'money-lobbying-'));
+  const bin = join(dir, 'bin');
+  mkdirSync(bin);
+  const calls = join(dir, 'calls.txt');
+  const output = join(dir, 'github-output.txt');
+  writeFileSync(
+    join(bin, 'pnpm'),
+    [
+      '#!/usr/bin/env bash',
+      'printf "%s\\n" "$@" >> "$STUB_CALLS"',
+      ...lines.map((line) => `printf '%s\\n' '${line}'`),
+      'exit "${STUB_EXIT:-0}"',
+      '',
+    ].join('\n'),
+  );
+  chmodSync(join(bin, 'pnpm'), 0o755);
+  const step = money.jobs.lobbying?.steps.find((s) => (s as { id?: string }).id === 'lobbying');
+  if (step?.run === undefined) {
+    throw new Error('no lobbying step');
+  }
+  // GitHub's default shell: bash -e, without pipefail unless the script sets it.
+  const result = spawnSync('bash', ['--noprofile', '--norc', '-e', '-c', step.run], {
+    env: { PATH: `${bin}:/usr/bin:/bin`, GITHUB_OUTPUT: output, STUB_CALLS: calls, ...env },
+  });
+  return {
+    status: result.status ?? -1,
+    args: existsSync(calls)
+      ? readFileSync(calls, 'utf8')
+          .split('\n')
+          .filter((arg) => arg !== '')
+      : [],
+    output: existsSync(output) ? readFileSync(output, 'utf8') : '',
+  };
+}
+
+describe('the money workflow', () => {
+  it('the daily job runs money-lobbying --if-changed and builds the bundle only on changed=true', () => {
+    expect(money.on.schedule.map((entry) => entry.cron)).toContain(LOBBYING_DAILY);
+    const lobbying = money.jobs.lobbying;
+    if (lobbying === undefined) throw new Error('no lobbying job');
+    const daily = { schedule: LOBBYING_DAILY, name: 'schedule', command: '' };
+    expect(holds(lobbying.if, daily)).toBe(true);
+    expect(holds(lobbying.if, { ...daily, schedule: '37 11 * * *' })).toBe(false);
+    expect(holds(lobbying.if, { ...daily, schedule: '37 10 * * 1' })).toBe(false);
+    expect(holds(lobbying.if, { schedule: '', name: 'workflow_dispatch', command: '' })).toBe(
+      false,
+    );
+    // The command's own changed= line reaches the step output, and the logger's lines do not.
+    const changed = runLobbyingStep(['{"event":"cli.start"}', 'changed=true']);
+    expect(changed.args).toEqual([
+      '-s',
+      'run',
+      'pipeline',
+      'money-lobbying',
+      '--state',
+      'all',
+      '--if-changed',
+    ]);
+    expect(changed.output).toBe('changed=true\n');
+    expect(runLobbyingStep(['changed=false']).output).toBe('changed=false\n');
+    // A state that fails fails the step, and its changed= line still reaches the output.
+    const failed = runLobbyingStep(['changed=true'], { STUB_EXIT: '1' });
+    expect(failed.status).toBe(1);
+    expect(failed.output).toBe('changed=true\n');
+    // Every step that builds or downloads waits for changed=true.
+    const steps = lobbying.steps as { id?: string; if?: string; run?: string; uses?: string }[];
+    const at = steps.findIndex((step) => step.id === 'lobbying');
+    const after = steps.slice(at + 1);
+    for (const step of after) {
+      if (step.run?.includes('money-bundle') === true || (step.uses ?? '').includes('download')) {
+        expect(step.if).toBe("${{ !cancelled() && steps.lobbying.outputs.changed == 'true' }}");
+      }
+    }
+    expect(after.some((step) => step.run?.includes('money-bundle') === true)).toBe(true);
+    // The Monday job runs the state lobbying run before its bundle, unconditionally.
+    const weekly = runs(money as unknown as Workflow, 'weekly');
+    const run = weekly.indexOf('pnpm run pipeline money-lobbying --state all');
+    expect(run).toBeGreaterThan(weekly.indexOf('pnpm run pipeline money-build'));
+    expect(run).toBeLessThan(weekly.findIndex((line) => line.includes('money-bundle')));
+  });
+
+  it('every state lobbying dataset is scheduled on the daily lobbying job', async () => {
+    const rows = (await loadSources()).filter((entry) =>
+      (LOBBYING_SOURCES as readonly string[]).includes(entry.id),
+    );
+    expect(rows.map((entry) => entry.id).sort()).toEqual([...LOBBYING_SOURCES].sort());
+    for (const entry of rows) {
+      expect(entry.schedule, entry.id).toEqual({
+        workflow: 'pipeline-money.yml',
+        job: 'lobbying',
+        cron: LOBBYING_DAILY,
       });
     }
   });

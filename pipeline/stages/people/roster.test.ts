@@ -64,6 +64,37 @@ function input(extra: Partial<RosterInput>): RosterInput {
 }
 
 describe('rosterHolders', () => {
+  it('a hyphenated surname keeps its person key in the first form and confirms a holder (D-1016)', () => {
+    const local = rosterHolders(input({ holderRows: [row(COMMISSION, 'Quinna Talvoro-Brisk')] }));
+    expect(local.people).toEqual([
+      expect.objectContaining({
+        source_key: `roster:${COMMISSION}:quinna talvorobrisk`,
+        name: 'Quinna Talvoro-Brisk',
+        last_name: 'Talvoro-Brisk',
+      }),
+    ]);
+    // The statewide holder's name key splits the hyphen, so the roster's spelling with a space, or
+    // with the hyphen, confirms it.
+    const statewide = rosterHolders(
+      input({
+        holderRows: [row('zz-treasurer', 'Quinna Talvoro Brisk')],
+        statewideHolders: new Map([
+          ['zz-treasurer', [{ personKey: 'wikidata:Q99999002', nameKey: 'quinna talvoro brisk' }]],
+        ]),
+      }),
+    );
+    expect(statewide.counts).toMatchObject({ roster_confirmed: 1, roster_mismatch: 0 });
+    const hyphenated = rosterHolders(
+      input({
+        holderRows: [row('zz-treasurer', 'Quinna Talvoro-Brisk')],
+        statewideHolders: new Map([
+          ['zz-treasurer', [{ personKey: 'wikidata:Q99999002', nameKey: 'quinna talvoro brisk' }]],
+        ]),
+      }),
+    );
+    expect(hyphenated.counts).toMatchObject({ roster_confirmed: 1, roster_mismatch: 0 });
+  });
+
   it('local roster names become people and officeholders', () => {
     const out = rosterHolders(
       input({

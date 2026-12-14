@@ -1,0 +1,59 @@
+# Arkansas: party offices and precinct seats, one fragment of the state template
+# (PIPE-template-schema, D-950). The members of each party's county committee are elected from each
+# election precinct, township or city ward under the party's rules (Ark. Code § 7-3-104(a)(1)), on
+# the ballot of the party's primary: the county board of election commissioners places on it every
+# person seeking a committee seat, and a candidate who runs unopposed is left off the ballot and
+# serves as if elected at the primary (§ 7-3-104(a)(2)). Each party sets the number of seats, a
+# number no entry can state, so the entry is a placeholder (PIPE-expand steps 2 and 6). The state
+# committee's members (§ 7-3-103), the county chairs (§ 7-3-104(b)) and the county convention
+# delegates (§ 7-3-105, on the ballot only where the county committee chooses) have no entry.
+schema_version: 1
+state: 'AR'
+party_committee:
+  selection:
+    value: 'primary_ballot'
+    source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2026-CBEC-Manual.pdf'
+    quote: 'A candidate who runs unopposed for a position on the county committee is omitted from the primary election ballot and the candidate is selected to serve in that position on the county committee in the same manner as if elected at the primary election.'
+    citation: 'Ark. Code § 7-3-104(a)(2)(B)'
+  unit: 'precinct'
+  seats_rule:
+    value: 'one or more seats of each party for each election precinct, township or city ward of the county, as the party’s rules set; no statute fixes a number'
+    source_url: 'https://arkleg.state.ar.us/Acts/FTPDocument?path=%2FACTS%2F2019R%2FPublic%2F&file=648.pdf&ddBienniumSession=2019%2F2019R'
+    quote: 'each election precinct, township, or city ward shall be elected'
+    citation: 'Ark. Code § 7-3-104(a)(1), as amended by Act 648 of 2019'
+  term_years: null
+  parties: ['democratic', 'republican']
+  offices:
+    # The county committee's members, from each precinct, township or ward: on the primary ballot
+    # of each even year's preferential primary, the seats each party's rules set.
+    - key: 'county-committee-member'
+      office_type: 'party-precinct-committee'
+      applies_to: null
+      title: '{jurisdiction} County Committee Member'
+      seats:
+        arrangement: 'at_large'
+        count: null
+        district_count: null
+        label_pattern: null
+      body_size: null
+      stagger: []
+      term_years: null
+      term_limit_terms: null
+      term_start: null
+      schedule: 'ar_party_committee'
+      track_set: 'ar_party_committee'
+      partisan:
+        value: true
+        source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2024_CBEC_Manual_FINAL.pdf'
+        quote: 'A member of the county board is not disqualified from serving on the county board by merely appearing on the ballot as a candidate for a position in his or her political party (i.e., a county committeeman).'
+        citation: 'Ark. Code § 7-4-109(a)(2), (3)'
+      powers: []
+      pay: null
+      pay_range: null
+      benefits: null
+      eligibility: []
+      job_restrictions: []
+      district: null
+      wikidata_position: null
+      roster_url: null
+      placeholder: true

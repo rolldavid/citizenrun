@@ -1,0 +1,1366 @@
+# DATA-funding-state-donors
+state: WA
+reviewed_on: 2026-12-14
+donors:
+  - key: state:WA:23rd-leg-dist-democrats
+    name: 23rd Legislative District Democrats
+    spellings:
+      - 23rd Leg Dist Democrats
+    decided_on: 2026-12-14
+  - key: state:WA:28th-legislative-district-democratic-central-comm
+    name: 28th Legislative District Democratic Central Committee
+    spellings:
+      - 28th Legislative District Democratic Central Comm
+    decided_on: 2026-12-14
+  - key: state:WA:2nd-legislative-district-republican-committee
+    name: 2nd Legislative District Republican Committee
+    spellings:
+      - 2nd Legislative District Republican Committee
+    decided_on: 2026-12-14
+  - key: state:WA:47th-district-democrats
+    name: 47th District Democrats
+    spellings:
+      - 47TH DISTRICT DEMOCRATS
+    decided_on: 2026-12-14
+  - key: state:WA:alaska-airlines
+    name: Alaska Airlines
+    spellings:
+      - Alaska Airlines
+      - ALASKA AIRLINES
+    decided_on: 2026-12-14
+  - key: state:WA:allstate-insurance-company
+    name: Allstate Insurance Company
+    spellings:
+      - ALLSTATE INSURANCE COMPANY
+      - Allstate Insurance Company
+      - Allstate Insurance Co
+      - Allstate Insurance Co.
+    decided_on: 2026-12-14
+  - key: state:WA:altria-client-services-llc
+    name: Altria Client Services LLC
+    spellings:
+      - ALTRIA CLIENT SERVICES LLC
+      - Altria Client Services LLC
+      - ALTRIA CLIENT SERVICES, LLC
+      - ALTRIA CLIENT SERVICES
+      - Altria Client Services
+      - ALTRIA CLIENT SVCES
+      - ALTRIA CLIENT SERVICE
+    decided_on: 2026-12-14
+  - key: state:WA:amazon-com-services-llc
+    name: Amazon.com Services LLC
+    spellings:
+      - Amazon.com Services LLC
+      - AMAZON.COM SERVICES LLC
+      - AMAZON.COM SERVICES INC
+      - AMAZON.COM SERVICES, INC
+      - AMAZON.COM SERVICES, INC.
+      - Amazon.Com Services LLC
+      - Amazon.com Services, LLC
+      - AMAZON.COM SERVICES, LLC
+      - Amazon.com Services, Inc.
+    decided_on: 2026-12-14
+  - key: state:WA:amr-holdco-inc
+    name: AMR Holdco, Inc.
+    spellings:
+      - AMR HOLDCO, INC
+      - AMR Holdco Inc
+      - AMR HOLDCO, INC.
+      - AMR HOLDCO INC
+      - AMR Holdco, Inc
+      - AMR Holdco, Inc.
+      - AMR HOLDCO INC / AMERICAN MEDICAL RESPONSE
+      - AMR HOLDING INC
+      - AMR HOLCO INC
+    decided_on: 2026-12-14
+  - key: state:WA:anheuser-busch-companies
+    name: Anheuser-Busch Companies
+    spellings:
+      - Anheuser Busch Companies
+      - ANHEUSER BUSCH COMPANIES
+      - ANHEUSER BUSCH
+      - Anheuser Busch
+      - Anheuser Busch Co
+      - Anheuser Busch Companies LLC
+      - Anheuser-Busch Companies
+      - ANHEUSER BUSCH COMPANY
+      - Anheuser-Busch
+      - Anheuser-Busch Companies, LLC
+    decided_on: 2026-12-14
+  - key: state:WA:association-of-washington-business
+    name: Association of Washington Business
+    spellings:
+      - ASSOCIATION OF WASHINGTON BUSINESS
+    decided_on: 2026-12-14
+  - key: state:WA:association-of-washington-business-pac
+    name: Association of Washington Business PAC
+    spellings:
+      - Association of Washington Business PAC
+      - ASSOCIATION OF WASHINGTON BUSINESS PAC
+      - ASSOCIATION OF WASHINGTON BUSINESS POLITICAL ACTION COMMITTEE
+      - ASSOCIATION OF WA BUSINESS PAC
+      - ASSN OF WA BUSINESS PAC
+      - ASSOCIATION OF WASHINGTON BUSINESS (AWB) PAC
+    decided_on: 2026-12-14
+  - key: state:WA:avista-corp
+    name: Avista Corporation
+    spellings:
+      - AVISTA CORP
+      - Avista Corp
+      - AVISTA CORP.
+      - Avista Corp.
+      - AVISTA CORPORATION
+      - AVISTA
+    decided_on: 2026-12-14
+  - key: state:WA:becu
+    name: BECU
+    spellings:
+      - BECU
+      - BOEING EMPLOYEES CREDIT UNION (BECU)
+      - BOEING EMPLOYEES CREDIT UNION
+    decided_on: 2026-12-14
+  - key: state:WA:bnsf-railway-company
+    name: BNSF Railway Company
+    spellings:
+      - BNSF RAILWAY COMPANY
+      - BNSF Railway Company
+      - BNSF RAILWAY
+      - BNSF Railway Co
+      - BNSF Railway
+      - BNSF RAILWAY CO / BURLINGTON NORTHERN SANTA FE
+      - BNSF RAILRAY CO.
+    decided_on: 2026-12-14
+  - key: state:WA:boeing-company
+    name: The Boeing Company
+    spellings:
+      - BOEING COMPANY
+      - THE BOEING CO
+    decided_on: 2026-12-14
+  - key: state:WA:bristol-myers-squibb
+    name: Bristol Myers Squibb
+    spellings:
+      - Bristol Myers Squibb
+      - BRISTOL MYERS SQUIBB
+      - BRISTOL-MYERS SQUIBB CO
+      - BRISTOL-MYERS SQUIBB COMPANY
+      - Bristol Myers Squibb Company
+      - Bristol-Myers Squibb Co
+      - BRISTOL MYERS SQUIBB CO
+      - BRISTOL-MEYERS SQUIBB COMPANY
+      - BRISTOL MEYERS SQUIBB
+    decided_on: 2026-12-14
+  - key: state:WA:building-industry-association-of-clark-county-building-industry-group
+    name: Building Industry Association of Clark County Building Industry Group
+    spellings:
+      - BUILDING INDUSTRY ASSOCIATION OF CLARK COUNTY BUILDING INDUSTRY GROUP
+    decided_on: 2026-12-14
+  - key: state:WA:calportland-company
+    name: CalPortland Company
+    spellings:
+      - CALPORTLAND COMPANY
+      - CalPortland Company
+      - Calportland Co.
+      - CalPortland Co
+      - CalPortland
+      - CALPORTLAND
+    decided_on: 2026-12-14
+  - key: state:WA:cascade-political-action-committee
+    name: Cascade Political Action Committee
+    spellings:
+      - CASCADE POLITICAL ACTION COMMITTEE
+    decided_on: 2026-12-14
+  - key: state:WA:citizens-for-legislative-accountability
+    name: Citizens for Legislative Accountability
+    spellings:
+      - CITIZENS FOR LEGISLATIVE ACCOUNTABILITY
+    decided_on: 2026-12-14
+  - key: state:WA:comcast-financial-agency-corporation
+    name: Comcast Financial Agency Corporation
+    spellings:
+      - Comcast Financial Agency Corporation
+      - COMCAST FINANCIAL AGENCY CORPORATION
+    decided_on: 2026-12-14
+  - key: state:WA:credit-union-legislative-action-fund
+    name: Credit Union Legislative Action Fund
+    spellings:
+      - CREDIT UNION LEGISLATIVE ACTION FUND
+      - Credit Union Legislative Action Fund
+      - CREDIT UNION LEG ACTION FUND
+      - CREDIT UNION LEGISLATIVE ACTION FUND (CULAF)
+      - CREDIT UNION LEGISLATIVE ACTION FUND NW CREDIT UNION
+      - CREDIT UNION LEGISLATIVE ACTION FUND/ NW CREDIT UNION ASSOCIATION
+      - CREDIT UNION LEGISLATIVE ACTION FUND NORTHWEST CREDIT UNION ASSOCIATION
+      - CREDIT UNION LEGISLATIVE ACTION FUND / NW CREDIT UNION ASSN
+      - CREDIT UNION LEG ACTION FUND NW
+      - CREDIT UNION LEG ACTION FUND / NW CREDIT UNION ASSN
+      - CREDIT UNION LEGISLATIVE ACTION FUND NW CU ASSOC
+    decided_on: 2026-12-14
+  - key: state:WA:davita
+    name: DaVita
+    spellings:
+      - DAVITA
+      - DaVita
+      - Davita
+      - DAVITA INC
+    decided_on: 2026-12-14
+  - key: state:WA:delta-dental-of-washington
+    name: Delta Dental of Washington
+    spellings:
+      - DELTA DENTAL OF WASHINGTON
+      - DELTA DENTAL
+      - Delta Dental of WA
+      - Delta Dental
+      - Delta Dental of Washington
+      - DELTA DENTAL OF WA
+    decided_on: 2026-12-14
+  - key: state:WA:doordash-inc
+    name: DoorDash, Inc.
+    spellings:
+      - DoorDash Inc
+      - DoorDash, Inc.
+      - DOORDASH, INC
+      - DOORDASH, INC.
+      - DOORDASH INC
+      - DOORDASH
+      - DoorDash
+      - DoorDash  Inc.
+      - Doordash, Inc.
+      - Doordash
+    decided_on: 2026-12-14
+  - key: state:WA:east-king-county-jobs
+    name: East King County Jobs
+    spellings:
+      - EAST KING COUNTY JOBS
+    decided_on: 2026-12-14
+  - key: state:WA:eli-lilly-and-company
+    name: Eli Lilly and Company
+    spellings:
+      - ELI LILLY AND COMPANY
+      - Eli Lilly & Co
+      - ELI LILLY & COMPANY
+      - Eli Lilly & Company
+      - ELI Lilly and Company
+      - Eli Lilly and Company
+      - ELI LILLY & CO
+      - ELI LILLY AND COMPANY & SUBSIDIARIES
+      - ELI LILLY & CO & SUBSIDIARIES
+    decided_on: 2026-12-14
+  - key: state:WA:enterprise-holdings-inc
+    name: Enterprise Holdings, Inc.
+    spellings:
+      - Enterprise Holdings, Inc
+      - ENTERPRISE HOLDINGS INC.
+    decided_on: 2026-12-14
+  - key: state:WA:enterprise-holdings-inc-pac
+    name: Enterprise Holdings, Inc. PAC
+    spellings:
+      - Enterprise Holdings Inc PAC
+      - Enterprise Holdings, Inc. PAC
+      - ENTERPRISE HOLDINGS INC PAC
+      - ENTERPRISE HOLDINGS INC POLITICAL ACTION COMMITTEE
+      - Enterprise Holdings, Inc Political Action Committee
+      - Enterprise Holdings Inc Political Action Committee
+      - ENTERPRISE HOLDINGS, INC. POLITICAL ACTION COMMITTEE
+      - Enterprise Holdings, Inc., Political Action Committee
+      - Enterprise Holdings, Inc PAC
+      - ENTERPRISE MOBILITY PAC
+      - ENTERPRISE MOBILITY POLITICAL ACTION COMMITTEE
+      - ENTERPRISE HOLDINGS, INC./ENTERPRISE MOBILITY PAC
+    decided_on: 2026-12-14
+  - key: state:WA:entertainment-software-association
+    name: Entertainment Software Association
+    spellings:
+      - ENTERTAINMENT SOFTWARE ASSOCIATION
+      - Entertainment Software Association
+      - Entertainment Software Assn
+      - Entertainment Software Assoc
+      - ENTERTAINMENT SOFTWARE ASSOC
+      - ENTERTAINMENT SOFTWARE ASSN
+      - Entertainment Software Assoc.
+      - ENTERTAINMENT SOFTWARE ASSOCATION
+      - ENTERTAINMENT SOFTWARE ASSOCAITION
+    decided_on: 2026-12-14
+  - key: state:WA:fuse-votes
+    name: Fuse Votes
+    spellings:
+      - Fuse Votes
+      - FUSE VOTES
+    decided_on: 2026-12-14
+  - key: state:WA:gilead-sciences-inc
+    name: Gilead Sciences, Inc.
+    spellings:
+      - Gilead Sciences Inc
+      - GILEAD SCIENCES, INC
+      - Gilead Sciences, Inc.
+      - GILEAD SCIENCES, INC.
+      - GILEAD SCIENCES INC
+      - Gilead Sciences,Inc.
+      - Gilead Sciences, Inc
+      - GILEAD SCIENCE, INC.
+    decided_on: 2026-12-14
+  - key: state:WA:hospitals-for-a-healthy-future-pac
+    name: Hospitals for a Healthy Future PAC
+    spellings:
+      - Hospitals for a Healthy Future PAC
+      - HOSPITALS FOR A HEALTHY FUTURE PAC
+      - HOSPITALS FOR A HEALTHY FUTURE POLITICAL ACTION COMMITTEE
+      - Hospitals for A Healthy Future PAC
+      - HOSPITALS FOR A HEALTHY FUTURE PAC/HHFPAC
+      - HOSPITALS FOR A HEALTHY FUTURE PAC / HHFPAC
+      - HOSPITALS FOR A HEALTH FUTURE PAC
+      - HOSPITALS FOR HEALTHY FUTURE
+      - HOSPITALS FOR A HEALTHY FUTURE POLITICAL ACTIOIN COMMITTEE
+    decided_on: 2026-12-14
+  - key: state:WA:house-democratic-campaign-committee
+    name: House Democratic Campaign Committee
+    spellings:
+      - House Democratic Campaign Committee
+    decided_on: 2026-12-14
+  - key: state:WA:house-republican-organizational-committee
+    name: House Republican Organizational Committee
+    spellings:
+      - House Republican Organizational Committee
+      - House Republicans Organization Committee
+    decided_on: 2026-12-14
+  - key: state:WA:invenergy-llc
+    name: Invenergy LLC
+    spellings:
+      - Invenergy LLC
+      - INVENERGY
+      - INVENERGY LLC
+      - INVENERGY, LLC
+    decided_on: 2026-12-14
+  - key: state:WA:island-county-republican-party
+    name: Island County Republican Party
+    spellings:
+      - Island County Republican Party
+    decided_on: 2026-12-14
+  - key: state:WA:iupat-political-action-together-legislative-education-committee
+    name: IUPAT Political Action Together Legislative Education Committee
+    spellings:
+      - IUPAT Political Action Together Legislative Education Committee
+      - IUPAT POLITICAL ACTION TOGETHER LEGISLATIVE EDUCATION COMMITTEE
+      - IUPAT POLITICAL ACTION TOGETHER LEG ED COMMITTEE
+      - IUPAT POLITICAL ACTION TOGETHER LEG EDUCATION COMMITTEE
+      - IUPAT POLITICAL ACTION TOGETHER LEC
+      - IUPAT POLITICAL ACTION TOGETHER PAC
+      - IUPAT PAC
+      - IUPAT LEGISLATIVE EDUCATION COMMITTEE
+      - IUPAT POLITICAL ACTION TOGETHER LEG EDUCATION COMM
+      - IUPAT LEGISLATIVE ACTION TOGETHER LEC
+      - IUPAT POLITICAL ACTION TOGETHER LEGISLATIVE ED COMMITTEE
+    decided_on: 2026-12-14
+  - key: state:WA:jackson-legacy-fund
+    name: Jackson Legacy Fund
+    spellings:
+      - Jackson Legacy Fund
+      - JACKSON LEGACY FUND
+    decided_on: 2026-12-14
+  - key: state:WA:jamestown-s-klallam-tribe
+    name: Jamestown S'Klallam Tribe
+    spellings:
+      - Jamestown S'Klallam Tribe
+      - JAMESTOWN S'KLALLAM TRIBE
+      - Jamestown S'klallam Tribe
+      - JAMESTOWN S'KALLAM TRIBE
+      - JAMESTOWN SKLALLAM TRIBE
+    decided_on: 2026-12-14
+  - key: state:WA:justice-for-all-pac
+    name: Justice for All PAC
+    spellings:
+      - Justice for All PAC
+      - JUSTICE FOR ALL PAC
+      - Justice For All PAC
+      - JUSTICE FOR LL PAC
+    decided_on: 2026-12-14
+  - key: state:WA:kaiser-aluminum
+    name: Kaiser Aluminum
+    spellings:
+      - Kaiser Aluminum
+      - KAISER ALUMINUM
+    decided_on: 2026-12-14
+  - key: state:WA:kalispel-tribal-economic-authority
+    name: Kalispel Tribal Economic Authority
+    spellings:
+      - Kalispel Tribal Economic Authority
+      - KALISPEL TRIBAL ECONOMIC AUTHORITY
+      - KALISPEL TRIBAL ECONOMY AUTHORITY
+      - KALISPEL TRIBE ECONOMIC AUTHORITY
+      - KALISPEL TRIBAL ECONOMIC AUTORIY
+      - KALISPELL TRIBAL ECONOMIC AUTHORITY
+      - KALISPEL TRIBE (KALISPEL TRIBAL ECONOMIC AUTHORITY)
+    decided_on: 2026-12-14
+  - key: state:WA:kennedy-fund
+    name: Kennedy Fund
+    spellings:
+      - Kennedy Fund
+      - KENNEDY FUND
+    decided_on: 2026-12-14
+  - key: state:WA:kroger
+    name: The Kroger Co.
+    spellings:
+      - KROGER
+      - Kroger
+      - THE KROGER CO
+      - The Kroger Company
+      - THE KROGER CO.
+      - THE KROGER COMPANY
+      - The Kroger Co
+    decided_on: 2026-12-14
+  - key: state:WA:lumen-technologies-service-group-llc
+    name: Lumen Technologies Service Group LLC
+    spellings:
+      - LUMEN TECHNOLOGIES SERVICE GROUP LLC
+      - Lumen Technologies Service Group LLC
+      - LUMEN TECHNOLOGIES SERVICE GROUP, LLC
+      - LUMEN TECHNOLOGIES SERVICE GROUP
+      - Lumen Technologies Service Group, LLC
+      - LUMEN TECHNOLOGIES SERVICES GROUP LLC
+      - LUMEN TECHNOLOGIES SVCE GRP, LLC
+    decided_on: 2026-12-14
+  - key: state:WA:macpac
+    name: MACPAC
+    spellings:
+      - MACPAC
+      - MACPAC SPONSORED BY WA MCDONALDS OWNER OPERATORS ASSN
+      - MACPAC / WA MCDONALDS OWNER OPERATORS ASSOCIATION
+      - MACPAC / WA MCDONALDS OWNER OPERATORS ASSN
+      - MACPAC SPONSORED BY WA MCDONALDS OWNER ASSN
+    decided_on: 2026-12-14
+  - key: state:WA:manufactured-housing-communities-of-washington
+    name: Manufactured Housing Communities of Washington
+    spellings:
+      - Manufactured Housing Communities of Washington, Inc. PAC
+      - MANUFACTURED HOUSING COMMUNITIES OF WA INC PAC
+      - MANUFACTURED HOUSING COMMUNITIES OF WA INC. PAC
+      - MANUFACTURED HOUSING COMMUNITIES OF WASHINGTON INC PAC
+      - MANUFACTURED HOUSING COMMUNITIES OF WASHINGTON, INC. PAC
+      - Manufactured Housing Communities of WA  Inc PAC
+      - Manufactured Housing Communities of Washington Inc  PAC
+      - Manufactured Housing Communities PAC
+      - Manufactured Housing Communities of WA Inc PAC
+      - Manufactured Housing Communities of WA PAC
+      - Manufactured Housing Communities of Washington PAC
+      - Manufactured Housing Communities of WA
+      - MANUFACTURED HOUSING COMMUNITIES OF WASHINGTON, INC
+      - Manufactured Housing Communities of Washington, Inc
+      - Manufactured Housing Communities of Washington, Inc.
+      - MANUFACTURED HOUSING COMMUNITIES OR WASHINGTON, INC. PAC
+    decided_on: 2026-12-14
+  - key: state:WA:microsoft
+    name: Microsoft Corporation
+    spellings:
+      - MICROSOFT
+      - Microsoft
+      - MICROSOFT CORPORATION
+      - Microsoft Corp
+    decided_on: 2026-12-14
+  - key: state:WA:microsoft-corp-pac
+    name: Microsoft Corp PAC
+    spellings:
+      - Microsoft Corp PAC
+    decided_on: 2026-12-14
+  - key: state:WA:muckleshoot-indian-tribe
+    name: Muckleshoot Indian Tribe
+    spellings:
+      - MUCKLESHOOT INDIAN TRIBE
+      - Muckleshoot Indian Tribe
+    decided_on: 2026-12-14
+  - key: state:WA:naiop-washington-state-pac
+    name: NAIOP Washington State PAC
+    spellings:
+      - NAIOP Washington State PAC
+      - NAIOP WASHINGTON STATE PAC
+      - NAIOP WA State PAC
+      - NAIOP WA PAC
+      - NAIOP WA STATE PAC / COMMERCIAL REAL ESTATE DEVELOPMENT ASSN
+      - NAIOP WA STATE PAC / COMMERCIAL REAL ESTATE DEVELOPMENT ASSOCIATION
+      - COMMERCIAL REAL ESTATE DEVELOPMENT ASSN WA STATE PAC
+      - COMMERCIAL REAL ESTATE DEVELOPMENT ASSOCIATION WASHINGTON STATE PAC
+    decided_on: 2026-12-14
+  - key: state:WA:national-association-of-realtors-fund
+    name: National Association of Realtors Fund
+    spellings:
+      - NATIONAL ASSOCIATION OF REALTORS FUND
+    decided_on: 2026-12-14
+  - key: state:WA:new-direction-pac
+    name: New Direction PAC
+    spellings:
+      - NEW DIRECTION PAC
+    decided_on: 2026-12-14
+  - key: state:WA:nisqually-indian-tribe
+    name: Nisqually Indian Tribe
+    spellings:
+      - NISQUALLY INDIAN TRIBE
+      - Nisqually Indian Tribe
+    decided_on: 2026-12-14
+  - key: state:WA:northwest-grocery-association-wa-pac
+    name: Northwest Grocery Association WA PAC
+    spellings:
+      - Northwest Grocery Association WA PAC
+      - NORTHWEST GROCERY ASSOCIATION WA PAC
+      - NORTHWEST GROCERY ASSOC WA PAC
+      - Northwest Grocery Assn WA PAC
+      - NW GROCERY ASSOCIATION WA PAC
+      - NW GROCERY ASSN PAC
+      - NW GROCERY ASSN WA PAC
+    decided_on: 2026-12-14
+  - key: state:WA:novo-nordisk-inc
+    name: Novo Nordisk Inc.
+    spellings:
+      - Novo Nordisk Inc
+      - NOVO NORDISK INC.
+      - Novo Nordisk, Inc.
+      - NOVO NORDISK
+      - Novo Nordisk Inc.
+      - NOVO NORDISK INC
+    decided_on: 2026-12-14
+  - key: state:WA:nra-political-victory-fund
+    name: NRA Political Victory Fund
+    spellings:
+      - NRA POLITICAL VICTORY FUND
+    decided_on: 2026-12-14
+  - key: state:WA:nw-regional-council-of-smart-ssf
+    name: NW Regional Council of SMART SSF
+    spellings:
+      - NW Regional Council of SMART SSF
+      - NW Regional Council of Smart SSF
+      - NW REGIONAL COUNCIL OF SMART SSF
+      - NW REGIONAL CNCL OF SMART
+    decided_on: 2026-12-14
+  - key: state:WA:our-votes-count
+    name: Our Votes Count
+    spellings:
+      - OUR VOTES COUNT
+    decided_on: 2026-12-14
+  - key: state:WA:pacific-merchant-shipping-assn-wa-pac
+    name: Pacific Merchant Shipping Association Washington State PAC
+    spellings:
+      - Pacific Merchant Shipping Assn WA PAC
+      - PMSA WASHINGTON STATE PAC
+    decided_on: 2026-12-14
+  - key: state:WA:pacific-merchant-shipping-association
+    name: Pacific Merchant Shipping Association
+    spellings:
+      - Pacific Merchant Shipping Association
+      - PACIFIC MERCHANT SHIPPING ASSOCIATION
+      - Pacific Merchant Shipping Assoc
+      - PACIFIC MERCHANT SHIPPING ASSOCIATION / PMSA
+    decided_on: 2026-12-14
+  - key: state:WA:pemco-mutual-insurance-company
+    name: PEMCO Mutual Insurance Company
+    spellings:
+      - PEMCO MUTUAL INSURANCE COMPANY
+      - Pemco Mutual Insurance Company
+      - PEMCO Mutual Insurance Company
+      - Pemco Mutual Insurance Co
+      - PEMCO Mutual Insurance Co
+      - PEMCO MUTUAL INSURANCE CO.
+      - PEMCO MUTUAL INSURANCE CO
+      - PEMCO MUTUAL INSURANCE
+      - PEMCO Mutual Insurance CO
+      - PemCO Mutual Insurance Co
+      - PEMCO MUTUAL INS COMPANY
+      - PEMCO MUTUAL INS
+    decided_on: 2026-12-14
+  - key: state:WA:people-for-jobs
+    name: People for Jobs
+    spellings:
+      - PEOPLE FOR JOBS
+    decided_on: 2026-12-14
+  - key: state:WA:pfizer-inc
+    name: Pfizer Inc.
+    spellings:
+      - PFIZER INC
+      - Pfizer Inc
+      - PFIZER, INC.
+      - Pfizer, Inc.
+      - Pfizer Inc.
+    decided_on: 2026-12-14
+  - key: state:WA:phillips-66-company
+    name: Phillips 66 Company
+    spellings:
+      - Phillips 66 Company
+      - PHILLIPS 66 COMPANY
+      - PHILLIPS 66 CO
+      - Phillips 66 Co
+      - PHILLIPS 66
+    decided_on: 2026-12-14
+  - key: state:WA:planned-parenthood-advocates-of-greater-washington
+    name: Planned Parenthood Advocates of Greater Washington
+    spellings:
+      - PLANNED PARENTHOOD ADVOCATES OF GREATER WASHINGTON
+    decided_on: 2026-12-14
+  - key: state:WA:potato-pac
+    name: Washington Potato & Onion PAC
+    spellings:
+      - POTATO PAC
+      - Potato PAC
+      - WASHINGTON POTATO PAC
+      - WASHINGTON POTATO & ONION PAC
+      - WASHINGTON POTATO AND ONION PAC
+      - WASHINGTON POTATO & ONION ASSOCIATION (PAC)
+      - WA POTATO & ONION PAC
+    decided_on: 2026-12-14
+  - key: state:WA:premera-blue-cross
+    name: Premera Blue Cross
+    spellings:
+      - PREMERA BLUE CROSS
+      - Premera Blue Cross
+      - PREMERA
+    decided_on: 2026-12-14
+  - key: state:WA:proliance-surgeons-pac
+    name: Proliance Surgeons PAC
+    spellings:
+      - Proliance Surgeons PAC
+      - PROLIANCE SURGEONS PAC
+      - PROLIANCE SURGEONS POLITICAL ACTION COMMITTEE
+      - PROLIANCE Surgeons PAC
+      - PROLIANCE SURGEONS PAC STATE ACCOUNT
+    decided_on: 2026-12-14
+  - key: state:WA:puget-sound-chapter-neca-pac
+    name: Puget Sound Chapter NECA PAC
+    spellings:
+      - PUGET SOUND CHAPTER - NECA PAC
+      - Puget Sound Chapter NECA PAC
+      - Puget Sound Chapter- NECA PAC
+      - Puget Sound Chapter-NECA PAC
+      - Puget Sound Chapter - NECA PAC
+      - PUGET SOUND CHAPTER- NECA PAC
+      - PUGET SOUND CHAPTER-NECA PAC
+      - PUDGET SOUND CHAPTER - NECA PAC
+      - PUGET SOUND CHAPTER - NEPA PAC
+      - NECA PAC PUGET SOUND CHAPTER
+      - PS CHAPTER NECA PAC
+      - NECA PAC (PUGET SOUND CHAPTER)
+    decided_on: 2026-12-14
+  - key: state:WA:puget-sound-energy
+    name: Puget Sound Energy
+    spellings:
+      - Puget Sound Energy
+      - PUGET SOUND ENERGY
+      - PUGET SOUNT ENERGY
+    decided_on: 2026-12-14
+  - key: state:WA:puget-sound-pilots
+    name: Puget Sound Pilots
+    spellings:
+      - Puget Sound Pilots
+    decided_on: 2026-12-14
+  - key: state:WA:puget-sound-pilots-pac
+    name: Puget Sound Pilots PAC
+    spellings:
+      - Puget Sound Pilots PAC
+      - PUGET SOUND PILOTS PAC
+    decided_on: 2026-12-14
+  - key: state:WA:puyallup-tribe-of-indians
+    name: Puyallup Tribe of Indians
+    spellings:
+      - PUYALLUP TRIBE OF INDIANS
+      - Puyallup Tribe of Indians
+    decided_on: 2026-12-14
+  - key: state:WA:regence
+    name: Regence BlueShield
+    spellings:
+      - REGENCE
+      - Regence
+      - REGENCE BLUE SHIELD
+      - REGENCE BLUESHIELD
+    decided_on: 2026-12-14
+  - key: state:WA:sabey-corporation
+    name: Sabey Corporation
+    spellings:
+      - SABEY CORPORATION
+      - Sabey Corporation
+      - SABEY CORP
+      - Sabey
+      - Sabey Corp
+    decided_on: 2026-12-14
+  - key: state:WA:seiu-775-quality-care-committee
+    name: SEIU 775 Quality Care Committee
+    spellings:
+      - SEIU 775 Quality Care Committee
+      - SEIU 775 QUALITY CARE COMMITTEE
+      - SEIU HEALTHCARE 775NW QUALITY CARE COMMITTEE
+      - SEIU 775 CARE COMMITTEE
+    decided_on: 2026-12-14
+  - key: state:WA:seiu-healthcare-1199nw
+    name: SEIU Healthcare 1199NW
+    spellings:
+      - SEIU Healthcare 1199NW
+      - SEIU HEALTHCARE 1199NW
+      - SEIU HEALTHCARE 1199 NW
+      - SEIU 1199NW
+    decided_on: 2026-12-14
+  - key: state:WA:seiu-healthcare-1199nw-pac
+    name: SEIU Healthcare 1199NW PAC
+    spellings:
+      - SEIU Healthcare 1199NW PAC
+      - SEIU HEALTHCARE 1199NW PAC
+      - SEIU HEALTHCARE 1199 NW PAC
+      - SEIU HEALTHCARE 1199NW UNITED FOR QUALITY CARE
+      - SEIU HEALTHCARE 1199NW UNITED FOR QUALITY CARE PAC ACCOUNT
+    decided_on: 2026-12-14
+  - key: state:WA:senate-republican-campaign-committee
+    name: Senate Republican Campaign Committee
+    spellings:
+      - Senate Republican Campaign Committee
+      - SENATE REPUBLICAN CAMPAIGN COMMITTEE
+    decided_on: 2026-12-14
+  - key: state:WA:skagit-county-republicans
+    name: Skagit County Republicans
+    spellings:
+      - Skagit County Republicans
+      - Skagit County GOP
+    decided_on: 2026-12-14
+  - key: state:WA:snoqualmie-tribe
+    name: Snoqualmie Tribe
+    spellings:
+      - Snoqualmie Tribe
+      - SNOQUALMIE TRIBE
+    decided_on: 2026-12-14
+  - key: state:WA:sound-jobs
+    name: Sound Jobs
+    spellings:
+      - SOUND JOBS
+    decided_on: 2026-12-14
+  - key: state:WA:southwest-communities-first
+    name: Southwest Communities First
+    spellings:
+      - SOUTHWEST COMMUNITIES FIRST
+    decided_on: 2026-12-14
+  - key: state:WA:southwest-wa-priorities-sponsored-by-kennedy-fund
+    name: Southwest WA Priorities sponsored by Kennedy Fund
+    spellings:
+      - SOUTHWEST WA PRIORITIES SPONSORED BY KENNEDY FUND
+    decided_on: 2026-12-14
+  - key: state:WA:stand-for-children-washington-pac
+    name: Stand for Children Washington PAC
+    spellings:
+      - Stand for Children Washington PAC
+      - Stand for Children WA PAC
+      - STAND FOR CHILDREN WASHINGTON PAC
+      - Stand for children Washington PAC
+    decided_on: 2026-12-14
+  - key: state:WA:state-farm-federal-pac
+    name: State Farm Federal PAC
+    spellings:
+      - State Farm Federal PAC
+      - STATE FARM FEDERAL PAC
+      - STATEFARM FEDERAL PAC
+      - STATE FARM FEDERAL PPC
+    decided_on: 2026-12-14
+  - key: state:WA:t-mobile-usa-inc
+    name: T-Mobile USA, Inc.
+    spellings:
+      - T-Mobile USA, Inc.
+      - T-MOBILE USA INC
+      - T-MOBILE USA, INC.
+      - T-MOBILE USA, INC
+      - T-Mobile USA  Inc.
+      - T-Mobile USA Inc
+      - T MOBILE USA
+      - T MOBILE USA, INC.
+      - T-MOBIL USA INC
+    decided_on: 2026-12-14
+  - key: state:WA:the-boeing-company-pac
+    name: The Boeing Company PAC
+    spellings:
+      - THE BOEING COMPANY PAC
+      - The Boeing Company PAC
+      - Boeing PAC
+      - The Boeing Co PAC
+      - THE BOEING PAC
+    decided_on: 2026-12-14
+  - key: state:WA:the-confederated-tribes-of-the-colville-reservation
+    name: The Confederated Tribes of the Colville Reservation
+    spellings:
+      - The Confederated Tribes of the Colville Reservation
+      - THE CONFEDERATED TRIBES OF THE COLVILLE RESERVATION
+      - CONFEDERATED TRIBES OF THE COLVILLE RESERVATION
+      - THE CONDFEDERATED TRIBES OF THE COLVILLE RESERVATION
+    decided_on: 2026-12-14
+  - key: state:WA:the-lamar-company-llc
+    name: The Lamar Company LLC
+    spellings:
+      - THE LAMAR COMPANY LLC
+    decided_on: 2026-12-14
+  - key: state:WA:the-tulalip-tribes-of-washington
+    name: The Tulalip Tribes of Washington
+    spellings:
+      - THE TULALIP TRIBES OF WASHINGTON
+      - The Tulalip Tribes of Washington
+      - The Tulalip Tribes of WA
+      - Tulalip Tribes of Washington
+      - TULALIP TRIBES OF WASHINGTON
+      - THE TULALIP TRIBES OF WA
+      - Tulalip Tribes of WA
+    decided_on: 2026-12-14
+  - key: state:WA:thurston-county-republican-central-committee
+    name: Thurston County Republican Central Committee
+    spellings:
+      - THURSTON COUNTY REPUBLICAN CENTRAL COMMITTEE
+      - Thurston County Republican Central Committee
+    decided_on: 2026-12-14
+  - key: state:WA:unitedhealth-group-inc
+    name: UnitedHealth Group Inc.
+    spellings:
+      - UnitedHealth Group Inc
+      - UNITEDHEALTH GROUP INC
+      - UnitedHealth Group, Inc.
+      - UNITEDHEALTH GROUP INC.
+      - Unitedhealth Group Inc
+      - UNITEDHEALTH GROUP, INC.
+      - UNITED HEALTH GROUP INC
+      - UNITED HEALTH GROUP
+    decided_on: 2026-12-14
+  - key: state:WA:usaa
+    name: USAA
+    spellings:
+      - USAA
+    decided_on: 2026-12-14
+  - key: state:WA:wa-beer-and-wine-distributors-assn-pac
+    name: Washington Beer & Wine Distributors Association PAC
+    spellings:
+      - WA Beer & Wine Distributors Assn PAC
+      - WASHINGTON BEER & WINE DISTRIBUTORS PAC
+    decided_on: 2026-12-14
+  - key: state:WA:wa-beverage-association
+    name: Washington Beverage Association
+    spellings:
+      - WA BEVERAGE ASSOCIATION
+      - WASHINGTON BEVERAGE ASSOCIATION
+      - WA Beverage Association
+      - Washington Beverage Association
+    decided_on: 2026-12-14
+  - key: state:WA:wa-beverage-association-pac
+    name: Washington Beverage Association PAC
+    spellings:
+      - WA BEVERAGE ASSOCIATION PAC
+      - WA Beverage Association PAC
+      - WA Beverage Assn PAC
+      - Washington Beverage Association PAC
+      - WA BEVERAGE ASSN PAC
+      - WASHINGTON BEVERAGE ASSOCIATION PAC
+      - WASHINGTON BEVERAGE ASSOC PAC
+      - WA BEVERAGE ASSOC PAC
+    decided_on: 2026-12-14
+  - key: state:WA:wa-charters-action
+    name: WA Charters Action
+    spellings:
+      - WA CHARTERS ACTION
+      - WA Charters Action
+    decided_on: 2026-12-14
+  - key: state:WA:wa-charters-pac
+    name: WA Charters Action PAC
+    spellings:
+      - WA CHARTERS PAC
+      - WA CHARTERS ACTION PAC
+      - WA Charters PAC
+      - WA Charters Action PAC
+      - WASHINGTON CHARTERS ACTION PAC
+      - WA CHARTER ACTION PAC
+    decided_on: 2026-12-14
+  - key: state:WA:wa-education-assn
+    name: Washington Education Association
+    spellings:
+      - WA Education Assn
+      - WA EDUCATION ASSOCIATION
+      - Washington Education Association
+    decided_on: 2026-12-14
+  - key: state:WA:wa-federation-of-state-employees
+    name: Washington Federation of State Employees
+    spellings:
+      - WA FEDERATION OF STATE EMPLOYEES
+      - WA Federation of State Employees
+      - WASHINGTON FEDERATION OF STATE EMPLOYEES
+      - Washington Federation of State Employees
+      - WASHINGTON FEDERATION OF STATE EMPLOYEES/AFSCME COUNCIL 28
+    decided_on: 2026-12-14
+  - key: state:WA:wa-hospitality-assn
+    name: Washington Hospitality Association
+    spellings:
+      - WA Hospitality Assn
+      - WA HOSPITALITY ASSOCIATION
+      - Wash. Hospitality Assn
+      - WASHINGTON HOSPITALITY ASSOCIATION
+      - WASHINGTON HOSPITALITY ASSN
+      - Washington Hospitality Association
+    decided_on: 2026-12-14
+  - key: state:WA:wa-insurers-pac
+    name: WA Insurers PAC
+    spellings:
+      - WA INSURERS PAC
+      - WA Insurers PAC
+      - WA INSURERS POLITICAL ACTION COMMITTEE
+      - WA Insurers Political Action Committee
+      - WASHINGTON INSURERS PAC
+      - WA INSURERS POLTICAL ACTION COMMITTEE
+    decided_on: 2026-12-14
+  - key: state:WA:wa-medical
+    name: WA Medical
+    spellings:
+      - WA MEDICAL
+    decided_on: 2026-12-14
+  - key: state:WA:wa-medical-pac
+    name: Washington State Medical Association PAC
+    spellings:
+      - WA Medical PAC
+      - WASHINGTON MEDICAL POLITICAL ACTION COMMITTEE
+      - WASHINGTON MEDICAL PAC
+      - Washington Medical PAC
+      - WA MEDICAL PAC
+      - Washington Medical PAC CMTE
+      - WA MEDICAL PAC (WAMPAC)
+    decided_on: 2026-12-14
+  - key: state:WA:wa-refuse-and-recycling-assn
+    name: Washington Refuse and Recycling Association
+    spellings:
+      - WA Refuse & Recycling Assn
+      - WA REFUSE & RECYCLING ASSOCIATION
+      - WASHINGTON REFUSE AND RECYCLING ASSOC
+      - Washington Refuse and Recycling Assn
+      - WA REFUSE AND RCYCLING
+      - WASHINGTON REFUSE AND RECYCLING
+    decided_on: 2026-12-14
+  - key: state:WA:wa-society-of-cpas
+    name: Washington Society of CPAs
+    spellings:
+      - WA Society of CPAs
+      - WA SOCIETY OF CPAS
+      - WASHINGTON SOCIETY OF CPAS
+      - Washington Society of CPAs
+      - WA SOCIETY OF CPA'S
+    decided_on: 2026-12-14
+  - key: state:WA:wa-state-building-and-construction-trades-council-pac
+    name: Washington State Building and Construction Trades Council PAC
+    spellings:
+      - WA State Building and Construction Trades Council PAC
+      - WA State Building & Construction Trades Council PAC
+      - WA STATE BUILDING AND CONSTRUCTION TRADES COUNCIL PAC
+      - WASHINGTON STATE BUILDING & CONSTRUCTION TRADES COUNCIL PAC
+      - Washington State Building and Construction Trades Council - PAC
+      - Washington State Building and Construction Trades Council PAC
+      - WA STATE BUILDING & CONSTRUCTION TRADES COUNCIL PAC
+      - WASHINGTON STATE BUILDING AND CONSTRUCTION TRADES COUNCIL - PAC
+      - WA STATE BUILDING AND CONSTRUCTION TRADES COUNCIL, PAC
+      - Washington State Building & Construction Trades Council PAC
+      - WA ST BUILDING & CONSTRUCTION TRADES COUNCIL PAC
+    decided_on: 2026-12-14
+  - key: state:WA:wa-state-tree-fruit-association
+    name: Washington State Tree Fruit Association
+    spellings:
+      - WA STATE TREE FRUIT ASSOCIATION
+      - WASHINGTON STATE TREE FRUIT ASSOC.
+      - WASHINGTON STATE TREE FRUIT ASSOCIATION
+    decided_on: 2026-12-14
+  - key: state:WA:wa-state-tree-fruit-association-pac
+    name: Washington State Tree Fruit Association PAC
+    spellings:
+      - WA State Tree Fruit Association PAC
+      - WA STATE TREE FRUIT ASSOCIATION PAC
+      - WA STATE TREE FRUIT ASSOCIATION POLITICAL ACTION COMMITTEE
+      - Washington State Tree Fruit Association PAC
+      - WASHINGTON STATE TREE FRUIT ASSOCIATION PAC
+      - WA State Tree Fruit Assoc PAC
+      - WA State Tree Fruit Association Pac
+      - WA STATE FRUIT TREE ASSOC PAC
+    decided_on: 2026-12-14
+  - key: state:WA:wa-wins-sponsored-by-the-leadership-council
+    name: WA Wins sponsored by The Leadership Council
+    spellings:
+      - WA WINS SPONSORED BY THE LEADERSHIP COUNCIL
+    decided_on: 2026-12-14
+  - key: state:WA:washbankpac-state
+    name: WashBankPAC (State)
+    spellings:
+      - WASHBANKPAC State
+      - WASHBANKPAC STATE
+      - WASHBANKPAC
+      - WashBankPAC
+      - WashBankPAC State
+      - WASHBANKPAC (STATE)
+      - WashbankPAC
+      - WashbankPAC State
+      - WashbankPac State
+      - WASHBANK PAC STATE FUND
+      - WASHBANK PAC STATE
+      - WASHBANK PAC
+      - WASHBANK STATE PAC
+    decided_on: 2026-12-14
+  - key: state:WA:washington-affordable-housing-council
+    name: Washington Affordable Housing Council
+    spellings:
+      - WASHINGTON AFFORDABLE HOUSING COUNCIL
+      - Washington Affordable Housing Council
+      - WA AFFORDABLE HOUSING COUNCIL
+      - WA Affordable Housing Council
+      - WASHINGTON AFFORDABLE HOUSING
+      - WASHINGTON AFFORDABLE
+      - WA AFFORDABLE HOUSING CNCL
+    decided_on: 2026-12-14
+  - key: state:WA:washington-aggregates-and-concrete-association
+    name: Washington Aggregates & Concrete Association
+    spellings:
+      - WASHINGTON AGGREGATES & CONCRETE ASSOCIATION
+      - Washington Aggregates & Concrete Association
+      - WA AGGREGATES & CONCRETE ASSN
+    decided_on: 2026-12-14
+  - key: state:WA:washington-aggregates-and-concrete-association-pac
+    name: Washington Aggregates & Concrete Association PAC
+    spellings:
+      - WASHINGTON AGGREGATES & CONCRETE ASSOCIATION PAC
+      - Washington Aggregates & Concrete Association PAC
+      - WASHINGTON AGGREGATES & CONCRETE ASSOCIATION POLITICAL ACTION COMMITTEE
+      - WA Aggregates & Concrete Association PAC
+      - WA Aggregates & Concrete Assn PAC
+      - WA Aggregates and Concrete Association PAC
+      - Washington Aggregates & Concrete Assoc PAC
+      - Washington Aggregates and Concrete Association PAC
+      - WASHINGTON AGGREGATE AND CONCRETE ASSOCIATION PAC
+      - WASHINGTON AGGREGATE & CONCRETE ASSOCIATION PAC
+    decided_on: 2026-12-14
+  - key: state:WA:washington-association-of-realtors
+    name: Washington Association of Realtors
+    spellings:
+      - WASHINGTON ASSOCIATION OF REALTORS
+      - WA ASSOCIATION OF REALTORS
+      - WA ASSN OF REALTORS
+      - WA Assn of Realtors
+      - WASHINGTON REALTORS
+    decided_on: 2026-12-14
+  - key: state:WA:washington-association-of-realtors-pac
+    name: Washington Association of Realtors PAC
+    spellings:
+      - Washington Association of Realtors PAC
+      - WA Association of Realtors PAC
+      - WASHINGTON ASSOCIATION OF REALTORS PAC
+      - WA ASSOCIATION OF REALTORS PAC
+      - WA Assn of Realtors PAC
+      - WA Assoc of Realtors PAC
+      - WA ASSOC OF REALTORS PAC
+      - WA ASSN OF REALTORS PAC
+      - WASHINGTON ASSOCIATION OF REALTORS POLITICAL AFFAIRS COUNCIL
+      - WASHINGTON ASSOCIATION OF REALTORS POLITICAL AFFIARS COUNCIL
+      - WASHINGTON ASSOCATION OF REALTORS POLITICAL AFFAIRS COUNCIL
+      - WA ASSOCIATION OF REALTORS POLITICAL AFFAIRS COUNCIL
+      - WASHINGTON REALTORS POLITICAL ACTION COMMITTEE
+    decided_on: 2026-12-14
+  - key: state:WA:washington-beer-and-wine-distributors-association
+    name: Washington Beer & Wine Distributors Association
+    spellings:
+      - WASHINGTON BEER & WINE DISTRIBUTORS ASSOCIATION
+      - Washington Beer & Wine Distributors Association
+      - WA BEER & WINE DISTRIBUTORS ASSOCIATION
+      - WA Beer & Wine Distributors Assn
+      - WA BEER & WINE DISTRIBUTORS ASSOC
+      - WA Beer & Wine Distributors Association
+      - WA Beer and Wine Distributors Association
+      - WASHINGTON BEER AND WINE DISTRIBUTORS ASSOCIATION
+      - Washington Beer and Wine Distributors Association
+      - WA BEER & WINE DISTRIBUTION ASSOCIATION
+      - WA BEER & DISTRIBUTORS ASSN
+      - WASHINGTON BEER AND WINE ASSOCIATION
+      - WASHINGTON BEER & WINE DISTRIBUORS ASSOCIATION
+    decided_on: 2026-12-14
+  - key: state:WA:washington-chiropractic-trust
+    name: Washington State Chiropractic Trust
+    spellings:
+      - WASHINGTON CHIROPRACTIC TRUST
+      - WA STATE CHIROPRACTIC TRUST
+      - WASHINGTON STATE CHIROPRACTIC TRUST
+      - WA State Chiropractic Trust
+      - Washington Chiropractic Trust
+    decided_on: 2026-12-14
+  - key: state:WA:washington-education-association-pac
+    name: Washington Education Association PAC
+    spellings:
+      - Washington Education Association PAC
+      - WA EDUCATION ASSOCIATION PAC
+      - WASHINGTON EDUCATION ASSOCIATION POLITICAL ACTION COMMITTEE
+      - WA Education Association PAC
+      - WASHINGTON EDUCATION ASSOCIATION PAC
+      - WA EDUCATION ASSN PAC / WEA PAC
+      - WA EDUCATION ASSOCIATION (WEA) PAC
+    decided_on: 2026-12-14
+  - key: state:WA:washington-electric-cooperative
+    name: Washington Electric Cooperative
+    spellings:
+      - WASHINGTON ELECTRIC COOPERATIVE
+      - WA Electric Cooperative
+    decided_on: 2026-12-14
+  - key: state:WA:washington-electric-cooperative-pac
+    name: Washington Electric Cooperative PAC
+    spellings:
+      - WASHINGTON ELECTRIC COOPERATIVE PAC
+      - Washington Electric Cooperative PAC
+      - WA Electric Cooperative PAC
+      - WA ELECTRIC COOPERATIVE PAC
+      - Wa Electric Cooperative Pac
+      - WA ELECTRIC COOPERATIVE PAC (WECPAC)
+      - WASHINGTON ELECCTRIC COOPERATIVE PAC
+    decided_on: 2026-12-14
+  - key: state:WA:washington-food-industry-association
+    name: Washington Food Industry Association
+    spellings:
+      - Washington Food Industry Association PAC
+      - WASHINGTON FOOD INDUSTRY ASSOCIATION PAC
+      - WA Food Industry Association PAC
+      - WASHINGTON FOOD INDUSTRY ASSOCIATION - PAC
+      - WASHINGTON FOOD INDUSTRY ASSOCIATION-PAC
+      - WASHINGTON FOOD INDUSTRY ASSOC- PAC
+      - Washington Food Industry association PAC
+      - WA FOOD INDUSTRY ASSN PAC
+      - WA FOOD INDUSTRY ASSOC PAC
+      - WA FOOD INDUSTRY ASSOCIATION PAC
+      - WA Food Industry Assn PAC
+      - WA FOOD INDUSTRY ASSOCIATION
+      - Washington Food Industry Association
+      - Wash Food Industry Assn
+      - WA Food Industry Assn
+      - WASHINGTON FOOD INDUSTRY ASSOCIATIO PAC
+      - WA FOOD INDUSTRY PAC
+      - WASHINGTON FOOD INDUSTRY ASSOCATION
+    decided_on: 2026-12-14
+  - key: state:WA:washington-forest-protection-association
+    name: Washington Forest Protection Association
+    spellings:
+      - WASHINGTON FOREST PROTECTION ASSOCIATION
+      - WA FOREST PROTECTION ASSOCIATION
+      - Washington Forest Protection Association
+      - WA Forest Protection Assoc
+      - WASHINGTON FOREST PROTECTION ASSOC.
+      - WA Forest Protection Assn
+      - Washington Forest Protection Assn
+      - WASHINGTON FROEST PROTECTION ASSOCIATION
+    decided_on: 2026-12-14
+  - key: state:WA:washington-forest-protection-association-state-political-action-committee
+    name: Washington Forest Protection Association State Political Action Committee
+    spellings:
+      - WASHINGTON FOREST PROTECTION ASSOCIATION STATE POLITICAL ACTION COMMITTEE
+      - WA Forest Protection Assn PAC
+      - WA Forest Protection Assn State PAC
+      - WASHINGTON FOREST PROTECTION ASSN STATE PAC
+      - WASHINGTON FOREST PROTECTION ASSOC PAC
+      - Washington Forest Protection Association PAC
+      - WA FOREST PROTECTION ASSOCIATION PAC
+      - WASHINGTON FOREST PROTECTION ASSOCIATION PAC
+      - WA FOREST PROTECTION ASSN ST PAC
+    decided_on: 2026-12-14
+  - key: state:WA:washington-health-care-association
+    name: Washington Health Care Association
+    spellings:
+      - WASHINGTON HEALTH CARE ASSOCIATION
+      - WA Health Care Assn
+      - Washington Health Care Assn
+      - Washington Health Care Association
+    decided_on: 2026-12-14
+  - key: state:WA:washington-health-care-association-pac
+    name: Washington Health Care Association PAC
+    spellings:
+      - Washington Health Care Association PAC
+      - WASHINGTON HEALTH CARE ASSOCIATION PAC
+      - WA HEALTH CARE ASSOCIATION PAC
+      - WA Health Care Assoc PAC
+      - WA Health Care Association PAC
+      - WA HEALTH CARE ASSN PAC
+      - WHCA-PAC
+      - WHCA PAC
+      - WHCA - PAC
+      - WHCA Political Action Committee
+      - WA HEALTH CARE ASSOCIATION (WHCA) PAC
+      - WHCA PAC (WASHINGTON HEALTH CARE ASSOCIATION)
+      - WA HEALTH CARE ASSN PAC / WHCA PAC
+      - WA HEALTH CARE ASSN / WHCA PAC
+      - WA HEALTH CARE ASSOCIATION / WHCA PAC
+    decided_on: 2026-12-14
+  - key: state:WA:washington-hospitality-association-pac
+    name: Washington Hospitality Association PAC
+    spellings:
+      - WASHINGTON HOSPITALITY ASSOCIATION PAC
+      - WASHINGTON HOSPITALITY ASSOCIATION POLITICAL ACTION COMMITTEE
+      - Washington Hospitality Association PAC
+      - WA HOSPITALITY ASSOCIATION PAC
+      - Washington Hospitality Assoc PAC
+      - WA HOSPITALITY ASSN PAC
+      - WASHINGTON HOSPITALITY ASSOC PAC
+      - WASHINGTON HOSPITALITY ASSOCIATION  PAC
+      - WA Hospitality Assoc. PAC
+      - WA Hospitality Association PAC
+      - WA Hospitality Assoc PAC
+    decided_on: 2026-12-14
+  - key: state:WA:washington-indian-gaming-association
+    name: Washington Indian Gaming Association
+    spellings:
+      - Washington Indian Gaming Association
+      - WASHINGTON INDIAN GAMING ASSOCIATION
+      - WA INDIAN GAMING ASSN
+      - WA INDIAN GAMING ASSOCIATION
+      - WA Indian Gaming Assn
+      - Washington Indian Gaming Assn
+    decided_on: 2026-12-14
+  - key: state:WA:washington-multi-family-housing-assoc
+    name: Washington Multi-Family Housing Association
+    spellings:
+      - WASHINGTON MULTI FAMILY HOUSING ASSOC
+      - Washington Multi Family Housing Association
+      - WASHINGTON MULTI  FAMILY HOUSING ASSOC.
+      - WA Multi Family Housing Assn
+      - WA Multi Family Housing Association
+      - Washington Multi Family Housing Assoc.
+      - WASHINTON MULTI FAMILY HOUSING ASSOC
+      - WASHINGTON MULTI FAM H ASSOC
+    decided_on: 2026-12-14
+  - key: state:WA:washington-multi-family-housing-association-pac
+    name: Washington Multi-Family Housing Association PAC
+    spellings:
+      - Washington Multi Family Housing Association PAC
+      - WA Multi Family Housing Assoc PAC
+      - WA MULTI FAMILY HOUSING ASSN PAC
+      - Washington Multi Family Housing Assoc PAC
+      - Washington Multi-Family Housing Association PAC
+      - WA Multi-Family Housing Association PAC
+      - WA MULTI FAMILY HOUSING ASSOCIATION PAC ACCOUNT
+      - WA MULTI FAMILY HOUSING ASSN PAC ACCOUNT
+    decided_on: 2026-12-14
+  - key: state:WA:washington-optometric-pac
+    name: Washington Optometric PAC
+    spellings:
+      - WASHINGTON OPTOMETRIC PAC
+      - WA Optometric PAC
+      - Washington Optometric PAC
+      - WASHINGTON OPTOMETRIC POLITICAL ACTION COMMITTEE
+      - WA OPTOMETRIC PAC
+      - WASHINGTON OPTOMETRIC POLITICAL ACTION COUNCIL
+    decided_on: 2026-12-14
+  - key: state:WA:washington-refuse-and-recycling-association-pac
+    name: Washington Refuse and Recycling Association PAC
+    spellings:
+      - WASHINGTON REFUSE AND RECYCLING ASSOCIATION PAC
+      - Washington Refuse and Recycling Association PAC
+      - Washington Refuse & Recycling Association PAC
+      - Washington Refuse and Recycling Assoc PAC
+      - WA REFUSE & RECYCLING ASSN PAC
+      - WA Refuse and Recycling Assn PAC
+      - WASHINGTON REFUSE & RECYCLING ASSOCIATION PAC
+      - WA Refuse and Recycling Assoc PAC
+      - WASHINGTON REFUSE AND RECYCLING ASSOC PAC
+      - WA Refuse and Recycling Association PAC
+    decided_on: 2026-12-14
+  - key: state:WA:washington-senate-democratic-campaign-wsdc
+    name: Washington Senate Democratic Campaign
+    spellings:
+      - Washington Senate Democratic Campaign (WSDC)
+      - WA Senate Democratic Campaign
+      - WASHINGTON SENATE DEMOCRATIC CAMPAIGN
+      - WA Senate Demo Camp / WSDC
+      - WA Senate Democratic Campaign / WSDC
+      - WA SENATE DEMOCRATIC CAMPAIGN
+      - WSDC
+      - Washington Senate Democratic Campaign
+    decided_on: 2026-12-14
+  - key: state:WA:washington-society-of-cpas-pac
+    name: Washington Society of CPAs PAC
+    spellings:
+      - WASHINGTON SOCIETY OF CPAS PAC
+      - WA SOCIETY OF CPAS PAC
+      - Washington Society of CPAs PAC
+      - WA Society of CPAs PAC
+      - WA SOCIETY OF CPAs PAC
+      - Washington Society Of CPAS PAC
+      - WA SOCIETY OF CPAS PAC (CPA PAC)
+      - CPA PAC / WA SOCIETY OF CPA'S
+      - WASHINGTON SOCIETY OF CPA PAC
+      - WASHINGTON SOCIETY OF CPAS PAC (CPA PAC)
+    decided_on: 2026-12-14
+  - key: state:WA:washington-state-auto-dealers-pac
+    name: Washington State Auto Dealers PAC
+    spellings:
+      - WASHINGTON STATE AUTO DEALERS PAC
+      - WA State Auto Dealers PAC
+      - WA STATE AUTO DEALERS PAC
+      - Washington State Auto Dealers PAC
+      - Wash. State Auto Dealers PAC
+      - WAshington State Auto Dealers PAC
+      - WA ST AUTO DEALERS PAC
+    decided_on: 2026-12-14
+  - key: state:WA:washington-state-building-and-construction-trades-council
+    name: Washington State Building & Construction Trades Council
+    spellings:
+      - Washington State Building & Construction Trades Council
+    decided_on: 2026-12-14
+  - key: state:WA:washington-state-democratic-campaign
+    name: Washington State Democratic Campaign
+    spellings:
+      - Washington State Democratic Campaign
+    decided_on: 2026-12-14
+  - key: state:WA:washington-state-democrats
+    name: Washington State Democrats
+    spellings:
+      - Washington State Democrats
+      - WA State Democrats
+      - WA STATE DEMOCRATS
+      - WASHINGTON STATE DEMOCRATS
+      - WA State Democratic Central Committee
+      - WASHINGTON STATE DEMOCRATIC CENTRAL COMMITTEE
+      - Washington State Democratic Central Committee
+      - WA STATE DEMOCRATIC CENTRAL COMMITTEE / WSDCC
+    decided_on: 2026-12-14
+  - key: state:WA:washington-state-dental-pac
+    name: Washington State Dental PAC
+    spellings:
+      - WASHINGTON STATE DENTAL PAC
+      - Washington State Dental PAC
+      - WA State Dental PAC
+      - WA STATE DENTAL PAC
+      - WA Dental PAC
+      - Washington Dental PAC
+      - WA ST DENTAL PAC
+      - WA ST DENTAL ASSN/DENTAL PAC
+    decided_on: 2026-12-14
+  - key: state:WA:washington-state-pharmacy-pac
+    name: Washington State Pharmacy PAC
+    spellings:
+      - WASHINGTON STATE PHARMACY PAC
+      - WA State Pharmacy PAC
+      - Washington State Pharmacy PAC
+      - WA STATE PHARMACY PAC
+      - WASHINGTO STATE PHARMACY PAC
+    decided_on: 2026-12-14
+  - key: state:WA:washington-state-republican-party
+    name: Washington State Republican Party
+    spellings:
+      - Washington State Republican Party
+      - WA ST REPUB PARTY EXEMPT
+    decided_on: 2026-12-14
+  - key: state:WA:washington-state-troopers
+    name: Washington State Troopers
+    spellings:
+      - Washington State Troopers
+    decided_on: 2026-12-14
+  - key: state:WA:washington-state-troopers-pac
+    name: Washington State Troopers PAC
+    spellings:
+      - Washington State Troopers PAC
+      - WASHINGTON STATE TROOPERS POLITICAL ACTION COMMITTEE
+      - WASHINGTON STATE TROOPERS PAC
+      - Washington State Troopers Political Action Committee
+      - WA STATE TROOPERS PAC
+      - WA State Troopers PAC
+      - Washington State troopers PAC
+      - WA STATE TROOPERS PAC/WSPTA
+      - WASHINGTON STATE TROOPERS POLTICAL ACTION COMMITTEE
+    decided_on: 2026-12-14
+  - key: state:WA:washington-wheat-pac
+    name: Washington Wheat PAC
+    spellings:
+      - Washington Wheat PAC
+      - WASHINGTON WHEAT PAC
+      - WA WHEAT PAC
+    decided_on: 2026-12-14
+  - key: state:WA:weyerhaeuser
+    name: Weyerhaeuser Company
+    spellings:
+      - WEYERHAEUSER
+      - Weyerhaeuser
+      - WEYERHAEUSER COMPANY
+    decided_on: 2026-12-14

@@ -106,6 +106,9 @@ export const RECORDS_LIVE_TABLES = [
   'label_changes',
   'person_documents',
   'executive_actions',
+  'record_committees',
+  'committee_seats',
+  'member_attendance',
   'record_reports',
   'record_holds',
   'record_overrides',
@@ -152,6 +155,7 @@ const CIVIC: Readonly<Partial<Record<RecordsLoadFileName, CivicTable>>> = {
   label_changes: 'label_changes',
   person_documents: 'person_documents',
   executive_actions: 'executive_actions',
+  record_committees: 'record_committees',
 };
 
 /**

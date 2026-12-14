@@ -1,0 +1,223 @@
+# Oregon: cities (the municipal fragment, D-950). Oregon has no township government: every
+# municipal unit of the listing is a city or a town incorporated as a city (ORS chapter 221).
+# City offices are set by each city's charter; Portland's are written from its charter, and every
+# other city's council is the placeholder entry of 08 section 5.6 rule 2.
+schema_version: 1
+state: OR
+government_types:
+  - key: city
+    kind: city
+    unit_type_codes:
+      - 2
+    school_levels: null
+    elected:
+      value: true
+      source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors254.html
+      quote: All elections for city officers shall be held at the same time and place as elections for state and county officers.
+      citation: ORS 254.035(2)
+    offices:
+      - key: portland-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: '^Portland city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.portland.gov/charter/3/1/102
+            quote: The Mayor and the Auditor are elected at-large using a method of ranked choice voting known as instant runoff voting.
+            citation: Portland City Charter § 3-102
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://www.portland.gov/charter/3/1/102
+          quote: The Mayor and the Auditor are elected at-large using a method of ranked choice voting known as instant runoff voting.
+          citation: Portland City Charter § 3-102
+        stagger:
+          - group: A
+            seats: 1
+            every: 4
+            first: 2024
+        term_years:
+          value: 4
+          source_url: https://www.portland.gov/charter/3/1/101
+          quote: Except as otherwise provided in this charter, at the November 2024 election, the Mayor and all Councilors from District No. 1 and District No. 2 are elected for a term of four years.
+          citation: Portland City Charter § 3-101
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://www.portland.gov/charter/3/1/101
+          quote: Except as otherwise provided in this charter, those elected take office on the January 1 following the general election in which they are elected and hold office for four years.
+          citation: Portland City Charter § 3-101
+        schedule: or_muni_general
+        track_set: or_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.portland.gov/charter/3/1/105
+          quote: The elective offices of City Councilors, the Mayor and the Auditor are nonpartisan.
+          citation: Portland City Charter § 3-105
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: portland-auditor
+        office_type: city-officer
+        applies_to:
+          name_pattern: '^Portland city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Auditor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.portland.gov/charter/3/1/102
+            quote: The Mayor and the Auditor are elected at-large using a method of ranked choice voting known as instant runoff voting.
+            citation: Portland City Charter § 3-102
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://www.portland.gov/charter/3/1/102
+          quote: The Mayor and the Auditor are elected at-large using a method of ranked choice voting known as instant runoff voting.
+          citation: Portland City Charter § 3-102
+        stagger:
+          - group: A
+            seats: 1
+            every: 4
+            first: 2026
+        term_years:
+          value: 4
+          source_url: https://www.portland.gov/charter/3/1/101
+          quote: At the same election, the Auditor and all Councilors from District No. 3 and District No. 4 are elected for an initial term of two years. At subsequent elections, those elected hold office for four years.
+          citation: Portland City Charter § 3-101
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://www.portland.gov/charter/3/1/101
+          quote: Except as otherwise provided in this charter, those elected take office on the January 1 following the general election in which they are elected and hold office for four years.
+          citation: Portland City Charter § 3-101
+        schedule: or_muni_general
+        track_set: or_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.portland.gov/charter/3/1/105
+          quote: The elective offices of City Councilors, the Mayor and the Auditor are nonpartisan.
+          citation: Portland City Charter § 3-105
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: portland-city-council
+        office_type: city-council
+        applies_to:
+          name_pattern: '^Portland city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 4
+            source_url: https://www.portland.gov/charter/2/1/102
+            quote: There are four (4) City Council districts. Each district is represented by three (3) Councilors.
+            citation: Portland City Charter § 2-102
+          label_pattern: District {n}
+          per_district: 3
+        body_size:
+          value: 12
+          source_url: https://www.portland.gov/charter/2/1/102
+          quote: The City Council of the City of Portland consists of twelve (12) Councilors.
+          citation: Portland City Charter § 2-102
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.portland.gov/charter/3/1/101
+          quote: Except as otherwise provided in this charter, those elected take office on the January 1 following the general election in which they are elected and hold office for four years.
+          citation: Portland City Charter § 3-101
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://www.portland.gov/charter/3/1/101
+          quote: Except as otherwise provided in this charter, those elected take office on the January 1 following the general election in which they are elected and hold office for four years.
+          citation: Portland City Charter § 3-101
+        schedule: or_muni_general
+        track_set: or_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.portland.gov/charter/3/1/105
+          quote: The elective offices of City Councilors, the Mayor and the Auditor are nonpartisan.
+          citation: Portland City Charter § 3-105
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: city-council
+        office_type: city-council
+        applies_to: null
+        title: '{jurisdiction} Council'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: or_muni_general
+        track_set: or_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://sos.oregon.gov/elections/Documents/county-city-district-candidates.pdf
+          quote: County Judge who exercises judicial functions, Mayor, City Councilor, Municipal Judge
+          citation: Oregon Secretary of State, County, City, and District Candidate Manual (Rev. 11/2025), Nonpartisan Offices
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+calendar_pages:
+  - url: https://sos.oregon.gov/elections/Documents/county-city-district-candidates.pdf
+    scope: city
+    notes: The Secretary of State's candidate manual for county, city and district offices, with the first and last days to file and to withdraw for city office at the primary and general elections.

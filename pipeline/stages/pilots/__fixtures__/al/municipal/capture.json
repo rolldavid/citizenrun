@@ -1,0 +1,26 @@
+{
+  "state": "AL",
+  "counties": [
+    "01051",
+    "01081",
+    "01113"
+  ],
+  "captured_at": "2026-12-10T06:40:44.303Z",
+  "stage1_finished_at": "2026-12-06T18:17:37.060Z",
+  "stage2_finished_at": "2026-12-04T11:37:41.877Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 6,
+    "districts": 6,
+    "district_fallbacks": 0,
+    "geometry": 6,
+    "listing": 5,
+    "known_refs": 149
+  },
+  "transformations": [
+    "Kept the state's own jurisdiction and district and, of the counties 01051, 01081, 01113, only these units:",
+    "census:122582, census:160604, census:160606, census:160662, census:203914, with their districts, fallbacks and geometry.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept every stage 2 office ref of the state."
+  ]
+}

@@ -213,6 +213,7 @@ import { RecordsScopeError, runRecordsBuild } from './records/build.ts';
 import { DOCUMENT_SCOPES, isDocumentScope } from './records/documents.ts';
 import type { DocumentsStageOptions } from './records/documents.ts';
 import { documentsStage } from './records/documents-inputs.ts';
+import { committeesStage } from './records/committees.ts';
 import { EXECUTIVE_SCOPES, createRecordsExecutiveStage } from './records/executive.ts';
 import type { RecordsExecutiveOptions, RecordsExecutiveStage } from './records/executive.ts';
 import {
@@ -272,6 +273,16 @@ import {
   moneyRawCommand,
 } from './money/commands.ts';
 import { federalCycles } from './money/links.ts';
+import { defaultLobbyingDraftDeps, draftStateLobbying } from './money/lobbying-state/draft.ts';
+import type { LobbyingDraftDeps } from './money/lobbying-state/draft.ts';
+import {
+  STATE_LOBBYING_STAGE,
+  defaultStateLobbyingDeps,
+  lobbyingPrecondition,
+  lobbyingStates,
+  makeStateLobbyingStage,
+} from './money/lobbying-state/run.ts';
+import type { StateLobbyingDeps } from './money/lobbying-state/run.ts';
 import { discover, discoveryDeps } from './pay/discover.ts';
 import { loadReferenceIds } from './stages/shared/reference.ts';
 import { defaultTemplatesDir, listTemplateFiles } from './templates/load.ts';
@@ -360,6 +371,12 @@ export type CliDeps = {
     ctx: RunContext,
     opts: LocalIntakeOptions,
   ) => Promise<LocalIntakeResult>;
+  /** `records-committees`: the committees stage with the real readers unless a test gives another. */
+  readonly recordsCommittees?: () => StageModule;
+  /** `money-lobbying`: the registered adapters, reviewed tables and people unless a test gives others. */
+  readonly stateLobbying?: () => StateLobbyingDeps;
+  /** `money-lobbying --draft`: the draft's inputs unless a test gives others. */
+  readonly lobbyingDraft?: () => LobbyingDraftDeps;
 };
 
 /** What `collect-local` and its alias `fetch --hosts blocked` hand the run (PIPE-collect). */
@@ -3332,6 +3349,7 @@ const RECORDS_DOCUMENTS_USAGE =
 const RECORDS_EXECUTIVE_USAGE =
   'records-executive --scope <US|ST[,ST...]|all> [--daily] [--checks-only] [--dry-run]';
 const CHECKS_ONLY = 'checks-only';
+const RECORDS_COMMITTEES_USAGE = 'records-committees --scope <US|ST[,ST...]|all> [--dry-run]';
 const SCOPE_CODE = /^(US|[A-Z]{2})$/;
 const AUDIT_DRAWS: readonly NonNullable<AuditCommand['draw']>[] = [
   'golive',
@@ -3401,6 +3419,17 @@ function executiveCountLines(stage: RecordsExecutiveStage): string[] {
       .map(([kind, count]) => `${kind}=${String(count)}`);
     return [`scope=${scope}`, `rows=${String(report.rows)}`, ...kinds].join(' ');
   });
+}
+
+/** The `--scope` of `records-committees`: `all`, or a comma list of distinct scope codes; undefined when absent or not valid. */
+function committeeScopes(args: ParsedArgs): readonly string[] | 'all' | undefined {
+  const value = args.flags.get('scope');
+  if (value === undefined) return undefined;
+  if (value === 'all') return 'all';
+  const codes = value.split(',');
+  return codes.some((code) => !SCOPE_CODE.test(code)) || new Set(codes).size !== codes.length
+    ? undefined
+    : codes;
 }
 
 /** The `--state` of `own-words`: one state code, or null for scope `US`; undefined when not valid. */
@@ -3712,6 +3741,29 @@ function recordsCommands(deps: CliDeps): Command[] {
           console.log(`changed=${String(written.length > 0)}`);
           console.log(`scopes=${JSON.stringify(written)}`);
           console.log(`build=${JSON.stringify(written.filter((scope) => built.has(scope)))}`);
+        }
+        return exitCode;
+      },
+    },
+    {
+      name: 'records-committees',
+      usage: RECORDS_COMMITTEES_USAGE,
+      description:
+        'read the committees and their members of Congress and of each state; a dry run prints the counts',
+      needsFetcher: () => true,
+      beforeEnv: (args) =>
+        onlyFlags(args, ['scope']) && committeeScopes(args) !== undefined
+          ? Promise.resolve(null)
+          : usageExit(RECORDS_COMMITTEES_USAGE),
+      async run(ctx, args) {
+        const scopes = committeeScopes(args);
+        if (scopes === undefined) return usageExit(RECORDS_COMMITTEES_USAGE);
+        const module = (deps.recordsCommittees ?? committeesStage)();
+        const { exitCode, summaries } = await runStage(module, ctx, scopes, {
+          dryRun: args.dryRun,
+        });
+        if (args.dryRun) {
+          printDryRunSummaries(summaries);
         }
         return exitCode;
       },
@@ -4323,6 +4375,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     spikeLabelsCommand({ aiFor: (env) => createAiClient(env.ANTHROPIC_API_KEY) }),
     spikeFecSelftestCommand(),
     ...moneyCommands(),
+    moneyLobbyingCommand(deps),
     promoteCommand(),
     phrasesDraftCommand({ aiFor: (env) => createAiClient(env.ANTHROPIC_API_KEY) }),
     {
@@ -4560,7 +4613,10 @@ const MONEY_WINDOW_USAGE = 'money-window --days <n>';
 const MONEY_EXPORTS_USAGE = 'money-exports pull --out <dir>';
 const MONEY_STATE_USAGE = 'money-state --state <ST|all>';
 const MONEY_STATE_DRAFT_USAGE = 'money-state --state <ST> --draft --out <dir>';
-/** `money-state`'s switch for the draft donor table and link proposals; it takes no value. */
+/**
+ * The switch of `money-state` (the draft donor table and link proposals) and of `money-lobbying`
+ * (the draft employer table); it takes no value.
+ */
 const DRAFT = 'draft';
 /** The largest `--days` of `money-window`. */
 const MONEY_WINDOW_MAX_DAYS = 366;
@@ -4820,6 +4876,153 @@ function moneyCommands(): Command[] {
       },
     },
   ];
+}
+
+const MONEY_LOBBYING_USAGE =
+  'money-lobbying --state <ST[,ST...]|all> [--if-changed] [--dry-run] | money-lobbying --state <ST> --draft --out <dir>';
+
+/** What `money-lobbying` was asked to do (PIPE-money-lobbying-state). */
+export type MoneyLobbyingArgs =
+  | {
+      readonly mode: 'run';
+      readonly states: readonly string[] | 'all';
+      readonly ifChanged: boolean;
+      readonly dryRun: boolean;
+    }
+  | { readonly mode: 'draft'; readonly state: string; readonly out: string };
+
+/**
+ * The arguments of `money-lobbying`, or null when they are not valid: `--state` with state codes
+ * (never `US`) or `all`; `--draft` with exactly one state and `--out`, and neither `--if-changed`
+ * nor `--dry-run`; `--out` only with `--draft`.
+ */
+export function moneyLobbyingArgs(args: ParsedArgs): MoneyLobbyingArgs | null {
+  const { states } = args;
+  const flags = [...args.flags.keys()];
+  if (
+    states === null ||
+    (states !== 'all' && states.includes('US')) ||
+    flags.some((flag) => ![DRAFT, 'out', IF_CHANGED].includes(flag)) ||
+    [DRAFT, IF_CHANGED].some((flag) => (args.flags.get(flag) ?? SWITCH_ON) !== SWITCH_ON)
+  ) {
+    return null;
+  }
+  if (args.flags.has(DRAFT)) {
+    const out = folderFlag(args, 'out');
+    const state = states === 'all' || states.length !== 1 ? undefined : states[0];
+    if (
+      state === undefined ||
+      typeof out !== 'string' ||
+      args.flags.has(IF_CHANGED) ||
+      args.dryRun
+    ) {
+      return null;
+    }
+    return { mode: 'draft', state, out };
+  }
+  if (args.flags.has('out')) {
+    return null;
+  }
+  return { mode: 'run', states, ifChanged: args.flags.has(IF_CHANGED), dryRun: args.dryRun };
+}
+
+/** The stage module of `s07-lobbying-state` over `deps`. */
+export function stateLobbyingModule(deps: StateLobbyingDeps): StageModule {
+  return { id: STATE_LOBBYING_STAGE, milestone: 16, ...makeStateLobbyingStage(deps) };
+}
+
+/**
+ * `--if-changed`: the states whose adapter reports a changed source (D-945). A refused state is
+ * left out with no request; a change test that throws counts as changed, so the run itself fails
+ * that state and keeps its last good output.
+ */
+async function changedLobbyingStates(
+  ctx: RunContext,
+  states: readonly string[],
+  deps: StateLobbyingDeps,
+): Promise<string[]> {
+  const out: string[] = [];
+  for (const state of states) {
+    const pre = lobbyingPrecondition(state, deps);
+    if ('refused' in pre) {
+      ctx.log.info('money_lobbying.refused', { state, reason: pre.refused });
+      continue;
+    }
+    let changed: boolean;
+    try {
+      changed = await pre.entry.create().changed(ctx);
+    } catch (error) {
+      ctx.log.warn('money_lobbying.change_test_failed', {
+        state,
+        error: error instanceof Error ? error.name : 'unknown',
+      });
+      changed = true;
+    }
+    ctx.log.info('money_lobbying.change_test', { state, changed });
+    if (changed) {
+      out.push(state);
+    }
+  }
+  return out;
+}
+
+/**
+ * `money-lobbying` (PIPE-money-lobbying-state, stage `s07-lobbying-state`): each state's run, one
+ * after another; `all` is every registered adapter whose state has a reviewed table, ascending, and
+ * none reviewed writes nothing and exits 0. One state's failure never stops another; exit 1 when
+ * any failed. With `--if-changed` a state runs only when a source changed, and the last line is
+ * `changed=true` when any state's output was replaced, else `changed=false`. With `--draft` the
+ * state's review package goes to `--out` only.
+ */
+function moneyLobbyingCommand(deps: CliDeps): Command {
+  return {
+    name: 'money-lobbying',
+    usage: MONEY_LOBBYING_USAGE,
+    description:
+      "read the states' lobbying records into stage s07-lobbying-state, or draft one state's review package",
+    needsFetcher: () => true,
+    beforeEnv: (args) =>
+      moneyLobbyingArgs(args) === null ? usageExit(MONEY_LOBBYING_USAGE) : Promise.resolve(null),
+    async run(ctx, args) {
+      const parsed = moneyLobbyingArgs(args);
+      if (parsed === null) {
+        return usageExit(MONEY_LOBBYING_USAGE);
+      }
+      if (parsed.mode === 'draft') {
+        const draftDeps = (deps.lobbyingDraft ?? defaultLobbyingDraftDeps)();
+        const result = await draftStateLobbying(ctx, parsed.state, parsed.out, draftDeps);
+        if ('refused' in result) {
+          console.error(`money-lobbying --draft ${parsed.state}: refused ${result.refused}`);
+          return result.refused === 'out_not_ignored' ? 2 : 1;
+        }
+        if ('failed' in result) {
+          console.error(
+            `money-lobbying --draft ${parsed.state}: ${result.failed.dataset} failed (${result.failed.reason})`,
+          );
+          return 1;
+        }
+        const { summary } = result;
+        console.log(
+          `money-lobbying --draft ${parsed.state}: ${String(result.written.length)} files; employers ${String(summary.employer_keys)}, officials listed ${String(summary.officials_listed)}, counted ${String(summary.officials_counted)}, not organisation ${String(summary.not_organisation)}`,
+        );
+        return 0;
+      }
+      const runDeps = (deps.stateLobbying ?? defaultStateLobbyingDeps)();
+      const named = parsed.states === 'all' ? lobbyingStates(runDeps) : parsed.states;
+      const list = parsed.ifChanged ? await changedLobbyingStates(ctx, named, runDeps) : named;
+      const { exitCode, summaries } = await runStage(stateLobbyingModule(runDeps), ctx, list, {
+        dryRun: parsed.dryRun,
+      });
+      if (parsed.dryRun) {
+        printDryRunSummaries(summaries);
+      }
+      if (parsed.ifChanged) {
+        const changed = summaries.some((summary) => summary.status === 'done');
+        console.log(`changed=${String(changed)}`);
+      }
+      return exitCode;
+    },
+  };
 }
 
 const PROMOTE_USAGE = 'promote --version <v> (--from <dir> | --pack <dir> [--all]) [--dry-run]';

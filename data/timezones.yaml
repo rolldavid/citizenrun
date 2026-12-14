@@ -323,3 +323,80 @@
   source_url: https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol1/xhtml/CFR-2025-title49-vol1-sec71-4.html
   quote: The second zone, the eastern standard time zone, includes that part of the United States that is west of 67°30″ W. longitude and east of the boundary line described in § 71.5, and includes all of the State of Maine, but does not include any part of the Commonwealth of Puerto Rico.
   citation: 49 CFR 71.4
+
+- state: OR
+  default: America/Los_Angeles
+  county_overrides:
+    - { county_geoid: '41045', zone: America/Boise }
+  source_url: https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol1/xhtml/CFR-2025-title49-vol1-sec71-9.html
+  quote: thence southerly along that boundary to the boundary line between Baker County, Oreg., and Malheur County, Oreg.; thence westerly along the north line of Malheur County to the northwest corner of Malheur County; thence southerly along the west line of Malheur County to the southwest corner of T. 35 S., R. 37 E.; thence east to the Idaho-Oregon boundary;
+  citation: 49 CFR 71.9(a)
+
+- state: AL
+  default: America/Chicago
+  county_overrides: []
+  source_url: https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol1/xhtml/CFR-2025-title49-vol1-sec71-6.html
+  quote: The third zone, the central standard time zone, includes that part of the United States that is west of the boundary line between the eastern and central standard time zones described in § 71.5 and east of the boundary line between the central and mountain standard time zones described in § 71.7.
+  citation: 49 CFR 71.6
+
+- state: AR
+  default: America/Chicago
+  county_overrides: []
+  source_url: https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol1/xhtml/CFR-2025-title49-vol1-sec71-6.html
+  quote: The third zone, the central standard time zone, includes that part of the United States that is west of the boundary line between the eastern and central standard time zones described in § 71.5 and east of the boundary line between the central and mountain standard time zones described in § 71.7.
+  citation: 49 CFR 71.6
+
+- state: KY
+  default: America/New_York
+  county_overrides:
+    - { county_geoid: '21001', zone: America/Chicago }
+    - { county_geoid: '21003', zone: America/Chicago }
+    - { county_geoid: '21007', zone: America/Chicago }
+    - { county_geoid: '21009', zone: America/Chicago }
+    - { county_geoid: '21027', zone: America/Chicago }
+    - { county_geoid: '21031', zone: America/Chicago }
+    - { county_geoid: '21033', zone: America/Chicago }
+    - { county_geoid: '21035', zone: America/Chicago }
+    - { county_geoid: '21039', zone: America/Chicago }
+    - { county_geoid: '21047', zone: America/Chicago }
+    - { county_geoid: '21053', zone: America/Chicago }
+    - { county_geoid: '21055', zone: America/Chicago }
+    - { county_geoid: '21057', zone: America/Chicago }
+    - { county_geoid: '21059', zone: America/Chicago }
+    - { county_geoid: '21061', zone: America/Chicago }
+    - { county_geoid: '21075', zone: America/Chicago }
+    - { county_geoid: '21083', zone: America/Chicago }
+    - { county_geoid: '21085', zone: America/Chicago }
+    - { county_geoid: '21087', zone: America/Chicago }
+    - { county_geoid: '21091', zone: America/Chicago }
+    - { county_geoid: '21099', zone: America/Chicago }
+    - { county_geoid: '21101', zone: America/Chicago }
+    - { county_geoid: '21105', zone: America/Chicago }
+    - { county_geoid: '21107', zone: America/Chicago }
+    - { county_geoid: '21139', zone: America/Chicago }
+    - { county_geoid: '21141', zone: America/Chicago }
+    - { county_geoid: '21143', zone: America/Chicago }
+    - { county_geoid: '21145', zone: America/Chicago }
+    - { county_geoid: '21149', zone: America/Chicago }
+    - { county_geoid: '21157', zone: America/Chicago }
+    - { county_geoid: '21169', zone: America/Chicago }
+    - { county_geoid: '21171', zone: America/Chicago }
+    - { county_geoid: '21177', zone: America/Chicago }
+    - { county_geoid: '21183', zone: America/Chicago }
+    - { county_geoid: '21207', zone: America/Chicago }
+    - { county_geoid: '21213', zone: America/Chicago }
+    - { county_geoid: '21219', zone: America/Chicago }
+    - { county_geoid: '21221', zone: America/Chicago }
+    - { county_geoid: '21225', zone: America/Chicago }
+    - { county_geoid: '21227', zone: America/Chicago }
+    - { county_geoid: '21233', zone: America/Chicago }
+  source_url: https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol1/xhtml/CFR-2025-title49-vol1-sec71-5.html
+  quote: From the junction of the east line of Perry County, Ind., with the Indiana-Kentucky boundary easterly along that boundary to the west line of Meade County, Ky.; thence southeasterly and southwesterly along the west lines of Meade and Hardin Counties to the southwest corner of Hardin County; thence along the south lines of Hardin and Larue Counties to the northwest corner of Taylor County; thence southeasterly along the west (southwest) lines of Taylor County and northeasterly along the east (southeast) line of Taylor County to the west line of Casey County; and thence southerly along the west and south lines of Casey and Pulaski Counties to the intersection with the western boundary of Wayne County; and then south along the western boundary of Wayne County to the Kentucky-Tennessee boundary.
+  citation: 49 CFR 71.5(c)
+
+- state: WI
+  default: America/Chicago
+  county_overrides: []
+  source_url: https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol1/xhtml/CFR-2025-title49-vol1-sec71-6.html
+  quote: The third zone, the central standard time zone, includes that part of the United States that is west of the boundary line between the eastern and central standard time zones described in § 71.5 and east of the boundary line between the central and mountain standard time zones described in § 71.7.
+  citation: 49 CFR 71.6

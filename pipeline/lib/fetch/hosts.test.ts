@@ -456,6 +456,7 @@ describe('the lobbying, local-vote and state finance datasets', () => {
     }
     const civic = sources.find((candidate) => candidate.id === 'civicclerk-votes');
     expect(fetchedHosts(civic as SourceEntry)).toContain('stjosephmo.api.civicclerk.com');
+    expect(fetchedHosts(civic as SourceEntry)).toContain('penderconc.api.civicclerk.com');
   });
 
   it('the twelve entries carry fetch_class, cadence and attribution, and terms_url unless the entry is forbidden: true with notes starting `refused on `', async () => {

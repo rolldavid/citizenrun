@@ -7,6 +7,7 @@ on:
     - cron: '47 16 * * *' # daily: the disclosures and ethics documents, bundled only when one changed
     - cron: '17 6 * * *' # daily: the executive actions' sources, by conditional request; bundled only when one changed
     - cron: '29 9 * * 6' # weekly (Saturday): the local bodies, then every planned state's build
+    - cron: '43 6 * * *' # daily: the committees and their members; the next records-build copies them
   workflow_dispatch:
     inputs:
       command:
@@ -20,6 +21,7 @@ on:
           - records-documents
           - records-bundle
           - records-states
+          - records-committees
         default: records-audit
       body:
         description: Body key (records-audit, records-notice-list)
@@ -612,6 +614,29 @@ jobs:
           retention-days: 1
           if-no-files-found: error
 
+  committees:
+    # The daily committee files of Congress and of every state with a committee folder (D-945). It
+    # waits on no votes job: each records-build reads the newest complete committees output of its
+    # scope. A conditional request makes an unchanged file cost one request. A scope whose source
+    # fails keeps its last output and fails the job. A dispatch of records-committees runs it alone;
+    # records-bundle reads a scope's committees output itself while its records output holds none.
+    if: ${{ vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '43 6 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'records-committees')) }}
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 60
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      PIPELINE_HOST_DAILY_CAP: '0'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - run: pnpm run pipeline records-committees --scope all
+
   promote:
     needs: [congress, states-build, documents-bundle, executive-checks, local]
     # Only one of the five runs in a scheduled run: they answer different crons.
@@ -644,7 +669,7 @@ jobs:
         run: pnpm run pipeline promote --version "$VERSION" --from "$RUNNER_TEMP/records-artifact"
 
   dispatch:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.command != 'records-notice-list' && inputs.command != 'records-documents' && inputs.command != 'records-states' && vars.RAILWAY_STAGING_READY == 'true' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.command != 'records-notice-list' && inputs.command != 'records-documents' && inputs.command != 'records-states' && inputs.command != 'records-committees' && vars.RAILWAY_STAGING_READY == 'true' }}
     runs-on: ubuntu-24.04
     environment: staging
     timeout-minutes: 360

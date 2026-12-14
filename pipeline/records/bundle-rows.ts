@@ -3,6 +3,8 @@
 // names, `_meta.json` last (PIPE-runner). The rows keep their directions here: the bundle nulls
 // them, the audit draws read them (INV-79).
 import { createHash } from 'node:crypto';
+import { BCommitteeSeatSchema, BMemberAttendanceSchema } from '@citizenrun/shared';
+import type { BCommitteeSeat, BMemberAttendance } from '@citizenrun/shared';
 import { BodyKeySchema, BRollCallSchema, RECORDS_ROW_SCHEMAS } from '@citizenrun/shared/kinds';
 import type {
   BMeasure,
@@ -17,7 +19,7 @@ import type {
 } from '@citizenrun/shared/kinds';
 import { z } from 'zod';
 import { checkoutGitSha } from '../bundle/publish.ts';
-import { bucketKeys } from '../lib/bucket.ts';
+import { bucketKeys, recordsReportKey } from '../lib/bucket.ts';
 import { encodeNdjsonGz } from '../lib/ndjson.ts';
 import {
   StageFailedSchema,
@@ -69,6 +71,40 @@ export const SCOPE_ROW_FILES = [
 export type ScopeRowFile = (typeof SCOPE_ROW_FILES)[number];
 
 export const RECALL_POOL_FILE = 'recall_pool';
+
+/** The committee and attendance files of a scope output (PIPE-records "Outputs"); absent from an output written before them. */
+export const RECORD_COMMITTEES_FILE = 'record_committees';
+export const COMMITTEE_SEATS_FILE = 'committee_seats';
+export const MEMBER_ATTENDANCE_FILE = 'member_attendance';
+/** The committees output's two queues, copied with its rows. */
+export const COMMITTEE_CONFLICTS_FILE = 'committee-conflicts.json';
+export const COMMITTEE_UNLINKED_FILE = 'committee-members-unlinked.json';
+
+/** A file of another stage's output copied into the scope output with its bytes unchanged. */
+export type CopiedFile = {
+  /** The name `_meta.json` lists. */
+  readonly name: string;
+  readonly object: string;
+  readonly bytes: Uint8Array;
+  readonly rows: number;
+  readonly contentType: string;
+};
+
+/** The newest complete committees output of a scope, copied: its files, datasets and SHA-256s. */
+export type CommitteesCopy = {
+  /** Each file under the name the `s13-records` output gives it. */
+  readonly files: readonly CopiedFile[];
+  /** The datasets block of the committees output's `_meta.json`. */
+  readonly datasets: DatasetsBlock;
+  /** Each file's SHA-256 by the committees output's own file name, for the nothing-new rule. */
+  readonly fileSha: Readonly<Record<string, string>>;
+};
+
+/** The committees copied from the scope's committees output (null: it has none) and the attendance rows. */
+export type ScopeService = {
+  readonly committees: CommitteesCopy | null;
+  readonly attendance: readonly BMemberAttendance[];
+};
 
 /** One scope's rows, each sorted by `source_key` when written; the recall pool by body, then measure. */
 export type ScopeRows = {
@@ -306,6 +342,18 @@ function encodePool(rows: readonly RecallPoolRow[]): { bytes: Uint8Array; rows: 
   };
 }
 
+function encodeAttendance(rows: readonly BMemberAttendance[]): { bytes: Uint8Array; rows: number } {
+  const parsed = rows.map((row) => {
+    const result = BMemberAttendanceSchema.safeParse(row);
+    if (!result.success) {
+      throw new ScopeRowInvalid(MEMBER_ATTENDANCE_FILE, row.source_key);
+    }
+    return result.data;
+  });
+  parsed.sort((a, b) => byteOrder(a.source_key, b.source_key));
+  return { bytes: encodeNdjsonGz(parsed), rows: parsed.length };
+}
+
 /** The executive rows parsed with B-executive_actions, sorted by key. */
 function encodeExecutive(rows: readonly ExecutiveRow[]): { bytes: Uint8Array; rows: number } {
   const schema = RECORDS_ROW_SCHEMAS.executive_actions;
@@ -335,8 +383,9 @@ type Prepared = {
 
 /**
  * Writes one scope's output: the nine row files and the recall pool (each row parsed with its
- * schema first), the six reports and the review queues, with `executive` the executive actions
- * and their three JSON files, then `_meta.json` last with the checks and datasets. A failed
+ * schema first), with `service` the attendance and committee files, the six reports and the review
+ * queues, with `executive` the executive actions and their three JSON files, then `_meta.json`
+ * last with the checks and datasets. A failed
  * check is a blocking one (`audit_file:<body>`): nothing is written but `_failed-<run id>.json`,
  * and the scope's last good output stays.
  */
@@ -348,6 +397,7 @@ export async function writeScopeOutput(
   checks: readonly CheckLine[],
   datasets: DatasetsBlock,
   executive: ScopeExecutive | null = null,
+  service: ScopeService | null = null,
 ): Promise<StageResult> {
   const startedAt = ctx.now.toISOString();
   if (checks.some((check) => !check.passed)) {
@@ -372,6 +422,8 @@ export async function writeScopeOutput(
     });
     return { files: [], checks, datasets };
   }
+  // The committee rows' sources are datasets of the output too (the bundle's attribution).
+  const allDatasets: DatasetsBlock = { ...service?.committees?.datasets, ...datasets };
   const prepared: Prepared[] = [];
   for (const file of SCOPE_ROW_FILES) {
     const encoded = encodeRows(file, rows[file]);
@@ -391,6 +443,19 @@ export async function writeScopeOutput(
     rows: pool.rows,
     contentType: 'application/gzip',
   });
+  if (service !== null) {
+    const attendance = encodeAttendance(service.attendance);
+    prepared.push({
+      name: MEMBER_ATTENDANCE_FILE,
+      object: `${MEMBER_ATTENDANCE_FILE}.ndjson.gz`,
+      bytes: attendance.bytes,
+      rows: attendance.rows,
+      contentType: 'application/gzip',
+    });
+    for (const file of service.committees?.files ?? []) {
+      prepared.push({ ...file });
+    }
+  }
   for (const [member, file] of Object.entries(SCOPE_REPORT_FILES) as [
     ScopeReportMember,
     string,
@@ -483,10 +548,10 @@ export async function writeScopeOutput(
     git_sha: checkoutGitSha(),
     files,
     checks: [...checks],
-    datasets: { ...datasets },
+    datasets: allDatasets,
   };
   await ctx.bucket.putJson(bucketKeys.stageMeta(RECORDS_STAGE, scope), meta, StageMetaSchema);
-  return { files, checks, datasets };
+  return { files, checks, datasets: allDatasets };
 }
 
 const LooseRowSchema = z.record(z.string(), z.unknown());
@@ -530,6 +595,7 @@ export async function readScopeOutput(
   meta: StageMeta;
   fileSha: Readonly<Record<string, string>>;
   executive: ScopeExecutive | null;
+  service: ScopeServiceRows;
 } | null> {
   const meta = await readStageMeta(ctx.bucket, RECORDS_STAGE, scope);
   if (meta === null) {
@@ -580,6 +646,19 @@ export async function readScopeOutput(
     reports.queues = { personMatches, priorOffice } satisfies ScopeQueues;
     const { [RECALL_POOL_FILE]: recallPool, ...tables } = read;
     const rows = { ...tables, recallPool: recallPool ?? [] } as unknown as ScopeRows;
+    const service: ScopeServiceRows = {
+      record_committees: listed.has(RECORD_COMMITTEES_FILE)
+        ? await allRows(ctx, scope, RECORD_COMMITTEES_FILE)
+        : [],
+      committee_seats: listed.has(COMMITTEE_SEATS_FILE)
+        ? await allRows(ctx, scope, COMMITTEE_SEATS_FILE)
+        : [],
+      member_attendance: listed.has(MEMBER_ATTENDANCE_FILE)
+        ? await allRows(ctx, scope, MEMBER_ATTENDANCE_FILE)
+        : [],
+      committees_listed: listed.has(RECORD_COMMITTEES_FILE) && listed.has(COMMITTEE_SEATS_FILE),
+      attendance_listed: listed.has(MEMBER_ATTENDANCE_FILE),
+    };
     let executive: ScopeExecutive | null = null;
     if (hasExecutive) {
       const json: Record<string, unknown> = {};
@@ -608,6 +687,7 @@ export async function readScopeOutput(
       meta,
       fileSha: Object.fromEntries(meta.files.map((file) => [file.name, file.sha256])),
       executive,
+      service,
     };
   } catch (error) {
     if (error instanceof StageOutputMismatchError || error instanceof StageOutputMissingError) {
@@ -615,4 +695,194 @@ export async function readScopeOutput(
     }
     throw error;
   }
+}
+
+// ---- The committee and attendance files of PIPE-records-bundle ---------------------------------
+
+/** A scope output's committee and attendance rows as written (each parsed again before its gate). */
+export type ScopeServiceRows = {
+  readonly record_committees: readonly unknown[];
+  readonly committee_seats: readonly unknown[];
+  readonly member_attendance: readonly unknown[];
+  /** Whether the output carries the committee files (a committees output was copied). */
+  readonly committees_listed: boolean;
+  readonly attendance_listed: boolean;
+};
+
+/** The two committee queues a records bundle copies. */
+export type CommitteeQueueFile = typeof COMMITTEE_CONFLICTS_FILE | typeof COMMITTEE_UNLINKED_FILE;
+
+/**
+ * One scope's committee and attendance rows for the bundle, and how to read its two queues: from
+ * its `s13-records` output, or, for a scope with no records output or one written before the
+ * committee files, from its newest complete committees output.
+ */
+export type ServiceScope = {
+  readonly scope: string;
+  readonly service: ScopeServiceRows;
+  readonly queue: (file: CommitteeQueueFile) => Promise<Uint8Array | null>;
+};
+
+/** The queues of a scope's `s13-records` output: a file its `_meta.json` lists, else none. */
+export function recordsQueue(
+  ctx: RunContext,
+  scope: string,
+  meta: StageMeta,
+): ServiceScope['queue'] {
+  return async (file) =>
+    meta.files.some((f) => f.name === file)
+      ? ctx.bucket.getBytes(bucketKeys.stageOut(RECORDS_STAGE, scope, file))
+      : null;
+}
+
+/** The committee and attendance rows of every scope, with the part each row belongs to. */
+export type ServiceRows = {
+  /** Scope part, by the scope whose output carried the row. */
+  readonly record_committees: readonly { scope: string; row: unknown }[];
+  readonly committee_seats: readonly { scope: string; row: unknown }[];
+  /** Body part. */
+  readonly member_attendance: readonly unknown[];
+  /** The scopes whose outputs carry the committee files, each written as a whole part. */
+  readonly committeeScopes: readonly string[];
+};
+
+/** Every scope's committee and attendance rows, in scope order. */
+export function mergeService(
+  outputs: readonly { scope: string; service: ScopeServiceRows }[],
+): ServiceRows {
+  return {
+    record_committees: outputs.flatMap((o) =>
+      o.service.record_committees.map((row) => ({ scope: o.scope, row })),
+    ),
+    committee_seats: outputs.flatMap((o) =>
+      o.service.committee_seats.map((row) => ({ scope: o.scope, row })),
+    ),
+    member_attendance: outputs.flatMap((o) => o.service.member_attendance),
+    committeeScopes: outputs.filter((o) => o.service.committees_listed).map((o) => o.scope),
+  };
+}
+
+const CommitteeRowShape = z.looseObject({
+  source_key: z.string(),
+  scope: z.string(),
+  parent_key: z.string().nullable(),
+  classification: z.enum(['committee', 'subcommittee']),
+});
+
+/** The pipeline side of the committees and attendance gate (A1 7.10's gate, blocking). */
+export const SERVICE_GATE = 'records_gate_13';
+
+/**
+ * The pipeline side of the committees and attendance gate: every committee row is of its scope
+ * part and a subcommittee's parent is in the same part; every seat parses, its committee is in its
+ * part and its person is a person of the full bundle; every attendance row parses (its counts keep
+ * T-member_attendance's checks), its body is a body of the bundle and its person has a
+ * record_body_members row for that body. No key is repeated.
+ */
+export function serviceGate(
+  rows: ServiceRows,
+  i: {
+    readonly knownPerson: (key: string) => boolean;
+    readonly bodies: ReadonlySet<string>;
+    /** `<body key>|<person key>` of every record_body_members row of the bundle. */
+    readonly members: ReadonlySet<string>;
+  },
+): { name: string; passed: boolean; detail: string } {
+  const failures: string[] = [];
+  const committees = new Map<string, string>();
+  for (const { scope, row } of rows.record_committees) {
+    const parsed = CommitteeRowShape.safeParse(row);
+    if (!parsed.success || parsed.data.scope !== scope) {
+      failures.push(`${RECORD_COMMITTEES_FILE} ${keyOf(row)}`);
+      continue;
+    }
+    if (committees.has(parsed.data.source_key)) {
+      failures.push(`${RECORD_COMMITTEES_FILE} ${parsed.data.source_key} repeated`);
+    }
+    committees.set(parsed.data.source_key, scope);
+  }
+  for (const { scope, row } of rows.record_committees) {
+    const parsed = CommitteeRowShape.safeParse(row);
+    if (!parsed.success || parsed.data.parent_key === null) continue;
+    if (committees.get(parsed.data.parent_key) !== scope) {
+      failures.push(`${RECORD_COMMITTEES_FILE} ${parsed.data.source_key} parent`);
+    }
+  }
+  const seats = new Set<string>();
+  for (const { scope, row } of rows.committee_seats) {
+    const parsed = BCommitteeSeatSchema.safeParse(row);
+    if (!parsed.success) {
+      failures.push(`committee_seats ${keyOf(row)}`);
+      continue;
+    }
+    const seat: BCommitteeSeat = parsed.data;
+    if (seats.has(seat.source_key)) failures.push(`committee_seats ${seat.source_key} repeated`);
+    seats.add(seat.source_key);
+    if (committees.get(seat.committee_key) !== scope) {
+      failures.push(`committee_seats ${seat.source_key} committee`);
+    }
+    if (!i.knownPerson(seat.person_key)) failures.push(`committee_seats ${seat.source_key} person`);
+  }
+  const attendance = new Set<string>();
+  for (const row of rows.member_attendance) {
+    const parsed = BMemberAttendanceSchema.safeParse(row);
+    if (!parsed.success) {
+      failures.push(`member_attendance ${keyOf(row)}`);
+      continue;
+    }
+    const a = parsed.data;
+    if (attendance.has(a.source_key)) failures.push(`member_attendance ${a.source_key} repeated`);
+    attendance.add(a.source_key);
+    if (!i.bodies.has(a.body_key)) failures.push(`member_attendance ${a.source_key} body`);
+    if (!i.members.has(`${a.body_key}|${a.person_key}`)) {
+      failures.push(`member_attendance ${a.source_key} member`);
+    }
+  }
+  return {
+    name: SERVICE_GATE,
+    passed: failures.length === 0,
+    detail:
+      failures.length === 0
+        ? `committees=${String(rows.record_committees.length)}; seats=${String(rows.committee_seats.length)}; attendance=${String(rows.member_attendance.length)}`
+        : `failed ${String(failures.length)}: ${failures.slice(0, 20).join(', ')}`.slice(0, 2000),
+  };
+}
+
+const QueueFileSchema = z.looseObject({ scope: z.string(), entries: z.array(z.unknown()) });
+
+/**
+ * Every scope's two committee queues, merged into
+ * `reports/records/<version>/queues/committee-conflicts.json` and `committee-members-unlinked.json`
+ * (each entry with its scope). Only scopes that carry the queue contribute; each file is written
+ * whenever any does. Returns the number written.
+ */
+export async function copyCommitteeQueues(
+  ctx: RunContext,
+  version: string,
+  scopes: readonly Pick<ServiceScope, 'scope' | 'queue'>[],
+): Promise<number> {
+  let written = 0;
+  for (const file of [COMMITTEE_CONFLICTS_FILE, COMMITTEE_UNLINKED_FILE] as const) {
+    const entries: unknown[] = [];
+    const from: string[] = [];
+    for (const { scope, queue } of scopes) {
+      const bytes = await queue(file);
+      if (bytes === null) continue;
+      const parsed = QueueFileSchema.parse(
+        JSON.parse(Buffer.from(bytes).toString('utf8')) as unknown,
+      );
+      from.push(scope);
+      for (const entry of parsed.entries) {
+        entries.push({ scope, ...(entry as Record<string, unknown>) });
+      }
+    }
+    if (from.length === 0) continue;
+    await ctx.bucket.putBytes(
+      recordsReportKey(version, `queues/${file}`),
+      Buffer.from(`${JSON.stringify({ scopes: from, entries }, null, 2)}\n`, 'utf8'),
+      'application/json',
+    );
+    written += 1;
+  }
+  return written;
 }
