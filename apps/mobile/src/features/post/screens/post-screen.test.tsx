@@ -131,6 +131,7 @@ const FIXTURES: Readonly<Record<string, PostViewModel>> = fixtures;
 const NAMES = Object.keys(FIXTURES);
 /** Noon on Sunday, November 15 in New York: the time the fixtures are written for. */
 const NOW = new Date('2026-11-15T17:00:00.000Z');
+const NARROW = [360, 740] as const;
 const COMPACT = [430, 932] as const;
 const MEDIUM = [820, 1180] as const;
 const EXPANDED = [1440, 900] as const;
@@ -173,6 +174,18 @@ function withData(vm: PostViewModel, data: Partial<PostData>): Ready {
 function withEntry(vm: PostViewModel, entry: Partial<PostData['entry']>): Ready {
   const ready = readyOf(vm);
   return withData(ready, { entry: { ...ready.data.entry, ...entry } });
+}
+
+/** The nearest box round an element that keeps room at its sides or above it. */
+function barOf(element: HTMLElement): HTMLElement {
+  let box = element.parentElement;
+  while (box !== null && box.style.paddingLeft === '' && box.style.paddingTop === '') {
+    box = box.parentElement;
+  }
+  if (box === null) {
+    throw new Error('nothing round the element keeps any room');
+  }
+  return box;
 }
 
 /** What a screen reader calls an element: its label, or the words in it. */
@@ -407,6 +420,25 @@ describe('PostScreenView', () => {
     // Nobody is answered, and no comment has a menu.
     expect(screen.queryByTestId('post.comment-row-reply')).toBeNull();
     expect(screen.queryByTestId('post.comment-row-menu')).toBeNull();
+  });
+
+  it("the sign-in line keeps the screen's gutter", () => {
+    for (const [viewport, gutter] of [
+      [NARROW, '16px'],
+      [COMPACT, '24px'],
+    ] as const) {
+      draw(fixtures.postSignedOut, viewport);
+      const bar = barOf(screen.getByTestId('post.sign-in'));
+      expect(bar.style.paddingLeft, String(viewport[0])).toBe(gutter);
+      expect(bar.style.paddingRight, String(viewport[0])).toBe(gutter);
+    }
+  });
+
+  it('a refusal above the field keeps the gutter too', () => {
+    draw(fixtures.postComposerError);
+    const frame = screen.getByTestId('post.comment-error').parentElement;
+    expect(frame?.style.paddingLeft).toBe('24px');
+    expect(frame?.style.paddingRight).toBe('24px');
   });
 
   it('a removed post says why and that comments are closed', () => {
