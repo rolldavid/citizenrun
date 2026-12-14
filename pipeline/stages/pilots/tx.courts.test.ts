@@ -291,8 +291,24 @@ describe('Texas courts family', () => {
     }
     // The district courts of the saved counties (Gov't Code ch. 24), one judge each: 21 on Travis
     // County alone, 3 on Hays County alone, and the 22nd and 274th (Hays with its neighbours) and
-    // the 143rd (Loving, Reeves and Ward).
-    const district = state.filter((o) => o[1] === 'trial-judge');
+    // the 143rd (Loving, Reeves and Ward). The statutory county and probate courts (Gov't Code
+    // ch. 25) stand on their county's own union (D-1009): Travis's nine courts at law and two
+    // probate courts, Hays's three courts at law.
+    const countyCourts = [
+      ['Hays County Court at Law Judge', 'trial-judge', 3, 4, false, onDistrict('hays-county')],
+      ['Travis County Court at Law Judge', 'trial-judge', 9, 4, false, onDistrict('travis-county')],
+      [
+        'Travis County Probate Court Judge',
+        'trial-judge',
+        2,
+        4,
+        false,
+        onDistrict('travis-county'),
+      ],
+    ];
+    const isCountyCourt = (o: readonly unknown[]) => countyCourts.some((c) => c[0] === o[0]);
+    expect(state.filter(isCountyCourt).sort()).toEqual(countyCourts);
+    const district = state.filter((o) => o[1] === 'trial-judge' && !isCountyCourt(o));
     const byUnion = new Map<unknown, number>();
     for (const office of district) {
       expect([office[2], office[3], office[4]]).toEqual([1, 4, false]);
@@ -305,15 +321,14 @@ describe('Texas courts family', () => {
       [onDistrict('judicial-district-274')]: 1,
       [onDistrict('judicial-district-143')]: 1,
     });
-    expect(state).toHaveLength(58);
-    // The county extension: the statutory county courts and probate courts by county (Gov't Code
-    // ch. 25), and the justice of the peace placeholder where neither applies.
+    expect(state).toHaveLength(61);
+    // The county extension holds the justice of the peace placeholder alone, so every county gets
+    // it: no other trial-judge entry of the county type applies (PIPE-expand step 2).
     expect(familyOffices(TRAVIS)).toEqual([
-      ['Travis County Court at Law Judge', 'trial-judge', 9, 4, false, 'tiger:county:48453'],
-      ['Travis County Probate Court Judge', 'trial-judge', 2, 4, false, 'tiger:county:48453'],
+      ['Travis County Justice of the Peace', 'trial-judge', 1, null, true, 'tiger:county:48453'],
     ]);
     expect(familyOffices(HAYS)).toEqual([
-      ['Hays County Court at Law Judge', 'trial-judge', 3, 4, false, 'tiger:county:48209'],
+      ['Hays County Justice of the Peace', 'trial-judge', 1, null, true, 'tiger:county:48209'],
     ]);
     expect(familyOffices(LOVING)).toEqual([
       ['Loving County Justice of the Peace', 'trial-judge', 1, null, true, 'tiger:county:48301'],
@@ -361,7 +376,7 @@ describe('Texas courts family', () => {
               : [];
       expect(datesOf(STATE, title), title).toEqual(expected);
     }
-    expect(datesOf(TRAVIS, 'Travis County Court at Law Judge')).toEqual([]);
+    expect(datesOf(STATE, 'Travis County Court at Law Judge')).toEqual([]);
     expect(datesOf(LOVING, 'Loving County Justice of the Peace')).toEqual([]);
   });
 

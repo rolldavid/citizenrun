@@ -40,6 +40,22 @@ const PRIMARY_2026 = '2026-03-03';
 const RUNOFF_2026 = '2026-05-26';
 const GENERAL_2026 = '2026-11-03';
 const PRIMARY_2028 = '2028-03-07';
+// Copied by hand from data/templates/tx/special-districts.yaml, in the fragment's order.
+const SPECIAL_DISTRICT_BLOCKS = [
+  'municipal-utility-district',
+  'water-control-and-improvement-district',
+  'fresh-water-supply-district',
+  'drainage-district-calhoun-matagorda-victoria',
+  'drainage-district',
+  'irrigation-district',
+  'soil-and-water-conservation-district',
+  'housing-authority',
+  'emergency-communication-district',
+  'housing-finance-corporation',
+  'library-district',
+];
+// The uniform May dates of the even years (Election Code § 41.001(a)(1)) for the water boards.
+const MAY_EVEN = ['2026-05-02', '2028-05-06'];
 
 let run: PilotRun;
 let units: PilotUnits;
@@ -85,7 +101,8 @@ describe('the Texas pilot expansion', () => {
       isFixture: false,
     });
     expect(result.ok).toBe(true);
-    expect(run.template.template.special_districts).toEqual([]);
+    // The special-districts family's blocks, in the fragment's order (D-950).
+    expect(fullTemplate.special_districts.map((b) => b.key)).toEqual(SPECIAL_DISTRICT_BLOCKS);
     expect(run.template.template.parties_with_primaries).toEqual([...PARTIES]);
   });
 
@@ -122,54 +139,75 @@ describe('the Texas pilot expansion', () => {
       ['county-assessor', 'Travis County Tax Assessor-Collector'],
       ['county-clerk', 'Travis County Clerk'],
       ['county-row-other', 'Travis County District Clerk'],
+      ['county-treasurer', 'Travis County Treasurer'],
       ['sheriff', 'Travis County Sheriff'],
     ]);
-    // Gov't Code § 25.2291: nine county courts at law and two statutory probate courts.
+    // The county's courts at law and probate courts stand on its own county union (D-1009), so the
+    // justice of the peace placeholder is the county's one trial-judge office.
     expect(
       offices
         .filter((o) => o.office_type_id === 'trial-judge')
-        .map((o) => [o.title, o.seats, o.district_key])
+        .map((o) => [o.title, o.seats, o.district_key, o.placeholder])
         .sort(),
-    ).toEqual([
-      ['Travis County Court at Law Judge', 9, 'tiger:county:48453'],
-      ['Travis County Probate Court Judge', 2, 'tiger:county:48453'],
-    ]);
+    ).toEqual([['Travis County Justice of the Peace', 1, 'tiger:county:48453', true]]);
     expect(offices).toHaveLength(11);
   });
 
   it('Hays County follows the cut rule', () => {
     // D-383's cut was not applied: every county keeps the county entries, so Hays (the 19th most
-    // populous county) has Travis's offices by type and no placeholder.
-    const nonCourt = (key: string): string[] => typesOf(key).filter((t) => t !== 'trial-judge');
-    expect(nonCourt(HAYS)).toEqual(nonCourt(TRAVIS));
-    expect(officesOf(run, HAYS).some((o) => o.placeholder)).toBe(false);
-    // Gov't Code § 25.1071: three county courts at law and no statutory probate court.
+    // populous county) has Travis's offices by type, and its one placeholder is the justice of
+    // the peace (its three courts at law, Gov't Code § 25.1071, stand on its county union).
+    expect(typesOf(HAYS)).toEqual(typesOf(TRAVIS));
     expect(
       officesOf(run, HAYS)
-        .filter((o) => o.office_type_id === 'trial-judge')
-        .map((o) => [o.title, o.seats]),
-    ).toEqual([['Hays County Court at Law Judge', 3]]);
-    expect(placeholderCount(run, 'county')).toBe(0);
+        .filter((o) => o.placeholder)
+        .map((o) => [o.office_type_id, o.title]),
+    ).toEqual([['trial-judge', 'Hays County Justice of the Peace']]);
+    expect(placeholderCount(run, 'county')).toBe(2);
   });
 
-  it('special districts are placeholders', () => {
+  it('special districts follow the family blocks', () => {
     const special = units.jurisdictions.filter((j) => j.kind === 'special_district');
     const active = special.filter((j) => j.census_active !== false);
     const inactive = special.filter((j) => j.census_active === false);
     // Counted by hand from the captured listing: 51 active in Hays, 110 in Travis; 5 and 3 inactive.
     expect(active).toHaveLength(161);
     expect(inactive).toHaveLength(8);
+    const shapes = new Map<string, number>();
     for (const j of active) {
       const offices = officesOf(run, j.source_key);
-      expect(offices.map((o) => [o.office_type_id, o.placeholder])).toEqual([
-        ['special-district-other', true],
-      ]);
-      expect(electionsOf(run, offices[0]?.slug ?? '')).toEqual([]);
+      const shape = offices.map((o) => `${o.office_type_id}:${String(o.placeholder)}`).join(',');
+      shapes.set(shape, (shapes.get(shape) ?? 0) + 1);
+    }
+    // Counted by hand from the listing's names and functions: 108 water districts (MUDs, water
+    // control and improvement and fresh water supply districts) with five directors each, six
+    // library districts with five trustees, six units whose block says no board is elected (four
+    // housing authorities, the Hays County Conservation District and the Capital Area Housing
+    // Finance Corporation), and 41 units no block names, left to their placeholder.
+    expect(Object.fromEntries(shapes)).toEqual({
+      'water-district-board:false': 108,
+      'special-district-other:false': 6,
+      '': 6,
+      'special-district-other:true': 41,
+    });
+    for (const o of run.expand.offices.filter((x) => x.office_type_id === 'water-district-board')) {
+      expect([o.seats, o.term_years, o.partisan], o.title).toEqual([5, 4, false]);
+      expect(
+        electionsOf(run, o.slug).map((e) => [e.election_date, e.kind, e.party]),
+        o.title,
+      ).toEqual(MAY_EVEN.map((date) => [date, 'general', null]));
+    }
+    // A library district's board picks its own date (Local Gov't Code § 326.031): no contest.
+    for (const o of run.expand.offices.filter((x) =>
+      x.title.endsWith('Library District Trustee'),
+    )) {
+      expect([o.seats, o.term_years], o.title).toEqual([5, 2]);
+      expect(electionsOf(run, o.slug), o.title).toEqual([]);
     }
     for (const j of inactive) {
       expect(officesOf(run, j.source_key)).toEqual([]);
     }
-    expect(placeholderCount(run, 'special_district')).toBe(161);
+    expect(placeholderCount(run, 'special_district')).toBe(41);
   });
 
   it('the 2026 uniform elections carry the published windows', () => {
@@ -274,12 +312,29 @@ describe('the Texas pilot expansion', () => {
   it('a by-district office whose key no source gives has no contest and is counted (D-923)', () => {
     // Every by-district key of the two counties and Austin is cited. The offices counted are those
     // whose cycle no statute names (D-923): the 27 district courts that sit in the two counties, their
-    // three county and probate court offices and Austin Community College's trustees.
+    // three county and probate court offices, the two justice of the peace placeholders, Austin
+    // Community College's trustees, the 53rd district's attorney and the Employees Retirement
+    // System's trustee (no public election), the six library boards (their own date) and the 28
+    // city council placeholders (each city's own date).
     const noCycle = run.expand.offices.filter((o) =>
       ['trial-judge', 'community-college-board'].includes(o.office_type_id),
     );
-    expect(noCycle).toHaveLength(31);
-    expect(run.expand.counts['election_years_unknown']).toBe(noCycle.length);
+    expect(noCycle).toHaveLength(33);
+    const libraries = run.expand.offices.filter((o) =>
+      o.title.endsWith('Library District Trustee'),
+    );
+    expect(libraries).toHaveLength(6);
+    const councils = run.expand.offices.filter(
+      (o) => o.office_type_id === 'city-council' && o.placeholder,
+    );
+    expect(councils).toHaveLength(28);
+    const noElection = run.expand.offices.filter((o) =>
+      ['district-attorney', 'pension-board'].includes(o.office_type_id),
+    );
+    expect(noElection).toHaveLength(2);
+    expect(run.expand.counts['election_years_unknown']).toBe(
+      noCycle.length + libraries.length + councils.length + noElection.length,
+    );
     // The same commissioner under a key the module's table does not hold has no contest.
     const precinct = officesOf(run, TRAVIS).find(
       (o) => o.title === 'Travis County Commissioner, Precinct 2',
@@ -295,14 +350,20 @@ describe('the Texas pilot expansion', () => {
   });
 
   it('statute pay where the record has it', () => {
-    // No statewide office has a figure: the General Appropriations Act's schedule of exempt
-    // positions gives each listed amount as a rate not to exceed (a ceiling, D-317), and the
+    // No statewide executive office has a figure: the General Appropriations Act's schedule of
+    // exempt positions gives each listed amount as a rate not to exceed (a ceiling, D-317), and the
     // Lieutenant Governor is paid as a Senator with no figure of its own. Not known yet.
     const statewide = run.expand.officeRefs.filter(
       (ref) =>
         ref.jurisdiction_key === 'state:TX' &&
         ref.origin === 's04-expand' &&
-        !(ref.template_key ?? '').startsWith('district-judge-'),
+        [
+          'attorney-general',
+          'comptroller',
+          'governor',
+          'land-commissioner',
+          'lieutenant-governor',
+        ].includes(ref.template_key ?? ''),
     );
     expect(statewide.map((ref) => ref.template_key).sort()).toEqual([
       'attorney-general',
@@ -311,6 +372,12 @@ describe('the Texas pilot expansion', () => {
       'land-commissioner',
       'lieutenant-governor',
     ]);
+    // A State Board of Education member is not entitled to compensation (Educ. Code § 7.105(a)).
+    const board = run.expand.offices.filter((o) => o.office_type_id === 'state-education-board');
+    expect(board).toHaveLength(15);
+    for (const office of board) {
+      expect([office.pay_kind, office.pay_amount_cents], office.title).toEqual(['none', 0]);
+    }
     for (const ref of statewide) {
       const office = run.expand.offices.find((o) => o.slug === ref.slug);
       expect(office, ref.slug).toBeDefined();
@@ -431,23 +498,49 @@ describe('the Texas template beyond the pilot scope', () => {
 
   it('trial courts are offices on their districts', () => {
     // Gov't Code ch. 24: 519 district courts in force today (the 522nd's section takes effect on
-    // 1 January 2027), and ch. 25's two multicounty courts at law, on 159 county unions, one per
-    // distinct set of counties (the 1st multicounty court shares a district court's three counties).
+    // 1 January 2027), ch. 25's two multicounty courts at law, and its 109 statutory county and
+    // probate court entries (one per county and kind of court), each on a county union (D-1009).
     const statewideCourts = fullTemplate.statewide.filter((e) => e.office_type === 'trial-judge');
-    expect(statewideCourts).toHaveLength(521);
+    expect(statewideCourts).toHaveLength(630);
     expect(statewideCourts.filter((e) => e.key.startsWith('district-judge-'))).toHaveLength(519);
     expect(statewideCourts.every((e) => e.district !== null)).toBe(true);
-    expect(fullTemplate.county_sets).toHaveLength(159);
-    // Ch. 25: 109 statutory county and probate court entries, one per county and kind of court.
+    const countyCourts = statewideCourts.filter(
+      (e) => !e.key.startsWith('district-judge-') && !e.key.startsWith('multicounty-'),
+    );
+    expect(countyCourts).toHaveLength(109);
+    // Each county court sits on the union of its own county alone.
+    const sets = new Map(fullTemplate.county_sets.map((set) => [set.id, set]));
+    for (const entry of countyCourts) {
+      const district = entry.district;
+      const union = district !== null && 'county_union' in district ? district.county_union : '';
+      expect(sets.get(union)?.counties, entry.key).toHaveLength(1);
+    }
+    // The courts fragment's 204 unions (172 of the family's and the 32 single-county unions the
+    // county courts added) and the counties fragment's 82 district attorney unions.
+    expect(fullTemplate.county_sets).toHaveLength(286);
     const county = fullTemplate.government_types.find((t) => t.key === 'county');
     expect(
       county?.offices.filter((e) => e.office_type === 'trial-judge' && e.placeholder !== true),
-    ).toHaveLength(109);
+    ).toHaveLength(0);
     // In the capture: Travis's 21 single-county district courts on its own union, and Hays's
     // six district courts on the unions their sections give, each one seat with no election.
-    const judges = run.expand.offices.filter(
+    const statewideJudges = run.expand.offices.filter(
       (o) => o.office_type_id === 'trial-judge' && o.jurisdiction_key === 'state:TX',
     );
+    expect(statewideJudges).toHaveLength(30);
+    // Gov't Code §§ 25.2291 and 25.1071: Travis's nine courts at law and two probate courts, and
+    // Hays's three courts at law.
+    expect(
+      statewideJudges
+        .filter((o) => !o.title.startsWith('District Judge'))
+        .map((o) => [o.title, o.seats, o.district_key])
+        .sort(),
+    ).toEqual([
+      ['Hays County Court at Law Judge', 3, 'county_union:TX:hays-county'],
+      ['Travis County Court at Law Judge', 9, 'county_union:TX:travis-county'],
+      ['Travis County Probate Court Judge', 2, 'county_union:TX:travis-county'],
+    ]);
+    const judges = statewideJudges.filter((o) => o.title.startsWith('District Judge'));
     expect(judges).toHaveLength(27);
     const onTravis = judges.filter((o) => o.district_key === 'county_union:TX:travis-county');
     expect(onTravis).toHaveLength(21);
@@ -467,17 +560,25 @@ describe('the Texas template beyond the pilot scope', () => {
     for (const o of judges) {
       expect([o.seats, o.term_years], o.title).toEqual([1, 4]);
     }
+    for (const o of statewideJudges) {
+      expect(o.term_years, o.title).toBe(4);
+    }
     for (const judge of run.expand.offices.filter((o) => o.office_type_id === 'trial-judge')) {
       expect(judge.partisan, judge.title).toBe(true);
       expect(electionsOf(run, judge.slug), judge.title).toEqual([]);
     }
   });
 
-  it('a county with a statutory court gets no justice of the peace placeholder', () => {
+  it('every county gets the justice of the peace placeholder', () => {
     // PIPE-expand step 2 gives a placeholder entry only to a unit no other entry of the same
-    // office type serves; Travis and Hays both have county courts at law (trial-judge).
+    // government type and office type serves; the county courts at law are statewide entries on
+    // county unions (D-1009), so no county entry of the trial-judge type applies but this one.
     for (const county of [TRAVIS, HAYS]) {
-      expect(officesOf(run, county).filter((o) => o.placeholder)).toEqual([]);
+      expect(
+        officesOf(run, county)
+          .filter((o) => o.placeholder)
+          .map((o) => o.office_type_id),
+      ).toEqual(['trial-judge']);
     }
     const jp = entryByKey('justice-of-the-peace');
     expect([jp.office_type, jp.placeholder, jp.schedule]).toEqual([
@@ -491,7 +592,20 @@ describe('the Texas template beyond the pilot scope', () => {
     // Health and Safety Code ch. 281 and 283 boards are appointed, ch. 282 elects five and ch. 286
     // as each creation petition says, and special-act districts as each act says; the listing
     // names no chapter, so no block is written and each unit keeps its placeholder.
-    expect(fullTemplate.special_districts).toEqual([]);
+    expect(fullTemplate.special_districts.map((b) => b.key)).not.toContain('hospital-district');
+    const listing = new Map(units.listing.map((row) => [row.pid6, row]));
+    const health = units.jurisdictions.filter(
+      (j) =>
+        j.kind === 'special_district' &&
+        j.census_active !== false &&
+        listing.get(j.census_id ?? '')?.function_name === '32 - HEALTH',
+    );
+    expect(health).toHaveLength(4);
+    for (const j of health) {
+      expect(officesOf(run, j.source_key).map((o) => [o.office_type_id, o.placeholder])).toEqual([
+        ['special-district-other', true],
+      ]);
+    }
   });
 
   it('junior college districts have trustees', () => {
@@ -508,5 +622,230 @@ describe('the Texas template beyond the pilot scope', () => {
     expect(
       run.expand.offices.filter((o) => o.placeholder && o.office_type_id === 'school-board'),
     ).toHaveLength(11);
+  });
+});
+
+// Each family's saved units expanded with the merged template (D-950). Expected values are written
+// by hand from the fragments, the saved listing rows and the published fixtures.
+describe('the merged template expands each family unit', () => {
+  const FAMILIES = [
+    'statewide',
+    'counties',
+    'municipal',
+    'schools',
+    'special-districts',
+    'courts',
+    'party',
+  ] as const;
+  type Family = (typeof FAMILIES)[number];
+  type Row = [string, string, number, boolean];
+  const runs = new Map<Family, PilotRun>();
+
+  beforeAll(async () => {
+    for (const family of FAMILIES) {
+      runs.set(
+        family,
+        await runPilotExpansion({
+          templatePath: TEMPLATE_PATH,
+          rules: txRules,
+          units: await loadPilotUnits(join(FIXTURE_DIR, family)),
+          today: '2026-11-16',
+          now: new Date('2026-11-16T12:00:00.000Z'),
+        }),
+      );
+    }
+  }, 240_000);
+
+  function familyRun(family: Family): PilotRun {
+    const found = runs.get(family);
+    if (found === undefined) {
+      throw new Error(`no run for ${family}`);
+    }
+    return found;
+  }
+
+  function rows(family: Family, key: string): Row[] {
+    return officesOf(familyRun(family), key)
+      .map((o): Row => [o.title, o.office_type_id, o.seats, o.placeholder])
+      .sort((a, b) => a[0].localeCompare(b[0]));
+  }
+
+  function dates(family: Family, key: string, title: string): string[] {
+    const run = familyRun(family);
+    const office = officesOf(run, key).find((o) => o.title === title);
+    if (office === undefined) {
+      throw new Error(`no office ${title}`);
+    }
+    return electionsOf(run, office.slug).map((e) => e.election_date);
+  }
+
+  it('every family run passes its checks', () => {
+    for (const family of FAMILIES) {
+      const run = familyRun(family);
+      expect(
+        run.expand.checks.filter((c) => !c.passed).map((c) => c.name),
+        family,
+      ).toEqual([]);
+      expect(run.deadlines.checks.find((c) => c.name === 'rules_plausible')?.passed, family).toBe(
+        true,
+      );
+    }
+  });
+
+  it('the statewide family: the executive, the State Board and the appellate courts', () => {
+    const types = new Map<string, number>();
+    for (const o of officesOf(familyRun('statewide'), 'state:TX')) {
+      types.set(o.office_type_id, (types.get(o.office_type_id) ?? 0) + 1);
+    }
+    // The saved unit is the state alone: no county, so no union-bound court or attorney applies.
+    // The 21 statewide appellate places: 9 and 9 on the two high courts and the Fifteenth's 3.
+    expect(Object.fromEntries(types)).toEqual({
+      'attorney-general': 1,
+      governor: 1,
+      'oil-gas-land-commission': 2,
+      'pension-board': 1,
+      'state-appellate-judge': 21,
+      'state-education-board': 15,
+      'state-treasurer': 1,
+      'statewide-executive-other': 2,
+    });
+  });
+
+  it('the counties family: the row officers by population', () => {
+    const DELTA = 'census:175873';
+    const GALVESTON = 'census:175884';
+    const common = (county: string): Row[] => [
+      [`${county} County Clerk`, 'county-clerk', 1, false],
+      [`${county} County Commissioner, Precinct 1`, 'county-commission', 1, false],
+      [`${county} County Commissioner, Precinct 2`, 'county-commission', 1, false],
+      [`${county} County Commissioner, Precinct 3`, 'county-commission', 1, false],
+      [`${county} County Commissioner, Precinct 4`, 'county-commission', 1, false],
+      [`${county} County District Clerk`, 'county-row-other', 1, false],
+      [`${county} County Judge`, 'county-executive', 1, false],
+      [`${county} County Justice of the Peace`, 'trial-judge', 1, true],
+      [`${county} County Sheriff`, 'sheriff', 1, false],
+    ];
+    // Delta (under 10,000) has no assessor-collector of its own; Galveston abolished its treasurer.
+    expect(rows('counties', DELTA)).toEqual(
+      [...common('Delta'), ['Delta County Treasurer', 'county-treasurer', 1, false] as Row].sort(
+        (a, b) => a[0].localeCompare(b[0]),
+      ),
+    );
+    expect(rows('counties', GALVESTON)).toEqual(
+      [
+        ...common('Galveston'),
+        ['Galveston County Tax Assessor-Collector', 'county-assessor', 1, false] as Row,
+      ].sort((a, b) => a[0].localeCompare(b[0])),
+    );
+    expect(dates('counties', DELTA, 'Delta County Judge')).toEqual([
+      PRIMARY_2026,
+      PRIMARY_2026,
+      RUNOFF_2026,
+      RUNOFF_2026,
+      GENERAL_2026,
+    ]);
+  });
+
+  it('the municipal family: charter cities and the placeholder', () => {
+    const HOUSTON = 'census:176169';
+    const SAN_ANTONIO = 'census:175988';
+    const QUINTANA = 'census:113552';
+    const MUSTANG = 'census:176321';
+    const houston = rows('municipal', HOUSTON);
+    expect(houston).toHaveLength(18);
+    expect(houston.filter((r) => r[1] === 'city-council')).toHaveLength(16);
+    expect(houston.filter((r) => r[1] !== 'city-council')).toEqual([
+      ['Houston City Controller', 'city-officer', 1, false],
+      ['Mayor of Houston', 'mayor', 1, false],
+    ]);
+    expect(dates('municipal', HOUSTON, 'Mayor of Houston')).toEqual(['2027-11-02']);
+    expect(rows('municipal', SAN_ANTONIO)).toHaveLength(11);
+    expect(dates('municipal', SAN_ANTONIO, 'Mayor of San Antonio')).toEqual(['2029-11-06']);
+    expect(rows('municipal', QUINTANA)).toEqual([
+      ['Quintana town Governing Body', 'city-council', 1, true],
+    ]);
+    expect(rows('municipal', MUSTANG)).toEqual([]);
+  });
+
+  it('the schools family: the district placeholders', () => {
+    expect(rows('schools', 'census:213227')).toEqual([
+      ['Austin Independent School District', 'school-board', 1, true],
+    ]);
+    expect(rows('schools', 'census:191710')).toEqual([
+      ['Austin Community College Trustee', 'community-college-board', 1, true],
+    ]);
+  });
+
+  it('the special-districts family: the blocks by name and function', () => {
+    const family = 'special-districts';
+    expect(rows(family, 'census:135342')).toEqual([
+      ['Cameron County Drainage District 1 Director', 'water-district-board', 3, false],
+    ]);
+    expect(dates(family, 'census:135342', 'Cameron County Drainage District 1 Director')).toEqual(
+      MAY_EVEN,
+    );
+    // Calhoun, Matagorda and Victoria counties' drainage districts: two-year terms in odd years.
+    expect(rows(family, 'census:157219')).toEqual([
+      ['Calhoun County Drainage District 6 Director', 'water-district-board', 3, false],
+    ]);
+    expect(dates(family, 'census:157219', 'Calhoun County Drainage District 6 Director')).toEqual([
+      '2027-05-01',
+      '2029-05-05',
+    ]);
+    expect(rows(family, 'census:218469')).toEqual([
+      ['Denton County Mud 4 Director', 'water-district-board', 5, false],
+    ]);
+    expect(rows(family, 'census:216707')).toEqual([
+      ['Canyon Lake Community Library District Trustee', 'special-district-other', 5, false],
+    ]);
+    // Blocks that say no board is elected: an irrigation district, a soil and water conservation
+    // district, a housing authority, an emergency communication district and a housing finance
+    // corporation.
+    for (const key of [
+      'census:157229',
+      'census:157336',
+      'census:157349',
+      'census:135386',
+      'census:113820',
+    ]) {
+      expect(rows(family, key), key).toEqual([]);
+    }
+    // No block names a water improvement district or an emergency services district.
+    expect(rows(family, 'census:135344').map((r) => r[3])).toEqual([true]);
+    expect(rows(family, 'census:247027').map((r) => r[3])).toEqual([true]);
+  });
+
+  it('the courts family: county courts on their unions and the justice placeholder', () => {
+    const state = officesOf(familyRun('courts'), 'state:TX').filter(
+      (o) => o.office_type_id === 'trial-judge' && !o.title.startsWith('District Judge'),
+    );
+    expect(state.map((o) => [o.title, o.seats, o.district_key]).sort()).toEqual([
+      ['Hays County Court at Law Judge', 3, 'county_union:TX:hays-county'],
+      ['Travis County Court at Law Judge', 9, 'county_union:TX:travis-county'],
+      ['Travis County Probate Court Judge', 2, 'county_union:TX:travis-county'],
+    ]);
+    for (const [key, county] of [
+      ['census:191593', 'Travis'],
+      ['census:175894', 'Hays'],
+      ['census:175917', 'Loving'],
+    ] as const) {
+      expect(rows('courts', key).filter((r) => r[1] === 'trial-judge')).toEqual([
+        [`${county} County Justice of the Peace`, 'trial-judge', 1, true],
+      ]);
+    }
+  });
+
+  it('the party family: chairs on the primary ballot', () => {
+    const democrats = 'party:TX:48453:democratic';
+    expect(rows('party', democrats)).toEqual([
+      ['Travis County Democratic Party County Chair', 'party-committee', 1, false],
+      ['Travis County Democratic Party Precinct Chair', 'party-precinct-committee', 1, false],
+    ]);
+    expect(dates('party', democrats, 'Travis County Democratic Party County Chair')).toEqual([
+      PRIMARY_2026,
+      RUNOFF_2026,
+      PRIMARY_2028,
+      '2028-05-23',
+    ]);
   });
 });

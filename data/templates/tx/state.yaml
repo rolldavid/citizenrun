@@ -1,9 +1,9 @@
-# Texas office template (PIPE-template-schema), D-080's scope: counties, cities, school districts,
-# the legislature, statewide offices and the party offices on the primary ballot. Every special
-# district gets its placeholder. County pay is set by each commissioners court
-# (Tex. Local Gov't Code § 152.013). The district courts (Gov't Code ch. 24) and the statutory
-# county, probate and multicounty courts (ch. 25) are offices with no election until a cited text
-# names their years (D-923); junior college districts get a trustee placeholder (D-321).
+# Texas office template (PIPE-template-schema; D-950): this file and the family fragments beside it
+# (statewide, counties, municipal, schools, special districts, courts, party). County pay is set by
+# each commissioners court (Tex. Local Gov't Code § 152.013). The district courts (Gov't Code ch. 24)
+# and the statutory county, probate and multicounty courts (ch. 25) are offices with no election
+# until a cited text names their years (D-923); the county and probate courts stand on the union of
+# their own county (D-1009). A special district no block names keeps its placeholder.
 schema_version: 1
 state: TX
 name: Texas

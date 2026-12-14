@@ -280,7 +280,9 @@ const IN_LIEU_HOLIDAY = cite(
   '2015-09-01',
 );
 
-const FIRST_HOLIDAY_YEAR = 2022;
+// From 2021, the year before the earliest fixture year (D-1000 item 3): §§ 1.006(f) and 662.003(b)
+// read as cited from 2015-09-01, and Juneteenth applies from its enactment, 2021-06-17.
+const FIRST_HOLIDAY_YEAR = 2021;
 const LAST_HOLIDAY_YEAR = 2100;
 
 type HolidayRule = {
@@ -514,12 +516,14 @@ function scheduleContests(office: OfficeRef, year: number): readonly ContestOut[
       return year % 2 === 0 ? partisanCycle(year, office.partisan === true) : [];
     case 'tx_party_primary':
       // §§ 171.022(a), (b): county and precinct chairs are elected at the general primary by
-      // majority vote, with a runoff conducted as the runoff primary.
+      // majority vote, with a runoff conducted as the runoff primary. The primary decides the
+      // office with no later contest, so it elects outright (D-329, D-1009); a runoff does not.
       return year % 2 === 0
         ? [
-            ...PRIMARY_PARTIES.map((party) =>
-              contest(primaryDay(year), 'primary', party, PRIMARY_DATE),
-            ),
+            ...PRIMARY_PARTIES.map((party) => ({
+              ...contest(primaryDay(year), 'primary', party, PRIMARY_DATE),
+              electsOutright: true,
+            })),
             ...PRIMARY_PARTIES.map((party) =>
               contest(runoffPrimaryDay(year), 'primary_runoff', party, RUNOFF_PRIMARY_DATE),
             ),

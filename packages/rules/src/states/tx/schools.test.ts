@@ -23,6 +23,7 @@ import { partRulesForTest } from '../../testing/part.ts';
 import type { OfficeRef, TrackKind } from '../../types.ts';
 import { assertRunPlanTemplate } from '../run-plan-table.ts';
 import { txRules } from '../tx.ts';
+import { txBaseRules } from './base.ts';
 import { TX_SCHOOL_SBOE, TX_SCHOOL_SBOE_PARTISAN, txSchoolsPart } from './schools.ts';
 
 const rules = partRulesForTest('TX', txSchoolsPart, (year) => txRules.holidays(year));
@@ -116,10 +117,10 @@ describe('TX school and education rules', () => {
 
   it('the part adds no id the base exports', () => {
     for (const id of txSchoolsPart.schedules) {
-      expect(txRules.schedules).not.toContain(id);
+      expect(txBaseRules.schedules).not.toContain(id);
     }
     for (const id of txSchoolsPart.trackSets) {
-      expect(txRules.trackSets).not.toContain(id);
+      expect(txBaseRules.trackSets).not.toContain(id);
     }
   });
 
