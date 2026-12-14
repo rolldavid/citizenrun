@@ -171,8 +171,13 @@ function fixtureStage(
   };
 }
 
+/** The funding files with these platforms, and the federal periods the fixtures hold. */
 function conduitsWith(platforms: PlatformEntry[]): StageModule {
-  const files: FundingFiles = { ...loadFundingFiles(repoRoot()), platforms };
+  const base = loadFundingFiles(repoRoot());
+  const scopes = base.scopes.map((scope) =>
+    scope.scope === 'federal' ? { ...scope, cycles: [2024, 2026] } : scope,
+  );
+  const files: FundingFiles = { ...base, scopes, platforms };
   return {
     ...moneyConduitsStage,
     run: (ctx, _state, opts) => runMoneyConduits(ctx, opts, { files }),
