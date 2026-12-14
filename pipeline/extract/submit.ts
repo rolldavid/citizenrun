@@ -15,7 +15,7 @@ import {
   shareMicroUsd,
   toMessageParams,
 } from '@citizenrun/ai';
-import type { AiBatchItem, AiClient } from '@citizenrun/ai';
+import type { AiBatchItem, AiClient, ExtractPromptVersion } from '@citizenrun/ai';
 import { newId } from '@citizenrun/shared';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { RunContext } from '../lib/runner.ts';
@@ -102,6 +102,13 @@ export function groupBatches<T extends { readonly customId: string; readonly byt
     groups.push(current);
   }
   return groups;
+}
+
+/** A pass A item's `prompt_version`, when its request carried one. */
+function prompted(version: ExtractPromptVersion | undefined): {
+  readonly prompt_version?: ExtractPromptVersion;
+} {
+  return version === undefined ? {} : { prompt_version: version };
 }
 
 function sum(items: readonly Reserved[]): number {
@@ -227,11 +234,13 @@ export async function runSubmit(ctx: RunContext, deps: SubmitDeps): Promise<Subm
       session.drop(groups.slice(index).flatMap((g) => g.map((item) => item.reservationId)));
     };
     const items: AiBatchItem[] = [];
+    const versions = new Map<string, ExtractPromptVersion>();
     for (const item of group) {
-      items.push({
-        customId: item.customId,
-        request: (await requestForEntry(bucket, item.entry)).request,
-      });
+      const built = await requestForEntry(bucket, item.entry);
+      items.push({ customId: item.customId, request: built.request });
+      if (built.promptVersion !== null) {
+        versions.set(item.customId, built.promptVersion);
+      }
     }
     const manifest: Manifest = {
       run_id: ctx.runId,
@@ -248,6 +257,7 @@ export async function runSubmit(ctx: RunContext, deps: SubmitDeps): Promise<Subm
         fields: item.entry.fields,
         entry: item.entry,
         reserved_micro_usd: item.microUsd,
+        ...prompted(versions.get(item.customId)),
       })),
     };
     const pendingKey = bucketKeys.aiBatchPendingManifest(ctx.runId, index + 1);
