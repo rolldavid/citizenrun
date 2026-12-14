@@ -46,12 +46,7 @@ import type { StatePerson } from './inputs.ts';
 import { filerNameVariants, proposeLinks, usedLinks } from './join.ts';
 import type { UsedLink } from './join.ts';
 import { buildStateReceipts, classify, donorIndex, spellingKey } from './rows.ts';
-import type {
-  StateContributionRow,
-  StateFiler,
-  StateScopeEntry,
-  StateWindow,
-} from './types.ts';
+import type { StateContributionRow, StateFiler, StateScopeEntry, StateWindow } from './types.ts';
 
 const testScope: StateScopeEntry = {
   scope: 'TX',
@@ -227,7 +222,10 @@ function testZip(
 ): Buffer {
   const outside = CONTRIBS.rows.filter((row) => !inPeriod(row));
   const entries = [
-    { name: opts.contribsName ?? 'contribs_01.csv', bytes: opts.contribs ?? fixtureBytes('contribs.csv') },
+    {
+      name: opts.contribsName ?? 'contribs_01.csv',
+      bytes: opts.contribs ?? fixtureBytes('contribs.csv'),
+    },
     { name: 'cont_ss.csv', bytes: Buffer.from('recordType,fixtureColumn\nFIXTURE,1\n', 'latin1') },
     { name: 'contribs_02.csv', bytes: encodeCsv(CONTRIBS.header, outside) },
     { name: 'filers.csv', bytes: opts.filers ?? fixtureBytes('filers.csv') },
@@ -359,7 +357,12 @@ async function collect<T>(iterable: AsyncIterable<T>): Promise<T[]> {
 }
 
 async function run(
-  opts: { zip?: Buffer; filerIds?: readonly string[]; deps?: TxAdapterDeps; lines?: LogLine[] } = {},
+  opts: {
+    zip?: Buffer;
+    filerIds?: readonly string[];
+    deps?: TxAdapterDeps;
+    lines?: LogLine[];
+  } = {},
 ) {
   const fetcher = fakeFetcher(opts.zip ?? testZip());
   const adapter = makeTxTecAdapter(opts.deps ?? RECORDED);
@@ -383,7 +386,19 @@ function upperTokens(value: string): string[] {
     .filter((token) => token !== '');
 }
 
-const FORM_WORDS = new Set(['INC', 'INCORPORATED', 'LLC', 'LLP', 'CORP', 'CORPORATION', 'CO', 'COMPANY', 'THE', 'OF', 'AND']);
+const FORM_WORDS = new Set([
+  'INC',
+  'INCORPORATED',
+  'LLC',
+  'LLP',
+  'CORP',
+  'CORPORATION',
+  'CO',
+  'COMPANY',
+  'THE',
+  'OF',
+  'AND',
+]);
 
 function spellingFamily(name: string): string {
   return upperTokens(name)
@@ -453,7 +468,9 @@ describe('the tx-tec parsers', () => {
   it("an individual's rows leave the adapter only as one total per filer and class, with no name", async () => {
     const individuals = CONTRIBS.rows.filter(
       (row) =>
-        row['contributorPersentTypeCd'] === 'INDIVIDUAL' && inPeriod(row) && row['infoOnlyFlag'] !== 'Y',
+        row['contributorPersentTypeCd'] === 'INDIVIDUAL' &&
+        inPeriod(row) &&
+        row['infoOnlyFlag'] !== 'Y',
     );
     const byFiler = new Map<string, Record_[]>();
     for (const row of individuals) {
@@ -465,7 +482,9 @@ describe('the tx-tec parsers', () => {
       throw new Error("contribs.csv holds no filer with four individuals' rows");
     }
     const { rows } = await run();
-    const totals = rows.filter((row) => row.filerId === filerId && row.contributorClass === 'INDIVIDUAL');
+    const totals = rows.filter(
+      (row) => row.filerId === filerId && row.contributorClass === 'INDIVIDUAL',
+    );
     expect(totals).toEqual([
       {
         filerId,
@@ -476,7 +495,11 @@ describe('the tx-tec parsers', () => {
         organisationName: null,
       },
     ]);
-    expect(rows.filter((row) => row.contributorClass === 'INDIVIDUAL').every((row) => row.organisationName === null)).toBe(true);
+    expect(
+      rows
+        .filter((row) => row.contributorClass === 'INDIVIDUAL')
+        .every((row) => row.organisationName === null),
+    ).toBe(true);
   });
 
   it('infoOnlyFlag Y rows are dropped and counted as duplicates removed', async () => {
@@ -485,9 +508,7 @@ describe('the tx-tec parsers', () => {
     const { rows, report } = await run();
     expect(report.duplicatesRemoved).toBe(info.length);
     expect(report.rowsDropped).toContainEqual({ reason: 'info_only', count: info.length });
-    const filed = CONTRIBS.rows.filter(
-      (row) => inPeriod(row) && row['infoOnlyFlag'] !== 'Y',
-    );
+    const filed = CONTRIBS.rows.filter((row) => inPeriod(row) && row['infoOnlyFlag'] !== 'Y');
     expect(rows.reduce((sum, row) => sum + row.amountCents, 0)).toBe(
       filed.reduce((sum, row) => sum + centsOf(row), 0),
     );
@@ -505,13 +526,17 @@ describe('the tx-tec parsers', () => {
     expect(rows.some((row) => row.filerId === left)).toBe(false);
     expect(rows.every((row) => row.date >= PERIOD.from && row.date <= PERIOD.to)).toBe(true);
     expect(report.rowsRead).toBe(
-      CONTRIBS.rows.filter((row) => wanted.includes(row['filerIdent'] ?? '') && inPeriod(row)).length,
+      CONTRIBS.rows.filter((row) => wanted.includes(row['filerIdent'] ?? '') && inPeriod(row))
+        .length,
     );
   });
 
   it('an ENTITY row keeps its organisation name as filed and an ENTITY row with an empty name keeps its dollars with no name', async () => {
     const entity = CONTRIBS.rows.find(
-      (row) => row['contributorPersentTypeCd'] === 'ENTITY' && inPeriod(row) && row['infoOnlyFlag'] !== 'Y',
+      (row) =>
+        row['contributorPersentTypeCd'] === 'ENTITY' &&
+        inPeriod(row) &&
+        row['infoOnlyFlag'] !== 'Y',
     );
     if (entity === undefined) throw new Error('contribs.csv holds no ENTITY row in the period');
     const named = parseTxContribution(entity, window(), new Set(FIXTURE_FILER_IDS));
@@ -530,7 +555,10 @@ describe('the tx-tec parsers', () => {
     const unnamed = parseTxContribution(blank, window(), new Set(FIXTURE_FILER_IDS));
     expect(unnamed).toEqual({
       kind: 'named',
-      row: expect.objectContaining({ organisationName: null, amountCents: centsOf(entity) }) as StateContributionRow,
+      row: expect.objectContaining({
+        organisationName: null,
+        amountCents: centsOf(entity),
+      }) as StateContributionRow,
     });
     // Through the adapter: the dollars stay, with no name, and the row is counted.
     const contribs = encodeCsv(
@@ -551,7 +579,9 @@ describe('the tx-tec parsers', () => {
 
   it('one filer per filerIdent: a COH row with a hold office wins over an SPAC row of the same id, and the honorific is removed from the name', () => {
     const coh = FILERS.rows.find(
-      (row) => row['filerTypeCd'] === 'COH' && txTecProfile.chamberOf(row['filerHoldOfficeCd'] ?? null) !== null,
+      (row) =>
+        row['filerTypeCd'] === 'COH' &&
+        txTecProfile.chamberOf(row['filerHoldOfficeCd'] ?? null) !== null,
     );
     if (coh === undefined) throw new Error('filers.csv holds no COH row with a hold office');
     const name = coh['filerName'] ?? '';
@@ -609,18 +639,30 @@ describe('the tx-tec parsers', () => {
 
   it('a contributor class other than INDIVIDUAL or ENTITY is yielded with no name and makes classify report it', async () => {
     const target = CONTRIBS.rows.find(
-      (row) => row['contributorPersentTypeCd'] === 'ENTITY' && inPeriod(row) && row['infoOnlyFlag'] !== 'Y',
+      (row) =>
+        row['contributorPersentTypeCd'] === 'ENTITY' &&
+        inPeriod(row) &&
+        row['infoOnlyFlag'] !== 'Y',
     );
     if (target === undefined) throw new Error('contribs.csv holds no ENTITY row in the period');
     const contribs = encodeCsv(
       CONTRIBS.header,
-      CONTRIBS.rows.map((row) => (row === target ? { ...row, contributorPersentTypeCd: 'FIXTURECODE' } : row)),
+      CONTRIBS.rows.map((row) =>
+        row === target ? { ...row, contributorPersentTypeCd: 'FIXTURECODE' } : row,
+      ),
     );
     const { rows } = await run({ zip: testZip({ contribs }) });
     const odd = rows.filter((row) => row.contributorClass === 'FIXTURECODE');
-    expect(odd).toEqual([expect.objectContaining({ organisationName: null, amountCents: centsOf(target) })]);
+    expect(odd).toEqual([
+      expect.objectContaining({ organisationName: null, amountCents: centsOf(target) }),
+    ]);
     expect(classify(rows, txTecProfile).unknownClasses).toEqual(['FIXTURECODE']);
-    expect(classify(rows.filter((row) => row !== odd[0]), txTecProfile).unknownClasses).toEqual([]);
+    expect(
+      classify(
+        rows.filter((row) => row !== odd[0]),
+        txTecProfile,
+      ).unknownClasses,
+    ).toEqual([]);
   });
 
   it('every code of codes.json is mapped by the filed code only', () => {
@@ -651,8 +693,14 @@ describe('the tx-tec parsers', () => {
     const wanted = new Set(FIXTURE_FILER_IDS);
     const impossible = { ...first, contributionDt: `${PERIOD.from.slice(0, 4)}0230` };
     const unparsable = { ...second, contributionAmount: '12.345' };
-    expect(parseTxContribution(impossible, window(), wanted)).toEqual({ kind: 'drop', reason: 'row_invalid' });
-    expect(parseTxContribution(unparsable, window(), wanted)).toEqual({ kind: 'drop', reason: 'row_invalid' });
+    expect(parseTxContribution(impossible, window(), wanted)).toEqual({
+      kind: 'drop',
+      reason: 'row_invalid',
+    });
+    expect(parseTxContribution(unparsable, window(), wanted)).toEqual({
+      kind: 'drop',
+      reason: 'row_invalid',
+    });
     expect(parseTxContribution({ ...second, reportInfoIdent: 'R-1' }, window(), wanted)).toEqual({
       kind: 'drop',
       reason: 'row_invalid',
@@ -691,14 +739,19 @@ describe('the tx-tec parsers', () => {
 
 describe('the tx-tec header checks and the source', () => {
   it('a missing column fails with TxFieldsChanged naming it', async () => {
-    const header = CONTRIBS.header.map((column) => (column === 'infoOnlyFlag' ? 'fixtureFlag' : column));
+    const header = CONTRIBS.header.map((column) =>
+      column === 'infoOnlyFlag' ? 'fixtureFlag' : column,
+    );
     const contribs = encodeCsv(
       header,
       CONTRIBS.rows.map((row) => ({ ...row, fixtureFlag: row['infoOnlyFlag'] ?? '' })),
     );
     const failed = run({ zip: testZip({ contribs }) });
     await expect(failed).rejects.toBeInstanceOf(TxFieldsChanged);
-    await expect(failed).rejects.toMatchObject({ column: 'infoOnlyFlag', datasetId: TX_DATASET_ID });
+    await expect(failed).rejects.toMatchObject({
+      column: 'infoOnlyFlag',
+      datasetId: TX_DATASET_ID,
+    });
     const filersHeader = FILERS.header.filter((column) => column !== 'filerTypeCd');
     const filers = encodeCsv(filersHeader, FILERS.rows);
     await expect(run({ zip: testZip({ filers }) })).rejects.toMatchObject({
@@ -740,7 +793,9 @@ describe('the tx-tec header checks and the source', () => {
     const fetcher = fakeFetcher(testZip());
     const adapter = makeTxTecAdapter(RECORDED);
     for (const rule of ['latest_campaign', 'election_cycle_by_chamber'] as const) {
-      await expect(collect(adapter.contributions(context(fetcher), window(FIXTURE_FILER_IDS, rule)))).rejects.toMatchObject({
+      await expect(
+        collect(adapter.contributions(context(fetcher), window(FIXTURE_FILER_IDS, rule))),
+      ).rejects.toMatchObject({
         name: 'TxTecError',
         reason: 'window_rule_unsupported',
       });
@@ -758,12 +813,15 @@ describe('the tx-tec header checks and the source', () => {
       const adapter = makeTxTecAdapter(RECORDED);
       const yielded: StateContributionRow[] = [];
       const reading = (async () => {
-        for await (const row of adapter.contributions(context(fetcher), window())) yielded.push(row);
+        for await (const row of adapter.contributions(context(fetcher), window()))
+          yielded.push(row);
       })();
       await expect(reading).rejects.toBeInstanceOf(TxSourceRefused);
       await expect(reading).rejects.toMatchObject({ datasetId: TX_DATASET_ID, reason });
       expect(yielded).toEqual([]);
-      await expect(collect(adapter.filers(context(fetcher)))).rejects.toBeInstanceOf(TxSourceRefused);
+      await expect(collect(adapter.filers(context(fetcher)))).rejects.toBeInstanceOf(
+        TxSourceRefused,
+      );
     }
   });
 
@@ -795,12 +853,17 @@ describe('the tx-tec join and links', () => {
     for (const row of classified.rows) {
       if (row.organisationName === null) continue;
       const key = JSON.stringify([row.filerId, spellingKey(row.organisationName)]);
-      const known = sums.get(key) ?? { filerId: row.filerId, spelling: row.organisationName, cents: 0 };
+      const known = sums.get(key) ?? {
+        filerId: row.filerId,
+        spelling: row.organisationName,
+        cents: 0,
+      };
       known.cents += row.amountCents;
       sums.set(key, known);
     }
     const big = [...sums.values()].find((sum) => sum.cents >= 100_000);
-    if (big === undefined) throw new Error('contribs.csv holds no organisation spelling of $1,000 or more');
+    if (big === undefined)
+      throw new Error('contribs.csv holds no organisation spelling of $1,000 or more');
     const donors = donorIndex({
       state: 'TX',
       reviewedOn: '2026-12-01',
@@ -824,7 +887,10 @@ describe('the tx-tec join and links', () => {
         committeeName: 'Fixture Campaign',
       },
     ];
-    for (const scope of [testScope, { ...testScope, state_site_url: 'https://fixture.example/other' }]) {
+    for (const scope of [
+      testScope,
+      { ...testScope, state_site_url: 'https://fixture.example/other' },
+    ]) {
       const built = buildStateReceipts({
         state: 'TX',
         scopeEntry: scope,
@@ -853,10 +919,14 @@ describe('the tx-tec join and links', () => {
     const families = new Map<string, Set<string>>();
     for (const row of named) {
       const family = spellingFamily(row.organisationName ?? '');
-      families.set(family, (families.get(family) ?? new Set()).add(spellingKey(row.organisationName ?? '')));
+      families.set(
+        family,
+        (families.get(family) ?? new Set()).add(spellingKey(row.organisationName ?? '')),
+      );
     }
     const pair = [...families.values()].find((spellings) => spellings.size >= 2);
-    if (pair === undefined) throw new Error('contribs.csv holds no organisation under two spellings');
+    if (pair === undefined)
+      throw new Error('contribs.csv holds no organisation under two spellings');
     const [kept, omitted] = [...pair].sort();
     const listed = [...new Set(named.map((row) => spellingKey(row.organisationName ?? '')))].filter(
       (spelling) => spelling !== omitted,
@@ -979,7 +1049,7 @@ describe('the tx-tec join and links', () => {
     ]);
   });
 
-  it('a specific-purpose committee whose name holds the member\'s full name is found by the full_name tier', async () => {
+  it("a specific-purpose committee whose name holds the member's full name is found by the full_name tier", async () => {
     const { filers } = await run();
     const committees = filers.filter((filer) => filer.officeText === null);
     const holders = filers.filter((filer) => txTecProfile.chamberOf(filer.officeText) !== null);
@@ -993,9 +1063,16 @@ describe('the tx-tec join and links', () => {
         const family = upperTokens(parts?.last ?? '');
         const committee = committees.find((spac) => {
           const tokens = new Set(upperTokens(spac.candidateName));
-          return given !== undefined && family.length > 0 && tokens.has(given) && family.every((t) => tokens.has(t));
+          return (
+            given !== undefined &&
+            family.length > 0 &&
+            tokens.has(given) &&
+            family.every((t) => tokens.has(t))
+          );
         });
-        return committee === undefined || given === undefined ? null : { holder, committee, given, last: parts?.last ?? null };
+        return committee === undefined || given === undefined
+          ? null
+          : { holder, committee, given, last: parts?.last ?? null };
       })
       .find((item) => item !== null);
     if (found === undefined) {
@@ -1040,7 +1117,14 @@ describe('the tx-tec entry and the saved files', () => {
     const sidecars = names.filter((name) => name.endsWith('.meta.json'));
     const files = names.filter((name) => !name.endsWith('.meta.json'));
     expect(files).toEqual(['codes.json', 'contribs.csv', 'filers.csv', 'zip-entries.json']);
-    const allowed = new Set(['url', 'fetchedAt', 'sha256', 'contentType', 'originalSha256', 'transformations']);
+    const allowed = new Set([
+      'url',
+      'fetchedAt',
+      'sha256',
+      'contentType',
+      'originalSha256',
+      'transformations',
+    ]);
     for (const name of files) {
       if (name.startsWith('zz-')) {
         expect(sidecars).not.toContain(`${name}.meta.json`);

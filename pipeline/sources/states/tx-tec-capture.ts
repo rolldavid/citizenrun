@@ -112,7 +112,12 @@ const FIXTURE_WORDS: ReadonlySet<string> = new Set([
 ]);
 
 /** The fixture files `fixtures` writes, each with its sidecar. */
-export const TX_FIXTURE_NAMES = ['zip-entries.json', 'filers.csv', 'contribs.csv', 'codes.json'] as const;
+export const TX_FIXTURE_NAMES = [
+  'zip-entries.json',
+  'filers.csv',
+  'contribs.csv',
+  'codes.json',
+] as const;
 
 /** A command line the tool cannot run, or a capture it refuses to write. */
 export class CaptureUsageError extends Error {
@@ -327,7 +332,10 @@ function seatOrder(row: FilerRow): number {
  * of the lowest Senate, then House, seat whose full name a committee's name holds is added with
  * those committees, so the fixture has a committee the full_name tier can reach.
  */
-export function chooseFilers(rows: readonly FilerRow[]): { rows: FilerRow[]; extra: FilerRow | null } {
+export function chooseFilers(rows: readonly FilerRow[]): {
+  rows: FilerRow[];
+  extra: FilerRow | null;
+} {
   const holders: FilerRow[] = [];
   for (const [office, district] of FIXTURE_SEATS) {
     holders.push(
@@ -375,16 +383,14 @@ export function chooseFilers(rows: readonly FilerRow[]): { rows: FilerRow[]; ext
       }
     }
   }
-  const committees = [
-    ...extraCommittees,
-    ...scored.slice(0, SPAC_MAX).map((item) => item.row),
-  ];
+  const committees = [...extraCommittees, ...scored.slice(0, SPAC_MAX).map((item) => item.row)];
   const others = extra === null ? [] : [extra];
   const room = FILERS_MAX - committees.length - others.length - 1;
   const chosen = [...holders.slice(0, Math.max(room, 3)), ...others, ...committees];
   const ids = new Set(chosen.map((row) => row.id));
   const other = rows.find(
-    (row) => ids.has(row.id) && !chosen.some((kept) => kept.id === row.id && kept.type === row.type),
+    (row) =>
+      ids.has(row.id) && !chosen.some((kept) => kept.id === row.id && kept.type === row.type),
   );
   if (other !== undefined) {
     chosen.push(other);
@@ -632,8 +638,7 @@ export function chooseContributions(
   const orgRow = (row: ContribRow): boolean =>
     row.kind === 'ENTITY' && inPeriod(row) && !row.info && hasOrganisationWord(row.organisation);
   const ordered = [...pool].sort(
-    (a, b) =>
-      Number(holders.has(b.filerId)) - Number(holders.has(a.filerId)) || a.order - b.order,
+    (a, b) => Number(holders.has(b.filerId)) - Number(holders.has(a.filerId)) || a.order - b.order,
   );
 
   add(
@@ -670,7 +675,9 @@ export function chooseContributions(
     'an out-of-state PAC row',
   );
 
-  const individuals = ordered.filter((row) => row.kind === 'INDIVIDUAL' && inPeriod(row) && !row.info);
+  const individuals = ordered.filter(
+    (row) => row.kind === 'INDIVIDUAL' && inPeriod(row) && !row.info,
+  );
   const byFiler = new Map<string, ContribRow[]>();
   for (const row of individuals) {
     byFiler.set(row.filerId, [...(byFiler.get(row.filerId) ?? []), row]);
@@ -725,14 +732,15 @@ async function writeFilers(
   const filerRedaction: Redaction = { replaced: new Set(), emptied: new Set() };
   const filerOut = chosenFilers.map((row) => redactFilerRow(filerColumns, row, filerRedaction));
   const personColumns = filerColumns.filter(
-    (column) =>
-      column.includes('Name') && !column.startsWith('filer') && !column.startsWith('cta'),
+    (column) => column.includes('Name') && !column.startsWith('filer') && !column.startsWith('cta'),
   );
   const contactColumns = filerColumns.filter((column) =>
     /(StreetAddr|MailingAddr|City|PostalCode|Phone|Email)/u.test(column),
   );
   const filerTokens = new Set(
-    chosenFilers.flatMap((row) => personColumns.flatMap((column) => personTokens(row.values[column] ?? ''))),
+    chosenFilers.flatMap((row) =>
+      personColumns.flatMap((column) => personTokens(row.values[column] ?? '')),
+    ),
   );
   const filerValues = new Set(
     chosenFilers.flatMap((row) =>
@@ -872,7 +880,8 @@ async function captureFixtures(ctx: RunContext, args: CaptureArgs): Promise<void
     print(`wrote filers.csv: ${String(chosenFilers.length)} filers`);
     return;
   }
-  const filersFirst = entryNames.findIndex((name) => TX_CONTRIBS_ENTRY.test(name)) >
+  const filersFirst =
+    entryNames.findIndex((name) => TX_CONTRIBS_ENTRY.test(name)) >
     entryNames.indexOf(TX_FILERS_ENTRY);
   if (!filersFirst) {
     await readZip(zip, async (name, open) => {
@@ -909,7 +918,10 @@ async function captureFixtures(ctx: RunContext, args: CaptureArgs): Promise<void
   const contribTokens = new Set(
     choice.rows.flatMap((row) =>
       header
-        .filter((column) => column.startsWith('contributorName') && column !== 'contributorNameOrganization')
+        .filter(
+          (column) =>
+            column.startsWith('contributorName') && column !== 'contributorNameOrganization',
+        )
         .flatMap((column) => personTokens(row.values[column] ?? '')),
     ),
   );

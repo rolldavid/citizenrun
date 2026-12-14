@@ -218,7 +218,9 @@ function field(row: Readonly<Record<string, string>>, column: string): string | 
 type FilerChoice = { readonly filer: StateFiler; readonly rank: number };
 
 /** The join role of a COH or SPK row: hold office first, then seek office; null for any other office. */
-function joinRole(row: Readonly<Record<string, string>>): { office: string; district: string | null; rank: number } | null {
+function joinRole(
+  row: Readonly<Record<string, string>>,
+): { office: string; district: string | null; rank: number } | null {
   for (const [officeColumn, districtColumn, rank] of [
     ['filerHoldOfficeCd', 'filerHoldOfficeDistrict', 0],
     ['ctaSeekOfficeCd', 'ctaSeekOfficeDistrict', 1],
@@ -670,54 +672,59 @@ export function makeTxTecAdapter(deps: TxAdapterDeps = {}): TxTecAdapter {
             return 'skip';
           }
           pass.consumed += 1;
-          pass.missing = await readEntry(open(), counts, missingOf(TX_CONTRIB_COLUMNS), (record) => {
-            const outcome = parseTxContribution(record, window, wanted);
-            if (outcome.kind === 'skip') {
-              return;
-            }
-            pass.rows += 1;
-            switch (outcome.kind) {
-              case 'drop':
-                bump(dropped, outcome.reason);
-                if (outcome.reason === 'info_only') {
-                  duplicatesRemoved += 1;
-                }
-                return;
-              case 'named':
-                if (
-                  outcome.row.organisationName === null &&
-                  CLASSES[outcome.row.contributorClass] === 'organisation'
-                ) {
-                  bump(dropped, 'entity_unnamed');
-                }
-                named.push(outcome.row);
-                return;
-              case 'individual': {
-                const key = JSON.stringify([outcome.filerId, outcome.contributorClass]);
-                const known = totals.get(key);
-                if (known === undefined) {
-                  totals.set(key, {
-                    cents: outcome.amountCents,
-                    rows: 1,
-                    lastDate: outcome.date,
-                    lastReport: outcome.reportId,
-                  });
-                  return;
-                }
-                known.cents += outcome.amountCents;
-                known.rows += 1;
-                if (
-                  outcome.date > known.lastDate ||
-                  (outcome.date === known.lastDate &&
-                    byteOrder(outcome.reportId, known.lastReport) > 0)
-                ) {
-                  known.lastDate = outcome.date;
-                  known.lastReport = outcome.reportId;
-                }
+          pass.missing = await readEntry(
+            open(),
+            counts,
+            missingOf(TX_CONTRIB_COLUMNS),
+            (record) => {
+              const outcome = parseTxContribution(record, window, wanted);
+              if (outcome.kind === 'skip') {
                 return;
               }
-            }
-          });
+              pass.rows += 1;
+              switch (outcome.kind) {
+                case 'drop':
+                  bump(dropped, outcome.reason);
+                  if (outcome.reason === 'info_only') {
+                    duplicatesRemoved += 1;
+                  }
+                  return;
+                case 'named':
+                  if (
+                    outcome.row.organisationName === null &&
+                    CLASSES[outcome.row.contributorClass] === 'organisation'
+                  ) {
+                    bump(dropped, 'entity_unnamed');
+                  }
+                  named.push(outcome.row);
+                  return;
+                case 'individual': {
+                  const key = JSON.stringify([outcome.filerId, outcome.contributorClass]);
+                  const known = totals.get(key);
+                  if (known === undefined) {
+                    totals.set(key, {
+                      cents: outcome.amountCents,
+                      rows: 1,
+                      lastDate: outcome.date,
+                      lastReport: outcome.reportId,
+                    });
+                    return;
+                  }
+                  known.cents += outcome.amountCents;
+                  known.rows += 1;
+                  if (
+                    outcome.date > known.lastDate ||
+                    (outcome.date === known.lastDate &&
+                      byteOrder(outcome.reportId, known.lastReport) > 0)
+                  ) {
+                    known.lastDate = outcome.date;
+                    known.lastReport = outcome.reportId;
+                  }
+                  return;
+                }
+              }
+            },
+          );
           return pass.missing === null ? 'consume' : 'stop';
         },
       });
@@ -765,8 +772,10 @@ export function makeTxTecAdapter(deps: TxAdapterDeps = {}): TxTecAdapter {
     },
 
     report() {
-      const datasets: Record<string, { edition: string; downloaded_on: string; source_url: string }> =
-        {};
+      const datasets: Record<
+        string,
+        { edition: string; downloaded_on: string; source_url: string }
+      > = {};
       if (today !== null) {
         datasets[TX_DATASET_ID] = {
           edition: edition ?? today,
