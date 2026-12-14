@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { HostInstance } from 'react-native';
@@ -7,12 +7,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
+import { motion } from '@/ui/motion';
 import { color, radius, size, space } from '@/ui/tokens';
 import { typography } from '@/ui/typography';
 
 import { Menu } from './menu';
 import type { MenuProps } from './menu';
 import { GROUND, PREVIEW, STATES } from './menu.fixtures';
+import { Sheet } from './sheet';
 
 // react-native-safe-area-context 5.11.1 names its CommonJS build as `main`. The test resolver picks
 // that build, and it loads the phone's React Native; the module build is the one that runs on the web:
@@ -280,6 +282,91 @@ describe('Menu', () => {
       fireEvent.click(screen.getByRole('menuitem', { name: 'Report' }));
       expect(order).toEqual(['close', 'select report']);
     }
+  });
+
+  it('what a row opens finds the menu gone', () => {
+    for (const at of [COMPACT, EXPANDED]) {
+      const SHEET = 'probe.next';
+      function Chain(): JSX.Element {
+        const anchor = useRef<HostInstance>(null);
+        const [menu, setMenu] = useState(true);
+        const [next, setNext] = useState(false);
+        const items = STATES.otherPost.items.map((item) => ({
+          ...item,
+          onSelect: () => {
+            setNext(true);
+          },
+        }));
+        return (
+          <>
+            <View ref={anchor} testID={ANCHOR} />
+            <Menu
+              {...STATES.otherPost}
+              open={menu}
+              items={items}
+              anchor={anchor}
+              onClose={() => {
+                setMenu(false);
+              }}
+            />
+            <Sheet
+              open={next}
+              onClose={() => {
+                setNext(false);
+              }}
+              title="Next"
+              testID={SHEET}
+            >
+              <View />
+            </Sheet>
+          </>
+        );
+      }
+      cleanup();
+      setViewport(at[0], at[1]);
+      renderWithProviders(<Chain />);
+      act(() => {
+        vi.advanceTimersByTime(500);
+      });
+      fireEvent.click(screen.getByRole('menuitem', { name: 'Report' }));
+      // The menu does not stay for its way out: a phone cannot put the next layer up beside one
+      // it is still taking down.
+      expect(screen.queryByRole('menu'), String(at[0])).toBeNull();
+      expect(screen.queryByTestId(SHEET), String(at[0])).not.toBeNull();
+    }
+  });
+
+  it('opens again after a row was chosen', () => {
+    const view = renderWithProviders(<Anchored props={STATES.otherPost} />);
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Report' }));
+    // Whoever holds the menu open after a choice keeps it: only closing takes it down.
+    expect(screen.queryByRole('menu')).not.toBeNull();
+    view.rerender(<Anchored props={{ ...STATES.otherPost, open: false }} />);
+    expect(screen.queryByRole('menu')).toBeNull();
+    view.rerender(<Anchored props={STATES.otherPost} />);
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    expect(rows()).toHaveLength(STATES.otherPost.items.length);
+  });
+
+  it('a menu closed by itself stays for its way out', () => {
+    const view = renderWithProviders(<Anchored props={STATES.otherPost} />);
+    act(() => {
+      vi.advanceTimersByTime(500);
+    });
+    view.rerender(<Anchored props={{ ...STATES.otherPost, open: false }} />);
+    act(() => {
+      vi.advanceTimersByTime(motion.duration.sheet - 1);
+    });
+    expect(screen.queryByRole('menu')).not.toBeNull();
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
+    expect(screen.queryByRole('menu')).toBeNull();
   });
 
   it('destructive comes last in danger', () => {
