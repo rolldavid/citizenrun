@@ -61,6 +61,15 @@ export const CALHOUN_CIRCUIT_CLERK = countyOffice(
 export const CALHOUN_CORONER = countyOffice('coroner', 'county-row-other', '05013', 'A', 4);
 
 /**
+ * Calhoun County (05013): its county clerk, a placeholder seat with no stagger group, elected in
+ * the four-year cycle of the county offices.
+ */
+export const CALHOUN_COUNTY_CLERK: FixtureOffice = {
+  ...countyOffice('county-clerk', 'county-clerk', '05013', null, 4),
+  schedule: 'ar_county_quadrennial',
+};
+
+/**
  * The Sixth Judicial District's prosecuting attorney (Perry and Pulaski counties): a statewide entry
  * on the district's county union, elected for four years on the nonpartisan ballot.
  */

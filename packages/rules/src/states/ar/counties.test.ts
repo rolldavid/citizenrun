@@ -6,6 +6,7 @@ import {
 } from '../../__fixtures__/ar/counties/index.ts';
 import {
   CALHOUN_CORONER,
+  CALHOUN_COUNTY_CLERK,
   CRAIGHEAD_JUSTICE_OF_THE_PEACE,
   PARTISAN_FIXTURE_OFFICES,
   PROSECUTOR_DISTRICT_6,
@@ -31,6 +32,7 @@ import {
   AR_COUNTY_PARTISAN,
   AR_COUNTY_PARTISAN_TYPES,
   AR_COUNTY_PROSECUTOR,
+  AR_COUNTY_QUADRENNIAL,
   AR_COUNTY_RUN_PLAN_TYPES,
   arCountiesPart,
 } from './counties.ts';
@@ -142,6 +144,7 @@ describe('Arkansas counties family rules', () => {
     expect(ids).toEqual([
       AR_COUNTY_PARTISAN,
       AR_COUNTY_PROSECUTOR,
+      AR_COUNTY_QUADRENNIAL,
       AR_COUNTY_PARTISAN,
       AR_COUNTY_PROSECUTOR,
     ]);
@@ -457,6 +460,33 @@ describe('Arkansas counties family rules', () => {
   it('leaves county pay to each county: the part gives no countyPay', () => {
     expect(arCountiesPart.countyPay).toBeUndefined();
     expect(rules.countyPay({ office: office(PULASKI_SHERIFF, 'pay'), year: 2026 })).toBeNull();
+  });
+
+  it('a placeholder county clerk is elected in the four-year cycle only', () => {
+    // Amendment 95, sec. 8(c): the county officers elected in 2018 serve four years, so 2022, 2026
+    // and 2030 hold the county clerk's contests, and the even years between hold none.
+    const clerk = office(CALHOUN_COUNTY_CLERK, 'cycle');
+    for (const year of [2024, 2028]) {
+      expect(rules.contests({ office: clerk, year }), String(year)).toEqual([]);
+    }
+    expect(refs(rules.contests({ office: clerk, year: 2030 })).map((c) => c.kind)).toEqual([
+      'primary',
+      'primary',
+      'primary_runoff',
+      'primary_runoff',
+      'general',
+      'general_runoff',
+    ]);
+    // The quadrennial id is a schedule only: as a track set the part does not know it.
+    expect(() =>
+      arCountiesPart.filingTracks(
+        {
+          office: { ...clerk, trackSet: AR_COUNTY_QUADRENNIAL },
+          contest: { date: '2026-03-03', kind: 'primary', party: 'democratic' },
+        },
+        (year) => rules.holidays(year),
+      ),
+    ).toThrow(RangeError);
   });
 
   it('answers only its own ids and served years', () => {

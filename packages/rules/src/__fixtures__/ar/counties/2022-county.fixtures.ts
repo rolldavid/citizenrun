@@ -8,7 +8,12 @@
 // 2022, and their petitions circulated from November 8, 2021 and due at noon January 7, 2022.
 import type { RulesFixture } from '../../../types.ts';
 import { HANDBOOK_2022, electedYear } from './calendars.ts';
-import { PROSECUTOR_DISTRICT_6, PULASKI_COUNTY_JUDGE, PULASKI_SHERIFF } from './offices.ts';
+import {
+  CALHOUN_COUNTY_CLERK,
+  PROSECUTOR_DISTRICT_6,
+  PULASKI_COUNTY_JUDGE,
+  PULASKI_SHERIFF,
+} from './offices.ts';
 
 const DATES =
   'May 24, 2022 Preferential Primary Election and Nonpartisan General Election June 21, 2022 General Primary (Runoff) Election November 8, 2022 General Election and Nonpartisan General Runoff Election December 6, 2022 General Runoff Election';
@@ -27,6 +32,13 @@ export const fixture: RulesFixture = {
     {
       id: 'ar-2022-county-office-contests',
       office: PULASKI_COUNTY_JUDGE,
+      year: 2022,
+      expect: electedYear('2022-05-24', '2022-06-21', '2022-11-08', '2022-12-06'),
+      quote: DATES,
+    },
+    {
+      id: 'ar-2022-county-clerk-contests',
+      office: CALHOUN_COUNTY_CLERK,
       year: 2022,
       expect: electedYear('2022-05-24', '2022-06-21', '2022-11-08', '2022-12-06'),
       quote: DATES,

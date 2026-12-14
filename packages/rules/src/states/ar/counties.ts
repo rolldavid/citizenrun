@@ -34,6 +34,15 @@ import type {
 
 export const AR_COUNTY_PARTISAN = 'ar_county_partisan';
 export const AR_COUNTY_PROSECUTOR = 'ar_county_prosecutor';
+/**
+ * A county office elected for four years whose seat is a placeholder (no stagger group to give its
+ * years): elected in the years of the four-year cycle that began at the 2018 general election
+ * (Amendment 95, sec. 8(c)), on the partisan county dates.
+ */
+export const AR_COUNTY_QUADRENNIAL = 'ar_county_quadrennial';
+/** The first general election of the county officers' four-year terms (Amendment 95, sec. 8(c)). */
+const FIRST_FOUR_YEAR_ELECTION = 2018;
+const FOUR_YEAR_CYCLE = 4;
 
 const STATE = 'AR';
 
@@ -273,7 +282,11 @@ function assertServed(year: number): void {
 }
 
 function assertKnown(id: string, kind: 'schedule' | 'track set'): void {
-  if (id !== AR_COUNTY_PARTISAN && id !== AR_COUNTY_PROSECUTOR) {
+  const known =
+    id === AR_COUNTY_PARTISAN ||
+    id === AR_COUNTY_PROSECUTOR ||
+    (kind === 'schedule' && id === AR_COUNTY_QUADRENNIAL);
+  if (!known) {
     throw new RangeError(`ar counties: unknown ${kind} ${id}`);
   }
 }
@@ -310,6 +323,12 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
   assertKnown(office.schedule, 'schedule');
   assertServed(year);
   if (year % 2 !== 0) {
+    return [];
+  }
+  if (
+    office.schedule === AR_COUNTY_QUADRENNIAL &&
+    (year - FIRST_FOUR_YEAR_ELECTION) % FOUR_YEAR_CYCLE !== 0
+  ) {
     return [];
   }
   const { preferential, general, preferentialCitation, generalCitation } = primaries(year);
@@ -554,6 +573,7 @@ export const AR_COUNTY_PARTISAN_TYPES = [
   'county-commission',
   'county-executive',
   'sheriff',
+  'county-clerk',
   'county-assessor',
   'county-treasurer',
   'county-row-other',
@@ -584,7 +604,7 @@ function runPlan(
 
 export const arCountiesPart: StateRulesPart = {
   family: 'counties',
-  schedules: [AR_COUNTY_PARTISAN, AR_COUNTY_PROSECUTOR],
+  schedules: [AR_COUNTY_PARTISAN, AR_COUNTY_PROSECUTOR, AR_COUNTY_QUADRENNIAL],
   trackSets: [AR_COUNTY_PARTISAN, AR_COUNTY_PROSECUTOR],
   runPlanOfficeTypes: AR_COUNTY_RUN_PLAN_TYPES,
   contests: ({ office, year }) => contests(office, year),

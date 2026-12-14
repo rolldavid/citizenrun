@@ -14,6 +14,7 @@ import type { StateRules, StateRulesPart } from '@citizenrun/rules';
 import {
   AR_COUNTY_PARTISAN,
   AR_COUNTY_PROSECUTOR,
+  AR_COUNTY_QUADRENNIAL,
   arCountiesPart,
 } from '@citizenrun/rules/states/ar/counties';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -121,13 +122,15 @@ function countyOffices(from: PilotRun, key: string): Row[] {
 
 /**
  * The offices every county gets from the fragment, worked by hand from its entries: the county
- * judge, the six officers of art. 7, secs. 19 and 46, and one justice of the peace for each quorum
- * court district.
+ * judge, the six officers of art. 7, secs. 19 and 46, the county clerk's placeholder seat (each
+ * county may elect one, Amendment 41 as amended by Amendment 95, and no source read names which),
+ * and one justice of the peace for each quorum court district.
  */
 function expectedOffices(county: string, districts: number): Row[] {
   const rows: Row[] = [
     [`${county} Assessor`, 'county-assessor', 1, false],
     [`${county} Circuit Clerk`, 'county-row-other', 1, false],
+    [`${county} Clerk`, 'county-clerk', 1, true],
     [`${county} Coroner`, 'county-row-other', 1, false],
     [`${county} Judge`, 'county-executive', 1, false],
     [`${county} Sheriff`, 'sheriff', 1, false],
@@ -209,6 +212,7 @@ describe('Arkansas counties fragment', () => {
       'county-judge',
       'sheriff',
       'circuit-clerk',
+      'county-clerk',
       'assessor',
       'coroner',
       'treasurer',
@@ -219,7 +223,12 @@ describe('Arkansas counties fragment', () => {
       'justices-of-the-peace-hempstead',
       'justices-of-the-peace-9',
     ]);
-    expect(new Set(offices.map((o) => o.schedule))).toEqual(new Set([AR_COUNTY_PARTISAN]));
+    expect(new Set(offices.map((o) => o.schedule))).toEqual(
+      new Set([AR_COUNTY_PARTISAN, AR_COUNTY_QUADRENNIAL]),
+    );
+    expect(offices.filter((o) => o.schedule === AR_COUNTY_QUADRENNIAL).map((o) => o.key)).toEqual([
+      'county-clerk',
+    ]);
     expect(new Set(offices.map((o) => o.track_set))).toEqual(new Set([AR_COUNTY_PARTISAN]));
     // The prosecuting attorneys: one statewide entry per judicial district's county set.
     const attorneys = whole.template.statewide;
@@ -230,12 +239,19 @@ describe('Arkansas counties fragment', () => {
     expect(attorneys.map((o) => o.district?.county_union ?? null)).toEqual(
       whole.template.county_sets.map((set) => set.id),
     );
-    expect(arCountiesPart.schedules).toEqual([AR_COUNTY_PARTISAN, AR_COUNTY_PROSECUTOR]);
+    expect(arCountiesPart.schedules).toEqual([
+      AR_COUNTY_PARTISAN,
+      AR_COUNTY_PROSECUTOR,
+      AR_COUNTY_QUADRENNIAL,
+    ]);
     expect(arCountiesPart.trackSets).toEqual([AR_COUNTY_PARTISAN, AR_COUNTY_PROSECUTOR]);
     expect(whole.template.county_pay).toBe('local');
-    // No placeholder entry: the constables share county-row-other with the circuit clerk, coroner
-    // and surveyor, so PIPE-expand step 2 would give no county a placeholder office for them.
-    expect(offices.filter((o) => o.placeholder === true)).toEqual([]);
+    // One placeholder entry, the county clerk's. None for the constables: they share
+    // county-row-other with the circuit clerk, coroner and surveyor, so PIPE-expand step 2 would
+    // give no county a placeholder office for them.
+    expect(offices.filter((o) => o.placeholder === true).map((o) => o.key)).toEqual([
+      'county-clerk',
+    ]);
   });
 
   it('each saved unit expands to its offices', () => {
@@ -289,6 +305,9 @@ describe('Arkansas counties fragment', () => {
       const title = `Calhoun County ${office}`;
       expect(electionDates(CALHOUN_COUNTY, title), title).toEqual(CYCLE_2026);
     }
+    // The county clerk's placeholder seat has no stagger group: its schedule keeps it to the same
+    // four-year cycle (Amendment 95, sec. 8(c)).
+    expect(electionDates(CALHOUN_COUNTY, 'Calhoun County Clerk')).toEqual(CYCLE_2026);
     expect(
       electionDates(CRAIGHEAD_COUNTY, 'Craighead County Justice of the Peace, District 4'),
     ).toEqual([...CYCLE_2026, ...CYCLE_2028]);
@@ -422,18 +441,20 @@ describe('Arkansas counties fragment', () => {
     ).toEqual([['nonpartisan', '2025-11-03', '2025-11-12', '2025-07-20', '2025-09-18', null]]);
   });
 
-  it('no county takes a placeholder office', () => {
-    for (const [from, key] of [
-      [run, PULASKI_COUNTY],
-      [run, CRAIGHEAD_COUNTY],
-      [run, BAXTER_COUNTY],
-      [run, CALHOUN_COUNTY],
-      [hempstead, HEMPSTEAD_COUNTY],
+  it('the county clerk is the only placeholder office of a county', () => {
+    for (const [from, key, county] of [
+      [run, PULASKI_COUNTY, 'Pulaski County'],
+      [run, CRAIGHEAD_COUNTY, 'Craighead County'],
+      [run, BAXTER_COUNTY, 'Baxter County'],
+      [run, CALHOUN_COUNTY, 'Calhoun County'],
+      [hempstead, HEMPSTEAD_COUNTY, 'Hempstead County'],
     ] as const) {
       expect(
-        officesOf(from, key).filter((o) => o.placeholder),
+        officesOf(from, key)
+          .filter((o) => o.placeholder)
+          .map((o) => [o.title, o.office_type_id, o.seats]),
         key,
-      ).toEqual([]);
+      ).toEqual([[`${county} Clerk`, 'county-clerk', 1]]);
     }
   });
 });

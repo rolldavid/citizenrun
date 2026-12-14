@@ -15,6 +15,7 @@ import {
   BAXTER_TREASURER,
   CALHOUN_ASSESSOR,
   CALHOUN_CIRCUIT_CLERK,
+  CALHOUN_COUNTY_CLERK,
   CRAIGHEAD_JUSTICE_OF_THE_PEACE,
   PULASKI_COUNTY_JUDGE,
   PROSECUTOR_DISTRICT_6,
@@ -85,6 +86,13 @@ export const fixture: RulesFixture = {
     {
       id: 'ar-2026-county-office-contests',
       office: PULASKI_SHERIFF,
+      year: 2026,
+      expect: electedYear('2026-03-03', '2026-03-31', '2026-11-03', '2026-12-01'),
+      quote: DATES,
+    },
+    {
+      id: 'ar-2026-county-clerk-contests',
+      office: CALHOUN_COUNTY_CLERK,
       year: 2026,
       expect: electedYear('2026-03-03', '2026-03-31', '2026-11-03', '2026-12-01'),
       quote: DATES,

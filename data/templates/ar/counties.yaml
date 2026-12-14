@@ -434,6 +434,51 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: 'county-clerk'
+        office_type: 'county-clerk'
+        applies_to: null
+        title: '{jurisdiction} Clerk'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+          quote: 'County Offices: Sheriff, Circuit Clerk, County Clerk, Assessor, Coroner, Treasurer, Tax Collector – Four-year term of office Article 7, §§ 19, 46; Amendment 95'
+          citation: 'Ark. Const. art. 7, §§ 19, 46; Amendment 95 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+        term_limit_terms: null
+        schedule: 'ar_county_quadrennial'
+        track_set: 'ar_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+          quote: 'County, Municipalities with Partisan Elections, and Township Offices: Must file a signed affidavit of eligibility with the secretary of the county committee of the political party stating that the candidate is eligible to serve in the office he or she seeks.'
+          citation: 'Ark. Code §§ 7-7-203, 7-7-301 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county'
+            source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+            quote: 'Must reside within their respective township, justice of the peace district, or county to be represented Article 19, §4; A.C.A. §14-14-1306'
+            citation: 'Ark. Const. art. 19, § 4; Ark. Code § 14-14-1306 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+          - kind: 'min_age'
+            value: '18'
+            source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+            quote: 'county to be represented Article 19, §4; A.C.A. §14-14-1306 Must be a minimum of eighteen (18) years of age Article 3, §1'
+            citation: 'Ark. Const. art. 3, § 1 (State Board of Election Commissioners, Running for Public Office (2026 Edition))'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
       - key: 'assessor'
         office_type: 'county-assessor'
         applies_to: null
