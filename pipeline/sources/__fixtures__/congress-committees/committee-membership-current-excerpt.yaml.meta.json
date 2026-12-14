@@ -1,0 +1,10 @@
+{
+  "url": "https://unitedstates.github.io/congress-legislators/committee-membership-current.yaml",
+  "fetchedAt": "2026-12-14T04:25:08.000Z",
+  "sha256": "75ddeb630072411875c8ec4a84d8181238d764767c85d545c28f6c39be718fd9",
+  "contentType": "text/yaml",
+  "originalSha256": "b40a529e476547f250234a4f0b35dae3b9bbba6b4bff5589f97924370945a201",
+  "transformations": [
+    "kept the keys HSAG, HSAG15, HLIG, JSEC, SSAF and SSAF13 in file order and 21 of their members, entries as written"
+  ]
+}
