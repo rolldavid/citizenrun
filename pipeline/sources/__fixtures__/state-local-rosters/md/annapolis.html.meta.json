@@ -1,0 +1,11 @@
+{
+  "url": "https://msa.maryland.gov/msa/mdmanual/37mun/annapolis/html/a.html",
+  "fetchedAt": "2026-12-14T15:29:20.000Z",
+  "sha256": "6252cff8d142db5dec2283f202d2807c6db6f7b537f8841348ce14d987db4317",
+  "contentType": "text/html",
+  "originalSha256": "670eb6030e078307b7dff7eb6b056bd31e8ac482f493bd953a4bbf331f3f5e1d",
+  "transformations": [
+    "email addresses replaced with office@example.test and phone numbers with 555 numbers",
+    "line endings changed from CRLF to LF"
+  ]
+}

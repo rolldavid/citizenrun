@@ -1,0 +1,10 @@
+{
+  "url": "https://msa.maryland.gov/msa/mdmanual/01glance/html/county.html",
+  "fetchedAt": "2026-12-14T15:05:00.000Z",
+  "sha256": "8a61d6c0dd43ebf2466998e4dbc9fb249f8e8ac04eca501c06a2940d07288e54",
+  "contentType": "text/html",
+  "originalSha256": "88b21e85cf1b06996ba6b50fd39e7b3e2368fbadf56423b73cacd9c6dd307a70",
+  "transformations": [
+    "cut to the title and the links to Allegany County and Baltimore City"
+  ]
+}

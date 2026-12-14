@@ -1,0 +1,11 @@
+{
+  "url": "https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountyBOS.pdf",
+  "fetchedAt": "2026-12-14T15:04:15.000Z",
+  "sha256": "d7ae45282b4b3583cb89f1e0e8f2d8d0c7e7a6aae8dce46abdda3470cde02e97",
+  "contentType": "application/json",
+  "originalSha256": "c1fad183211bb2d816e1d7da4536ca8041e881f61143592e4360bafbeb355ce6",
+  "transformations": [
+    "the text pieces of pages 1, 13 of 13, as the reader takes them from the PDF",
+    "the document itself and its metadata are not kept"
+  ]
+}

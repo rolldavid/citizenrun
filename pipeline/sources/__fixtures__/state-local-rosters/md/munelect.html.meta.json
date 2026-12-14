@@ -1,0 +1,10 @@
+{
+  "url": "https://msa.maryland.gov/msa/mdmanual/01glance/html/munelect.html",
+  "fetchedAt": "2026-12-14T15:06:00.000Z",
+  "sha256": "e21ede259cbbb76120196d9a249f06dec0a9a6ffe767555deb41899dc22e29c5",
+  "contentType": "text/html",
+  "originalSha256": "c23d66af34f407604184fdf11b492e7fafd341b35281e1922bd9ad4e3b8d1fe3",
+  "transformations": [
+    "cut to the title and the March, June and November headings with their first towns"
+  ]
+}
