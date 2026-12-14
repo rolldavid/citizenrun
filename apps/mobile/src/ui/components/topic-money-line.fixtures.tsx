@@ -11,7 +11,7 @@ const FOOTER =
 const LIST = { label: 'The list for this topic', href: '/how-we-count#topic-topic-a' };
 const REPORT = { label: 'Report a problem', onPress: press };
 const NONE_LINE =
-  "No committee on this topic's list gave $200 or more to Dana Fixture's campaign, or passed on $200 or more in earmarked contributions to it, in 2025-26. Read from 14 committees' reports through September 30, 2026.";
+  "No committee on this topic's list gave $200 or more to Dana Fixture's campaign, or passed on $200 or more in earmarked contributions to it, in 2025-26. Read from 14 committees' reports through Wednesday, September 30, 2026.";
 
 const PLAIN = {
   footer: FOOTER,
