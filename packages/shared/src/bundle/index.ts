@@ -10,6 +10,7 @@ export * from './filings.ts';
 export * from './finance-reports.ts';
 export * from './campaign-links.ts';
 export * from './committees.ts';
+export * from './records-executive-schemas.ts';
 export * from './filing-key.ts';
 export * from './fits-day-job.ts';
 export * from './completeness.ts';

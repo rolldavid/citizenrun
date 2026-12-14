@@ -78,12 +78,21 @@ function dispatchInputs(file: string): YamlMap {
 }
 
 const BOTH = [RECORDS, MONEY] as const;
+const SATURDAY = "github.event.schedule == '29 9 * * 6'";
+const DISPATCH_BODY_PATTERN =
+  '^(us-house|us-senate|[a-z]{2}-[a-z]+(-[a-z]+)*|legistar:[a-z0-9]+(-[a-z0-9]+)*)$';
 
 describe('pipeline-records workflow', () => {
-  it('the records workflow has exactly the three crons and workflow_dispatch, and no push trigger', () => {
+  it('the records workflow has exactly the five crons and workflow_dispatch, and no push trigger', () => {
     const on = asMap(workflow(RECORDS).on, 'on');
     expect(Object.keys(on).sort()).toEqual(['schedule', 'workflow_dispatch']);
-    expect(crons(RECORDS)).toEqual(['11 7 * * *', '19 8 * * 3', '47 16 * * *']);
+    expect(crons(RECORDS)).toEqual([
+      '11 7 * * *',
+      '19 8 * * 3',
+      '47 16 * * *',
+      '17 6 * * *',
+      '29 9 * * 6',
+    ]);
     expect(on.push).toBeUndefined();
     expect(workflow(RECORDS).concurrency).toEqual({
       group: 'pipeline-records',
@@ -123,6 +132,8 @@ describe('pipeline-records workflow', () => {
       'documents-plan',
       'documents',
       'documents-bundle',
+      'executive-checks',
+      'local',
       'dispatch',
     ]) {
       expect(job(RECORDS, id).environment, id).toBe('staging');
@@ -136,6 +147,8 @@ describe('pipeline-records workflow', () => {
       'weekly-words',
       'weekly-words-states',
       'documents-bundle',
+      'executive-checks',
+      'local',
       'promote',
     ]) {
       expect(condition(job(RECORDS, id)), id).toMatch(/^\$\{\{\s*!cancelled\(\)\s*&&/);
@@ -157,7 +170,13 @@ describe('pipeline-records workflow', () => {
       'states-ingest',
       'reports-pull',
     ]);
-    expect(job(RECORDS, 'promote').needs).toEqual(['congress', 'states-build', 'documents-bundle']);
+    expect(job(RECORDS, 'promote').needs).toEqual([
+      'congress',
+      'states-build',
+      'documents-bundle',
+      'executive-checks',
+      'local',
+    ]);
   });
 
   it('the states matrix runs at most five at a time and does not fail fast', () => {
@@ -238,7 +257,7 @@ describe('pipeline-records workflow', () => {
         }
       }
     }
-    expect(uploads).toBe(8);
+    expect(uploads).toBe(10);
   });
 
   it('no run script interpolates an input', () => {
@@ -295,6 +314,7 @@ describe('pipeline-records workflow', () => {
       'money-raw',
       'money-build',
       'money-bundle',
+      'money-state',
     ]);
     expect(Object.keys(dispatchInputs(MONEY))).toEqual([
       'command',
@@ -302,6 +322,7 @@ describe('pipeline-records workflow', () => {
       'from',
       'committee',
       'dry_run',
+      'state',
     ]);
     const dispatch = job(MONEY, 'dispatch');
     expect(condition(dispatch)).toBe(
@@ -318,6 +339,7 @@ describe('pipeline-records workflow', () => {
       'money-raw --backfill',
       'money-build',
       'money-bundle',
+      'money-state',
     ]);
     expect(script).not.toContain('money-notice-list');
   });
@@ -346,7 +368,13 @@ describe('pipeline-records workflow', () => {
   });
 
   it('the bundle jobs pass --artifact-dir and the promote job runs promote --from the folder it downloaded into', () => {
-    for (const id of ['congress', 'states-build', 'documents-bundle']) {
+    for (const id of [
+      'congress',
+      'states-build',
+      'documents-bundle',
+      'executive-checks',
+      'local',
+    ]) {
       const value = job(RECORDS, id);
       const list = steps(value);
       const bundle = list.findIndex((step) => runOf(step).includes('records-bundle'));
@@ -378,11 +406,11 @@ describe('pipeline-records workflow', () => {
     }
     const promote = job(RECORDS, 'promote');
     expect(condition(promote)).toBe(
-      `\${{ !cancelled() && ${PRODUCTION_READY} && (needs.congress.outputs.version != '' || needs.states-build.outputs.version != '' || needs.documents-bundle.outputs.version != '') }}`,
+      `\${{ !cancelled() && ${PRODUCTION_READY} && (needs.congress.outputs.version != '' || needs.states-build.outputs.version != '' || needs.documents-bundle.outputs.version != '' || needs.executive-checks.outputs.version != '' || needs.local.outputs.version != '') }}`,
     );
     const list = steps(promote);
     const version =
-      '${{ needs.congress.outputs.version || needs.states-build.outputs.version || needs.documents-bundle.outputs.version }}';
+      '${{ needs.congress.outputs.version || needs.states-build.outputs.version || needs.documents-bundle.outputs.version || needs.executive-checks.outputs.version || needs.local.outputs.version }}';
     const check = list.findIndex((step) => runOf(step).includes('not a records version'));
     const download = list.findIndex((step) => usesAction(step, 'actions/download-artifact'));
     const run = list.findIndex((step) =>
@@ -439,7 +467,7 @@ describe('pipeline-records workflow', () => {
       SCOPE: '${{ inputs.scope }}',
     });
     const script = runOf(step);
-    expect(script).toContain("body_pattern='^(us-house|us-senate|[a-z]{2}-[a-z]+(-[a-z]+)*)$'");
+    expect(script).toContain(`body_pattern='${DISPATCH_BODY_PATTERN}'`);
     expect(script).toContain("scope_pattern='^((US|[A-Z]{2})(,(US|[A-Z]{2}))*)?$'");
     expect(script.indexOf('scope_pattern')).toBeLessThan(script.indexOf('args=('));
     expect(script).toContain('*) echo "unknown command"; exit 1 ;;');
@@ -605,6 +633,223 @@ describe('pipeline-records workflow', () => {
         expect(JSON.stringify(steps(value)), id).not.toContain('records-documents');
       }
     }
+  });
+
+  it('records-executive runs in the Congress job, the states chain and the daily checks job', () => {
+    // The Congress job: --scope US after records-congress and before records-build, never
+    // holding the Congress records back.
+    const congress = steps(job(RECORDS, 'congress'));
+    const ingest = congress.findIndex(
+      (step) => runOf(step) === 'pnpm run pipeline records-congress',
+    );
+    const executive = congress.findIndex(
+      (step) => runOf(step) === 'pnpm run pipeline records-executive --scope US',
+    );
+    const build = congress.findIndex(
+      (step) => runOf(step) === 'pnpm run pipeline records-build --scope US',
+    );
+    expect(ingest).toBeGreaterThan(-1);
+    expect(executive).toBeGreaterThan(ingest);
+    expect(build).toBeGreaterThan(executive);
+    expect(congress[executive]?.['continue-on-error']).toBe(true);
+    expect(condition(job(RECORDS, 'congress'))).toContain("github.event.schedule == '11 7 * * *'");
+
+    // The monthly dump chain: each matrix state after its ingest, then the states with no records
+    // body in one run before the builds.
+    const matrix = runOf(
+      steps(job(RECORDS, 'states-ingest')).find((step) =>
+        runOf(step).includes('records-openstates'),
+      ) ?? {},
+    );
+    expect(matrix.indexOf('pnpm run pipeline records-executive --scope "$STATE"')).toBeGreaterThan(
+      matrix.indexOf('pnpm run pipeline records-openstates --state "$STATE"'),
+    );
+    expect(matrix.indexOf("'^[A-Z]{2}$'")).toBeLessThan(matrix.indexOf('records-executive'));
+    const buildStep =
+      steps(job(RECORDS, 'states-build')).find((step) => runOf(step).includes('records-build')) ??
+      {};
+    const states = runOf(buildStep);
+    expect(states).toContain(
+      'pnpm run pipeline records-executive --scope "$(IFS=,; echo "${rest[*]}")"',
+    );
+    expect(states.indexOf('records-executive')).toBeLessThan(
+      states.indexOf('pnpm run pipeline records-build --scope "$ST"'),
+    );
+    const listed = String(asMap(buildStep.env, 'env').EXECUTIVE_STATES).split(' ');
+    expect(listed).toHaveLength(51);
+    expect(new Set(listed).size).toBe(51);
+    expect(listed.every((code) => /^[A-Z]{2}$/.test(code))).toBe(true);
+    expect(listed).toContain('DC');
+
+    // The daily checks job: its own cron, staging, and a bundle only on changed=true.
+    const checks = job(RECORDS, 'executive-checks');
+    expect(checks.needs).toBe('reports-pull');
+    expect(checks.environment).toBe('staging');
+    expect(condition(checks)).toBe(
+      `\${{ !cancelled() && ${STAGING_READY} && github.event.schedule == '17 6 * * *' && needs.reports-pull.result != 'failure' }}`,
+    );
+    const list = steps(checks);
+    const check = list.findIndex((step) => step.id === 'checks');
+    const script = runOf(list[check] ?? {});
+    expect(script.split('\n')[0]).toBe('set -o pipefail');
+    expect(script.trimEnd().split('\n').at(-1)).toBe(
+      'pnpm -s run pipeline records-executive --scope all --checks-only | while IFS= read -r line; do printf \'%s\\n\' "$line" >&2; printf \'%s\\n\' "$line"; done | grep -E \'^(changed=(true|false)|build=\\[.*\\])$\' >> "$GITHUB_OUTPUT"',
+    );
+    const gated = "${{ !cancelled() && steps.checks.outputs.changed == 'true' }}";
+    const download = list.findIndex((step) => usesAction(step, 'actions/download-artifact'));
+    const rebuild = list.findIndex((step) => runOf(step).includes('records-build'));
+    const bundle = list.findIndex((step) => runOf(step).includes('records-bundle'));
+    expect(download).toBeGreaterThan(check);
+    expect(rebuild).toBeGreaterThan(download);
+    expect(bundle).toBeGreaterThan(rebuild);
+    for (const index of [download, rebuild, bundle]) {
+      expect(condition(list[index] ?? {}), String(index)).toBe(gated);
+    }
+    expect(asMap(list[rebuild]?.env, 'env').BUILD).toBe('${{ steps.checks.outputs.build }}');
+    expect(runOf(list[rebuild] ?? {})).toContain("pattern='^(US|[A-Z]{2})$'");
+    // No daily state run: the daily state ingest carries no bill actions.
+    for (const [id, value] of Object.entries(jobs(RECORDS))) {
+      expect(JSON.stringify(steps(value)), id).not.toContain('records-executive --daily');
+    }
+  });
+
+  it('the local job runs only on the Saturday cron, declares staging with its ready variable, starts its condition with !cancelled() and reads no AI key', () => {
+    const local = job(RECORDS, 'local');
+    expect(local.environment).toBe('staging');
+    expect(local.needs).toBe('reports-pull');
+    expect(condition(local)).toBe(
+      `\${{ !cancelled() && ${STAGING_READY} && ${SATURDAY} && needs.reports-pull.result != 'failure' }}`,
+    );
+    expect(local['timeout-minutes']).toBe(360);
+    expect(local['runs-on']).toBe('ubuntu-24.04');
+    expect(local.container).toBeUndefined();
+    const env = asMap(local.env, 'local env');
+    expect(Object.keys(env).sort()).toEqual([
+      'DATA_ACCESS_KEY_ID',
+      'DATA_BUCKET',
+      'DATA_ENDPOINT',
+      'DATA_REGION',
+      'DATA_SECRET_ACCESS_KEY',
+      'PIPELINE_HOST_DAILY_CAP',
+      'PIPELINE_RUN_ID',
+    ]);
+    expect(env).toEqual(asMap(job(RECORDS, 'congress').env, 'congress env'));
+    expect(JSON.stringify(local)).not.toMatch(/ANTHROPIC|AI_LABELS/);
+    // No other job answers the Saturday cron.
+    for (const [id, value] of Object.entries(jobs(RECORDS))) {
+      if (id !== 'local') expect(condition(value), id).not.toContain('29 9 * * 6');
+    }
+    // The checkout is the pinned one the other jobs use.
+    const checkout = (value: YamlMap): unknown =>
+      steps(value).find((step) => usesAction(step, 'actions/checkout'))?.uses;
+    expect(checkout(local)).toBe(checkout(job(RECORDS, 'congress')));
+  });
+
+  it('the local job runs records-local --state all once, then records-local --plan, then records-build per planned state, then records-bundle', () => {
+    const list = steps(job(RECORDS, 'local'));
+    const at = (needle: string): number => list.findIndex((step) => runOf(step).includes(needle));
+    const download = list.findIndex((step) => usesAction(step, 'actions/download-artifact'));
+    const ingest = at('records-local --state all');
+    const plan = list.findIndex((step) => step.id === 'plan');
+    const build = at('records-build --scope "$ST"');
+    const bundle = at('records-bundle');
+    expect(download).toBeGreaterThan(-1);
+    expect(list[download]?.['continue-on-error']).toBe(true);
+    expect(withOf(list[download] ?? {})).toEqual({
+      name: 'records-exports',
+      path: '${{ runner.temp }}/records-exports',
+    });
+    expect(ingest).toBeGreaterThan(download);
+    expect(runOf(list[ingest] ?? {})).toBe('pnpm run pipeline records-local --state all');
+    // A client outage must not stop the job: the build applies the failure and age rules.
+    expect(list[ingest]?.['continue-on-error']).toBe(true);
+    expect(list.filter((step) => runOf(step).includes('records-local --state'))).toHaveLength(1);
+    expect(plan).toBeGreaterThan(ingest);
+    expect(runOf(list[plan] ?? {})).toBe(
+      `pnpm -s run pipeline records-local --plan | grep -E '^states=\\[.*\\]$' >> "$GITHUB_OUTPUT"`,
+    );
+    expect(build).toBeGreaterThan(plan);
+    expect(bundle).toBeGreaterThan(build);
+    expect(list[bundle]?.['continue-on-error']).toBeUndefined();
+    expect(list[build]?.['continue-on-error']).toBeUndefined();
+  });
+
+  it('the state list reaches the shell through env and is checked against ^[A-Z]{2}$', () => {
+    const list = steps(job(RECORDS, 'local'));
+    const build = list.find((step) => runOf(step).includes('records-build')) ?? {};
+    expect(asMap(build.env, 'env')).toEqual({ STATES: '${{ steps.plan.outputs.states }}' });
+    const script = runOf(build);
+    expect(script).not.toContain('${{');
+    expect(script).toContain("pattern='^[A-Z]{2}$'");
+    expect(script).toContain(`list="$(jq -r '.[]' <<< "$STATES")"`);
+    expect(script).toContain(
+      'if ! [[ "$ST" =~ $pattern ]]; then echo "not a state code"; exit 1; fi',
+    );
+    // Every state is checked before the first build runs.
+    expect(script.indexOf('exit 1')).toBeLessThan(
+      script.indexOf('pnpm run pipeline records-build'),
+    );
+    for (const step of list) expect(runOf(step)).not.toContain('steps.plan.outputs.states');
+  });
+
+  it("the local job's records-bundle passes --artifact-dir", () => {
+    const list = steps(job(RECORDS, 'local'));
+    const bundle = list.find((step) => runOf(step).includes('records-bundle')) ?? {};
+    expect(runOf(bundle)).toBe(
+      `pnpm run pipeline records-bundle --exports-dir "$RUNNER_TEMP/records-exports" --artifact-dir ${ARTIFACT_DIR}`,
+    );
+    expect(asMap(job(RECORDS, 'local').outputs, 'outputs')).toEqual({
+      version: '${{ steps.published.outputs.version }}',
+    });
+  });
+
+  it('promote needs local', () => {
+    const promote = job(RECORDS, 'promote');
+    expect([promote.needs].flat()).toContain('local');
+    expect(condition(promote)).toContain("needs.local.outputs.version != ''");
+    for (const step of steps(promote)) {
+      const env = isMap(step.env) ? step.env : {};
+      if (typeof env.VERSION === 'string') {
+        expect(env.VERSION).toContain('needs.local.outputs.version');
+      }
+      if (usesAction(step, 'actions/download-artifact')) {
+        expect(String(withOf(step).name)).toContain('needs.local.outputs.version');
+      }
+    }
+  });
+
+  it('the dispatch body pattern admits legistar keys and nothing else new', () => {
+    const script = steps(job(RECORDS, 'dispatch')).map(runOf).join('\n');
+    const match = /body_pattern='([^']+)'/.exec(script);
+    expect(match?.[1]).toBe(DISPATCH_BODY_PATTERN);
+    const pattern = new RegExp(match?.[1] ?? '^$');
+    for (const ok of [
+      'us-house',
+      'us-senate',
+      'wa-house',
+      'ny-assembly',
+      'legistar:seattle',
+      'legistar:fixture-city',
+      'legistar:civicclerk-stjoseph',
+    ]) {
+      expect(pattern.test(ok), ok).toBe(true);
+    }
+    for (const bad of [
+      'legistar:',
+      'legistar:Fixture',
+      'legistar:fixture_city',
+      'legistar:fixture-city:1',
+      'legistar:-x',
+      'civicclerk:fixture',
+      'US',
+      'wa-house; echo x',
+      'legistar:a b',
+    ]) {
+      expect(pattern.test(bad), bad).toBe(false);
+    }
+    // The notice list keeps its own pattern.
+    const notice = steps(job(RECORDS, 'notice-list')).map(runOf).join('\n');
+    expect(notice).toContain("body_pattern='^(us-house|us-senate|[a-z]{2}-[a-z]+(-[a-z]+)*)$'");
   });
 
   it('container jobs declare bash as their default run shell and do not rely on jq', () => {

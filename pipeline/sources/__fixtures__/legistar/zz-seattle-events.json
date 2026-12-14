@@ -1,0 +1,27 @@
+[
+  {
+    "EventId": 6501,
+    "EventGuid": "00000000-0000-4000-8000-000000006501",
+    "EventLastModifiedUtc": "2025-12-10T22:05:41.2",
+    "EventRowVersion": "AAAAAAFAAAA=",
+    "EventBodyId": 138,
+    "EventBodyName": "City Council",
+    "EventDate": "2025-12-02T00:00:00",
+    "EventTime": "2:00 PM",
+    "EventVideoStatus": "Public",
+    "EventAgendaStatusId": 10,
+    "EventAgendaStatusName": "Final",
+    "EventMinutesStatusId": 10,
+    "EventMinutesStatusName": "Final",
+    "EventLocation": null,
+    "EventAgendaFile": null,
+    "EventMinutesFile": null,
+    "EventAgendaLastPublishedUTC": "2025-11-26T18:00:00.1",
+    "EventMinutesLastPublishedUTC": "2025-12-10T22:05:41.1",
+    "EventComment": null,
+    "EventVideoPath": null,
+    "EventMedia": null,
+    "EventInSiteURL": "https://seattle.legistar.com/MeetingDetail.aspx?LEGID=6501&GID=393&G=00000000-0000-4000-8000-000000006501",
+    "EventItems": []
+  }
+]

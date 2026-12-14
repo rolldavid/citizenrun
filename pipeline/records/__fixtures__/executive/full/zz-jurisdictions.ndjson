@@ -1,0 +1,6 @@
+{"source_key": "nation:US", "kind": "nation", "name": "United States", "state": "US"}
+{"source_key": "state:NC", "kind": "state", "name": "North Carolina", "state": "NC"}
+{"source_key": "census:990001", "kind": "county", "name": "Collier County", "state": "FL"}
+{"source_key": "census:990002", "kind": "county", "name": "Lafourche Parish", "state": "LA"}
+{"source_key": "census:990003", "kind": "city", "name": "Durham city", "state": "NC"}
+{"source_key": "census:990004", "kind": "county", "name": "Durham County", "state": "NC"}

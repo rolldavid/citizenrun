@@ -44,6 +44,7 @@ export const KindFileNameSchema = z.enum([
   'override_resolutions',
   'record_report_resolutions',
   'person_documents',
+  'executive_actions',
 ]);
 
 /** One fetched text an ethics quote grounds in: its SHA-256 (the rows' quote_text_sha256), the UTF-8 object's path and size. */

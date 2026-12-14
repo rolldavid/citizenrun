@@ -15,6 +15,7 @@ import {
   BRollCallSchema,
   RECORDS_FILE_PART,
   RECORDS_FILES_R16,
+  RECORDS_FILES_R18,
   RECORDS_FILES_R7,
   RECORDS_ROW_SCHEMAS,
 } from './records-schemas.ts';
@@ -1178,7 +1179,7 @@ describe('files and parts', () => {
   });
 
   it('every name has a schema', () => {
-    expect(Object.keys(RECORDS_ROW_SCHEMAS)).toEqual([...RECORDS_FILES_R16]);
-    expect(Object.keys(RECORDS_FILE_PART)).toEqual([...RECORDS_FILES_R16]);
+    expect(Object.keys(RECORDS_ROW_SCHEMAS)).toEqual([...RECORDS_FILES_R18]);
+    expect(Object.keys(RECORDS_FILE_PART)).toEqual([...RECORDS_FILES_R18]);
   });
 });

@@ -1,0 +1,22 @@
+[
+  {
+    "source_key": "openstates:ocd-person/zx-fixture-0001",
+    "slug": "hal-fixturer-00000021",
+    "name": "Hal Fixturer",
+    "first_name": "Hal",
+    "middle_name": null,
+    "last_name": "Fixturer",
+    "suffix": null,
+    "party": null,
+    "photo": null,
+    "website": null,
+    "roster_only": false,
+    "origin": {
+      "created_by": "bundle",
+      "key": "openstates:ocd-person/zx-fixture-0001",
+      "datasets": [
+        "openstates"
+      ]
+    }
+  }
+]

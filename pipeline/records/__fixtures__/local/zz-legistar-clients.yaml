@@ -1,0 +1,31 @@
+# Fixture Legistar clients for the local stage's tests (DATA-records-legistar-clients). The
+# jurisdiction keys are fixture codes; each action table lists the saved items' final actions.
+- client: seattle
+  jurisdiction: census:999001
+  body: legistar:seattle
+  office_type_ids: [city-council]
+  action_rules:
+    - { action_name: passed, final: true }
+    - { action_name: passed as amended, final: true }
+  from: 2025-01-01
+- client: a2gov
+  jurisdiction: census:999002
+  body: legistar:a2gov
+  office_type_ids: [city-council]
+  action_rules:
+    - { action_name: Approved as Amended, final: true }
+  from: 2025-01-01
+- client: emeryville
+  jurisdiction: census:999003
+  body: legistar:emeryville
+  office_type_ids: [city-council]
+  action_rules:
+    - { action_name: approved, final: true }
+  from: 2025-01-01
+- client: fixture-city
+  jurisdiction: census:999004
+  body: legistar:fixture-city
+  office_type_ids: [city-council]
+  action_rules:
+    - { action_name: Passed, final: true }
+  from: 2025-01-01

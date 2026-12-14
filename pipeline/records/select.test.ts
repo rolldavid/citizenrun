@@ -6,7 +6,9 @@ import type { VoteviewRollCall } from '../sources/voteview.ts';
 import { classifyRollCalls, compileMotionRules } from './motion-rules.ts';
 import { classifiedRow, ingestRow } from './motion-rules.rows.fixtures.ts';
 import type { CompiledMotionRules } from './motion-rules.ts';
+import { localFiles } from './__fixtures__/local/zz-local.ts';
 import {
+  selectLocalMeasures,
   selectMeasures,
   congressRollCallFacts,
   contestOf,
@@ -385,5 +387,73 @@ describe('selectMeasures (PIPE-records-select rules 2 and 3)', () => {
       ['congress:119:hr:1', true],
       ['congress:119:hr:5', false],
     ]);
+  });
+});
+
+describe('selection rule 4 (local bodies)', () => {
+  const salience = localFiles().localSalience ?? [];
+  const local = (item: string, matter: string, yes: number, no: number) =>
+    classifiedRow({
+      source_key: `legistar:fixture-city:${item}`,
+      body_key: 'legistar:fixture-city',
+      measure_key: `legistar:fixture-city:${matter}`,
+      measure_type: 'local_matter',
+      yes_count: yes,
+      no_count: no,
+      kind: 'unknown',
+    });
+  const titles = new Map([
+    ['legistar:fixture-city:1', 'Approve a tax abatement agreement with Fixture Corp'],
+    ['legistar:fixture-city:2', 'Fixture ordinance'],
+    ['legistar:fixture-city:3', 'Appointment of Fixture Member 4 to the Fixture Board'],
+  ]);
+
+  it('a Seattle-style unanimous tax abatement matched by the salience list is selected', () => {
+    const rows = selectLocalMeasures(
+      'legistar:fixture-city',
+      [local('11', '1', 9, 0)],
+      titles,
+      salience,
+    );
+    expect(rows).toEqual([
+      {
+        body_key: 'legistar:fixture-city',
+        measure_key: 'legistar:fixture-city:1',
+        selected: true,
+        basis: 'local_salience',
+        lopsided_only: false,
+        screen: null,
+      },
+    ]);
+  });
+
+  it('a 7-2 vote is selected for its dissent, whatever its kind', () => {
+    const rows = selectLocalMeasures(
+      'legistar:fixture-city',
+      [local('21', '2', 9, 0), local('22', '2', 7, 2), local('11', '1', 8, 1)],
+      titles,
+      salience,
+    );
+    expect(rows.map((row) => [row.measure_key, row.selected, row.basis])).toEqual([
+      ['legistar:fixture-city:1', true, 'local_dissent'],
+      ['legistar:fixture-city:2', true, 'local_dissent'],
+    ]);
+  });
+
+  it('a 9-0 appointment is not selected', () => {
+    const rows = selectLocalMeasures(
+      'legistar:fixture-city',
+      [local('31', '3', 9, 0)],
+      titles,
+      salience,
+    );
+    expect(rows[0]).toMatchObject({ selected: false, basis: null, lopsided_only: false });
+  });
+
+  it('roll calls of another body are left out, and a local body is never selected by rules 2 and 3', () => {
+    expect(
+      selectLocalMeasures('legistar:other-city', [local('11', '1', 7, 2)], titles, salience),
+    ).toEqual([]);
+    expect(() => selectMeasures('local', 'legistar:fixture-city', [])).toThrow(RangeError);
   });
 });

@@ -2,6 +2,7 @@
 export * from './schema/money.ts';
 export * from './schema/disputes.ts';
 export * from './schema/records.ts';
+export * from './schema/records-executive.ts';
 export { loadMoneyBundle } from './bundle/load-money.ts';
 export type { MoneyLoadOptions, MoneyLoadResult } from './bundle/load-money.ts';
 export { loadRecordsBundle } from './bundle/load-records.ts';
@@ -9,5 +10,6 @@ export type { RecordsLoadOptions, RecordsLoadResult } from './bundle/load-record
 export * from './sql/funding.ts';
 export * from './sql/records.ts';
 export * from './sql/record-surface.ts';
+export * from './sql/records-executive.ts';
 // The record reads take these three names over the schema's table objects of the same names.
 export { issueFamilies, recordBodies, type RecordBodyRow } from './sql/records.ts';

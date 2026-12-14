@@ -1,0 +1,11 @@
+{
+  "url": "https://data.wa.gov/resource/kv7h-kjye.json?%24select=id%2Creport_number%2Corigin%2Ccommittee_id%2Celection_year%2Camount%2Creceipt_date%2Ccode%2Ccontributor_category%2Ccontributor_name&%24where=election_year%3D2024+AND+committee_id+in%28%2731714%27%2C%2726387%27%29+AND+contributor_category%3D%27Organization%27&%24order=id&%24limit=50000&%24offset=0",
+  "fetchedAt": "2026-12-14T06:14:24.455Z",
+  "sha256": "09f127934b91c23a0d287d50a8ae07b7cf4fe4083121f0d41d312f2b81590f80",
+  "contentType": "application/json;charset=utf-8",
+  "originalSha256": "95e3857f0ab5087ebb2a50dcfe99c2e7f1f470ebfc7462d98faacbd092cc035a",
+  "transformations": [
+    "cut to 20 of 723 rows: committees 31714 and 26387, election year 2024, contributor_name holding an organisation word",
+    "ids replaced by FIXTURE-<n>"
+  ]
+}

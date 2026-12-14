@@ -44,11 +44,17 @@ export type PeopleFacts = {
   nameOf(personKey: string): string | null;
   /** B-people last_name, for the dispute loop's text check. */
   lastNameOf(personKey: string): string | null;
-  /** Person key to office key: the current officeholders of offices of these types (and state). */
+  /**
+   * Person key to office key: the current officeholders of offices of these types, in the state
+   * (`state:<state>`) or, for a local body (`jurisdiction` set), in that jurisdiction.
+   */
   currentOffices(body: {
     officeTypeIds: readonly string[];
     state: string | null;
+    jurisdiction?: string | null;
   }): ReadonlyMap<string, string>;
+  /** The officeholder row's `since` for this person and office; null when unknown or absent. */
+  currentSince(personKey: string, officeKey: string): string | null;
 };
 
 // Only the columns read here; the bundle's own schemas checked the rest when it was written.
@@ -62,6 +68,7 @@ export const PersonFactsRowSchema = z.looseObject({
 export const OfficeholderFactsRowSchema = z.looseObject({
   person_key: SourceKeySchema,
   office_key: z.string().min(1),
+  since: IsoDateSchema.nullable().optional(),
   until: IsoDateSchema.nullable(),
 });
 export const OfficeFactsRowSchema = z.looseObject({
@@ -107,7 +114,8 @@ export function buildPeopleFacts(input: {
     lastNameOf: (key) => people.get(key)?.last_name ?? null,
     currentOffices(body) {
       const types = new Set(body.officeTypeIds);
-      const jurisdiction = body.state === null ? null : `state:${body.state}`;
+      const local = body.jurisdiction ?? null;
+      const jurisdiction = local ?? (body.state === null ? null : `state:${body.state}`);
       const out = new Map<string, string>();
       for (const holder of current) {
         const office = offices.get(holder.office_key);
@@ -116,6 +124,16 @@ export function buildPeopleFacts(input: {
         if (!out.has(holder.person_key)) out.set(holder.person_key, holder.office_key);
       }
       return out;
+    },
+    currentSince(personKey, officeKey) {
+      // The current row of the pair when there is one, else its latest ended row.
+      const rows = input.officeholders.filter(
+        (row) => row.person_key === personKey && row.office_key === officeKey,
+      );
+      const row =
+        rows.find((entry) => entry.until === null) ??
+        [...rows].sort((a, b) => byteOrder(b.until ?? '', a.until ?? ''))[0];
+      return row?.since ?? null;
     },
   };
 }
