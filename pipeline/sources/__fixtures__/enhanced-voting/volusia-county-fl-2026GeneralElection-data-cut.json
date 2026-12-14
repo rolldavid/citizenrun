@@ -1,0 +1,1263 @@
+{
+ "jurisdiction": {
+  "id": "ea68732f-b9d2-4051-bcca-ac5759a32e16",
+  "name": [
+   {
+    "languageId": "en",
+    "text": "Volusia County"
+   },
+   {
+    "languageId": "1",
+    "text": "Condado de Volusia"
+   }
+  ],
+  "shortName": "volusia-county-fl"
+ },
+ "election": {
+  "id": "01000000-6836-b12a-5dc1-08df1f30a08d",
+  "name": [
+   {
+    "languageId": "en",
+    "text": "2026 General Election"
+   },
+   {
+    "languageId": "1",
+    "text": "Elección General 2026"
+   }
+  ],
+  "dateText": [
+   {
+    "languageId": "en",
+    "text": "November 3, 2026"
+   },
+   {
+    "languageId": "1",
+    "text": "3 de noviembre de 2026"
+   }
+  ],
+  "isOfficialResults": true,
+  "electionDate": "2026-11-03",
+  "isPrimary": false,
+  "asOf": "2026-11-24T12:50:01.5155954Z",
+  "publishDate": "2026-11-24T12:50:12.3999709Z"
+ },
+ "localityElections": [],
+ "ballotItems": [
+  {
+   "id": "01000000-d8a2-bc7a-c353-08df1f30a35f",
+   "parentId": null,
+   "parentJurisdictionName": "florida",
+   "publishPublicElectionId": "2026GeneralElection",
+   "relatedIds": null,
+   "name": [
+    {
+     "languageId": "en",
+     "text": "United States Senator"
+    },
+    {
+     "languageId": "1",
+     "text": "Senador de los Estados Unidos"
+    }
+   ],
+   "voteFor": [
+    {
+     "languageId": "en",
+     "text": "Vote for 1"
+    },
+    {
+     "languageId": "1",
+     "text": "Vote por Uno"
+    }
+   ],
+   "referendum": [],
+   "turnout": null,
+   "voteTotal": 236728,
+   "underVoteCount": 1680,
+   "overVoteCount": 35,
+   "contestGroupId": "01000000-a50a-56a3-9ec1-08df22f086c7",
+   "contestType": "Candidate",
+   "summaryResults": {
+    "ballotOptions": [
+     {
+      "id": "01000000-d8a2-bc7a-df25-08df1f30a35f",
+      "nativeId": "1",
+      "name": [
+       {
+        "languageId": "en",
+        "text": "REP Ashley Moody"
+       },
+       {
+        "languageId": "1",
+        "text": "REP Ashley Moody"
+       }
+      ],
+      "voteCount": 135244,
+      "party": {
+       "id": "01000000-d8a2-bc7a-3bbc-08df1f30a35a",
+       "name": [
+        {
+         "languageId": "en",
+         "text": "Republican"
+        },
+        {
+         "languageId": "1",
+         "text": "Republican"
+        }
+       ],
+       "abbreviation": "REP",
+       "standardName": null,
+       "color": "#a60322",
+       "textColor": "#ffffff",
+       "showInPublicResultsFilters": null
+      },
+      "groupResults": [
+       {
+        "groupId": "01000000-d8a2-bc7a-3622-08df1f30a355",
+        "groupName": [
+         {
+          "languageId": "en",
+          "text": "Election Day"
+         },
+         {
+          "languageId": "1",
+          "text": "Día de Elección"
+         }
+        ],
+        "voteCount": 51183
+       },
+       {
+        "groupId": "01000000-d8a2-bc7a-cc6e-08df1f30a357",
+        "groupName": [
+         {
+          "languageId": "en",
+          "text": "Vote by Mail"
+         },
+         {
+          "languageId": "1",
+          "text": "Voto por Correo"
+         }
+        ],
+        "voteCount": 29479
+       },
+       {
+        "groupId": "01000000-d8a2-bc7a-8e35-08df1f30a358",
+        "groupName": [
+         {
+          "languageId": "en",
+          "text": "Early Voting"
+         },
+         {
+          "languageId": "1",
+          "text": "Votación Temprana"
+         }
+        ],
+        "voteCount": 54582
+       }
+      ],
+      "isWriteIn": false,
+      "isQualifiedWriteIn": false,
+      "isWinner": null
+     },
+     {
+      "id": "01000000-d8a2-bc7a-ecd2-08df1f30a35f",
+      "nativeId": "2",
+      "name": [
+       {
+        "languageId": "en",
+        "text": "DEM Angie Nixon"
+       },
+       {
+        "languageId": "1",
+        "text": "DEM Angie Nixon"
+       }
+      ],
+      "voteCount": 98331,
+      "party": {
+       "id": "01000000-d8a2-bc7a-71a1-08df1f30a35a",
+       "name": [
+        {
+         "languageId": "en",
+         "text": "Democratic"
+        },
+        {
+         "languageId": "1",
+         "text": "Democratic"
+        }
+       ],
+       "abbreviation": "DEM",
+       "standardName": null,
+       "color": "#023467",
+       "textColor": "#ffffff",
+       "showInPublicResultsFilters": null
+      },
+      "groupResults": [
+       {
+        "groupId": "01000000-d8a2-bc7a-3622-08df1f30a355",
+        "groupName": [
+         {
+          "languageId": "en",
+          "text": "Election Day"
+         },
+         {
+          "languageId": "1",
+          "text": "Día de Elección"
+         }
+        ],
+        "voteCount": 26663
+       },
+       {
+        "groupId": "01000000-d8a2-bc7a-cc6e-08df1f30a357",
+        "groupName": [
+         {
+          "languageId": "en",
+          "text": "Vote by Mail"
+         },
+         {
+          "languageId": "1",
+          "text": "Voto por Correo"
+         }
+        ],
+        "voteCount": 33261
+       },
+       {
+        "groupId": "01000000-d8a2-bc7a-8e35-08df1f30a358",
+        "groupName": [
+         {
+          "languageId": "en",
+          "text": "Early Voting"
+         },
+         {
+          "languageId": "1",
+          "text": "Votación Temprana"
+         }
+        ],
+        "voteCount": 38407
+       }
+      ],
+      "isWriteIn": false,
+      "isQualifiedWriteIn": false,
+      "isWinner": null
+     },
+     {
+      "id": "01000000-d8a2-bc7a-edf3-08df1f30a35f",
+      "nativeId": "3",
+      "name": [
+       {
+        "languageId": "en",
+        "text": "Neil J. Gillespie"
+       },
+       {
+        "languageId": "1",
+        "text": "Neil J. Gillespie"
+       }
+      ],
+      "voteCount": 3153,
+      "party": {
+       "id": "01000000-a50a-56a3-c31a-08df22ef399f",
+       "name": [
+        {
+         "languageId": "en",
+         "text": "No Party Affiliation"
+        },
+        {
+         "languageId": "1",
+         "text": "No Party Affiliation"
+        }
+       ],
+       "abbreviation": "NPA",
+       "standardName": null,
+       "color": "#7B7876",
+       "textColor": "#000000",
+       "showInPublicResultsFilters": null
+      },
+      "groupResults": [
+       {
+        "groupId": "01000000-d8a2-bc7a-3622-08df1f30a355",
+        "groupName": [
+         {
+          "languageId": "en",
+          "text": "Election Day"
+         },
+         {
+          "languageId": "1",
+          "text": "Día de Elección"
+         }
+        ],
+        "voteCount": 1306
+       },
+       {
+        "groupId": "01000000-d8a2-bc7a-cc6e-08df1f30a357",
+        "groupName": [
+         {
+          "languageId": "en",
+          "text": "Vote by Mail"
+         },
+         {
+          "languageId": "1",
+          "text": "Voto por Correo"
+         }
+        ],
+        "voteCount": 969
+       },
+       {
+        "groupId": "01000000-d8a2-bc7a-8e35-08df1f30a358",
+        "groupName": [
+         {
+          "languageId": "en",
+          "text": "Early Voting"
+         },
+         {
+          "languageId": "1",
+          "text": "Votación Temprana"
+         }
+        ],
+        "voteCount": 878
+       }
+      ],
+      "isWriteIn": false,
+      "isQualifiedWriteIn": false,
+      "isWinner": null
+     }
+    ]
+   },
+   "rankedChoiceSummaryResults": null,
+   "hasBreakdownResults": true,
+   "crossCounties": [],
+   "isCloseRace": false,
+   "partyName": null
+  },
+  {
+   "id": "01000000-d8a2-bc7a-f137-08df1f30a360",
+   "parentId": null,
+   "parentJurisdictionName": "florida",
+   "publishPublicElectionId": "2026GeneralElection",
+   "relatedIds": null,
+   "name": [
+    {
+     "languageId": "en",
+     "text": "Representative in Congress District 6"
+    },
+    {
+     "languageId": "1",
+     "text": "Representante en el Congreso Distrito 6"
+    }
+   ],
+   "voteFor": [
+    {
+     "languageId": "en",
+     "text": "Vote for 1"
+    },
+    {
+     "languageId": "1",
+     "text": "Vote por Uno"
+    }
+   ],
+   "referendum": [],
+   "turnout": null,
+   "voteTotal": 104480,
+   "underVoteCount": 1525,
+   "overVoteCount": 16,
+   "contestGroupId": "01000000-a50a-56a3-9ec1-08df22f086c7",
+   "contestType": "Candidate",
+   "summaryResults": {
+    "ballotOptions": [
+     {
+      "id": "01000000-d8a2-bc7a-f18a-08df1f30a360",
+      "nativeId": "1",
+      "name": [
+       {
+        "languageId": "en",
+        "text": "REP Randy Fine"
+       },
+       {
+        "languageId": "1",
+        "text": "REP Randy Fine"
+       }
+      ],
+      "voteCount": 54293,
+      "party": {
+       "id": "01000000-d8a2-bc7a-3bbc-08df1f30a35a",
+       "name": [
+        {
+         "languageId": "en",
+         "text": "Republican"
+        },
+        {
+         "languageId": "1",
+         "text": "Republican"
+        }
+       ],
+       "abbreviation": "REP",
+       "standardName": null,
+       "color": "#a60322",
+       "textColor": "#ffffff",
+       "showInPublicResultsFilters": null
+      },
+      "groupResults": [
+       {
+        "groupId": "01000000-d8a2-bc7a-3622-08df1f30a355",
+        "groupName": [
+         {
+          "languageId": "en",
+          "text": "Election Day"
+         },
+         {
+          "languageId": "1",
+          "text": "Día de Elección"
+         }
+        ],
+        "voteCount": 20400
+       },
+       {
+        "groupId": "01000000-d8a2-bc7a-cc6e-08df1f30a357",
+        "groupName": [
+         {
+          "languageId": "en",
+          "text": "Vote by Mail"
+         },
+         {
+          "languageId": "1",
+          "text": "Voto por Correo"
+         }
+        ],
+        "voteCount": 11919
+       },
+       {
+        "groupId": "01000000-d8a2-bc7a-8e35-08df1f30a358",
+        "groupName": [
+         {
+          "languageId": "en",
+          "text": "Early Voting"
+         },
+         {
+          "languageId": "1",
+          "text": "Votación Temprana"
+         }
+        ],
+        "voteCount": 21974
+       }
+      ],
+      "isWriteIn": false,
+      "isQualifiedWriteIn": false,
+      "isWinner": null
+     },
+     {
+      "id": "01000000-d8a2-bc7a-f26b-08df1f30a360",
+      "nativeId": "2",
+      "name": [
+       {
+        "languageId": "en",
+        "text": "DEM Eric Yonce"
+       },
+       {
+        "languageId": "1",
+        "text": "DEM Eric Yonce"
+       }
+      ],
+      "voteCount": 48866,
+      "party": {
+       "id": "01000000-d8a2-bc7a-71a1-08df1f30a35a",
+       "name": [
+        {
+         "languageId": "en",
+         "text": "Democratic"
+        },
+        {
+         "languageId": "1",
+         "text": "Democratic"
+        }
+       ],
+       "abbreviation": "DEM",
+       "standardName": null,
+       "color": "#023467",
+       "textColor": "#ffffff",
+       "showInPublicResultsFilters": null
+      },
+      "groupResults": [
+       {
+        "groupId": "01000000-d8a2-bc7a-3622-08df1f30a355",
+        "groupName": [
+         {
+          "languageId": "en",
+          "text": "Election Day"
+         },
+         {
+          "languageId": "1",
+          "text": "Día de Elección"
+         }
+        ],
+        "voteCount": 13061
+       },
+       {
+        "groupId": "01000000-d8a2-bc7a-cc6e-08df1f30a357",
+        "groupName": [
+         {
+          "languageId": "en",
+          "text": "Vote by Mail"
+         },
+         {
+          "languageId": "1",
+          "text": "Voto por Correo"
+         }
+        ],
+        "voteCount": 16606
+       },
+       {
+        "groupId": "01000000-d8a2-bc7a-8e35-08df1f30a358",
+        "groupName": [
+         {
+          "languageId": "en",
+          "text": "Early Voting"
+         },
+         {
+          "languageId": "1",
+          "text": "Votación Temprana"
+         }
+        ],
+        "voteCount": 19199
+       }
+      ],
+      "isWriteIn": false,
+      "isQualifiedWriteIn": false,
+      "isWinner": null
+     },
+     {
+      "id": "01000000-d8a2-bc7a-f320-08df1f30a360",
+      "nativeId": "3",
+      "name": [
+       {
+        "languageId": "en",
+        "text": "LPF Andrew Parrott"
+       },
+       {
+        "languageId": "1",
+        "text": "LPF Andrew Parrott"
+       }
+      ],
+      "voteCount": 1198,
+      "party": {
+       "id": "01000000-d8a2-bc7a-7315-08df1f30a35a",
+       "name": [
+        {
+         "languageId": "en",
+         "text": "Libertarian"
+        },
+        {
+         "languageId": "1",
+         "text": "Libertarian"
+        }
+       ],
+       "abbreviation": "LPF",
+       "standardName": null,
+       "color": "#FFD100",
+       "textColor": "#FFFFFF",
+       "showInPublicResultsFilters": null
+      },
+      "groupResults": [
+       {
+        "groupId": "01000000-d8a2-bc7a-3622-08df1f30a355",
+        "groupName": [
+         {
+          "languageId": "en",
+          "text": "Election Day"
+         },
+         {
+          "languageId": "1",
+          "text": "Día de Elección"
+         }
+        ],
+        "voteCount": 471
+       },
+       {
+        "groupId": "01000000-d8a2-bc7a-cc6e-08df1f30a357",
+        "groupName": [
+         {
+          "languageId": "en",
+          "text": "Vote by Mail"
+         },
+         {
+          "languageId": "1",
+          "text": "Voto por Correo"
+         }
+        ],
+        "voteCount": 344
+       },
+       {
+        "groupId": "01000000-d8a2-bc7a-8e35-08df1f30a358",
+        "groupName": [
+         {
+          "languageId": "en",
+          "text": "Early Voting"
+         },
+         {
+          "languageId": "1",
+          "text": "Votación Temprana"
+         }
+        ],
+        "voteCount": 383
+       }
+      ],
+      "isWriteIn": false,
+      "isQualifiedWriteIn": false,
+      "isWinner": null
+     },
+     {
+      "id": "01000000-d8a2-bc7a-f450-08df1f30a360",
+      "nativeId": "5",
+      "name": [
+       {
+        "languageId": "en",
+        "text": "Write-in"
+       },
+       {
+        "languageId": "1",
+        "text": "Por Escrito"
+       }
+      ],
+      "voteCount": 123,
+      "party": {
+       "id": "01000000-d8a2-bc7a-73bb-08df1f30a35a",
+       "name": [],
+       "abbreviation": "NON",
+       "standardName": null,
+       "color": "#FF9933",
+       "textColor": "#000000",
+       "showInPublicResultsFilters": null
+      },
+      "groupResults": [
+       {
+        "groupId": "01000000-d8a2-bc7a-3622-08df1f30a355",
+        "groupName": [
+         {
+          "languageId": "en",
+          "text": "Election Day"
+         },
+         {
+          "languageId": "1",
+          "text": "Día de Elección"
+         }
+        ],
+        "voteCount": 52
+       },
+       {
+        "groupId": "01000000-d8a2-bc7a-cc6e-08df1f30a357",
+        "groupName": [
+         {
+          "languageId": "en",
+          "text": "Vote by Mail"
+         },
+         {
+          "languageId": "1",
+          "text": "Voto por Correo"
+         }
+        ],
+        "voteCount": 26
+       },
+       {
+        "groupId": "01000000-d8a2-bc7a-8e35-08df1f30a358",
+        "groupName": [
+         {
+          "languageId": "en",
+          "text": "Early Voting"
+         },
+         {
+          "languageId": "1",
+          "text": "Votación Temprana"
+         }
+        ],
+        "voteCount": 45
+       }
+      ],
+      "isWriteIn": true,
+      "isQualifiedWriteIn": false,
+      "isWinner": null
+     }
+    ]
+   },
+   "rankedChoiceSummaryResults": null,
+   "hasBreakdownResults": true,
+   "crossCounties": [],
+   "isCloseRace": false,
+   "partyName": null
+  },
+  {
+   "id": "01000000-d8a2-bc7a-d38b-08df1f30a361",
+   "parentId": null,
+   "parentJurisdictionName": "florida",
+   "publishPublicElectionId": "2026GeneralElection",
+   "relatedIds": null,
+   "name": [
+    {
+     "languageId": "en",
+     "text": "County Council Member District 1"
+    },
+    {
+     "languageId": "1",
+     "text": "Miembro del Consejo del Condado Distrito 1"
+    }
+   ],
+   "voteFor": [
+    {
+     "languageId": "en",
+     "text": "Vote for 1"
+    },
+    {
+     "languageId": "1",
+     "text": "Vote por Uno"
+    }
+   ],
+   "referendum": [],
+   "turnout": null,
+   "voteTotal": 41856,
+   "underVoteCount": 5795,
+   "overVoteCount": 15,
+   "contestGroupId": "01000000-3eb9-2098-dc2e-08df22f0f4d9",
+   "contestType": "Candidate",
+   "summaryResults": {
+    "ballotOptions": [
+     {
+      "id": "01000000-d8a2-bc7a-d3a9-08df1f30a361",
+      "nativeId": "1",
+      "name": [
+       {
+        "languageId": "en",
+        "text": "Wendy Anderson"
+       },
+       {
+        "languageId": "1",
+        "text": "Wendy Anderson"
+       }
+      ],
+      "voteCount": 24791,
+      "party": {
+       "id": "01000000-d8a2-bc7a-73bb-08df1f30a35a",
+       "name": [],
+       "abbreviation": "NON",
+       "standardName": null,
+       "color": "#FF9933",
+       "textColor": "#000000",
+       "showInPublicResultsFilters": null
+      },
+      "groupResults": [
+       {
+        "groupId": "01000000-d8a2-bc7a-3622-08df1f30a355",
+        "groupName": [
+         {
+          "languageId": "en",
+          "text": "Election Day"
+         },
+         {
+          "languageId": "1",
+          "text": "Día de Elección"
+         }
+        ],
+        "voteCount": 7386
+       },
+       {
+        "groupId": "01000000-d8a2-bc7a-cc6e-08df1f30a357",
+        "groupName": [
+         {
+          "languageId": "en",
+          "text": "Vote by Mail"
+         },
+         {
+          "languageId": "1",
+          "text": "Voto por Correo"
+         }
+        ],
+        "voteCount": 8298
+       },
+       {
+        "groupId": "01000000-d8a2-bc7a-8e35-08df1f30a358",
+        "groupName": [
+         {
+          "languageId": "en",
+          "text": "Early Voting"
+         },
+         {
+          "languageId": "1",
+          "text": "Votación Temprana"
+         }
+        ],
+        "voteCount": 9107
+       }
+      ],
+      "isWriteIn": false,
+      "isQualifiedWriteIn": false,
+      "isWinner": null
+     },
+     {
+      "id": "01000000-d8a2-bc7a-d40e-08df1f30a361",
+      "nativeId": "2",
+      "name": [
+       {
+        "languageId": "en",
+        "text": "Don Dempsey"
+       },
+       {
+        "languageId": "1",
+        "text": "Don Dempsey"
+       }
+      ],
+      "voteCount": 17065,
+      "party": {
+       "id": "01000000-d8a2-bc7a-73bb-08df1f30a35a",
+       "name": [],
+       "abbreviation": "NON",
+       "standardName": null,
+       "color": "#FF9933",
+       "textColor": "#000000",
+       "showInPublicResultsFilters": null
+      },
+      "groupResults": [
+       {
+        "groupId": "01000000-d8a2-bc7a-3622-08df1f30a355",
+        "groupName": [
+         {
+          "languageId": "en",
+          "text": "Election Day"
+         },
+         {
+          "languageId": "1",
+          "text": "Día de Elección"
+         }
+        ],
+        "voteCount": 6588
+       },
+       {
+        "groupId": "01000000-d8a2-bc7a-cc6e-08df1f30a357",
+        "groupName": [
+         {
+          "languageId": "en",
+          "text": "Vote by Mail"
+         },
+         {
+          "languageId": "1",
+          "text": "Voto por Correo"
+         }
+        ],
+        "voteCount": 4159
+       },
+       {
+        "groupId": "01000000-d8a2-bc7a-8e35-08df1f30a358",
+        "groupName": [
+         {
+          "languageId": "en",
+          "text": "Early Voting"
+         },
+         {
+          "languageId": "1",
+          "text": "Votación Temprana"
+         }
+        ],
+        "voteCount": 6318
+       }
+      ],
+      "isWriteIn": false,
+      "isQualifiedWriteIn": false,
+      "isWinner": null
+     }
+    ]
+   },
+   "rankedChoiceSummaryResults": null,
+   "hasBreakdownResults": true,
+   "crossCounties": [],
+   "isCloseRace": false,
+   "partyName": null
+  },
+  {
+   "id": "01000000-d8a2-bc7a-001b-08df1f30a362",
+   "parentId": null,
+   "parentJurisdictionName": "florida",
+   "publishPublicElectionId": "2026GeneralElection",
+   "relatedIds": null,
+   "name": [
+    {
+     "languageId": "en",
+     "text": "Mayor Deltona"
+    },
+    {
+     "languageId": "1",
+     "text": "Alcalde Deltona"
+    }
+   ],
+   "voteFor": [
+    {
+     "languageId": "en",
+     "text": "Vote for 1"
+    },
+    {
+     "languageId": "1",
+     "text": "Vote por Uno"
+    }
+   ],
+   "referendum": [],
+   "turnout": null,
+   "voteTotal": 30464,
+   "underVoteCount": 1973,
+   "overVoteCount": 8,
+   "contestGroupId": "01000000-3eb9-2098-3a36-08df22f11180",
+   "contestType": "Candidate",
+   "summaryResults": {
+    "ballotOptions": [
+     {
+      "id": "01000000-d8a2-bc7a-0034-08df1f30a362",
+      "nativeId": "1",
+      "name": [
+       {
+        "languageId": "en",
+        "text": "Maritza A. Vazquez"
+       },
+       {
+        "languageId": "1",
+        "text": "Maritza A. Vazquez"
+       }
+      ],
+      "voteCount": 18486,
+      "party": {
+       "id": "01000000-d8a2-bc7a-73bb-08df1f30a35a",
+       "name": [],
+       "abbreviation": "NON",
+       "standardName": null,
+       "color": "#FF9933",
+       "textColor": "#000000",
+       "showInPublicResultsFilters": null
+      },
+      "groupResults": [
+       {
+        "groupId": "01000000-d8a2-bc7a-3622-08df1f30a355",
+        "groupName": [
+         {
+          "languageId": "en",
+          "text": "Election Day"
+         },
+         {
+          "languageId": "1",
+          "text": "Día de Elección"
+         }
+        ],
+        "voteCount": 6381
+       },
+       {
+        "groupId": "01000000-d8a2-bc7a-cc6e-08df1f30a357",
+        "groupName": [
+         {
+          "languageId": "en",
+          "text": "Vote by Mail"
+         },
+         {
+          "languageId": "1",
+          "text": "Voto por Correo"
+         }
+        ],
+        "voteCount": 4470
+       },
+       {
+        "groupId": "01000000-d8a2-bc7a-8e35-08df1f30a358",
+        "groupName": [
+         {
+          "languageId": "en",
+          "text": "Early Voting"
+         },
+         {
+          "languageId": "1",
+          "text": "Votación Temprana"
+         }
+        ],
+        "voteCount": 7635
+       }
+      ],
+      "isWriteIn": false,
+      "isQualifiedWriteIn": false,
+      "isWinner": null
+     },
+     {
+      "id": "01000000-d8a2-bc7a-0061-08df1f30a362",
+      "nativeId": "2",
+      "name": [
+       {
+        "languageId": "en",
+        "text": "Jason M. Voelz"
+       },
+       {
+        "languageId": "1",
+        "text": "Jason M. Voelz"
+       }
+      ],
+      "voteCount": 11978,
+      "party": {
+       "id": "01000000-d8a2-bc7a-73bb-08df1f30a35a",
+       "name": [],
+       "abbreviation": "NON",
+       "standardName": null,
+       "color": "#FF9933",
+       "textColor": "#000000",
+       "showInPublicResultsFilters": null
+      },
+      "groupResults": [
+       {
+        "groupId": "01000000-d8a2-bc7a-3622-08df1f30a355",
+        "groupName": [
+         {
+          "languageId": "en",
+          "text": "Election Day"
+         },
+         {
+          "languageId": "1",
+          "text": "Día de Elección"
+         }
+        ],
+        "voteCount": 4618
+       },
+       {
+        "groupId": "01000000-d8a2-bc7a-cc6e-08df1f30a357",
+        "groupName": [
+         {
+          "languageId": "en",
+          "text": "Vote by Mail"
+         },
+         {
+          "languageId": "1",
+          "text": "Voto por Correo"
+         }
+        ],
+        "voteCount": 2562
+       },
+       {
+        "groupId": "01000000-d8a2-bc7a-8e35-08df1f30a358",
+        "groupName": [
+         {
+          "languageId": "en",
+          "text": "Early Voting"
+         },
+         {
+          "languageId": "1",
+          "text": "Votación Temprana"
+         }
+        ],
+        "voteCount": 4798
+       }
+      ],
+      "isWriteIn": false,
+      "isQualifiedWriteIn": false,
+      "isWinner": null
+     }
+    ]
+   },
+   "rankedChoiceSummaryResults": null,
+   "hasBreakdownResults": true,
+   "crossCounties": [],
+   "isCloseRace": false,
+   "partyName": null
+  },
+  {
+   "id": "01000000-d8a2-bc7a-1581-08df1f30a362",
+   "parentId": null,
+   "parentJurisdictionName": "florida",
+   "publishPublicElectionId": "2026GeneralElection",
+   "relatedIds": null,
+   "name": [
+    {
+     "languageId": "en",
+     "text": "Amendment No. 1 - Budget"
+    },
+    {
+     "languageId": "1",
+     "text": "Enmienda No. 1 - Presupuesto"
+    }
+   ],
+   "voteFor": [
+    {
+     "languageId": "en",
+     "text": "Vote for 1"
+    },
+    {
+     "languageId": "1",
+     "text": "Vote por Uno"
+    }
+   ],
+   "referendum": [],
+   "turnout": null,
+   "voteTotal": 221193,
+   "underVoteCount": 17154,
+   "overVoteCount": 96,
+   "contestGroupId": "01000000-3eb9-2098-c9f5-08df22f0ead7",
+   "contestType": "BallotMeasure",
+   "summaryResults": {
+    "ballotOptions": [
+     {
+      "id": "01000000-d8a2-bc7a-159b-08df1f30a362",
+      "nativeId": "1",
+      "name": [
+       {
+        "languageId": "en",
+        "text": "Yes"
+       },
+       {
+        "languageId": "1",
+        "text": "Sí"
+       }
+      ],
+      "voteCount": 93013,
+      "party": {
+       "id": "01000000-1486-0ea1-a1de-08df239d95d5",
+       "name": [
+        {
+         "languageId": "en",
+         "text": "Amendment"
+        },
+        {
+         "languageId": "1",
+         "text": "Amendment"
+        }
+       ],
+       "abbreviation": "?'s",
+       "standardName": null,
+       "color": "#ab22c9",
+       "textColor": "#000000",
+       "showInPublicResultsFilters": null
+      },
+      "groupResults": [
+       {
+        "groupId": "01000000-d8a2-bc7a-3622-08df1f30a355",
+        "groupName": [
+         {
+          "languageId": "en",
+          "text": "Election Day"
+         },
+         {
+          "languageId": "1",
+          "text": "Día de Elección"
+         }
+        ],
+        "voteCount": 32943
+       },
+       {
+        "groupId": "01000000-d8a2-bc7a-cc6e-08df1f30a357",
+        "groupName": [
+         {
+          "languageId": "en",
+          "text": "Vote by Mail"
+         },
+         {
+          "languageId": "1",
+          "text": "Voto por Correo"
+         }
+        ],
+        "voteCount": 24280
+       },
+       {
+        "groupId": "01000000-d8a2-bc7a-8e35-08df1f30a358",
+        "groupName": [
+         {
+          "languageId": "en",
+          "text": "Early Voting"
+         },
+         {
+          "languageId": "1",
+          "text": "Votación Temprana"
+         }
+        ],
+        "voteCount": 35790
+       }
+      ],
+      "isWriteIn": false,
+      "isQualifiedWriteIn": false,
+      "isWinner": null
+     },
+     {
+      "id": "01000000-d8a2-bc7a-16ad-08df1f30a362",
+      "nativeId": "2",
+      "name": [
+       {
+        "languageId": "en",
+        "text": "No"
+       },
+       {
+        "languageId": "1",
+        "text": "No"
+       }
+      ],
+      "voteCount": 128180,
+      "party": {
+       "id": "01000000-1486-0ea1-a1de-08df239d95d5",
+       "name": [
+        {
+         "languageId": "en",
+         "text": "Amendment"
+        },
+        {
+         "languageId": "1",
+         "text": "Amendment"
+        }
+       ],
+       "abbreviation": "?'s",
+       "standardName": null,
+       "color": "#ab22c9",
+       "textColor": "#000000",
+       "showInPublicResultsFilters": null
+      },
+      "groupResults": [
+       {
+        "groupId": "01000000-d8a2-bc7a-3622-08df1f30a355",
+        "groupName": [
+         {
+          "languageId": "en",
+          "text": "Election Day"
+         },
+         {
+          "languageId": "1",
+          "text": "Día de Elección"
+         }
+        ],
+        "voteCount": 40411
+       },
+       {
+        "groupId": "01000000-d8a2-bc7a-cc6e-08df1f30a357",
+        "groupName": [
+         {
+          "languageId": "en",
+          "text": "Vote by Mail"
+         },
+         {
+          "languageId": "1",
+          "text": "Voto por Correo"
+         }
+        ],
+        "voteCount": 35554
+       },
+       {
+        "groupId": "01000000-d8a2-bc7a-8e35-08df1f30a358",
+        "groupName": [
+         {
+          "languageId": "en",
+          "text": "Early Voting"
+         },
+         {
+          "languageId": "1",
+          "text": "Votación Temprana"
+         }
+        ],
+        "voteCount": 52215
+       }
+      ],
+      "isWriteIn": false,
+      "isQualifiedWriteIn": false,
+      "isWinner": null
+     }
+    ]
+   },
+   "rankedChoiceSummaryResults": null,
+   "hasBreakdownResults": true,
+   "crossCounties": [],
+   "isCloseRace": false,
+   "partyName": null
+  }
+ ],
+ "precincts": [],
+ "pollingPlaces": [],
+ "statistics": [],
+ "voterRegistration": [],
+ "voterTurnout": [],
+ "ballotItemWithBreakdown": null
+}
