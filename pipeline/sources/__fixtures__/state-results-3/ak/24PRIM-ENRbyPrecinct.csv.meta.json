@@ -1,0 +1,12 @@
+{
+  "url": "https://www.elections.alaska.gov/results/24PRIM/ENRbyPrecinct.csv",
+  "fetchedAt": "2026-12-14T17:55:00.000Z",
+  "sha256": "22261956a57b0e428b9944f18b14317cab51b305804fba00dc4e590b5a487305",
+  "contentType": "text/csv",
+  "originalSha256": "9f875d3af717ff8f29d9756e0e1db2483e8b7cbfbf1f2f66c6222d0622e6f153",
+  "transformations": [
+    "kept the header and, unchanged and in file order, every row of the contests House District 1, House District 6",
+    "(87 rows); the other contests' rows were dropped",
+    "wrote each line ending as LF in place of CRLF"
+  ]
+}

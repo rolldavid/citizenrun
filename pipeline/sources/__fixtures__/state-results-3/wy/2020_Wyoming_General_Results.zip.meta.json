@@ -1,0 +1,12 @@
+{
+  "url": "https://sos.wyo.gov/Elections/Docs/2020/Results/General/2020_Wyoming_General_Results.zip",
+  "fetchedAt": "2026-12-14T17:39:00.000Z",
+  "sha256": "15384ea4c7efb41326755ed5f8941f604aaa8ad38c6d161a06c4ca68621f40d4",
+  "contentType": "application/zip",
+  "originalSha256": "86ae3376d923f70e9eb24c2ac41822ad2b49628e883f5fbd2d133141b3259498",
+  "transformations": [
+    "rewrote the zip with one of its 52 workbooks, 2020_Niobrara_County_General_PbP.xlsx;",
+    "the workbook rewritten with its author and last editor names blanked in docProps/core.xml and the local folder path dropped from xl/workbook.xml;",
+    "its printer settings and calculation chain parts dropped; every cell unchanged"
+  ]
+}

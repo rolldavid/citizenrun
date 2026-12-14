@@ -1,0 +1,12 @@
+{
+  "url": "https://ct.elstats.civera.com/api/download_search.csv?search=%7B%22global%22%3A%7B%22events%22%3A%5B584%5D%7D%2C%22ballotQuestions%22%3A%7B%22text%22%3A%22%22%2C%22types%22%3A%5B%5D%2C%22number%22%3A%22%22%2C%22divisions%22%3A%5B%5D%7D%2C%22contests%22%3A%7B%22candidates%22%3A%5B%5D%2C%22divisions%22%3A%5B%5D%2C%22offices%22%3A%5B%5D%7D%2C%22specialElectionsOnly%22%3Afalse%2C%22voterStats%22%3Afalse%2C%22stages%22%3A%5B%5D%7D",
+  "fetchedAt": "2026-12-14T16:51:00.000Z",
+  "sha256": "1bafdd48c60be5c8f95d07501f47536052dd067e72ac72eea5cd389066ae95b4",
+  "contentType": "text/csv",
+  "originalSha256": "ab61f84adfa17ae7fff14178f0140038f9c7e0a9b159aeb54966b028b28348fb",
+  "transformations": [
+    "kept the header line and, unchanged and in file order, every line of contests 36710 (Board of Assessment Appeals, Bethel)",
+    "and 37454 (Board of Education, Milford - 01), and the lines of contest 36627 whose town is Ansonia or New Haven",
+    "(Board of Aldermen/women District 1, which the file carries for five cities); every other line was dropped"
+  ]
+}
