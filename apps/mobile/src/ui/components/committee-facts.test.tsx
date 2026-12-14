@@ -218,4 +218,35 @@ describe('CommitteeFacts', () => {
     expect(onPress).toHaveBeenCalledTimes(1);
     expect(within(root).queryByTestId(`${FACTS.itemTestID}-report-1`)).toBeNull();
   });
+
+  it('offline form is disabled', () => {
+    const offline = { label: 'Needs a connection', disabled: true } as const;
+    const root = draw({
+      ...FACTS,
+      facts: FACTS.facts.map((fact) =>
+        fact.report === null ? fact : { text: fact.text, report: offline },
+      ),
+    });
+    FACTS.facts.forEach((fact, index) => {
+      const control = within(root).queryByTestId(`${FACTS.itemTestID}-report-${String(index)}`);
+      // A fact that could not be reported still has no control.
+      if (fact.report === null) {
+        expect(control, String(index)).toBeNull();
+        return;
+      }
+      // Every other control keeps its id, says why it cannot be used, and takes no press.
+      expect(control?.getAttribute('role'), String(index)).toBe('button');
+      expect(control?.getAttribute('aria-disabled'), String(index)).toBe('true');
+      expect(control?.getAttribute('href') ?? null, String(index)).toBeNull();
+      expect(control?.textContent, String(index)).toBe(offline.label);
+      if (control !== null) {
+        fireEvent.click(control);
+      }
+    });
+    expect(within(root).queryByRole('link')).toBeNull();
+    // The sentences stay as they were sent.
+    for (const fact of FACTS.facts) {
+      expect(within(root).getByText(fact.text)).toBeDefined();
+    }
+  });
 });

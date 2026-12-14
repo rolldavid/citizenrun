@@ -5,6 +5,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { personSectionFixtures as sections } from '@/features/funding';
 import { loadPersonFunding } from '@/features/profile/components/funding-parts';
+import { loadPersonRecord } from '@/features/profile/components/record-parts';
 import * as fixtures from '@/features/profile/view-models/person.fixtures';
 import type { PersonReadyData, PersonViewModel } from '@/features/profile/view-models/person.types';
 import { renderWithProviders, setViewport } from '@/test/render';
@@ -473,6 +474,7 @@ describe('Funding on the person page', () => {
   // The block's code and words load on demand; loaded first, the page draws it on its first render.
   beforeAll(async () => {
     await loadPersonFunding();
+    await loadPersonRecord();
   });
 
   const SECTION_FIXTURES: Readonly<Record<string, PersonViewModel>> = sections;
@@ -494,7 +496,16 @@ describe('Funding on the person page', () => {
   }
 
   it('renders every fixture', () => {
-    expect(Object.keys(SECTION_FIXTURES)).toHaveLength(5);
+    expect(Object.keys(SECTION_FIXTURES)).toEqual([
+      'personSectionsOff',
+      'personFundingInline',
+      'personFundingEntry',
+      'personFundingDonate',
+      'personFundingNotCovered',
+      'personSectionsInline',
+      'personSectionsEntry',
+      'personRecordOnly',
+    ]);
     for (const viewport of [COMPACT, EXPANDED]) {
       setViewport(viewport[0], viewport[1]);
       for (const [name, vm] of Object.entries(SECTION_FIXTURES)) {
@@ -514,6 +525,12 @@ describe('Funding on the person page', () => {
         const inline = screen.queryAllByTestId('funding.section');
         const entry = screen.queryAllByTestId('person.funding-entry');
         expect(inline.length + entry.length, name).toBeLessThanOrEqual(1);
+        const record = screen.queryAllByTestId('record.section');
+        const recordEntry = screen.queryAllByTestId('person.record-entry');
+        expect(record.length + recordEntry.length, name).toBeLessThanOrEqual(1);
+        // Where one of the two is an entry row, so is the other: the page asks for help.
+        expect(record.length > 0 && entry.length > 0, name).toBe(false);
+        expect(inline.length > 0 && recordEntry.length > 0, name).toBe(false);
       }
     }
     setViewport(...COMPACT);
@@ -633,6 +650,175 @@ describe('Funding on the person page', () => {
       screen
         .getByTestId('person.funding-entry')
         .outerHTML.replaceAll('/c/morgan-sample/funding', '/c/carol-wynn/funding'),
+    ).toBe(first);
+  });
+});
+
+describe('The Record on the person page', () => {
+  // Funding's code and words load on demand; loaded first, the page draws both blocks at once.
+  beforeAll(async () => {
+    await loadPersonFunding();
+    await loadPersonRecord();
+  });
+
+  const ENTRY_TITLE = 'Record';
+  const ENTRY_SUBTITLE = 'Recorded votes, each with its source.';
+
+  /** True when `after` stands later on the page than `before`. */
+  function follows(before: Element, after: Element): boolean {
+    return (before.compareDocumentPosition(after) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
+  }
+
+  /** The last office the page lists. */
+  function lastSeat(): HTMLElement {
+    const seat = screen.getAllByTestId(/^person\.seat-/u).at(-1);
+    if (seat === undefined) {
+      throw new Error('the page lists no office');
+    }
+    return seat;
+  }
+
+  it('the Record stands before Funding, both after the offices held', () => {
+    setViewport(...COMPACT);
+    draw(sections.personSectionsInline);
+    const record = screen.getByTestId('record.section');
+    const funding = screen.getByTestId('funding.section');
+    expect(screen.getByTestId('person.screen').contains(record)).toBe(true);
+    expect(follows(lastSeat(), record)).toBe(true);
+    expect(follows(record, funding)).toBe(true);
+    // Each under its own level 2 heading, in that order.
+    expect(screen.getAllByRole('heading', { level: 2 }).map((each) => each.textContent)).toEqual([
+      'Carol Wynn',
+      'Offices held',
+      'Record',
+      'Funding',
+    ]);
+    expect(screen.queryByTestId('person.record-entry')).toBeNull();
+    expect(screen.queryByTestId('person.funding-entry')).toBeNull();
+    // The whole section, as its own screen draws it: the way to the method, a topic with its
+    // family's lines and its votes, and the fixed footers.
+    expect(screen.getByTestId('record.method-link')).toBeTruthy();
+    expect(screen.getByTestId('record.topic-0-family-0')).toBeTruthy();
+    expect(screen.getByTestId('record.topic-0-votes')).toBeTruthy();
+    expect(screen.getByTestId('record.footers')).toBeTruthy();
+    // A column of text at the page's left, no wider than a column of long-form text.
+    setViewport(...EXPANDED);
+    draw(sections.personSectionsInline);
+    expect(screen.getByTestId('record.section').style.maxWidth).toBe('640px');
+    setViewport(...COMPACT);
+  });
+
+  it('the two entry rows stand in for the sections where the page asks for help', () => {
+    setViewport(...COMPACT);
+    draw(sections.personSectionsEntry);
+    expect(dataOf(sections.personSectionsEntry).soliciting).toBe(true);
+    const record = screen.getByTestId('person.record-entry');
+    const funding = screen.getByTestId('person.funding-entry');
+    expect(follows(lastSeat(), record)).toBe(true);
+    expect(follows(record, funding)).toBe(true);
+    // The Record's row, with its fixed words, leads to the Record's own screen.
+    expect(within(record).getByText(ENTRY_TITLE)).toBeTruthy();
+    expect(within(record).getByText(ENTRY_SUBTITLE)).toBeTruthy();
+    expect(nameOf(record)).toBe(`${ENTRY_TITLE}. ${ENTRY_SUBTITLE}`);
+    expect(screen.getAllByRole('link')).toContain(record);
+    expect(record.getAttribute('href')).toBe('/c/carol-wynn/record');
+    expect(within(funding).getByText('Funding')).toBeTruthy();
+    expect(funding.getAttribute('href')).toBe('/c/carol-wynn/funding');
+    // Neither section, no count of votes and no amount anywhere on the page.
+    expect(screen.queryByTestId('record.section')).toBeNull();
+    expect(screen.queryByTestId('funding.section')).toBeNull();
+    expect(screen.queryAllByTestId(/^record\./u)).toEqual([]);
+    expect(screen.queryAllByTestId(/^funding\./u)).toEqual([]);
+    const page = screen.getByTestId('person.screen').textContent;
+    expect(page).not.toMatch(/\$\s?\d/u);
+    expect(page).not.toMatch(/\d+ (of \d+ )?(votes?|measures)/u);
+  });
+
+  it('the Record alone where Funding is off', () => {
+    setViewport(...COMPACT);
+    draw(sections.personRecordOnly);
+    expect(dataOf(sections.personRecordOnly).funding).toBeNull();
+    expect(screen.getByTestId('record.section')).toBeTruthy();
+    expect(screen.queryByTestId('funding.section')).toBeNull();
+    expect(screen.queryByTestId('person.funding-entry')).toBeNull();
+    expect(screen.queryAllByTestId(/^funding\./u)).toEqual([]);
+    expect(screen.getAllByRole('heading', { level: 2 }).map((each) => each.textContent)).toEqual([
+      'Carol Wynn',
+      'Offices held',
+      'Record',
+    ]);
+  });
+
+  it('switched off', () => {
+    setViewport(...COMPACT);
+    draw(sections.personSectionsOff);
+    expect(dataOf(sections.personSectionsOff).record).toBeNull();
+    expect(screen.queryByTestId('record.section')).toBeNull();
+    expect(screen.queryByTestId('person.record-entry')).toBeNull();
+    expect(screen.queryAllByTestId(/^record\./u)).toEqual([]);
+    expect(screen.getAllByRole('heading', { level: 2 }).map((each) => each.textContent)).toEqual([
+      'Carol Wynn',
+      'Offices held',
+    ]);
+    // A page whose Record is on with no section to draw keeps no room for one either.
+    const data = dataOf(sections.personRecordOnly);
+    draw({
+      status: 'ready',
+      refreshing: false,
+      stale: false,
+      data: { ...data, record: { href: '/c/carol-wynn/record', section: null } },
+    });
+    expect(screen.queryAllByTestId(/^record\./u)).toEqual([]);
+    expect(screen.queryByTestId('person.record-entry')).toBeNull();
+  });
+
+  it('the record block carries no data-nosnippet on the web', () => {
+    setViewport(...COMPACT);
+    // The Record is part of what a search engine may quote of the page (D-949): no part of the
+    // page marks it, or anything round it, as text to leave out.
+    for (const vm of [sections.personSectionsInline, sections.personRecordOnly]) {
+      draw(vm);
+      const page = screen.getByTestId('person.screen');
+      expect(page.querySelectorAll('[data-nosnippet]')).toHaveLength(0);
+      expect(screen.getByTestId('record.section').closest('[data-nosnippet]')).toBeNull();
+    }
+    draw(sections.personSectionsEntry);
+    expect(screen.getByTestId('person.record-entry').closest('[data-nosnippet]')).toBeNull();
+  });
+
+  it('the entry row is the same for everyone', () => {
+    setViewport(...COMPACT);
+    draw(sections.personSectionsEntry);
+    const first = screen.getByTestId('person.record-entry').outerHTML;
+    const data = dataOf(sections.personSectionsEntry);
+    // Another person, another party, another office: the row reads the same.
+    draw({
+      status: 'ready',
+      refreshing: false,
+      stale: false,
+      data: {
+        ...data,
+        person: {
+          ...data.person,
+          name: 'Morgan Sample',
+          party: 'republican',
+          record: { coverage: 'covered', countedVotes: 2, topicsWithCounts: 0 },
+        },
+        seats: data.seats.slice(0, 1),
+      },
+    });
+    expect(screen.getByTestId('person.record-entry').outerHTML).toBe(first);
+    // Only the address differs between two people.
+    draw({
+      status: 'ready',
+      refreshing: false,
+      stale: false,
+      data: { ...data, record: { href: '/c/morgan-sample/record', section: null } },
+    });
+    expect(
+      screen
+        .getByTestId('person.record-entry')
+        .outerHTML.replaceAll('/c/morgan-sample/record', '/c/carol-wynn/record'),
     ).toBe(first);
   });
 });

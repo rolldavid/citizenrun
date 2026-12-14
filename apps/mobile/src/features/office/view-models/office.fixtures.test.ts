@@ -60,6 +60,8 @@ describe('the office fixtures', () => {
         'officeEntrenched',
         'officeFundingPointers',
         'officePointersOff',
+        'officeRecordPointer',
+        'officeRecordPointerNoIssues',
         'officePosts',
         'officeReportSheet',
       ].sort(),
@@ -82,6 +84,22 @@ describe('the office fixtures', () => {
     expect(
       [...off.office.officeholders, ...off.office.candidates].map((each) => each.fundingPointer),
     ).toEqual([...off.office.officeholders, ...off.office.candidates].map(() => null));
+  });
+
+  it('only the incumbent carries a record pointer, above the same Funding pointer as the others', () => {
+    for (const [vm, issuesCounted] of [
+      [officeFixtures.officeRecordPointer, 3],
+      [officeFixtures.officeRecordPointerNoIssues, null],
+    ] as const) {
+      const { office } = dataOf(vm);
+      expect(office.officeholders.map((each) => each.recordPointer)).toEqual([
+        { countedVotes: 48, issuesCounted },
+      ]);
+      expect(office.candidates.map((each) => each.recordPointer)).toEqual([null, null]);
+      expect(
+        [...office.officeholders, ...office.candidates].map((each) => each.fundingPointer),
+      ).toEqual([{ cycle: 2026 }, { cycle: 2026 }, { cycle: 2026 }]);
+    }
   });
 
   it('the ready office carries every score with its inputs', () => {

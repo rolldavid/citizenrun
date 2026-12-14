@@ -4336,7 +4336,8 @@ function moneyCommands(): Command[] {
     {
       name: 'money-links',
       usage: MONEY_LINKS_USAGE,
-      needsFetcher: () => false,
+      // Leadership PAC sponsor proposals read the FEC API and Form 1 (PIPE-money-links).
+      needsFetcher: () => true,
       beforeEnv: (args) => moneyUsage(args, MONEY_LINKS_USAGE, []),
       run: (ctx) => moneyLinksCommand(ctx),
     },

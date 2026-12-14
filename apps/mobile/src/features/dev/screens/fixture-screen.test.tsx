@@ -18,6 +18,12 @@ import { correctionsFixtures, howWeCountFixtures } from '@/features/method';
 import { officeFixtures } from '@/features/office';
 import { createFixtures, postFixtures } from '@/features/post';
 import { ownProfileFixtures, personFixtures, userProfileFixtures } from '@/features/profile';
+import {
+  measureFixtures,
+  personRecordFixtures,
+  recordIssueFixtures,
+  recordSectionFixtures,
+} from '@/features/record';
 import { runPlanFixtures } from '@/features/run';
 import { safetyFixtures } from '@/features/safety';
 import {
@@ -327,6 +333,10 @@ describe('the registry', () => {
       'c-slug-funding': Object.keys(personFundingFixtures).sort(),
       'committees-id': Object.keys(committeeFixtures).sort(),
       'funding-section': Object.keys(fundingSectionFixtures).sort(),
+      'c-slug-record': Object.keys(personRecordFixtures).sort(),
+      'record-section': Object.keys(recordSectionFixtures).sort(),
+      'c-slug-record-issue': Object.keys(recordIssueFixtures).sort(),
+      'measures-slug': Object.keys(measureFixtures).sort(),
       create: Object.keys(createFixtures).sort(),
       'p-id': Object.keys(postFixtures).sort(),
       'u-handle': Object.keys(userProfileFixtures).sort(),

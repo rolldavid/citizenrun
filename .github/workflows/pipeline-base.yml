@@ -341,16 +341,53 @@ jobs:
       - run: pnpm run pipeline pay --state "$STATES" --fetch
 
   # The finance report deadlines of every state, with a conditional request of each statute and
-  # calendar page, then the campaign websites and their own donate and volunteer links.
-  finance-links:
+  # calendar page, then the campaign websites and their own donate and volunteer links. The plan
+  # writes the states of each stage; finance-links runs one job per state of either (D-1006).
+  finance-links-plan:
     if: vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '29 8 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'finance-links'))
     runs-on: ubuntu-24.04
     environment: staging
-    timeout-minutes: 360
+    timeout-minutes: 15
+    env:
+      DATA_BUCKET: ${{ vars.DATA_BUCKET }}
+      DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
+      DATA_REGION: ${{ vars.DATA_REGION }}
+      DATA_ACCESS_KEY_ID: ${{ secrets.DATA_ACCESS_KEY_ID }}
+      DATA_SECRET_ACCESS_KEY: ${{ secrets.DATA_SECRET_ACCESS_KEY }}
+      PIPELINE_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
+      PIPELINE_HOST_DAILY_CAP: '0'
+      STATES: ${{ inputs.states || 'all' }}
+    outputs:
+      states: ${{ steps.plan.outputs.states }}
+      finance: ${{ steps.plan.outputs.finance }}
+      links: ${{ steps.plan.outputs.links }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      # The matrix is the union of both stages' states; each step runs only for its own stage's.
+      - id: plan
+        run: |
+          pnpm run pipeline finance-reports --state "$STATES" --plan-out "$RUNNER_TEMP/finance.json"
+          pnpm run pipeline campaign-links --state "$STATES" --plan-out "$RUNNER_TEMP/links.json"
+          echo "finance=$(jq -c .states "$RUNNER_TEMP/finance.json")" >> "$GITHUB_OUTPUT"
+          echo "links=$(jq -c .states "$RUNNER_TEMP/links.json")" >> "$GITHUB_OUTPUT"
+          echo "states=$(jq -cn --slurpfile f "$RUNNER_TEMP/finance.json" --slurpfile l "$RUNNER_TEMP/links.json" '$f[0].states + $l[0].states | unique')" >> "$GITHUB_OUTPUT"
+
+  finance-links:
+    needs: finance-links-plan
+    if: vars.RAILWAY_STAGING_READY == 'true' && (github.event.schedule == '29 8 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'finance-links')) && needs.finance-links-plan.outputs.states != '[]'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 180
     container: mcr.microsoft.com/playwright:v1.65.1-noble
     defaults:
       run:
         shell: bash
+    strategy:
+      matrix:
+        state: ${{ fromJSON(needs.finance-links-plan.outputs.states) }}
+      max-parallel: 4
+      fail-fast: false
     env:
       DATA_BUCKET: ${{ vars.DATA_BUCKET }}
       DATA_ENDPOINT: ${{ vars.DATA_ENDPOINT }}
@@ -365,6 +402,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
-      - run: pnpm run pipeline finance-reports --state "$STATES"
-      - if: ${{ !cancelled() }}
-        run: pnpm run pipeline campaign-links --state "$STATES"
+      - if: ${{ contains(fromJSON(needs.finance-links-plan.outputs.finance), matrix.state) }}
+        run: pnpm run pipeline finance-reports --state "${{ matrix.state }}"
+      # The links step runs even when the reports step failed.
+      - if: ${{ !cancelled() && contains(fromJSON(needs.finance-links-plan.outputs.links), matrix.state) }}
+        run: pnpm run pipeline campaign-links --state "${{ matrix.state }}"

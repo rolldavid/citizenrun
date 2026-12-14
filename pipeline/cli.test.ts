@@ -335,6 +335,18 @@ describe('the command line', () => {
     expect(stub.runs()).toBe(0);
   });
 
+  it('money-links builds the fetcher, since sponsor proposals make requests', async () => {
+    let built = 0;
+    const { deps } = fixtureDeps({
+      makeFetcher: () => {
+        built += 1;
+        return Promise.resolve(null);
+      },
+    });
+    await main(['money-links', '--dry-run'], deps);
+    expect(built).toBe(1);
+  });
+
   it('--plan-out does not build the fetcher', async () => {
     const stub = stubStage(['NC']);
     const { deps } = fixtureDeps({

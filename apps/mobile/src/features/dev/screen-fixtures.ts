@@ -49,6 +49,16 @@ import {
   personFixtures,
   userProfileFixtures,
 } from '@/features/profile';
+import {
+  MeasureScreenView,
+  PersonRecordScreenView,
+  RecordIssueScreenView,
+  RecordSectionScreenView,
+  measureFixtures,
+  personRecordFixtures,
+  recordIssueFixtures,
+  recordSectionFixtures,
+} from '@/features/record';
 import { RunPlanScreenView, runPlanFixtures } from '@/features/run';
 import { safetyFixtures } from '@/features/safety';
 import {
@@ -275,7 +285,7 @@ export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
     active: null,
   }),
   // A pushed page too: the officeholder page keeps no navigation item lit on a direct load. Its
-  // own states, then its Funding block's, which the funding feature holds.
+  // own states, then its Record and Funding blocks', which the funding feature holds.
   'c-slug': defineScreen(
     PersonScreenView,
     { ...personFixtures, ...personSectionFixtures },
@@ -388,6 +398,25 @@ export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
   }),
   // The Funding section alone in a page-wide frame, so each of its states has a capture.
   'funding-section': defineScreen(FundingSectionScreenView, fundingSectionFixtures, {
+    mode: 'app',
+    active: null,
+  }),
+  // The person's Record: a pushed page, no navigation item lit.
+  'c-slug-record': defineScreen(PersonRecordScreenView, personRecordFixtures, {
+    mode: 'app',
+    active: null,
+  }),
+  // The Record section alone in a page-wide frame, so each of its states has a capture.
+  'record-section': defineScreen(RecordSectionScreenView, recordSectionFixtures, {
+    mode: 'app',
+    active: null,
+  }),
+  // One topic's votes and a measure's page: pushed pages, no navigation item lit.
+  'c-slug-record-issue': defineScreen(RecordIssueScreenView, recordIssueFixtures, {
+    mode: 'app',
+    active: null,
+  }),
+  'measures-slug': defineScreen(MeasureScreenView, measureFixtures, {
     mode: 'app',
     active: null,
   }),

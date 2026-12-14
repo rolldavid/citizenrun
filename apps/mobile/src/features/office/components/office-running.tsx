@@ -11,6 +11,7 @@ import { space } from '@/ui/tokens';
 
 import { ROWS } from './office-facts';
 import { OfficeFundingPointer } from './office-funding-pointer';
+import { OfficeRecordPointer } from './office-record-pointer';
 import type { OfficeBlockProps } from './office-sheets';
 import { OFFICE_TEST_IDS } from './office-test-ids';
 import { presentRunning } from './present-office';
@@ -72,6 +73,7 @@ export function OfficeRunning({
             return (
               <Fragment key={row.testID}>
                 <PersonRow {...row} />
+                <OfficeRecordPointer item={candidacy} slug={candidacy?.person.slug} t={t} />
                 <OfficeFundingPointer item={candidacy} slug={candidacy?.person.slug} t={t} />
               </Fragment>
             );

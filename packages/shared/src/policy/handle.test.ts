@@ -105,6 +105,7 @@ const EXPECTED_ROUTE_WORDS = [
   'committees',
   'corrections',
   'how_we_count',
+  'measures',
 ];
 const EXPECTED_ROLE_WORDS = [
   'administrator',

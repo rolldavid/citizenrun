@@ -157,6 +157,7 @@ export function PersonFundingScreen(props: {
   slug: string;
   focus: ItemFocus;
   cycle: number | null;
+  committees: readonly string[] | null;
 }): JSX.Element {
   const { t } = useFundingWords();
   const vm = usePersonFundingViewModel(props);

@@ -6,6 +6,22 @@ import { reportFlowStates } from '@/features/record';
 import { buildCommittee, committeeNotFound, isCommitteeId } from './committee.build';
 import { committeeDetail, SHARE_MENU_CLOSED } from './money-fixture-builders';
 
+// The record feature's index, which this reads through, also exports its screens.
+// react-native-safe-area-context 5.11.1 names its CommonJS build as `main`, which loads the phone's
+// React Native; the module build is the one that runs on the web.
+vi.mock('react-native-safe-area-context', () =>
+  vi.importActual('react-native-safe-area-context/lib/module/index.js'),
+);
+// react-native-svg 15.16.0 does the same; its module build is the one that runs on the web.
+vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
+// The module build looks an asset up through a module only the app's bundler provides; nothing here
+// draws an asset.
+vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
+  resolveAssetUri: (): never => {
+    throw new Error('a drawing of the app loads no asset');
+  },
+}));
+
 vi.mock('expo-constants', () => ({ default: { expoConfig: null } }));
 
 const noop = (): void => undefined;

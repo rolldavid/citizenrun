@@ -67,6 +67,22 @@ import * as listFixtures from '@/ui/components/list.fixtures';
 import * as meterInputsFixtures from '@/ui/components/meter-inputs.fixtures';
 import * as methodSectionFixtures from '@/ui/components/method-section.fixtures';
 import * as methodTableFixtures from '@/ui/components/method-table.fixtures';
+import * as familyLinesFixtures from '@/ui/components/family-lines.fixtures';
+import * as voteRowFixtures from '@/ui/components/vote-row.fixtures';
+import * as voteRowDetailFixtures from '@/ui/components/vote-row-detail.fixtures';
+import * as partyTalliesFixtures from '@/ui/components/party-tallies.fixtures';
+import * as largerBillsFixtures from '@/ui/components/larger-bills.fixtures';
+import * as ownWordsFixtures from '@/ui/components/own-words.fixtures';
+import * as replyBlockFixtures from '@/ui/components/reply-block.fixtures';
+import * as recordSectionFixtures from '@/ui/components/record-section.fixtures';
+import * as recordSummaryFixtures from '@/ui/components/record-summary.fixtures';
+import * as recordTopicFixtures from '@/ui/components/record-topic.fixtures';
+import * as compositionLineFixtures from '@/ui/components/composition-line.fixtures';
+import * as recordFootersFixtures from '@/ui/components/record-footers.fixtures';
+import * as recordCoverageFixtures from '@/ui/components/record-coverage.fixtures';
+import * as topicMoneyLineFixtures from '@/ui/components/topic-money-line.fixtures';
+import * as replyEditorFixtures from '@/ui/components/reply-editor.fixtures';
+import * as recordPointerFixtures from '@/ui/components/record-pointer.fixtures';
 import * as meterFixtures from '@/ui/components/meter.fixtures';
 import * as factTileFixtures from '@/ui/components/fact-tile.fixtures';
 import * as featuredCardFixtures from '@/ui/components/featured-card.fixtures';
@@ -461,6 +477,54 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
     states: Object.keys(methodSectionFixtures.STATES),
   },
   { id: 'C-MethodTable', slug: 'method-table', states: Object.keys(methodTableFixtures.STATES) },
+  { id: 'C-FamilyLines', slug: 'family-lines', states: Object.keys(familyLinesFixtures.STATES) },
+  { id: 'C-VoteRow', slug: 'vote-row', states: Object.keys(voteRowFixtures.STATES) },
+  {
+    id: 'C-VoteRowDetail',
+    slug: 'vote-row-detail',
+    states: Object.keys(voteRowDetailFixtures.STATES),
+  },
+  { id: 'C-PartyTallies', slug: 'party-tallies', states: Object.keys(partyTalliesFixtures.STATES) },
+  { id: 'C-LargerBills', slug: 'larger-bills', states: Object.keys(largerBillsFixtures.STATES) },
+  { id: 'C-OwnWords', slug: 'own-words', states: Object.keys(ownWordsFixtures.STATES) },
+  { id: 'C-ReplyBlock', slug: 'reply-block', states: Object.keys(replyBlockFixtures.STATES) },
+  {
+    id: 'C-RecordSection',
+    slug: 'record-section',
+    states: Object.keys(recordSectionFixtures.STATES),
+  },
+  {
+    id: 'C-RecordSummary',
+    slug: 'record-summary',
+    states: Object.keys(recordSummaryFixtures.STATES),
+  },
+  { id: 'C-RecordTopic', slug: 'record-topic', states: Object.keys(recordTopicFixtures.STATES) },
+  {
+    id: 'C-CompositionLine',
+    slug: 'composition-line',
+    states: Object.keys(compositionLineFixtures.STATES),
+  },
+  {
+    id: 'C-RecordFooters',
+    slug: 'record-footers',
+    states: Object.keys(recordFootersFixtures.STATES),
+  },
+  {
+    id: 'C-RecordCoverage',
+    slug: 'record-coverage',
+    states: Object.keys(recordCoverageFixtures.STATES),
+  },
+  {
+    id: 'C-TopicMoneyLine',
+    slug: 'topic-money-line',
+    states: Object.keys(topicMoneyLineFixtures.STATES),
+  },
+  { id: 'C-ReplyEditor', slug: 'reply-editor', states: Object.keys(replyEditorFixtures.STATES) },
+  {
+    id: 'C-RecordPointer',
+    slug: 'record-pointer',
+    states: Object.keys(recordPointerFixtures.STATES),
+  },
 ];
 
 /** The civic components, in the order of the design system, and the still of the mini map after them. */
@@ -730,6 +794,22 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-LabelChangeRow',
       'C-MethodSection',
       'C-MethodTable',
+      'C-FamilyLines',
+      'C-VoteRow',
+      'C-VoteRowDetail',
+      'C-PartyTallies',
+      'C-LargerBills',
+      'C-OwnWords',
+      'C-ReplyBlock',
+      'C-RecordSection',
+      'C-RecordSummary',
+      'C-RecordTopic',
+      'C-CompositionLine',
+      'C-RecordFooters',
+      'C-RecordCoverage',
+      'C-TopicMoneyLine',
+      'C-ReplyEditor',
+      'C-RecordPointer',
     ]);
     expect(COMPONENTS.map((component) => component.id)).toEqual(sectionHeadings());
     // The gallery's own heading is the page's, and the page has one main landmark of its own, which

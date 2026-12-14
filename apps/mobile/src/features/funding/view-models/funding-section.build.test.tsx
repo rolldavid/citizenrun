@@ -2,7 +2,14 @@ import type { PersonMoney } from '@citizenrun/shared';
 import { line } from '@citizenrun/shared/record';
 import { describe, expect, it, vi } from 'vitest';
 
-import { allKey, initialCycle, locateRow, toShowAllStatus } from './funding-section.build';
+import {
+  allKey,
+  initialCycle,
+  locateRow,
+  parseCommitteesParam,
+  toShowAllStatus,
+  toTopicRowsStatus,
+} from './funding-section.build';
 import {
   COMMITTEE_A,
   COMMITTEE_B,
@@ -13,6 +20,22 @@ import {
   personMoney,
   spendingRow,
 } from './money-fixture-builders';
+
+// The record feature's index, which this reads through, also exports its screens.
+// react-native-safe-area-context 5.11.1 names its CommonJS build as `main`, which loads the phone's
+// React Native; the module build is the one that runs on the web.
+vi.mock('react-native-safe-area-context', () =>
+  vi.importActual('react-native-safe-area-context/lib/module/index.js'),
+);
+// react-native-svg 15.16.0 does the same; its module build is the one that runs on the web.
+vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
+// The module build looks an asset up through a module only the app's bundler provides; nothing here
+// draws an asset.
+vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
+  resolveAssetUri: (): never => {
+    throw new Error('a drawing of the app loads no asset');
+  },
+}));
 
 vi.mock('expo-constants', () => ({ default: { expoConfig: null } }));
 
@@ -188,5 +211,47 @@ describe('toShowAllStatus', () => {
     expect(toShowAllStatus({ ...idle, isFetchingNextPage: true, hasNextPage: false })).toBe(
       'loadingMore',
     );
+  });
+});
+
+describe('parseCommitteesParam', () => {
+  it('keeps fec keys in the order given', () => {
+    expect(parseCommitteesParam('fec:C00000001,fec:C00000002')).toEqual([
+      'fec:C00000001',
+      'fec:C00000002',
+    ]);
+    expect(parseCommitteesParam(' fec:C00000002 , fec:C00000001 ')).toEqual([
+      'fec:C00000002',
+      'fec:C00000001',
+    ]);
+  });
+
+  it('drops other keys and repeats', () => {
+    expect(
+      parseCommitteesParam('fec:X1,fec:C00000001,org:fixture,fec:C00000001,fec:C000000012'),
+    ).toEqual(['fec:C00000001']);
+  });
+
+  it('keeps the first 20 of 25', () => {
+    const keys = Array.from({ length: 25 }, (_each, n) => `fec:C${String(n).padStart(8, '0')}`);
+    expect(parseCommitteesParam(keys.join(','))).toEqual(keys.slice(0, 20));
+  });
+
+  it('gives null when none is left', () => {
+    expect(parseCommitteesParam('')).toBeNull();
+    expect(parseCommitteesParam(undefined)).toBeNull();
+    expect(parseCommitteesParam('fec:X1,org:fixture')).toBeNull();
+  });
+});
+
+describe('toTopicRowsStatus', () => {
+  const idle = { isPending: false, isFetching: false, isError: false, isFetchNextPageError: false };
+
+  it('reads each state', () => {
+    expect(toTopicRowsStatus({ ...idle, isPending: true })).toBe('loading');
+    expect(toTopicRowsStatus({ ...idle, isFetching: true })).toBe('loading');
+    expect(toTopicRowsStatus({ ...idle, isError: true })).toBe('failed');
+    expect(toTopicRowsStatus({ ...idle, isFetchNextPageError: true })).toBe('failed');
+    expect(toTopicRowsStatus(idle)).toBe('ready');
   });
 });

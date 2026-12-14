@@ -9,6 +9,7 @@ export { showsSolicitingControl } from './view-models/soliciting';
 /** SCR-c-slug's own states; its Funding block's are the funding feature's `personSectionFixtures`. */
 export * as personFixtures from './view-models/person.fixtures';
 export { loadPersonFunding } from './components/funding-parts';
+export { loadPersonRecord } from './components/record-parts';
 export { OwnProfileScreen, OwnProfileScreenView } from './screens/own-profile-screen';
 export { useOwnProfileViewModel } from './view-models/use-own-profile-view-model';
 export type {
