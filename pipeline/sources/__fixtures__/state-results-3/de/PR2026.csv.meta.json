@@ -1,0 +1,12 @@
+{
+  "url": "https://elections.delaware.gov/reports/PR2026.csv",
+  "fetchedAt": "2026-12-14T17:30:00.000Z",
+  "sha256": "168f81052ebdfe1281a95bd5e8d8e1d74261827a42828436d0480475b7396ed7",
+  "contentType": "text/csv",
+  "originalSha256": "2873d3381dc2fc2736e119fe6db07fa186324dd47f908e3af0bd986741387998",
+  "transformations": [
+    "kept the header line and, unchanged and in file order, lines 2 to 6 (2026 primary, State Representative 32 and 3),",
+    "line 150 (2024 general, Wilmington mayor), lines 232 and 233 (2024 primary, Wilmington mayor) and lines 295, 300, 305",
+    "and 310 (Red Clay Consolidated school board election of 2023-05-09); every other line was dropped"
+  ]
+}

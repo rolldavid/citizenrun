@@ -1,0 +1,14 @@
+{
+  "url": "https://elections.delaware.gov/elections/election_archive.html",
+  "fetchedAt": "2026-12-14T15:55:00.000Z",
+  "sha256": "8d9ae8e35f9eb33ea52ee0b152ab1b8e694ce6f28b341cb7c06d7321fa469818",
+  "contentType": "text/html",
+  "originalSha256": "4698be1200cbb99b31b2c7f9eb88333312b34e60a3c919067664317cd3081530",
+  "transformations": [
+    "kept the title and, in page order, every table row whose election date falls in 2018 or later, in one bare table;",
+    "every other element of the page was dropped",
+    "removed from those rows each link to another host (dashboard links, some through a mail-protection redirect",
+    "that carried a staff address); the rows are otherwise unchanged",
+    "wrote each line ending as LF in place of CRLF"
+  ]
+}
