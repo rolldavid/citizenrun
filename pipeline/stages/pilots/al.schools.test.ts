@@ -1,7 +1,8 @@
 // Alabama's school and education boards fragment (D-950, D-951): checked alone and expanded over
-// saved units of Baldwin, Bibb and Cullman counties with the family's rules part. Every expected
-// value below is written by hand from the fragment, the saved units and the cited sections, never
-// computed by the code under test. Only this family's offices are asserted on.
+// saved units of Baldwin, Bibb and Cullman counties and the state residential school with the
+// family's rules part. Every expected value below is written by hand from the fragment, the saved
+// units and the cited sections, never computed by the code under test. Only this family's offices
+// are asserted on.
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -45,6 +46,7 @@ const GULF_SHORES = 'census:250371'; // Gulf Shores City School District (01003)
 const BIBB = 'census:209947'; // Bibb County School District (01007)
 const CULLMAN = 'census:115625'; // Cullman County School District (01043)
 const CULLMAN_CITY = 'census:201053'; // Cullman City School District (01043)
+const CYBER_SCHOOL = 'census:251544'; // Alabama School of Cyber Technology and Engineering (no county)
 
 let fragment: FragmentTemplate;
 let units: PilotUnits;
@@ -168,11 +170,20 @@ describe('AL school and education boards', () => {
   it('the fragment template stubs only the sections this family does not write', () => {
     expect(fragment.stubbed).not.toContain('government_types:school-district');
     const types = fragment.template.government_types.filter((t) => t.kind === 'school_district');
-    // One type for every county and city system (16-8-1): elected, so a unit no entry covers takes
-    // PIPE-expand step 3's placeholder and no active unit is left uncovered.
+    // The listing's one secondary-only unit first, appointed (16-26D-4); then one type for every
+    // county and city system (16-8-1): elected, so a unit no entry covers takes PIPE-expand step 3's
+    // placeholder and no active unit is left uncovered.
     expect(types.map((t) => [t.key, t.elected.value, t.school_levels, t.unit_type_codes])).toEqual([
+      ['state-residential-school', false, ['02 - SECONDARY ONLY'], null],
       ['school-district', true, null, null],
     ]);
+  });
+
+  it('the state residential school, whose board is appointed, gets no office', () => {
+    // Its trustees sit ex officio or are appointed by the Governor (16-26D-4): `elected: false`
+    // creates no office and no placeholder (PIPE-expand step 3).
+    expect(units.jurisdictions.map((j) => j.source_key)).toContain(CYBER_SCHOOL);
+    expect(officesOf(run, CYBER_SCHOOL)).toEqual([]);
   });
 
   it('expands every government type', () => {

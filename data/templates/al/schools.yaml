@@ -11,6 +11,18 @@ government_types:
   # its seats are written where a local law was read and placed per unit otherwise. City boards
   # are chosen by the city council unless a local law provides otherwise: no entry, so each city
   # system takes PIPE-expand step 3's placeholder (no schedule, no election).
+  # The listing's one secondary-only unit is the state's residential cyber technology and
+  # engineering school, whose board of trustees is ex officio and appointed (16-26D-4): no office.
+  - key: 'state-residential-school'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels: ['02 - SECONDARY ONLY']
+    elected:
+      value: false
+      source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=16-26D-4'
+      quote: 'Eight members to be appointed by the Governor, one member from each congressional district and one member appointed at large, who shall be a resident of Madison County.'
+      citation: 'Code of Ala. 1975, § 16-26D-4(a)(12)'
+    offices: []
   - key: 'school-district'
     kind: 'school_district'
     unit_type_codes: null
