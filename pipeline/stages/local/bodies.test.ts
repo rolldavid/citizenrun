@@ -1,0 +1,492 @@
+// Body page facts: seat placement, the stated facts with their proof, the body page and contact
+// page links, and the two loaders, over the made-up pages of each parser family.
+import { describe, expect, it } from 'vitest';
+import {
+  BODY_FIXTURES,
+  bodyFixtureHtml,
+} from '../../crawlers/parsers/bodies/__fixtures__/zz-bodies.ts';
+import type { BodyFixture } from '../../crawlers/parsers/bodies/__fixtures__/zz-bodies.ts';
+import type { GoverningBodyEntry, GoverningBodyRow } from '../../crawl/registry-schema.ts';
+import { cacheRaw, harness } from '../../crawlers/discover.fixtures.ts';
+import { writePageIndex } from '../../crawlers/page-index.ts';
+import type { PageIndexRow } from '../../extract/stage6-files.ts';
+import { FactSchema } from '../../lib/facts.ts';
+import type { Fact } from '../../lib/facts.ts';
+import { writeStageOutput } from '../../testing/filings.ts';
+import {
+  BodyMemberRowSchema,
+  ListedMemberRowSchema,
+  bodyFacts,
+  bodyOfficeOf,
+  linkProof,
+  loadStateBodies,
+  payKindOf,
+  placeMember,
+  readBodyPages,
+} from './bodies.ts';
+import type { BodyOffice, StoredBodyPage } from './bodies.ts';
+
+const TODAY = '2026-12-14';
+const CHECKED = '2026-12-13T06:00:00.000Z';
+const TERMS = { url: null, read_on: '2026-12-01', decision: 'no_terms_found' } as const;
+
+const TOWN = 'census:990101';
+const COUNTY = 'census:990102';
+const WATER = 'census:990103';
+const CITY = 'census:990104';
+const SCHOOLS = 'census:990105';
+
+function office(
+  slug: string,
+  unit: string,
+  type: string,
+  title: string,
+  seats = 1,
+  districtKey = `fixture:${slug}`,
+): BodyOffice {
+  return bodyOfficeOf({
+    slug,
+    jurisdiction_key: unit,
+    office_type_id: type,
+    seats,
+    title,
+    district_key: districtKey,
+  });
+}
+
+const OFFICES: readonly BodyOffice[] = [
+  office('zz-town-council', TOWN, 'city-council', 'Fixture Town City Council', 5),
+  office('zz-town-mayor', TOWN, 'mayor', 'Fixture Town Mayor'),
+  ...[1, 2, 3].map((n) =>
+    office(
+      `zz-county-commission-${String(n)}`,
+      COUNTY,
+      'county-commission',
+      `Fixture County Commission District ${String(n)}`,
+    ),
+  ),
+  ...[1, 2, 3].map((n) =>
+    office(
+      `zz-water-board-${String(n)}`,
+      WATER,
+      'water-district-board',
+      `Fixture Valley Water District Director Division ${String(n)}`,
+    ),
+  ),
+  ...[1, 2, 3, 4].map((n) =>
+    office(
+      `zz-city-council-${String(n)}`,
+      CITY,
+      'city-council',
+      `Fixture City Council District ${String(n)}`,
+    ),
+  ),
+];
+
+const TOWN_SITE = 'https://www.fixturetown.example.gov/';
+const TOWN_HOME = BODY_FIXTURES.civicplusWidget.url;
+const TOWN_CONTACT = 'https://www.fixturetown.example.gov/150/Contact-the-Council';
+const TOWN_PAY = 'https://www.fixturetown.example.gov/160/Council-Pay';
+
+function body(
+  unit: string,
+  types: readonly string[],
+  name: string,
+  site: string,
+  pages: readonly { url: string; role: GoverningBodyRow['pages'][number]['role'] }[],
+): GoverningBodyRow {
+  return {
+    unit_key: unit,
+    office_type_ids: [...types],
+    name,
+    site,
+    platform: 'other',
+    pages: pages.map((p) => ({ ...p, page_kind: p.role === 'members' ? 'roster' : 'site' })),
+    found_via: 'unit_website',
+    read_on: '2026-12-01',
+    terms: TERMS,
+  };
+}
+
+const TOWN_BODY = body(TOWN, ['city-council'], 'City Council', TOWN_SITE, [
+  { url: TOWN_HOME, role: 'home' },
+  { url: TOWN_PAY, role: 'compensation' },
+  { url: TOWN_CONTACT, role: 'contact' },
+]);
+const COUNTY_BODY = body(
+  COUNTY,
+  ['county-commission'],
+  'Board of Commissioners',
+  'https://www.fixturecounty.example.gov/',
+  [{ url: BODY_FIXTURES.civicplusDirectory.url, role: 'members' }],
+);
+const WATER_BODY = body(
+  WATER,
+  ['water-district-board'],
+  'Board of Directors',
+  'https://www.fixturevalleywater.example.org/',
+  [{ url: BODY_FIXTURES.table.url, role: 'members' }],
+);
+const CITY_BODY = body(
+  CITY,
+  ['city-council'],
+  'City Council',
+  'https://www.fixturecity.example.gov/',
+  [{ url: BODY_FIXTURES.legistar.url, role: 'members' }],
+);
+const SCHOOL_BODY = body(
+  SCHOOLS,
+  ['school-board'],
+  'Board of Education',
+  'https://www.fixtureschools.example.org/',
+  [{ url: BODY_FIXTURES.finalsite.url, role: 'members' }],
+);
+
+function stored(url: string, html: string): StoredBodyPage {
+  return { url, html, checkedAt: CHECKED };
+}
+
+function fixturePage(name: BodyFixture): StoredBodyPage {
+  return stored(BODY_FIXTURES[name].url, bodyFixtureHtml(name));
+}
+
+const TOWN_CONTACT_HTML =
+  '<!doctype html><html><head><title>Contact the Council</title></head><body><main><h1>Contact the Council</h1><p><a href="/140/City-Council">Fixture Town City Council</a></p><p>Write to the council at Town Hall.</p></main></body></html>';
+/** A compensation page whose pay no sentence reader can state: stage 6 extracts it. */
+const TOWN_PAY_HTML =
+  '<!doctype html><html><head><title>Council Pay</title></head><body><main><h1>Council Pay</h1><table><tr><th>Office</th><th>Monthly</th></tr><tr><td>Council Member</td><td>$600</td></tr></table></main></body></html>';
+
+const PAGES = new Map<string, StoredBodyPage>(
+  [
+    fixturePage('civicplusWidget'),
+    fixturePage('civicplusDirectory'),
+    fixturePage('table'),
+    fixturePage('legistar'),
+    fixturePage('finalsite'),
+    stored(TOWN_CONTACT, TOWN_CONTACT_HTML),
+    stored(TOWN_PAY, TOWN_PAY_HTML),
+  ].map((page) => [page.url, page]),
+);
+
+function factsOf(facts: readonly Fact[], key: string) {
+  return Object.fromEntries(
+    facts.filter((f) => f.key === key).map((f) => [f.field, f.value] as const),
+  );
+}
+
+describe('body facts', () => {
+  const out = bodyFacts({
+    bodies: [TOWN_BODY, COUNTY_BODY, WATER_BODY, CITY_BODY, SCHOOL_BODY],
+    offices: OFFICES,
+    pages: PAGES,
+    today: TODAY,
+  });
+
+  it('places an at-large body’s members on its one office and the mayor on the mayor’s office', () => {
+    expect(
+      out.members
+        .filter((m) => m.unit_key === TOWN)
+        .map((m) => [m.office_key, m.name, m.seat_label, m.term_end]),
+    ).toEqual([
+      ['zz-town-council', 'Jordan Pike', null, '2027-12'],
+      ['zz-town-council', 'Logan Reese', null, null],
+      ['zz-town-mayor', 'Harper Lune', null, null],
+    ]);
+    // Kendall Ashby's term ended in December 2025.
+    expect(out.members.some((m) => m.name === 'Kendall Ashby')).toBe(false);
+    expect(out.counts['members_not_current']).toBe(2);
+    const pike = out.members.find((m) => m.name === 'Jordan Pike');
+    expect(pike).toMatchObject({
+      first_name: 'Jordan',
+      last_name: 'Pike',
+      member_page: 'https://www.fixturetown.example.gov/Directory.aspx?EID=32',
+      source_url: TOWN_HOME,
+      quote: 'Jordan Pike Council Member',
+      term_quote: 'Jordan Pike Council Member Term expires December 2027',
+      checked_at: CHECKED,
+    });
+  });
+
+  it('places a by-district member by the seat label the page states, with the term as written', () => {
+    expect(
+      out.members
+        .filter((m) => m.unit_key === CITY)
+        .map((m) => [m.office_key, m.name, m.seat_label, m.since, m.term_end]),
+    ).toEqual([
+      ['zz-city-council-1', 'Avery Quill', 'District 1', '2023-01-03', '2027-01-05'],
+      ['zz-city-council-2', 'Blake Marrow', 'District 2', '2025-01-02', '2029-01-04'],
+      ['zz-city-council-3', 'Dana Okafor-Reyes', 'District 3', '2023-01-03', '2027-01-05'],
+    ]);
+    expect(
+      out.members.filter((m) => m.unit_key === COUNTY).map((m) => [m.office_key, m.name]),
+    ).toEqual([
+      ['zz-county-commission-1', 'Casey Thornbury'],
+      ['zz-county-commission-2', 'Morgan Lindqvist'],
+      ['zz-county-commission-3', 'Quinn Harrow'],
+    ]);
+  });
+
+  it('lists, and never places, a member with no seat label on a by-district body', () => {
+    expect(out.members.filter((m) => m.unit_key === WATER).map((m) => m.name)).toEqual([
+      'Sloane Brandt',
+      'Wren Halvorsen',
+      'Ellis Nakamura',
+    ]);
+    expect(out.listed.filter((m) => m.unit_key === WATER)).toEqual([
+      {
+        unit_key: WATER,
+        name: 'Marlowe Fitch',
+        title: 'Director',
+        seat_label: null,
+        reason: 'seat_unknown',
+        source_url: BODY_FIXTURES.table.url,
+        checked_at: CHECKED,
+      },
+    ]);
+  });
+
+  it('lists the members of a body whose unit has no office of its type yet', () => {
+    expect(out.listed.filter((m) => m.unit_key === SCHOOLS).map((m) => [m.name, m.reason])).toEqual(
+      [
+        ['Morgan Ellery', 'no_office'],
+        ['Reese Calloway', 'no_office'],
+        ['Tatum Greer', 'no_office'],
+      ],
+    );
+    expect(out.counts['bodies_no_offices']).toBe(1);
+    expect(out.facts.some((f) => f.key.startsWith('zz-school'))).toBe(false);
+  });
+
+  it('writes the stated facts on the body’s offices with the page, quote and checked_at', () => {
+    expect(factsOf(out.facts, 'zz-town-council')).toEqual({
+      meeting_times: ['evenings'],
+      pay_amount_cents: 60000,
+      pay_period: 'month',
+      pay_change_note:
+        'Effective January 1, 2099, council member pay will increase to $650 per month.',
+      benefits: [],
+      body_page_url: TOWN_HOME,
+      contact_url: TOWN_CONTACT,
+    });
+    expect(factsOf(out.facts, 'zz-town-mayor')).toEqual({
+      pay_amount_cents: 90000,
+      pay_period: 'month',
+    });
+    expect(factsOf(out.facts, 'zz-county-commission-2')).toEqual({
+      meeting_times: ['daytime'],
+      pay_amount_cents: 3850000,
+      pay_period: 'year',
+      pay_annual_cents: 3850000,
+      pay_kind: 'salary',
+      body_page_url: BODY_FIXTURES.civicplusDirectory.url,
+    });
+    expect(factsOf(out.facts, 'zz-water-board-1')).toMatchObject({
+      meeting_times: ['daytime'],
+      hours_per_week: 10,
+    });
+    const pay = out.facts.find(
+      (f) => f.key === 'zz-town-council' && f.field === 'pay_amount_cents',
+    );
+    expect(pay?.evidence).toEqual({
+      kind: 'page',
+      value: 60000,
+      source_url: TOWN_HOME,
+      quote: 'Council members receive $600 per month',
+      rule_citation: null,
+      checked_at: CHECKED,
+    });
+    for (const fact of out.facts) expect(FactSchema.parse(fact)).toEqual(fact);
+    for (const row of out.members) expect(BodyMemberRowSchema.parse(row)).toEqual(row);
+    for (const row of out.listed) expect(ListedMemberRowSchema.parse(row)).toEqual(row);
+  });
+
+  it('proves the body page and the contact page by the link text of the page that links to them', () => {
+    const home = out.facts.find((f) => f.key === 'zz-town-council' && f.field === 'body_page_url');
+    expect(home?.evidence).toMatchObject({
+      source_url: TOWN_CONTACT,
+      quote: 'Fixture Town City Council',
+    });
+    const contact = out.facts.find((f) => f.key === 'zz-town-council' && f.field === 'contact_url');
+    expect(contact?.evidence).toMatchObject({
+      source_url: TOWN_HOME,
+      quote: 'Contact the City Council',
+    });
+    // No page links to the county board's members page: its own heading is the quote.
+    const county = out.facts.find(
+      (f) => f.key === 'zz-county-commission-1' && f.field === 'body_page_url',
+    );
+    expect(county?.evidence).toMatchObject({
+      source_url: BODY_FIXTURES.civicplusDirectory.url,
+      quote: 'Board of Commissioners',
+    });
+    expect(out.counts['body_page_url_heading_quote']).toBe(3);
+  });
+
+  it('lists the registered pages code did not read, for stage 6 to extract', () => {
+    expect(out.unread).toEqual([TOWN_PAY, TOWN_CONTACT]);
+  });
+
+  it('never writes contact data', () => {
+    const text = JSON.stringify(out);
+    expect(text).not.toMatch(/@|555-01|\(555\)|mailto/);
+  });
+});
+
+describe('seat placement', () => {
+  const byDistrict = [1, 2].map((n) =>
+    office(`zz-d${String(n)}`, CITY, 'city-council', `Fixture City Council Ward ${String(n)}`),
+  );
+  const atLarge = office(
+    'zz-al',
+    CITY,
+    'city-council',
+    'Fixture City Council At Large',
+    2,
+    `parent_fallback:${CITY}:all`,
+  );
+  const mayor = office('zz-mayor', CITY, 'mayor', 'Fixture City Mayor');
+
+  it.each([
+    [{ role: 'member', seat: 'Ward 2' }, [...byDistrict], { slug: 'zz-d2', seat: 'Ward 2' }],
+    [
+      { role: 'member', seat: 'District 2' },
+      [...byDistrict],
+      { slug: 'zz-d2', seat: 'District 2' },
+    ],
+    [{ role: 'member', seat: 'Ward 3' }, [...byDistrict], { listed: 'seat_unknown' }],
+    [{ role: 'member', seat: null }, [...byDistrict], { listed: 'seat_unknown' }],
+    [
+      { role: 'member', seat: 'At Large' },
+      [...byDistrict, atLarge],
+      { slug: 'zz-al', seat: 'At Large' },
+    ],
+    [{ role: 'member', seat: null }, [atLarge], { slug: 'zz-al', seat: null }],
+    [{ role: 'member', seat: null }, [], { listed: 'no_office' }],
+    [{ role: 'mayor', seat: null }, [...byDistrict], { slug: 'zz-mayor', seat: null }],
+    [{ role: 'executive', seat: null }, [...byDistrict], { listed: 'no_office' }],
+  ] as const)('%o on %#', (member, offices, placement) => {
+    expect(placeMember(member, offices, [...offices, mayor])).toEqual(placement);
+  });
+
+  it('lists every member placed on an office beyond its seats', () => {
+    const page = stored(
+      'https://www.fixturecity.example.gov/council',
+      '<main><table><tr><th>Name</th><th>Seat</th></tr><tr><td>Avery Quill</td><td>Ward 1</td></tr><tr><td>Blake Marrow</td><td>Ward 1</td></tr></table></main>',
+    );
+    const out = bodyFacts({
+      bodies: [
+        body(CITY, ['city-council'], 'City Council', 'https://www.fixturecity.example.gov/', [
+          { url: page.url, role: 'members' },
+        ]),
+      ],
+      offices: byDistrict,
+      pages: new Map([[page.url, page]]),
+      today: TODAY,
+    });
+    expect(out.members).toEqual([]);
+    expect(out.listed.map((m) => [m.name, m.reason])).toEqual([
+      ['Avery Quill', 'over_seats'],
+      ['Blake Marrow', 'over_seats'],
+    ]);
+  });
+});
+
+describe('pay kind and plausibility', () => {
+  it('derives the pay kind from the period, the amount and the quote', () => {
+    expect(payKindOf(5000, 'meeting', 'per meeting')).toBe('per_meeting');
+    expect(payKindOf(0, 'month', '$0 per month')).toBe('none');
+    expect(payKindOf(100000, 'year', 'an annual salary of $1,000')).toBe('salary');
+    expect(payKindOf(50000, 'month', 'a monthly stipend of $500')).toBe('stipend');
+    expect(payKindOf(50000, 'month', 'receive $500 per month')).toBeNull();
+  });
+
+  it('drops pay above the generic bounds and hours above 80', () => {
+    const page = stored(
+      'https://www.fixturetown.example.gov/pay',
+      '<main><p>Council members receive $9,000 per meeting.</p><p>Council members spend about 90 hours per week on council business.</p></main>',
+    );
+    const out = bodyFacts({
+      bodies: [
+        body(TOWN, ['city-council'], 'City Council', TOWN_SITE, [
+          { url: page.url, role: 'compensation' },
+        ]),
+      ],
+      offices: OFFICES,
+      pages: new Map([[page.url, page]]),
+      today: TODAY,
+    });
+    expect(out.counts['pay_implausible']).toBe(1);
+    expect(out.counts['hours_implausible']).toBe(1);
+    expect(out.facts.filter((f) => f.field !== 'body_page_url')).toEqual([]);
+  });
+});
+
+describe('link proof', () => {
+  it('prefers another page’s link text to the target’s own heading', () => {
+    const target = stored(TOWN_HOME, '<main><h1>City Council</h1></main>');
+    const linking = stored(TOWN_CONTACT, TOWN_CONTACT_HTML);
+    expect(linkProof(TOWN_HOME, [target, linking], target)).toEqual({
+      sourceUrl: TOWN_CONTACT,
+      quote: 'Fixture Town City Council',
+      checkedAt: CHECKED,
+      fromHeading: false,
+    });
+    expect(linkProof(TOWN_HOME, [target], target)).toEqual({
+      sourceUrl: TOWN_HOME,
+      quote: 'City Council',
+      checkedAt: CHECKED,
+      fromHeading: true,
+    });
+    expect(linkProof(TOWN_HOME, [], undefined)).toBeNull();
+  });
+});
+
+describe('the loaders', () => {
+  it('reads the discovered bodies and lets a verified entry replace or add a unit', async () => {
+    const { ctx, bucket } = harness({}, new Date('2026-12-14T00:00:00.000Z'));
+    await writeStageOutput(bucket, 's09-bodies', 'WA', { bodies: [TOWN_BODY, COUNTY_BODY] });
+    const entry = (row: GoverningBodyRow): GoverningBodyEntry => ({ state: 'WA', ...row });
+    const corrected = { ...COUNTY_BODY, name: 'Board of County Commissioners' };
+    const bodies = await loadStateBodies(ctx, 'WA', [
+      entry(corrected),
+      entry(WATER_BODY),
+      { ...entry(CITY_BODY), state: 'OR' },
+    ]);
+    expect(bodies.map((b) => [b.unit_key, b.name])).toEqual([
+      [TOWN, 'City Council'],
+      [COUNTY, 'Board of County Commissioners'],
+      [WATER, 'Board of Directors'],
+    ]);
+    expect(await loadStateBodies(ctx, 'OR', [])).toEqual([]);
+  });
+
+  it('reads the stored HTML of the bodies’ pages from the page index', async () => {
+    const { ctx, bucket } = harness({}, new Date('2026-12-14T00:00:00.000Z'));
+    const html = bodyFixtureHtml('civicplusWidget');
+    const sha = await cacheRaw(bucket, html, 'html');
+    const row = (url: string, raw: string | null, kind: 'html' | 'pdf' = 'html'): PageIndexRow => ({
+      url,
+      host: new URL(url).hostname,
+      jurisdiction_key: TOWN,
+      kind,
+      status: 200,
+      etag: null,
+      last_modified: null,
+      raw_sha256: raw,
+      text_sha256: null,
+      fetched_at: CHECKED,
+      checked_at: CHECKED,
+      selected: true,
+      reason: 'body_code:home',
+    });
+    await writePageIndex(bucket, 'WA', [
+      row(TOWN_HOME, sha),
+      row(TOWN_CONTACT, null),
+      row(TOWN_PAY, sha, 'pdf'),
+      row('https://www.fixturetown.example.gov/unrelated', sha),
+    ]);
+    const pages = await readBodyPages(ctx, 'WA', [TOWN_BODY]);
+    expect([...pages.keys()]).toEqual([TOWN_HOME]);
+    expect(pages.get(TOWN_HOME)).toEqual({ url: TOWN_HOME, html, checkedAt: CHECKED });
+  });
+});
