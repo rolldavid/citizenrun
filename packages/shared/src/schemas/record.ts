@@ -1,5 +1,10 @@
 import { z } from 'zod';
 import { RecordTargetTypeSchema } from '../bundle/kinds-common.ts';
+import {
+  COMMITTEE_CHAMBERS,
+  COMMITTEE_ROLES,
+  COMMITTEE_SIDES,
+} from '../bundle/records-service-schemas.ts';
 import { FUNDING_TEMPLATE_IDS, RECORD_TEMPLATE_IDS } from '../record/templates.ts';
 import { ISSUE_IDS } from '../design/issues.ts';
 import { codePointCount } from '../policy/code-points.ts';
@@ -370,6 +375,72 @@ export const PersonDocumentsSchema = z
   })
   .meta({ id: 'PersonDocuments' });
 export type PersonDocuments = z.infer<typeof PersonDocumentsSchema>;
+
+const CommitteeKeyTextSchema = z.string().min(1).max(200);
+const HttpsUrlSchema = z.url().startsWith('https://');
+
+/**
+ * A person's seat on a legislative committee or subcommittee: the committee's name as its source
+ * writes it, the seat's role, side and rank, and every source that lists the seat. A seat a second
+ * source disagrees on is sent with `conflict` true and both sources (D-944).
+ */
+export const CommitteeSeatViewSchema = z
+  .strictObject({
+    committeeKey: CommitteeKeyTextSchema,
+    scope: z.string().regex(/^(US|[A-Z]{2})$/),
+    chamber: z.enum(COMMITTEE_CHAMBERS),
+    name: z.string().min(1).max(300),
+    parent: z
+      .strictObject({ committeeKey: CommitteeKeyTextSchema, name: z.string().min(1).max(300) })
+      .nullable(),
+    role: z.enum(COMMITTEE_ROLES),
+    roleAsWritten: z.string().min(1).max(120).nullable(),
+    side: z.enum(COMMITTEE_SIDES).nullable(),
+    rank: z.number().int().min(1).nullable(),
+    url: HttpsUrlSchema.nullable(),
+    sources: z.array(z.strictObject({ sourceId: z.string().min(1).max(60), url: HttpsUrlSchema })),
+    conflict: z.boolean(),
+    checkedAt: InstantSchema,
+  })
+  .meta({ id: 'CommitteeSeatView' });
+export type CommitteeSeatView = z.infer<typeof CommitteeSeatViewSchema>;
+
+/**
+ * A member's attendance in one body and period (D-942): roll calls held during the member's
+ * service, those with a recorded row, present and missed, and excused where the source records it.
+ */
+export const AttendancePeriodSchema = z
+  .strictObject({
+    bodyKey: z.string().min(1).max(80),
+    bodyName: z.string().min(1).max(300),
+    period: z.discriminatedUnion('kind', [
+      z.strictObject({ kind: z.literal('congress'), congress: z.number().int().min(1).max(999) }),
+      z.strictObject({ kind: z.literal('session'), session: z.string().min(1).max(60) }),
+      z.strictObject({ kind: z.literal('term') }),
+    ]),
+    from: DateSchema,
+    to: DateSchema,
+    rollCallsHeld: CountSchema,
+    recorded: CountSchema,
+    present: CountSchema,
+    missed: CountSchema,
+    excused: CountSchema.nullable(),
+    complete: z.boolean(),
+    sourceUrl: HttpsUrlSchema,
+    asOf: DateSchema,
+  })
+  .meta({ id: 'AttendancePeriod' });
+export type AttendancePeriod = z.infer<typeof AttendancePeriodSchema>;
+
+/** A person's committee seats and attendance per body and period (`GET /v1/people/:id/service`). */
+export const PersonServiceSchema = z
+  .strictObject({
+    personId: z.uuid(),
+    committees: z.array(CommitteeSeatViewSchema),
+    attendance: z.array(AttendancePeriodSchema),
+  })
+  .meta({ id: 'PersonService' });
+export type PersonService = z.infer<typeof PersonServiceSchema>;
 
 /** The claimed owner's reply on one topic, plain text. */
 export const PersonReplySchema = z

@@ -5,6 +5,7 @@ import { createRouter, registerRoute } from '../../router.ts';
 import type { ApiEnv, ApiRoute, RouteContext } from '../../router.ts';
 import { getPersonDocumentsHandler, getPersonDocumentsRoute } from './get-person-documents.ts';
 import { getPersonRecordHandler, getPersonRecordRoute } from './get-person-record.ts';
+import { getPersonServiceHandler, getPersonServiceRoute } from './get-person-service.ts';
 import { listPersonQuotesHandler, listPersonQuotesRoute } from './list-person-quotes.ts';
 import {
   listPersonRecordVotesHandler,
@@ -20,6 +21,7 @@ const ROUTES: readonly RecordRouteEntry[] = [
   { route: listPersonRecordVotesRoute, handler: listPersonRecordVotesHandler },
   { route: listPersonQuotesRoute, handler: listPersonQuotesHandler },
   { route: getPersonDocumentsRoute, handler: getPersonDocumentsHandler },
+  { route: getPersonServiceRoute, handler: getPersonServiceHandler },
 ];
 
 /**

@@ -33,6 +33,7 @@ import type {
   PersonQuotePage,
   PersonRecord,
   PersonReply,
+  PersonService,
   PutPersonReplyBody,
   RecordCoverage,
   RecordReportCreated,
@@ -1968,6 +1969,123 @@ export const useDeletePersonReply = <TError = ErrorType<ErrorEnvelope>, TContext
 > => {
   return useMutation(getDeletePersonReplyMutationOptions(options), queryClient);
 };
+export const getGetPersonServiceUrl = (id: string) => {
+  return `/v1/people/${id}/service`;
+};
+
+export const getPersonService = async (
+  id: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<PersonService> => {
+  return apiFetch<PersonService>(getGetPersonServiceUrl(id), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getGetPersonServiceQueryKey = (id: string) => {
+  return [`/v1/people/${id}/service`] as const;
+};
+
+export const getGetPersonServiceQueryOptions = <
+  TData = Awaited<ReturnType<typeof getPersonService>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPersonService>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetPersonServiceQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getPersonService>>> = ({ signal }) =>
+    getPersonService(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getPersonService>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type GetPersonServiceQueryResult = NonNullable<Awaited<ReturnType<typeof getPersonService>>>;
+export type GetPersonServiceQueryError = ErrorType<ErrorEnvelope>;
+
+export function useGetPersonService<
+  TData = Awaited<ReturnType<typeof getPersonService>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPersonService>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPersonService>>,
+          TError,
+          Awaited<ReturnType<typeof getPersonService>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetPersonService<
+  TData = Awaited<ReturnType<typeof getPersonService>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPersonService>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPersonService>>,
+          TError,
+          Awaited<ReturnType<typeof getPersonService>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetPersonService<
+  TData = Awaited<ReturnType<typeof getPersonService>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPersonService>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetPersonService<
+  TData = Awaited<ReturnType<typeof getPersonService>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPersonService>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetPersonServiceQueryOptions(id, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
 export const getCreateRecordReportUrl = () => {
   return `/v1/record-reports`;
 };
