@@ -11,6 +11,8 @@ import { filingsRunContext } from '../testing/filings.ts';
 import {
   attendanceForBodies,
   buildAttendance,
+  committeesScopes,
+  copiedServiceScope,
   copyCommittees,
   termFacts,
 } from './build-service.ts';
@@ -57,7 +59,7 @@ function committeesModule(): StageModule {
     id: COMMITTEES_STAGE,
     milestone: 15,
     blockingChecks: ['committees_source'],
-    states: () => Promise.resolve(['US']),
+    states: () => Promise.resolve(['US', 'NE']),
     async run(_ctx, scope, opts) {
       const queue = z.looseObject({ scope: z.string(), entries: z.array(z.unknown()) });
       if (opts.out.writeJson === undefined) throw new Error('no writeJson');
@@ -74,7 +76,14 @@ function committeesModule(): StageModule {
       return {
         files,
         checks: [{ name: 'committees_source', passed: true, detail: '' }],
-        datasets: {},
+        datasets: {
+          'congress-committees': {
+            edition: '2026-12-08',
+            downloaded_on: '2026-12-08',
+            source_url:
+              'https://unitedstates.github.io/congress-legislators/committees-current.yaml',
+          },
+        },
       };
     },
   };
@@ -88,21 +97,47 @@ describe('copyCommittees', () => {
     expect((await runStage(committeesModule(), ctx, ['US'], { dryRun: false })).exitCode).toBe(0);
 
     const copied = await copyCommittees(ctx, 'US');
-    expect(copied?.map((file) => [file.name, file.object, file.rows])).toEqual([
-      ['legislative_committees', 'legislative_committees.ndjson.gz', 2],
+    expect(copied?.files.map((file) => [file.name, file.object, file.rows])).toEqual([
+      ['record_committees', 'record_committees.ndjson.gz', 2],
       ['committee_seats', 'committee_seats.ndjson.gz', 1],
       ['committee-conflicts.json', 'committee-conflicts.json', 1],
       ['committee-members-unlinked.json', 'committee-members-unlinked.json', 1],
     ]);
     const meta = await readStageMeta(bucket, COMMITTEES_STAGE, 'US');
     const from = ['committees', 'seats', 'conflicts.json', 'unlinked.json'];
-    for (const [index, file] of (copied ?? []).entries()) {
+    for (const [index, file] of (copied?.files ?? []).entries()) {
       const name = from[index] ?? '';
       const object = name.endsWith('.json') ? name : `${name}.ndjson.gz`;
       const original = await bucket.getBytes(bucketKeys.stageOut(COMMITTEES_STAGE, 'US', object));
       expect(Buffer.from(file.bytes).equals(Buffer.from(original ?? new Uint8Array()))).toBe(true);
       expect(sha256(file.bytes)).toBe(meta?.files.find((f) => f.name === name)?.sha256);
+      expect(copied?.fileSha[name]).toBe(sha256(file.bytes));
     }
+    // The committee sources travel with the copy, for the bundle's attribution.
+    expect(Object.keys(copied?.datasets ?? {})).toEqual(['congress-committees']);
+  });
+
+  it('lists every scope with a committees output and reads a copy back as the bundle reads a scope', async () => {
+    const bucket = createMemoryBucket();
+    const ctx = filingsRunContext({ bucket, now: NOW });
+    expect(await committeesScopes(ctx)).toEqual([]);
+    await runStage(committeesModule(), ctx, ['US', 'NE'], { dryRun: false });
+    expect(await committeesScopes(ctx)).toEqual(['NE', 'US']);
+
+    const copy = await copyCommittees(ctx, 'NE');
+    if (copy === null) throw new Error('no NE copy');
+    const scope = await copiedServiceScope('NE', copy);
+    expect(
+      scope.service.record_committees.map((row) => (row as { source_key: string }).source_key),
+    ).toEqual(['us:HSAG', 'us:HSAG15']);
+    expect(scope.service.committee_seats).toHaveLength(1);
+    expect(scope.service.member_attendance).toEqual([]);
+    expect(scope.service.committees_listed).toBe(true);
+    const conflicts = await scope.queue('committee-conflicts.json');
+    expect(JSON.parse(Buffer.from(conflicts ?? new Uint8Array()).toString('utf8'))).toEqual({
+      scope: 'NE',
+      entries: [{ kind: 'role' }],
+    });
   });
 
   it('reads nothing from an output whose file no longer matches its _meta.json', async () => {

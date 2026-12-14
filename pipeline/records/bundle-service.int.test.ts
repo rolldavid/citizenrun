@@ -1,27 +1,37 @@
 import type { BMemberAttendance } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
 import { recordsReportKey } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 import { encodeNdjsonGz } from '../lib/ndjson.ts';
+import { runStage } from '../lib/runner.ts';
+import type { StageModule } from '../lib/runner.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import {
   COMMITTEE_CONFLICTS_FILE,
   COMMITTEE_SEATS_FILE,
   COMMITTEE_UNLINKED_FILE,
-  LEGISLATIVE_COMMITTEES_FILE,
   MEMBER_ATTENDANCE_FILE,
+  RECORD_COMMITTEES_FILE,
   SERVICE_GATE,
-  encodeServiceFiles,
-  mergeService,
-  readScopeOutput,
   writeScopeOutput,
 } from './bundle-rows.ts';
-import type { CopiedFile, ScopeService } from './bundle-rows.ts';
-import { bundleContext, failedNames, runBundle, writeHome } from './bundle-testing.ts';
+import type { CommitteesCopy, ScopeService } from './bundle-rows.ts';
+import {
+  bundleContext,
+  bundleRows,
+  failedNames,
+  readManifest,
+  runBundle,
+  writeHome,
+} from './bundle-testing.ts';
+import { COMMITTEES_STAGE } from './committees.ts';
 import {
   FM1,
   FM2,
+  FM3,
   FM4,
+  LATER,
   NOW,
   fixtureChecks,
   fixtureDatasets,
@@ -30,10 +40,15 @@ import {
 } from './__fixtures__/bundle/zz-world.ts';
 
 const NC_ORG = 'openstates:ocd-organization/00000000-0000-4000-8000-0000000000a1';
-const BODIES = ['nc-house', 'nc-senate', 'us-house', 'us-senate'];
+const NE_ORG = 'openstates:ocd-organization/00000000-0000-4000-8000-0000000000b1';
+const SERVICE_FILES: readonly string[] = [
+  RECORD_COMMITTEES_FILE,
+  COMMITTEE_SEATS_FILE,
+  MEMBER_ATTENDANCE_FILE,
+];
 
 function committee(
-  scope: 'US' | 'NC',
+  scope: 'US' | 'NC' | 'NE',
   key: string,
   parent: string | null,
 ): Record<string, unknown> {
@@ -85,44 +100,49 @@ function attendance(body: string, person: string, period: string, held: number):
   };
 }
 
+const json = (value: unknown) => Buffer.from(`${JSON.stringify(value, null, 2)}\n`, 'utf8');
+
 function copied(
   committees: readonly Record<string, unknown>[],
   seats: readonly Record<string, unknown>[],
   scope: string,
   conflicts: readonly unknown[],
   unlinked: readonly unknown[],
-): CopiedFile[] {
-  const json = (value: unknown) => Buffer.from(`${JSON.stringify(value, null, 2)}\n`, 'utf8');
-  return [
-    {
-      name: LEGISLATIVE_COMMITTEES_FILE,
-      object: `${LEGISLATIVE_COMMITTEES_FILE}.ndjson.gz`,
-      bytes: encodeNdjsonGz(committees),
-      rows: committees.length,
-      contentType: 'application/gzip',
-    },
-    {
-      name: COMMITTEE_SEATS_FILE,
-      object: `${COMMITTEE_SEATS_FILE}.ndjson.gz`,
-      bytes: encodeNdjsonGz(seats),
-      rows: seats.length,
-      contentType: 'application/gzip',
-    },
-    {
-      name: COMMITTEE_CONFLICTS_FILE,
-      object: COMMITTEE_CONFLICTS_FILE,
-      bytes: json({ scope, entries: conflicts }),
-      rows: 1,
-      contentType: 'application/json',
-    },
-    {
-      name: COMMITTEE_UNLINKED_FILE,
-      object: COMMITTEE_UNLINKED_FILE,
-      bytes: json({ scope, entries: unlinked }),
-      rows: 1,
-      contentType: 'application/json',
-    },
-  ];
+): CommitteesCopy {
+  return {
+    files: [
+      {
+        name: RECORD_COMMITTEES_FILE,
+        object: `${RECORD_COMMITTEES_FILE}.ndjson.gz`,
+        bytes: encodeNdjsonGz(committees),
+        rows: committees.length,
+        contentType: 'application/gzip',
+      },
+      {
+        name: COMMITTEE_SEATS_FILE,
+        object: `${COMMITTEE_SEATS_FILE}.ndjson.gz`,
+        bytes: encodeNdjsonGz(seats),
+        rows: seats.length,
+        contentType: 'application/gzip',
+      },
+      {
+        name: COMMITTEE_CONFLICTS_FILE,
+        object: COMMITTEE_CONFLICTS_FILE,
+        bytes: json({ scope, entries: conflicts }),
+        rows: 1,
+        contentType: 'application/json',
+      },
+      {
+        name: COMMITTEE_UNLINKED_FILE,
+        object: COMMITTEE_UNLINKED_FILE,
+        bytes: json({ scope, entries: unlinked }),
+        rows: 1,
+        contentType: 'application/json',
+      },
+    ],
+    datasets: {},
+    fileSha: {},
+  };
 }
 
 function usService(): ScopeService {
@@ -156,7 +176,7 @@ function ncService(extra: readonly BMemberAttendance[] = []): ScopeService {
 
 async function writeServiceScopes(
   bucket: DataBucket,
-  services: { US: ScopeService; NC: ScopeService },
+  services: { US: ScopeService | null; NC: ScopeService | null },
 ): Promise<void> {
   const rows = fixtureScopeRows();
   for (const scope of ['US', 'NC'] as const) {
@@ -172,15 +192,74 @@ async function writeServiceScopes(
   }
 }
 
-async function encoded(bucket: DataBucket) {
-  const ctx = bundleContext(bucket);
-  const outputs = [];
-  for (const scope of ['US', 'NC'] as const) {
-    const output = await readScopeOutput(ctx, scope);
-    if (output === null) throw new Error(`no ${scope} output`);
-    outputs.push({ scope, service: output.service });
-  }
-  return encodeServiceFiles(mergeService(outputs), BODIES);
+/**
+ * A committees stage that writes the given rows and queues for each scope it runs, as
+ * `records-committees` lays its output out.
+ */
+function committeesModule(
+  byScope: Readonly<
+    Record<string, { committees: unknown[]; seats: unknown[]; unlinked: unknown[] }>
+  >,
+): StageModule {
+  const queue = z.looseObject({ scope: z.string(), entries: z.array(z.unknown()) });
+  return {
+    id: COMMITTEES_STAGE,
+    milestone: 15,
+    blockingChecks: ['committees_source'],
+    states: () => Promise.resolve(Object.keys(byScope)),
+    async run(_ctx, scope, opts) {
+      const out = byScope[scope];
+      if (out === undefined || opts.out.writeJson === undefined) throw new Error('no scope');
+      const files = [
+        await opts.out.writeRows('committees', out.committees as Record<string, unknown>[]),
+        await opts.out.writeRows('seats', out.seats as Record<string, unknown>[]),
+        await opts.out.writeJson('conflicts.json', { scope, entries: [] }, queue),
+        await opts.out.writeJson('unlinked.json', { scope, entries: out.unlinked }, queue),
+        await opts.out.writeJson('report-committees.json', { scope }, z.looseObject({})),
+      ];
+      return {
+        files,
+        checks: [{ name: 'committees_source', passed: true, detail: '' }],
+        datasets: {
+          'openstates-people': {
+            edition: '2026-12-08',
+            downloaded_on: '2026-12-08',
+            source_url: 'https://github.com/openstates/people',
+          },
+        },
+      };
+    },
+  };
+}
+
+async function runCommittees(
+  bucket: DataBucket,
+  byScope: Parameters<typeof committeesModule>[0],
+): Promise<void> {
+  const result = await runStage(
+    committeesModule(byScope),
+    bundleContext(bucket),
+    Object.keys(byScope),
+    {
+      dryRun: false,
+    },
+  );
+  if (result.exitCode !== 0) throw new Error('the committees stage failed');
+}
+
+/** The committee and attendance files of a published bundle: name, part, rows and SHA-256. */
+async function serviceFiles(bucket: DataBucket, version: string | null) {
+  if (version === null) throw new Error('nothing published');
+  const manifest = await readManifest(bucket, version);
+  return manifest.files.filter((file) => SERVICE_FILES.includes(file.name));
+}
+
+async function queueOf(bucket: DataBucket, version: string | null, file: string) {
+  const bytes = await bucket.getBytes(recordsReportKey(version ?? '', `queues/${file}`));
+  return JSON.parse(Buffer.from(bytes ?? new Uint8Array()).toString('utf8')) as {
+    scopes: string[];
+    entries: Record<string, unknown>[];
+  };
 }
 
 describe('the committee and attendance files of records-bundle', () => {
@@ -189,43 +268,30 @@ describe('the committee and attendance files of records-bundle', () => {
     await writeHome(bucket);
     await writeServiceScopes(bucket, { US: usService(), NC: ncService() });
 
-    const files = await encoded(bucket);
-    expect(files.map((file) => [file.name, file.part, file.rows])).toEqual([
-      [LEGISLATIVE_COMMITTEES_FILE, 'US', 2],
-      [LEGISLATIVE_COMMITTEES_FILE, 'NC', 1],
-      [COMMITTEE_SEATS_FILE, 'US', 2],
-      [COMMITTEE_SEATS_FILE, 'NC', 1],
-      [MEMBER_ATTENDANCE_FILE, 'nc-house', 1],
-      [MEMBER_ATTENDANCE_FILE, 'nc-senate', 0],
-      [MEMBER_ATTENDANCE_FILE, 'us-house', 2],
-      [MEMBER_ATTENDANCE_FILE, 'us-senate', 0],
-    ]);
-    expect(files.map((file) => file.path)).toContain('member_attendance/us-house.ndjson.gz');
-
     const outcome = await runBundle(bucket);
     expect(failedNames(outcome)).toEqual([]);
     expect(outcome.result.checks.find((check) => check.name === SERVICE_GATE)).toMatchObject({
       passed: true,
       detail: 'committees=3; seats=3; attendance=3',
     });
-    const version = outcome.published;
-    expect(version).not.toBeNull();
-    const conflicts = JSON.parse(
-      Buffer.from(
-        (await bucket.getBytes(
-          recordsReportKey(version ?? '', 'queues/committee-conflicts.json'),
-        )) ?? new Uint8Array(),
-      ).toString('utf8'),
-    ) as { scopes: string[]; entries: { scope: string }[] };
+    const files = await serviceFiles(bucket, outcome.published);
+    expect(files.map((file) => [file.name, file.part, file.rows])).toEqual([
+      [RECORD_COMMITTEES_FILE, 'US', 2],
+      [RECORD_COMMITTEES_FILE, 'NC', 1],
+      [COMMITTEE_SEATS_FILE, 'US', 2],
+      [COMMITTEE_SEATS_FILE, 'NC', 1],
+      [MEMBER_ATTENDANCE_FILE, 'us-house', 2],
+      [MEMBER_ATTENDANCE_FILE, 'us-senate', 0],
+      [MEMBER_ATTENDANCE_FILE, 'nc-house', 1],
+      [MEMBER_ATTENDANCE_FILE, 'nc-senate', 0],
+    ]);
+    expect(files.map((file) => file.path)).toContain('member_attendance/us-house.ndjson.gz');
+    expect(files.map((file) => file.path)).toContain('record_committees/US.ndjson.gz');
+
+    const conflicts = await queueOf(bucket, outcome.published, 'committee-conflicts.json');
     expect(conflicts.scopes).toEqual(['US', 'NC']);
     expect(conflicts.entries.map((entry) => entry.scope)).toEqual(['US']);
-    const unlinked = JSON.parse(
-      Buffer.from(
-        (await bucket.getBytes(
-          recordsReportKey(version ?? '', 'queues/committee-members-unlinked.json'),
-        )) ?? new Uint8Array(),
-      ).toString('utf8'),
-    ) as { entries: { scope: string; name: string }[] };
+    const unlinked = await queueOf(bucket, outcome.published, 'committee-members-unlinked.json');
     expect(unlinked.entries).toEqual([
       { scope: 'NC', state: 'NC', committee_key: NC_ORG, name: 'Fixture Unlinked' },
     ]);
@@ -235,20 +301,86 @@ describe('the committee and attendance files of records-bundle', () => {
     const bucket = createMemoryBucket();
     await writeHome(bucket);
     await writeServiceScopes(bucket, { US: usService(), NC: ncService() });
-    const before = new Map((await encoded(bucket)).map((file) => [file.path, file.sha256]));
+    const first = await runBundle(bucket);
+    const before = new Map(
+      (await serviceFiles(bucket, first.published)).map((file) => [file.path, file.sha256]),
+    );
 
     await writeServiceScopes(bucket, {
       US: usService(),
       NC: ncService([attendance('nc-house', FM4, 's2026', 4)]),
     });
-    const after = new Map((await encoded(bucket)).map((file) => [file.path, file.sha256]));
-    for (const [path, sha] of after) {
-      if (path === 'member_attendance/nc-house.ndjson.gz') {
-        expect(sha, path).not.toBe(before.get(path));
+    const second = await runBundle(bucket, { now: LATER });
+    expect(second.published).not.toBe(first.published);
+    const after = await serviceFiles(bucket, second.published);
+    expect(after.map((file) => file.path).sort()).toEqual([...before.keys()].sort());
+    for (const file of after) {
+      if (file.path === 'member_attendance/nc-house.ndjson.gz') {
+        expect(file.sha256, file.path).not.toBe(before.get(file.path));
       } else {
-        expect(sha, path).toBe(before.get(path));
+        expect(file.sha256, file.path).toBe(before.get(file.path));
       }
     }
+  });
+
+  it('carries the committees of a state with a committee folder and no records body, and reads a records scope without copied committees from its committees output', async () => {
+    const bucket = createMemoryBucket();
+    await writeHome(bucket);
+    // US carries its copy; NC's records output was written with no committees output to copy.
+    await writeServiceScopes(bucket, {
+      US: usService(),
+      NC: { committees: null, attendance: [attendance('nc-house', FM4, 's2025', 10)] },
+    });
+    await runCommittees(bucket, {
+      NC: { committees: [committee('NC', NC_ORG, null)], seats: [seat(NC_ORG, FM4)], unlinked: [] },
+      NE: {
+        committees: [committee('NE', NE_ORG, null)],
+        seats: [seat(NE_ORG, FM3)],
+        unlinked: [{ state: 'NE', committee_key: NE_ORG, name: 'Fixture Unlinked' }],
+      },
+    });
+
+    const outcome = await runBundle(bucket);
+    expect(failedNames(outcome)).toEqual([]);
+    const files = await serviceFiles(bucket, outcome.published);
+    expect(
+      files
+        .filter((file) => file.name !== MEMBER_ATTENDANCE_FILE)
+        .map((file) => [file.name, file.part, file.rows]),
+    ).toEqual([
+      [RECORD_COMMITTEES_FILE, 'US', 2],
+      [RECORD_COMMITTEES_FILE, 'NC', 1],
+      [RECORD_COMMITTEES_FILE, 'NE', 1],
+      [COMMITTEE_SEATS_FILE, 'US', 2],
+      [COMMITTEE_SEATS_FILE, 'NC', 1],
+      [COMMITTEE_SEATS_FILE, 'NE', 1],
+    ]);
+    // NC keeps the attendance of its records output.
+    expect(
+      files.find((file) => file.name === MEMBER_ATTENDANCE_FILE && file.part === 'nc-house')?.rows,
+    ).toBe(1);
+    const seats = await bundleRows(bucket, outcome.published ?? '', COMMITTEE_SEATS_FILE, 'NE');
+    expect(seats.map((row) => (row as { person_key: string }).person_key)).toEqual([FM3]);
+    const unlinked = await queueOf(bucket, outcome.published, 'committee-members-unlinked.json');
+    expect(unlinked.scopes).toEqual(['US', 'NC', 'NE']);
+    expect(unlinked.entries).toEqual([
+      { scope: 'NE', state: 'NE', committee_key: NE_ORG, name: 'Fixture Unlinked' },
+    ]);
+    // The committees output's sources are datasets of the bundle.
+    const manifest = await readManifest(bucket, outcome.published ?? '');
+    expect(Object.keys(manifest.datasets)).toContain('openstates-people');
+
+    // A new committees output alone is a new input: the next run publishes again.
+    await runCommittees(bucket, {
+      NE: { committees: [committee('NE', NE_ORG, null)], seats: [], unlinked: [] },
+    });
+    const next = await runBundle(bucket, { now: LATER });
+    expect(next.published).not.toBeNull();
+    expect(next.published).not.toBe(outcome.published);
+    const nextFiles = await serviceFiles(bucket, next.published);
+    expect(
+      nextFiles.find((file) => file.name === COMMITTEE_SEATS_FILE && file.part === 'NE')?.rows,
+    ).toBe(0);
   });
 
   it('refuses a seat whose person the full bundle does not know and an attendance row with no member row', async () => {
@@ -278,7 +410,7 @@ describe('the committee and attendance files of records-bundle', () => {
     expect(gate?.detail).toContain(`member_attendance us-senate|${FM1}|c119 member`);
   });
 
-  it('an output written before the committee files reads as none and passes', async () => {
+  it('an output written before the committee files reads as none and still carries an empty attendance part per body', async () => {
     const bucket = createMemoryBucket();
     await writeHome(bucket);
     const outcome = await runBundle(bucket);
@@ -286,5 +418,12 @@ describe('the committee and attendance files of records-bundle', () => {
     expect(outcome.result.checks.find((check) => check.name === SERVICE_GATE)?.detail).toBe(
       'committees=0; seats=0; attendance=0',
     );
+    const files = await serviceFiles(bucket, outcome.published);
+    expect(files.map((file) => [file.name, file.part, file.rows])).toEqual([
+      [MEMBER_ATTENDANCE_FILE, 'us-house', 0],
+      [MEMBER_ATTENDANCE_FILE, 'us-senate', 0],
+      [MEMBER_ATTENDANCE_FILE, 'nc-house', 0],
+      [MEMBER_ATTENDANCE_FILE, 'nc-senate', 0],
+    ]);
   });
 });

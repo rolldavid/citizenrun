@@ -18,7 +18,7 @@ export const STATE_COMMITTEE_SOURCE_ID = 'openstates-people';
 export type SeatRole = (typeof COMMITTEE_ROLES)[number];
 export type StateChamber = StateCommittee['chamber'];
 
-/** B-legislative_committees: one state committee or subcommittee as its file writes it. */
+/** B-record_committees: one state committee or subcommittee as its file writes it. */
 export type StateCommitteeRow = {
   readonly source_key: string;
   readonly scope: string;

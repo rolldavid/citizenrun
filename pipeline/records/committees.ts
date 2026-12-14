@@ -174,20 +174,19 @@ type CommitteeRow = {
 };
 
 /**
- * The checks of T-legislative_committees a row of this stage could break, or null when it keeps
+ * The checks of T-record_committees a row of this stage could break, or null when it keeps
  * them: the key's form, the scope, a parent exactly for a subcommittee, the name's length, and
  * https links.
  */
 export function committeeRowProblem(row: CommitteeRow): string | null {
-  if (!COMMITTEE_KEY.test(row.source_key)) return 'legislative_committees_source_key_check';
-  if (!/^(US|[A-Z]{2})$/.test(row.scope)) return 'legislative_committees_scope_check';
+  if (!COMMITTEE_KEY.test(row.source_key)) return 'record_committees_source_key_check';
+  if (!/^(US|[A-Z]{2})$/.test(row.scope)) return 'record_committees_scope_check';
   if ((row.classification === 'subcommittee') !== (row.parent_key !== null)) {
-    return 'legislative_committees_parent_check';
+    return 'record_committees_parent_check';
   }
   if (row.name.length < 1 || row.name.length > 300) return 'name';
-  if (row.url !== null && !row.url.startsWith('https://'))
-    return 'legislative_committees_url_check';
-  if (!row.source_url.startsWith('https://')) return 'legislative_committees_source_url_check';
+  if (row.url !== null && !row.url.startsWith('https://')) return 'record_committees_url_check';
+  if (!row.source_url.startsWith('https://')) return 'record_committees_source_url_check';
   return null;
 }
 

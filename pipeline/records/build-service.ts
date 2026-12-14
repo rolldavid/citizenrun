@@ -1,5 +1,6 @@
 // The two records-build steps of PIPE-records-committees and PIPE-records-attendance: the scope's
-// newest complete committees output copied byte for byte into its `s13-records` output, and each
+// newest complete committees output copied byte for byte into its `s13-records` output (and read
+// the same way by records-bundle for a scope with no records output), and each
 // member's attendance per Congress or session and over the current term, computed from every roll
 // call the scope's ingest output holds (D-942 O-N). The term facts (`since`, `term_end`,
 // `term_years`) come from the newest published full bundle; nothing reads a database or makes a
@@ -30,9 +31,9 @@ import {
   COMMITTEE_CONFLICTS_FILE,
   COMMITTEE_SEATS_FILE,
   COMMITTEE_UNLINKED_FILE,
-  LEGISLATIVE_COMMITTEES_FILE,
+  RECORD_COMMITTEES_FILE,
 } from './bundle-rows.ts';
-import type { CopiedFile } from './bundle-rows.ts';
+import type { CommitteesCopy, CopiedFile, ServiceScope } from './bundle-rows.ts';
 import type { IngestOutput } from './build-inputs.ts';
 import type { RecordsRollCallRow } from './rows.ts';
 import {
@@ -49,7 +50,7 @@ import type { PeopleFacts } from './own-words-people.ts';
 
 /** Each committees output file and the name its copy takes in the `s13-records` output. */
 const COPIES: readonly (readonly [from: string, to: string])[] = [
-  [COMMITTEES_FILE, LEGISLATIVE_COMMITTEES_FILE],
+  [COMMITTEES_FILE, RECORD_COMMITTEES_FILE],
   [SEATS_FILE, COMMITTEE_SEATS_FILE],
   [CONFLICTS_FILE, COMMITTEE_CONFLICTS_FILE],
   [UNLINKED_FILE, COMMITTEE_UNLINKED_FILE],
@@ -57,15 +58,19 @@ const COPIES: readonly (readonly [from: string, to: string])[] = [
 
 /**
  * The scope's newest complete `s13-records-committees` output, each file's bytes unchanged under
- * the name the `s13-records` output gives it; null when the scope has no complete output (no
- * `_meta.json`, a file it does not list, or one whose SHA-256 differs), so a partial output is
- * never read.
+ * the name the `s13-records` output gives it, with the output's datasets and each file's SHA-256;
+ * null when the scope has no complete output (no `_meta.json`, a file it does not list, or one
+ * whose SHA-256 differs), so a partial output is never read.
  */
-export async function copyCommittees(ctx: RunContext, scope: string): Promise<CopiedFile[] | null> {
+export async function copyCommittees(
+  ctx: RunContext,
+  scope: string,
+): Promise<CommitteesCopy | null> {
   const meta = await readStageMeta(ctx.bucket, COMMITTEES_STAGE, scope);
   if (meta === null) return null;
   if (!(await verifyStageOutput(ctx.bucket, COMMITTEES_STAGE, scope))) return null;
-  const out: CopiedFile[] = [];
+  const files: CopiedFile[] = [];
+  const fileSha: Record<string, string> = {};
   for (const [from, to] of COPIES) {
     const entry = meta.files.find((file) => file.name === from);
     if (entry === undefined) return null;
@@ -74,15 +79,63 @@ export async function copyCommittees(ctx: RunContext, scope: string): Promise<Co
     );
     if (bytes === null) return null;
     const json = from.endsWith('.json');
-    out.push({
+    files.push({
       name: to,
       object: stageFileObjectName(to),
       bytes,
       rows: entry.rows,
       contentType: json ? 'application/json' : 'application/gzip',
     });
+    fileSha[from] = entry.sha256;
   }
-  return out;
+  return { files, datasets: { ...meta.datasets }, fileSha };
+}
+
+const SCOPE_META = /^([A-Z]{2})\/_meta\.json$/;
+
+/** The scopes with a `_meta.json` under the committees stage, sorted: every state with a committee folder, and US. */
+export async function committeesScopes(ctx: RunContext): Promise<string[]> {
+  const sample = bucketKeys.stageMeta(COMMITTEES_STAGE, 'US');
+  const prefix = sample.slice(0, sample.length - 'US/_meta.json'.length);
+  const scopes: string[] = [];
+  for await (const info of ctx.bucket.list(prefix)) {
+    const scope = SCOPE_META.exec(info.key.slice(prefix.length))?.[1];
+    if (scope !== undefined) scopes.push(scope);
+  }
+  return scopes.sort();
+}
+
+const LooseRowSchema = z.record(z.string(), z.unknown());
+
+async function copiedRows(copy: CommitteesCopy, name: string): Promise<unknown[]> {
+  const file = copy.files.find((f) => f.name === name);
+  const rows: unknown[] = [];
+  if (file === undefined) return rows;
+  for await (const row of readNdjsonGz(Readable.from([Buffer.from(file.bytes)]), LooseRowSchema)) {
+    rows.push(row);
+  }
+  return rows;
+}
+
+/**
+ * A copied committees output as the bundle reads a scope: its committee and seat rows, no
+ * attendance, and its two queues read from the copied bytes.
+ */
+export async function copiedServiceScope(
+  scope: string,
+  copy: CommitteesCopy,
+): Promise<ServiceScope> {
+  return {
+    scope,
+    service: {
+      record_committees: await copiedRows(copy, RECORD_COMMITTEES_FILE),
+      committee_seats: await copiedRows(copy, COMMITTEE_SEATS_FILE),
+      member_attendance: [],
+      committees_listed: true,
+      attendance_listed: false,
+    },
+    queue: (file) => Promise.resolve(copy.files.find((f) => f.name === file)?.bytes ?? null),
+  };
 }
 
 // ---- The term facts of the full bundle ---------------------------------------------------------

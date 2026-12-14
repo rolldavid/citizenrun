@@ -10,7 +10,7 @@ import { dirname, join } from 'node:path';
 import {
   KindManifestSchema,
   KindPointerSchema,
-  RECORDS_FILES_R16,
+  RECORDS_FILES_R18,
   RECORDS_FILES_R7,
   RECORDS_FILE_PART,
   RECORDS_ROW_SCHEMAS,
@@ -81,8 +81,15 @@ const TMP_DIR = '.records-tmp';
 /** The per-body checks of a records manifest, `<prefix>:<body key>`. */
 const PER_BODY_PREFIXES = ['motion_rules', 'recall', 'people_missing'] as const;
 
-const isRecordsFile = (name: string): name is (typeof RECORDS_FILES_R16)[number] =>
-  (RECORDS_FILES_R16 as readonly string[]).includes(name);
+const isRecordsFile = (name: string): name is (typeof RECORDS_FILES_R18)[number] =>
+  (RECORDS_FILES_R18 as readonly string[]).includes(name);
+
+/** The committee and attendance files: checked like every file, and kept by no sample. */
+const SERVICE_FILES: ReadonlySet<string> = new Set([
+  'record_committees',
+  'committee_seats',
+  'member_attendance',
+]);
 
 function emptyRecordsRows(): FinalRows {
   const out: Partial<Record<RecordsFileName, unknown[]>> = {};
@@ -167,11 +174,13 @@ async function readRecordsSource(store: DataBucket): Promise<RecordsSource | nul
     }
     const schema = RECORDS_ROW_SCHEMAS[entry.name];
     let list: unknown[];
-    if (entry.name === 'person_documents') {
+    if (SERVICE_FILES.has(entry.name)) {
+      list = [];
+    } else if (entry.name === 'person_documents') {
       documents = [];
       list = documents;
     } else {
-      list = rows[entry.name];
+      list = rows[entry.name as RecordsFileName];
     }
     for (const [i, line] of lines.entries()) {
       const parsed = parseLine(line, schema);
