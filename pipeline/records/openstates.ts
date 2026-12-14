@@ -106,6 +106,7 @@ import type {
   VersionMapRow,
   VersionRow,
 } from './types.ts';
+import { appendAll } from '../lib/arrays.ts';
 
 export { datedVersions } from './openstates-build.ts';
 
@@ -1667,10 +1668,10 @@ class OwnSiteRead {
       bump(this.counts, 'own_site_format');
       return;
     }
-    this.rows.opencivicdata_voteevent.push(...result.rows.opencivicdata_voteevent);
-    this.rows.opencivicdata_votecount.push(...result.rows.opencivicdata_votecount);
-    this.rows.opencivicdata_personvote.push(...result.rows.opencivicdata_personvote);
-    this.rows.opencivicdata_votesource.push(...result.rows.opencivicdata_votesource);
+    appendAll(this.rows.opencivicdata_voteevent, result.rows.opencivicdata_voteevent);
+    appendAll(this.rows.opencivicdata_votecount, result.rows.opencivicdata_votecount);
+    appendAll(this.rows.opencivicdata_personvote, result.rows.opencivicdata_personvote);
+    appendAll(this.rows.opencivicdata_votesource, result.rows.opencivicdata_votesource);
     for (const [name, value] of Object.entries(result.counts)) bump(this.counts, name, value);
     bump(this.counts, 'own_site_reports', result.reports.length);
   }

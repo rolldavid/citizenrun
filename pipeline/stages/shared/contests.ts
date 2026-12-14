@@ -4,6 +4,7 @@ import { addDays, daysBefore } from '@citizenrun/rules';
 import type { ContestOut, OfficeRef, StateRules } from '@citizenrun/rules';
 import { toRulesOfficeRef } from './office-ref.ts';
 import type { OfficeRefRow } from './office-ref.ts';
+import { appendAll } from '../../lib/arrays.ts';
 
 /** Days before today the window starts: results and certification still arrive (P8-20). */
 const WINDOW_BACK_DAYS = 400;
@@ -120,7 +121,7 @@ function rulesByYear(
 function contestsFrom(contestsOf: YearContests, from: number, to: number): ContestOut[] {
   const all: ContestOut[] = [];
   for (let year = from; year <= to; year += 1) {
-    all.push(...contestsOf(year));
+    appendAll(all, contestsOf(year));
   }
   return all;
 }

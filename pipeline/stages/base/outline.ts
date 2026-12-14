@@ -1,3 +1,4 @@
+import { appendAll } from '../../lib/arrays.ts';
 // The district outline of PIPE-geometry step 7 (D-208, P8-12): Douglas-Peucker in Web Mercator
 // metres, written here so the result is the same on every machine.
 
@@ -315,7 +316,7 @@ function writeOutline(parts: readonly SimplePart[]): Outline | null {
           .concat(' Z'),
       );
     }
-    paths.push(...ringPaths);
+    appendAll(paths, ringPaths);
   }
   const svg = paths.join(' ');
   if (svg.length === 0 || svg.length > OUTLINE_MAX_CHARS || !OUTLINE_PATTERN.test(svg)) {

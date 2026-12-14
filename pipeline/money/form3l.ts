@@ -28,6 +28,7 @@ import { cycleOfDate } from './period.ts';
 import { deletePostedFiling, fetchPostedFiling } from './posted.ts';
 import type { Line23Status } from './status.ts';
 import type { BFinanceFilerLink, BMoneyReceipt, FilingLogEntry } from './types.ts';
+import { appendAll } from '../lib/arrays.ts';
 
 // ---------------------------------------------------------------------------------------------
 // Types
@@ -704,7 +705,10 @@ export function selectForm3lFilings(filings: readonly Form3lFiling[]): {
         }
       }
     }
-    kept.push(...outer.filter((filing) => !dropped.has(filing)));
+    appendAll(
+      kept,
+      outer.filter((filing) => !dropped.has(filing)),
+    );
   }
   kept.sort(
     (a, b) =>

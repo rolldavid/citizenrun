@@ -11,6 +11,7 @@ import { parseXml } from '../lib/xml.ts';
 import { ZipStreamError, readZipSequential } from '../lib/zip-stream.ts';
 import { EDITION_RECORD_FILE, EditionRecordSchema, readEditionRecord } from './dataset.ts';
 import type { EditionRecord } from './dataset.ts';
+import { appendAll } from '../lib/arrays.ts';
 
 export const SOURCE_IDS = ['house-fd'] as const;
 
@@ -504,7 +505,7 @@ export async function readHouseFd(ctx: RunContext, years: readonly number[]): Pr
       continue;
     }
     try {
-      read.push(...parseHouseFdIndex(xml, year));
+      appendAll(read, parseHouseFdIndex(xml, year));
     } catch (error) {
       if (error instanceof HouseFdIndexChangedError) {
         faults.push(`house_fd_index_changed:${tag}`);

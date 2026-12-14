@@ -12,6 +12,7 @@ import type {
   LegistarOfficeRecord,
   LegistarPerson,
 } from './legistar-model.ts';
+import { appendAll } from '../lib/arrays.ts';
 
 export type {
   LegistarBody,
@@ -275,7 +276,7 @@ export async function legistarPaged<T>(
       throw new LegistarError({ kind: 'error', status: 200 }, 'paging_ignored');
     }
     previousFirst = first;
-    rows.push(...parse(json));
+    appendAll(rows, parse(json));
     if (json.length !== LEGISTAR_PAGE) {
       return rows;
     }
@@ -520,7 +521,10 @@ export async function legistarPersons(
   const persons: LegistarPerson[] = [];
   for (const id of ids) {
     const json = await getJson(ctx, legistarUrl(client, `Persons/${id}`, {}));
-    persons.push(...parseLegistarPersons(json).filter((person) => person.id === id));
+    appendAll(
+      persons,
+      parseLegistarPersons(json).filter((person) => person.id === id),
+    );
   }
   return persons;
 }

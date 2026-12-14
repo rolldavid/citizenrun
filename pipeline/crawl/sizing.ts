@@ -10,6 +10,7 @@ import { bucketKeyParts, bucketKeys } from '../lib/bucket.ts';
 import type { RunContext } from '../lib/runner.ts';
 import { PIPELINE_STATES } from '../lib/states.ts';
 import { loadStageRows } from '../stages/shared/stage-io.ts';
+import { appendAll } from '../lib/arrays.ts';
 
 /** 08 7.1 rule 3: requests to one host in one UTC day, every process together. */
 export const HOST_DAILY_CAP = 2000;
@@ -763,7 +764,10 @@ export function packShards(
       least.sum += time;
       least.times.push(time);
     }
-    groups.push(...split.map((group) => group.times));
+    appendAll(
+      groups,
+      split.map((group) => group.times),
+    );
   }
   const sumOf = (times: readonly number[]): number => times.reduce((sum, time) => sum + time, 0);
   groups.sort((a, b) => sumOf(b) - sumOf(a));
@@ -775,7 +779,7 @@ export function packShards(
       bins.push({ sum: size, times: [...group] });
     } else {
       bin.sum += size;
-      bin.times.push(...group);
+      appendAll(bin.times, group);
     }
   }
   const spans = bins.map((bin) => lptMakespan(bin.times, HOSTS_IN_FLIGHT));
@@ -1143,10 +1147,10 @@ export async function gatherSizingInput(ctx: RunContext): Promise<SizingInput> {
     const index = await readPageIndex(ctx.bucket, state);
     if (index.size > 0) {
       indexStates += 1;
-      indexRows.push(...index.values());
+      appendAll(indexRows, index.values());
     }
   }
-  sites.push(...registryBoundSites());
+  appendAll(sites, registryBoundSites());
   const pages =
     indexRows.length === 0
       ? null

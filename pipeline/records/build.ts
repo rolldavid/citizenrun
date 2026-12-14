@@ -92,6 +92,7 @@ import { mergeDailyAdditions, readDailyAdditions } from './openstates.ts';
 import { buildSponsorshipClaims } from './sponsors.ts';
 import type { RecordsRollCallRow } from './rows.ts';
 import type { IngestRollCall, SelectionRow } from './types.ts';
+import { appendAll } from '../lib/arrays.ts';
 
 export { RECORDS_STAGE } from './bundle-rows.ts';
 export type { RecordsBuildInputs } from './build-inputs.ts';
@@ -559,7 +560,7 @@ export async function runRecordsBuild(
         continue;
       }
       const read = await readAuditBatches(ctx, work.entry.key, file);
-      batches.push(...read.batches);
+      appendAll(batches, read.batches);
       if (read.missing.length > 0) {
         ctx.log.warn('records.audit_batches_missing', {
           bodyKey: work.entry.key,
@@ -699,22 +700,21 @@ export async function runRecordsBuild(
       },
     );
     out.bodies.push(row);
-    out.measures.push(
-      ...[...sent.measureKeys].map((key) => {
-        const source = measuresByKey.get(key);
-        return source === undefined ? null : bundleMeasure(source);
-      }),
-    );
+    for (const key of sent.measureKeys) {
+      const source = measuresByKey.get(key);
+      out.measures.push(source === undefined ? null : bundleMeasure(source));
+    }
     out.versions.push(versionRows(sent.versionKeys));
     out.labels.push(sent.labels);
     out.sponsors.push(sent.sponsors);
-    out.rollCalls.push(...sent.rollCalls);
-    out.memberVotes.push(...sent.memberVotes);
-    out.members.push(...work.members);
-    out.claims.push(...claims);
-    out.recallPool.push(...(work.labelWork?.recallPool ?? []));
-    coalition.push(
-      ...coalitionCheck({
+    appendAll(out.rollCalls, sent.rollCalls);
+    appendAll(out.memberVotes, sent.memberVotes);
+    appendAll(out.members, work.members);
+    appendAll(out.claims, claims);
+    appendAll(out.recallPool, work.labelWork?.recallPool ?? []);
+    appendAll(
+      coalition,
+      coalitionCheck({
         bodyKey: entry.key,
         labels: bodyLabels,
         rollCalls: rollCallsB,

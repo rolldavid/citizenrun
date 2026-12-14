@@ -49,6 +49,7 @@ import type {
   FilingFact,
   RawCheckLine,
 } from './types.ts';
+import { appendAll } from '../lib/arrays.ts';
 
 export const FUNDING_STAGE = 's07-funding' as const;
 export const RAW_STAGE_ID = 's07-money-raw' as const;
@@ -209,7 +210,7 @@ export async function readRawChecks(
   const lines: RawCheckLine[] = [];
   for (const file of meta.files) {
     if (RAW_CHECKS_FILE.test(file.name)) {
-      lines.push(...(await allRows(ctx, RAW_STAGE_ID, file.name, RawCheckLineSchema)));
+      appendAll(lines, await allRows(ctx, RAW_STAGE_ID, file.name, RawCheckLineSchema));
     }
   }
   return { meta, lines };

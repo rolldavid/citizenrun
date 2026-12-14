@@ -14,6 +14,7 @@ import { parseXml } from '../lib/xml.ts';
 import { ZipStreamError, readZipSequential } from '../lib/zip-stream.ts';
 import { editionOf } from '../money/bulk.ts';
 import { EDITION_RECORD_FILE, EditionRecordSchema } from './dataset.ts';
+import { appendAll } from '../lib/arrays.ts';
 
 /** The dataset id under `datasets/`. */
 export const HOUSE_LDA_DATASET = 'house-lda';
@@ -226,7 +227,7 @@ export function valuesAt(doc: unknown, path: string): string[] {
       }
       const child = (node as Record<string, unknown>)[part];
       if (Array.isArray(child)) {
-        next.push(...(child as unknown[]));
+        appendAll(next, child as unknown[]);
       } else if (child !== undefined) {
         next.push(child);
       }

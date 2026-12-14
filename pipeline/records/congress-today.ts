@@ -94,6 +94,7 @@ import type {
   VersionMapRow,
   VersionRow,
 } from './types.ts';
+import { appendAll } from '../lib/arrays.ts';
 
 export { STAGE_ID } from './congress.ts';
 
@@ -755,7 +756,7 @@ async function runToday(
       today: ctx.today,
     });
     const bodyRows = method.decide({ bodyKey: body, rollCalls: classified, versionMap });
-    decided.push(...bodyRows);
+    appendAll(decided, bodyRows);
     state.selections.set(
       body,
       method.select({ bodyKey: body, tier: 'congress', rollCalls: bodyRows }),

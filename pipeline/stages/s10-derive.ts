@@ -53,6 +53,7 @@ import { vacancies, vacancyClient, vacancyQuote } from './derive/vacancies.ts';
 import { VacancyRowSchema } from './local/holders.ts';
 import { S09_LOCAL_FILES } from './s09-local.ts';
 import { listStageStates, loadStageRows } from './shared/stage-io.ts';
+import { appendAll } from '../lib/arrays.ts';
 
 /** A registered filings source, as far as the not-running rule reads it. */
 export type DeriveFilingAdapter = {
@@ -204,7 +205,7 @@ export function makeS10Derive(deps: S10Deps): StageModule {
       const sourced: BOfficeholder[] = [];
       const people = new Map<string, BPerson>();
       for (const stage of ['s02-known', 's02-coops', 's09-people', 's09-local'] as const) {
-        sourced.push(...(await rows(stage, 'officeholders', BOfficeholderSchema)));
+        appendAll(sourced, await rows(stage, 'officeholders', BOfficeholderSchema));
         for (const person of await rows(stage, 'people', BPersonSchema)) {
           people.set(person.source_key, person);
         }

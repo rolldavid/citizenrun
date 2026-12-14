@@ -28,6 +28,7 @@ import { mapperFor } from '../openstates-districts/index.ts';
 import type { StateStatisticsReader, StateStatisticsResult, StateStatisticsRow } from './index.ts';
 import { HEADER_SEARCH_ROWS, TEMPLATE_MONTHS_BACK } from './schema.ts';
 import type { RegistrationLevel, StateStatisticsEntry } from './schema.ts';
+import { appendAll } from '../../lib/arrays.ts';
 
 /** The register's entries this reader reads: every id of data/registration/state-statistics.yaml. */
 export const SOURCE_IDS = [
@@ -764,7 +765,7 @@ export async function readStateStatistics(
     for (const level of levels) {
       const result = readLevel({ entry, level, tables, fileUrl: found.url, checkedAt, lookup });
       if (result.mismatch !== null) mismatches.push(`${level.level}: ${result.mismatch}`);
-      rows.push(...result.rows);
+      appendAll(rows, result.rows);
       unmapped[level.level] = (unmapped[level.level] ?? 0) + result.unmapped;
       ctx.log.info('registration.state_stats_level', {
         entry: entry.id,

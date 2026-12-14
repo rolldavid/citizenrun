@@ -56,6 +56,7 @@ import type {
   Legislator,
   LinkQueueItem,
 } from './types.ts';
+import { appendAll } from '../lib/arrays.ts';
 
 export const MONEY_LINKS_STAGE = 's07-money-links' as const;
 const BULK_STAGE = 's07-money-bulk';
@@ -1326,9 +1327,9 @@ export async function runMoneyLinks(ctx: RunContext, opts: StageOptions): Promis
         );
       }
     }
-    cn.push(...(read.cn ?? []));
-    ccl.push(...(read.ccl ?? []));
-    cm.push(...(read.cm ?? []));
+    appendAll(cn, read.cn ?? []);
+    appendAll(ccl, read.ccl ?? []);
+    appendAll(cm, read.cm ?? []);
   }
   const offices = await loadFederalOffices(ctx);
   const elections = await loadFederalElections(ctx, offices);
@@ -1383,7 +1384,7 @@ export async function runMoneyLinks(ctx: RunContext, opts: StageOptions): Promis
       links: files.links,
       existing: build.rows,
     });
-    sponsorItems.push(...proposed.queue);
+    appendAll(sponsorItems, proposed.queue);
     const c = proposed.counts;
     sponsorCycles.push({
       cycle,

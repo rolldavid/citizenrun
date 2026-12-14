@@ -131,6 +131,7 @@ import type {
   FilingLogEntry,
   RawCheckLine,
 } from './types.ts';
+import { appendAll } from '../lib/arrays.ts';
 
 export type BuildOptions = {
   readonly spendingOnly: boolean;
@@ -1818,8 +1819,9 @@ async function fullBuild(
         .filter((row) => row.cycle === cycle)
         .map((row) => [row.committeeId, row] as const),
     );
-    conduits.push(
-      ...weeklyConduitTests({
+    appendAll(
+      conduits,
+      weeklyConduitTests({
         cycle,
         txns: bulk.txns,
         summaries,

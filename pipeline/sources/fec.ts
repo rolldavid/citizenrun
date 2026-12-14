@@ -6,6 +6,7 @@ import { parse } from 'csv-parse/sync';
 import type { RunContext } from '../lib/runner.ts';
 import { listZip, openZipEntry } from '../lib/zip.ts';
 import { datasetEntry, datasetTempFile, requireDatasetFile } from './dataset.ts';
+import { appendAll } from '../lib/arrays.ts';
 
 export const SOURCE_IDS = ['fec-weball'] as const;
 
@@ -248,7 +249,7 @@ export function loadWeball(ctx: RunContext): Promise<WeballLoad> {
       const rows: WeballRow[] = [];
       const datasets: Record<string, ReturnType<typeof datasetEntry>> = {};
       for (const cycle of weballCycles(ctx.today)) {
-        rows.push(...(await readCycle(ctx, cycle)));
+        appendAll(rows, await readCycle(ctx, cycle));
         // Both files share one edition record; each entry names its own file.
         datasets[`${FEC_WEBALL_DATASET}:${String(cycle)}`] = {
           ...datasetEntry(ctx, FEC_WEBALL_DATASET, ctx.today),

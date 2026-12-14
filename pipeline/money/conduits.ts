@@ -46,6 +46,7 @@ import type {
   ConduitRecord,
   LinkQueueItem,
 } from './types.ts';
+import { appendAll } from '../lib/arrays.ts';
 
 export const MONEY_CONDUITS_STAGE = 's07-money-conduits' as const;
 const SCOPE = 'US';
@@ -520,7 +521,7 @@ export async function runMoneyConduits(
       excluded,
       covered?.get(cycle) ?? new Set<string>(),
     );
-    conduits.push(...found);
+    appendAll(conduits, found);
     const names = conduitFiles(cycle);
     written.push(
       await writeStageRows(opts.out, names.pairs15e, Pair15eRowSchema, stream.pairs15e),

@@ -17,6 +17,7 @@ import { keywordScreen, modelFlags, screenApplies, screenBlocks, screenUnion } f
 import type { ScreenMeasure } from './screen.ts';
 import type { RecallPoolRow } from './audit-draws.ts';
 import type { SelectionRow, VersionRow } from './types.ts';
+import { appendAll } from '../lib/arrays.ts';
 
 /** The bucket reads of one build, each object read once: cached texts and label findings. */
 export class BuildReads {
@@ -347,7 +348,7 @@ export async function bodyLabelWork(i: {
         model: first.model,
         checkedAt: first.collected_at,
       });
-      labels.push(...rows);
+      appendAll(labels, rows);
       measureLabels += rows.length;
       // A pass A that answered (a label or none) and left nothing grounded.
       if (

@@ -17,6 +17,7 @@ import {
   sourceFileKey,
 } from '../filings/state-files.ts';
 import type { SourceFailure, SourceSnapshot } from '../filings/state-files.ts';
+import { appendAll } from '../lib/arrays.ts';
 
 /** One source the full bundle carries: its last `full` snapshot record and rows. */
 export type CarriedSource = {
@@ -109,7 +110,7 @@ export async function readStateFilings(ctx: RunContext, state: string): Promise<
       continue;
     }
     sources.push({ snapshot: read.snapshot, rows: read.rows });
-    facts.push(...sourceFacts);
+    appendAll(facts, sourceFacts);
   }
   return { sources, facts, failures };
 }

@@ -65,6 +65,7 @@ import {
   WebkRowSchema,
 } from './types.ts';
 import type { EcInputRow } from './spending.ts';
+import { appendAll } from '../lib/arrays.ts';
 
 export const FUNDING_STAGE = 's07-funding' as const;
 export const MONEY_SCOPE = 'US';
@@ -509,9 +510,9 @@ export async function loadConduitOutputs(
       []) {
       fiveOrMore.set(`${String(cycle)}|${row.committeeId}`, row.fiveOrMore);
     }
-    platformCandidates.push(
-      ...((await stageFile(ctx, CONDUITS_STAGE, names.platformCandidates, LinkQueueItemSchema)) ??
-        []),
+    appendAll(
+      platformCandidates,
+      (await stageFile(ctx, CONDUITS_STAGE, names.platformCandidates, LinkQueueItemSchema)) ?? [],
     );
   }
   return { orgPairs, fiveOrMore, platformCandidates };
@@ -532,8 +533,9 @@ export async function loadRawOutputs(
   const rows: BMoneyReceipt[] = [];
   const checks = new Map<string, RawCheckLine>();
   for (const cycle of cycles) {
-    rows.push(
-      ...((await stageFile(ctx, RAW_STAGE_ID, `rows_${String(cycle)}`, BMoneyReceiptSchema)) ?? []),
+    appendAll(
+      rows,
+      (await stageFile(ctx, RAW_STAGE_ID, `rows_${String(cycle)}`, BMoneyReceiptSchema)) ?? [],
     );
     for (const line of (await stageFile(
       ctx,

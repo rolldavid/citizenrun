@@ -36,6 +36,7 @@ import type { PartyAliases, PrintedPartyLabel } from '../lib/party.ts';
 import type { StageId, StageMeta } from '../lib/runner.ts';
 import type { OfficeRefRow } from '../stages/shared/office-ref.ts';
 import type { AssetRow, BundleInputs, StateInputs } from './inputs.ts';
+import { appendAll } from '../lib/arrays.ts';
 
 /** The rows of the full-bundle files of revisions 0 to 2. */
 export type AssembledRows = {
@@ -202,7 +203,7 @@ export function combineRows(
   const out = emptyRows();
   for (const { rows } of states) {
     for (const file of FULL_FILES) {
-      (out[file] as unknown[]).push(...rows[file]);
+      appendAll(out[file] as unknown[], rows[file]);
     }
   }
   const registrations = states.flatMap(({ rows }) => rows.district_registrations ?? []);
@@ -217,9 +218,9 @@ export function combineRows(
   out.committee_memberships = uniqueByKey(
     states.flatMap(({ rows }) => rows.committee_memberships ?? []),
   );
-  out.given_name_aliases.push(...givenNameAliases);
-  out.power_phrases.push(...(national.powerPhrases ?? []));
-  out.search_synonyms.push(...(national.searchSynonyms ?? []));
+  appendAll(out.given_name_aliases, givenNameAliases);
+  appendAll(out.power_phrases, national.powerPhrases ?? []);
+  appendAll(out.search_synonyms, national.searchSynonyms ?? []);
   return out;
 }
 
@@ -354,12 +355,14 @@ function assembleState(input: StateInputs): {
       (person) => named.has(person.source_key) && !written.has(person.source_key),
     );
     const added = new Set(localPeople.map((person) => person.source_key));
-    rows.people.push(...record(origins, 'people', localPeople, 's09-local', local.meta));
-    rows.person_aliases.push(
-      ...local.person_aliases.filter((alias) => added.has(alias.person_key)),
+    appendAll(rows.people, record(origins, 'people', localPeople, 's09-local', local.meta));
+    appendAll(
+      rows.person_aliases,
+      local.person_aliases.filter((alias) => added.has(alias.person_key)),
     );
-    rows.officeholders.push(
-      ...record(origins, 'officeholders', localHolders, 's09-local', local.meta),
+    appendAll(
+      rows.officeholders,
+      record(origins, 'officeholders', localHolders, 's09-local', local.meta),
     );
   }
 
@@ -382,12 +385,14 @@ function assembleState(input: StateInputs): {
       (person) => named.has(person.source_key) && !written.has(person.source_key),
     );
     const added = new Set(derivedPeople.map((person) => person.source_key));
-    rows.people.push(...record(origins, 'people', derivedPeople, 's10-derive', derive.meta));
-    rows.person_aliases.push(
-      ...derive.person_aliases.filter((alias) => added.has(alias.person_key)),
+    appendAll(rows.people, record(origins, 'people', derivedPeople, 's10-derive', derive.meta));
+    appendAll(
+      rows.person_aliases,
+      derive.person_aliases.filter((alias) => added.has(alias.person_key)),
     );
-    rows.officeholders.push(
-      ...record(origins, 'officeholders', derivedHolders, 's10-derive', derive.meta),
+    appendAll(
+      rows.officeholders,
+      record(origins, 'officeholders', derivedHolders, 's10-derive', derive.meta),
     );
   }
 

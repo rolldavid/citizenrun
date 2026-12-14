@@ -1,3 +1,4 @@
+import { appendAll } from '../lib/arrays.ts';
 // Ohio's campaign finance system (launched 2026-11) is a single-page application whose public
 // browse module (candidates, committees, contributions, expenditures, downloads) is switched off by
 // the state behind a feature flag. Its menu answer, `PublicRole/GetPublicMenus`, carries the flag
@@ -54,7 +55,7 @@ export function readFeatureFlags(bytes: Uint8Array): FeatureFlags | null {
     const value = stack.pop();
     visited += 1;
     if (Array.isArray(value)) {
-      stack.push(...(value as unknown[]));
+      appendAll(stack, value as unknown[]);
     } else if (typeof value === 'object' && value !== null) {
       for (const [key, inner] of Object.entries(value)) {
         if (key === 'isFeatureEnable' && typeof inner === 'boolean') {

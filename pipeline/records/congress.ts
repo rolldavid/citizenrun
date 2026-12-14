@@ -90,6 +90,7 @@ import type {
   VersionMapRow,
   VersionRow,
 } from './types.ts';
+import { appendAll } from '../lib/arrays.ts';
 
 export { readPassed } from './congress-rows.ts';
 
@@ -581,7 +582,7 @@ export function createRecordsCongressStage(method: RecordsMethod): StageModule {
       });
       const rows = method.decide({ bodyKey: body, rollCalls: classified, versionMap });
       const selection = method.select({ bodyKey: body, tier: 'congress', rollCalls: rows });
-      decided.push(...rows);
+      appendAll(decided, rows);
       methodState.versionMaps.set(body, versionMap);
       methodState.selections.set(body, selection);
       const selected = new Set(

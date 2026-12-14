@@ -41,6 +41,7 @@ import type { ParsedListingRow } from '../sources/census-gus.ts';
 import { PAY_REGISTER_ENTRIES } from '../sources/pay/index.ts';
 import type { RegisteredPayRegister } from '../sources/pay/index.ts';
 import { loadStageRows } from './shared/stage-io.ts';
+import { appendAll } from '../lib/arrays.ts';
 
 /** The files this stage writes, by their `writeRows` names. */
 export const S03_PAY_FILES = PAY_FILES;
@@ -486,12 +487,12 @@ export function makeS03Pay(deps: S03PayDeps = defaultS03PayDeps()): S03PayModule
       const previous = previousRegister.filter((row) => row.register === id);
       try {
         const result = await registerRows(ctx, state, entry, units, previous, deps);
-        registerOut.push(...result.rows);
+        appendAll(registerOut, result.rows);
         Object.assign(counts, result.counts);
         counts[`register_failed:${id}`] = 0;
       } catch (error) {
         counts[`register_failed:${id}`] = 1;
-        registerOut.push(...previous);
+        appendAll(registerOut, previous);
         ctx.log.warn('s03_pay.register_failed', {
           register: id,
           state,

@@ -74,6 +74,7 @@ import type {
 } from './types.ts';
 import { dueThisRun, openWindows } from './windows.ts';
 import type { OpenWindows } from './windows.ts';
+import { appendAll } from '../lib/arrays.ts';
 
 export type FilingsRunOptions = {
   readonly sources: readonly string[] | null;
@@ -243,7 +244,7 @@ export function buildFilingRows(
     }
     seen.add(key);
     rows.push(checked.data);
-    facts.push(...parsed.facts);
+    appendAll(facts, parsed.facts);
   }
   return { rows, facts, dropped };
 }
@@ -899,14 +900,14 @@ export async function runFilingsDetailed(
     recorded.push(runSourceRecord(ctx, run));
     records.set(adapter.state, recorded);
     const entry = states.get(adapter.state) ?? { files: [], checks: [] };
-    entry.files.push(...run.files);
-    entry.checks.push(...run.checks);
+    appendAll(entry.files, run.files);
+    appendAll(entry.checks, run.checks);
     states.set(adapter.state, entry);
     // A national source's files are each state's; its checks are in each state's `_meta.json`.
     for (const [state, files] of run.byState ?? []) {
       const into = states.get(state) ?? { files: [], checks: [] };
-      into.files.push(...files);
-      into.checks.push(...run.checks);
+      appendAll(into.files, files);
+      appendAll(into.checks, run.checks);
       states.set(state, into);
     }
   }

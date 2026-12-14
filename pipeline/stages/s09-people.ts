@@ -69,6 +69,7 @@ import { replaceConflicts } from './s02-known.ts';
 import { OFFICE_REFS_FILE, OfficeRefRowSchema } from './shared/office-ref.ts';
 import { PERSON_SOURCES_FILE, PersonSourceRowSchema } from './shared/person-source.ts';
 import { StageFileInvalid, listStageStates, loadStageRows } from './shared/stage-io.ts';
+import { appendAll } from '../lib/arrays.ts';
 
 export const S09_FILES = {
   people: 'people',
@@ -521,7 +522,7 @@ async function resolvePeopleParty(
     for (const family of new Set(found.evidence.map((item) => item.family))) {
       families.set(family, (families.get(family) ?? 0) + 1);
     }
-    all.push(...found.evidence);
+    appendAll(all, found.evidence);
     const resolved = resolveParty(key, found.evidence, ctx.now);
     if (resolved.party === null || resolved.meta === null) {
       return person;

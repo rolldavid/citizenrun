@@ -63,6 +63,7 @@ import {
 import { combineEntries, logUnionMismatches, queueKey, readQueue, writeQueue } from './queue.ts';
 import type { QueueEntry, QueueRef, QueueUnionMismatchSample } from './queue.ts';
 import { findingsExist, mergeIncoming } from './queue.ts';
+import { appendAll } from '../lib/arrays.ts';
 
 export type CollectDeps = {
   readonly ai: AiClient;
@@ -632,7 +633,7 @@ export async function runCollect(ctx: RunContext, deps: CollectDeps): Promise<Co
           item,
           result ?? { customId: item.custom_id, type: 'errored', errorType: 'missing' },
         );
-        toLabelQueue.push(...collected.requeue);
+        appendAll(toLabelQueue, collected.requeue);
         await ledger.settle(
           manifest,
           batchId,

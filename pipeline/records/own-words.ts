@@ -47,6 +47,7 @@ import {
   readOpenstatesLinks,
 } from './own-words-sources.ts';
 import type { OwnWordsPerson } from './own-words-sources.ts';
+import { appendAll } from '../lib/arrays.ts';
 
 export const OWN_WORDS_STAGE: StageId = 's13-own-words';
 export const PERSON_QUOTES_FILE = 'person_quotes';
@@ -327,7 +328,7 @@ export async function runOwnWords(
       for (const [name, n] of Object.entries(checked.counts)) {
         pages[name as keyof PageCounts] += n;
       }
-      texts.push(...checked.texts);
+      appendAll(texts, checked.texts);
     }
     const queued = await enqueueOwnWords(ctx, texts, inputs);
 
@@ -338,7 +339,7 @@ export async function runOwnWords(
     for (const person of people) {
       const ownPages = personPages(person, records);
       statementPages += ownPages.filter((page) => page.sourceKind === 'official_statement').length;
-      live.push(...(await liveQuotesOf(ctx, ownPages, issueIds, quoteCounts)));
+      appendAll(live, await liveQuotesOf(ctx, ownPages, issueIds, quoteCounts));
     }
     const rows = rebuildQuoteHistory(live);
     const current = rows.filter((row) => row.replaced_by_key === null).length;

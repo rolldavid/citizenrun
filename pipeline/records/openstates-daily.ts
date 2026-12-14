@@ -21,6 +21,7 @@ import { writeRecordsState } from './io.ts';
 import { bump } from './openstates-build.ts';
 import type { Counts } from './openstates-build.ts';
 import type { RecordsMemberVoteRowSchema } from './rows.ts';
+import { appendAll } from '../lib/arrays.ts';
 
 type MemberVoteRow = z.infer<typeof RecordsMemberVoteRowSchema>;
 
@@ -346,7 +347,7 @@ export async function readDailyBills(ctx: RunContext, input: DailyStateInput): P
     }
     requests += read.requests;
     left -= read.requests;
-    bills.push(...read.bills);
+    appendAll(bills, read.bills);
     bump(counts, 'api_sessions_read');
     if (read.complete) {
       nextMs = Math.min(nextMs, finishedMs);

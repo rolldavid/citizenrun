@@ -76,6 +76,7 @@ import type { LegistarClientState } from './local/state.ts';
 import { OFFICE_REFS_FILE, OfficeRefRowSchema } from './shared/office-ref.ts';
 import type { OfficeRefRow } from './shared/office-ref.ts';
 import { StageFileInvalid, listStageStates, loadStageRows } from './shared/stage-io.ts';
+import { appendAll } from '../lib/arrays.ts';
 
 export const S09_LOCAL_FILES = {
   people: 'people',
@@ -838,8 +839,9 @@ async function runState(
       memberTypes.add(type);
     }
     if (st !== undefined) {
-      facts.push(
-        ...meetingFacts({
+      appendAll(
+        facts,
+        meetingFacts({
           client: entry.client,
           state: st,
           offices,
@@ -883,9 +885,9 @@ async function runState(
     for (const row of built.officeholders) {
       if (!officeholders.has(row.source_key)) officeholders.set(row.source_key, row);
     }
-    vacancies.push(...built.vacancies);
-    conflicts.push(...built.conflicts);
-    review.push(...built.review);
+    appendAll(vacancies, built.vacancies);
+    appendAll(conflicts, built.conflicts);
+    appendAll(review, built.review);
     for (const request of built.photos) {
       if (!photoRequests.has(request.personKey)) photoRequests.set(request.personKey, request);
     }
