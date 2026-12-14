@@ -16,4 +16,11 @@ never_fill:
   - Notary Public
   - Note If faxed notary seal must be legible ie either stamped or raised and inked and the original must follow
 fields:
-  - { pdf_name: Candidate, type: text, source: office, option_value: null, max_length: null, note: null }
+  - {
+      pdf_name: Candidate,
+      type: text,
+      source: office,
+      option_value: null,
+      max_length: null,
+      note: null,
+    }
