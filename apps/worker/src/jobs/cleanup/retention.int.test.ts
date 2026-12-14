@@ -7,9 +7,12 @@ import {
   dataOpsRuns,
   dataOpsSnapshots,
   dataOwnerUploads,
+  feedSeen,
+  feedSnapshots,
   fieldReports,
   emailCodes,
   legalHolds,
+  modelVersions,
   moderationFlags,
   notifications,
   pushTickets,
@@ -38,8 +41,14 @@ import {
   insertClientError,
   insertDataBundle,
   insertDataExport,
+  ensureMonthPartition,
+  insertFeedEvent,
+  insertFeedFeature,
+  insertFeedSeen,
+  insertFeedSnapshot,
   insertFieldReport,
   insertLegalHold,
+  insertModelVersion,
   insertModerationFlag,
   insertNotification,
   insertPost,
@@ -58,6 +67,7 @@ import {
   insertUsageCounter,
   insertUser,
   listTestKeys,
+  monthPartitionName,
   putTestObject,
   resetStorage,
 } from '@citizenrun/db/testing';
@@ -86,6 +96,7 @@ const RULE_CASES: Record<RetentionRuleId, string> = {
   H4: 'H4 unconsumed uploads after a day, with their objects',
   H5: 'H5 export files after a day',
   H6: 'H6 push tickets are kept 48 hours',
+  H7: 'H7 feed snapshots after 24 hours',
   H9: 'H9 unfinished sign-ups are deleted',
   N1: 'N1 expired sessions and sessions past a year',
   N2: 'N2 released handles after their hold',
@@ -110,6 +121,9 @@ const RULE_CASES: Record<RetentionRuleId, string> = {
   N22: 'N22 deletes an under_18 ban at a year and keeps a spam ban',
   N23: 'N23 deletes ai_spend of 25 months ago and keeps 23',
   N24: 'N24 raises legal_hold_expiring for an expired active hold, once a week, and deletes nothing',
+  N25: 'N25 feed log partitions after 180 days',
+  N26: 'N26 seen items after 30 days',
+  N27: 'N27 old model files',
   N31: 'N31 record reports a year after the decision',
   N32: 'N32 record holds a year after their release',
   N33: 'N33 record overrides a year after their retirement',
@@ -248,6 +262,15 @@ const RETENTION_CLASSIFICATION: Readonly<Record<string, Classification>> = {
   banned_identities: { rules: ['N22'] },
   ai_spend: { rules: ['N23'] },
   legal_holds: { rules: ['N24'] },
+  // The feed and learning tables.
+  feed_snapshots: { rules: ['H7'] },
+  feed_events: { rules: ['N25'] },
+  feed_features: { rules: ['N25'] },
+  feed_seen: { rules: ['N26'] },
+  feed_hides: 'until_account_deleted',
+  user_affinities: 'until_account_deleted',
+  suggestions: { none: "replaced nightly by the suggestions build, each user's rows at once" },
+  model_versions: { rules: ['N27'] },
 };
 
 let sequence = 0;
@@ -1526,6 +1549,118 @@ describe('J-cleanup.retention', () => {
     expect(ruleRows()['H6']).toBe(1);
   });
 
+  it(RULE_CASES.H7, async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const gone = await insertFeedSnapshot(getTestDb(), {
+      createdAt: shift(now, -24 * HOUR_MS - MINUTE_MS),
+    });
+    const kept = await insertFeedSnapshot(getTestDb(), {
+      createdAt: shift(now, -24 * HOUR_MS + MINUTE_MS),
+    });
+    await runScope('hourly', clock);
+    const left = await getTestDb().select({ id: feedSnapshots.id }).from(feedSnapshots);
+    expect(left.map((row) => row.id)).toEqual([kept.id]);
+    expect(left.map((row) => row.id)).not.toContain(gone.id);
+    expect(ruleRows()['H7']).toBe(1);
+  });
+
+  it(RULE_CASES.N25, async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    // Whole months well clear of the 180-day line: the function reads the database clock.
+    const oldStart = monthStart(now, 8);
+    const keptStart = monthStart(now, 5);
+    const db = getTestDb();
+    for (const start of [oldStart, keptStart]) {
+      await ensureMonthPartition(db, 'feed_events', start);
+      await ensureMonthPartition(db, 'feed_features', start);
+    }
+    const at = (start: Date): Date => shift(start, 14 * DAY_MS);
+    await insertFeedEvent(db, { createdAt: at(oldStart) });
+    await insertFeedFeature(db, { createdAt: at(oldStart) });
+    const keptEvent = await insertFeedEvent(db, { createdAt: at(keptStart) });
+    const keptFeature = await insertFeedFeature(db, { createdAt: at(keptStart) });
+    const nowEvent = await insertFeedEvent(db, { createdAt: now });
+    const nowFeature = await insertFeedFeature(db, { createdAt: now });
+    await runScope('nightly', clock);
+    for (const parent of ['feed_events', 'feed_features'] as const) {
+      expect(await tableExists(monthPartitionName(parent, oldStart)), parent).toBe(false);
+      expect(await tableExists(monthPartitionName(parent, keptStart)), parent).toBe(true);
+      expect(await tableExists(monthPartitionName(parent, now)), parent).toBe(true);
+    }
+    const events = await db.execute<{ id: number }>(
+      sql`select id::int as id from feed_events order by created_at`,
+      'objects',
+    );
+    expect(events.map((row) => row.id)).toEqual([keptEvent.id, nowEvent.id]);
+    const features = await db.execute<{ snapshot: string }>(
+      sql`select snapshot_id::text as snapshot from feed_features order by created_at`,
+      'objects',
+    );
+    expect(features.map((row) => row.snapshot)).toEqual([
+      keptFeature.snapshotId,
+      nowFeature.snapshotId,
+    ]);
+    expect(ruleRows()['N25']).toBe(2);
+  });
+
+  it(RULE_CASES.N26, async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const gone = await insertFeedSeen(getTestDb(), {
+      lastShownAt: shift(now, -30 * DAY_MS - MINUTE_MS),
+    });
+    const kept = await insertFeedSeen(getTestDb(), {
+      lastShownAt: shift(now, -29 * DAY_MS - 23 * HOUR_MS),
+    });
+    await runScope('nightly', clock);
+    const left = await getTestDb()
+      .select({ userId: feedSeen.userId, itemKey: feedSeen.itemKey })
+      .from(feedSeen);
+    expect(left).toEqual([{ userId: kept.userId, itemKey: kept.itemKey }]);
+    expect(left.map((row) => row.itemKey)).not.toContain(gone.itemKey);
+    expect(ruleRows()['N26']).toBe(1);
+  });
+
+  it(RULE_CASES.N27, async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const model = { format: 'fixture' };
+    const cleared = await insertModelVersion(getTestDb(), {
+      status: 'retired',
+      model,
+      activatedAt: shift(now, -400 * DAY_MS),
+      retiredAt: shift(now, -90 * DAY_MS - MINUTE_MS),
+    });
+    const recent = await insertModelVersion(getTestDb(), {
+      status: 'retired',
+      model,
+      activatedAt: shift(now, -400 * DAY_MS),
+      retiredAt: shift(now, -89 * DAY_MS),
+    });
+    const active = await insertModelVersion(getTestDb(), {
+      status: 'active',
+      model,
+      activatedAt: shift(now, -730 * DAY_MS),
+    });
+    const candidate = await insertModelVersion(getTestDb(), {
+      status: 'candidate',
+      model,
+      createdAt: shift(now, -730 * DAY_MS),
+    });
+    await runScope('nightly', clock);
+    const rows = await getTestDb()
+      .select({ id: modelVersions.id, model: modelVersions.model, status: modelVersions.status })
+      .from(modelVersions);
+    const byId = Object.fromEntries(rows.map((row) => [row.id, row]));
+    expect(byId[cleared.id]).toEqual({ id: cleared.id, model: null, status: 'retired' });
+    expect(byId[recent.id]?.model).toEqual(model);
+    expect(byId[active.id]?.model).toEqual(model);
+    expect(byId[candidate.id]?.model).toEqual(model);
+    expect(ruleRows()['N27']).toBe(1);
+  });
+
   it(RULE_CASES.N16, async () => {
     const clock = new FakeClock();
     const now = clock.now();
@@ -2123,6 +2258,27 @@ describe('J-cleanup.retention', () => {
     await insertAiSpend(getTestDb(), { month: isoDay(monthStart(now, 0)) });
     await insertLegalHold(getTestDb(), { expiresAt: shift(now, -DAY_MS) });
     await insertLegalHold(getTestDb(), { expiresAt: shift(now, DAY_MS) });
+    await insertFeedSnapshot(getTestDb(), { createdAt: shift(now, -2 * DAY_MS) });
+    await insertFeedSnapshot(getTestDb(), { createdAt: now });
+    for (const parent of ['feed_events', 'feed_features'] as const) {
+      await ensureMonthPartition(getTestDb(), parent, oldStart);
+    }
+    await insertFeedEvent(getTestDb(), { createdAt: shift(oldStart, DAY_MS) });
+    await insertFeedEvent(getTestDb(), { createdAt: now });
+    await insertFeedFeature(getTestDb(), { createdAt: shift(oldStart, DAY_MS) });
+    await insertFeedFeature(getTestDb(), { createdAt: now });
+    await insertFeedSeen(getTestDb(), { lastShownAt: shift(now, -31 * DAY_MS) });
+    await insertFeedSeen(getTestDb(), { lastShownAt: now });
+    await insertModelVersion(getTestDb(), {
+      status: 'retired',
+      model: { format: 'fixture' },
+      retiredAt: shift(now, -91 * DAY_MS),
+    });
+    await insertModelVersion(getTestDb(), {
+      status: 'retired',
+      model: { format: 'fixture' },
+      retiredAt: now,
+    });
 
     const tables = Object.keys(RETENTION_CLASSIFICATION).filter(
       (table) => table !== 'spatial_ref_sys',
@@ -2160,7 +2316,17 @@ describe('J-cleanup.retention', () => {
   it('runs only the rules of its scope', async () => {
     const clock = new FakeClock();
     await runScope('hourly', clock);
-    expect(Object.keys(ruleRows())).toEqual(['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'H9', 'H10']);
+    expect(Object.keys(ruleRows())).toEqual([
+      'H1',
+      'H2',
+      'H3',
+      'H4',
+      'H5',
+      'H6',
+      'H7',
+      'H9',
+      'H10',
+    ]);
     captureLogs().clear();
     await runScope('nightly', clock);
     expect(Object.keys(ruleRows())).toEqual([
@@ -2187,6 +2353,9 @@ describe('J-cleanup.retention', () => {
       'N22',
       'N23',
       'N24',
+      'N25',
+      'N26',
+      'N27',
       'N31',
       'N32',
       'N33',

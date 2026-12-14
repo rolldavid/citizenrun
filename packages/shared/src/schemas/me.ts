@@ -475,6 +475,9 @@ export const ExportFileSchema = z
       }),
     ),
     copyrightStrikes: ExportFileSocialSectionsSchema.shape.copyrightStrikes,
+    // The items the user hid from their feed, and their feed weights.
+    feedHides: z.array(z.object({ itemKey: z.string(), createdAt: z.iso.datetime() })),
+    affinities: z.array(z.object({ kind: z.string(), key: z.string(), weight: z.number() })),
     // Every record report the user filed; never the deciding admin or the decision note.
     recordReportsFiled: z.array(
       z.strictObject({
