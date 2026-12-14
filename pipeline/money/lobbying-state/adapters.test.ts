@@ -8,12 +8,13 @@ import {
 } from './adapters.ts';
 
 describe('state lobbying adapters', () => {
-  it('three adapters, one per state, in rank order', async () => {
-    // Washington first, then the survey's ranks 1 and 2.
+  it('four adapters, one per state, in rank order', async () => {
+    // Washington first, then the survey's ranks 1, 2 and 3.
     expect(STATE_LOBBYING_ADAPTERS.map((entry) => [entry.id, entry.state])).toEqual([
       ['wa-pdc-lobby', 'WA'],
       ['ny-lobby', 'NY'],
       ['tx-lobby', 'TX'],
+      ['ca-lobby', 'CA'],
     ]);
     const registered = new Set((await loadSources()).map((source) => source.id));
     for (const entry of STATE_LOBBYING_ADAPTERS) {
@@ -28,7 +29,8 @@ describe('state lobbying adapters', () => {
     }
     expect(lobbyingAdapterFor('NY')?.id).toBe('ny-lobby');
     expect(lobbyingAdapterFor('TX')?.id).toBe('tx-lobby');
-    expect(lobbyingAdapterFor('CA')).toBeNull();
+    expect(lobbyingAdapterFor('CA')?.id).toBe('ca-lobby');
+    expect(lobbyingAdapterFor('CO')).toBeNull();
   });
 
   it('two entries for one state, or one id twice, fail at load', () => {

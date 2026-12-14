@@ -1,5 +1,6 @@
 // PIPE-money-lobbying-state: the registered state lobbying adapters, Washington's first, then the
 // survey's ranked states in rank order. Two entries for one state fail at load.
+import { createCaLobbyAdapter } from '../../sources/states/ca-lobby.ts';
 import { createNyLobbyAdapter } from '../../sources/states/ny-lobby.ts';
 import { createTxLobbyAdapter } from '../../sources/states/tx-lobby.ts';
 import { createWaPdcLobbyAdapter } from '../../sources/states/wa-pdc-lobby.ts';
@@ -33,6 +34,7 @@ export const STATE_LOBBYING_ADAPTERS: readonly StateLobbyingAdapterEntry[] = che
   { id: 'wa-pdc-lobby', state: 'WA', create: () => createWaPdcLobbyAdapter() },
   { id: 'ny-lobby', state: 'NY', create: () => createNyLobbyAdapter() },
   { id: 'tx-lobby', state: 'TX', create: () => createTxLobbyAdapter() },
+  { id: 'ca-lobby', state: 'CA', create: () => createCaLobbyAdapter() },
 ]);
 
 /** The state's registered entry, or null. */

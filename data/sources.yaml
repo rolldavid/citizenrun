@@ -14471,108 +14471,6 @@
       }
   validators: { etag: true, last_modified: true, checked_on: 2026-12-13 }
   files:
-    - name: CalAccess/DATA/LOBBYIST_EMPLOYER1_CD.TSV
-      columns:
-        [
-          EMPLOYER_ID,
-          SESSION_ID,
-          EMPLOYER_NAME,
-          CURRENT_QTR_AMT,
-          SESSION_TOTAL_AMT,
-          CONTRIBUTOR_ID,
-          INTEREST_CD,
-          INTEREST_NAME,
-          SESSION_YR_1,
-          SESSION_YR_2,
-          YR_1_YTD_AMT,
-          YR_2_YTD_AMT,
-          QTR_1,
-          QTR_2,
-          QTR_3,
-          QTR_4,
-          QTR_5,
-          QTR_6,
-          QTR_7,
-          QTR_8,
-        ]
-    - name: CalAccess/DATA/LOBBYIST_EMPLOYER2_CD.TSV
-      columns:
-        [
-          EMPLOYER_ID,
-          SESSION_ID,
-          EMPLOYER_NAME,
-          CURRENT_QTR_AMT,
-          SESSION_TOTAL_AMT,
-          CONTRIBUTOR_ID,
-          INTEREST_CD,
-          INTEREST_NAME,
-          SESSION_YR_1,
-          SESSION_YR_2,
-          YR_1_YTD_AMT,
-          YR_2_YTD_AMT,
-          QTR_1,
-          QTR_2,
-          QTR_3,
-          QTR_4,
-          QTR_5,
-          QTR_6,
-          QTR_7,
-          QTR_8,
-        ]
-    - name: CalAccess/DATA/LOBBYIST_EMPLOYER3_CD.TSV
-      columns:
-        [
-          EMPLOYER_ID,
-          SESSION_ID,
-          EMPLOYER_NAME,
-          CURRENT_QTR_AMT,
-          SESSION_TOTAL_AMT,
-          CONTRIBUTOR_ID,
-          INTEREST_CD,
-          INTEREST_NAME,
-          SESSION_YR_1,
-          SESSION_YR_2,
-          YR_1_YTD_AMT,
-          YR_2_YTD_AMT,
-          QTR_1,
-          QTR_2,
-          QTR_3,
-          QTR_4,
-          QTR_5,
-          QTR_6,
-          QTR_7,
-          QTR_8,
-        ]
-    - name: CalAccess/DATA/LOBBYIST_FIRM_EMPLOYER1_CD.TSV
-      columns:
-        [
-          FIRM_ID,
-          FILING_ID,
-          FILING_SEQUENCE,
-          FIRM_NAME,
-          EMPLOYER_NAME,
-          RPT_START,
-          RPT_END,
-          PER_TOTAL,
-          CUM_TOTAL,
-          LBY_ACTVTY,
-          EXT_LBY_ACTVTY,
-        ]
-    - name: CalAccess/DATA/LOBBYIST_FIRM_EMPLOYER2_CD.TSV
-      columns:
-        [
-          FIRM_ID,
-          FILING_ID,
-          FILING_SEQUENCE,
-          FIRM_NAME,
-          EMPLOYER_NAME,
-          RPT_START,
-          RPT_END,
-          PER_TOTAL,
-          CUM_TOTAL,
-          LBY_ACTVTY,
-          EXT_LBY_ACTVTY,
-        ]
     - name: CalAccess/DATA/CVR_LOBBY_DISCLOSURE_CD.TSV
       columns:
         [
@@ -14688,27 +14586,10 @@
           BAKREF_TID,
           EMPLR_ID,
         ]
-    - name: CalAccess/DATA/FILER_FILINGS_CD.TSV
+    - name: CalAccess/DATA/SMRY_CD.TSV
       columns:
-        [
-          FILER_ID,
-          FILING_ID,
-          PERIOD_ID,
-          FORM_ID,
-          FILING_SEQUENCE,
-          FILING_DATE,
-          STMNT_TYPE,
-          STMNT_STATUS,
-          SESSION_ID,
-          USER_ID,
-          SPECIAL_AUDIT,
-          FINE_AUDIT,
-          RPT_START,
-          RPT_END,
-          RPT_DATE,
-          FILING_TYPE,
-        ]
-  notes: 'The lobbying tables of the Secretary of State''s CAL-ACCESS export (the same zip as ca-calaccess), linked "CAL-ACCESS raw data (ZIP)" from https://www.sos.ca.gov/campaign-lobbying/helpful-resources/raw-data-campaign-finance-and-lobbying-activity, which says "The raw data extracts are updated once per day"; that page is hashed daily for change. Streamed once through the fetcher on 2026-12-13: 200, 1,611,544,379 bytes, ETag and Last-Modified Sun, 13 Dec 2026 10:06:08 GMT, 130 entries; files holds the header of each lobbying table read. LOBBYIST_EMPLOYER1 to 3 give each employer''s quarter and session totals (EMPLOYER_NAME, named only through the reviewed list); LOBBYIST_FIRM_EMPLOYER1 and 2 give the per-period payments of each employer to a firm, the cross-check; LEXP_CD (activity expenses, Forms 615, 625, 635 and 645) names the person benefiting and their official position (BENE_NAME, BENE_POSIT, BENE_AMT; in memory only, for the reviewed official match). Dropped at parse: lobbyist and firm names, payee names, every city, state, ZIP, phone and the signer and preparer columns. calaccess-documentation.zip on the same host (CalAccessTablesWeb.pdf) describes the tables. campaignfinance.cdn.sos.ca.gov answered 403 to robots.txt (no rules, absent).'
+        [FILING_ID, AMEND_ID, LINE_ITEM, REC_TYPE, FORM_TYPE, AMOUNT_A, AMOUNT_B, AMOUNT_C, ELEC_DT]
+  notes: 'The lobbying tables of the CAL-ACCESS export (the zip of ca-calaccess, kept in its dataset editions), linked from https://www.sos.ca.gov/campaign-lobbying/helpful-resources/raw-data-campaign-finance-and-lobbying-activity ("updated once per day"). Streamed through the fetcher on 2026-12-13: 200, 1,611,544,379 bytes, ETag and Last-Modified Sun, 13 Dec 2026 10:06:08 GMT; files holds the header of each table read. Read: the quarterly Form 635 reports of lobbyist employers and coalitions (CVR_LOBBY_DISCLOSURE_CD, latest AMEND_ID); the filer is the employer, named only through the reviewed list, and a filer with a first name is dropped. SMRY_CD lines A to D are the payments: A and B (in-house lobbyists, firms) the compensation, C and D (activity expenses, other payments) the expenses. The cross-check is Part III: F635P3A line 1, LPAY_CD F635P3B PER_TOTAL, LEXP_CD F635P3C AMOUNT and F635P3D line 3; of the 77,322 reports of 2022 to 2026 the itemized payments agreed with line B in 76,405 and the activity expenses with line C in 77,188. LEXP_CD names each person an expense benefited and their position (BENE_NAME in memory only, for the reviewed match). Dropped at parse: lobbyist, firm and payee names, cities, states, ZIPs, phones, signer and preparer. Not read: Forms 615, 625 and 645, whose expenses do not name the employer, and LOBBYIST_EMPLOYER1 to 3 and LOBBYIST_FIRM_EMPLOYER1 and 2, which hold no session from 2021 on. The zip''s Last-Modified is checked daily by a conditional request. campaignfinance.cdn.sos.ca.gov answered 403 to robots.txt (no rules, absent).'
   fetch_class: dataset
   cadence: daily
   schedule: { none: 'Read by the state lobbying run, whose workflow is not yet in place.' }
