@@ -1,7 +1,8 @@
 // Alabama's statewide family part (D-950): the Governor, the Lieutenant Governor, the Attorney
 // General, the Secretary of State, the State Treasurer, the State Auditor, the Commissioner of
 // Agriculture and Industries, the Public Service Commission, both houses of the Legislature and the
-// state's seats in Congress.
+// state's seats in Congress, and the member-elected trustees of the Teachers' and Employees'
+// Retirement Systems.
 // The executive officers are elected in 1902 and every fourth year after (Const. § 114), the
 // Legislature in 1906 and every fourth year after (Const. § 46), the seats in Congress every even
 // year (2 U.S.C. 7), the commission's president in 1940 and every fourth year until 2028 and its two
@@ -39,6 +40,12 @@ export const AL_BIENNIAL = 'al_biennial';
 export const AL_PSC = 'al_psc';
 /** A party's declaration of candidacy and an independent's petition. */
 export const AL_PARTISAN = 'al_partisan';
+/**
+ * The member-elected trustees of the Teachers' and Employees' Retirement Systems: elected by a
+ * ballot of the system's members that its Board of Control conducts by its own rules (§§ 16-25-19,
+ * 36-27-23), so no contest and no filing track.
+ */
+export const AL_PENSION_BOARD = 'al_pension_board';
 
 /** The parties that held the 2026 primary. */
 export const AL_PRIMARY_PARTIES = ['democratic', 'republican'] as const;
@@ -301,6 +308,9 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
     case AL_PSC:
       assertServed(year);
       return commissionContests(office, year);
+    case AL_PENSION_BOARD:
+      // The system's Board of Control sets each ballot by its own rules.
+      return [];
     default:
       return [];
   }
@@ -445,8 +455,8 @@ function runPlan(
 
 export const alStatewidePart: StateRulesPart = {
   family: 'statewide',
-  schedules: [AL_QUADRENNIAL, AL_BIENNIAL, AL_PSC],
-  trackSets: [AL_PARTISAN],
+  schedules: [AL_QUADRENNIAL, AL_BIENNIAL, AL_PSC, AL_PENSION_BOARD],
+  trackSets: [AL_PARTISAN, AL_PENSION_BOARD],
   runPlanOfficeTypes: [...AL_STATEWIDE_RUN_PLAN_TYPES],
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest: c }) => filingTracks(office, c),

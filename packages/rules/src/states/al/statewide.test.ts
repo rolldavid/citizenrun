@@ -21,6 +21,7 @@ import {
   AL_BIENNIAL,
   AL_DECLARATION_CITATION,
   AL_PARTISAN,
+  AL_PENSION_BOARD,
   AL_PSC,
   AL_QUADRENNIAL,
   alPrimary,
@@ -255,17 +256,28 @@ describe('AL statewide part', () => {
     expect(dates(office({ schedule: AL_PSC, templateKey: 'x' }), 2026)).toEqual([]);
   });
 
-  it('no retirement-system trustee is answered', () => {
-    // The member-elected trustees are not in the fragment: no free source gave their seats.
-    const trustees = office({
-      templateKey: 'teachers-retirement-system-elected-trustees',
-      officeTypeId: 'pension-board',
-      schedule: 'al_pension_board',
-      trackSet: 'al_pension_board',
-      partisan: null,
-    });
-    expect(rules.contests({ office: trustees, year: 2026 })).toEqual([]);
-    expect(rules.filingTracks({ office: trustees, contest: GENERAL_2026 })).toEqual([]);
+  it('pension trustees have no contest', () => {
+    // The Board of Control of each system conducts its trustees' ballot by its own rules
+    // (§ 16-25-19(b)(4), (c); § 36-27-23(b)(6) to (8)), so no date and no filing is given.
+    for (const templateKey of [
+      'trs-board-elected-trustees',
+      'ers-board-state-employee-trustees',
+      'ers-board-retiree-trustees',
+      'ers-board-local-employer-trustees',
+    ]) {
+      const trustees = office({
+        templateKey,
+        officeTypeId: 'pension-board',
+        schedule: AL_PENSION_BOARD,
+        trackSet: AL_PENSION_BOARD,
+        partisan: null,
+      });
+      for (const y of [2026, 2027, 2028]) {
+        expect(rules.contests({ office: trustees, year: y }), templateKey).toEqual([]);
+      }
+      expect(rules.filingTracks({ office: trustees, contest: GENERAL_2026 })).toEqual([]);
+      expect(rules.certificationDate({ office: trustees, contest: GENERAL_2026 })).toBeNull();
+    }
     expect(rules.runPlan('pension-board', 'nonpartisan', '2026-03-01')).toBeNull();
   });
 
@@ -349,8 +361,13 @@ describe('AL statewide part', () => {
 
   it('ids carry the family prefix', () => {
     // That the fragment names each id is checked by the family's expansion test.
-    expect(alStatewidePart.schedules).toEqual([AL_QUADRENNIAL, AL_BIENNIAL, AL_PSC]);
-    expect(alStatewidePart.trackSets).toEqual([AL_PARTISAN]);
+    expect(alStatewidePart.schedules).toEqual([
+      AL_QUADRENNIAL,
+      AL_BIENNIAL,
+      AL_PSC,
+      AL_PENSION_BOARD,
+    ]);
+    expect(alStatewidePart.trackSets).toEqual([AL_PARTISAN, AL_PENSION_BOARD]);
     for (const id of [...alStatewidePart.schedules, ...alStatewidePart.trackSets]) {
       expect(id).toMatch(/^al_[a-z0-9_]+$/);
     }

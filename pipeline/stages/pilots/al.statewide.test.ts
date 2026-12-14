@@ -204,6 +204,10 @@ describe('AL statewide family', () => {
       'public-service-commission-president',
       'public-service-commission-place-1',
       'public-service-commission-place-2',
+      'trs-board-elected-trustees',
+      'ers-board-state-employee-trustees',
+      'ers-board-retiree-trustees',
+      'ers-board-local-employer-trustees',
     ]);
     expect(fragment.template.legislature.map((chamber) => chamber.office_type)).toEqual([
       'state-senate',
@@ -238,8 +242,41 @@ describe('AL statewide family', () => {
       count('us-house'),
       count('us-senate'),
     ]).toEqual([35, 105, 7, 2]);
-    // No member-elected retirement-system trustee is written (no free source gave the seats).
-    expect(state.filter((o) => o.office_type_id === 'pension-board')).toEqual([]);
+  });
+
+  it('retirement-system trustees have their seats and no election', () => {
+    // § 16-25-19(b)(4): twelve elected trustees of the Teachers' Retirement System; § 36-27-23(b):
+    // two by the state employees, two by the retired beneficiaries and four by the employees of
+    // participating local employers. Each Board of Control holds its own ballot, so no election.
+    const trustees = officesOf(run, STATE)
+      .filter((o) => o.office_type_id === 'pension-board')
+      .map((o) => [o.title, o.seats, o.district_key])
+      .sort((a, b) => (String(a[0]) < String(b[0]) ? -1 : 1));
+    expect(trustees).toEqual([
+      [
+        "Employees' Retirement System Board of Control, trustees elected by the employees of participating local employers",
+        4,
+        STATE_DISTRICT,
+      ],
+      [
+        "Employees' Retirement System Board of Control, trustees elected by the retired beneficiaries",
+        2,
+        STATE_DISTRICT,
+      ],
+      [
+        "Employees' Retirement System Board of Control, trustees elected by the state employees",
+        2,
+        STATE_DISTRICT,
+      ],
+      [
+        "Teachers' Retirement System Board of Control, trustees elected by the members of the system",
+        12,
+        STATE_DISTRICT,
+      ],
+    ]);
+    for (const [title] of trustees) {
+      expect(dates(stateOffice(String(title))), String(title)).toEqual([]);
+    }
   });
 
   it('the Public Service Commission is statewide', () => {
