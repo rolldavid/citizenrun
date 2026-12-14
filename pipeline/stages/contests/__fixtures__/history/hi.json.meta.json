@@ -1,0 +1,27 @@
+{
+  "kind": "derived",
+  "sha256": "6b71de3effeaa81ed66885e386a3a65e0d90b7991d652381bb6ba35912949dec",
+  "contentType": "application/json",
+  "description": "HI's local contest groups in MEDSL's precinct returns of 2022 and 2024, by year, as data/local-contests.yaml places them or leaves them unplaced",
+  "inputs": [
+    {
+      "dataset": "medsl-precinct-2022",
+      "edition": "2026-09-18"
+    },
+    {
+      "dataset": "medsl-precinct-2024",
+      "edition": "2026-05-01"
+    }
+  ],
+  "tool": {
+    "commit": "f9c28b6e15b64ca30cd050cdc7f27330d88990c6",
+    "paths": [
+      "pipeline/sources/medsl.ts",
+      "pipeline/sources/medsl-local.ts",
+      "pipeline/stages/contests/inventory.ts",
+      "pipeline/stages/contests/resolve.ts",
+      "pipeline/stages/contests/rules.ts",
+      "data/local-contests.yaml"
+    ]
+  }
+}

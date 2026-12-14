@@ -1,0 +1,27 @@
+{
+  "kind": "derived",
+  "sha256": "79005b9fd8abf5eb3180579288cb5b9b4c75e68772debee79ca365c2a3b179a8",
+  "contentType": "application/json",
+  "description": "NY's local contest groups in MEDSL's precinct returns of 2022 and 2024, by year, as data/local-contests.yaml places them or leaves them unplaced",
+  "inputs": [
+    {
+      "dataset": "medsl-precinct-2022",
+      "edition": "2026-09-18"
+    },
+    {
+      "dataset": "medsl-precinct-2024",
+      "edition": "2026-05-01"
+    }
+  ],
+  "tool": {
+    "commit": "f9c28b6e15b64ca30cd050cdc7f27330d88990c6",
+    "paths": [
+      "pipeline/sources/medsl.ts",
+      "pipeline/sources/medsl-local.ts",
+      "pipeline/stages/contests/inventory.ts",
+      "pipeline/stages/contests/resolve.ts",
+      "pipeline/stages/contests/rules.ts",
+      "data/local-contests.yaml"
+    ]
+  }
+}
