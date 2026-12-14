@@ -1,0 +1,559 @@
+schema_version: 1
+state: 'WI'
+calendar_pages:
+  - url: 'https://elections.wi.gov/calendar'
+    scope: 'state'
+    notes: 'Elections Commission: the calendar of election events'
+parties_with_primaries:
+  - 'constitution'
+  - 'democratic'
+  - 'libertarian'
+  - 'republican'
+  - 'wisconsin_green'
+statewide:
+  - key: 'governor'
+    office_type: 'governor'
+    applies_to: null
+    title: 'Governor of Wisconsin'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://docs.legis.wisconsin.gov/document/wisconsinconstitution/top.pdf'
+        quote: 'The executive power shall be vested in a governor who shall hold office for 4 years; a lieutenant governor shall be elected at the same time and for the same term.'
+        citation: 'Wis. Const. art. V, sec. 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://docs.legis.wisconsin.gov/document/wisconsinconstitution/top.pdf'
+      quote: 'The executive power shall be vested in a governor who shall hold office for 4 years; a lieutenant governor shall be elected at the same time and for the same term.'
+      citation: 'Wis. Const. art. V, sec. 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 1990
+    term_years:
+      value: 4
+      source_url: 'https://docs.legis.wisconsin.gov/document/wisconsinconstitution/top.pdf'
+      quote: 'The executive power shall be vested in a governor who shall hold office for 4 years; a lieutenant governor shall be elected at the same time and for the same term.'
+      citation: 'Wis. Const. art. V, sec. 1'
+    term_limit_terms: null
+    schedule: 'wi_statewide'
+    track_set: 'wi_partisan'
+    partisan:
+      value: true
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5/02'
+      quote: '“General election” means the election held in even-numbered years on the Tuesday after the first Monday in November to elect United States senators, representatives in congress, presidential electors, state senators, representatives to the assembly, district attorneys, state officers other than the state superintendent and judicial officers, and county officers other than supervisors and county executives. … “Partisan primary” means the primary held the 2nd Tuesday in August to nominate candidates to be voted for at the general election.'
+      citation: 'Wis. Stat. 5.02 (5) and (12s)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://docs.legis.wisconsin.gov/document/wisconsinconstitution/top.pdf'
+        quote: 'No person except a citizen of the United States and a qualified elector of the state shall be eligible to the office of governor or lieutenant governor.'
+        citation: 'Wis. Const. art. V, sec. 2'
+      - kind: 'other'
+        value: 'a qualified elector of Wisconsin'
+        source_url: 'https://docs.legis.wisconsin.gov/document/wisconsinconstitution/top.pdf'
+        quote: 'No person except a citizen of the United States and a qualified elector of the state shall be eligible to the office of governor or lieutenant governor.'
+        citation: 'Wis. Const. art. V, sec. 2'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'lieutenant-governor'
+    office_type: 'statewide-executive-other'
+    applies_to: null
+    title: 'Lieutenant Governor of Wisconsin'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://docs.legis.wisconsin.gov/document/wisconsinconstitution/top.pdf'
+        quote: 'The executive power shall be vested in a governor who shall hold office for 4 years; a lieutenant governor shall be elected at the same time and for the same term.'
+        citation: 'Wis. Const. art. V, sec. 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://docs.legis.wisconsin.gov/document/wisconsinconstitution/top.pdf'
+      quote: 'The executive power shall be vested in a governor who shall hold office for 4 years; a lieutenant governor shall be elected at the same time and for the same term.'
+      citation: 'Wis. Const. art. V, sec. 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 1990
+    term_years:
+      value: 4
+      source_url: 'https://docs.legis.wisconsin.gov/document/wisconsinconstitution/top.pdf'
+      quote: 'The executive power shall be vested in a governor who shall hold office for 4 years; a lieutenant governor shall be elected at the same time and for the same term.'
+      citation: 'Wis. Const. art. V, sec. 1'
+    term_limit_terms: null
+    schedule: 'wi_statewide'
+    track_set: 'wi_partisan'
+    partisan:
+      value: true
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5/02'
+      quote: '“General election” means the election held in even-numbered years on the Tuesday after the first Monday in November to elect United States senators, representatives in congress, presidential electors, state senators, representatives to the assembly, district attorneys, state officers other than the state superintendent and judicial officers, and county officers other than supervisors and county executives. … “Partisan primary” means the primary held the 2nd Tuesday in August to nominate candidates to be voted for at the general election.'
+      citation: 'Wis. Stat. 5.02 (5) and (12s)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: 'other'
+        value: 'United States citizen'
+        source_url: 'https://docs.legis.wisconsin.gov/document/wisconsinconstitution/top.pdf'
+        quote: 'No person except a citizen of the United States and a qualified elector of the state shall be eligible to the office of governor or lieutenant governor.'
+        citation: 'Wis. Const. art. V, sec. 2'
+      - kind: 'other'
+        value: 'a qualified elector of Wisconsin'
+        source_url: 'https://docs.legis.wisconsin.gov/document/wisconsinconstitution/top.pdf'
+        quote: 'No person except a citizen of the United States and a qualified elector of the state shall be eligible to the office of governor or lieutenant governor.'
+        citation: 'Wis. Const. art. V, sec. 2'
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'secretary-of-state'
+    office_type: 'secretary-of-state'
+    applies_to: null
+    title: 'Wisconsin Secretary of State'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://docs.legis.wisconsin.gov/document/wisconsinconstitution/top.pdf'
+        quote: 'The qualified electors of this state, at the times and places of choosing the members of the legislature, shall in 1970 and every 4 years thereafter elect a secretary of state, treasurer and attorney general who shall hold their offices for 4 years.'
+        citation: 'Wis. Const. art. VI, sec. 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://docs.legis.wisconsin.gov/document/wisconsinconstitution/top.pdf'
+      quote: 'The qualified electors of this state, at the times and places of choosing the members of the legislature, shall in 1970 and every 4 years thereafter elect a secretary of state, treasurer and attorney general who shall hold their offices for 4 years.'
+      citation: 'Wis. Const. art. VI, sec. 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 1990
+    term_years:
+      value: 4
+      source_url: 'https://docs.legis.wisconsin.gov/document/wisconsinconstitution/top.pdf'
+      quote: 'The qualified electors of this state, at the times and places of choosing the members of the legislature, shall in 1970 and every 4 years thereafter elect a secretary of state, treasurer and attorney general who shall hold their offices for 4 years.'
+      citation: 'Wis. Const. art. VI, sec. 1'
+    term_limit_terms: null
+    schedule: 'wi_statewide'
+    track_set: 'wi_partisan'
+    partisan:
+      value: true
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5/02'
+      quote: '“General election” means the election held in even-numbered years on the Tuesday after the first Monday in November to elect United States senators, representatives in congress, presidential electors, state senators, representatives to the assembly, district attorneys, state officers other than the state superintendent and judicial officers, and county officers other than supervisors and county executives. … “Partisan primary” means the primary held the 2nd Tuesday in August to nominate candidates to be voted for at the general election.'
+      citation: 'Wis. Stat. 5.02 (5) and (12s)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'state-treasurer'
+    office_type: 'state-treasurer'
+    applies_to: null
+    title: 'Wisconsin State Treasurer'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://docs.legis.wisconsin.gov/document/wisconsinconstitution/top.pdf'
+        quote: 'The qualified electors of this state, at the times and places of choosing the members of the legislature, shall in 1970 and every 4 years thereafter elect a secretary of state, treasurer and attorney general who shall hold their offices for 4 years.'
+        citation: 'Wis. Const. art. VI, sec. 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://docs.legis.wisconsin.gov/document/wisconsinconstitution/top.pdf'
+      quote: 'The qualified electors of this state, at the times and places of choosing the members of the legislature, shall in 1970 and every 4 years thereafter elect a secretary of state, treasurer and attorney general who shall hold their offices for 4 years.'
+      citation: 'Wis. Const. art. VI, sec. 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 1990
+    term_years:
+      value: 4
+      source_url: 'https://docs.legis.wisconsin.gov/document/wisconsinconstitution/top.pdf'
+      quote: 'The qualified electors of this state, at the times and places of choosing the members of the legislature, shall in 1970 and every 4 years thereafter elect a secretary of state, treasurer and attorney general who shall hold their offices for 4 years.'
+      citation: 'Wis. Const. art. VI, sec. 1'
+    term_limit_terms: null
+    schedule: 'wi_statewide'
+    track_set: 'wi_partisan'
+    partisan:
+      value: true
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5/02'
+      quote: '“General election” means the election held in even-numbered years on the Tuesday after the first Monday in November to elect United States senators, representatives in congress, presidential electors, state senators, representatives to the assembly, district attorneys, state officers other than the state superintendent and judicial officers, and county officers other than supervisors and county executives. … “Partisan primary” means the primary held the 2nd Tuesday in August to nominate candidates to be voted for at the general election.'
+      citation: 'Wis. Stat. 5.02 (5) and (12s)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://statetreasurer.wi.gov/'
+  - key: 'attorney-general'
+    office_type: 'attorney-general'
+    applies_to: null
+    title: 'Attorney General of Wisconsin'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://docs.legis.wisconsin.gov/document/wisconsinconstitution/top.pdf'
+        quote: 'The qualified electors of this state, at the times and places of choosing the members of the legislature, shall in 1970 and every 4 years thereafter elect a secretary of state, treasurer and attorney general who shall hold their offices for 4 years.'
+        citation: 'Wis. Const. art. VI, sec. 1'
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: 'https://docs.legis.wisconsin.gov/document/wisconsinconstitution/top.pdf'
+      quote: 'The qualified electors of this state, at the times and places of choosing the members of the legislature, shall in 1970 and every 4 years thereafter elect a secretary of state, treasurer and attorney general who shall hold their offices for 4 years.'
+      citation: 'Wis. Const. art. VI, sec. 1'
+    stagger:
+      - group: 'A'
+        seats: 1
+        every: 4
+        first: 1990
+    term_years:
+      value: 4
+      source_url: 'https://docs.legis.wisconsin.gov/document/wisconsinconstitution/top.pdf'
+      quote: 'The qualified electors of this state, at the times and places of choosing the members of the legislature, shall in 1970 and every 4 years thereafter elect a secretary of state, treasurer and attorney general who shall hold their offices for 4 years.'
+      citation: 'Wis. Const. art. VI, sec. 1'
+    term_limit_terms: null
+    schedule: 'wi_statewide'
+    track_set: 'wi_partisan'
+    partisan:
+      value: true
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5/02'
+      quote: '“General election” means the election held in even-numbered years on the Tuesday after the first Monday in November to elect United States senators, representatives in congress, presidential electors, state senators, representatives to the assembly, district attorneys, state officers other than the state superintendent and judicial officers, and county officers other than supervisors and county executives. … “Partisan primary” means the primary held the 2nd Tuesday in August to nominate candidates to be voted for at the general election.'
+      citation: 'Wis. Stat. 5.02 (5) and (12s)'
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'etf-board-annuitant-member'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'Employee Trust Funds Board, member elected by the annuitants'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/15/16'
+        quote: '(d) One member shall be an annuitant, as defined for purposes other than life insurance under s. 40.02 (4), elected by annuitants, as defined for purposes other than life insurance under s. 40.02 (4).'
+        citation: 'Wis. Stat. 15.16 (1) (d)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/15/16'
+      quote: 'The employee trust funds board shall consist of the governor or the governor’s designee on the group insurance board, the administrator of the division of personnel management in the department of administration or the administrator’s designee and 11 persons appointed or elected for 4-year terms as follows:'
+      citation: 'Wis. Stat. 15.16 (1)'
+    term_limit_terms: null
+    schedule: 'wi_pension_board'
+    track_set: 'wi_pension_board'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'etf-board-educational-support-member'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'Employee Trust Funds Board, member elected by the educational support personnel employees'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/15/16'
+        quote: '(f) One member who is a participant in the Wisconsin retirement system and who is a technical college educational support personnel employee, as defined in s. 40.02 (55g), or an educational support personnel employee, as defined in s. 40.02 (22m), elected by participating employees meeting the same criteria.'
+        citation: 'Wis. Stat. 15.16 (1) (f)'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/15/16'
+      quote: 'The employee trust funds board shall consist of the governor or the governor’s designee on the group insurance board, the administrator of the division of personnel management in the department of administration or the administrator’s designee and 11 persons appointed or elected for 4-year terms as follows:'
+      citation: 'Wis. Stat. 15.16 (1)'
+    term_limit_terms: null
+    schedule: 'wi_pension_board'
+    track_set: 'wi_pension_board'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'trb-public-school-teacher-members'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'Teachers Retirement Board, public school teachers elected by the participating teachers'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 6
+        source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/15/165'
+        quote: '1. Six public school teachers who are participating employees in the Wisconsin retirement system and who are not eligible for election under any other subdivision of this paragraph, elected by participating employees meeting the same criteria.'
+        citation: 'Wis. Stat. 15.165 (3) (a) 1.'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 5
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/15/165'
+      quote: 'There is created in the department of employee trust funds a teachers retirement board. The board shall consist of 13 members, to serve for staggered 5-year terms.'
+      citation: 'Wis. Stat. 15.165 (3) (a)'
+    term_limit_terms: null
+    schedule: 'wi_pension_board'
+    track_set: 'wi_pension_board'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'trb-technical-college-teacher-member'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'Teachers Retirement Board, technical college teacher elected by the technical college teachers'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/15/165'
+        quote: '2. One public school teacher from a technical college district who is a participating employee in the Wisconsin retirement system, elected by teacher participating employees from technical college districts.'
+        citation: 'Wis. Stat. 15.165 (3) (a) 2.'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 5
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/15/165'
+      quote: 'There is created in the department of employee trust funds a teachers retirement board. The board shall consist of 13 members, to serve for staggered 5-year terms.'
+      citation: 'Wis. Stat. 15.165 (3) (a)'
+    term_limit_terms: null
+    schedule: 'wi_pension_board'
+    track_set: 'wi_pension_board'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'trb-annuitant-member'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'Teachers Retirement Board, annuitant elected by the teacher annuitants'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/15/165'
+        quote: '6. One annuitant who was a teacher participant in the Wisconsin retirement system, elected by the annuitants who were teacher participants.'
+        citation: 'Wis. Stat. 15.165 (3) (a) 6.'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 5
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/15/165'
+      quote: 'There is created in the department of employee trust funds a teachers retirement board. The board shall consist of 13 members, to serve for staggered 5-year terms.'
+      citation: 'Wis. Stat. 15.165 (3) (a)'
+    term_limit_terms: null
+    schedule: 'wi_pension_board'
+    track_set: 'wi_pension_board'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+  - key: 'trb-milwaukee-teacher-member'
+    office_type: 'pension-board'
+    applies_to: null
+    title: 'Teachers Retirement Board, Milwaukee teacher elected by the teachers of the Milwaukee public schools'
+    seats:
+      arrangement: 'at_large'
+      count:
+        value: 1
+        source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/15/165'
+        quote: '7. One teacher in the city of Milwaukee who is a participating employee in the Wisconsin retirement system, elected by the teachers of the public schools in that city who are participating employees.'
+        citation: 'Wis. Stat. 15.165 (3) (a) 7.'
+      district_count: null
+      label_pattern: null
+    body_size: null
+    stagger: []
+    term_years:
+      value: 5
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/15/165'
+      quote: 'There is created in the department of employee trust funds a teachers retirement board. The board shall consist of 13 members, to serve for staggered 5-year terms.'
+      citation: 'Wis. Stat. 15.165 (3) (a)'
+    term_limit_terms: null
+    schedule: 'wi_pension_board'
+    track_set: 'wi_pension_board'
+    partisan: null
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: null
+legislature:
+  - office_type: 'state-senate'
+    title: 'State Senator, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'odd'
+        every: 4
+        first: 2022
+      - group: 'B'
+        districts: 'even'
+        every: 4
+        first: 2024
+    term_years:
+      value: 4
+      source_url: 'https://docs.legis.wisconsin.gov/document/wisconsinconstitution/top.pdf'
+      quote: 'The senate districts shall be numbered in the regular series, and the senators shall be chosen alternately from the odd and even-numbered districts for the term of 4 years.'
+      citation: 'Wis. Const. art. IV, sec. 5'
+    term_limit_terms: null
+    partisan:
+      value: true
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5/02'
+      quote: '“General election” means the election held in even-numbered years on the Tuesday after the first Monday in November to elect United States senators, representatives in congress, presidential electors, state senators, representatives to the assembly, district attorneys, state officers other than the state superintendent and judicial officers, and county officers other than supervisors and county executives. … “Partisan primary” means the primary held the 2nd Tuesday in August to nominate candidates to be voted for at the general election.'
+      citation: 'Wis. Stat. 5.02 (5) and (12s)'
+    pay: null
+    schedule: 'wi_senate'
+    track_set: 'wi_partisan'
+    powers: []
+    eligibility:
+      - kind: 'residency'
+        value: 'resided one year in Wisconsin'
+        source_url: 'https://docs.legis.wisconsin.gov/document/wisconsinconstitution/top.pdf'
+        quote: 'No person shall be eligible to the legislature who shall not have resided one year within the state, and be a qualified elector in the district which he may be chosen to represent.'
+        citation: 'Wis. Const. art. IV, sec. 6'
+      - kind: 'other'
+        value: 'a qualified elector of the district'
+        source_url: 'https://docs.legis.wisconsin.gov/document/wisconsinconstitution/top.pdf'
+        quote: 'No person shall be eligible to the legislature who shall not have resided one year within the state, and be a qualified elector in the district which he may be chosen to represent.'
+        citation: 'Wis. Const. art. IV, sec. 6'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not be a member of Congress or hold a military or civil office under the United States'
+        source_url: 'https://docs.legis.wisconsin.gov/document/wisconsinconstitution/top.pdf'
+        quote: 'No person being a member of congress, or holding any military or civil office under the United States, shall be eligible to a seat in the legislature'
+        citation: 'Wis. Const. art. IV, sec. 13'
+  - office_type: 'state-house'
+    title: 'State Representative to the Assembly, District {label}'
+    seats_per_district: null
+    district_groups:
+      - group: 'A'
+        districts: 'all'
+        every: 2
+        first: 2022
+    term_years:
+      value: 2
+      source_url: 'https://docs.legis.wisconsin.gov/document/wisconsinconstitution/top.pdf'
+      quote: 'The members of the assembly shall be chosen biennially, by single districts, on the Tuesday succeeding the first Monday of November in even-numbered years, by the qualified electors of the several districts'
+      citation: 'Wis. Const. art. IV, sec. 4'
+    term_limit_terms: null
+    partisan:
+      value: true
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5/02'
+      quote: '“General election” means the election held in even-numbered years on the Tuesday after the first Monday in November to elect United States senators, representatives in congress, presidential electors, state senators, representatives to the assembly, district attorneys, state officers other than the state superintendent and judicial officers, and county officers other than supervisors and county executives. … “Partisan primary” means the primary held the 2nd Tuesday in August to nominate candidates to be voted for at the general election.'
+      citation: 'Wis. Stat. 5.02 (5) and (12s)'
+    pay: null
+    schedule: 'wi_general'
+    track_set: 'wi_partisan'
+    powers: []
+    eligibility:
+      - kind: 'residency'
+        value: 'resided one year in Wisconsin'
+        source_url: 'https://docs.legis.wisconsin.gov/document/wisconsinconstitution/top.pdf'
+        quote: 'No person shall be eligible to the legislature who shall not have resided one year within the state, and be a qualified elector in the district which he may be chosen to represent.'
+        citation: 'Wis. Const. art. IV, sec. 6'
+      - kind: 'other'
+        value: 'a qualified elector of the district'
+        source_url: 'https://docs.legis.wisconsin.gov/document/wisconsinconstitution/top.pdf'
+        quote: 'No person shall be eligible to the legislature who shall not have resided one year within the state, and be a qualified elector in the district which he may be chosen to represent.'
+        citation: 'Wis. Const. art. IV, sec. 6'
+    job_restrictions:
+      - kind: 'outside_employment_ban'
+        value: 'may not be a member of Congress or hold a military or civil office under the United States'
+        source_url: 'https://docs.legis.wisconsin.gov/document/wisconsinconstitution/top.pdf'
+        quote: 'No person being a member of congress, or holding any military or civil office under the United States, shall be eligible to a seat in the legislature'
+        citation: 'Wis. Const. art. IV, sec. 13'
+federal:
+  us_house:
+    partisan:
+      value: true
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5/02'
+      quote: '“General election” means the election held in even-numbered years on the Tuesday after the first Monday in November to elect United States senators, representatives in congress, presidential electors, state senators, representatives to the assembly, district attorneys, state officers other than the state superintendent and judicial officers, and county officers other than supervisors and county executives. … “Partisan primary” means the primary held the 2nd Tuesday in August to nominate candidates to be voted for at the general election.'
+      citation: 'Wis. Stat. 5.02 (5) and (12s)'
+    schedule: 'wi_general'
+    track_set: 'wi_partisan'
+  us_senate:
+    partisan:
+      value: true
+      source_url: 'https://docs.legis.wisconsin.gov/statutes/statutes/5/02'
+      quote: '“General election” means the election held in even-numbered years on the Tuesday after the first Monday in November to elect United States senators, representatives in congress, presidential electors, state senators, representatives to the assembly, district attorneys, state officers other than the state superintendent and judicial officers, and county officers other than supervisors and county executives. … “Partisan primary” means the primary held the 2nd Tuesday in August to nominate candidates to be voted for at the general election.'
+      citation: 'Wis. Stat. 5.02 (5) and (12s)'
+    schedule: 'wi_general'
+    track_set: 'wi_partisan'
+eligibility_common: []
