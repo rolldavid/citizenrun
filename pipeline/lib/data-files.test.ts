@@ -170,6 +170,7 @@ describe('the register files', () => {
       'UT',
       'VA',
       'WA',
+      'WI',
       'WV',
     ]);
     expect(Object.keys(parties.aliases)).toContain('independent');

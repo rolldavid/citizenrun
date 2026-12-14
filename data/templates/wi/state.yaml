@@ -1,0 +1,5 @@
+schema_version: 1
+state: 'WI'
+name: 'Wisconsin'
+rules_module: 'wi'
+notes: null

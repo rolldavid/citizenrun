@@ -212,6 +212,13 @@ import { utPartyPart } from './states/ut/party.ts';
 import { utSchoolsPart } from './states/ut/schools.ts';
 import { utSpecialDistrictsPart } from './states/ut/special-districts.ts';
 import { utStatewidePart } from './states/ut/statewide.ts';
+import { wiCountiesPart } from './states/wi/counties.ts';
+import { wiCourtsPart } from './states/wi/courts.ts';
+import { wiMunicipalPart } from './states/wi/municipal.ts';
+import { wiPartyPart } from './states/wi/party.ts';
+import { wiSchoolsPart } from './states/wi/schools.ts';
+import { wiSpecialDistrictsPart } from './states/wi/special-districts.ts';
+import { wiStatewidePart } from './states/wi/statewide.ts';
 import { wvCountiesPart } from './states/wv/counties.ts';
 import { wvCourtsPart } from './states/wv/courts.ts';
 import { wvMunicipalPart } from './states/wv/municipal.ts';
@@ -230,7 +237,7 @@ describe('@citizenrun/rules', () => {
         expect(STATE_MODULES.get(state)).toBe(rules);
       }
       expect(entry.rulesFor('ZZ')).toBeNull();
-      expect(STATE_MODULES.size).toBe(38);
+      expect(STATE_MODULES.size).toBe(39);
     });
   });
 
@@ -282,6 +289,7 @@ describe('@citizenrun/rules', () => {
         'UT',
         'VA',
         'WA',
+        'WI',
         'WV',
       ]);
     });
@@ -583,6 +591,37 @@ describe('@citizenrun/rules', () => {
       ]);
       expect(rules?.schedules).toContain('ut_legislature');
       expect(rules?.trackSets).toContain('ut_qpp');
+    });
+  });
+
+  it('rulesFor returns WI', async () => {
+    await eachZone(() => {
+      const rules = entry.rulesFor('WI');
+      expect(rules).not.toBeNull();
+      expect(rules?.state).toBe('WI');
+      expect(STATE_MODULES.get('WI')).toBe(rules);
+      // The union of the seven family parts' ids (no base module), in the family order.
+      expect(rules?.schedules).toEqual([
+        ...wiStatewidePart.schedules,
+        ...wiCountiesPart.schedules,
+        ...wiMunicipalPart.schedules,
+        ...wiSchoolsPart.schedules,
+        ...wiSpecialDistrictsPart.schedules,
+        ...wiCourtsPart.schedules,
+        ...wiPartyPart.schedules,
+      ]);
+      expect(rules?.trackSets).toEqual([
+        ...wiStatewidePart.trackSets,
+        ...wiCountiesPart.trackSets,
+        ...wiMunicipalPart.trackSets,
+        ...wiSchoolsPart.trackSets,
+        ...wiSpecialDistrictsPart.trackSets,
+        ...wiCourtsPart.trackSets,
+        ...wiPartyPart.trackSets,
+      ]);
+      expect(rules?.schedules).toContain('wi_court_spring');
+      expect(rules?.trackSets).toContain('wi_partisan');
+      expect(entry.rulesFor('PR')).toBeNull();
     });
   });
 

@@ -393,3 +393,10 @@
   source_url: https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol1/xhtml/CFR-2025-title49-vol1-sec71-5.html
   quote: From the junction of the east line of Perry County, Ind., with the Indiana-Kentucky boundary easterly along that boundary to the west line of Meade County, Ky.; thence southeasterly and southwesterly along the west lines of Meade and Hardin Counties to the southwest corner of Hardin County; thence along the south lines of Hardin and Larue Counties to the northwest corner of Taylor County; thence southeasterly along the west (southwest) lines of Taylor County and northeasterly along the east (southeast) line of Taylor County to the west line of Casey County; and thence southerly along the west and south lines of Casey and Pulaski Counties to the intersection with the western boundary of Wayne County; and then south along the western boundary of Wayne County to the Kentucky-Tennessee boundary.
   citation: 49 CFR 71.5(c)
+
+- state: WI
+  default: America/Chicago
+  county_overrides: []
+  source_url: https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol1/xhtml/CFR-2025-title49-vol1-sec71-6.html
+  quote: The third zone, the central standard time zone, includes that part of the United States that is west of the boundary line between the eastern and central standard time zones described in § 71.5 and east of the boundary line between the central and mountain standard time zones described in § 71.7.
+  citation: 49 CFR 71.6
