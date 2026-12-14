@@ -45,7 +45,8 @@ export type StageId =
   | 's13-records-openstates'
   | 's13-records'
   | 's13-own-words'
-  | 's13-records-documents';
+  | 's13-records-documents'
+  | 's13-records-executive';
 
 /** A two-letter state code, validated with StateCodeSchema; `US` is the code of the national steps. */
 export type StateCode = string;
@@ -169,6 +170,7 @@ const StageIdSchema = z.enum([
   's13-records',
   's13-own-words',
   's13-records-documents',
+  's13-records-executive',
 ]);
 
 /** `stage-out/<stage>/<ST>/_meta.json`, written last (run semantics 1). */
