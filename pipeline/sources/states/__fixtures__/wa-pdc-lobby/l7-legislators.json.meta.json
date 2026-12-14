@@ -1,0 +1,6 @@
+{
+  "url": "https://data.wa.gov/resource/ef7g-tyg8.json?$select=id,report_number,amended_by,amends,receipt_date,client_id,lobbyist_type,employee_name,lobbyist_employment_compensation,lobbyist_employment_description,public_employment_description,pdc_report_url&$where=id%20in%20(%274%27,%2715%27)&$order=id&$limit=20",
+  "fetchedAt": "2026-12-14T05:10:06.835Z",
+  "sha256": "afb6269f1f3e1be3a795adca32fb4bbea5d4e5eb95da74befd415e9c26964f38",
+  "contentType": "application/json;charset=utf-8"
+}
