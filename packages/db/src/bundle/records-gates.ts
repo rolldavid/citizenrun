@@ -8,6 +8,7 @@ import type { SQL } from 'drizzle-orm';
 import type { Db } from '../client.ts';
 import { BundleChecksumError, BundlePathError } from './errors.ts';
 import { effectiveRows, evidenceCte, partsOf, stagedFile } from './load-records-effective.ts';
+import { executivePersonsCte, executiveScopesOf } from './load-records-executive.ts';
 import { firstRecordsFailures } from './load-records-resolve.ts';
 import { RECORDS_FAILURES_KEPT, recordsFailureDetail } from './load-records-stage.ts';
 import type { RecordsGateFailure } from './load-records-stage.ts';
@@ -51,6 +52,7 @@ export const RECORDS_GATE_ORDER: readonly string[] = [
   'records_gate_08',
   'records_gate_09',
   'records_gate_11',
+  'records_gate_12',
   'personal_data',
 ];
 
@@ -496,6 +498,60 @@ export async function recordsGate11(c: RecordsGateContext): Promise<RecordsGateR
   });
 }
 
+/**
+ * records_gate_12 `executive_actions`, staged with live: an action's office key resolves to no
+ * office (by slug); its person key resolves to no person by F9; its person is set while none of
+ * that person's officeholder rows for the office has a `since` on or before `action_date` and an
+ * `until` null or on or after it; or its fields break a check of T-executive_actions. Dates
+ * are compared as their ISO text. The officeholders are the live rows of the `full` kind.
+ */
+export async function recordsGate12(c: RecordsGateContext): Promise<RecordsGateResult> {
+  if (executiveScopesOf(c.stagedParts).length === 0) {
+    return result('records_gate_12', { failures: [], total: 0 });
+  }
+  const d = (name: string): SQL => sql`x.data ->> ${name}`;
+  const checks = sql`coalesce(
+      x.source_key ~ '^exec:(US|[A-Z]{2}):[a-z_0-9]+:.+$' and char_length(x.source_key) <= 300
+      and ${d('kind')} in ('bill_signed', 'bill_vetoed', 'bill_line_item_veto', 'bill_pocket_veto',
+        'bill_became_law_unsigned', 'veto_overridden', 'executive_order', 'tie_breaking_vote',
+        'agreement_287g', 'matter_vetoed')
+      and ${d('scope')} ~ '^(US|[A-Z]{2})$'
+      and (${d('person_key')} is null) = (${d('holder_basis')} is null)
+      and coalesce(${d('holder_basis')} in ('term_dates', 'term_dates_and_source'), true)
+      and (${d('kind')} in ('bill_signed', 'bill_vetoed', 'bill_line_item_veto', 'bill_pocket_veto',
+        'bill_became_law_unsigned', 'veto_overridden', 'matter_vetoed')) = (${d('measure_key')} is not null)
+      and (${d('kind')} = 'agreement_287g') = (${d('agreement_model')} is not null)
+      and coalesce(${d('agreement_model')} in ('jail_enforcement', 'task_force', 'warrant_service_officer'), true)
+      and ${d('source_url')} like 'https://%'
+      and coalesce(${d('document_url')} like 'https://%', true),
+      false)`;
+  // index: money_records_rows pkey (bundle_id prefix); offices_slug_key; people_source_key_key;
+  // officeholders by person
+  return sqlGate(
+    c,
+    'records_gate_12',
+    sql`with recursive ${executivePersonsCte(c.bundleId)},
+        x as (
+          select s.part, s.line, s.source_key, s.data, o.id as office_id, xp.id as person_id
+          from staging.money_records_rows s
+          left join offices o on o.slug = s.data ->> 'office_key'
+          left join xp on xp.key = s.data ->> 'person_key'
+          where s.bundle_id = ${c.bundleId}::uuid and s.file = 'executive_actions'
+        )
+        select 'executive_actions' as file, x.part, x.line from x
+        where x.office_id is null
+           or not ${checks}
+           or (${d('person_key')} is not null
+               and (x.person_id is null
+                    or not exists (
+                      select 1 from officeholders oh
+                      where oh.person_id = x.person_id and oh.office_id = x.office_id
+                        and oh.since is not null
+                        and oh.since::text <= ${d('action_date')}
+                        and (oh.until is null or oh.until::text >= ${d('action_date')}))))`,
+  );
+}
+
 /** `personal_data`: no staged quote, body name or motion text matches the personal-data patterns. */
 export async function recordsPersonalDataGate(c: RecordsGateContext): Promise<RecordsGateResult> {
   const failures: RecordsGateFailure[] = [];
@@ -541,6 +597,7 @@ const GATES: Readonly<Record<string, (c: RecordsGateContext) => Promise<RecordsG
   records_gate_08: recordsGate08,
   records_gate_09: recordsGate09,
   records_gate_11: recordsGate11,
+  records_gate_12: recordsGate12,
   personal_data: recordsPersonalDataGate,
 };
 

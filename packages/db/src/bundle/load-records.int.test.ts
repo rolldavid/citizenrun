@@ -684,7 +684,7 @@ describe('loadRecordsBundle', () => {
       fixture: { version: 'sample-20261116T120000Z-records' },
     });
     expect(result.stats.gates.every((gate) => gate.passed)).toBe(true);
-    expect(result.stats.gates).toHaveLength(16);
+    expect(result.stats.gates).toHaveLength(17);
   });
 
   describe('person documents', () => {

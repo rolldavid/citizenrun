@@ -271,10 +271,10 @@ describe('J-bundle.poll', () => {
     expect(second.updated_at).toBe(clock.now().toISOString());
   });
 
-  it('loader.json holds revision 16', async () => {
+  it('loader.json holds revision 18', async () => {
     await poll(new FakeClock(NOW));
     const info = await loaderInfo();
-    expect(LOADER_SCHEMA_REVISION).toBe(17);
+    expect(LOADER_SCHEMA_REVISION).toBe(18);
     expect(info.schema_revision).toBe(LOADER_SCHEMA_REVISION);
     expect(info.schema_version).toBe(1);
   });
