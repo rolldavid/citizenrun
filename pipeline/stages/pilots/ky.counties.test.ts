@@ -279,8 +279,8 @@ describe('Kentucky counties fragment', () => {
 
   it('magistrates sit on the fiscal court', () => {
     // P5 item 13: the magistrates are the fiscal court's members, office type county-commission.
-    // The fragment gives one placeholder seat (P5 item 12): the number of magistrates' districts
-    // is each county's (Ky. Const. sec. 142), and no source read gives it county by county.
+    // The fragment gives one placeholder seat (P5 item 12): a county has from three to eight
+    // magistrates' districts (Ky. Const. sec. 142), and no source read gives each county's number.
     for (const [key, county] of [
       [ADAIR_COUNTY, 'Adair County'],
       [ROBERTSON_COUNTY, 'Robertson County'],
