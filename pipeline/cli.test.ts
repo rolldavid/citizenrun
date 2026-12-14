@@ -2361,6 +2361,8 @@ describe('records-local --state and --plan', () => {
   ) {
     const calls: LocalRunOptions[] = [];
     const { deps, lines } = fixtureDeps({
+      // These cases test records-local; the data files are checked by their own tests.
+      validateDataFiles: () => Promise.resolve(),
       ...(opts.realRun === true
         ? {}
         : {
@@ -2466,6 +2468,7 @@ describe('records-local --state and --plan', () => {
   it('a failed state output exits 1', async () => {
     bucketCalls.memory = true;
     const { deps } = fixtureDeps({
+      validateDataFiles: () => Promise.resolve(),
       runRecordsLocal: () =>
         Promise.resolve({
           files: [],
