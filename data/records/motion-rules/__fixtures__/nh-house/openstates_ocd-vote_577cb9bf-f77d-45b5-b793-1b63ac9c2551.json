@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-05-05 02:04:08.835043+00",
+      "2023-12-07 08:10:58.721125+00",
+      "{}",
+      "ocd-vote/577cb9bf-f77d-45b5-b793-1b63ac9c2551",
+      "",
+      "Divide",
+      "{passage}",
+      "2023-05-04T09:53:45-04:00",
+      "fail",
+      "ocd-bill/42eb5712-e892-4889-927b-acf6c75c2328",
+      null,
+      "5a852c09-afa9-420d-b9c0-e471d94b5e1d",
+      "ocd-organization/3b857974-4029-4508-94d4-ce3b86c64602",
+      "0",
+      "2023H141"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "c6cfc28e-44a1-46db-8709-1a9a5c9561d9",
+        "yes",
+        "118",
+        "ocd-vote/577cb9bf-f77d-45b5-b793-1b63ac9c2551"
+      ],
+      [
+        "97dbc760-77fc-4634-bb83-3bd02b9f902d",
+        "no",
+        "255",
+        "ocd-vote/577cb9bf-f77d-45b5-b793-1b63ac9c2551"
+      ],
+      [
+        "8678fb45-7194-4d5e-aae5-d46b1bc2cf61",
+        "other",
+        "22",
+        "ocd-vote/577cb9bf-f77d-45b5-b793-1b63ac9c2551"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-01-20 09:03:00.313778+00",
+      "2023-11-27 06:08:32.033656+00",
+      "{\"_code\": \"\"}",
+      "ocd-bill/42eb5712-e892-4889-927b-acf6c75c2328",
+      "SB 152",
+      "relative to New Hampshire workforce training programs.",
+      "{bill}",
+      "{}",
+      "ocd-organization/c95932a0-2ac1-4f14-a0c4-ade8568daac6",
+      "5a852c09-afa9-420d-b9c0-e471d94b5e1d",
+      "2023-01-19",
+      "2023-06-21",
+      "Signed by the Governor on 06/20/2023; Chapter 0099; Effective 07/01/2023",
+      "2023-05-04",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "624d6789-a77a-44cd-946c-d8da8dce291d",
+        "Amendment #2023-1961e",
+        "",
+        "ocd-bill/42eb5712-e892-4889-927b-acf6c75c2328",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

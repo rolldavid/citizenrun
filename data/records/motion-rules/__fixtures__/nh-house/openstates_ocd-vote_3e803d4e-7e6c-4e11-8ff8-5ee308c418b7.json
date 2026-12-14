@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-10-27 02:09:16.572237+00",
+      "2023-12-07 08:11:53.427096+00",
+      "{}",
+      "ocd-vote/3e803d4e-7e6c-4e11-8ff8-5ee308c418b7",
+      "",
+      "Veto Override",
+      "{passage}",
+      "2023-10-26T10:49:04-04:00",
+      "pass",
+      "ocd-bill/574364ee-9b7d-4878-aa93-214c6e5a8956",
+      null,
+      "5a852c09-afa9-420d-b9c0-e471d94b5e1d",
+      "ocd-organization/3b857974-4029-4508-94d4-ce3b86c64602",
+      "0",
+      "2023H197"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "ff03e5c8-3824-4369-b5b5-8c718bbb12f4",
+        "yes",
+        "194",
+        "ocd-vote/3e803d4e-7e6c-4e11-8ff8-5ee308c418b7"
+      ],
+      [
+        "2e9f1dc0-502e-4efb-9cfd-5950a332db06",
+        "no",
+        "159",
+        "ocd-vote/3e803d4e-7e6c-4e11-8ff8-5ee308c418b7"
+      ],
+      [
+        "ed877776-aeca-4f05-998b-9c6c7f65c40e",
+        "other",
+        "43",
+        "ocd-vote/3e803d4e-7e6c-4e11-8ff8-5ee308c418b7"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2022-12-29 02:04:07.572957+00",
+      "2023-11-29 08:06:17.075242+00",
+      "{\"_code\": \"3042\"}",
+      "ocd-bill/574364ee-9b7d-4878-aa93-214c6e5a8956",
+      "HB 142",
+      "relative to the operation of the Burgess Biopower plant.",
+      "{bill}",
+      "{}",
+      "ocd-organization/3b857974-4029-4508-94d4-ce3b86c64602",
+      "5a852c09-afa9-420d-b9c0-e471d94b5e1d",
+      "2022-12-28",
+      "2023-10-26",
+      "Veto Sustained 10/26/2023: RC 194-159 Lacking Necessary Two-Thirds Vote  HJ 18  P. 5",
+      "2023-05-18",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "8a2dce60-fbc6-4b29-ae8f-805b463b18d9",
+        "Amendment #2023-0939h",
+        "",
+        "ocd-bill/574364ee-9b7d-4878-aa93-214c6e5a8956",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

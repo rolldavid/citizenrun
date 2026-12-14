@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2024-06-08 06:10:55.435465+00",
+      "2024-12-13 08:17:47.679355+00",
+      "{}",
+      "ocd-vote/81d1b743-a8e2-4e19-bf02-adb8c164d7b5",
+      "",
+      "Nonconcur",
+      "{passage}",
+      "2024-05-30T00:00:00-04:00",
+      "pass",
+      "ocd-bill/7fd2a75c-45db-4f37-b91c-7d1b3e10d96b",
+      null,
+      "dec5c589-8650-496f-ae5e-303eab2e202a",
+      "ocd-organization/c95932a0-2ac1-4f14-a0c4-ade8568daac6",
+      "0",
+      "2024S106"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "b41b82b3-d450-469b-8d43-9f59ec18ee4f",
+        "yes",
+        "14",
+        "ocd-vote/81d1b743-a8e2-4e19-bf02-adb8c164d7b5"
+      ],
+      [
+        "39148bdc-a7bd-497f-876c-1fada308dbbd",
+        "no",
+        "9",
+        "ocd-vote/81d1b743-a8e2-4e19-bf02-adb8c164d7b5"
+      ],
+      [
+        "034d37f2-ee58-46c2-8778-d47873e6f8dd",
+        "other",
+        "1",
+        "ocd-vote/81d1b743-a8e2-4e19-bf02-adb8c164d7b5"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2023-12-15 04:06:15.206101+00",
+      "2024-12-04 06:08:09.871223+00",
+      "{\"_code\": \"\"}",
+      "ocd-bill/7fd2a75c-45db-4f37-b91c-7d1b3e10d96b",
+      "SB 476",
+      "making a capital appropriation to the department of corrections toward thereplacement of the New Hampshire state prison for men and authorizing the state toreport mental health data for firearms background check purposes and providing forprocesses for confiscation of firearms following certain mental health-related courtproceedings and for relief from mental health-related firearms disabilities.",
+      "{bill}",
+      "{}",
+      "ocd-organization/c95932a0-2ac1-4f14-a0c4-ade8568daac6",
+      "dec5c589-8650-496f-ae5e-303eab2e202a",
+      "2023-12-13",
+      "2024-05-30",
+      "Sen. Innis Moved Nonconcur with the House Amendment, RC 14Y-9N, MA; 05/30/2024;  SJ 16",
+      "2024-05-23",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "284c90c8-8da6-4495-b561-b6d2f5732fda",
+        "latest version",
+        "",
+        "ocd-bill/7fd2a75c-45db-4f37-b91c-7d1b3e10d96b",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

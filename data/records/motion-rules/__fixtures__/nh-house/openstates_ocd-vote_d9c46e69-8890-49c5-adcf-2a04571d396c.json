@@ -1,0 +1,122 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-10-27 02:09:47.669633+00",
+      "2023-12-07 08:11:38.376641+00",
+      "{}",
+      "ocd-vote/d9c46e69-8890-49c5-adcf-2a04571d396c",
+      "",
+      "Veto Override",
+      "{passage}",
+      "2023-10-26T10:21:53-04:00",
+      "fail",
+      "ocd-bill/f998c930-6d2f-4554-a403-90162491cdb2",
+      null,
+      "5a852c09-afa9-420d-b9c0-e471d94b5e1d",
+      "ocd-organization/3b857974-4029-4508-94d4-ce3b86c64602",
+      "0",
+      "2023H196"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "4e2ef8fc-f3ab-4dba-b211-5790e792e725",
+        "yes",
+        "0",
+        "ocd-vote/d9c46e69-8890-49c5-adcf-2a04571d396c"
+      ],
+      [
+        "95850530-4563-49f6-a1a7-24f33f0f3442",
+        "no",
+        "350",
+        "ocd-vote/d9c46e69-8890-49c5-adcf-2a04571d396c"
+      ],
+      [
+        "0c158ebc-5746-45c1-b145-63c99f5ca760",
+        "other",
+        "46",
+        "ocd-vote/d9c46e69-8890-49c5-adcf-2a04571d396c"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2022-12-25 07:02:51.752607+00",
+      "2023-11-29 08:03:21.071041+00",
+      "{\"_code\": \"2030\"}",
+      "ocd-bill/f998c930-6d2f-4554-a403-90162491cdb2",
+      "HB 35",
+      "requiring student identification cards to include the National Eating Disorders Hotline.",
+      "{bill}",
+      "{}",
+      "ocd-organization/3b857974-4029-4508-94d4-ce3b86c64602",
+      "5a852c09-afa9-420d-b9c0-e471d94b5e1d",
+      "2022-12-23",
+      "2023-10-26",
+      "Veto Sustained 10/26/2023: RC 0-350 Lacking Necessary Two-Thirds Vote  HJ 18  P. 3",
+      "2023-05-11",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "409db179-feb8-4af3-9d4e-72a1eaf3a4c2",
+        "Amendment #2023-0289h",
+        "",
+        "ocd-bill/f998c930-6d2f-4554-a403-90162491cdb2",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-07-06 02:05:40.534133+00",
+      "2023-12-07 08:11:52.434348+00",
+      "{}",
+      "ocd-vote/69290c16-6611-4848-bf6c-c89fda3cfe98",
+      "",
+      "Conference Committee Report",
+      "{passage}",
+      "2023-06-29T00:00:00-04:00",
+      "pass",
+      "ocd-bill/f2719ae5-835b-4139-954e-eb5849593a6f",
+      null,
+      "5a852c09-afa9-420d-b9c0-e471d94b5e1d",
+      "ocd-organization/c95932a0-2ac1-4f14-a0c4-ade8568daac6",
+      "0",
+      "2023S86"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "0fc78b16-4aec-46dc-a096-2b1c5681a55c",
+        "yes",
+        "14",
+        "ocd-vote/69290c16-6611-4848-bf6c-c89fda3cfe98"
+      ],
+      [
+        "9ab9c57f-e01c-4e1b-a210-a72ae9d212b0",
+        "no",
+        "10",
+        "ocd-vote/69290c16-6611-4848-bf6c-c89fda3cfe98"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2022-12-25 07:02:54.825327+00",
+      "2023-11-27 06:03:58.526036+00",
+      "{\"_code\": \"2053\"}",
+      "ocd-bill/f2719ae5-835b-4139-954e-eb5849593a6f",
+      "HB 75",
+      "relative to the election of Strafford county commissioners.",
+      "{bill}",
+      "{}",
+      "ocd-organization/3b857974-4029-4508-94d4-ce3b86c64602",
+      "5a852c09-afa9-420d-b9c0-e471d94b5e1d",
+      "2022-12-23",
+      "2023-08-09",
+      "Signed by Governor Sununu 08/04/2023; Chapter 177; eff: 10/03/2023  HJ 17",
+      "2023-05-11",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": [
+      [
+        "dbb30de8-0e1a-437d-b43e-a539cf19a9f9",
+        "Amendment #2023-1630s",
+        "",
+        "ocd-bill/f2719ae5-835b-4139-954e-eb5849593a6f",
+        "{}",
+        ""
+      ]
+    ]
+  }
+}

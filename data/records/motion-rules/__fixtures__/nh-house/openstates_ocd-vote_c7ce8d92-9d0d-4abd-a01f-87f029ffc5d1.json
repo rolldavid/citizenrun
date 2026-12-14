@@ -1,0 +1,113 @@
+{
+  "voteevent": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "motion_text",
+      "motion_classification",
+      "start_date",
+      "result",
+      "bill_id",
+      "bill_action_id",
+      "legislative_session_id",
+      "organization_id",
+      "order",
+      "dedupe_key"
+    ],
+    "row": [
+      "2023-02-03 06:07:36.305165+00",
+      "2023-12-07 08:11:59.429627+00",
+      "{}",
+      "ocd-vote/c7ce8d92-9d0d-4abd-a01f-87f029ffc5d1",
+      "",
+      "ITL",
+      "{passage}",
+      "2023-02-02T10:39:36-05:00",
+      "pass",
+      "ocd-bill/d359f50d-84f8-451b-96e7-527fafcdb6a8",
+      null,
+      "5a852c09-afa9-420d-b9c0-e471d94b5e1d",
+      "ocd-organization/3b857974-4029-4508-94d4-ce3b86c64602",
+      "0",
+      "2023H8"
+    ]
+  },
+  "votecount": {
+    "columns": [
+      "id",
+      "option",
+      "value",
+      "vote_event_id"
+    ],
+    "rows": [
+      [
+        "eb5eafe0-d72a-4c46-8999-e2c467fcdfa2",
+        "yes",
+        "301",
+        "ocd-vote/c7ce8d92-9d0d-4abd-a01f-87f029ffc5d1"
+      ],
+      [
+        "6b791227-d440-4e99-be3b-8e8576b5aab7",
+        "no",
+        "63",
+        "ocd-vote/c7ce8d92-9d0d-4abd-a01f-87f029ffc5d1"
+      ],
+      [
+        "555cf6cc-cdf1-457c-9bd5-f3e729f6966b",
+        "other",
+        "31",
+        "ocd-vote/c7ce8d92-9d0d-4abd-a01f-87f029ffc5d1"
+      ]
+    ]
+  },
+  "bill": {
+    "columns": [
+      "created_at",
+      "updated_at",
+      "extras",
+      "id",
+      "identifier",
+      "title",
+      "classification",
+      "subject",
+      "from_organization_id",
+      "legislative_session_id",
+      "first_action_date",
+      "latest_action_date",
+      "latest_action_description",
+      "latest_passage_date",
+      "citations"
+    ],
+    "row": [
+      "2022-12-25 07:02:53.468976+00",
+      "2023-12-02 02:06:26.057712+00",
+      "{\"_code\": \"4046\"}",
+      "ocd-bill/d359f50d-84f8-451b-96e7-527fafcdb6a8",
+      "HB 95",
+      "enabling municipalities to adopt rental practice regulations.",
+      "{bill}",
+      "{}",
+      "ocd-organization/3b857974-4029-4508-94d4-ce3b86c64602",
+      "5a852c09-afa9-420d-b9c0-e471d94b5e1d",
+      "2022-12-23",
+      "2023-02-02",
+      "Inexpedient to Legislate: MA RC 301-63 02/02/2023  HJ 4  P. 9",
+      "2023-01-30",
+      "[]"
+    ]
+  },
+  "billversion": {
+    "columns": [
+      "id",
+      "note",
+      "date",
+      "bill_id",
+      "extras",
+      "classification"
+    ],
+    "rows": []
+  }
+}
