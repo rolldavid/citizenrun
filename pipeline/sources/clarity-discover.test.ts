@@ -42,7 +42,7 @@ import type {
 
 const FIXTURES = join(import.meta.dirname, '__fixtures__/clarity-discover');
 const PAGE_URL = 'https://elections.fixture-county.gov/past-results';
-const ARCHIVE_PAGE = readFileSync(join(FIXTURES, 'archive-page.html'), 'utf8');
+const ARCHIVE_PAGE = readFileSync(join(FIXTURES, 'zz-archive-page.html'), 'utf8');
 const CLARITY = 'https://results.enr.clarityelections.com';
 const SAC_SITE =
   'https://results.saccounty.gov/results/public/sacramento-county-ca/elections/2022-General';

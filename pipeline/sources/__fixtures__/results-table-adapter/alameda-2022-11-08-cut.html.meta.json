@@ -5,7 +5,8 @@
   "contentType": "text/html",
   "originalSha256": "b5b6853f028b478450bdb98861079df2a08686791e371ff6cfabf9175de10939",
   "transformations": [
-    "kept the panels of five contests (Governor; Supervisor, 3rd District; Members, City Council - Alameda; Mayor - Oakland (RCV); Measure D - Alameda County) as published, with the page's election name and update line",
+    "kept five contests' panels as published (Governor; Supervisor, 3rd District; Members, City Council - Alameda; Mayor - Oakland (RCV); Measure D - Alameda County)",
+    "kept the page's election name and update line",
     "dropped the site's head, navigation, scripts and every other panel"
   ]
 }
