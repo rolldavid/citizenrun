@@ -6334,13 +6334,14 @@
   attribution: 'Arkansas Secretary of State'
   robots_checked_on: '2026-11-29'
   ci_status: unknown
-  notes: "Search page whose rows are filled in by scripts, with a search form by candidate name, position or office and party, and no whole-list export. Covers the 2026 Preferential Primary and Nonpartisan Judicial General Election as its heading says. Cadence not stated. Columns: Candidate Name, Position/Office, Party Affiliation, Filing Date. Personal-data columns: an address field in each candidate's details. Class (b), and (c) for local offices. Seen 2026-11-29: the page answered with its template and no rows without scripts."
+  notes: "Search page whose rows are filled in by scripts, with a search form by candidate name, position or office and party, and no whole-list export. Covers the 2026 Preferential Primary and Nonpartisan Judicial General Election as its heading says. Cadence not stated. Columns: Candidate Name, Position/Office, Party Affiliation, Filing Date. Personal-data columns: an address field in each candidate's details. Class (b), and (c) for local offices. Seen 2026-11-29: the page answered with its template and no rows without scripts. On 2026-12-12 and 2026-12-13 the scheduled snapshot runs pressed Submit in the headless browser and the results table never filled, so the list is collected on the owner's machine (D-1005)."
   cadence: hourly_in_filing_window
   schedule:
     none: 'No snapshot entry or filing adapter reads this candidate list yet.'
-  mode: browser
+  mode: browser-local
   mode_reason: script_rendered
-  mode_checked_on: 2026-12-09
+  mode_checked_on: 2026-12-13
+  owner_item: ar-sos-candidate-list
   recipe: ar-sos-candidates
 
 - id: az-sos
@@ -6996,9 +6997,10 @@
   cadence: hourly_in_filing_window
   schedule:
     by_hand: "The portal's grid does not work for the pipeline's agent, so the lists arrive only as owner-saved exports stored with pnpm run pipeline filings seed (OI-local-fetches)."
-  mode: browser
+  mode: browser-local
   mode_reason: postback_export
-  mode_checked_on: 2026-12-09
+  mode_checked_on: 2026-12-13
+  owner_item: mt-sos-candidate-lists
   recipe: mt-sos-export
 
 - id: nd-sos

@@ -134,4 +134,25 @@ describe('the recipe registry', () => {
       expect(recipe?.sink, id).toBe('raw_filings');
     }
   });
+
+  it("a collect snapshot entry whose row is browser-local or manual is blocked, left to the owner's machine", async () => {
+    const rows = new Map((await loadSources()).map((row) => [row.id, row]));
+    const entries = (await loadSnapshotSources()).filter(
+      (entry) => entry.recipe.kind === 'collect',
+    );
+    for (const entry of entries) {
+      const mode = rows.get(entry.source)?.mode;
+      if (mode === 'browser-local' || mode === 'manual') {
+        expect(entry.blocked, entry.source).toBe(true);
+      }
+    }
+    // The scheduled runs' browser never got these lists (D-1005): the Arkansas table never fills
+    // and the Montana grid has no working export for the pipeline's agent.
+    for (const id of ['ar-sos', 'mt-sos']) {
+      const row = rows.get(id);
+      expect(row?.mode, id).toBe('browser-local');
+      expect(row?.owner_item, id).toBeDefined();
+      expect(entries.find((entry) => entry.source === id)?.blocked, id).toBe(true);
+    }
+  });
 });

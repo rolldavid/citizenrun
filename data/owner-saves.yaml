@@ -1453,3 +1453,15 @@
     kind: none
   consumer: null
   closed: false
+- id: ar-sos-candidate-list
+  state: AR
+  title: 'Arkansas Secretary of State: the candidate search table, with every filter as the page shows it'
+  url: https://candidates.arkansas.gov/
+  folder: ar
+  save_as: 'ar-sos-candidates.html'
+  also_named: []
+  name_pattern: '^ar-sos-candidates(-[a-z0-9-]+)?\.(html|pdf)$'
+  seed:
+    kind: none
+  consumer: null
+  closed: false

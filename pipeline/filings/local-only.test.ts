@@ -21,6 +21,8 @@ describe('localOnlySources', () => {
     expect(local).toContain('ne-sos');
     // New Hampshire: the host challenges the honest browser (browser-local).
     expect(local).toContain('nh-sos');
+    // Montana: the portal's grid gives the pipeline's agent no export (browser-local).
+    expect(local).toContain('mt-sos');
     // Read over HTTP or through the browser in CI.
     expect(local).not.toContain('nc-sbe');
     expect(local).not.toContain('wa-sos');
