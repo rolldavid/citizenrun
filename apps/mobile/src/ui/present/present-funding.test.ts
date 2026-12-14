@@ -825,7 +825,7 @@ describe('presentFundingPointer', () => {
 });
 
 describe('the props of the nine components', () => {
-  it('case 16, milestone 14 form', () => {
+  it('case 16: no Funding props type carries a vote', () => {
     // No props type of the Funding components can carry a vote: none has a key a vote would use.
     type VoteKey = 'vote' | 'option' | 'tallies' | 'partyTallies' | 'counted' | 'motion';
     type Element<T> = T extends readonly (infer Item)[] ? Item : never;
