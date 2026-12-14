@@ -6,6 +6,7 @@ import {
   copyrightStrikes,
   declarations,
   districts,
+  feedHides,
   fieldReports,
   follows,
   issues,
@@ -13,6 +14,7 @@ import {
   offices,
   posts,
   reports,
+  userAffinities,
   userConsents,
   userDistricts,
   userIssues,
@@ -396,6 +398,20 @@ export async function buildExportFile(
 
   const social = await socialSectionsOf(db, media, userId, now);
 
+  // index: feed_hides_pkey. Nothing of the feed logs, snapshots, seen items or suggestions.
+  const hidden = await db
+    .select({ itemKey: feedHides.itemKey, createdAt: feedHides.createdAt })
+    .from(feedHides)
+    .where(eq(feedHides.userId, userId))
+    .orderBy(asc(feedHides.createdAt), asc(feedHides.itemKey));
+
+  // index: user_affinities_pkey
+  const weights = await db
+    .select({ kind: userAffinities.kind, key: userAffinities.key, weight: userAffinities.weight })
+    .from(userAffinities)
+    .where(eq(userAffinities.userId, userId))
+    .orderBy(asc(userAffinities.kind), asc(userAffinities.key));
+
   const file: ExportFile = {
     formatVersion: FORMAT_VERSION,
     generatedAt: now.toISOString(),
@@ -448,6 +464,15 @@ export async function buildExportFile(
       createdAt: report.createdAt.toISOString(),
     })),
     copyrightStrikes: social.copyrightStrikes,
+    feedHides: hidden.map((hide) => ({
+      itemKey: hide.itemKey,
+      createdAt: hide.createdAt.toISOString(),
+    })),
+    affinities: weights.map((affinity) => ({
+      kind: affinity.kind,
+      key: affinity.key,
+      weight: affinity.weight,
+    })),
     recordReportsFiled: feature.recordReportsFiled,
     repliesWritten: feature.repliesWritten,
   };

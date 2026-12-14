@@ -355,6 +355,8 @@ describe('ExportFile', () => {
     reportsFiled: [],
     fieldReportsFiled: [],
     copyrightStrikes: [],
+    feedHides: [],
+    affinities: [],
     recordReportsFiled: [],
     repliesWritten: [],
   };
@@ -378,6 +380,8 @@ describe('ExportFile', () => {
       'reportsFiled',
       'fieldReportsFiled',
       'copyrightStrikes',
+      'feedHides',
+      'affinities',
       'recordReportsFiled',
       'repliesWritten',
     ]);
@@ -474,6 +478,29 @@ describe('ExportFile', () => {
       Object.entries(file).filter(([key]) => key !== 'posts'),
     );
     expect(ExportFileSchema.safeParse(withoutPosts).success).toBe(false);
+  });
+
+  it('ExportFile carries feedHides and affinities', () => {
+    const shape = Object.keys(ExportFileSchema.shape);
+    const after = shape.indexOf('copyrightStrikes');
+    expect(shape.slice(after + 1, after + 3)).toEqual(['feedHides', 'affinities']);
+    const file = {
+      ...EMPTY_FILE,
+      feedHides: [{ itemKey: 'office:0190a8a0-0000-7000-8000-000000000002', createdAt: AT }],
+      affinities: [{ kind: 'issue', key: 'schools', weight: 0.1 }],
+    };
+    expect(ExportFileSchema.parse(file)).toEqual(file);
+    const withoutAffinities = Object.fromEntries(
+      Object.entries(file).filter(([key]) => key !== 'affinities'),
+    );
+    expect(ExportFileSchema.safeParse(withoutAffinities).success).toBe(false);
+    expect(
+      ExportFileSchema.safeParse({ ...file, feedHides: [{ itemKey: 'suggestions' }] }).success,
+    ).toBe(false);
+    expect(
+      ExportFileSchema.safeParse({ ...file, affinities: [{ kind: 'issue', key: 'schools' }] })
+        .success,
+    ).toBe(false);
   });
 
   it('the export file holds the record reports the user filed', () => {

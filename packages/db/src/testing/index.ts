@@ -49,6 +49,8 @@ export { idAt, uuidFloorAt } from './ids.ts';
 export { registerScanValue, registerScanSource, scanForLeaks, PrivacyLeakError } from './scan.ts';
 export { KEEP_TABLES } from './keep-tables.ts';
 export * from './factories/index.ts';
+export { monthPartitionName } from '../sql/partitions.ts';
+export type { MonthPartitionParent } from '../sql/partitions.ts';
 export * from './factories-money.ts';
 export * from './factories-records.ts';
 export {

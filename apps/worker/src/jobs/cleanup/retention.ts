@@ -36,6 +36,8 @@ export const EMAIL_CODE_KEEP_MS = DAY_MS; // J-cleanup.retention H3
 export const UNCONSUMED_UPLOAD_KEEP_MS = 24 * HOUR_MS; // J-cleanup.retention H4
 /** A push ticket is kept 48 hours: the push service keeps a receipt for 24. */
 export const PUSH_TICKET_KEEP_MS = 48 * HOUR_MS; // J-cleanup.retention H6
+/** A feed snapshot is kept 24 hours: one that old is never served again. */
+export const FEED_SNAPSHOT_KEEP_MS = 24 * HOUR_MS; // J-cleanup.retention H7
 /** A sign-up with no age record and no session is deleted after 24 hours. */
 export const UNFINISHED_SIGNUP_KEEP_MS = 24 * HOUR_MS; // J-cleanup.retention H9
 /** An upload row is kept a week after it was made, once its object is gone. */
@@ -86,6 +88,12 @@ export const REMOVAL_REQUESTER_KEEP_YEARS = 1; // J-cleanup.retention N21
 export const UNDER_18_BAN_KEEP_YEARS = 1; // J-cleanup.retention N22
 /** AI spend rows are kept 24 months. */
 export const AI_SPEND_KEEP_MONTHS = 24; // J-cleanup.retention N23
+/** Feed event and feature partitions are kept 180 days after their month ends. */
+export const FEED_LOG_KEEP_DAYS = 180; // J-cleanup.retention N25
+/** An item's last-shown row is kept thirty days. */
+export const FEED_SEEN_KEEP_DAYS = 30; // J-cleanup.retention N26
+/** A retired model version keeps its model file ninety days after it was retired. */
+export const RETIRED_MODEL_KEEP_DAYS = 90; // J-cleanup.retention N27
 /** An expired legal hold's alert repeats at most once in this many seconds, per hold. */
 export const LEGAL_HOLD_ALERT_THROTTLE_SECONDS = 604_800; // J-ops.alert legal_hold_expiring
 /** A record report is kept a year after its decision. */
@@ -133,6 +141,7 @@ export type RetentionRuleId =
   | 'H4'
   | 'H5'
   | 'H6'
+  | 'H7'
   | 'H9'
   | 'H10'
   | 'N1'
@@ -158,6 +167,9 @@ export type RetentionRuleId =
   | 'N22'
   | 'N23'
   | 'N24'
+  | 'N25'
+  | 'N26'
+  | 'N27'
   | 'N31'
   | 'N32'
   | 'N33'
@@ -342,6 +354,27 @@ const H6: RetentionRule = {
           ctx,
           sql`delete from push_tickets where id in (
                 select id from push_tickets where id < ${floor}
+                order by id limit ${RETENTION_BATCH_MAX})`,
+        ),
+      ctx,
+    );
+  },
+};
+
+// J-cleanup.retention H7
+const H7: RetentionRule = {
+  id: 'H7',
+  scope: 'hourly',
+  tables: ['feed_snapshots'],
+  run: (ctx, now) => {
+    const floor = floorBefore(now, FEED_SNAPSHOT_KEEP_MS);
+    // index: feed_snapshots_pkey
+    return runBatches(
+      () =>
+        changed(
+          ctx,
+          sql`delete from feed_snapshots where id in (
+                select id from feed_snapshots where id < ${floor}
                 order by id limit ${RETENTION_BATCH_MAX})`,
         ),
       ctx,
@@ -1215,6 +1248,69 @@ const N24: RetentionRule = {
   },
 };
 
+// J-cleanup.retention N25: whole month partitions of the two feed logs, one statement each.
+const N25: RetentionRule = {
+  id: 'N25',
+  scope: 'nightly',
+  tables: ['feed_events', 'feed_features'],
+  run: async (ctx) => {
+    let dropped = 0;
+    for (const parent of ['feed_events', 'feed_features'] as const) {
+      // index: the catalog. The function compares with the database clock (L-partitions).
+      const rows = await ctx.db.execute<{ dropped: number }>(
+        sql`select os_drop_month_partitions(${parent}::regclass, ${FEED_LOG_KEEP_DAYS}::int) as dropped`,
+        'objects',
+      );
+      await ctx.touch();
+      dropped += rows[0]?.dropped ?? 0;
+    }
+    return dropped;
+  },
+};
+
+// J-cleanup.retention N26
+const N26: RetentionRule = {
+  id: 'N26',
+  scope: 'nightly',
+  tables: ['feed_seen'],
+  run: (ctx, now) => {
+    const cutoff = before(now, FEED_SEEN_KEEP_DAYS * DAY_MS);
+    return runBatches(
+      () =>
+        // index: feed_seen_shown
+        changed(
+          ctx,
+          sql`delete from feed_seen where (user_id, item_key) in (
+                select user_id, item_key from feed_seen where last_shown_at < ${cutoff}
+                limit ${RETENTION_BATCH_MAX})`,
+        ),
+      ctx,
+    );
+  },
+};
+
+// J-cleanup.retention N27: an active version is never touched, whatever its activated_at (D-425).
+const N27: RetentionRule = {
+  id: 'N27',
+  scope: 'nightly',
+  tables: ['model_versions'],
+  run: (ctx, now) => {
+    const cutoff = before(now, RETIRED_MODEL_KEEP_DAYS * DAY_MS);
+    return runBatches(
+      () =>
+        // index: none: T-model_versions holds a few rows per model name
+        changed(
+          ctx,
+          sql`update model_versions set model = null where id in (
+                select id from model_versions
+                where status = 'retired' and retired_at < ${cutoff} and model is not null
+                limit ${RETENTION_BATCH_MAX})`,
+        ),
+      ctx,
+    );
+  },
+};
+
 // J-cleanup.retention N31: an open report is never deleted by age (its decided_at is null).
 const N31: RetentionRule = {
   id: 'N31',
@@ -1412,6 +1508,7 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
   H4,
   H5,
   H6,
+  H7,
   H9,
   H10,
   N1,
@@ -1437,6 +1534,9 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
   N22,
   N23,
   N24,
+  N25,
+  N26,
+  N27,
   N31,
   N32,
   N33,
