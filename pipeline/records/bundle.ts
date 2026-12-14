@@ -80,7 +80,13 @@ import {
   readLabelsPublished,
   writeLabelsPublished,
 } from './bundle-labels.ts';
-import { readScopeOutput, SCOPE_REPORT_FILES } from './bundle-rows.ts';
+import {
+  SCOPE_REPORT_FILES,
+  copyCommitteeQueues,
+  mergeService,
+  readScopeOutput,
+  serviceGate,
+} from './bundle-rows.ts';
 import type { ScopeReports } from './bundle-rows.ts';
 import { applyVisibility } from './bundle-visibility.ts';
 import {
@@ -580,6 +586,7 @@ export async function runRecordsBundle(
   // 12. The reports, before the gates decide, so a refused bundle still leaves them.
   let copied = await copyScopeReports(ctx, version, loaded.outputs);
   copied += await copyDocumentQueues(ctx, version, loaded.documents);
+  copied += await copyCommitteeQueues(ctx, version, loaded.outputs);
   for (const [path, value] of Object.entries(assembled.reports)) {
     await ctx.bucket.putBytes(
       recordsReportKey(version, path),
@@ -614,6 +621,11 @@ export async function runRecordsBundle(
       publishers: publishers.block,
       texts: documents.texts,
       knownPerson: (key) => loaded.people.known.has(key),
+    }),
+    serviceGate(mergeService(loaded.outputs), {
+      knownPerson: (key) => loaded.people.known.has(key),
+      bodies: new Set(loaded.bodies),
+      members: new Set(rows.record_body_members.map((m) => `${m.body_key}|${m.person_key}`)),
     }),
     phrases,
     personalDataCheck(rows, documentsPersonalData(documents.rows)),

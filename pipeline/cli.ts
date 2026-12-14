@@ -194,6 +194,7 @@ import { RecordsScopeError, runRecordsBuild } from './records/build.ts';
 import { DOCUMENT_SCOPES, isDocumentScope } from './records/documents.ts';
 import type { DocumentsStageOptions } from './records/documents.ts';
 import { documentsStage } from './records/documents-inputs.ts';
+import { committeesStage } from './records/committees.ts';
 import {
   RECORDS_AUDIT_USAGE,
   auditCommandProblem,
@@ -313,6 +314,8 @@ export type CliDeps = {
   ) => Promise<RecordsBundleOutcome>;
   /** `records-documents`: the documents stage with the real readers unless a test gives another. */
   readonly recordsDocuments?: (opts: DocumentsStageOptions) => StageModule;
+  /** `records-committees`: the committees stage with the real readers unless a test gives another. */
+  readonly recordsCommittees?: () => StageModule;
 };
 
 /** What `collect-local` and its alias `fetch --hosts blocked` hand the run (PIPE-collect). */
@@ -2833,6 +2836,7 @@ const MONEY_NOTICE_LIST_USAGE = 'money-notice-list';
 const RECORDS_DUMP_CHECK_USAGE = 'records-dump-check';
 const RECORDS_DOCUMENTS_USAGE =
   'records-documents --scope <US|ST[,ST...]|all> [--if-changed] [--dry-run]';
+const RECORDS_COMMITTEES_USAGE = 'records-committees --scope <US|ST[,ST...]|all> [--dry-run]';
 const SCOPE_CODE = /^(US|[A-Z]{2})$/;
 const AUDIT_DRAWS: readonly NonNullable<AuditCommand['draw']>[] = [
   'golive',
@@ -2880,6 +2884,17 @@ function documentScopes(args: ParsedArgs): readonly string[] | 'all' | 'unknown'
     return undefined;
   }
   return codes.every((code) => isDocumentScope(code)) ? codes : 'unknown';
+}
+
+/** The `--scope` of `records-committees`: `all`, or a comma list of distinct scope codes; undefined when absent or not valid. */
+function committeeScopes(args: ParsedArgs): readonly string[] | 'all' | undefined {
+  const value = args.flags.get('scope');
+  if (value === undefined) return undefined;
+  if (value === 'all') return 'all';
+  const codes = value.split(',');
+  return codes.some((code) => !SCOPE_CODE.test(code)) || new Set(codes).size !== codes.length
+    ? undefined
+    : codes;
 }
 
 /** The `--state` of `own-words`: one state code, or null for scope `US`; undefined when not valid. */
@@ -3130,6 +3145,29 @@ function recordsCommands(deps: CliDeps): Command[] {
         }
         const changed = summaries.some((summary) => summary.status === 'done');
         console.log(`changed=${String(changed)}`);
+        return exitCode;
+      },
+    },
+    {
+      name: 'records-committees',
+      usage: RECORDS_COMMITTEES_USAGE,
+      description:
+        'read the committees and their members of Congress and of each state; a dry run prints the counts',
+      needsFetcher: () => true,
+      beforeEnv: (args) =>
+        onlyFlags(args, ['scope']) && committeeScopes(args) !== undefined
+          ? Promise.resolve(null)
+          : usageExit(RECORDS_COMMITTEES_USAGE),
+      async run(ctx, args) {
+        const scopes = committeeScopes(args);
+        if (scopes === undefined) return usageExit(RECORDS_COMMITTEES_USAGE);
+        const module = (deps.recordsCommittees ?? committeesStage)();
+        const { exitCode, summaries } = await runStage(module, ctx, scopes, {
+          dryRun: args.dryRun,
+        });
+        if (args.dryRun) {
+          printDryRunSummaries(summaries);
+        }
         return exitCode;
       },
     },

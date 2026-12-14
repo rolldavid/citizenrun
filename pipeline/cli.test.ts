@@ -291,6 +291,7 @@ describe('the command line', () => {
         'money-notice-list',
         'records-dump-check',
         'records-documents',
+        'records-committees',
       ].sort(),
     );
   });
@@ -2146,6 +2147,7 @@ describe('the records commands', { timeout: 30_000 }, () => {
     'money-notice-list',
     'records-dump-check',
     'records-documents',
+    'records-committees',
   ];
 
   /** Deps whose environment must never be read: a refusal comes before any bucket access. */
@@ -2308,6 +2310,84 @@ describe('the records commands', { timeout: 30_000 }, () => {
     expect(
       await bucketCalls.made[0]?.getBytes('stage-out/s13-records-documents/US/_meta.json'),
     ).toBeNull();
+  });
+
+  it('records-committees is registered with --scope and --dry-run and refuses anything else before the environment', async () => {
+    const { deps: helpDeps } = fixtureDeps();
+    expect(await main(['--help'], helpDeps)).toBe(0);
+    expect(printed.join('\n')).toContain(
+      '  records-committees --scope <US|ST[,ST...]|all> [--dry-run]\n      ',
+    );
+    for (const argv of [
+      ['records-committees'],
+      ['records-committees', '--scope', 'us'],
+      ['records-committees', '--scope', 'US,US'],
+      ['records-committees', '--scope', 'US', '--state', 'NC'],
+      ['records-committees', '--scope', 'US', '--if-changed'],
+      ['records-committees', '--scope', ''],
+    ]) {
+      const { deps } = noEnvDeps();
+      expect(await main(argv, deps), argv.join(' ')).toBe(2);
+    }
+  });
+
+  it('records-committees --scope US,NC --dry-run runs each scope, prints its counts and writes nothing', async () => {
+    bucketCalls.memory = true;
+    const ran: { scope: string; dryRun: boolean }[] = [];
+    const { deps } = fixtureDeps({
+      recordsCommittees: () => ({
+        id: 's13-records-committees',
+        milestone: 15,
+        blockingChecks: ['committees_source'],
+        states: () => Promise.resolve(['US', 'AK']),
+        async run(_ctx, scope, opts) {
+          ran.push({ scope, dryRun: opts.dryRun });
+          const files = [
+            await opts.out.writeRows('committees', [{ source_key: `fixture-${scope}` }]),
+            await opts.out.writeRows('seats', []),
+          ];
+          return { files, checks: [], datasets: {} };
+        },
+      }),
+    });
+    expect(await main(['records-committees', '--scope', 'US,NC', '--dry-run'], deps)).toBe(0);
+    expect(ran).toEqual([
+      { scope: 'US', dryRun: true },
+      { scope: 'NC', dryRun: true },
+    ]);
+    expect(printed).toContain('dry run US: done; committees 1, seats 0');
+    expect(printed).toContain('dry run NC: done; committees 1, seats 0');
+    expect(
+      await bucketCalls.made[0]?.getBytes('stage-out/s13-records-committees/US/_meta.json'),
+    ).toBeNull();
+  });
+
+  it('records-committees --scope all runs the stage over its own scope list', async () => {
+    bucketCalls.memory = true;
+    const scopes: string[] = [];
+    const { deps } = fixtureDeps({
+      recordsCommittees: () => ({
+        id: 's13-records-committees',
+        milestone: 15,
+        blockingChecks: ['committees_source'],
+        states: () => Promise.resolve(['US', 'AK', 'HI']),
+        run(_ctx, scope) {
+          scopes.push(scope);
+          return Promise.resolve(
+            scope === 'HI'
+              ? {
+                  files: [],
+                  checks: [{ name: 'committees_source', passed: false, detail: 'x' }],
+                  datasets: {},
+                }
+              : { files: [], checks: [], datasets: {} },
+          );
+        },
+      }),
+    });
+    // A scope whose source failed keeps its last output and the command exits 1.
+    expect(await main(['records-committees', '--scope', 'all'], deps)).toBe(1);
+    expect(scopes).toEqual(['US', 'AK', 'HI']);
   });
 
   it('--if-changed reaches the stage, and a run whose scopes are all unchanged prints changed=false', async () => {

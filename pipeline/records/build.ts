@@ -38,6 +38,7 @@ import {
 } from './bodies.ts';
 import type { BodyChecks } from './bodies.ts';
 import { BuildReads, bodyLabelWork } from './build-labels.ts';
+import { buildAttendance, copyCommittees } from './build-service.ts';
 import type { BodyLabelWork, LabelledText } from './build-labels.ts';
 import { loadRecordsBuildInputs, readIngestOutput } from './build-inputs.ts';
 import type { IngestOutput, RecordsBuildInputs } from './build-inputs.ts';
@@ -543,6 +544,15 @@ export async function runRecordsBuild(
     });
   }
 
+  // After the members step: the scope's committees output copied, and attendance computed over
+  // every roll call of the ingest output (PIPE-records-committees, PIPE-records-attendance).
+  const committees = await copyCommittees(ctx, scope);
+  const attendance = await buildAttendance(ctx, scope, {
+    bodies: works.map((work) => ({ entry: work.entry, members: work.members })),
+    ingest,
+    currentOffices: (body) => people.currentOffices(body),
+  });
+
   // 2.8 The audit files, then promotion by every passed batch of the scope's bodies.
   const checks: CheckLine[] = [];
   const facts = new Map<string, BodyAuditFacts>();
@@ -794,7 +804,10 @@ export async function runRecordsBuild(
     position_claims: distinctByKey([out.claims]),
     recallPool: out.recallPool,
   };
-  const result = await writeScopeOutput(ctx, scope, rows, reports, checks, ingest.datasets);
+  const result = await writeScopeOutput(ctx, scope, rows, reports, checks, ingest.datasets, {
+    committees,
+    attendance: attendance.rows,
+  });
   const failed = checks.filter((check) => !check.passed).map((check) => check.name);
   const done = {
     stage: 's13-records',

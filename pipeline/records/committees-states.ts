@@ -9,6 +9,7 @@ import type { BCommitteeSeat, COMMITTEE_ROLES } from '@citizenrun/shared';
 import { committeeKey, committeeSeatKey } from '@citizenrun/shared/record';
 import { aliasNameKey } from '../lib/data-files-records.ts';
 import type { RecordsAliasesFile } from '../lib/data-files-records.ts';
+import { normaliseRole as congressRole } from '../sources/congress-committees.ts';
 import type { StateCommittee } from '../sources/openstates-committees.ts';
 
 /** The data/sources.yaml id every state seat lists. */
@@ -106,22 +107,11 @@ export const OPENSTATES_CHAMBER_OF_BODY: Readonly<Record<string, StateChamber>> 
 
 const ROLE_AS_WRITTEN_MAX = 120; // B-committee_seats role_as_written
 
-const ROLE_BY_TITLE: Readonly<Record<string, SeatRole>> = Object.freeze({
-  chair: 'chair',
-  chairman: 'chair',
-  chairwoman: 'chair',
-  'vice chair': 'vice_chair',
-  'vice chairman': 'vice_chair',
-  'vice chairwoman': 'vice_chair',
-  'ranking member': 'ranking_member',
-  'ex officio': 'ex_officio',
-  member: 'member',
-});
-
 /**
- * A seat's role from the source's title, case-insensitive and trimmed: the chair, vice chair,
- * ranking member and ex officio titles, `member` or no title as `member`, anything else `other`.
- * The title as written is always kept, unless it is longer than the column allows.
+ * A seat's role by the role table of `pipeline/sources/congress-committees.ts`, applied to the
+ * committee file's title (case-insensitive, trimmed, whitespace runs collapsed), with Open States'
+ * plain `member` title read as `member`. The title as written is always kept, unless it is longer
+ * than the column allows.
  */
 export function normaliseRole(title: string | null): {
   role: SeatRole;
@@ -131,8 +121,9 @@ export function normaliseRole(title: string | null): {
   if (written === '') {
     return { role: 'member', roleAsWritten: null };
   }
+  const { role } = congressRole(written);
   return {
-    role: ROLE_BY_TITLE[written.toLowerCase()] ?? 'other',
+    role: written.toLowerCase() === 'member' ? 'member' : role,
     roleAsWritten: written.length <= ROLE_AS_WRITTEN_MAX ? written : null,
   };
 }
