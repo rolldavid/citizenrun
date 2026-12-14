@@ -4,20 +4,26 @@ import {
   KindBundleStatsSchema,
   MeasurePartSchema,
   RECORDS_FILES_R16,
+  RECORDS_FILES_R18,
   RECORDS_FILE_PART,
   RECORDS_ROW_SCHEMAS,
+  RECORDS_SERVICE_REVISION,
+  RecordScopeSchema,
 } from '@citizenrun/shared/kinds';
 import type { KindManifest, RecordsBundleFileName } from '@citizenrun/shared/kinds';
 import { parseLabelChangeKey } from '@citizenrun/shared/funding';
 import {
+  attendanceKey,
   bodyMemberKey,
   claimKey,
+  committeeSeatKey,
   measureLabelKey,
   measureSlug,
   measureSponsorKey,
   measureVersionKey,
   memberVoteKey,
   parseBodyKey,
+  parseCommitteeKey,
   parseFamilyKey,
   parseMeasureKey,
   parseMeasureLabelKey,
@@ -68,10 +74,19 @@ const CIVIC_FILES: Readonly<Partial<Record<RecordsBundleFileName, CivicTable>>> 
   person_quotes: 'person_quotes',
   label_changes: 'label_changes',
   person_documents: 'person_documents',
+  record_committees: 'record_committees',
 };
 
-const BODY_FILES = RECORDS_FILES_R16.filter((file) => RECORDS_FILE_PART[file] === 'body');
-const MEASURE_FILES = RECORDS_FILES_R16.filter((file) => RECORDS_FILE_PART[file] === 'measure');
+/** The files a records bundle of `revision` may carry: from RECORDS_SERVICE_REVISION, the committee and attendance files too. */
+export function recordsFilesOf(revision: number): readonly RecordsBundleFileName[] {
+  return revision >= RECORDS_SERVICE_REVISION ? RECORDS_FILES_R18 : RECORDS_FILES_R16;
+}
+
+const filesOfPart = (
+  files: readonly RecordsBundleFileName[],
+  part: 'body' | 'measure' | 'scope',
+): RecordsBundleFileName[] => files.filter((file) => RECORDS_FILE_PART[file] === part);
+const MEASURE_FILES = filesOfPart(RECORDS_FILES_R18, 'measure');
 
 /** A manifest-level rejection: the gate and its detail. */
 export type ManifestRejection = { readonly gate: string; readonly detail: string };
@@ -96,16 +111,19 @@ export function recordsFailureDetail(
   return `${String(total)} failing rows: ${refs.join(', ')}`;
 }
 
-function isRecordsFile(name: string): name is RecordsBundleFileName {
-  return (RECORDS_FILES_R16 as readonly string[]).includes(name);
+function isRecordsFile(
+  files: readonly RecordsBundleFileName[],
+  name: string,
+): name is RecordsBundleFileName {
+  return (files as readonly string[]).includes(name);
 }
 
 /**
  * The manifest checks of step 1 after the schema parse, in their order: kind, revision, bodies and
- * rule version, every file a records file with the part its kind takes and listed once, the two
- * unparted files every bundle carries, the document publishers and texts beside a person_documents
- * file, every body and measure part complete, then the pipeline's own checks. Null when every
- * check passes.
+ * rule version, every file a records file of the manifest's revision with the part its kind takes
+ * and listed once, the two unparted files every bundle carries, the document publishers and texts
+ * beside a person_documents file, every body, measure and scope part complete, then the
+ * pipeline's own checks. Null when every check passes.
  */
 export function checkRecordsManifest(manifest: KindManifest): ManifestRejection | null {
   if (manifest.kind !== 'records') {
@@ -123,13 +141,15 @@ export function checkRecordsManifest(manifest: KindManifest): ManifestRejection 
   if (manifest.rule_version === null) {
     return { gate: 'schema_valid', detail: 'manifest rule_version' };
   }
+  const files = recordsFilesOf(manifest.schema_revision);
   const bodies = new Set(manifest.bodies);
   const seen = new Set<string>();
   const measureParts = new Set<string>();
+  const scopeParts = new Set<string>();
   for (const file of manifest.files) {
     const name = file.name;
     const key = fileKey(name, file.part);
-    if (!isRecordsFile(name) || seen.has(key)) {
+    if (!isRecordsFile(files, name) || seen.has(key)) {
       return { gate: 'schema_valid', detail: key };
     }
     const kind = RECORDS_FILE_PART[name];
@@ -138,12 +158,16 @@ export function checkRecordsManifest(manifest: KindManifest): ManifestRejection 
         ? file.part === ''
         : kind === 'measure'
           ? MeasurePartSchema.safeParse(file.part).success
-          : bodies.has(file.part);
+          : kind === 'scope'
+            ? RecordScopeSchema.safeParse(file.part).success
+            : bodies.has(file.part);
     if (!partOk) {
       return { gate: 'schema_valid', detail: key };
     }
     if (kind === 'measure') {
       measureParts.add(file.part);
+    } else if (kind === 'scope') {
+      scopeParts.add(file.part);
     }
     seen.add(key);
   }
@@ -161,14 +185,23 @@ export function checkRecordsManifest(manifest: KindManifest): ManifestRejection 
       return { gate: 'schema_valid', detail: 'manifest document_texts' };
     }
   }
+  const bodyFiles = filesOfPart(files, 'body');
   for (const body of manifest.bodies) {
-    const missing = BODY_FILES.find((name) => !seen.has(fileKey(name, body)));
+    const missing = bodyFiles.find((name) => !seen.has(fileKey(name, body)));
     if (missing !== undefined) {
       return { gate: 'schema_valid', detail: fileKey(missing, body) };
     }
   }
   for (const part of [...measureParts].sort()) {
     const missing = MEASURE_FILES.find((name) => !seen.has(fileKey(name, part)));
+    if (missing !== undefined) {
+      return { gate: 'schema_valid', detail: fileKey(missing, part) };
+    }
+  }
+  // A scope's committees and seats come together: a scope with no part keeps its rows.
+  const scopeFiles = filesOfPart(files, 'scope');
+  for (const part of [...scopeParts].sort()) {
+    const missing = scopeFiles.find((name) => !seen.has(fileKey(name, part)));
     if (missing !== undefined) {
       return { gate: 'schema_valid', detail: fileKey(missing, part) };
     }
@@ -190,7 +223,7 @@ export type ChosenFile = {
 };
 
 export type RecordsPartChoice = {
-  /** The files to stage, in RECORDS_FILES_R16 order and then by part. */
+  /** The files to stage, in RECORDS_FILES_R18 order and then by part. */
   readonly files: readonly ChosenFile[];
   /** `<file>/<part>` of every staged file. */
   readonly stagedParts: ReadonlySet<string>;
@@ -222,7 +255,7 @@ export async function chooseRecordsParts(
   const stagedParts = new Set<string>();
   const loadedBodies = new Set<string>();
   const loadedMeasureParts = new Set<string>();
-  for (const name of RECORDS_FILES_R16) {
+  for (const name of recordsFilesOf(manifest.schema_revision)) {
     const entries = manifest.files
       .filter((file) => file.name === name)
       .sort((a, b) => (a.part < b.part ? -1 : a.part > b.part ? 1 : 0));
@@ -359,6 +392,15 @@ export function recordsRowKeyMatches(file: RecordsBundleFileName, row: Row): boo
           parsed.changedOn === row.changed_on
         );
       }
+      case 'record_committees':
+        return (
+          parseCommitteeKey(key) !== null &&
+          (row.parent_key === null || parseCommitteeKey(str(row.parent_key)) !== null)
+        );
+      case 'committee_seats':
+        return key === committeeSeatKey(str(row.committee_key), str(row.person_key));
+      case 'member_attendance':
+        return key === attendanceKey(str(row.body_key), str(row.person_key), str(row.period_key));
       case 'override_resolutions':
       case 'record_report_resolutions':
       case 'person_documents':
@@ -370,13 +412,16 @@ export function recordsRowKeyMatches(file: RecordsBundleFileName, row: Row): boo
   }
 }
 
-/** The part check: a body file's rows name its body; a measure's scope (or a local client's key) is its part. */
+/** The part check: a body file's rows name its body; a measure's or a committee's scope (or a local client's key) is its part. */
 function partMatches(file: RecordsBundleFileName, part: string, row: Row): boolean {
   switch (file) {
     case 'roll_calls':
     case 'record_body_members':
     case 'position_claims':
+    case 'member_attendance':
       return row.body_key === part;
+    case 'record_committees':
+      return row.scope === part;
     case 'measures':
       return part.startsWith('legistar:')
         ? str(row.source_key).startsWith(`${part}:`)
@@ -392,7 +437,9 @@ function partMatches(file: RecordsBundleFileName, part: string, row: Row): boole
     case 'override_resolutions':
     case 'record_report_resolutions':
     case 'person_documents':
-      // No body key or scope of their own: a member vote's body is its roll call's.
+    case 'committee_seats':
+      // No body key or scope of their own: a member vote's body is its roll call's, a seat's
+      // scope its committee's (records_gate_12).
       return true;
   }
 }
@@ -527,7 +574,7 @@ async function duplicateKeys(db: Db, bundleId: string): Promise<RecordsGateFailu
   );
 }
 
-/** Stages every chosen file, in RECORDS_FILES_R16 order; a file the manifest does not list leaves its table untouched. */
+/** Stages every chosen file, in RECORDS_FILES_R18 order; a file the manifest does not list leaves its table untouched. */
 export async function stageRecordsFiles(
   db: Db,
   reader: KindBundleReader,

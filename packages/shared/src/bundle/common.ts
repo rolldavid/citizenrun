@@ -9,8 +9,9 @@ export const BUNDLE_SCHEMA_VERSION = 1;
  *  r13 the derived mark and the officeholder's not_running and term_limited proofs (D-942 O-A),
  *  r14 the records kind and the money topic files (D-958), r15 the finance_report_deadlines and campaign_links files (D-945),
  *  r16 the records kind's person_documents file with the manifest's document publishers and texts (D-942),
- *  r17 the legislative_committees and committee_memberships files from Open States people data. */
-export const BUNDLE_SCHEMA_REVISION = 17;
+ *  r17 the legislative_committees and committee_memberships files from Open States people data,
+ *  r18 the records kind's record_committees, committee_seats and member_attendance files (D-942 O-N). */
+export const BUNDLE_SCHEMA_REVISION = 18;
 /** The highest schema_revision the load core in this build accepts; J-bundle.poll writes it to loader.json (D-458). */
 export const LOADER_SCHEMA_REVISION = BUNDLE_SCHEMA_REVISION;
 

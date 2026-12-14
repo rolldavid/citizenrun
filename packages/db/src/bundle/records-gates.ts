@@ -51,6 +51,7 @@ export const RECORDS_GATE_ORDER: readonly string[] = [
   'records_gate_08',
   'records_gate_09',
   'records_gate_11',
+  'records_gate_12',
   'personal_data',
 ];
 
@@ -496,6 +497,71 @@ export async function recordsGate11(c: RecordsGateContext): Promise<RecordsGateR
   });
 }
 
+/**
+ * records_gate_12 committees and attendance: a staged committee seat's committee is a committee of
+ * its scope part (staged, or live and not retired where the part is not staged) and its person key
+ * resolves, once per committee; a staged subcommittee's parent is in its own part; a staged
+ * attendance row's body is a staged body, its person key resolves to a person with a member row of
+ * that body, once per period, and its counts keep T-member_attendance's checks.
+ */
+export async function recordsGate12(c: RecordsGateContext): Promise<RecordsGateResult> {
+  const committees = partsOf(c.stagedParts, 'record_committees');
+  const n = (field: string): SQL => sql`(x.data ->> ${field})::int`;
+  return sqlGate(
+    c,
+    'records_gate_12',
+    sql`with ${eff(c)},
+        eff_committees as not materialized (
+          select s.source_key as key, s.part as scope from ${rows(c, 'record_committees')} s
+          union all
+          select rc.source_key, rc.scope from record_committees rc
+          where rc.retired_at is null
+            and not (rc.scope = any(${sql.param(committees)}::text[]))
+        )
+        select 'committee_seats' as file, x.part, x.line from ${rows(c, 'committee_seats')} x
+        where not exists (select 1 from eff_committees y
+                          where y.key = x.data ->> 'committee_key' and y.scope = x.part)
+           or not exists (select 1 from pm where pm.key = x.data ->> 'person_key')
+        union all
+        select 'committee_seats', d.part, d.line
+        from (select x.part, x.line,
+                     count(*) over (partition by x.data ->> 'committee_key', pm.id) as n
+              from ${rows(c, 'committee_seats')} x
+              join pm on pm.key = x.data ->> 'person_key') d
+        where d.n > 1
+        union all
+        select 'record_committees', x.part, x.line from ${rows(c, 'record_committees')} x
+        where x.data ->> 'parent_key' is not null
+          and not exists (select 1 from ${rows(c, 'record_committees')} y
+                          where y.part = x.part and y.source_key = x.data ->> 'parent_key')
+        union all
+        select 'member_attendance', x.part, x.line from ${rows(c, 'member_attendance')} x
+        left join pm on pm.key = x.data ->> 'person_key'
+        where not exists (select 1 from ${rows(c, 'record_bodies')} y
+                          where y.source_key = x.data ->> 'body_key')
+           or pm.id is null
+           or not exists (select 1 from eff_members m
+                          where m.body_key = x.data ->> 'body_key' and m.person_id = pm.id)
+           or not coalesce(
+                ${n('roll_calls_held')} >= 1
+                and ${n('recorded')} between 0 and ${n('roll_calls_held')}
+                and ${n('present')} >= 0 and ${n('missed')} >= 0
+                and coalesce(${n('excused')}, 0) >= 0
+                and ${n('present')} + ${n('missed')} + coalesce(${n('excused')}, 0) = ${n('recorded')}
+                and (x.data ->> 'complete')::boolean = (${n('recorded')} * 20 >= ${n('roll_calls_held')} * 19)
+                and (x.data ->> 'period_from')::date <= (x.data ->> 'period_to')::date,
+                false)
+        union all
+        select 'member_attendance', d.part, d.line
+        from (select x.part, x.line,
+                     count(*) over (partition by x.data ->> 'body_key', pm.id,
+                                                 x.data ->> 'period_key') as n
+              from ${rows(c, 'member_attendance')} x
+              join pm on pm.key = x.data ->> 'person_key') d
+        where d.n > 1`,
+  );
+}
+
 /** `personal_data`: no staged quote, body name or motion text matches the personal-data patterns. */
 export async function recordsPersonalDataGate(c: RecordsGateContext): Promise<RecordsGateResult> {
   const failures: RecordsGateFailure[] = [];
@@ -541,6 +607,7 @@ const GATES: Readonly<Record<string, (c: RecordsGateContext) => Promise<RecordsG
   records_gate_08: recordsGate08,
   records_gate_09: recordsGate09,
   records_gate_11: recordsGate11,
+  records_gate_12: recordsGate12,
   personal_data: recordsPersonalDataGate,
 };
 

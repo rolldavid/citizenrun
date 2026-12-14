@@ -567,7 +567,7 @@ export function parseSplitClaimsTargetKey(key: string): { personKey: string } | 
 
 // Committees and attendance ------------------------------------------------------------------
 
-const THOMAS_ID = /^[A-Z]{4}([0-9]{2})?$/; // legislative_committees_source_key_check
+const THOMAS_ID = /^[A-Z]{4}([0-9]{2})?$/; // record_committees_source_key_check
 const OCD_ORGANIZATION = new RegExp(`^ocd-organization/${UUID}$`);
 const CONGRESS_PERIOD = /^c[1-9][0-9]{0,2}$/; // member_attendance_key_check
 const SESSION_PERIOD = /^s[A-Za-z0-9._-]{1,60}$/; // member_attendance_key_check

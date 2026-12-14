@@ -23,7 +23,7 @@ async function committee(db: Db, input: CommitteeInput): Promise<string> {
   const id = newId();
   const parentId = input.parentId ?? null;
   await db.execute(
-    sql`insert into legislative_committees
+    sql`insert into record_committees
           (id, source_key, scope, chamber, parent_id, classification, name, url, source_url,
            checked_at, retired_at)
         values (${id}::uuid, ${input.key}, ${input.scope}, ${input.chamber}, ${parentId}::uuid,

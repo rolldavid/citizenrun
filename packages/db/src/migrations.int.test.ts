@@ -2979,9 +2979,31 @@ describe('the person documents migration', () => {
   });
 });
 
-// T-member_attendance: the table the attendance migration adds, its names and its checks.
+// T-record_committees, T-committee_seats, T-member_attendance: the tables the committees and
+// attendance migration adds, their names and their checks.
 describe('the committees and attendance migration', () => {
   const MIGRATION = '_add_committees_attendance';
+  const COMMITTEE_CONSTRAINTS = [
+    'record_committees_pkey',
+    'record_committees_source_key_key',
+    'record_committees_source_key_check',
+    'record_committees_scope_check',
+    'record_committees_chamber_check',
+    'record_committees_classification_check',
+    'record_committees_parent_check',
+    'record_committees_url_check',
+    'record_committees_source_url_check',
+    'record_committees_parent_id_fkey',
+  ];
+  const SEAT_CONSTRAINTS = [
+    'committee_seats_pkey',
+    'committee_seats_committee_id_fkey',
+    'committee_seats_person_id_fkey',
+    'committee_seats_role_check',
+    'committee_seats_side_check',
+    'committee_seats_rank_check',
+    'committee_seats_sources_check',
+  ];
   const CONSTRAINTS = [
     'member_attendance_kind_check',
     'member_attendance_key_check',
@@ -3017,9 +3039,10 @@ describe('the committees and attendance migration', () => {
     await runMigrations(url, { migrationsFolder: folder });
     const client = await connectHarnessClient(url, 'os-test-migrations');
     try {
-      const before = await client.query(
-        `select 1 from information_schema.tables where table_name = 'member_attendance'`,
-      );
+      const tables = `select table_name from information_schema.tables
+                      where table_name in ('record_committees', 'committee_seats', 'member_attendance')
+                      order by 1`;
+      const before = await client.query(tables);
       expect(before.rowCount).toBe(0);
       cpSync(held, own, { recursive: true });
       await expect(runMigrations(url, { migrationsFolder: folder })).resolves.toMatchObject({
@@ -3037,13 +3060,198 @@ describe('the committees and attendance migration', () => {
           'member_attendance_person_id_fkey',
         ].sort(),
       );
-      const index = await client.query(
-        `select 1 from pg_indexes where indexname = 'member_attendance_person'`,
+      const created = await client.query<{ table_name: string }>(tables);
+      expect(created.rows.map((row) => row.table_name)).toEqual([
+        'committee_seats',
+        'member_attendance',
+        'record_committees',
+      ]);
+      for (const [table, names] of [
+        ['record_committees', COMMITTEE_CONSTRAINTS],
+        ['committee_seats', SEAT_CONSTRAINTS],
+      ] as const) {
+        const found = await client.query<{ name: string }>(
+          `select conname as name from pg_constraint where conrelid = $1::regclass order by conname`,
+          [table],
+        );
+        expect(found.rows.map((row) => row.name)).toEqual([...names].sort());
+      }
+      const indexes = await client.query<{ indexname: string; indexdef: string }>(
+        `select indexname, indexdef from pg_indexes
+         where indexname in ('member_attendance_person', 'committee_seats_person',
+                             'record_committees_scope')
+         order by indexname`,
       );
-      expect(index.rowCount).toBe(1);
+      expect(indexes.rows.map((row) => row.indexname)).toEqual([
+        'committee_seats_person',
+        'member_attendance_person',
+        'record_committees_scope',
+      ]);
+      expect(indexes.rows[2]?.indexdef).toContain('WHERE (retired_at IS NULL)');
+      const cascade = await client.query<{ confdeltype: string }>(
+        `select confdeltype from pg_constraint where conname = 'committee_seats_committee_id_fkey'`,
+      );
+      expect(cascade.rows[0]?.confdeltype).toBe('c');
     } finally {
       await client.end();
     }
+  });
+
+  it('record_committees stores a committee and a subcommittee and every check rejects a bad one', async () => {
+    const db = getTestDb();
+    type CommitteeValues = {
+      id: string;
+      source_key: string;
+      scope: string;
+      chamber: string;
+      parent_id: string | null;
+      classification: string;
+      url: string | null;
+      source_url: string;
+    };
+    const insert = (values: Partial<CommitteeValues>): Promise<unknown> => {
+      const row: CommitteeValues = {
+        id: newId(),
+        source_key: 'congress-committee:HSZZ',
+        scope: 'US',
+        chamber: 'house',
+        parent_id: null,
+        classification: 'committee',
+        url: 'https://fixture.example.test/committee',
+        source_url: 'https://fixture.example.test/committees.yaml',
+        ...values,
+      };
+      return db.execute(
+        sql`insert into record_committees (id, source_key, scope, chamber, parent_id,
+                                           classification, name, url, source_url, checked_at)
+            values (${row.id}::uuid, ${row.source_key}, ${row.scope}, ${row.chamber},
+                    ${row.parent_id}::uuid, ${row.classification}, 'Fixture Committee', ${row.url},
+                    ${row.source_url}, '2026-12-13T06:43:00Z'::timestamptz)`,
+      );
+    };
+    const parent = newId();
+    await insert({ id: parent });
+    await insert({
+      source_key: 'congress-committee:HSZZ01',
+      parent_id: parent,
+      classification: 'subcommittee',
+      url: null,
+    });
+    await insert({
+      source_key: 'openstates:ocd-organization/00000000-0000-4000-8000-200000000001',
+      scope: 'ZZ',
+      chamber: 'lower',
+    });
+    const cases: [Partial<CommitteeValues>, string][] = [
+      [{}, 'record_committees_source_key_key'],
+      [{ source_key: 'congress-committee:HSZZZ' }, 'record_committees_source_key_check'],
+      [
+        { source_key: 'openstates:ocd-person/00000000-0000-4000-8000-200000000001' },
+        'record_committees_source_key_check',
+      ],
+      [{ source_key: 'congress-committee:SSZZ', scope: 'us' }, 'record_committees_scope_check'],
+      [
+        { source_key: 'congress-committee:SSZZ', chamber: 'assembly' },
+        'record_committees_chamber_check',
+      ],
+      [
+        { source_key: 'congress-committee:SSZZ', classification: 'caucus' },
+        'record_committees_classification_check',
+      ],
+      [
+        { source_key: 'congress-committee:SSZZ', classification: 'subcommittee' },
+        'record_committees_parent_check',
+      ],
+      [
+        { source_key: 'congress-committee:SSZZ01', parent_id: parent },
+        'record_committees_parent_check',
+      ],
+      [
+        { source_key: 'congress-committee:SSZZ', url: 'http://fixture.example.test/c' },
+        'record_committees_url_check',
+      ],
+      [
+        { source_key: 'congress-committee:SSZZ', source_url: 'http://fixture.example.test/c' },
+        'record_committees_source_url_check',
+      ],
+    ];
+    for (const [values, constraint] of cases) {
+      const found = await violation(insert(values));
+      expect(found, constraint).toEqual({
+        code: constraint.endsWith('_key') ? UNIQUE_VIOLATION : CHECK_VIOLATION,
+        constraint,
+      });
+    }
+    const orphan = await violation(
+      insert({
+        source_key: 'congress-committee:SSZZ02',
+        parent_id: newId(),
+        classification: 'subcommittee',
+      }),
+    );
+    expect(orphan).toEqual({ code: '23503', constraint: 'record_committees_parent_id_fkey' });
+  });
+
+  it('committee_seats stores a seat, every check rejects a bad one, and a deleted committee takes its seats', async () => {
+    const db = getTestDb();
+    const person = await insertPerson(db);
+    const other = await insertPerson(db);
+    const committee = newId();
+    await db.execute(
+      sql`insert into record_committees (id, source_key, scope, chamber, classification, name,
+                                         url, source_url, checked_at)
+          values (${committee}::uuid, 'congress-committee:JSZZ', 'US', 'joint', 'committee',
+                  'Fixture Joint Committee', null, 'https://fixture.example.test/committees.yaml',
+                  '2026-12-13T06:43:00Z'::timestamptz)`,
+    );
+    type SeatValues = {
+      person_id: string;
+      role: string;
+      side: string | null;
+      rank: number | null;
+      sources: string[];
+    };
+    const insert = (values: Partial<SeatValues>): Promise<unknown> => {
+      const row: SeatValues = {
+        person_id: person.id,
+        role: 'ranking_member',
+        side: 'minority',
+        rank: 1,
+        sources: ['congress-committee-membership', 'house-clerk-members'],
+        ...values,
+      };
+      return db.execute(
+        sql`insert into committee_seats (committee_id, person_id, role, role_as_written, side,
+                                         rank, sources, conflict, checked_at)
+            values (${committee}::uuid, ${row.person_id}::uuid, ${row.role}, 'Ranking Member',
+                    ${row.side}, ${row.rank}, ${sql.param(row.sources)}::text[], false,
+                    '2026-12-13T06:43:00Z'::timestamptz)`,
+      );
+    };
+    await insert({});
+    const cases: [Partial<SeatValues>, string][] = [
+      [{}, 'committee_seats_pkey'],
+      [{ person_id: other.id, role: 'speaker' }, 'committee_seats_role_check'],
+      [{ person_id: other.id, side: 'neither' }, 'committee_seats_side_check'],
+      [{ person_id: other.id, rank: 0 }, 'committee_seats_rank_check'],
+      [{ person_id: other.id, sources: [] }, 'committee_seats_sources_check'],
+    ];
+    for (const [values, constraint] of cases) {
+      const found = await violation(insert(values));
+      expect(found, constraint).toEqual({
+        code: constraint.endsWith('_pkey') ? UNIQUE_VIOLATION : CHECK_VIOLATION,
+        constraint,
+      });
+    }
+    const missingPerson = await violation(insert({ person_id: newId() }));
+    expect(missingPerson).toEqual({ code: '23503', constraint: 'committee_seats_person_id_fkey' });
+    await insert({ person_id: other.id, role: 'member', side: null, rank: null });
+    await db.execute(sql`delete from record_committees where id = ${committee}::uuid`);
+    expect(
+      await rows<{ n: number }>(
+        sql`select count(*)::int as n from committee_seats where committee_id = ${committee}::uuid`,
+      ),
+    ).toEqual([{ n: 0 }]);
   });
 
   it('member_attendance stores a row and every check rejects a bad one', async () => {

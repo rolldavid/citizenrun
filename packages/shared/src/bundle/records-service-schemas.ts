@@ -2,7 +2,7 @@ import { z } from 'zod';
 import { IsoDateSchema, IsoInstantSchema, SafeUrlSchema, SourceKeySchema, text } from './common.ts';
 import { BodyKeySchema, PersonKeySchema, RecordScopeSchema } from './kinds-common.ts';
 
-// The row schemas of a member's committee seats and attendance (B-legislative_committees,
+// The row schemas of a member's committee seats and attendance (B-record_committees,
 // B-committee_seats, B-member_attendance). Each refines, after its fields, every check constraint
 // of its table that reads only the row; the issue message is the constraint's name. A key is
 // compared here by plain string composition; the loader checks it with the key builders.
@@ -15,7 +15,7 @@ function check(ctx: Ctx, ok: boolean, name: string): void {
 }
 
 const COMMITTEE_SOURCE_KEY =
-  /^(congress-committee:[A-Z]{4}([0-9]{2})?|openstates:ocd-organization\/[0-9a-f-]{36})$/; // legislative_committees_source_key_check
+  /^(congress-committee:[A-Z]{4}([0-9]{2})?|openstates:ocd-organization\/[0-9a-f-]{36})$/; // record_committees_source_key_check
 const PERIOD_KEY = /^(c[0-9]{1,3}|s[A-Za-z0-9._-]{1,60}|term)$/; // member_attendance_key_check
 const SMALLINT_MAX = 32767;
 const INT_MAX = 2147483647;
@@ -48,8 +48,8 @@ export const SeatSourceIdSchema = z
 
 const count = z.int().min(0).max(INT_MAX);
 
-/** B-legislative_committees (T-legislative_committees): a committee or subcommittee as its source writes it. */
-export const BLegislativeCommitteeSchema = z
+/** B-record_committees (T-record_committees): a committee or subcommittee as its source writes it. */
+export const BRecordCommitteeSchema = z
   .strictObject({
     source_key: SourceKeySchema, // L-record-keys committee key
     scope: RecordScopeSchema,
@@ -62,11 +62,11 @@ export const BLegislativeCommitteeSchema = z
     checked_at: IsoInstantSchema,
   })
   .superRefine((c, ctx) => {
-    check(ctx, COMMITTEE_SOURCE_KEY.test(c.source_key), 'legislative_committees_source_key_check');
+    check(ctx, COMMITTEE_SOURCE_KEY.test(c.source_key), 'record_committees_source_key_check');
     check(
       ctx,
       (c.classification === 'subcommittee') === (c.parent_key !== null),
-      'legislative_committees_parent_check',
+      'record_committees_parent_check',
     );
   });
 
@@ -140,6 +140,6 @@ export const BMemberAttendanceSchema = z
     );
   });
 
-export type BLegislativeCommittee = z.infer<typeof BLegislativeCommitteeSchema>;
+export type BRecordCommittee = z.infer<typeof BRecordCommitteeSchema>;
 export type BCommitteeSeat = z.infer<typeof BCommitteeSeatSchema>;
 export type BMemberAttendance = z.infer<typeof BMemberAttendanceSchema>;

@@ -81,7 +81,7 @@ const TMP_DIR = '.records-tmp';
 /** The per-body checks of a records manifest, `<prefix>:<body key>`. */
 const PER_BODY_PREFIXES = ['motion_rules', 'recall', 'people_missing'] as const;
 
-const isRecordsFile = (name: string): name is RecordsBundleFileName =>
+const isRecordsFile = (name: string): name is (typeof RECORDS_FILES_R16)[number] =>
   (RECORDS_FILES_R16 as readonly string[]).includes(name);
 
 function emptyRecordsRows(): FinalRows {

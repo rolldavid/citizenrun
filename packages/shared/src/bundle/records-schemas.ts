@@ -28,6 +28,11 @@ import {
   RubricVersionSchema,
   Sha256Schema,
 } from './kinds-common.ts';
+import {
+  BCommitteeSeatSchema,
+  BMemberAttendanceSchema,
+  BRecordCommitteeSchema,
+} from './records-service-schemas.ts';
 
 // The row schemas of the records kind. Each refines, after its fields, every check constraint of
 // its table that reads only the row; the issue message is the constraint's name. A key is compared
@@ -733,13 +738,22 @@ export type RecordsFileName = (typeof RECORDS_FILES_R7)[number];
 
 /** The files of a revision 16 records bundle, in load order: revision 7's and the person documents. */
 export const RECORDS_FILES_R16 = [...RECORDS_FILES_R7, 'person_documents'] as const;
+/** The files of a revision 18 records bundle, in load order: revision 16's, the committees and their seats, and attendance. */
+export const RECORDS_FILES_R18 = [
+  ...RECORDS_FILES_R16,
+  'record_committees',
+  'committee_seats',
+  'member_attendance',
+] as const;
+/** The first revision of the committee and attendance files; a bundle below it has none of them. */
+export const RECORDS_SERVICE_REVISION = 18;
 /** Any file a records bundle may carry; a file a lower revision lacks leaves its table untouched. */
-export type RecordsBundleFileName = (typeof RECORDS_FILES_R16)[number];
+export type RecordsBundleFileName = (typeof RECORDS_FILES_R18)[number];
+/** How a records file is cut: unparted, by measure part, by body key, or by record scope (`US` or a state code). */
+export type RecordsFilePart = 'none' | 'measure' | 'body' | 'scope';
 
-/** Which part a file is cut by: none, the measure part, or the body key. */
-export const RECORDS_FILE_PART: {
-  readonly [F in RecordsBundleFileName]: 'none' | 'measure' | 'body';
-} = {
+/** Which part a file is cut by: none, the measure part, the body key or the record scope. */
+export const RECORDS_FILE_PART: { readonly [F in RecordsBundleFileName]: RecordsFilePart } = {
   record_bodies: 'none',
   issue_families: 'none',
   measures: 'measure',
@@ -755,6 +769,9 @@ export const RECORDS_FILE_PART: {
   override_resolutions: 'none',
   record_report_resolutions: 'none',
   person_documents: 'none',
+  record_committees: 'scope',
+  committee_seats: 'scope',
+  member_attendance: 'body',
 };
 
 /** The strict row schema of each records file. */
@@ -774,6 +791,9 @@ export const RECORDS_ROW_SCHEMAS: { readonly [F in RecordsBundleFileName]: z.Zod
   override_resolutions: BOverrideResolutionSchema,
   record_report_resolutions: BRecordReportResolutionSchema,
   person_documents: BPersonDocumentSchema,
+  record_committees: BRecordCommitteeSchema,
+  committee_seats: BCommitteeSeatSchema,
+  member_attendance: BMemberAttendanceSchema,
 };
 
 export type BRecordBody = z.infer<typeof BRecordBodySchema>;

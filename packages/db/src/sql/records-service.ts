@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
 
-// A person's committee seats and attendance (T-committee_seats, T-legislative_committees,
+// A person's committee seats and attendance (T-committee_seats, T-record_committees,
 // T-member_attendance), read for `GET /v1/people/:id/service`. Each read is one statement by the
 // person's index; the caller chooses the scopes and bodies the switches let it show.
 
@@ -94,14 +94,14 @@ export async function personCommitteeSeats(
   if (scopes.length === 0) {
     return [];
   }
-  // index: committee_seats_person, legislative_committees_pkey
+  // index: committee_seats_person, record_committees_pkey
   const rows = await db.execute<CommitteeSeatDbRow>(
     sql`select c.source_key, c.scope, c.chamber, c.name, c.url,
                p.source_key as parent_key, p.name as parent_name,
                s.role, s.role_as_written, s.side, s.rank, s.sources, s.conflict, s.checked_at
         from committee_seats s
-        join legislative_committees c on c.id = s.committee_id
-        left join legislative_committees p on p.id = c.parent_id
+        join record_committees c on c.id = s.committee_id
+        left join record_committees p on p.id = c.parent_id
         where s.person_id = ${personId}::uuid
           and c.retired_at is null
           and c.scope = any(${sql.param([...scopes])}::text[])

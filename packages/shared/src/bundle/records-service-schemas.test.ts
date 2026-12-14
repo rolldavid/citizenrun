@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   BCommitteeSeatSchema,
-  BLegislativeCommitteeSchema,
+  BRecordCommitteeSchema,
   BMemberAttendanceSchema,
 } from './records-service-schemas.ts';
 
@@ -55,11 +55,11 @@ function messages(result: { success: boolean; error?: { issues: { message: strin
   return result.error?.issues.map((issue) => issue.message) ?? [];
 }
 
-describe('BLegislativeCommitteeSchema', () => {
+describe('BRecordCommitteeSchema', () => {
   it('accepts a committee and a subcommittee with its parent', () => {
-    expect(BLegislativeCommitteeSchema.safeParse(committee).success).toBe(true);
+    expect(BRecordCommitteeSchema.safeParse(committee).success).toBe(true);
     expect(
-      BLegislativeCommitteeSchema.safeParse({
+      BRecordCommitteeSchema.safeParse({
         ...committee,
         source_key: 'congress-committee:HSAG15',
         parent_key: 'congress-committee:HSAG',
@@ -69,7 +69,7 @@ describe('BLegislativeCommitteeSchema', () => {
       }).success,
     ).toBe(true);
     expect(
-      BLegislativeCommitteeSchema.safeParse({
+      BRecordCommitteeSchema.safeParse({
         ...committee,
         source_key: `openstates:${ORG}`,
         scope: 'TX',
@@ -79,44 +79,42 @@ describe('BLegislativeCommitteeSchema', () => {
   });
 
   it('a subcommittee with no parent_key fails', () => {
-    const result = BLegislativeCommitteeSchema.safeParse({
+    const result = BRecordCommitteeSchema.safeParse({
       ...committee,
       source_key: 'congress-committee:HSAG15',
       classification: 'subcommittee',
     });
     expect(result.success).toBe(false);
-    expect(messages(result)).toContain('legislative_committees_parent_check');
+    expect(messages(result)).toContain('record_committees_parent_check');
   });
 
   it('a committee with a parent fails', () => {
-    const result = BLegislativeCommitteeSchema.safeParse({
+    const result = BRecordCommitteeSchema.safeParse({
       ...committee,
       parent_key: 'congress-committee:HSAG',
     });
-    expect(messages(result)).toContain('legislative_committees_parent_check');
+    expect(messages(result)).toContain('record_committees_parent_check');
   });
 
   it('refuses a key outside the two forms, a lower-case scope, a plain-http page and an unknown field', () => {
     expect(
       messages(
-        BLegislativeCommitteeSchema.safeParse({
+        BRecordCommitteeSchema.safeParse({
           ...committee,
           source_key: 'congress-committee:HSAGX',
         }),
       ),
-    ).toContain('legislative_committees_source_key_check');
-    expect(BLegislativeCommitteeSchema.safeParse({ ...committee, scope: 'us' }).success).toBe(
-      false,
-    );
+    ).toContain('record_committees_source_key_check');
+    expect(BRecordCommitteeSchema.safeParse({ ...committee, scope: 'us' }).success).toBe(false);
     expect(
-      BLegislativeCommitteeSchema.safeParse({ ...committee, url: 'http://agriculture.house.gov/' })
+      BRecordCommitteeSchema.safeParse({ ...committee, url: 'http://agriculture.house.gov/' })
         .success,
     ).toBe(false);
-    expect(
-      BLegislativeCommitteeSchema.safeParse({ ...committee, chamber: 'assembly' }).success,
-    ).toBe(false);
-    expect(BLegislativeCommitteeSchema.safeParse({ ...committee, name: '' }).success).toBe(false);
-    expect(BLegislativeCommitteeSchema.safeParse({ ...committee, extra: 1 }).success).toBe(false);
+    expect(BRecordCommitteeSchema.safeParse({ ...committee, chamber: 'assembly' }).success).toBe(
+      false,
+    );
+    expect(BRecordCommitteeSchema.safeParse({ ...committee, name: '' }).success).toBe(false);
+    expect(BRecordCommitteeSchema.safeParse({ ...committee, extra: 1 }).success).toBe(false);
   });
 });
 

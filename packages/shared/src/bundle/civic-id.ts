@@ -40,7 +40,8 @@ export type CivicTable =
   | 'position_claims'
   | 'person_quotes'
   | 'person_documents'
-  | 'record_body_members';
+  | 'record_body_members'
+  | 'record_committees';
 
 /** The id of a civic row (L-civic-id). Same inputs, same id, in every environment; the key is used exactly as given. */
 export function civicId(table: CivicTable, key: string): string {
