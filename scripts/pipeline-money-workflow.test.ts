@@ -339,9 +339,8 @@ describe('pipeline-money.yml and state lobbying', () => {
   });
 
   it('the daily job runs money-lobbying --if-changed and builds the bundle only on changed=true', () => {
-    const crons = (Array.isArray(on().schedule) ? on().schedule : []).map((entry) =>
-      String(asMap(entry, 'schedule entry').cron),
-    );
+    const schedule = Array.isArray(on().schedule) ? (on().schedule as unknown[]) : [];
+    const crons = schedule.map((entry) => String(asMap(entry, 'schedule entry').cron));
     expect(crons).toContain(LOBBYING_DAILY);
     const lobbying = job('lobbying');
     expect(condition(lobbying)).toBe(
