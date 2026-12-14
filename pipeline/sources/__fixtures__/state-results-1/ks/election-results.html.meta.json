@@ -1,0 +1,11 @@
+{
+  "url": "https://sos.ks.gov/elections/election-results.html",
+  "fetchedAt": "2026-12-14T15:03:28.000Z",
+  "sha256": "9a53fba149240ee070a14228724ed6913ec6524af1f81951d09d815f2fa5c2e8",
+  "contentType": "text/html",
+  "originalSha256": "08cae594ed97a521230df4e6f96d0af1b93dc0fdbe1a729fa10a634abfb92e9c",
+  "transformations": [
+    "kept only the page's 247 links, each its href and text as written, one per line",
+    "dropped 6 mail, telephone and script links"
+  ]
+}
