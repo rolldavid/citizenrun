@@ -1,0 +1,307 @@
+schema_version: 1
+state: 'AL'
+special_districts:
+  # Shelby County's fire and emergency medical services districts (Title 45, chapter 58, article 14,
+  # part 1): five trustees elected by the district's registered voters. Only the district a cited
+  # section places under the part is classified (45-58-141.01); the county's other fire district is
+  # left to a placeholder.
+  - key: 'shelby-county-fire-district'
+    enabling_statute:
+      value: 'Ala. Code 45-58-140 to 45-58-140.14 (Shelby County districts for fire fighting and emergency medical services)'
+      source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=45-58-140'
+      quote: 'This part applies to Shelby County.'
+      citation: 'Ala. Code § 45-58-140'
+    elected:
+      value: true
+      source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=45-58-140.09'
+      quote: 'The affairs and business of the district shall be managed by a board of trustees consisting of five members who shall be elected by the qualified electors residing in the district.'
+      citation: 'Ala. Code § 45-58-140.09(a)'
+    classifier:
+      function_names:
+        - '24 - LOCAL FIRE PROTECTION'
+      name_patterns:
+        - '^community west fire and rescue district$'
+    offices:
+      - key: 'shelby-county-fire-district-trustees'
+        office_type: 'fire-district-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=45-58-140.09'
+            quote: 'The affairs and business of the district shall be managed by a board of trustees consisting of five members who shall be elected by the qualified electors residing in the district.'
+            citation: 'Ala. Code § 45-58-140.09(a)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=45-58-140.09'
+          quote: 'The affairs and business of the district shall be managed by a board of trustees consisting of five members who shall be elected by the qualified electors residing in the district.'
+          citation: 'Ala. Code § 45-58-140.09(a)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=45-58-140.09'
+          quote: 'Each term shall be for a term of four years.'
+          citation: 'Ala. Code § 45-58-140.09(c)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 10, day: 1, nth_weekday: null, year_offset: 0 }
+          source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=45-58-140.09'
+          quote: 'The fire districts shall conduct the elections for board membership on the second Tuesday of September of every even year, to take office on October 1, of that year and every four years thereafter.'
+          citation: 'Ala. Code § 45-58-140.09(a)'
+        retention: null
+        schedule: 'al_district_shelby_fire'
+        track_set: 'al_district_shelby_fire'
+        partisan: null
+        powers: []
+        pay:
+          kind: 'none'
+          amount_cents: 0
+          period: 'year'
+          source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=45-58-140.09'
+          quote: 'The members of the board of trustees shall not be entitled to any compensation for their services as trustees, but they shall be entitled to reimbursement for all reasonable expenses incurred by them in the performance of their duties.'
+          citation: 'Ala. Code § 45-58-140.09(e)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'registered voter'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=45-58-140.09'
+            quote: 'No person shall be elected to the board unless he or she is a person who is a registered voter residing within the boundaries of the district.'
+            citation: 'Ala. Code § 45-58-140.09(b)'
+          - kind: 'residency'
+            value: 'resident of the district'
+            source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=45-58-140.09'
+            quote: 'No person shall be elected to the board unless he or she is a person who is a registered voter residing within the boundaries of the district.'
+            citation: 'Ala. Code § 45-58-140.09(b)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=45-58-140.09'
+          quote: 'Provided, however, that to stagger the terms, Place No. 1 and Place No. 2 initially shall be elected for a term of two years, and Places 3, 4, and 5 shall be elected for a term of four years, in the first election held after an election providing for the formation of a district created pursuant to this part.'
+          citation: 'Ala. Code § 45-58-140.09(c)'
+  # Water, sewer and fire protection authorities (Title 11, chapter 88, article 1): directors elected
+  # by the county governing body. Nonprofit corporations ("Inc") are not this kind.
+  - key: 'water-sewer-fire-protection-authority'
+    enabling_statute:
+      value: "Ala. Code 11-88-1 et seq. (water, sewer and fire protection authorities incorporated with the county governing body's approval)"
+      source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=11-88-6'
+      quote: 'Each authority shall be governed by a board of directors. All powers of the authority shall be exercised by the board or pursuant to its authorization.'
+      citation: 'Ala. Code § 11-88-6(a)'
+    elected:
+      value: false
+      source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=11-88-6'
+      quote: 'The board shall consist initially of three directors, elected, as soon as may be practicable after the organization of the authority, by the governing body of the determining county for staggered terms as follows:'
+      citation: 'Ala. Code § 11-88-6(b)'
+    classifier:
+      function_names:
+        - '24 - LOCAL FIRE PROTECTION'
+        - '80 - SEWERAGE'
+        - '91 - WATER SUPPLY UTILITY'
+        - '96 - FIRE PROTECTION AND WATER SUPPLY'
+        - '98 - SEWERAGE AND WATER SUPPLY'
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+      name_patterns:
+        - '^(?!.*\binc\b)(?=.*\b(water|sewer|waterworks)\b).*\bauthority$'
+    offices: []
+  # Water districts (Title 11, chapter 89): directors elected by the authorizing subdivisions.
+  - key: 'water-district'
+    enabling_statute:
+      value: 'Ala. Code 11-89-1 et seq. (districts incorporated on the resolutions of their authorizing subdivisions; the board in 11-89-6)'
+      source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=11-89-6'
+      quote: 'Each district shall be governed by a board of directors. All powers of the district shall be exercised by the board or pursuant to its authorization.'
+      citation: 'Ala. Code § 11-89-6'
+    elected:
+      value: false
+      source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=11-89-6'
+      quote: 'Subject to the provisions of Sections 11-89-3 and 11-89-4, the board shall consist initially of that number of directors, apportioned among and elected by the authorizing subdivisions, as shall be specified in the certificate of incorporation of the district.'
+      citation: 'Ala. Code § 11-89-6'
+    classifier:
+      function_names:
+        - '91 - WATER SUPPLY UTILITY'
+        - '96 - FIRE PROTECTION AND WATER SUPPLY'
+        - '98 - SEWERAGE AND WATER SUPPLY'
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+      name_patterns:
+        - '\bwater\b.*\bdistrict$'
+    offices: []
+  # Health care authorities (Title 22, chapter 21, article 11): a majority of the directors elected
+  # by the governing bodies of the authorizing subdivisions, the rest as the certificate provides.
+  - key: 'health-care-authority'
+    enabling_statute:
+      value: 'Ala. Code 22-21-310 et seq. (health care authorities; the board in 22-21-316)'
+      source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=22-21-316'
+      quote: 'Each authority shall have a board of directors composed of the number of directors provided in the certificate of incorporation, as most recently amended.'
+      citation: 'Ala. Code § 22-21-316(a)'
+    elected:
+      value: false
+      source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=22-21-316'
+      quote: 'provided however, that no fewer than a majority of the directors shall be elected by the governing body or bodies of one or more of the authorizing subdivisions and the certificate of incorporation of each authority must contain provisions having this effect.'
+      citation: 'Ala. Code § 22-21-316(a)'
+    classifier:
+      function_names:
+        - '32 - HEALTH'
+        - '40 - HOSPITALS'
+        - '77 - PUBLIC WELFARE INSTITUTIONS'
+      name_patterns:
+        - '\bhealth ?care authority\b'
+    offices: []
+  # Soil and water conservation districts (Title 9, chapter 8, article 2): appointed supervisors.
+  - key: 'soil-and-water-conservation-district'
+    enabling_statute:
+      value: 'Ala. Code 9-8-20 et seq. (soil and water conservation districts; the supervisors in 9-8-24)'
+      source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=9-8-20'
+      quote: 'A governmental subdivision of this state and a public body corporate and politic organized in accordance with the provisions of this article for the purposes, with the powers and subject to the restrictions set forth in this article.'
+      citation: 'Ala. Code § 9-8-20(1)'
+    elected:
+      value: false
+      source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=9-8-24'
+      quote: 'The governing body of the district shall consist of one supervisor from each of the counties within the district, but in no event less than five, appointed as provided in this article.'
+      citation: 'Ala. Code § 9-8-24'
+    classifier:
+      function_names:
+        - '88 - SOIL AND WATER CONSERVATION'
+      name_patterns: []
+    offices: []
+  # Housing authorities (Title 24, chapter 1): commissioners appointed by the mayor (a city's
+  # authority) or by the county commission (a county's, 24-1-63).
+  - key: 'housing-authority'
+    enabling_statute:
+      value: 'Ala. Code 24-1-20 et seq. (municipal housing authorities) and 24-1-60 et seq. (county housing authorities)'
+      source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=24-1-24'
+      quote: 'Except as provided in subsection (b), an authority shall consist of five commissioners appointed by the mayor, who shall designate the first chair.'
+      citation: 'Ala. Code § 24-1-24(a)'
+    elected:
+      value: false
+      source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=24-1-24'
+      quote: 'Except as provided in subsection (b), an authority shall consist of five commissioners appointed by the mayor, who shall designate the first chair.'
+      citation: 'Ala. Code § 24-1-24(a)'
+    classifier:
+      function_names:
+        - '50 - HOUSING AND COMMUNITY DEVELOPMENT'
+      name_patterns: []
+    offices: []
+  # Capital improvement cooperative districts (Title 11, chapter 99B): directors elected by the
+  # authorizing subdivisions.
+  - key: 'cooperative-district'
+    enabling_statute:
+      value: 'Ala. Code 11-99B-1 et seq. (capital improvement cooperative districts)'
+      source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=11-99B-6'
+      quote: 'Each district shall be governed by a board of directors. All powers of the district shall be exercised by the board or pursuant to its authorization.'
+      citation: 'Ala. Code § 11-99B-6(a)'
+    elected:
+      value: false
+      source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=11-99B-6'
+      quote: 'Subject to the provisions of Sections 11-99B-4 and 11-99B-5, the board shall consist initially of that number of directors, apportioned among and elected by the authorizing subdivisions, as shall be specified in the certificate of incorporation of the district.'
+      citation: 'Ala. Code § 11-99B-6(a)'
+    classifier:
+      function_names:
+        - '09 - EDUCATION'
+        - '41 - INDUSTRIAL DEVELOPMENT'
+        - '89 - OTHER SINGLE FUNCTION DISTRICTS'
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+      name_patterns:
+        - '\bcooperative dist(rict)?$'
+    offices: []
+  # Public airport authorities (Title 4, chapter 3): directors elected by the governing bodies.
+  - key: 'airport-authority'
+    enabling_statute:
+      value: 'Ala. Code 4-3-1 et seq. (public airport authorities; the board in 4-3-5)'
+      source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=4-3-5'
+      quote: 'Each authority shall be governed by a board of directors of three or more members, selected as provided herein.'
+      citation: 'Ala. Code § 4-3-5'
+    elected:
+      value: false
+      source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=4-3-5'
+      quote: 'If the sole authorizing subdivision is a county, the governing body of said county shall elect all members, the number of such members to be set out in the certificate of incorporation of said authority.'
+      citation: 'Ala. Code § 4-3-5'
+    classifier:
+      function_names:
+        - '01 - AIR TRANSPORTATION'
+      name_patterns:
+        - '\bairport authority$'
+    offices: []
+  # Public corporations for mental health services (Title 22, chapter 51): directors appointed by
+  # the governing bodies that authorized the corporation.
+  - key: 'mental-health-board'
+    enabling_statute:
+      value: 'Ala. Code 22-51-1 et seq. (public corporations for mental health services; the board in 22-51-8)'
+      source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=22-51-8'
+      quote: 'Each corporation shall be governed by a board of directors of nine or more members, selected as provided in this section.'
+      citation: 'Ala. Code § 22-51-8(a)(1)'
+    elected:
+      value: false
+      source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=22-51-8'
+      quote: 'Each governing body that authorized the formation of the corporation shall appoint three members of the board of directors'
+      citation: 'Ala. Code § 22-51-8(a)(1)'
+    classifier:
+      function_names:
+        - '32 - HEALTH'
+      name_patterns:
+        - '\bmental health\b'
+    offices: []
+  # Gas districts (Title 11, chapter 50, article 12): one director elected by the governing body of
+  # each member municipality.
+  - key: 'gas-district'
+    enabling_statute:
+      value: 'Ala. Code 11-50-390 et seq. (gas districts organized by two or more municipalities)'
+      source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=11-50-391'
+      quote: 'Any two or more municipalities are hereby empowered and authorized to cause to be organized and incorporated a gas district as a public corporation with all the power and authority provided in this article'
+      citation: 'Ala. Code § 11-50-391'
+    elected:
+      value: false
+      source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=11-50-393'
+      quote: 'Unless otherwise provided in the certificate of incorporation, the member of the board of directors representing each member municipality shall be elected by the governing body of each municipality and shall serve for a term of office concurrent with the term of office of the mayor of the municipality.'
+      citation: 'Ala. Code § 11-50-393(a)'
+    classifier:
+      function_names:
+        - '93 - GAS SUPPLY UTILITY'
+      name_patterns:
+        - '\bgas district$'
+    offices: []
+  # Solid waste disposal authorities (Title 11, chapter 89A): directors chosen as the certificate of
+  # incorporation provides, by the board or by governing bodies and other entities.
+  - key: 'solid-waste-disposal-authority'
+    enabling_statute:
+      value: 'Ala. Code 11-89A-1 et seq. (solid waste disposal authorities; the board in 11-89A-6)'
+      source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=11-89A-6'
+      quote: 'Each authority shall have a board of directors composed of the number of directors provided in the certificate of incorporation, as most recently amended'
+      citation: 'Ala. Code § 11-89A-6(a)'
+    elected:
+      value: false
+      source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=11-89A-6'
+      quote: 'the board shall consist of directors having such qualifications, being elected or appointed by such person or persons (including, without limitation, the board itself, the governing body or bodies of one or more determining subdivisions or other counties and municipalities, and other entities or organizations) and in such manner'
+      citation: 'Ala. Code § 11-89A-6(a)'
+    classifier:
+      function_names:
+        - '80 - SEWERAGE'
+        - '81 - SOLID WASTE MANAGEMENT'
+      name_patterns:
+        - '\bsolid waste (disposal )?authority\b'
+    offices: []
+  # Emergency communication districts (Title 11, chapter 98): commissioners appointed by the
+  # creating authority, or its governing body serves as the board.
+  - key: 'emergency-communication-district'
+    enabling_statute:
+      value: 'Ala. Code 11-98-1 et seq. (emergency communication districts; the board in 11-98-4)'
+      source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=11-98-4'
+      quote: 'When any district is created, the creating authority may appoint a board of commissioners composed of seven members to govern its affairs, and shall fix the domicile of the board of commissioners at any point within the district.'
+      citation: 'Ala. Code § 11-98-4(a)'
+    elected:
+      value: false
+      source_url: 'https://alison.legislature.state.al.us/code-of-alabama?section=11-98-4'
+      quote: 'In lieu of appointing a board of commissioners, the governing body of the creating authority may serve as the board of commissioners of the district, in which case it shall assume all the powers and duties of the board of commissioners as provided in this chapter.'
+      citation: 'Ala. Code § 11-98-4(e)'
+    classifier:
+      function_names:
+        - '89 - OTHER SINGLE FUNCTION DISTRICTS'
+      name_patterns:
+        - '\b(emergency )?communications district$'
+        - '\b9-1-1 district$'
+    offices: []
