@@ -359,6 +359,7 @@ async function writeQueue(
     label_b: 0,
     issue_screen: 0,
     own_words: 0,
+    tag_only: 0,
   };
   if (added.length === 0) return queued;
   const familiesByIssue = new Map<string, string[]>();

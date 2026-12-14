@@ -5,13 +5,14 @@ import { z } from 'zod';
 
 export const Sha256 = z.string().regex(/^[0-9a-f]{64}$/);
 
-export const LABEL_KINDS = ['label_a', 'label_b', 'issue_screen', 'own_words'] as const;
+export const LABEL_KINDS = ['label_a', 'label_b', 'issue_screen', 'own_words', 'tag_only'] as const;
 export type LabelKind = (typeof LABEL_KINDS)[number];
 
 export const LabelQueueEntrySchema = z
   .strictObject({
     kind: z.enum(LABEL_KINDS),
-    // For issue_screen: the hash of the request's item block; for own_words: the page text's.
+    // For issue_screen: the hash of the request's item block; for own_words: the page text's; for
+    // tag_only: the tag document's (the matter's title and text).
     text_sha256: Sha256,
     body: z.string().nullable(),
     version_key: z.string().nullable(),
@@ -27,5 +28,12 @@ export const LabelQueueEntrySchema = z
   .refine((entry) => (entry.page_url !== null) === (entry.kind === 'own_words'), {
     message: 'page_url is set exactly for own_words',
     path: ['page_url'],
-  });
+  })
+  .refine(
+    (entry) => entry.kind !== 'tag_only' || (entry.body !== null && entry.version_key !== null),
+    {
+      message: 'a tag_only entry names its body and version',
+      path: ['version_key'],
+    },
+  );
 export type LabelQueueEntry = z.infer<typeof LabelQueueEntrySchema>;
