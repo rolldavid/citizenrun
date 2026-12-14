@@ -9,6 +9,13 @@ import { alPartyPart } from './states/al/party.ts';
 import { alSchoolsPart } from './states/al/schools.ts';
 import { alSpecialDistrictsPart } from './states/al/special-districts.ts';
 import { alStatewidePart } from './states/al/statewide.ts';
+import { arCountiesPart } from './states/ar/counties.ts';
+import { arCourtsPart } from './states/ar/courts.ts';
+import { arMunicipalPart } from './states/ar/municipal.ts';
+import { arPartyPart } from './states/ar/party.ts';
+import { arSchoolsPart } from './states/ar/schools.ts';
+import { arSpecialDistrictsPart } from './states/ar/special-districts.ts';
+import { arStatewidePart } from './states/ar/statewide.ts';
 import { azCountiesPart } from './states/az/counties.ts';
 import { azCourtsPart } from './states/az/courts.ts';
 import { azMunicipalPart } from './states/az/municipal.ts';
@@ -216,7 +223,7 @@ describe('@citizenrun/rules', () => {
         expect(STATE_MODULES.get(state)).toBe(rules);
       }
       expect(entry.rulesFor('ZZ')).toBeNull();
-      expect(STATE_MODULES.size).toBe(36);
+      expect(STATE_MODULES.size).toBe(37);
     });
   });
 
@@ -232,6 +239,7 @@ describe('@citizenrun/rules', () => {
       }
       expect([...STATE_MODULES.keys()]).toEqual([
         'AL',
+        'AR',
         'AZ',
         'CA',
         'CO',
@@ -1077,6 +1085,36 @@ describe('@citizenrun/rules', () => {
       ]);
       expect(rules?.schedules).toContain('al_quadrennial');
       expect(rules?.trackSets).toContain('al_partisan');
+    });
+  });
+
+  it('rulesFor returns AR', async () => {
+    await eachZone(() => {
+      const rules = entry.rulesFor('AR');
+      expect(rules).not.toBeNull();
+      expect(rules?.state).toBe('AR');
+      expect(STATE_MODULES.get('AR')).toBe(rules);
+      // The union of the seven family parts' ids (no base module), in the family order.
+      expect(rules?.schedules).toEqual([
+        ...arStatewidePart.schedules,
+        ...arCountiesPart.schedules,
+        ...arMunicipalPart.schedules,
+        ...arSchoolsPart.schedules,
+        ...arSpecialDistrictsPart.schedules,
+        ...arCourtsPart.schedules,
+        ...arPartyPart.schedules,
+      ]);
+      expect(rules?.trackSets).toEqual([
+        ...arStatewidePart.trackSets,
+        ...arCountiesPart.trackSets,
+        ...arMunicipalPart.trackSets,
+        ...arSchoolsPart.trackSets,
+        ...arSpecialDistrictsPart.trackSets,
+        ...arCourtsPart.trackSets,
+        ...arPartyPart.trackSets,
+      ]);
+      expect(rules?.schedules).toContain('ar_preferential_primary');
+      expect(rules?.trackSets).toContain('ar_party');
     });
   });
 
