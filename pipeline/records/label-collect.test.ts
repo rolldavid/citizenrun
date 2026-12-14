@@ -1,7 +1,9 @@
 // TEST-records-label-flow, the collect half, and TEST-records-ai-inputs on the findings file: the
-// grounding, the clean-or-mixed flag, the retry, pass B and the two-pass agreement, with FakeAi.
+// grounding, the clean-or-mixed flag, the retry, pass B and the two-pass agreement, own words and
+// the local tags, with FakeAi.
 import { join } from 'node:path';
-import type { AiOutcome } from '@citizenrun/ai';
+import { tagDocument } from '@citizenrun/ai';
+import type { AiOutcome, TagOnlyInput } from '@citizenrun/ai';
 import { BMeasureLabelSchema } from '@citizenrun/shared/kinds';
 import type { BMeasureLabel } from '@citizenrun/shared/kinds';
 import { z } from 'zod';
@@ -21,26 +23,38 @@ import type { FakeScript } from '../testing/fakes/ai.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import {
   OwnWordsFindingsSchema,
+  TagFindingsSchema,
   assembleLabels,
+  assembleTags,
   collectLabelItem,
   combineLabels,
   compareRelabelled,
   groundLabelQuote,
   groundOwnWordsQuote,
+  groundTagQuote,
   LabelFindingsFileSchema,
   readOwnWordsFindings,
+  readTagFindings,
   versionAgrees,
 } from './label-collect.ts';
-import type { AssembleInput, LabelFindingsFile, OwnWordsFindings } from './label-collect.ts';
+import type {
+  AssembleInput,
+  LabelFindingsFile,
+  OwnWordsFindings,
+  TagFindings,
+} from './label-collect.ts';
 import { fixturesDir } from './motion-rules.fixtures.ts';
 import { codeHalfMixed } from './versions.ts';
 import {
+  FIXTURE_LOCAL_BODY,
+  FIXTURE_MATTER,
   FIXTURE_TEXT,
   FIXTURE_TITLE,
   FIXTURE_VOCABULARY,
   FixtureLabels,
   QUOTE_DIRECTION,
   QUOTE_OFFSET,
+  QUOTE_RENT,
   fixtureMeasure,
   labelContext,
   labelEntry,
@@ -1121,5 +1135,268 @@ describe('family versions', () => {
     ]);
     const la = await findings(bucket, sha, 'LA');
     expect(la?.rubric_versions).toEqual(FIXTURE_VOCABULARY.rubricVersions);
+  });
+});
+
+// --- local tags ---------------------------------------------------------------------------------
+
+const TAG_MEASURE = `${FIXTURE_LOCAL_BODY}:101`;
+const TAG_VERSION = `${TAG_MEASURE}@t${'0'.repeat(12)}`;
+const QUOTE_EFFECTIVE = 'This ordinance takes effect thirty days after adoption.';
+const NO_DROP = { ungrounded: 0, title_only: 0, too_long: 0, duplicate_issue: 0 };
+
+function tagsOutcome(tags: readonly { issue: string; quote: string }[]): AiOutcome {
+  return {
+    kind: 'end_turn',
+    blocks: [{ text: JSON.stringify({ tags }), citedTexts: [] }],
+    usage: USAGE,
+  };
+}
+
+/** Collects one tag item for a stored matter document with the given outcome. */
+async function collectTagResult(
+  matter: TagOnlyInput,
+  outcome: AiOutcome,
+): Promise<{ bucket: DataBucket; sha: string; findings: TagFindings | null }> {
+  const bucket = createMemoryBucket();
+  const sha = await storeText(bucket, tagDocument(matter));
+  const entry = labelEntry('tag_only', sha, { version_key: TAG_VERSION });
+  const manifest = LabelManifestSchema.parse({
+    run_id: 'run-1-labels',
+    created_at: CHECKED_AT,
+    purpose: 'labels',
+    model: 'claude-haiku-5-5',
+    prompt_versions: { label: 'label-v2', screen: 'screen-v1' },
+    cache: false,
+    vocabulary: { issues: [], families: [], countries: [], rubric_versions: {} },
+    batch_id: 'msgbatch_fixture_1',
+    items: [
+      {
+        custom_id: `T${sha.slice(0, 40)}`,
+        kind: 'tag_only',
+        text_sha256: sha,
+        version_key: TAG_VERSION,
+        body: FIXTURE_LOCAL_BODY,
+        items: null,
+        attempt: 1,
+        basis: null,
+        entry,
+        reserved_micro_usd: 1,
+      },
+    ],
+  });
+  const [item] = manifest.items;
+  if (item === undefined) throw new Error('expected an item');
+  const collected = await collectLabelItem(labelContext(bucket), manifest, item, {
+    customId: item.custom_id,
+    type: 'succeeded',
+    outcome,
+  });
+  expect(collected.findings).toBeNull();
+  expect(collected.ownWords).toBeNull();
+  expect(collected.requeue).toEqual([]);
+  return { bucket, sha, findings: collected.tags };
+}
+
+describe('local tags', () => {
+  it('a quote from the text is kept', async () => {
+    const doc = tagDocument(FIXTURE_MATTER);
+    expect(groundTagQuote(doc, QUOTE_RENT)).toBe(QUOTE_RENT);
+    const { findings, sha } = await collectTagResult(
+      FIXTURE_MATTER,
+      tagsOutcome([{ issue: 'rent-housing', quote: QUOTE_RENT }]),
+    );
+    expect(findings).toEqual({
+      kind: 'tag_only',
+      version_key: TAG_VERSION,
+      text_sha256: sha,
+      model: 'claude-haiku-5-5',
+      stop: 'end_turn',
+      tags: [{ issue: 'rent-housing', quote: QUOTE_RENT }],
+      dropped: NO_DROP,
+    });
+  });
+
+  it('a quote only in the title is dropped', async () => {
+    const doc = tagDocument(FIXTURE_MATTER);
+    expect(groundTagQuote(doc, FIXTURE_MATTER.title)).toBeNull();
+    const { findings } = await collectTagResult(
+      FIXTURE_MATTER,
+      tagsOutcome([{ issue: 'rent-housing', quote: FIXTURE_MATTER.title }]),
+    );
+    expect(findings).toMatchObject({ tags: [], dropped: { ...NO_DROP, title_only: 1 } });
+  });
+
+  it('a 601-character quote is dropped', async () => {
+    const long = `R${'x'.repeat(599)}Z`;
+    const matter = { title: 'A fixture resolution', text: `Section 1. ${long} End.` };
+    const doc = tagDocument(matter);
+    expect(groundTagQuote(doc, long)).toBeNull();
+    expect(groundTagQuote(doc, long.slice(0, 600))).toBe(long.slice(0, 600));
+    const { findings } = await collectTagResult(
+      matter,
+      tagsOutcome([
+        { issue: 'rent-housing', quote: long },
+        { issue: 'transit', quote: long.slice(0, 600) },
+      ]),
+    );
+    expect(findings).toMatchObject({
+      tags: [{ issue: 'transit', quote: long.slice(0, 600) }],
+      dropped: { ...NO_DROP, too_long: 1 },
+    });
+  });
+
+  it('a paraphrase does not ground', async () => {
+    const paraphrase = 'Rents on fixture units cannot go up more than five percent each year.';
+    expect(groundTagQuote(tagDocument(FIXTURE_MATTER), paraphrase)).toBeNull();
+    const { findings } = await collectTagResult(
+      FIXTURE_MATTER,
+      tagsOutcome([{ issue: 'rent-housing', quote: paraphrase }]),
+    );
+    expect(findings).toMatchObject({ tags: [], dropped: { ...NO_DROP, ungrounded: 1 } });
+  });
+
+  it('two tags for one issue keep the first', async () => {
+    const second = 'Section 1. Purpose. This ordinance concerns rent increases';
+    const { findings } = await collectTagResult(
+      FIXTURE_MATTER,
+      tagsOutcome([
+        { issue: 'rent-housing', quote: QUOTE_RENT },
+        { issue: 'rent-housing', quote: second },
+      ]),
+    );
+    expect(findings).toMatchObject({
+      tags: [{ issue: 'rent-housing', quote: QUOTE_RENT }],
+      dropped: { ...NO_DROP, duplicate_issue: 1 },
+    });
+  });
+
+  it('a refusal leaves the matter untagged', async () => {
+    const { findings } = await collectTagResult(FIXTURE_MATTER, {
+      kind: 'refusal',
+      usage: USAGE,
+    });
+    expect(findings).toMatchObject({ stop: 'refusal', tags: [], dropped: NO_DROP });
+    const rows = assembleTags({
+      versionKey: TAG_VERSION,
+      measureKey: TAG_MEASURE,
+      findings,
+      checkedAt: CHECKED_AT,
+    });
+    expect(rows).toEqual([]);
+  });
+
+  it('a schema error or another stop writes no tag', async () => {
+    const outcomes: readonly AiOutcome[] = [
+      tagsOutcome([{ issue: 'not-an-issue', quote: QUOTE_RENT }]),
+      { kind: 'end_turn', blocks: [{ text: 'not json', citedTexts: [] }], usage: USAGE },
+      { kind: 'other_stop', stopReason: 'pause_turn', usage: USAGE },
+    ];
+    for (const outcome of outcomes) {
+      const { findings } = await collectTagResult(FIXTURE_MATTER, outcome);
+      expect(findings).toMatchObject({ stop: 'schema_error', tags: [] });
+    }
+  });
+
+  it('max_tokens records truncated and queues no retry', async () => {
+    const bucket = createMemoryBucket();
+    const labels = new FixtureLabels();
+    const sha = await labels.addMatter(bucket);
+    const ai = new FakeAi({ now: () => FIXTURE_NOW });
+    await run(bucket, labels, ai, [[labelEntry('tag_only', sha), { kind: 'max_tokens' }]]);
+    expect(await readTagFindings(labelContext(bucket), sha)).toMatchObject({
+      stop: 'truncated',
+      tags: [],
+    });
+    expect(await readLabelQueue(bucket)).toEqual([]);
+    // Settled from usage on the labels line, as the other kinds.
+    const settles = (await readLedgerObjects(bucket, '2026-11'))
+      .flatMap((object) => object.entries)
+      .filter((e) => e.kind === 'settle');
+    expect(settles.map((e) => e.line)).toEqual(['labels']);
+    expect(settles[0]?.micro_usd).toBeGreaterThan(0);
+  });
+
+  it('T findings parse with TagFindingsSchema', async () => {
+    const { bucket, sha, findings } = await collectTagResult(
+      FIXTURE_MATTER,
+      tagsOutcome([{ issue: 'rent-housing', quote: QUOTE_RENT }]),
+    );
+    expect(labelFindingsKey(sha, 'T')).toBe(`labels/findings/${sha}/T.json`);
+    const raw = await bucket.getBytes(labelFindingsKey(sha, 'T'));
+    expect(raw).not.toBeNull();
+    const parsed = TagFindingsSchema.safeParse(JSON.parse(Buffer.from(raw ?? []).toString('utf8')));
+    expect(parsed.success).toBe(true);
+    expect(await readTagFindings(labelContext(bucket), sha)).toEqual(findings);
+    expect(await readTagFindings(labelContext(bucket), 'e'.repeat(64))).toBeNull();
+    const emptyQuote = { ...findings, tags: [{ issue: 'rent-housing', quote: '' }] };
+    expect(TagFindingsSchema.safeParse(emptyQuote).success).toBe(false);
+  });
+
+  it('assembled rows pass BMeasureLabelSchema and the tag_only shape', async () => {
+    const { findings } = await collectTagResult(
+      FIXTURE_MATTER,
+      tagsOutcome([
+        { issue: 'rent-housing', quote: QUOTE_RENT },
+        { issue: 'transit', quote: QUOTE_EFFECTIVE },
+      ]),
+    );
+    const rows = assembleTags({
+      versionKey: TAG_VERSION,
+      measureKey: TAG_MEASURE,
+      findings,
+      checkedAt: CHECKED_AT,
+    });
+    expect(rows).toHaveLength(2);
+    for (const row of rows) {
+      expect(BMeasureLabelSchema.parse(row)).toEqual(row);
+      expect(row).toMatchObject({
+        version_key: TAG_VERSION,
+        measure_key: TAG_MEASURE,
+        method: 'tag_only',
+        status: 'tagged',
+        yes_means: null,
+        family_id: null,
+        clean: null,
+        clean_quote: null,
+        country: null,
+        binding: null,
+        rubric_version: null,
+        quote_source: 'text',
+        model: 'claude-haiku-5-5',
+        audited_on: null,
+        checked_at: CHECKED_AT,
+      });
+      expect(row.source_key).toBe(`${TAG_VERSION}|${row.issue_id}|`);
+      expect(row.source_key.endsWith('|')).toBe(true);
+    }
+    expect(rows.map((row) => [row.issue_id, row.quote])).toEqual([
+      ['rent-housing', QUOTE_RENT],
+      ['transit', QUOTE_EFFECTIVE],
+    ]);
+    // A builder fault, never data: a version key that is not one of the measure's throws.
+    expect(() =>
+      assembleTags({
+        versionKey: TAG_VERSION,
+        measureKey: `${FIXTURE_LOCAL_BODY}:999`,
+        findings,
+        checkedAt: CHECKED_AT,
+      }),
+    ).toThrow(RangeError);
+  });
+
+  it('no findings give no row', () => {
+    const base = { versionKey: TAG_VERSION, measureKey: TAG_MEASURE, checkedAt: CHECKED_AT };
+    expect(assembleTags({ ...base, findings: null })).toEqual([]);
+    const empty = TagFindingsSchema.parse({
+      kind: 'tag_only',
+      version_key: TAG_VERSION,
+      text_sha256: 'a'.repeat(64),
+      model: 'claude-haiku-5-5',
+      stop: 'end_turn',
+      tags: [],
+      dropped: NO_DROP,
+    });
+    expect(assembleTags({ ...base, findings: empty })).toEqual([]);
   });
 });
