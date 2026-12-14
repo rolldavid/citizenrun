@@ -23,6 +23,8 @@ import { validateDataFiles } from './lib/data-files.ts';
 import { dataDir, repoRoot } from './lib/paths.ts';
 import type { RunContext, StageModule, StageOptions } from './lib/runner.ts';
 import type { OpenstatesStageOptions } from './records/openstates.ts';
+import type { LocalRunOptions } from './records/local.ts';
+import { localFiles } from './records/__fixtures__/local/zz-local.ts';
 import type { RecordsBundleOptions } from './records/bundle.ts';
 import { makeDocumentsStage } from './records/documents.ts';
 import type { DocumentsStageOptions } from './records/documents.ts';
@@ -2040,7 +2042,9 @@ describe('the records ingest commands', () => {
       '  records-openstates --state <ST,ST|pilots> [--from-restore <dir> --month <YYYY-MM>] [--dry-run] [--plan-out <path>], or records-openstates --daily --state <ST> [--dry-run]',
     );
     expect(help).toContain('  records-daily-plan\n');
-    expect(help).toContain('  records-local --daily [--dry-run]\n');
+    expect(help).toContain(
+      '  records-local --state <ST,ST|all> [--dry-run], records-local --plan, or records-local --daily [--dry-run]\n',
+    );
   });
 
   it('--state pilots --plan-out writes the configured Open States states in sort order', async () => {
@@ -2333,5 +2337,129 @@ describe('the records commands', { timeout: 30_000 }, () => {
     expect(made).toEqual([{ ifChanged: true }]);
     expect(scopes).toEqual(['US', 'WA', 'NY', 'WV']);
     expect(printed.at(-1)).toBe('changed=false');
+  });
+});
+
+describe('records-local --state and --plan', () => {
+  /** Deps with runRecordsLocal stubbed (unless `realRun`) and the fixture tree's records files (unless `repositoryFiles`). */
+  function localDeps(
+    opts: { realRun?: boolean; repositoryFiles?: boolean; refuseEnv?: boolean } = {},
+  ) {
+    const calls: LocalRunOptions[] = [];
+    const { deps, lines } = fixtureDeps({
+      ...(opts.realRun === true
+        ? {}
+        : {
+            runRecordsLocal: (_ctx: RunContext, run: LocalRunOptions) => {
+              calls.push(run);
+              return Promise.resolve({ files: [], checks: [], datasets: {} });
+            },
+          }),
+      ...(opts.repositoryFiles === true ? {} : { recordsLocalFiles: () => localFiles() }),
+      ...(opts.refuseEnv === true
+        ? {
+            loadEnv: () => {
+              throw new Error('a refused argument reads no environment');
+            },
+          }
+        : {}),
+    });
+    return { deps, lines, calls };
+  }
+
+  /** Deps whose environment must never be read: an argument refused before it. */
+  function refusingDeps(opts: { repositoryFiles?: boolean } = {}) {
+    return localDeps({ ...opts, refuseEnv: true });
+  }
+
+  it('records-local --state all and --state WA,ZZ parse', async () => {
+    bucketCalls.memory = true;
+    const { deps, calls } = localDeps();
+    expect(await main(['records-local', '--state', 'all'], deps)).toBe(0);
+    expect(await main(['records-local', '--state', 'WA,ZZ'], deps)).toBe(0);
+    expect(await main(['records-local', '--state=ZZ', '--dry-run'], deps)).toBe(0);
+    expect(calls.map((call) => call.states)).toEqual(['all', ['WA', 'ZZ'], ['ZZ']]);
+    // The request budget is the stage's own; the command line never sets it.
+    expect(calls.every((call) => call.requestBudget === undefined)).toBe(true);
+  });
+
+  it('records-local --state wa and --state alone exit 2', async () => {
+    const { deps, calls } = refusingDeps();
+    for (const argv of [
+      ['records-local', '--state', 'wa'],
+      ['records-local', '--state'],
+      ['records-local', '--state='],
+      ['records-local', '--state', 'WA,,ZZ'],
+      ['records-local', '--state', 'all,WA'],
+      ['records-local', '--state', 'WAS'],
+      ['records-local', '--state', 'WA', '--state', 'ZZ'],
+    ]) {
+      expect(await main(argv, deps), argv.join(' ')).toBe(2);
+    }
+    expect(calls).toEqual([]);
+    expect(bucketCalls.calls).toEqual([]);
+  });
+
+  it('records-local --plan exits 0 and prints the states of the local bodies in sort order', async () => {
+    const { deps, calls } = refusingDeps();
+    expect(await main(['records-local', '--plan'], deps)).toBe(0);
+    expect(printed).toEqual(['states=["WA","MI","CA","ZZ"]']);
+    printed.length = 0;
+    const repository = refusingDeps({ repositoryFiles: true });
+    expect(await main(['records-local', '--plan'], repository.deps)).toBe(0);
+    expect(printed).toHaveLength(1);
+    expect(printed[0]).toMatch(/^states=\[("[A-Z]{2}"(,"[A-Z]{2}")*)?\]$/);
+    expect(calls).toEqual([]);
+    expect(bucketCalls.calls).toEqual([]);
+  });
+
+  it('any other records-local flag exits 2', async () => {
+    const { deps, calls } = refusingDeps();
+    for (const argv of [
+      ['records-local'],
+      ['records-local', '--plan', '--state', 'ZZ'],
+      ['records-local', '--plan', '--daily'],
+      ['records-local', '--plan', '--plan'],
+      ['records-local', '--plan', '--dry-run'],
+      ['records-local', '--state', 'ZZ', '--daily'],
+      ['records-local', '--state', 'ZZ', '--scope', 'ZZ'],
+      ['records-local', '--scope', 'ZZ'],
+      ['records-local', '--discover'],
+      ['records-local', '--local-states', 'ZZ'],
+      ['records-local', '--local-plan=on'],
+      ['records-local', '--daily', '--state', 'ZZ'],
+    ]) {
+      expect(await main(argv, deps), argv.join(' ')).toBe(2);
+    }
+    expect(calls).toEqual([]);
+    expect(bucketCalls.calls).toEqual([]);
+  });
+
+  it('a named state with no local body exits 2 with records.unknown_scope', async () => {
+    bucketCalls.memory = true;
+    const { deps, lines } = localDeps({ realRun: true });
+    expect(await main(['records-local', '--state', 'NC'], deps)).toBe(2);
+    expect(events(lines, 'records.unknown_scope')).toHaveLength(1);
+  });
+
+  it('a missing full bundle stops with full_bundle_missing', async () => {
+    bucketCalls.memory = true;
+    const { deps, lines } = localDeps({ realRun: true });
+    expect(await main(['records-local', '--state', 'ZZ'], deps)).toBe(1);
+    expect(events(lines, 'full_bundle_missing')).toHaveLength(1);
+  });
+
+  it('a failed state output exits 1', async () => {
+    bucketCalls.memory = true;
+    const { deps } = fixtureDeps({
+      runRecordsLocal: () =>
+        Promise.resolve({
+          files: [],
+          checks: [{ name: 'local_output:ZZ', passed: false, detail: 'failed' }],
+          datasets: {},
+        }),
+      recordsLocalFiles: () => localFiles(),
+    });
+    expect(await main(['records-local', '--state', 'ZZ'], deps)).toBe(1);
   });
 });

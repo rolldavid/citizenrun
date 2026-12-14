@@ -5,3 +5,7 @@
   person: openstates:ocd-person/00000000-0000-4000-8000-000000000002
 - source_name: Fixture Member 3
   person: openstates:ocd-person/00000000-0000-4000-8000-000000000003
+- source_name: Fixture Member 6
+  person: openstates:ocd-person/00000000-0000-4000-8000-000000000006
+- source_name: Fixture Member 7
+  person: openstates:ocd-person/00000000-0000-4000-8000-000000000007

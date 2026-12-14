@@ -87,6 +87,7 @@ import {
   validateDataFiles,
 } from './lib/data-files.ts';
 import type {
+  LoadedRecordsFiles,
   RecordsBodyEntry,
   RecordsFiles,
   SnapshotSource,
@@ -140,7 +141,7 @@ import {
   writeRunRecord,
 } from './lib/run-record.ts';
 import { NO_FETCHER, createRunContext, readStageMeta, runStage } from './lib/runner.ts';
-import type { RunContext, StageModule, StageOptions } from './lib/runner.ts';
+import type { RunContext, StageModule, StageOptions, StageResult } from './lib/runner.ts';
 import { loadTimezoneRegister, zoneForState } from './lib/timezones.ts';
 import { runWaves } from './lib/waves.ts';
 import { DataFileError } from './lib/yaml.ts';
@@ -188,6 +189,8 @@ import { loadDailyFiles } from './records/daily-file.ts';
 import { runDailyPlan } from './records/daily-plan.ts';
 import { commitLocalDaily, localDaily } from './records/local-daily.ts';
 import { LocalDailyReportSchema } from './records/local-daily.ts';
+import { LocalScopeError, localPlanStates, runRecordsLocal } from './records/local.ts';
+import type { LocalRunOptions } from './records/local.ts';
 import { runOpenstatesDaily } from './records/openstates.ts';
 import { writeRecordsState } from './records/io.ts';
 import { RecordsScopeError, runRecordsBuild } from './records/build.ts';
@@ -313,6 +316,10 @@ export type CliDeps = {
   ) => Promise<RecordsBundleOutcome>;
   /** `records-documents`: the documents stage with the real readers unless a test gives another. */
   readonly recordsDocuments?: (opts: DocumentsStageOptions) => StageModule;
+  /** `records-local --state`: runRecordsLocal unless a test gives another. */
+  readonly runRecordsLocal?: (ctx: RunContext, opts: LocalRunOptions) => Promise<StageResult>;
+  /** `records-local --state` and `--plan`: the repository's records files unless a test gives others. */
+  readonly recordsLocalFiles?: () => LoadedRecordsFiles;
 };
 
 /** What `collect-local` and its alias `fetch --hosts blocked` hand the run (PIPE-collect). */
@@ -2467,7 +2474,13 @@ const opsSnapshotCommand: Command = {
 
 const RECORDS_CONGRESS_USAGE = 'records-congress [--today] [--dry-run]';
 const RECORDS_DAILY_PLAN_USAGE = 'records-daily-plan';
-const RECORDS_LOCAL_USAGE = 'records-local --daily [--dry-run]';
+const RECORDS_LOCAL_USAGE =
+  'records-local --state <ST,ST|all> [--dry-run], records-local --plan, or records-local --daily [--dry-run]';
+const RECORDS_LOCAL = 'records-local';
+/** `records-local --state <v>` and `--plan`, renamed before parseArgs (any two-letter code passes). */
+const LOCAL_STATES = 'local-states';
+const LOCAL_PLAN = 'local-plan';
+const LOCAL_STATE_VALUE = /^(all|[A-Z]{2}(,[A-Z]{2})*)$/;
 /** `records-congress --today` and `records-openstates --daily`, `records-local --daily` (D-945). */
 const TODAY = 'today';
 const DAILY = 'daily';
@@ -2781,26 +2794,124 @@ function recordsDailyPlanCommand(deps: CliDeps): Command {
 }
 
 /**
- * `records-local --daily` (PIPE-records-legistar, D-945): never on a Saturday (UTC); the Legistar events changed since each
- * client's cursor when the local adapter exists, and the minutes and agenda change events since
- * the last run, written as the run report `pipeline-state/records/local-daily/<day>.json`, then
- * the cursor. Prints `states=<JSON array>`, the states whose local output changed.
+ * Before `parseArgs`: `records-local --state <v>` (or `--state=<v>`) is checked against
+ * `^(all|[A-Z]{2}(,[A-Z]{2})*)$` and handed on as the flag `local-states`, so a state code the
+ * pipeline's own list lacks reaches the stage, which refuses one with no local body; `--plan`
+ * becomes the flag `local-plan`. A missing or malformed value, or a word naming either inner
+ * flag, prints the usage and returns 2. Any other command's words are unchanged.
  */
-function recordsLocalCommand(): Command {
+function recordsLocalBeforeParse(argv: readonly string[]): readonly string[] | 2 {
+  if (argv[0] !== RECORDS_LOCAL) {
+    return argv;
+  }
+  const usageCode = (): 2 => {
+    console.error(`usage: pnpm run pipeline ${RECORDS_LOCAL_USAGE}`);
+    return 2;
+  };
+  const out: string[] = [];
+  for (let at = 0; at < argv.length; at += 1) {
+    const word = argv[at] ?? '';
+    if (word === '--plan') {
+      out.push(`--${LOCAL_PLAN}=on`);
+      continue;
+    }
+    if (word.startsWith(`--${LOCAL_STATES}`) || word.startsWith(`--${LOCAL_PLAN}`)) {
+      return usageCode();
+    }
+    const named = /^--states?(=|$)/.exec(word);
+    if (named === null) {
+      out.push(word);
+      continue;
+    }
+    const inline = named[1] === '=';
+    const value = inline ? word.slice(word.indexOf('=') + 1) : argv[at + 1];
+    if (value === undefined || !LOCAL_STATE_VALUE.test(value)) {
+      return usageCode();
+    }
+    out.push(`--${LOCAL_STATES}=${value}`);
+    if (!inline) at += 1;
+  }
+  return out;
+}
+
+/**
+ * `records-local --state <ST,ST|all>` (PIPE-records-legistar steps 2 to 5): stage
+ * `s13-records-local` for those states in one process and one request budget; exit 2 for a state
+ * with no local body (`records.unknown_scope`), 1 with no published full bundle
+ * (`full_bundle_missing`) or when a state's output failed to write. `records-local --plan`: one
+ * line `states=<JSON array>`, the states of the local bodies in body `sort` order; no request,
+ * nothing written. `records-local --daily` (D-945): never on a Saturday (UTC); the Legistar events
+ * changed since each client's cursor when the local adapter exists, and the minutes and agenda
+ * change events since the last run, written as the run report
+ * `pipeline-state/records/local-daily/<day>.json`, then the cursor. Prints `states=<JSON array>`,
+ * the states whose local output changed.
+ */
+function recordsLocalCommand(deps: CliDeps): Command {
+  const filesOf = (): LoadedRecordsFiles | null => {
+    if (deps.recordsLocalFiles !== undefined) return deps.recordsLocalFiles();
+    try {
+      return loadRecordsFiles(repoRoot());
+    } catch (error) {
+      if (error instanceof DataFileError) {
+        for (const problem of error.problems) console.error(problem);
+        return null;
+      }
+      throw error;
+    }
+  };
+  const statesOf = (args: ParsedArgs): readonly string[] | 'all' => {
+    const value = args.flags.get(LOCAL_STATES) ?? '';
+    return value === 'all' ? 'all' : value.split(',');
+  };
   return {
-    name: 'records-local',
+    name: RECORDS_LOCAL,
     usage: RECORDS_LOCAL_USAGE,
     description:
-      "read the local bodies' changed Legistar events and the minutes and agenda changes of the day",
-    needsFetcher: () => true,
+      "read every local body of the states asked into the local stage output (--state), print the states with local bodies (--plan), or read the day's changed Legistar events and minutes (--daily)",
+    needsFetcher: (args) => !args.flags.has(LOCAL_PLAN),
     beforeEnv(args) {
-      if (args.states !== null || args.flags.size !== 1 || args.flags.get(DAILY) !== SWITCH_ON) {
-        console.error(`usage: pnpm run pipeline ${RECORDS_LOCAL_USAGE}`);
-        return Promise.resolve(2);
+      const usageCode = () => usageExit(RECORDS_LOCAL_USAGE);
+      if (args.states !== null || args.flags.size !== 1) {
+        return usageCode();
+      }
+      if (args.flags.has(LOCAL_PLAN)) {
+        if (args.dryRun) return usageCode();
+        const files = filesOf();
+        if (files === null) return Promise.resolve(1);
+        console.log(`states=${JSON.stringify(localPlanStates(files))}`);
+        return Promise.resolve(0);
+      }
+      if (args.flags.has(LOCAL_STATES)) {
+        return Promise.resolve(filesOf() === null ? 1 : null);
+      }
+      if (args.flags.get(DAILY) !== SWITCH_ON) {
+        return usageCode();
       }
       return Promise.resolve(null);
     },
-    async run(ctx) {
+    async run(ctx, args) {
+      if (args.flags.has(LOCAL_STATES)) {
+        const files = filesOf();
+        if (files === null) return 1;
+        try {
+          const result = await (deps.runRecordsLocal ?? runRecordsLocal)(ctx, {
+            states: statesOf(args),
+            files,
+          });
+          if (args.dryRun) {
+            console.log(
+              `dry run ${RECORDS_LOCAL}: ${result.files.length.toString()} files; ${result.checks.map((check) => `${check.name}=${check.detail}`).join(' ')}`,
+            );
+          }
+          return result.checks.some((check) => !check.passed) ? 1 : 0;
+        } catch (error) {
+          if (error instanceof LocalScopeError) {
+            ctx.log.error('records.unknown_scope', {});
+            return 2;
+          }
+          return fullBundleMissing(ctx, error);
+        }
+      }
       const result = await localDaily(ctx, ctx.now);
       if (result.skipped !== null) {
         console.log('states=[]');
@@ -3727,7 +3838,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     recordsCongressCommand(deps),
     recordsOpenstatesCommand(deps),
     recordsDailyPlanCommand(deps),
-    recordsLocalCommand(),
+    recordsLocalCommand(deps),
     ...recordsCommands(deps),
     ...aiCommands({
       aiFor: (env) => createAiClient(env.ANTHROPIC_API_KEY),
@@ -4510,7 +4621,11 @@ export async function main(
     }
     throw error;
   }
-  const expanded = recordsStatesBeforeParse(argv, deps.makeLogger('info'));
+  const local = recordsLocalBeforeParse(argv);
+  if (local === 2) {
+    return local;
+  }
+  const expanded = recordsStatesBeforeParse(local, deps.makeLogger('info'));
   if (expanded === 1 || expanded === 2) {
     return expanded;
   }

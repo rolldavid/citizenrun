@@ -1,15 +1,21 @@
-import { BRecordBodySchema } from '@citizenrun/shared/kinds';
+import { BRecordBodySchema, MotionRuleRowSchema } from '@citizenrun/shared/kinds';
 import { describe, expect, it } from 'vitest';
-import { RecordsAuditsFileSchema, RecordsBodiesFileSchema } from '../lib/data-files.ts';
+import {
+  LegistarClientsFileSchema,
+  RecordsAuditsFileSchema,
+  RecordsBodiesFileSchema,
+} from '../lib/data-files.ts';
 import type { RecordsAuditsFile, RecordsBodyEntry } from '../lib/data-files.ts';
 import {
   auditState,
   bodyAsOf,
   bodyCoverage,
   bodyStage,
+  localMotionRuleSummary,
   recallState,
   recordBodyRow,
 } from './bodies.ts';
+import { LOCAL_FAILURE_REASONS } from './rows.ts';
 import type { AuditState, BodyChecks, BodyRowInput, RecallState } from './bodies.ts';
 
 // --- fixtures (made-up entries and audit files, validated by the repository's schemas) ---
@@ -460,6 +466,134 @@ describe('recordBodyRow', () => {
       motion_rules_version: null,
       as_of: null,
     });
+  });
+});
+
+// --- local bodies ---
+
+function localEntry(partial: Partial<RecordsBodyEntry> = {}): RecordsBodyEntry {
+  return fixtureEntry({
+    key: 'legistar:fixture-city',
+    name: 'Fixture City Council',
+    tier: 'local',
+    scope: 'ZZ',
+    state: 'ZZ',
+    office_type_ids: ['city-council'],
+    jurisdiction: 'census:999004',
+    legistar_client: 'fixture-city',
+    source: 'legistar',
+    screen: null,
+    stage_target: 'listed',
+    official_hosts: ['fixture-city.example.test'],
+    sort: 1004,
+    ...partial,
+  });
+}
+
+function fixtureClientEntry(actions: readonly string[]) {
+  const [client] = LegistarClientsFileSchema.parse([
+    {
+      client: 'fixture-city',
+      jurisdiction: 'census:999004',
+      body: 'legistar:fixture-city',
+      office_type_ids: ['city-council'],
+      action_rules: actions.map((action_name) => ({ action_name, final: true })),
+      from: '2025-01-01',
+    },
+  ]);
+  if (client === undefined) throw new Error('fixture client did not parse');
+  return client;
+}
+
+describe('local bodies', () => {
+  it.each([...LOCAL_FAILURE_REASONS, 'stale_output'])(
+    'a failure reason passes through to no_vote_data: %s',
+    (reason) => {
+      const coverage = bodyCoverage(localEntry(), {
+        rollCallsWithMemberVotes: 4,
+        failure: { reason },
+      });
+      expect(coverage).toEqual({ coverage: 'no_vote_data', reason });
+      expect(bodyStage(localEntry(), checks({ coverage })).stage).toBe('off');
+    },
+  );
+
+  it('no failure, absent or null, leaves the votes rule', () => {
+    expect(bodyCoverage(localEntry(), { rollCallsWithMemberVotes: 3, failure: null })).toEqual({
+      coverage: 'votes',
+      reason: null,
+    });
+    expect(bodyCoverage(localEntry(), { rollCallsWithMemberVotes: 0, failure: null })).toEqual({
+      coverage: 'no_vote_data',
+      reason: 'no_member_votes',
+    });
+    expect(bodyCoverage(localEntry(), null)).toEqual({
+      coverage: 'no_vote_data',
+      reason: 'adapter_output_missing',
+    });
+  });
+
+  it('documents_only keeps its minutes_url', () => {
+    const entry = localEntry({
+      coverage: 'documents_only',
+      coverage_reason: 'minutes only',
+      minutes_url: 'https://fixture-city.example.test/minutes',
+    });
+    const coverage = bodyCoverage(entry, {
+      rollCallsWithMemberVotes: 0,
+      failure: { reason: 'adapter_error' },
+    });
+    expect(coverage).toEqual({ coverage: 'documents_only', reason: 'minutes only' });
+    const row = recordBodyRow(
+      rowInput({ entry, checks: checks({ coverage }), motionRules: null, asOf: null }),
+    );
+    expect(row).toMatchObject({
+      stage: 'off',
+      coverage: 'documents_only',
+      coverage_reason: 'minutes only',
+      minutes_url: 'https://fixture-city.example.test/minutes',
+    });
+    expect(BRecordBodySchema.parse(row)).toEqual(row);
+  });
+
+  it('a local body with fixtures, a passed agent recall and 6 of 10 complete members is listed, never directed', () => {
+    const summary = localMotionRuleSummary(fixtureClientEntry(['Passed']));
+    for (const target of ['listed', 'directed'] as const) {
+      // bodies.yaml refuses a directed local body, so the cap is checked on the entry as given.
+      const entry = { ...localEntry(), stage_target: target };
+      const c = checks({ audit: PASSED_AUDIT, members: { complete: 6, total: 10 } });
+      expect(PASSED_RECALL).toMatchObject({ kind: 'agent_run', passed: true });
+      expect(bodyStage(entry, c).stage).toBe('listed');
+      const row = recordBodyRow(rowInput({ entry, checks: c, motionRules: summary }));
+      expect(row).toMatchObject({ stage: 'listed', directed_on: null, motion_rules_version: null });
+      expect(BRecordBodySchema.parse(row)).toEqual(row);
+    }
+  });
+
+  it('localMotionRuleSummary rows parse with MotionRuleRowSchema and are never counted', () => {
+    const actions = Array.from({ length: 12 }, (_, i) => `Fixture action ${String(i + 1)}`);
+    const summary = localMotionRuleSummary(fixtureClientEntry(actions));
+    expect(summary.version).toBeNull();
+    expect(summary.rows).toEqual([
+      {
+        kind: 'passage',
+        yes_relation: 'for_measure',
+        counted: false,
+        fast_track_statute: null,
+        examples: actions.slice(0, 10),
+      },
+      {
+        kind: 'unknown',
+        yes_relation: 'none',
+        counted: false,
+        fast_track_statute: null,
+        examples: [],
+      },
+    ]);
+    for (const row of summary.rows) {
+      expect(MotionRuleRowSchema.parse(row)).toEqual(row);
+      expect(row.counted).toBe(false);
+    }
   });
 });
 
