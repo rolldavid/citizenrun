@@ -486,6 +486,27 @@ describe('MediaGrid', () => {
     expect(thumbnailsIn(draw(STATES.threeColumns, 541))).toHaveLength(6);
   });
 
+  it('a hidden grid keeps its cells', () => {
+    const grid = draw(STATES.explore, 360);
+    expect(thumbnailsIn(grid)).toHaveLength(6);
+    // Under a pushed screen on the web the grid is not displayed and measures nothing.
+    const onLayout = views.props.findLast(
+      (each) => each['testID'] === STATES.explore.testID && typeof each['onLayout'] === 'function',
+    )?.['onLayout'];
+    if (typeof onLayout !== 'function') {
+      throw new Error('the grid is not laid out');
+    }
+    act(() => {
+      onLayout({ nativeEvent: { layout: { x: 0, y: 0, width: 0, height: 0 } } });
+    });
+    const after = screen.getByTestId(STATES.explore.testID);
+    expect(thumbnailsIn(after)).toHaveLength(6);
+    for (const svg of thumbnailsIn(after)) {
+      expect(svg.getAttribute('width')).toBe('179');
+    }
+    expect(spans()).toEqual([1, 1, 1, 1, 1, 1]);
+  });
+
   it('loading', () => {
     const grid = draw(STATES.loading, 360);
     const skeletons = within(grid).getAllByRole('progressbar');

@@ -1,19 +1,13 @@
-// PIPE-sample-money-records: the sample `money` folder seed step 090-money-records loads, copied
-// from the newest published `money` bundle for the base sample's people (08 B-sample). Rows are
-// copied, never made up; only the comparisons are recomputed over the kept receipts, so
-// money_gate_13 holds (D-581). The builder reads `bundles/` only, never writes to a bucket and
+// PIPE-sample-money-records: the sample `money` and `records` folders seed step 090-money-records
+// loads, copied from the newest published bundles of each kind for the base sample's people
+// (08 B-sample). Rows are copied, never made up; the comparisons and the topic lists' counts and
+// aggregates are recomputed over the kept rows, and the owner's topic approvals are stood in for,
+// for the sample only, so every gate holds with no gate skipped (D-581). The builder reads
+// `bundles/`, `reports/funding/` and the records stage output only, never writes to a bucket and
 // never writes a pointer: a `sample-` version is never published (P8-66).
-import { gunzipSync } from 'node:zlib';
-import { mkdir, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises';
-import { join, posix } from 'node:path';
-import {
-  BFilingSchema,
-  BOfficeSchema,
-  BOfficeholderSchema,
-  BPersonSchema,
-  BundleManifestSchema,
-} from '@citizenrun/shared';
-import type { BFiling, BOffice, BOfficeholder, BPerson, Logger } from '@citizenrun/shared';
+import { readFileSync } from 'node:fs';
+import { mkdir, readdir, rm, stat, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import {
   entityKey,
   parseFinanceLinkKey,
@@ -23,27 +17,69 @@ import {
 import {
   KindManifestSchema,
   KindPointerSchema,
-  MONEY_FILES_R6,
+  MONEY_FILES_R7,
   MONEY_ROW_SCHEMAS,
 } from '@citizenrun/shared/kinds';
-import type { KindManifest, MoneyFileName } from '@citizenrun/shared/kinds';
+import type { KindManifest, MoneyFileNameR7 } from '@citizenrun/shared/kinds';
 import { z } from 'zod';
-import { BucketJsonError, bucketKeys } from '../lib/bucket.ts';
+import { BucketJsonError } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
+import { IssuesFileSchema } from '../lib/data-files.ts';
 import { loadFundingFiles } from '../lib/data-files-funding.ts';
-import { repoRoot } from '../lib/paths.ts';
+import type { FundingFiles } from '../lib/data-files-funding.ts';
+import { loadRubricFiles } from '../lib/data-files-records.ts';
+import type { RubricFile } from '../lib/data-files-records.ts';
+import { parseDataYaml } from '../lib/data-files-yaml.ts';
+import { dataDir, repoRoot } from '../lib/paths.ts';
+import type { RunContext } from '../lib/runner.ts';
 import { moneyPointerKey } from '../money/bundle-rows.ts';
 import type { MoneyRows } from '../money/bundle-rows.ts';
 import { buildComparisons } from '../money/comparisons.ts';
-import { checkMoneyGates, personalDataCheck, spendersOf } from '../money/gates.ts';
-import type { GateContext } from '../money/gates.ts';
+import {
+  checkMoneyGates,
+  personalDataCheck,
+  spendersOf,
+  topicReferencesCheck,
+} from '../money/gates.ts';
+import type { GateContext, GateResult } from '../money/gates.ts';
+import { topicLinesQueueOpen } from '../money/topics.ts';
 import type { BMoneyComparison } from '../money/types.ts';
 import { encodeFile, sha256Hex } from './files.ts';
+import {
+  ATTRIBUTION_FILE,
+  MANIFEST_FILE,
+  SampleError,
+  bundleKey,
+  byteOrder,
+  gzLines,
+  keptPeople,
+  parseLine,
+  readBase,
+  swapFolder,
+} from './sample-kinds-common.ts';
+import type { BaseSample, KeptPeople } from './sample-kinds-common.ts';
+import { buildRecordsSample } from './sample-kinds-records.ts';
+import type { RecordsSampleAbsent, RecordsSampleResult } from './sample-kinds-records.ts';
+import {
+  applyTopicStandIns,
+  readTopicQueues,
+  sampleChecks,
+  standInDateOf,
+} from './sample-kinds-topics.ts';
+import type { TopicQueueFile } from '../money/topics.ts';
 
-export const SAMPLE_KINDS = ['money'] as const; // 'records' joins with the records bundle (PIPE-sample-money-records)
+export { SampleError, baseSampleFrom, keptPeople } from './sample-kinds-common.ts';
+export type { BaseSample, KeptPeople, SampleErrorCode } from './sample-kinds-common.ts';
+export type { RecordsSampleAbsent, RecordsSampleResult } from './sample-kinds-records.ts';
+
+export const SAMPLE_KINDS = ['money', 'records'] as const;
 export type SampleKind = (typeof SAMPLE_KINDS)[number];
 
-/** `--kinds`: a comma-separated list, each value once. */
+/** The schema revision whose money bundles carry entity_topic_links and issue_money_lists (D-958). */
+export const MONEY_TOPICS_REVISION = 14;
+const REVISION_BELOW = `revision_below_${String(MONEY_TOPICS_REVISION)}`;
+
+/** `--kinds`: a comma-separated list, each value once, in any order. */
 export const SampleKindsSchema: z.ZodType<SampleKind[]> = z
   .string()
   .transform((value) => value.split(','))
@@ -54,189 +90,56 @@ export const SampleKindsSchema: z.ZodType<SampleKind[]> = z
       .refine((kinds) => new Set(kinds).size === kinds.length, '--kinds names a kind twice'),
   );
 
-export type SampleErrorCode =
-  | 'sample.money_bundle_missing'
-  | 'sample.source_invalid'
-  | 'sample.base_missing'
-  | 'sample.gate_failed';
-
-/** A sample that cannot be built; its detail names a file, a line number or a gate, never a row. */
-export class SampleError extends Error {
-  override readonly name = 'SampleError';
-  readonly code: SampleErrorCode;
-  readonly detail: string;
-
-  constructor(code: SampleErrorCode, detail: string) {
-    super(`${code}: ${detail}`);
-    this.code = code;
-    this.detail = detail;
-  }
-}
-
-export type BaseSample = {
-  personKeys: ReadonlySet<string>;
-  filingKeys: ReadonlySet<string>;
-  /** person key -> chamber, for each current federal officeholder of the base sample */
-  currentFederalOfficeholders: ReadonlyMap<string, 'house' | 'senate'>;
-};
-
-/** Person keys and `filing:<filing key>` keys (12a section 1.3: a person reference is either). */
-export type KeptPeople = ReadonlySet<string>;
-
-type MoneyRow<F extends MoneyFileName> = MoneyRows[F][number];
+type MoneyRow<F extends MoneyFileNameR7> = MoneyRows[F][number];
 
 /** Parsed rows of a money bundle, by file. */
-export type MoneySourceRows = { [F in MoneyFileName]?: readonly MoneyRow<F>[] };
+export type MoneySourceRows = { [F in MoneyFileNameR7]?: readonly MoneyRow<F>[] };
+
+/** The data files the builder reads; each defaults to the repository's own. */
+export type SampleInputs = {
+  /** The funding files money_gate_01 to money_gate_14 read. */
+  files: FundingFiles;
+  /** The issue ids of `data/issues.yaml`, in sort order. */
+  issueIds: readonly string[];
+  /** DATA-funding-identity-terms. */
+  identityTerms: readonly string[];
+  /** DATA-rubric: the families records_gate_09 checks against. */
+  rubric: ReadonlyMap<string, RubricFile>;
+};
 
 const MONEY_DIR = 'money';
 const TMP_DIR = '.money-tmp';
-const OLD_DIR = '.money-old';
-const MANIFEST_FILE = 'manifest.json';
-const ATTRIBUTION_FILE = 'ATTRIBUTION.md';
-const FULL_DIR = 'full';
 
-const CHAMBER_OF_OFFICE_TYPE: ReadonlyMap<string, 'house' | 'senate'> = new Map([
-  ['us-house', 'house'],
-  ['us-senate', 'senate'],
-]);
 const OFFICE_TYPE_OF_CHAMBER = { house: 'us-house', senate: 'us-senate' } as const;
-
-function byteOrder(a: string, b: string): number {
-  return Buffer.compare(Buffer.from(a, 'utf8'), Buffer.from(b, 'utf8'));
-}
-
-// ---------------------------------------------------------------------------------------------
-// The base sample (step 2)
-
-/** The base sample's people, filings and current federal officeholders, from its `full/` rows. */
-export function baseSampleFrom(rows: {
-  people: readonly Pick<BPerson, 'source_key'>[];
-  officeholders: readonly Pick<BOfficeholder, 'person_key' | 'office_key' | 'until'>[];
-  offices: readonly Pick<BOffice, 'source_key' | 'office_type_id'>[];
-  filings: readonly Pick<BFiling, 'filing_key'>[];
-}): BaseSample {
-  const chamberOfOffice = new Map<string, 'house' | 'senate'>();
-  for (const office of rows.offices) {
-    const chamber = CHAMBER_OF_OFFICE_TYPE.get(office.office_type_id);
-    if (chamber !== undefined) {
-      chamberOfOffice.set(office.source_key, chamber);
-    }
-  }
-  const holders = new Map<string, 'house' | 'senate'>();
-  for (const holder of rows.officeholders) {
-    const chamber = chamberOfOffice.get(holder.office_key);
-    if (holder.until === null && chamber !== undefined) {
-      holders.set(holder.person_key, chamber);
-    }
-  }
-  return {
-    personKeys: new Set(rows.people.map((p) => p.source_key)),
-    filingKeys: new Set(rows.filings.map((f) => f.filing_key)),
-    currentFederalOfficeholders: holders,
-  };
-}
-
-/** The base sample's people by person key, and each filing's person as `filing:<filing key>`. */
-export function keptPeople(base: BaseSample): KeptPeople {
-  return new Set([...base.personKeys, ...[...base.filingKeys].map((key) => `filing:${key}`)]);
-}
-
-function gzLines(bytes: Uint8Array): string[] {
-  const lines = gunzipSync(bytes).toString('utf8').split('\n');
-  if (lines.at(-1) === '') {
-    lines.pop();
-  }
-  return lines;
-}
-
-/** `<outDir>/full/`: its manifest and the four files the selection reads, each checked against the manifest. */
-async function readBase(outDir: string): Promise<BaseSample> {
-  const dir = join(outDir, FULL_DIR);
-  let manifestText: string;
-  try {
-    manifestText = await readFile(join(dir, MANIFEST_FILE), 'utf8');
-  } catch {
-    throw new SampleError('sample.base_missing', `${FULL_DIR}/${MANIFEST_FILE} does not exist`);
-  }
-  const manifest = BundleManifestSchema.safeParse(JSON.parse(manifestText) as unknown);
-  if (!manifest.success || manifest.data.kind !== 'full') {
-    throw new SampleError(
-      'sample.base_missing',
-      `${FULL_DIR}/${MANIFEST_FILE} is not a full manifest`,
-    );
-  }
-  const files = manifest.data.files;
-  const read = async <T>(name: string, schema: z.ZodType<T>): Promise<T[]> => {
-    const entry = files.find((file) => file.name === name);
-    if (entry === undefined) {
-      throw new SampleError('sample.base_missing', `the base manifest lists no ${name} file`);
-    }
-    let bytes: Uint8Array;
-    try {
-      bytes = await readFile(join(dir, entry.path));
-    } catch {
-      throw new SampleError('sample.base_missing', `${FULL_DIR}/${entry.path} does not exist`);
-    }
-    if (bytes.byteLength !== entry.bytes || sha256Hex(bytes) !== entry.sha256) {
-      throw new SampleError(
-        'sample.base_missing',
-        `${FULL_DIR}/${entry.path} differs from its manifest`,
-      );
-    }
-    const out: T[] = [];
-    for (const [i, line] of gzLines(bytes).entries()) {
-      const parsed = parseLine(line, schema);
-      if (parsed === null) {
-        throw new SampleError(
-          'sample.base_missing',
-          `${name} line ${String(i + 1)} fails its schema`,
-        );
-      }
-      out.push(parsed);
-    }
-    return out;
-  };
-  return baseSampleFrom({
-    people: await read('people', BPersonSchema),
-    officeholders: await read('officeholders', BOfficeholderSchema),
-    offices: await read('offices', BOfficeSchema),
-    filings: await read('filings', BFilingSchema),
-  });
-}
-
-function parseLine<T>(line: string, schema: z.ZodType<T>): T | null {
-  let value: unknown;
-  try {
-    value = JSON.parse(line);
-  } catch {
-    return null;
-  }
-  const parsed = schema.safeParse(value);
-  return parsed.success ? parsed.data : null;
-}
 
 // ---------------------------------------------------------------------------------------------
 // The source (step 1)
 
-type Source = { manifest: KindManifest; rows: MoneySourceRows; attribution: Uint8Array };
+type Source = {
+  manifest: KindManifest;
+  rows: MoneySourceRows;
+  attribution: Uint8Array;
+  queues: Map<string, TopicQueueFile>;
+};
 
-function bundleKey(version: string, path: string): string {
-  const folder = `bundles/${version}/`;
-  const key = posix.normalize(path.startsWith('bundles/') ? path : `${folder}${path}`);
-  if (!key.startsWith(folder) || key.split('/').includes('..')) {
-    throw new SampleError('sample.source_invalid', `the manifest path ${path} leaves its bundle`);
-  }
-  try {
-    return bucketKeys.bundleFile(version, key.slice(folder.length));
-  } catch {
-    throw new SampleError('sample.source_invalid', `the manifest path ${path} is not a bundle key`);
+const isMoneyFile = (name: string): name is MoneyFileNameR7 =>
+  (MONEY_FILES_R7 as readonly string[]).includes(name);
+
+const TOPIC_FILES: readonly MoneyFileNameR7[] = ['entity_topic_links', 'issue_money_lists'];
+
+/** A source below the topic revision, or one that does not list both topic files, is refused. */
+export function checkTopicRevision(
+  manifest: Pick<KindManifest, 'schema_revision' | 'files'>,
+): void {
+  if (
+    manifest.schema_revision < MONEY_TOPICS_REVISION ||
+    TOPIC_FILES.some((name) => !manifest.files.some((file) => file.name === name))
+  ) {
+    throw new SampleError('sample.source_invalid', REVISION_BELOW);
   }
 }
 
-const isMoneyFile = (name: string): name is MoneyFileName =>
-  (MONEY_FILES_R6 as readonly string[]).includes(name);
-
-async function readSource(store: DataBucket): Promise<Source> {
+async function readSource(store: DataBucket, issueIds: readonly string[]): Promise<Source> {
   const pointer = await store.readIndexFile(moneyPointerKey(), KindPointerSchema);
   if (pointer === null || pointer.kind !== 'money') {
     throw new SampleError('sample.money_bundle_missing', 'no published money bundle');
@@ -262,7 +165,8 @@ async function readSource(store: DataBucket): Promise<Source> {
       `${MANIFEST_FILE} is not the pointer's money bundle`,
     );
   }
-  const rows: Partial<Record<MoneyFileName, unknown[]>> = {};
+  checkTopicRevision(manifest);
+  const rows: Partial<Record<MoneyFileNameR7, unknown[]>> = {};
   for (const entry of manifest.files) {
     if (!isMoneyFile(entry.name) || entry.part !== '' || rows[entry.name] !== undefined) {
       throw new SampleError(
@@ -307,7 +211,8 @@ async function readSource(store: DataBucket): Promise<Source> {
   if (attribution === null) {
     throw new SampleError('sample.source_invalid', `${ATTRIBUTION_FILE} does not exist`);
   }
-  return { manifest, rows: rows as MoneySourceRows, attribution };
+  const queues = await readTopicQueues(store, manifest, issueIds);
+  return { manifest, rows: rows as MoneySourceRows, attribution, queues };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -327,7 +232,7 @@ const SPENDING_CHANNELS: ReadonlySet<string> = new Set([
   'ec',
 ]);
 
-function keyError(file: MoneyFileName, key: string): SampleError {
+function keyError(file: MoneyFileNameR7, key: string): SampleError {
   return new SampleError('sample.source_invalid', `a ${file} key does not parse: ${key}`);
 }
 
@@ -352,7 +257,11 @@ function receiptSlot(
   return null;
 }
 
-/** The rows of the source the base sample's people reach (PIPE-sample-money-records step 3), comparisons not yet recomputed. */
+/**
+ * The rows of the source the base sample's people reach (PIPE-sample-money-records step 3), with
+ * the kept entities' topic links and every issue's list (money_gate_11 needs all of them); the
+ * comparisons not yet recomputed and the stand-ins not yet applied.
+ */
 export function selectMoneyRows(source: MoneySourceRows, kept: KeptPeople): MoneySourceRows {
   // Finance links and person cycles of kept people.
   const links = (source.finance_filer_links ?? []).filter((link) => {
@@ -425,10 +334,14 @@ export function selectMoneyRows(source: MoneySourceRows, kept: KeptPeople): Mone
     }
   }
 
+  const topicLinks = (source.entity_topic_links ?? []).filter((link) =>
+    keptEntities.has(link.entity_key),
+  );
   const subjects = new Set([
     ...keptEntities,
     ...entityLinks.map((link) => link.source_key),
     ...receipts.map((row) => row.source_key),
+    ...topicLinks.map((link) => link.source_key),
   ]);
   return {
     entity_groups: (source.entity_groups ?? []).filter((g) => groupKeys.has(g.source_key)),
@@ -446,16 +359,18 @@ export function selectMoneyRows(source: MoneySourceRows, kept: KeptPeople): Mone
     money_comparisons: (source.money_comparisons ?? []).filter((c) =>
       keptEntities.has(c.entity_key),
     ),
+    entity_topic_links: topicLinks,
+    issue_money_lists: [...(source.issue_money_lists ?? [])],
     label_changes: (source.label_changes ?? []).filter((c) => subjects.has(c.subject_key)),
     override_resolutions: [],
     record_report_resolutions: [],
   };
 }
 
-/** Every file of a revision 6 money bundle, an absent one empty. */
+/** Every file of a topic-revision money bundle, an absent one empty. */
 function fullRows(rows: MoneySourceRows): MoneyRows {
-  const out: Partial<Record<MoneyFileName, unknown[]>> = {};
-  for (const name of MONEY_FILES_R6) {
+  const out: Partial<Record<MoneyFileNameR7, unknown[]>> = {};
+  for (const name of MONEY_FILES_R7) {
     out[name] = [...(rows[name] ?? [])];
   }
   return out as MoneyRows;
@@ -487,6 +402,28 @@ export function recomputeComparisons(
   });
 }
 
+/** A person's party from the base sample's `full/` people and filing rows; null when not known. */
+export function partyOfBase(base: BaseSample): (personKey: string) => string | null {
+  return (personKey) => base.parties.get(personKey) ?? null;
+}
+
+/** Steps 3 to 5 over a parsed source: the selection, the recomputed comparisons and the topic stand-ins. */
+export function sampleMoneyRows(
+  source: { manifest: Pick<KindManifest, 'created_at'>; rows: MoneySourceRows },
+  queues: ReadonlyMap<string, TopicQueueFile>,
+  base: BaseSample,
+): MoneyRows {
+  const selected = selectMoneyRows(source.rows, keptPeople(base));
+  const entities = new Set((selected.donor_entities ?? []).map((e) => e.source_key));
+  const comparisons = recomputeComparisons(selected, base, source.manifest.created_at).filter(
+    (row) => entities.has(row.entity_key),
+  );
+  return applyTopicStandIns(fullRows({ ...selected, money_comparisons: comparisons }), queues, {
+    standInDate: standInDateOf(source.manifest),
+    partyOf: partyOfBase(base),
+  });
+}
+
 // ---------------------------------------------------------------------------------------------
 // Manifest and writing (step 6)
 
@@ -494,7 +431,7 @@ export function recomputeComparisons(
 export function sampleManifest(
   source: KindManifest,
   files: KindManifest['files'],
-  meta: { now: Date; gitSha: string },
+  meta: { now: Date; gitSha: string; checks?: KindManifest['checks'] },
 ): KindManifest {
   return KindManifestSchema.parse({
     format: source.format,
@@ -510,19 +447,42 @@ export function sampleManifest(
     rubric_version: source.rubric_version,
     files,
     datasets: source.datasets,
-    checks: source.checks,
+    checks: meta.checks ?? source.checks,
     reports_path: null,
     attribution_path: ATTRIBUTION_FILE,
   });
 }
 
-/** The gates of a sample, as the bundle writer runs them; throws naming each failing gate. */
-function runGates(rows: MoneyRows, base: BaseSample): void {
-  const results = [
+/**
+ * Every check of a sample as the bundle writer runs them: `topic_lines_queue_open`,
+ * `topic_references`, money_gate_01 to money_gate_14 with the identity clause and every issue,
+ * and `personal_data`. Throws naming each failing check.
+ */
+export function moneySampleChecks(
+  rows: MoneyRows,
+  base: BaseSample,
+  inputs: Pick<SampleInputs, 'files' | 'issueIds' | 'identityTerms'>,
+): GateResult[] {
+  const federal = rows.money_scopes.find((scope) => scope.scope === 'federal');
+  const queue = topicLinesQueueOpen(
+    rows.issue_money_lists,
+    inputs.issueIds,
+    federal?.topic_lines_live ?? false,
+  );
+  const results: GateResult[] = [
+    { name: 'topic_lines_queue_open', passed: !queue.open, detail: queue.detail },
+    topicReferencesCheck(
+      rows.entity_topic_links,
+      new Set(rows.donor_entities.map((entity) => entity.source_key)),
+      rows.issue_money_lists,
+      inputs.issueIds,
+    ),
     ...checkMoneyGates(rows, {
       currentOfficeholders: holdersOf(base),
       previous: null,
-      files: loadFundingFiles(repoRoot()),
+      files: inputs.files,
+      identityTerms: inputs.identityTerms,
+      issueIds: inputs.issueIds,
     }),
     personalDataCheck(rows),
   ];
@@ -533,6 +493,7 @@ function runGates(rows: MoneyRows, base: BaseSample): void {
       failed.map((check) => `${check.name} (${check.detail})`).join('; '),
     );
   }
+  return results;
 }
 
 /** The byte size of every file under `<outDir>/<kind>/`. */
@@ -552,20 +513,20 @@ export async function sampleKindBytes(outDir: string, kind: SampleKind): Promise
   return total;
 }
 
-type WrittenFile = { name: MoneyFileName; rows: number; bytes: number };
+type WrittenFile = { name: MoneyFileNameR7; rows: number; bytes: number };
 
 async function writeMoney(
   outDir: string,
   rows: MoneyRows,
   source: Source,
-  meta: { now: Date; gitSha: string },
+  meta: { now: Date; gitSha: string; checks: KindManifest['checks'] },
 ): Promise<{ manifest: KindManifest; files: WrittenFile[] }> {
   const tmp = join(outDir, TMP_DIR);
   await rm(tmp, { recursive: true, force: true });
   await mkdir(tmp, { recursive: true });
   const entries: KindManifest['files'] = [];
   const written: WrittenFile[] = [];
-  for (const name of MONEY_FILES_R6) {
+  for (const name of MONEY_FILES_R7) {
     const encoded = encodeFile(rows[name] as unknown[], MONEY_ROW_SCHEMAS[name], name);
     const path = `${name}.ndjson.gz`;
     await writeFile(join(tmp, path), encoded.bytes);
@@ -582,81 +543,119 @@ async function writeMoney(
   await writeFile(join(tmp, ATTRIBUTION_FILE), source.attribution);
   const manifest = sampleManifest(source.manifest, entries, meta);
   await writeFile(join(tmp, MANIFEST_FILE), `${JSON.stringify(manifest, null, 2)}\n`);
-
-  // The old folder is removed only once the new one is complete.
-  const target = join(outDir, MONEY_DIR);
-  const old = join(outDir, OLD_DIR);
-  await rm(old, { recursive: true, force: true });
-  let hadOld = true;
-  try {
-    await rename(target, old);
-  } catch {
-    hadOld = false;
-  }
-  await rename(tmp, target);
-  if (hadOld) {
-    await rm(old, { recursive: true, force: true });
-  }
+  await swapFolder(outDir, TMP_DIR, MONEY_DIR);
   return { manifest, files: written };
 }
 
-export type SampleKindsResult = {
-  money: {
-    sourceVersion: string;
-    version: string;
-    files: ReadonlyArray<{ name: MoneyFileName; rows: number; bytes: number }>;
-    peopleKept: number;
-    comparisonsRecomputed: number;
-  } | null;
+export type MoneySampleResult = {
+  sourceVersion: string;
+  version: string;
+  files: ReadonlyArray<{ name: MoneyFileNameR7; rows: number; bytes: number }>;
+  peopleKept: number;
+  comparisonsRecomputed: number;
+  /** issue id -> stand-in `entity_topic_links` rows */
+  standIns: Readonly<Record<string, number>>;
 };
 
-/**
- * Builds `<outDir>/money/` from the bundle `bundles/index/money.json` names in `opts.store`, for
- * the people of `<outDir>/full/`. Nothing is written unless every gate passes.
- */
-export async function buildSampleKinds(opts: {
-  store: DataBucket;
-  outDir: string;
-  kinds: readonly SampleKind[];
-  now: Date;
-  gitSha: string;
-  /** Where `sample.money.done` is logged; nothing is logged without it. */
-  log?: Logger;
-}): Promise<SampleKindsResult> {
-  if (opts.kinds.length === 0) {
-    return { money: null };
-  }
-  const source = await readSource(opts.store);
+export type SampleKindsResult = {
+  money: MoneySampleResult | null;
+  records: RecordsSampleResult | RecordsSampleAbsent | null;
+};
+
+/** The issue ids of `data/issues.yaml`, in sort order. */
+function issueIdsOf(root: string): string[] {
+  const path = join(root, 'data', 'issues.yaml');
+  return IssuesFileSchema.parse(parseDataYaml(readFileSync(path, 'utf8'), path))
+    .sort((a, b) => a.sort - b.sort)
+    .map((issue) => issue.id);
+}
+
+async function defaultInputs(
+  given: Partial<SampleInputs>,
+  needRubric: boolean,
+): Promise<SampleInputs> {
+  const root = repoRoot();
+  const files = given.files ?? loadFundingFiles(root);
+  return {
+    files,
+    issueIds: given.issueIds ?? issueIdsOf(root),
+    identityTerms: given.identityTerms ?? [...(files.identityTerms?.identity_terms ?? [])],
+    rubric: given.rubric ?? (needRubric ? await loadRubricFiles(dataDir()) : new Map()),
+  };
+}
+
+async function buildMoney(
+  ctx: RunContext,
+  opts: { outDir: string; gitSha: string },
+  inputs: SampleInputs,
+): Promise<MoneySampleResult> {
+  const source = await readSource(ctx.bucket, inputs.issueIds);
   const base = await readBase(opts.outDir);
-  const selected = selectMoneyRows(source.rows, keptPeople(base));
-  const entities = new Set((selected.donor_entities ?? []).map((e) => e.source_key));
-  const comparisons = recomputeComparisons(selected, base, source.manifest.created_at).filter(
-    (row) => entities.has(row.entity_key),
-  );
-  const rows = fullRows({ ...selected, money_comparisons: comparisons });
-  runGates(rows, base);
+  const rows = sampleMoneyRows(source, source.queues, base);
+  const own = moneySampleChecks(rows, base, inputs);
   const { manifest, files } = await writeMoney(opts.outDir, rows, source, {
-    now: opts.now,
+    now: ctx.now,
     gitSha: opts.gitSha,
+    checks: sampleChecks(source.manifest.checks, own),
   });
   const people = new Set([
     ...rows.finance_filer_links.map((link) => link.person_key),
     ...rows.money_person_cycles.map((row) => row.person_key),
   ]);
-  const result = {
+  const copied = new Set((source.rows.entity_topic_links ?? []).map((link) => link.source_key));
+  const standIns: Record<string, number> = {};
+  for (const list of rows.issue_money_lists) {
+    standIns[list.issue_id] = rows.entity_topic_links.filter(
+      (link) => link.issue_id === list.issue_id && !copied.has(link.source_key),
+    ).length;
+  }
+  const result: MoneySampleResult = {
     sourceVersion: source.manifest.version,
     version: manifest.version,
     files,
     peopleKept: people.size,
-    comparisonsRecomputed: comparisons.length,
+    comparisonsRecomputed: rows.money_comparisons.length,
+    standIns,
   };
-  opts.log?.info('sample.money.done', {
+  ctx.log.info('sample.money.done', {
     sourceVersion: result.sourceVersion,
     version: result.version,
     rows: Object.fromEntries(files.map((file) => [file.name, file.rows])),
     peopleKept: result.peopleKept,
     comparisonsRecomputed: result.comparisonsRecomputed,
+    standIns: result.standIns,
     bytes: await sampleKindBytes(opts.outDir, 'money'),
   });
-  return { money: result };
+  return result;
+}
+
+/**
+ * Builds `<outDir>/money/` from the bundle `bundles/index/money.json` names, and `<outDir>/records/`
+ * from the one `bundles/index/records.json` names, for the people of `<outDir>/full/`, each kind
+ * only when asked for. Nothing of a kind is written unless every gate of it passes; a records
+ * source with no kept body at `listed` or above is a result, not an error, and writes nothing.
+ */
+export async function buildSampleKinds(opts: {
+  ctx: RunContext;
+  outDir: string;
+  kinds: readonly SampleKind[];
+  gitSha: string;
+  inputs?: Partial<SampleInputs>;
+}): Promise<SampleKindsResult> {
+  if (opts.kinds.length === 0) {
+    return { money: null, records: null };
+  }
+  const inputs = await defaultInputs(opts.inputs ?? {}, opts.kinds.includes('records'));
+  const money = opts.kinds.includes('money')
+    ? await buildMoney(opts.ctx, { outDir: opts.outDir, gitSha: opts.gitSha }, inputs)
+    : null;
+  const records = opts.kinds.includes('records')
+    ? await buildRecordsSample(opts.ctx, {
+        outDir: opts.outDir,
+        gitSha: opts.gitSha,
+        rubric: inputs.rubric,
+        base: () => readBase(opts.outDir),
+      })
+    : null;
+  return { money, records };
 }

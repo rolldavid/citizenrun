@@ -1,0 +1,746 @@
+import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
+import type { RenderResult } from '@testing-library/react';
+import { createElement, useImperativeHandle } from 'react';
+import type { ComponentType, JSX, ReactElement, ReactNode, Ref } from 'react';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import * as fixtures from '@/features/post/view-models/post.fixtures';
+import type { PostData, PostViewModel } from '@/features/post/view-models/post.types';
+import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
+import { NowOverrideContext } from '@/lib/now';
+import { videoFake } from '@/test/platform/video';
+import { renderWithProviders, setViewport } from '@/test/render';
+import type { RenderWithProvidersOptions } from '@/test/render';
+import { resetRouterMock, routerCalls } from '@/test/router-mock';
+import { ToastHost } from '@/ui/components/toast';
+
+import { PostScreenView } from './post-screen';
+
+/** The two methods of the library's list that the screen's list calls. */
+type Handle = { scrollToOffset: () => void; getScrollableNode: () => null };
+
+/** What the screen's list hands the list library, as far as the stand-in reads it. */
+type Handed = {
+  ref?: Ref<Handle>;
+  data?: readonly unknown[] | null;
+  renderItem?:
+    ((info: { item: unknown; index: number; target: 'Cell' }) => ReactElement | null) | null;
+  keyExtractor?: (item: unknown, index: number) => string;
+  ItemSeparatorComponent?: ComponentType | null;
+  ListHeaderComponent?: ReactNode;
+  ListFooterComponent?: ReactNode;
+};
+
+// jsdom lays nothing out, so the library draws a header and a footer and no item there. A stand-in
+// that draws every item takes its place.
+vi.mock('@shopify/flash-list', async (importOriginal) => {
+  const actual = await importOriginal<Record<string, unknown>>();
+  function StandIn(props: Handed): ReactElement {
+    const {
+      ref,
+      data,
+      renderItem,
+      keyExtractor,
+      ListHeaderComponent: header,
+      ListFooterComponent: footer,
+    } = props;
+    // The stand-in draws no scroll element, so there is nothing to scroll and no node to give.
+    useImperativeHandle(
+      ref,
+      () => ({ scrollToOffset: () => undefined, getScrollableNode: () => null }),
+      [],
+    );
+    const items = data ?? [];
+    return createElement(
+      'div',
+      { 'data-stand-in': 'list' },
+      createElement('div', { 'data-part': 'header' }, header),
+      items.map((item, index) =>
+        createElement(
+          'div',
+          { key: keyExtractor?.(item, index) ?? String(index), 'data-cell': index },
+          renderItem?.({ item, index, target: 'Cell' }),
+        ),
+      ),
+      createElement('div', { 'data-part': 'footer' }, footer),
+    );
+  }
+  return { ...actual, FlashList: StandIn };
+});
+
+// The image library draws nothing in jsdom: a picture is a box that says its key.
+vi.mock('expo-image', () => {
+  const Image = (props: Record<string, unknown>): ReactElement =>
+    createElement('div', { 'data-photo': props['recyclingKey'] });
+  Image.prefetch = (): Promise<boolean> => Promise.resolve(true);
+  return { Image };
+});
+
+// What each double-tap zone asked the gesture library for, so a case can run its double tap: jsdom
+// has no touches to make one of.
+const taps = vi.hoisted(() => ({ made: [] as { onActivate?: () => void }[] }));
+
+vi.mock('react-native-gesture-handler', async (importOriginal) => {
+  const actual = await importOriginal<Record<string, unknown>>();
+  return {
+    ...actual,
+    GestureHandlerRootView: (props: { children: ReactNode }): ReactElement =>
+      createElement('div', { 'data-gesture-root': '' }, props.children),
+    GestureDetector: (props: { children: ReactNode }): ReactElement =>
+      createElement('div', null, props.children),
+    useTapGesture: (config: { onActivate?: () => void }): object => {
+      taps.made.push(config);
+      return {};
+    },
+  };
+});
+
+// The screen frame asks the router whether it is in front; links are anchors.
+vi.mock('expo-router', async () => {
+  const { routerModule } = await import('@/test/router-mock');
+  const { TestLink, useTestIsFocused, useTestNavigation } = await import('@/test/router');
+  return {
+    ...routerModule,
+    Link: TestLink,
+    useIsFocused: useTestIsFocused,
+    useNavigation: useTestNavigation,
+  };
+});
+
+// react-native-safe-area-context 5.11.1 names its CommonJS build as `main`. The test resolver picks
+// that build, and it loads the phone's React Native; the module build is the one that runs on the web:
+// https://github.com/AppAndFlow/react-native-safe-area-context/blob/v5.11.1/package.json
+vi.mock('react-native-safe-area-context', () =>
+  vi.importActual('react-native-safe-area-context/lib/module/index.js'),
+);
+// react-native-svg 15.16.0 names its CommonJS build as `main`. The test resolver picks that build,
+// and it loads the phone files; the module build is the one that draws real svg elements on the web.
+vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/index.js'));
+// The module build looks an asset up through a module that only the app's bundler provides on the web:
+// https://github.com/software-mansion/react-native-svg/blob/v15.16.0/src/lib/resolveAssetUri.web.ts
+// A drawing of the app loads no asset, so a call fails the test.
+vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
+  resolveAssetUri: (): never => {
+    throw new Error('a drawing of the app loads no asset');
+  },
+}));
+
+type Ready = Extract<PostViewModel, { status: 'ready' }>;
+
+const FIXTURES: Readonly<Record<string, PostViewModel>> = fixtures;
+const NAMES = Object.keys(FIXTURES);
+/** Noon on Sunday, November 15 in New York: the time the fixtures are written for. */
+const NOW = new Date('2026-11-15T17:00:00.000Z');
+const COMPACT = [430, 932] as const;
+const MEDIUM = [820, 1180] as const;
+const EXPANDED = [1440, 900] as const;
+/** A catalog key that reached the screen untranslated. */
+const KEY = /\b(?:post|common|errors|office|cards|safety):[a-z]/u;
+
+function Page({ vm }: { vm: PostViewModel }): JSX.Element {
+  return (
+    <ToastHost>
+      <NowOverrideContext.Provider value={NOW}>
+        <PostScreenView vm={vm} />
+      </NowOverrideContext.Provider>
+    </ToastHost>
+  );
+}
+
+/** Renders the screen from one view-model, in place of whatever was drawn before. */
+function draw(
+  vm: PostViewModel,
+  viewport: readonly [number, number] = COMPACT,
+  options: RenderWithProvidersOptions = {},
+): RenderResult {
+  cleanup();
+  setViewport(viewport[0], viewport[1]);
+  return renderWithProviders(<Page vm={vm} />, options);
+}
+
+function readyOf(vm: PostViewModel): Ready {
+  if (vm.status !== 'ready') throw new Error('the fixture is not a ready state');
+  return vm;
+}
+
+/** A ready fixture with some of its data replaced. */
+function withData(vm: PostViewModel, data: Partial<PostData>): Ready {
+  const ready = readyOf(vm);
+  return { ...ready, data: { ...ready.data, ...data } };
+}
+
+/** A ready fixture whose post is acted on through these callbacks. */
+function withEntry(vm: PostViewModel, entry: Partial<PostData['entry']>): Ready {
+  const ready = readyOf(vm);
+  return withData(ready, { entry: { ...ready.data.entry, ...entry } });
+}
+
+/** What a screen reader calls an element: its label, or the words in it. */
+function nameOf(element: Element): string {
+  return (element.getAttribute('aria-label') ?? element.textContent).trim();
+}
+
+/** A double tap on the media: the zone over it arrives on demand, then its gesture is run. */
+async function doubleTap(): Promise<void> {
+  await vi.waitFor(() => {
+    expect(taps.made.length).toBeGreaterThan(0);
+  });
+  act(() => {
+    taps.made.at(-1)?.onActivate?.();
+  });
+}
+
+function field(): HTMLTextAreaElement | HTMLInputElement {
+  const input = screen.getByTestId('post.comment-field');
+  if (!(input instanceof HTMLTextAreaElement) && !(input instanceof HTMLInputElement)) {
+    throw new Error('the comment field is not a text field');
+  }
+  return input;
+}
+
+beforeAll(async () => {
+  // The composer arrives on demand: it is loaded once here, so every case draws it at once.
+  markNavigationReady();
+  draw(fixtures.postPhoto);
+  await screen.findByTestId('post.comment-field');
+  cleanup();
+  resetNavigationState();
+});
+
+beforeEach(() => {
+  markNavigationReady();
+  videoFake.reset();
+  taps.made.length = 0;
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  resetRouterMock();
+  resetNavigationState();
+});
+
+describe('PostScreenView', () => {
+  it.each(NAMES)('renders %s', (name) => {
+    const vm = FIXTURES[name];
+    if (vm === undefined) throw new Error(`no fixture ${name}`);
+    const errors = vi.spyOn(console, 'error');
+    for (const [viewport, theme] of [
+      [COMPACT, 'light'],
+      [MEDIUM, 'dark'],
+      [EXPANDED, 'light'],
+    ] as const) {
+      draw(vm, viewport, { theme });
+      const where = `${name} at ${String(viewport[0])}`;
+      const words = document.body.textContent;
+      // Every word comes from the catalog: no key and no unfilled slot reaches the screen.
+      expect(words, where).not.toContain('{{');
+      expect(words, where).not.toMatch(KEY);
+      // Every control has a role, a name and an id a test can find it by.
+      for (const control of [
+        ...screen.queryAllByRole('button'),
+        ...screen.queryAllByRole('link'),
+      ]) {
+        expect(nameOf(control), where).not.toBe('');
+        expect(control.getAttribute('data-testid') ?? '', `${where}: ${nameOf(control)}`).toMatch(
+          /^(?:post|shell|safety)\.[a-z0-9-]+$/u,
+        );
+      }
+      if (vm.status !== 'ready') {
+        expect(screen.queryByTestId('post.actions'), where).toBeNull();
+        continue;
+      }
+      // The two panes are the expanded shell's; below it the post is its card above its comments.
+      const panes = viewport === EXPANDED;
+      expect(screen.queryByTestId('post.card') === null, where).toBe(panes);
+      expect(screen.queryByTestId('post.dialog') !== null, where).toBe(
+        panes && vm.data.presentation === 'dialog',
+      );
+      const actions = screen.queryByTestId('post.actions');
+      if (vm.data.state === 'processing') {
+        expect(actions, where).toBeNull();
+      } else {
+        // The row carries the like control under the id the page names for it.
+        expect(actions?.contains(screen.getByTestId('post.like')), where).toBe(true);
+        expect(screen.getByTestId('post.repost-button'), where).toBeTruthy();
+      }
+      expect(screen.queryByTestId('feed.item-like'), where).toBeNull();
+    }
+    cleanup();
+    expect(errors).not.toHaveBeenCalled();
+    errors.mockRestore();
+  });
+
+  it('loading is one card and three rows in the frame', () => {
+    draw(fixtures.postLoading);
+    const root = screen.getByTestId('post.screen');
+    expect(screen.getByRole('heading', { level: 1, name: 'Post' })).toBeTruthy();
+    expect(within(root).getAllByRole('progressbar').length).toBeGreaterThanOrEqual(1);
+    expect(screen.queryByTestId('post.card')).toBeNull();
+    expect(screen.queryByTestId('post.comment-field')).toBeNull();
+  });
+
+  it('a post that is gone says so, and the other failures offer another try', () => {
+    draw(fixtures.postNotFound);
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'This post is not available.' }),
+    ).toBeTruthy();
+    expect(screen.queryByTestId('post.retry')).toBeNull();
+
+    const onRetry = vi.fn();
+    draw({ ...fixtures.postError, onRetry });
+    expect(screen.getByRole('heading', { level: 1, name: "This didn't load." })).toBeTruthy();
+    fireEvent.click(screen.getByTestId('post.retry'));
+    expect(onRetry).toHaveBeenCalledTimes(1);
+
+    draw({ ...fixtures.postOffline, onRetry });
+    expect(screen.getByRole('heading', { level: 1, name: 'No connection.' })).toBeTruthy();
+    expect(screen.getByText('This screen needs a connection the first time.')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('post.retry'));
+    expect(onRetry).toHaveBeenCalledTimes(2);
+  });
+
+  it('back leaves the post', () => {
+    draw(fixtures.postPhoto);
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+    expect(routerCalls.length).toBeGreaterThan(0);
+  });
+
+  it('the page is the card, the tags, then the comments', () => {
+    draw(fixtures.postPhoto);
+    expect(screen.getByRole('heading', { level: 1, name: 'Post' })).toBeTruthy();
+    const card = screen.getByTestId('post.card');
+    // The whole caption, no line that opens the comments, and an age a capture masks.
+    expect(screen.queryByTestId('post.card-comments')).toBeNull();
+    expect(screen.getByTestId('post.card-age-live').textContent).not.toBe('');
+    expect(card.querySelectorAll('[data-testid$="-age-live"]')).toHaveLength(1);
+    const office = screen.getByTestId('post.tag-row-office');
+    const user = screen.getByTestId('post.tag-row-user');
+    expect(office.getAttribute('href')).toMatch(/^\/office\//u);
+    expect(user.getAttribute('href')).toBe('/u/test_diaz');
+    const heading = screen.getByRole('heading', { name: 'Comments' });
+    expect(screen.getByTestId('post.comment-count').textContent).toBe('3');
+    const rows = screen.getAllByTestId('post.comment-row');
+    expect(rows).toHaveLength(4);
+    // In reading order: the card, the tags, the heading, the comments, the composer.
+    const order = [card, office, user, heading, rows[0] as HTMLElement, field()];
+    for (const [index, part] of order.entries()) {
+      const next = order[index + 1];
+      if (next !== undefined) {
+        expect(
+          part.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING,
+          String(index),
+        ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+      }
+    }
+  });
+
+  it('a post with no comments says so in one line', () => {
+    draw(fixtures.postNoComments);
+    expect(screen.getByTestId('post.no-comments').textContent).toBe('No comments yet.');
+    expect(screen.queryAllByTestId('post.comment-row')).toHaveLength(0);
+    draw(fixtures.postComments);
+    expect(screen.queryByTestId('post.no-comments')).toBeNull();
+  });
+
+  it('a processing post has no action row, as a page and in the panes', () => {
+    const forms = [
+      [fixtures.postProcessing, COMPACT],
+      [fixtures.postProcessing, MEDIUM],
+      [fixtures.postProcessing, EXPANDED],
+      [withData(fixtures.postProcessing, { presentation: 'dialog' }), EXPANDED],
+    ] as const;
+    for (const [vm, viewport] of forms) {
+      draw(vm, viewport);
+      const where = `${vm.data.presentation} at ${String(viewport[0])}`;
+      expect(screen.getByTestId('post.processing').textContent, where).toContain('Processing');
+      for (const id of ['post.actions', 'post.like', 'feed.item-like', 'post.repost-button']) {
+        expect(screen.queryByTestId(id), `${where}: ${id}`).toBeNull();
+      }
+      expect(screen.queryByRole('button', { name: /^Like/u }), where).toBeNull();
+    }
+    // Held, removed and failed posts keep theirs.
+    for (const vm of [fixtures.postHeld, fixtures.postRemoved, fixtures.postFailed]) {
+      draw(vm);
+      expect(screen.getByTestId('post.actions'), vm.data.state).toBeTruthy();
+      expect(screen.getByTestId('post.state'), vm.data.state).toBeTruthy();
+    }
+  });
+
+  it('a failed post offers the one way to try again', () => {
+    const onRetryMedia = vi.fn();
+    draw(withData(fixtures.postFailed, { onRetryMedia }));
+    expect(screen.getByTestId('post.state').textContent).toContain(
+      'We could not process this post.',
+    );
+    fireEvent.click(screen.getByTestId('post.state-retry'));
+    expect(onRetryMedia).toHaveBeenCalledTimes(1);
+    draw(fixtures.postHeld);
+    expect(screen.queryByTestId('post.state-retry')).toBeNull();
+  });
+
+  it('a double tap on the media likes the post once', async () => {
+    const onToggleLike = vi.fn();
+    draw(withEntry(fixtures.postPhoto, { onToggleLike }));
+    await doubleTap();
+    expect(onToggleLike).toHaveBeenCalledTimes(1);
+    // The like control does the same, once a press.
+    fireEvent.click(screen.getByTestId('post.like'));
+    expect(onToggleLike).toHaveBeenCalledTimes(2);
+  });
+
+  it('a double tap likes in the panes too', async () => {
+    const onToggleLike = vi.fn();
+    draw(withEntry(fixtures.postDialog, { onToggleLike }), EXPANDED);
+    await doubleTap();
+    expect(onToggleLike).toHaveBeenCalledTimes(1);
+  });
+
+  it('a visitor is asked to sign in, in place of the composer', () => {
+    draw(fixtures.postSignedOut);
+    expect(screen.queryByTestId('post.comment-field')).toBeNull();
+    expect(screen.queryByTestId('post.comment-send')).toBeNull();
+    const link = screen.getByTestId('post.sign-in');
+    expect(link.textContent).toBe('Sign in to comment.');
+    expect(link.getAttribute('href')).toBe(
+      readyOf(fixtures.postSignedOut).data.composer.signInHref,
+    );
+    // Nobody is answered, and no comment has a menu.
+    expect(screen.queryByTestId('post.comment-row-reply')).toBeNull();
+    expect(screen.queryByTestId('post.comment-row-menu')).toBeNull();
+  });
+
+  it('a removed post says why and that comments are closed', () => {
+    draw(fixtures.postRemoved);
+    expect(screen.getByTestId('post.state').textContent).toContain(
+      'This post was removed for breaking the content policy.',
+    );
+    expect(screen.getByTestId('post.comment-closed').textContent).toBe('Comments are closed.');
+    expect(screen.queryByTestId('post.comment-field')).toBeNull();
+    expect(screen.queryByTestId('post.no-comments')).toBeNull();
+  });
+
+  it('a thread shows its replies and how many more there are', () => {
+    const onLoad = vi.fn();
+    const replies = readyOf(fixtures.postReplies);
+    const thread = replies.data.comments.items[0];
+    if (thread === undefined) throw new Error('the fixture has a thread');
+    draw(
+      withData(replies, {
+        comments: {
+          ...replies.data.comments,
+          items: [
+            { ...thread, moreReplies: { remaining: 3, loading: false, onLoad } },
+            ...replies.data.comments.items.slice(1),
+          ],
+        },
+      }),
+    );
+    const rows = screen.getAllByTestId('post.comment-row');
+    expect(rows).toHaveLength(4);
+    expect(rows.map((row) => row.textContent.includes('I am.'))).toEqual([
+      false,
+      true,
+      false,
+      false,
+    ]);
+    // Only the two comments of the first level are answered.
+    expect(screen.getAllByTestId('post.comment-row-reply')).toHaveLength(2);
+    const more = screen.getAllByTestId('post.comment-row-replies');
+    expect(more).toHaveLength(1);
+    expect(nameOf(more[0] as HTMLElement)).toBe('View 3 more replies');
+    // It stands on the last reply shown.
+    expect(rows[2]?.contains(more[0] as HTMLElement)).toBe(true);
+    fireEvent.click(more[0] as HTMLElement);
+    expect(onLoad).toHaveBeenCalledTimes(1);
+  });
+
+  it('a held comment is its one line, a pending one keeps its text', () => {
+    draw(fixtures.postCommentHeld);
+    const held = screen.getAllByTestId('post.comment-row').at(-1);
+    expect(held?.textContent).toContain('Held for review. Only you can see this.');
+    expect(document.body.textContent).not.toContain('A fixture comment held for review.');
+
+    draw(fixtures.postCommentPending);
+    const pending = screen.getAllByTestId('post.comment-row').at(-1);
+    expect(pending?.textContent).toContain('A fixture comment that waits for review.');
+    expect(pending?.textContent).toContain('Waiting for review. Only you can see it.');
+  });
+
+  it('a comment is typed on the screen, sent once and cleared when accepted', () => {
+    const onSend = vi.fn();
+    const base = readyOf(fixtures.postComments);
+    const composer = { ...base.data.composer, onSend };
+    const view = draw(withData(base, { composer }));
+    expect(field().getAttribute('placeholder')).toBe('Add a comment');
+    const send = screen.getByTestId('post.comment-send');
+    // Nothing to send yet.
+    fireEvent.click(send);
+    expect(onSend).not.toHaveBeenCalled();
+    fireEvent.change(field(), { target: { value: '  See you there.  ' } });
+    fireEvent.click(screen.getByTestId('post.comment-send'));
+    expect(onSend).toHaveBeenCalledTimes(1);
+    expect(onSend).toHaveBeenCalledWith('  See you there.  ');
+    // While it is sent the text stays, and a second press sends nothing.
+    view.rerender(<Page vm={withData(base, { composer: { ...composer, sending: true } })} />);
+    expect(field().value).toBe('  See you there.  ');
+    fireEvent.click(screen.getByTestId('post.comment-send'));
+    expect(onSend).toHaveBeenCalledTimes(1);
+    // Accepted: the field is empty again.
+    view.rerender(<Page vm={withData(base, { composer: { ...composer, sentCount: 1 } })} />);
+    expect(field().value).toBe('');
+  });
+
+  it('a refused comment says why above the field and keeps what was typed', () => {
+    const base = readyOf(fixtures.postComments);
+    const view = draw(base);
+    fireEvent.change(field(), { target: { value: 'See https://example.test' } });
+    view.rerender(<Page vm={fixtures.postComposerError} />);
+    const notice = screen.getByTestId('post.comment-error');
+    expect(notice.textContent).toContain("New accounts can't include links yet.");
+    expect(notice.compareDocumentPosition(field()) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+    expect(field().value).toBe('See https://example.test');
+  });
+
+  it('a reply names who it answers and can be given up', () => {
+    const onCancelReply = vi.fn();
+    const onReply = vi.fn();
+    const replying = readyOf(fixtures.postReplying);
+    draw(withData(replying, { composer: { ...replying.data.composer, onCancelReply, onReply } }));
+    expect(screen.getByText('Replying to @test_cruz')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('post.comment-cancel'));
+    expect(onCancelReply).toHaveBeenCalledTimes(1);
+    const second = screen.getAllByTestId('post.comment-row-reply')[1];
+    fireEvent.click(second as HTMLElement);
+    expect(onReply).toHaveBeenCalledWith(replying.data.comments.items[1]?.comment.id);
+  });
+
+  it("the card's menu offers what the view-model offers, and acts after it closes", () => {
+    const onReport = vi.fn();
+    const base = readyOf(fixtures.postPhoto);
+    draw(withEntry(base, { menu: { ...base.data.entry.menu, onReport } }));
+    expect(screen.queryByTestId('post.menu')).toBeNull();
+    fireEvent.click(screen.getByTestId('post.card-menu'));
+    const menu = screen.getByTestId('post.menu');
+    expect(within(menu).getAllByRole('menuitem').map(nameOf)).toEqual([
+      'Share',
+      'Report',
+      'Block @test_bell',
+    ]);
+    fireEvent.click(within(menu).getByRole('menuitem', { name: 'Report' }));
+    expect(onReport).toHaveBeenCalledTimes(1);
+  });
+
+  it("a comment's menu is its own", () => {
+    const onDelete = vi.fn();
+    const base = readyOf(fixtures.postComments);
+    const own = base.data.comments.items[3];
+    if (own === undefined) throw new Error('the fixture has four comments');
+    draw(
+      withData(base, {
+        comments: {
+          ...base.data.comments,
+          items: [
+            ...base.data.comments.items.slice(0, 3),
+            { ...own, menu: { ...own.menu, onDelete } },
+          ],
+        },
+      }),
+    );
+    const buttons = screen.getAllByTestId('post.comment-row-menu');
+    expect(buttons).toHaveLength(4);
+    fireEvent.click(buttons[3] as HTMLElement);
+    const items = within(screen.getByTestId('post.menu')).getAllByRole('menuitem');
+    expect(items.map(nameOf)).toEqual(['Delete']);
+    fireEvent.click(items[0] as HTMLElement);
+    expect(onDelete).toHaveBeenCalledTimes(1);
+    // Another's comment is reported or blocked, never deleted.
+    fireEvent.click(screen.getAllByTestId('post.comment-row-menu')[1] as HTMLElement);
+    expect(within(screen.getByTestId('post.menu')).getAllByRole('menuitem').map(nameOf)).toEqual([
+      'Report',
+      'Block @test_cruz',
+    ]);
+  });
+
+  it('the delete question ends in the destructive action', () => {
+    const onConfirm = vi.fn();
+    const onCancel = vi.fn();
+    const base = readyOf(fixtures.postDeleteConfirm);
+    const confirm = { kind: 'post', status: 'idle', errorCode: null, onConfirm, onCancel } as const;
+    const view = draw(withData(base, { confirmDelete: confirm }));
+    const dialog = screen.getByTestId('post.delete-dialog');
+    expect(dialog.getAttribute('role')).toBe('alertdialog');
+    expect(within(dialog).getByRole('heading', { name: 'Delete this post?' })).toBeTruthy();
+    expect(dialog.textContent).toContain('Its likes, comments and reposts go with it.');
+    const buttons = within(dialog).getAllByRole('button');
+    expect(buttons.map(nameOf)).toEqual(['Cancel', 'Delete']);
+    expect(document.activeElement).not.toBe(screen.getByTestId('post.delete-confirm'));
+    fireEvent.click(screen.getByTestId('post.delete-confirm'));
+    expect(onConfirm).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByTestId('post.delete-cancel'));
+    expect(onCancel).toHaveBeenCalledTimes(1);
+
+    // While it is sent the button is busy; a refusal is said inside the dialog.
+    view.rerender(
+      <Page vm={withData(base, { confirmDelete: { ...confirm, status: 'sending' } })} />,
+    );
+    expect(screen.getByTestId('post.delete-confirm').getAttribute('aria-busy')).toBe('true');
+    view.rerender(
+      <Page
+        vm={withData(base, {
+          confirmDelete: { ...confirm, status: 'error', errorCode: 'rate_limited' },
+        })}
+      />,
+    );
+    expect(screen.getByTestId('post.delete-error').textContent).not.toBe('');
+    // A comment is asked about in its own words.
+    view.rerender(<Page vm={withData(base, { confirmDelete: { ...confirm, kind: 'comment' } })} />);
+    const again = screen.getByTestId('post.delete-dialog');
+    expect(within(again).getByRole('heading', { name: 'Delete this comment?' })).toBeTruthy();
+    expect(again.textContent).toContain('Its replies go with it.');
+  });
+
+  it('the report sheet lists the fourteen reasons', () => {
+    draw(fixtures.postReportSheet);
+    const sheet = screen.getByTestId('safety.report-sheet');
+    expect(within(sheet).getAllByRole('radio')).toHaveLength(14);
+    draw(fixtures.postPhoto);
+    expect(screen.queryByTestId('safety.report-sheet')).toBeNull();
+  });
+
+  it('the block question names the account', () => {
+    draw(fixtures.postBlockDialog);
+    const dialog = screen.getByTestId('safety.block-dialog');
+    expect(dialog.textContent).toContain('@test_bell');
+  });
+
+  it('the share menu lists what the device can do', () => {
+    const onSelect = vi.fn();
+    const base = readyOf(fixtures.postShareMenu);
+    draw(withData(base, { shareMenu: { ...base.data.shareMenu, onSelect } }));
+    const menu = screen.getByTestId('safety.share-menu');
+    const items = within(menu).getAllByRole('menuitem');
+    expect(items).toHaveLength(2);
+    fireEvent.click(items[1] as HTMLElement);
+    expect(onSelect).toHaveBeenCalledWith('copyLink');
+    draw(fixtures.postPhoto);
+    expect(screen.queryByTestId('safety.share-menu')).toBeNull();
+  });
+
+  it('share asks the view-model to open the menu', () => {
+    const onShare = vi.fn();
+    draw(withEntry(fixtures.postPhoto, { onShare }));
+    fireEvent.click(screen.getByTestId('post.actions-share'));
+    expect(onShare).toHaveBeenCalledTimes(1);
+  });
+
+  it('opened over a page at expanded, the post is a dialog labelled by its title', () => {
+    const onClose = vi.fn();
+    draw(withData(fixtures.postDialog, { onClose }), EXPANDED);
+    const dialog = screen.getByRole('dialog', { name: 'Post' });
+    expect(dialog.getAttribute('data-testid')).toBe('post.dialog');
+    // The media, then the pane with the author, the caption, the comments, the row and the composer.
+    for (const id of [
+      'post.media',
+      'post.author',
+      'post.menu-button',
+      'post.caption',
+      'post.actions',
+      'post.comment-field',
+    ]) {
+      expect(dialog.contains(screen.getByTestId(id)), id).toBe(true);
+    }
+    expect(screen.getByTestId('post.author').textContent).toContain('Bell Fixture');
+    expect(screen.getByTestId('post.author').textContent).toContain('@test_bell');
+    expect(within(dialog).getAllByTestId('post.comment-row')).toHaveLength(4);
+    expect(screen.queryByTestId('post.card')).toBeNull();
+    fireEvent.click(screen.getByTestId('post.dialog-scrim'));
+    expect(onClose).toHaveBeenCalledTimes(1);
+
+    // The three-dot button opens the same menu as the card's.
+    fireEvent.click(screen.getByTestId('post.menu-button'));
+    expect(within(screen.getByTestId('post.menu')).getAllByRole('menuitem').map(nameOf)).toEqual([
+      'Share',
+      'Report',
+      'Block @test_bell',
+    ]);
+  });
+
+  it('in the medium shell a post opened over a page is still a page', () => {
+    draw(fixtures.postDialog, MEDIUM);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByTestId('post.card')).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 1, name: 'Post' })).toBeTruthy();
+  });
+
+  it('loaded by its address at expanded, the post is the two panes as a page', () => {
+    draw(fixtures.postPhoto, EXPANDED);
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.getByRole('heading', { level: 1, name: 'Post' })).toBeTruthy();
+    expect(screen.getByTestId('post.screen').contains(screen.getByTestId('post.author'))).toBe(
+      true,
+    );
+    expect(screen.queryByTestId('post.card')).toBeNull();
+  });
+
+  it('a question standing over the dialog does not close it', () => {
+    const onClose = vi.fn();
+    const base = withData(fixtures.postDialog, { onClose });
+    const view = draw(base, EXPANDED);
+    const block = readyOf(fixtures.postBlockDialog).data.block;
+    view.rerender(<Page vm={withData(base, { block })} />);
+    expect(screen.getByTestId('safety.block-dialog')).toBeTruthy();
+    expect(onClose).not.toHaveBeenCalled();
+    const confirmDelete = readyOf(fixtures.postDeleteConfirm).data.confirmDelete;
+    view.rerender(<Page vm={withData(base, { confirmDelete })} />);
+    expect(screen.getByTestId('post.delete-dialog')).toBeTruthy();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('the video plays in front and stops under anything that opens over it', () => {
+    // The player that is mounted last, and whether it plays; an unmounted one plays nothing.
+    const playing = (): boolean => {
+      const last = videoFake.calls
+        .filter((call) => call.op === 'mount' || call.op === 'update' || call.op === 'unmount')
+        .at(-1);
+      return last !== undefined && (last.op === 'mount' || last.op === 'update') && last.playing;
+    };
+    const view = draw(fixtures.postVideo);
+    expect(playing()).toBe(true);
+    const share = readyOf(fixtures.postShareMenu).data.shareMenu;
+    view.rerender(<Page vm={withData(fixtures.postVideo, { shareMenu: share })} />);
+    expect(playing()).toBe(false);
+    view.rerender(<Page vm={fixtures.postVideo} />);
+    expect(playing()).toBe(true);
+    // The screen's own menu stops it too.
+    fireEvent.click(screen.getByTestId('post.card-menu'));
+    expect(playing()).toBe(false);
+  });
+
+  it('each notice is said once, in a toast', () => {
+    const base = readyOf(fixtures.postPhoto);
+    // A notice that stands when the screen is first drawn was said before.
+    const view = draw(withData(base, { notice: { seq: 1, kind: 'tagRemoved', code: null } }));
+    expect(screen.queryByText('Your tag was removed.')).toBeNull();
+    view.rerender(
+      <Page vm={withData(base, { notice: { seq: 2, kind: 'tagRemoved', code: null } })} />,
+    );
+    expect(screen.getAllByText('Your tag was removed.')).toHaveLength(1);
+    view.rerender(
+      <Page vm={withData(base, { notice: { seq: 2, kind: 'tagRemoved', code: null } })} />,
+    );
+    expect(screen.getAllByText('Your tag was removed.')).toHaveLength(1);
+    view.rerender(
+      <Page vm={withData(base, { notice: { seq: 3, kind: 'error', code: 'rate_limited' } })} />,
+    );
+    expect(screen.queryByText('Your tag was removed.')).toBeNull();
+    expect(screen.getByTestId('toast').textContent).not.toBe('');
+  });
+
+  it('a post shown from the cache says it is offline', () => {
+    draw(fixtures.postStale);
+    expect(screen.getByTestId('post.card')).toBeTruthy();
+    expect(document.body.textContent).toMatch(/offline|No connection/iu);
+  });
+});

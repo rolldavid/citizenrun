@@ -385,7 +385,7 @@ export async function openBrowserPath(
     marker: ChallengeMarker,
   ): Promise<FetchResult> => {
     await closeCurrent();
-    await fetcher.reportChallenge(hostOf(url), status, entryOf(req, url));
+    await fetcher.reportChallenge(hostOf(url), status, entryOf(req, url), marker);
     return { kind: 'challenge', status, marker };
   };
 

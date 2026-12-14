@@ -1,0 +1,12 @@
+{
+  "url": "https://ocpf2.blob.core.windows.net/downloads/data2/ocpf-2026-reports.zip",
+  "fetchedAt": "2026-12-09T08:58:00.000Z",
+  "sha256": "02229fb189e8a60803d49c85573f59955c4afaf85edb3483989b490b82b19d08",
+  "contentType": "text/tab-separated-values",
+  "originalSha256": "da2247d0289e4293cb3945cd598557d4540e2cfaf9f4b43ffb618c807b3b5850",
+  "transformations": [
+    "The original is the member reports.txt of ocpf-2026-reports.zip (sha256 5af5450895804e5e...).",
+    "Kept the header and 16 report lines chosen for the cases, in file order; line ends rewritten from CRLF to LF.",
+    "Reimbursee and Vendor_Name overwritten with Fixture Contributor, Account_Name with Fixture Account, Check_Number with 0000 where set (5 cells)."
+  ]
+}

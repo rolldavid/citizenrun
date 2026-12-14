@@ -11,11 +11,16 @@ import { dcBoeAnc } from './dc-boe-anc/adapter.ts';
 import { dcBoeGeneral } from './dc-boe-general/adapter.ts';
 import { fecAdapter } from './fec/adapter.ts';
 import { fecF2Adapter } from './fec-f2/adapter.ts';
+import { idSos } from './id-sos/adapter.ts';
 import { laSos } from './la-sos/adapter.ts';
+import { mdSbeLocal } from './md-sbe-local/adapter.ts';
+import { mdSbeStatewide } from './md-sbe-statewide/adapter.ts';
+import { moSos } from './mo-sos/adapter.ts';
 import { mtSos } from './mt-sos/adapter.ts';
 import { ncSbe } from './nc-sbe/adapter.ts';
 import { neSos } from './ne-sos/adapter.ts';
 import { nhSos } from './nh-sos/adapter.ts';
+import { nmSos } from './nm-sos/adapter.ts';
 import { makeTableAdapter } from './table/adapter.ts';
 import { loadTableAdapterConfigs } from './table/config.ts';
 import type { TableAdapterConfig } from './table/config.ts';
@@ -37,11 +42,16 @@ export const FILING_ADAPTERS: readonly FilingAdapter[] = [
   dcBoeGeneral,
   fecAdapter,
   fecF2Adapter,
+  idSos,
   laSos,
+  mdSbeLocal,
+  mdSbeStatewide,
+  moSos,
   mtSos,
   ncSbe,
   neSos,
   nhSos,
+  nmSos,
   tnSos,
   txFinance,
   txSos,

@@ -14,6 +14,11 @@ export function updateProfile(body: {
   return attempt(() => updateMe(body));
 }
 
+// E-ME-02 with the tag policy alone (R-132)
+export function updateTagPolicy(tagPolicy: Me['tagPolicy']): Promise<Outcome<Me>> {
+  return attempt(() => updateMe({ tagPolicy }));
+}
+
 // E-ME-08
 export function changeHandle(handle: string): Promise<Outcome<Me>> {
   return attempt(() => setHandle({ handle }));

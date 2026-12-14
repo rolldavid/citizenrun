@@ -58,6 +58,7 @@ export type RegistryReadRefusal =
   | 'retry_later'
   | 'needs_browser'
   | 'local_only'
+  | 'terms_unread'
   | 'host_cap'
   | 'challenge'
   | 'not_modified'

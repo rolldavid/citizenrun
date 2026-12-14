@@ -3,7 +3,11 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { bucketKeys } from '../lib/bucket.ts';
-import { GroupsFileSchema, loadFundingFiles } from '../lib/data-files-funding.ts';
+import {
+  GroupsFileSchema,
+  PlatformsFileSchema,
+  loadFundingFiles,
+} from '../lib/data-files-funding.ts';
 import type { FundingFiles } from '../lib/data-files-funding.ts';
 import { loadSources } from '../lib/data-files.ts';
 import { makeFetcher, removeStateDirs, robotsAnswer } from '../lib/fetch/test-fakes.ts';
@@ -92,6 +96,7 @@ function entityInputs(over: Partial<EntityInputs> = {}): EntityInputs {
     groundedQuotes: new Map(),
     previousMajor: new Map(),
     ruleM: FUNDING.ruleM,
+    topicCommitteeIds: new Set(),
     now: FIXTURE_NOW,
     ...over,
   };
@@ -597,6 +602,39 @@ describe('buildEntities', () => {
     expect(build.missing).toEqual([]);
   });
 
+  it('a topic committee with no row gets a minimal entity', () => {
+    const without = buildEntities(entityInputs());
+    expect(entityOf(without, 'fec:C99000003')).toBeUndefined();
+    const build = buildEntities(entityInputs({ topicCommitteeIds: new Set(['C99000003']) }));
+    expect(entityOf(build, 'fec:C99000003')).toMatchObject({
+      entity_type: 'fec_committee',
+      fec_committee_id: 'C99000003',
+      name_as_filed: 'FIXTURE TRADE PAC',
+      fec_committee_type: 'Q',
+      fec_designation: 'U',
+      fec_org_type: 'T',
+      connected_org_name: 'FIXTURE TRADE ASSOCIATION',
+      connected_org_source: 'bulk_cm',
+      is_major: false,
+    });
+    expect(Object.keys(entityOf(build, 'fec:C99000003')?.field_meta ?? {}).sort()).toEqual([
+      'connected_org_name',
+      'fec_committee_type',
+      'fec_designation',
+      'fec_org_type',
+      'name_as_filed',
+    ]);
+    expect(build.names.map((n) => n.entity_key)).toContain('fec:C99000003');
+    expect(build.missing).toEqual([]);
+  });
+
+  it('a topic committee absent from cm gets none', () => {
+    const build = buildEntities(entityInputs({ topicCommitteeIds: new Set(['C99000077']) }));
+    expect(entityOf(build, 'fec:C99000077')).toBeUndefined();
+    expect(build.entities).toEqual([]);
+    expect(build.missing).toEqual([]);
+  });
+
   it('a committee with no committee-master row is reported missing, not invented', () => {
     const build = buildEntities(entityInputs({ rows: [rowFrom('C99000077')] }));
     expect(build.missing).toEqual(['fec:C99000077']);
@@ -810,5 +848,46 @@ describe('gatherEntityEvidence', () => {
     );
     expect(build.links).toEqual([]);
     expect(entityOf(build, 'fec:C99000003')?.group_key).toBe('group:fixture-trade');
+  });
+
+  it('a platforms.yaml committee that cm holds gets a minimal entity flagged is_platform with no row, and one absent from cm gets none', () => {
+    const build = buildEntities(
+      entityInputs({
+        rows: [],
+        platforms: PlatformsFileSchema.parse([
+          {
+            entity: 'fec:C99000001',
+            basis: 'recipient_count',
+            recipient_count: 1500,
+            cycle: 2026,
+            quote: null,
+            quote_url: null,
+            read_on: null,
+            saved_copy_sha256: null,
+            decided_on: '2026-11-20',
+          },
+          {
+            entity: 'fec:C99999999',
+            basis: 'recipient_count',
+            recipient_count: 1200,
+            cycle: 2026,
+            quote: null,
+            quote_url: null,
+            read_on: null,
+            saved_copy_sha256: null,
+            decided_on: '2026-11-20',
+          },
+        ]),
+      }),
+    );
+    expect(entityOf(build, 'fec:C99000001')).toMatchObject({
+      source_key: 'fec:C99000001',
+      fec_committee_id: 'C99000001',
+      is_platform: true,
+      platform_basis: 'recipient_count',
+      is_conduit: false,
+      is_major: false,
+    });
+    expect(entityOf(build, 'fec:C99999999')).toBeUndefined();
   });
 });

@@ -4,6 +4,7 @@ import type {
   PersonSummary,
   PublicDeclarationView,
   TFunction,
+  UserSummary,
 } from '@citizenrun/shared';
 import { FakeClock } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
@@ -346,5 +347,95 @@ describe('presentPersonRow', () => {
     expect(linked.tag).toEqual({ label: 'Not verified', variant: 'outline' });
     expect(linked.line).toBe("Says they're running, not verified");
     expect(linked.action).toBeNull();
+  });
+
+  // An invented account.
+  const AMES: UserSummary = {
+    id: '01890000-0000-7000-8000-000000000161',
+    handle: 'test_ames',
+    name: 'Ames Fixture',
+    avatar: {
+      kind: 'image',
+      key: 'avatars/fixture/test-ames.jpg',
+      url: 'https://media.example/avatars/fixture/test-ames.jpg',
+      width: 320,
+      height: 320,
+      blurhash: null,
+      thumb: null,
+      poster: null,
+      durationMs: null,
+    },
+    claimedPerson: null,
+    viewer: { following: false },
+  };
+
+  it('an account row shows the avatar, the name and the handle', () => {
+    expect(
+      presentPersonRow(
+        { kind: 'account', user: AMES, href: '/u/test_ames', testID: 'probe.account' },
+        t,
+        ctx,
+      ),
+    ).toEqual({
+      image: {
+        key: 'avatars/fixture/test-ames.jpg',
+        url: 'https://media.example/avatars/fixture/test-ames.jpg',
+      },
+      name: 'Ames Fixture',
+      handle: 'test_ames',
+      // An account has no line of its own, no tag and no action: the caller adds its button.
+      line: null,
+      tag: null,
+      action: null,
+      href: '/u/test_ames',
+      testID: 'probe.account',
+    });
+  });
+
+  it('an account row shows the handle when there is no name', () => {
+    const row = presentPersonRow(
+      {
+        kind: 'account',
+        user: { ...AMES, name: null, avatar: null },
+        // A blocked account's row is not a link.
+        href: null,
+        testID: 'probe.account',
+      },
+      t,
+      ctx,
+    );
+    // With no name the row's title is the handle alone, and no photo draws the initials.
+    expect(row.name).toBeNull();
+    expect(row.handle).toBe('test_ames');
+    expect(row.image).toBeNull();
+    expect(row.href).toBeNull();
+    expect(row.tag).toBeNull();
+  });
+
+  it('a claimed account carries the claimed tag', () => {
+    const claimed: UserSummary = {
+      ...AMES,
+      claimedPerson: { id: '01890000-0000-7000-8000-000000000142', slug: 'ames-fixture' },
+    };
+    const tagOf = (user: UserSummary, claimedStatus?: CandidacyView['status'] | null) =>
+      presentPersonRow(
+        {
+          kind: 'account',
+          user,
+          ...(claimedStatus === undefined ? {} : { claimedStatus }),
+          href: '/c/ames-fixture',
+          testID: 'probe.account',
+        },
+        t,
+        ctx,
+      ).tag;
+    // The status of the person the account owns, drawn as a candidate's row draws it.
+    expect(tagOf(claimed, 'filed')).toEqual({ label: 'Filed', variant: 'solid' });
+    expect(tagOf(claimed, 'withdrawn')).toEqual({ label: 'Withdrew', variant: 'outline' });
+    // A status nobody handed over is not made up.
+    expect(tagOf(claimed)).toBeNull();
+    expect(tagOf(claimed, null)).toBeNull();
+    // An account that owns no person carries no status, whatever is passed.
+    expect(tagOf(AMES, 'filed')).toBeNull();
   });
 });

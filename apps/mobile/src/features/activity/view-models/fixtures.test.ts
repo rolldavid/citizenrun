@@ -21,6 +21,9 @@ const READY = [
   activityFixtures.activityLoadingMore,
   activityFixtures.activityMoreFailed,
   activityFixtures.activityLongText,
+  activityFixtures.activitySocial,
+  activityFixtures.activityFollowBack,
+  activityFixtures.activityAccountNotices,
 ];
 
 describe('the activity fixtures', () => {
@@ -40,6 +43,9 @@ describe('the activity fixtures', () => {
         'activityLoadingMore',
         'activityMoreFailed',
         'activityLongText',
+        'activitySocial',
+        'activityFollowBack',
+        'activityAccountNotices',
       ].sort(),
     );
   });
@@ -61,8 +67,14 @@ describe('the activity fixtures', () => {
       const data = dataOf(fixture);
       const rows = [...data.pinned, ...data.days.flatMap((day) => day.rows)];
       for (const row of rows) {
-        expect(isShownInActivity(row.notification), row.notification.type).toBe(true);
-        expect(row.action).toBeNull();
+        const n = row.notification;
+        expect(isShownInActivity(n), n.type).toBe(true);
+        // Only a single new follower carries an action.
+        if (n.type === 'follow' && n.actorCount === 1) {
+          expect(row.action?.kind).toBe('follow');
+        } else {
+          expect(row.action).toBeNull();
+        }
       }
     }
   });
@@ -84,7 +96,11 @@ describe('the activity fixtures', () => {
       'public_declaration',
       'public_declaration',
       'account_notice',
+      'like',
     ]);
+    const grouped = mixed.days[0]?.rows[3]?.notification;
+    expect(grouped?.actors).toHaveLength(2);
+    expect(grouped?.actorCount).toBe(3);
     expect(mixed.days[1]?.rows.map((row) => row.notification.type)).toEqual([
       'deadline_reminder',
       'public_declaration',
@@ -118,5 +134,48 @@ describe('the activity fixtures', () => {
     );
     expect(titles).toEqual([120, 120]);
     expect(rows[0]?.notification.actors[0]?.handle).toHaveLength(30);
+  });
+
+  it('draws the social rows of each new state', () => {
+    const social = dataOf(activityFixtures.activitySocial);
+    const rows = social.days.flatMap((day) => day.rows);
+    expect(rows.map((row) => row.notification.type)).toEqual([
+      'like',
+      'comment',
+      'reply',
+      'tag',
+      'follow',
+      'like',
+      'follow',
+      'report_outcome',
+      'report_outcome',
+    ]);
+    expect(rows.filter((row) => row.action !== null)).toHaveLength(1);
+    const outcomes = rows.flatMap((row) =>
+      row.notification.type === 'report_outcome' ? [row.notification.outcome] : [],
+    );
+    expect(outcomes.sort()).toEqual(['actioned', 'dismissed']);
+    for (const row of rows) {
+      const n = row.notification;
+      if ('post' in n) expect(n.post.thumb).not.toBeNull();
+    }
+
+    const back = dataOf(activityFixtures.activityFollowBack).days.flatMap((day) => day.rows);
+    expect(back).toHaveLength(1);
+    expect(back[0]?.action).toMatchObject({ kind: 'follow', following: true });
+
+    const notices = dataOf(activityFixtures.activityAccountNotices).days.flatMap((day) => day.rows);
+    expect(
+      notices.map((row) =>
+        row.notification.type === 'account_notice' ? row.notification.notice : null,
+      ),
+    ).toEqual(['suspended', 'restored', 'content_removed', 'post_failed', 'profile_reset']);
+    expect(notices.map((row) => row.href)).toEqual([
+      '/settings',
+      '/settings',
+      '/activity',
+      '/activity',
+      '/profile',
+    ]);
   });
 });

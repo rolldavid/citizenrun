@@ -1,7 +1,7 @@
 // Invented fixture rows for the sample money builder's tests: state ZZ, committees of the
-// C99000xxx range, people Z0000nn. Nothing here is real data and nothing it writes is committed.
-// `writeSampleKindsWorld` writes a base `full/` folder to disk and a source `money` bundle, with
-// its pointer, to the given store.
+// C99000xxx range named FIXTURE, people Z0000nn. Nothing here is real data and nothing it writes
+// is committed. `writeSampleKindsWorld` writes a base `full/` folder to disk and a source `money`
+// bundle at the topic revision, with its topic queues and pointer, to the given store.
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
@@ -12,6 +12,7 @@ import {
   BUNDLE_SCHEMA_REVISION,
   BUNDLE_SCHEMA_VERSION,
   BundleManifestSchema,
+  ISSUE_IDS,
 } from '@citizenrun/shared';
 import type { BFiling, BOffice, BOfficeholder, BPerson, BundleManifest } from '@citizenrun/shared';
 import {
@@ -22,6 +23,7 @@ import {
   filerKey,
   financeLinkKey,
   moneyRowKey,
+  issueMoneyListKey,
   personCycleKey,
 } from '@citizenrun/shared/funding';
 import {
@@ -30,6 +32,7 @@ import {
   BEntityGroupSchema,
   BEntityLinkSchema,
   BFinanceFilerLinkSchema,
+  BIssueMoneyListSchema,
   BMoneyComparisonSchema,
   BMoneyFilerSchema,
   BMoneyFilingSchema,
@@ -38,10 +41,10 @@ import {
   BMoneyScopeSchema,
   KindManifestSchema,
   KindPointerSchema,
-  MONEY_FILES_R6,
+  MONEY_FILES_R7,
   MONEY_ROW_SCHEMAS,
 } from '@citizenrun/shared/kinds';
-import type { KindManifest } from '@citizenrun/shared/kinds';
+import type { KindManifest, MoneyFileNameR7 } from '@citizenrun/shared/kinds';
 import type { z } from 'zod';
 import { buildFilingRows } from '../../../filings/run.ts';
 import { bucketKeys } from '../../../lib/bucket.ts';
@@ -57,8 +60,11 @@ import {
   readerSelftestCheck,
   recomputeComparisons,
   smallGroupUrl,
+  topicReferencesCheck,
 } from '../../../money/gates.ts';
 import type { GateContext } from '../../../money/gates.ts';
+import { TopicQueueFileSchema } from '../../../money/topics.ts';
+import type { BIssueMoneyList, TopicQueueEntry, TopicQueueFile } from '../../../money/topics.ts';
 import type {
   BDonorEntity,
   BDonorEntityName,
@@ -722,9 +728,13 @@ export function worldSourceRows(): MoneyRows {
     is_conduit: true,
     conduit_basis: ['recipient_15e'],
   });
-  const action = fixtureCommittee(WORLD.action);
-  const candidatePac = fixtureCommittee(WORLD.candidatePac);
-  const spender = fixtureCommittee(WORLD.spender, { fec_committee_type: 'O' });
+  const action = fixtureCommittee(WORLD.action, { name_as_filed: ISRAEL_POLICY_PAC });
+  const candidatePac = fixtureCommittee(WORLD.candidatePac, { name_as_filed: IDENTITY_PAC });
+  const spender = fixtureCommittee(WORLD.spender, {
+    fec_committee_type: 'O',
+    fec_org_type: 'L',
+    name_as_filed: LABOUR_PAC,
+  });
   const farFunder = fixtureCommittee(WORLD.farFunder);
   const org = fixtureOrganisation('fixture-org', { group_key: WORLD.group });
   const entities = [conduit, action, candidatePac, spender, farFunder, org];
@@ -778,12 +788,115 @@ export function worldSourceRows(): MoneyRows {
     }),
   );
   rows.money_comparisons = recomputeComparisons(rows, worldSourceHolders(), FIXTURE_SOURCE_CREATED);
+  rows.issue_money_lists = ISSUE_IDS.map((issueId) =>
+    fixtureIssueList(issueId, { queued_count: worldQueue(issueId).counts.queued }),
+  );
   return rows;
 }
 
-/** The source bundle's checks, as the writer records them: gates 1 to 14, the reader self-test and personal_data. */
+// ---------------------------------------------------------------------------------------------
+// The topic tables and queues of the source run
+
+/** The world's committee queued on ISRAEL in its own name. */
+export const ISRAEL_POLICY_PAC = 'FIXTURE ISRAEL POLICY PAC';
+/** The world's committee whose name is an identity name. */
+export const IDENTITY_PAC = 'FIXTURE ISRAELI ISRAEL PAC';
+/** The world's labour organisation, queued by its registration. */
+export const LABOUR_PAC = 'FIXTURE WORKERS FUND';
+export const TOPIC_ISSUE = 'defund-israel';
+export const REGISTRATION_ISSUE = 'wages-workers';
+
+/** An issue's draft list as the source run writes it: unapproved, its queue open, its aggregate the national one. */
+export function fixtureIssueList(
+  issueId: string,
+  extra: Partial<BIssueMoneyList> = {},
+): BIssueMoneyList {
+  return BIssueMoneyListSchema.parse({
+    source_key: issueMoneyListKey(issueId),
+    issue_id: issueId,
+    subject: `Fixture subject of ${issueId}`,
+    scan_terms: issueId === TOPIC_ISSUE ? ['FIXTURE TERM', 'ISRAEL'] : ['FIXTURE TERM'],
+    exclusions: [],
+    queued_count: 0,
+    listed_count: 0,
+    rejected_count: 1,
+    equal_treatment: { committees_listed: 7, people_named: { none: 40 }, as_of: '2026-12-01' },
+    approved_on: null,
+    rubric_version: '2026.1',
+    checked_at: CHECKED,
+    ...extra,
+  });
+}
+
+/** One queue entry of a committee of the world, `extra` replacing any field. */
+export function fixtureQueueEntry(
+  committeeId: string,
+  name: string,
+  extra: Partial<TopicQueueEntry> = {},
+): TopicQueueEntry {
+  return {
+    entity_key: entityKey({ kind: 'fec', committeeId }),
+    fec_id: committeeId,
+    name_as_filed: name,
+    connected_org_name: null,
+    connected_org_source: null,
+    fec_committee_type: 'Q',
+    fec_designation: 'U',
+    fec_org_type: null,
+    fec_page_url: `https://www.fec.gov/data/committee/${committeeId}/`,
+    matches: [{ term: 'ISRAEL', in: 'name' }],
+    labour_registration: false,
+    identity_name: false,
+    method: 'term_scan',
+    reason: 'new_hit',
+    detail: null,
+    since: '2026-12-01',
+    ...extra,
+  };
+}
+
+/** The source run's queue of one issue: on the topic issue the ISRAEL committee and the identity name, on the wages issue the registration. */
+export function worldQueue(issueId: string): TopicQueueFile {
+  const entries: TopicQueueEntry[] =
+    issueId === TOPIC_ISSUE
+      ? [
+          fixtureQueueEntry(WORLD.action, ISRAEL_POLICY_PAC),
+          fixtureQueueEntry(WORLD.candidatePac, IDENTITY_PAC, { identity_name: true }),
+        ]
+      : issueId === REGISTRATION_ISSUE
+        ? [
+            fixtureQueueEntry(WORLD.spender, LABOUR_PAC, {
+              fec_committee_type: 'O',
+              fec_org_type: 'L',
+              matches: [],
+              labour_registration: true,
+              method: 'registration_queue',
+            }),
+          ]
+        : [];
+  return TopicQueueFileSchema.parse({
+    issue_id: issueId,
+    built_at: CHECKED,
+    counts: { queued: entries.length, listed: 0, rejected: 1 },
+    entries,
+  });
+}
+
+/** Every issue's queue of the source run. */
+export function worldQueues(): TopicQueueFile[] {
+  return ISSUE_IDS.map(worldQueue);
+}
+
+/** The source bundle's checks, as the writer records them: the topic checks, gates 1 to 14, the reader self-test and personal_data. */
 export function sourceChecks(rows: MoneyRows): KindManifest['checks'] {
   return [
+    { name: 'topic_lines_queue_open', passed: true, detail: 'not live' },
+    topicReferencesCheck(
+      rows.entity_topic_links,
+      new Set(rows.donor_entities.map((entity) => entity.source_key)),
+      rows.issue_money_lists,
+      ISSUE_IDS,
+    ),
     ...checkMoneyGates(rows, {
       currentOfficeholders: worldSourceHolders(),
       previous: null,
@@ -794,14 +907,30 @@ export function sourceChecks(rows: MoneyRows): KindManifest['checks'] {
   ];
 }
 
-/** Writes `rows` as the published `money` bundle FIXTURE_SOURCE_VERSION with its pointer; returns its manifest. */
+/**
+ * Writes `rows` as the published `money` bundle FIXTURE_SOURCE_VERSION with its topic queues and
+ * pointer; returns its manifest. `revision` and `files` make an older source; `queues` replaces
+ * the queue files written.
+ */
 export async function publishMoneySource(
   store: DataBucket,
   rows: MoneyRows,
+  opts: {
+    revision?: number;
+    files?: readonly MoneyFileNameR7[];
+    queues?: readonly TopicQueueFile[];
+  } = {},
 ): Promise<KindManifest> {
   const version = FIXTURE_SOURCE_VERSION;
   const files: KindManifest['files'] = [];
-  for (const name of MONEY_FILES_R6) {
+  for (const queue of opts.queues ?? worldQueues()) {
+    await store.putBytes(
+      bucketKeys.fundingReportKey(version, `queues/topics/${queue.issue_id}.json`),
+      Buffer.from(`${JSON.stringify(queue, null, 2)}\n`, 'utf8'),
+      'application/json',
+    );
+  }
+  for (const name of opts.files ?? MONEY_FILES_R7) {
     const bytes = serialiseRows(rows[name] as unknown[], MONEY_ROW_SCHEMAS[name]);
     const path = `${name}.ndjson.gz`;
     await store.putBytes(bucketKeys.bundleFile(version, path), bytes, 'application/gzip');
@@ -824,7 +953,7 @@ export async function publishMoneySource(
     kind: 'money',
     version,
     schema_version: BUNDLE_SCHEMA_VERSION,
-    schema_revision: BUNDLE_SCHEMA_REVISION,
+    schema_revision: opts.revision ?? BUNDLE_SCHEMA_REVISION,
     created_at: FIXTURE_SOURCE_CREATED,
     git_sha: '2'.repeat(40),
     scopes: ['federal'],
@@ -861,10 +990,13 @@ export async function publishMoneySource(
   return manifest;
 }
 
-async function writeBaseFolder(outDir: string): Promise<void> {
+/** Writes `base` (the world's when absent) as the base sample's `full/` folder of `outDir`. */
+export async function writeBaseFolder(
+  outDir: string,
+  base: ReturnType<typeof worldBaseRows> = worldBaseRows(),
+): Promise<void> {
   const dir = join(outDir, 'full');
   await mkdir(dir, { recursive: true });
-  const base = worldBaseRows();
   const schemas = {
     offices: BOfficeSchema,
     people: BPersonSchema,

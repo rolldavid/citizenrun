@@ -45,6 +45,8 @@ export type FetchResult =
        * minutes before (D-945).
        * `needs_browser`: a `browser` URL asked for by a process that has no browser (D-1005).
        * `local_only`: a `browser-local` or `manual` URL asked for outside `collect-local`.
+       * `terms_unread`: a URL whose register row is `browser` and records no terms reading yet;
+       * no request is made until the reading is recorded (ruling R2).
        * `host_cap`: the browser path's page loads per host per run are spent.
        */
       readonly reason:
@@ -56,6 +58,7 @@ export type FetchResult =
         | 'retry_later'
         | 'needs_browser'
         | 'local_only'
+        | 'terms_unread'
         | 'host_cap';
     }
   | {

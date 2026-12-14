@@ -11,6 +11,7 @@ import { loadStageRows } from '../stages/shared/stage-io.ts';
 import { readTemplateOutput } from '../templates/output.ts';
 import type { TemplateOutput } from '../templates/output.ts';
 import { readPageIndex } from './page-index.ts';
+import { appendAll } from '../lib/arrays.ts';
 
 export type CrawlInputs = {
   readonly state: string;
@@ -35,7 +36,7 @@ async function rowsOf<T>(
 ): Promise<T[]> {
   const out: T[] = [];
   for (const stage of stages) {
-    out.push(...((await loadStageRows(ctx, stage, state, name, schema)) ?? []));
+    appendAll(out, (await loadStageRows(ctx, stage, state, name, schema)) ?? []);
   }
   return out;
 }

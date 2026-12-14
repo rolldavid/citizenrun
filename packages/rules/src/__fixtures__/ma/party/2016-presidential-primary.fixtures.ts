@@ -1,7 +1,7 @@
 // The ward and town committees at the March 1, 2016 presidential primary, from the Secretary of
 // the Commonwealth's 2016 calendar for ward and town committees.
 import type { RulesFixture } from '../../../types.ts';
-import { CALENDAR_2016, WARD_TOWN_COMMITTEE_MEMBER } from './offices.ts';
+import { WARD_TOWN_COMMITTEE_MEMBER } from './offices.ts';
 
 const PRIMARY = 'PRESIDENTIAL PRIMARY Tuesday, March 1, 2016';
 const REGISTRARS =
@@ -11,7 +11,13 @@ const SECRETARY =
 
 export const fixture: RulesFixture = {
   state: 'MA',
-  source: CALENDAR_2016,
+  source: {
+    title:
+      'Secretary of the Commonwealth, Election 2016 Ward and Town Committees (updated 5/1/15), as the Town of East Longmeadow publishes it',
+    url: 'https://www.eastlongmeadowma.gov/DocumentCenter/View/2576',
+    retrievedOn: '2026-12-07',
+    sha256: 'bc2a6ad3524eea33bd99df4fd43476f82c97f550500dc0ce62149d62fb7f93e2',
+  },
   contests: [
     {
       id: 'ma-2016-ward-town-committee-contests',

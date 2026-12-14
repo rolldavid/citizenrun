@@ -21,6 +21,7 @@ import type { FundingFiles } from './data-files-funding.ts';
 import { NdjsonLineError, readNdjsonGz } from './ndjson.ts';
 import { repoRoot } from './paths.ts';
 import type { RunContext } from './runner.ts';
+import { appendAll } from './arrays.ts';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** Raw snapshots and unreferenced cache objects are kept 400 days (D-327). */
@@ -536,7 +537,7 @@ export async function housekeeping(
   for (const byEdition of editions.values()) {
     const names = [...byEdition.keys()].sort(byteOrder);
     for (const edition of names.slice(0, Math.max(0, names.length - KEEP_EDITIONS))) {
-      datasets.push(...(byEdition.get(edition) ?? []));
+      appendAll(datasets, byEdition.get(edition) ?? []);
     }
   }
 
@@ -684,7 +685,7 @@ export async function housekeeping(
     if (keys.some((key) => !key.startsWith(prefix) || key === bucketKeys.opsLatest())) {
       throw new HousekeepingGuardError();
     }
-    doomed.push(...keys);
+    appendAll(doomed, keys);
   }
   await bucket.delete(doomed);
   if (pageObjects.length > 0 || Object.keys(previous).length > 0) {

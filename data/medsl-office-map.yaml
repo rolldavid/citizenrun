@@ -52,8 +52,12 @@
 - { state: KS, office: STATE SENATE, office_type_id: state-senate }
 - { state: KY, office: STATE HOUSE, office_type_id: state-house }
 - { state: KY, office: STATE SENATE, office_type_id: state-senate }
+- { state: MA, office: ATTORNEY GENERAL, office_type_id: attorney-general }
+- { state: MA, office: GOVERNOR, office_type_id: governor }
+- { state: MA, office: SECRETARY OF STATE, office_type_id: secretary-of-state }
 - { state: MA, office: STATE HOUSE, office_type_id: state-house }
 - { state: MA, office: STATE SENATE, office_type_id: state-senate }
+- { state: MD, office: JUDGE OF THE CIRCUIT COURT, office_type_id: trial-judge }
 - { state: ME, office: GOVERNOR, office_type_id: governor }
 - { state: ME, office: STATE HOUSE, office_type_id: state-house }
 - { state: ME, office: STATE SENATE, office_type_id: state-senate }
@@ -68,8 +72,12 @@
 - { state: MN, office: STATE AUDITOR, office_type_id: statewide-executive-other }
 - { state: MN, office: STATE HOUSE, office_type_id: state-house }
 - { state: MN, office: STATE SENATE, office_type_id: state-senate }
+- { state: MO, office: CIRCUIT JUDGE, office_type_id: trial-judge }
+- { state: MO, office: STATE AUDITOR, office_type_id: statewide-executive-other }
 - { state: MO, office: STATE HOUSE, office_type_id: state-house }
 - { state: MO, office: STATE SENATE, office_type_id: state-senate }
+- { state: MO, office: US HOUSE, office_type_id: us-house }
+- { state: MO, office: US SENATE, office_type_id: us-senate }
 - { state: MT, office: ATTORNEY GENERAL, office_type_id: attorney-general }
 - { state: MT, office: CLERK OF THE SUPREME COURT, office_type_id: statewide-executive-other }
 - { state: MT, office: DISTRICT COURT JUDGE, office_type_id: trial-judge }
@@ -109,10 +117,29 @@
 - { state: NH, office: STATE SENATE, office_type_id: state-senate }
 - { state: NJ, office: STATE HOUSE, office_type_id: state-house }
 - { state: NJ, office: STATE SENATE, office_type_id: state-senate }
+- { state: NM, office: ATTORNEY GENERAL, office_type_id: attorney-general }
+- { state: NM, office: COMMISSIONER OF PUBLIC LANDS, office_type_id: oil-gas-land-commission }
+- { state: NM, office: COUNTY CLERK, office_type_id: county-clerk }
+- { state: NM, office: DISTRICT COURT JUDGE, office_type_id: trial-judge }
+- { state: NM, office: GOVERNOR, office_type_id: governor }
+- { state: NM, office: JUDGE OF THE METROPOLITAN COURT, office_type_id: trial-judge }
+- { state: NM, office: JUSTICE OF THE SUPREME COURT, office_type_id: state-appellate-judge }
+- { state: NM, office: MAGISTRATE JUDGE, office_type_id: trial-judge }
+- { state: NM, office: MUNICIPAL JUDGE, office_type_id: trial-judge }
+- { state: NM, office: PROBATE JUDGE, office_type_id: trial-judge }
+- { state: NM, office: PUBLIC EDUCATION COMMISSIONER, office_type_id: state-education-board }
+- { state: NM, office: SECRETARY OF STATE, office_type_id: secretary-of-state }
+- { state: NM, office: STATE AUDITOR, office_type_id: statewide-executive-other }
 - { state: NM, office: STATE HOUSE, office_type_id: state-house }
 - { state: NM, office: STATE SENATE, office_type_id: state-senate }
+- { state: NM, office: STATE TREASURER, office_type_id: state-treasurer }
+- { state: NM, office: US HOUSE, office_type_id: us-house }
+- { state: NM, office: US SENATE, office_type_id: us-senate }
 - { state: NV, office: STATE HOUSE, office_type_id: state-house }
 - { state: NV, office: STATE SENATE, office_type_id: state-senate }
+- { state: NY, office: ATTORNEY GENERAL, office_type_id: attorney-general }
+- { state: NY, office: COMPTROLLER, office_type_id: state-treasurer }
+- { state: NY, office: GOVERNOR, office_type_id: governor }
 - { state: NY, office: STATE HOUSE, office_type_id: state-house }
 - { state: NY, office: STATE SENATE, office_type_id: state-senate }
 - { state: OH, office: ATTORNEY GENERAL, office_type_id: attorney-general }

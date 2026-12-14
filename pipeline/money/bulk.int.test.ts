@@ -26,6 +26,8 @@ import {
 } from './bulk.ts';
 import type { MoneyBulkOptions, MoneyBulkRunReport } from './bulk.ts';
 import { readStageRows } from './inputs.ts';
+import { LobbyistBundleRowSchema } from '../sources/fec/lobbyist-bundle.ts';
+import type { LobbyistBundleColumns } from '../sources/fec/lobbyist-bundle.ts';
 import { FilingLogEntrySchema, StatusCacheSchema } from './types.ts';
 import type { StatusCache } from './types.ts';
 
@@ -149,6 +151,7 @@ async function standardFec(): Promise<FakeFec> {
   fec.set(`${BULK}/2026/ElectioneeringComm_2026.csv`, await fixtureText('ec-26.csv'));
   fec.set(`${BULK}/data.fec.gov/leadership2026.csv`, await fixtureText('leadership-26.csv'));
   fec.set(`${BULK}/data.fec.gov/lobbyist.csv`, await fixtureText('lobbyist.csv'));
+  fec.set(`${BULK}/data.fec.gov/lobbyist_bundle.csv`, await fixtureText('zz-lobbyist-bundle.csv'));
   return fec;
 }
 
@@ -245,6 +248,7 @@ describe('money-bulk', () => {
         'fec_ie_2026',
         'fec_leadership_2026',
         'fec_lobbyist',
+        'fec_lobbyist_bundle',
         'fec_oth_2026',
         'fec_pas2_2026',
         'fec_webk_2026',
@@ -408,8 +412,8 @@ describe('money-bulk', () => {
     const { bucket } = await getTestBucket('data');
     const run = await context(bucket, await standardFec(), 'run-1');
     await runMoneyBulk(run.ctx, ALL_2026);
-    expect(run.downloads).toHaveLength(14);
-    expect(run.downloads.map((req) => req.maxBytes)).toEqual(Array(14).fill(BULK_MAX_BYTES));
+    expect(run.downloads).toHaveLength(15);
+    expect(run.downloads.map((req) => req.maxBytes)).toEqual(Array(15).fill(BULK_MAX_BYTES));
     expect(BULK_MAX_BYTES).toBeGreaterThan(210_000_000);
     expect(run.downloads.every((req) => req.class === 'dataset')).toBe(true);
     expect(run.downloads.some((req) => /api_key|FEC_API_KEY/i.test(req.url))).toBe(false);
@@ -530,5 +534,101 @@ describe('money-bulk', () => {
     }
     const logged = JSON.stringify(run.events());
     expect(logged).not.toContain('FIXTUREMARKER');
+  });
+
+  describe('fec-lobbyist-bundle', () => {
+    const URL_BUNDLE = `${BULK}/data.fec.gov/lobbyist_bundle.csv`;
+    /** The columns the made-up file is read with. */
+    const TEST_COLUMNS: LobbyistBundleColumns = {
+      committeeId: 'Committee_Id',
+      reportType: 'Report_Type',
+      coverageFrom: 'Coverage_Start_Date',
+      coverageThrough: 'Coverage_End_Date',
+      periodAmount: 'Quarterly_Contribution',
+      semiAnnualAmount: 'Semi_Annual_Contribution',
+      link: 'Link_Image',
+      dateFormat: 'DD-MON-YY',
+    };
+    const ONLY_BUNDLE: MoneyBulkOptions = {
+      datasets: ['fec-lobbyist-bundle'],
+      cycle: null,
+      lobbyistBundleColumns: TEST_COLUMNS,
+    };
+
+    it('fec-lobbyist-bundle is fetched once with a conditional request, parsed to fec-lobbyist-bundle.ndjson.gz and listed in the datasets block; a 304 keeps its previous parse', async () => {
+      const { bucket } = await getTestBucket('data');
+      const fec = await standardFec();
+      const first = await context(bucket, fec, 'run-1');
+      const result = await runMoneyBulk(first.ctx, ONLY_BUNDLE);
+      expect(moneyBulkExitCode(result)).toBe(0);
+      expect(first.downloads.map((req) => req.url)).toEqual([URL_BUNDLE]);
+      const before = await meta(bucket);
+      expect(before.files.map((file) => file.name).sort()).toEqual(
+        ['fec_lobbyist_bundle', RUN_REPORT_FILE].sort(),
+      );
+      expect(before.datasets['fec-lobbyist-bundle']).toEqual({
+        edition: '20261129T080000Z',
+        downloaded_on: '2026-12-04',
+        source_url: URL_BUNDLE,
+      });
+      const rows = [];
+      for await (const row of readStageRows(
+        first.ctx,
+        MONEY_BULK_STAGE,
+        MONEY_BULK_SCOPE,
+        'fec_lobbyist_bundle',
+        LobbyistBundleRowSchema,
+      )) {
+        rows.push(row);
+      }
+      expect(rows.map((row) => [row.committeeId, row.fileNumber, row.periodCents])).toEqual([
+        ['C99999101', 1_000_009, 2_000_000],
+        ['C99999101', null, 17_000_050],
+        ['C99999102', 1_000_013, 4_500_000],
+      ]);
+      expect(
+        await bucket.head(
+          bucketKeys.dataset('fec-lobbyist-bundle', '20261129T080000Z', 'lobbyist_bundle.csv'),
+        ),
+      ).not.toBeNull();
+      const firstReport = await report(first.ctx);
+      expect(firstReport.rows['fec-lobbyist-bundle']).toBe(3);
+      expect(firstReport.datasets_skipped).toEqual({});
+      expect(result.checks).toContainEqual({
+        name: 'bulk_shrink:fec-lobbyist-bundle:all',
+        passed: true,
+        detail: '3 rows after 0',
+      });
+
+      const second = await context(bucket, fec, 'run-2', '2026-12-11T12:00:00.000Z');
+      await runMoneyBulk(second.ctx, ONLY_BUNDLE);
+      expect(second.downloads).toHaveLength(1);
+      expect(second.downloads[0]?.conditional?.etag).toBe('"v1"');
+      const after = await meta(bucket);
+      expect(shaOf(after, 'fec_lobbyist_bundle')).toBe(shaOf(before, 'fec_lobbyist_bundle'));
+      expect((await report(second.ctx)).not_modified).toContain('fec-lobbyist-bundle');
+      expect(after.datasets['fec-lobbyist-bundle']).toEqual(before.datasets['fec-lobbyist-bundle']);
+    });
+
+    it('with lobbyistBundleColumns null no request is made for fec-lobbyist-bundle, no parse is written and datasets_skipped names it columns_unrecorded', async () => {
+      const { bucket } = await getTestBucket('data');
+      const fec = await standardFec();
+      const run = await context(bucket, fec, 'run-1');
+      const result = await runMoneyBulk(run.ctx, {
+        datasets: ['fec-lobbyist', 'fec-lobbyist-bundle'],
+        cycle: null,
+        lobbyistBundleColumns: null,
+      });
+      expect(moneyBulkExitCode(result)).toBe(0);
+      expect(run.pages().some((url) => url.includes('lobbyist_bundle'))).toBe(false);
+      expect(run.downloads.map((req) => req.url)).toEqual([`${BULK}/data.fec.gov/lobbyist.csv`]);
+      const stageMeta = await meta(bucket);
+      expect(stageMeta.files.map((file) => file.name)).not.toContain('fec_lobbyist_bundle');
+      expect(stageMeta.datasets['fec-lobbyist-bundle']).toBeUndefined();
+      expect(stageMeta.datasets['fec-lobbyist']).toBeDefined();
+      const runReport = await report(run.ctx);
+      expect(runReport.datasets_skipped).toEqual({ 'fec-lobbyist-bundle': 'columns_unrecorded' });
+      expect(runReport.failures).toEqual([]);
+    });
   });
 });

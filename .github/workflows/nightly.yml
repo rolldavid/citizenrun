@@ -225,6 +225,12 @@ jobs:
             while IFS= read -r fact; do
               args+=(-e "\$fact")
             done < <(jq -r 'to_entries[] | "\(.key)=\(.value | if type == "string" then . else tojson end)"' "\$facts")
+            # The seeded Durham point as the two numbers a flow's setLocation takes (durhamPointArgs).
+            lat=\$(jq -r '(.durhamPoint | objects | .lat | numbers) // empty' "\$facts")
+            lng=\$(jq -r '(.durhamPoint | objects | .lng | numbers) // empty' "\$facts")
+            if [ -n "\$lat" ] && [ -n "\$lng" ]; then
+              args+=(-e "DURHAM_LAT=\$lat" -e "DURHAM_LNG=\$lng")
+            fi
           fi
           adb install -r apps/mobile/android/app/build/outputs/apk/release/app-release.apk
           maestro test apps/mobile/.maestro "\${args[@]}"

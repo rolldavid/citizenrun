@@ -120,7 +120,8 @@ function retireWithChanges(
     | 'elections'
     | 'people'
     | 'finance_report_deadlines'
-    | 'campaign_links',
+    | 'campaign_links'
+    | 'legislative_committees',
   extra: SQL = sql``,
   suppressed: SQL = sql`false`,
 ): SQL {
@@ -494,7 +495,7 @@ async function personTargetsStep(tx: Tx, bound: Bound): Promise<void> {
         union
         select p.source_key, p.id
         from staging.bundle_rows s join people p on p.source_key = s.data ->> 'person_key'
-        where s.bundle_id = ${b} and s.file in ('person_aliases', 'officeholders')
+        where s.bundle_id = ${b} and s.file in ('person_aliases', 'officeholders', 'committee_memberships')
           and not exists (select 1 from staging.bundle_rows sp
                           where sp.bundle_id = ${b} and sp.file = 'people' and sp.source_key = p.source_key)
         union
@@ -833,6 +834,78 @@ async function campaignLinksStep(tx: Tx, bound: Bound): Promise<number> {
   return pending?.n ?? 0;
 }
 
+async function legislativeCommitteesStep(tx: Tx, bound: Bound): Promise<void> {
+  const { b } = bound;
+  // index: bundle_rows_key; legislative_committees_source_key_key
+  const source = sql`select s.id, ${stagedColumns('legislative_committees', {
+    parent_committee_id: sql`coalesce(p.id, lp.id)`,
+  })}
+    from staging.bundle_rows s
+    left join staging.bundle_rows p on p.bundle_id = ${b} and p.file = 'legislative_committees'
+                                   and p.source_key = s.data ->> 'parent_key'
+    left join legislative_committees lp on lp.source_key = s.data ->> 'parent_key'
+    where s.bundle_id = ${b} and s.file = 'legislative_committees'`;
+  await run(
+    tx,
+    upsertWithChanges(bound, {
+      table: 'legislative_committees',
+      source,
+      columns: ['id', ...loaderColumnNames('legislative_committees')],
+    }),
+  );
+  await run(tx, retireWithChanges(bound, 'legislative_committees'));
+}
+
+async function committeeMembershipsStep(tx: Tx, bound: Bound): Promise<void> {
+  const { b } = bound;
+  // index: bundle_rows_key; legislative_committees_source_key_key; load_person_targets_pkey
+  const source = sql`select distinct on (lc.id, tg.target_id) ${stagedColumns(
+    'committee_memberships',
+    {
+      committee_id: sql`lc.id`,
+      person_id: sql`tg.target_id`,
+    },
+  )}
+    from staging.bundle_rows s
+    join legislative_committees lc on lc.source_key = s.data ->> 'committee_key'
+    join load_person_targets tg on tg.person_key = s.data ->> 'person_key'
+    where s.bundle_id = ${b} and s.file = 'committee_memberships'
+    order by lc.id, tg.target_id, s.line`;
+  await run(
+    tx,
+    upsertWithChanges(bound, {
+      table: 'committee_memberships',
+      source,
+      columns: loaderColumnNames('committee_memberships'),
+    }),
+  );
+  // index: committee_memberships_pkey
+  await run(
+    tx,
+    recordDeleted(
+      bound,
+      'committee_memberships',
+      'm',
+      sql`delete from committee_memberships m using par
+          where m.committee_id = par.id
+            and not exists (select 1 from staged
+                            where staged.committee_id = m.committee_id and staged.person_id = m.person_id)`,
+      sql`par as (
+            select s.id from staging.bundle_rows s where s.bundle_id = ${b} and s.file = 'legislative_committees'
+            union select (c.row_key ->> 'id')::uuid from bundle_changes c
+                  where c.bundle_id = ${b} and c.table_name = 'legislative_committees' and c.op = 'retire'
+            union select lc.id from staging.bundle_rows s
+                  join legislative_committees lc on lc.source_key = s.data ->> 'committee_key'
+                  where s.bundle_id = ${b} and s.file = 'committee_memberships'),
+        staged as (select lc.id as committee_id, tg.target_id as person_id
+                   from staging.bundle_rows s
+                   join legislative_committees lc on lc.source_key = s.data ->> 'committee_key'
+                   join load_person_targets tg on tg.person_key = s.data ->> 'person_key'
+                   where s.bundle_id = ${b} and s.file = 'committee_memberships'),`,
+    ),
+  );
+}
+
 async function officeSearchStep(tx: Tx, bound: Bound): Promise<void> {
   const { b, now } = bound;
   // index: bundle_changes_bundle; offices_jurisdiction; offices_district
@@ -936,7 +1009,13 @@ export async function applyUpsert(tx: Tx, ctx: UpsertContext): Promise<UpsertOut
   if (has('results')) {
     await resultsStep(tx, bound);
   }
-  if (has('people') || has('person_aliases') || has('officeholders') || has('campaign_links')) {
+  if (
+    has('people') ||
+    has('person_aliases') ||
+    has('officeholders') ||
+    has('campaign_links') ||
+    has('committee_memberships')
+  ) {
     await personTargetsStep(tx, bound);
   }
   if (has('people')) {
@@ -961,6 +1040,12 @@ export async function applyUpsert(tx: Tx, ctx: UpsertContext): Promise<UpsertOut
     await financeReportDeadlinesStep(tx, bound);
   }
   const pendingLinks = has('campaign_links') ? await campaignLinksStep(tx, bound) : null;
+  if (has('legislative_committees')) {
+    await legislativeCommitteesStep(tx, bound);
+  }
+  if (has('committee_memberships')) {
+    await committeeMembershipsStep(tx, bound);
+  }
   // Results and phrases never feed offices.search (D-292).
   await officeSearchStep(tx, bound);
   await staleDistrictsStep(tx, bound);

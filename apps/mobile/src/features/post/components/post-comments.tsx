@@ -1,0 +1,211 @@
+import { LIMITS, formatNumber } from '@citizenrun/shared';
+import { useRef, useState } from 'react';
+import type { JSX } from 'react';
+import { View } from 'react-native';
+import type { HostInstance, ViewStyle } from 'react-native';
+
+import type { CommentEntry, PostData } from '@/features/post/view-models/post.types';
+import { Avatar } from '@/ui/components/avatar';
+import { CommentRow } from '@/ui/components/comment-row';
+import { LazyComposer } from '@/ui/components/lazy-media-input';
+import { Link } from '@/ui/components/link';
+import { ListRow } from '@/ui/components/list-row';
+import { Notice } from '@/ui/components/notice';
+import { OfficeTile } from '@/ui/components/office-tile';
+import { SectionHeader } from '@/ui/components/section-header';
+import { Text } from '@/ui/components/text';
+import { useTheme } from '@/ui/theme';
+import { rule, space } from '@/ui/tokens';
+
+import type { MenuAnchor } from './post-menus';
+import { presentComment } from './present-comment';
+import type { CommentItem } from './present-comment';
+import { errorSentence, usePostT, usePresentContext } from './use-post-t';
+
+const NONE: ViewStyle = { paddingVertical: space.x2 };
+const SIGN_IN: ViewStyle = { paddingVertical: space.x3, borderTopWidth: rule.hairline };
+const ERROR: ViewStyle = { paddingBottom: space.x2 };
+
+/** Nothing is typed in a composer that is closed. */
+function nothing(): void {
+  // Comments are closed.
+}
+
+type CommentListRowProps = {
+  item: CommentItem;
+  data: PostData;
+  onOpenMenu: (entry: CommentEntry, anchor: MenuAnchor) => void;
+};
+
+/** The comment itself, which opens its menu at the box that holds it. */
+function CommentBody({
+  item,
+  data,
+  onOpenMenu,
+  anchor,
+}: CommentListRowProps & { anchor: MenuAnchor }): JSX.Element {
+  const { t } = usePostT();
+  const ctx = usePresentContext();
+  const { entry } = item;
+  const { composer } = data;
+  return (
+    <CommentRow
+      {...presentComment(entry, t, ctx, {
+        isReply: item.isReply,
+        onOpenMenu: () => {
+          onOpenMenu(entry, anchor);
+        },
+        onReply:
+          composer.mode === 'open'
+            ? () => {
+                composer.onReply(entry.comment.id);
+              }
+            : null,
+        repliesToggle: item.moreReplies,
+      })}
+    />
+  );
+}
+
+/**
+ * One row of the comment list. The row is its own menu's anchor, so the menu of a comment opens
+ * beside that comment.
+ */
+export function CommentListRow(props: CommentListRowProps): JSX.Element {
+  const row = useRef<HostInstance | null>(null);
+  return (
+    <View ref={row} collapsable={false}>
+      <CommentBody {...props} anchor={row} />
+    </View>
+  );
+}
+
+/** The posts tags, one row each: an office by its tile, a person or an account by an avatar. */
+export function TagRows({ tags }: { tags: PostData['tags'] }): JSX.Element | null {
+  if (tags.length === 0) {
+    return null;
+  }
+  return (
+    <View>
+      {tags.map(({ tag, href }) => (
+        <ListRow
+          key={`${tag.targetType}:${tag.id}`}
+          size="compact"
+          leading={
+            tag.targetType === 'office' ? (
+              // A tag names its office and not the office's kind: the plain tile.
+              <OfficeTile illustration={null} size="sm" decorative={true} />
+            ) : (
+              <Avatar
+                size="xs"
+                image={null}
+                name={tag.label}
+                handle={tag.handle}
+                decorative={true}
+              />
+            )
+          }
+          title={tag.label}
+          trailing={{ kind: 'chevron' }}
+          href={href}
+          testID={`post.tag-row-${tag.targetType}`}
+        />
+      ))}
+    </View>
+  );
+}
+
+/** The heading of the comments with their count, and one line where there are none yet. */
+export function CommentsHeading({ data }: { data: PostData }): JSX.Element {
+  const { t, locale } = usePostT();
+  const { comments } = data.entry.post.counts;
+  const empty = data.comments.items.length === 0 && data.comments.status === 'end';
+  return (
+    <View>
+      <SectionHeader
+        label={t('post:comments.title')}
+        trailing={
+          <Text role="meta" tone="secondary" tabular={true} testID="post.comment-count">
+            {formatNumber(comments, locale)}
+          </Text>
+        }
+      />
+      {empty && data.composer.mode !== 'closed' ? (
+        <View style={NONE}>
+          <Text role="body" tone="secondary" testID="post.no-comments">
+            {t('post:comments.none')}
+          </Text>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+/**
+ * Where a comment is written. What is typed is this component's own: it leaves in the one call
+ * that sends it and is dropped when the comment is accepted. A refusal is said above the field.
+ * Under a removed post the bar says comments are closed, and a visitor is asked to sign in.
+ */
+export function PostComposer({ data }: { data: PostData }): JSX.Element {
+  const { t } = usePostT();
+  const theme = useTheme();
+  const { composer } = data;
+  const [value, setValue] = useState('');
+  // The field is cleared each time a comment is accepted.
+  const [sent, setSent] = useState(composer.sentCount);
+  if (composer.sentCount !== sent) {
+    setSent(composer.sentCount);
+    if (composer.sentCount > sent) {
+      setValue('');
+    }
+  }
+
+  if (composer.mode === 'signedOut') {
+    return (
+      <View style={[SIGN_IN, { borderTopColor: theme.color.ruleSoft }]}>
+        <Text role="caption" tone="secondary">
+          <Link href={composer.signInHref} testID="post.sign-in">
+            {t('post:comments.signIn')}
+          </Link>
+        </Text>
+      </View>
+    );
+  }
+
+  const closed = composer.mode === 'closed';
+  const { replyingTo } = composer;
+  return (
+    <View>
+      {composer.errorCode === null || closed ? null : (
+        <View style={ERROR}>
+          <Notice
+            kind="error"
+            text={errorSentence(composer.errorCode, t)}
+            testID="post.comment-error"
+          />
+        </View>
+      )}
+      <LazyComposer
+        value={closed ? '' : value}
+        onChangeText={closed ? nothing : setValue}
+        onSend={() => {
+          composer.onSend(value);
+        }}
+        placeholder={t('post:comments.placeholder')}
+        canSend={!closed && value.trim() !== '' && !composer.sending}
+        busy={composer.sending}
+        maxLength={LIMITS.commentChars}
+        replyingTo={
+          closed || replyingTo === null
+            ? null
+            : {
+                text: t('post:comment.replyingTo', { handle: replyingTo.handle }),
+                onCancel: composer.onCancelReply,
+              }
+        }
+        closedText={closed ? t('post:comments.closed') : null}
+        testID="post.comment"
+      />
+    </View>
+  );
+}

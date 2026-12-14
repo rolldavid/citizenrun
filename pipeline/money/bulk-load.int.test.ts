@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { getTestBucket, resetStorage } from '../testing/setup.ts';
-import { loadBulkInputs } from './build-inputs.ts';
+import { CORE_BULK_DATASETS, loadBulkInputs } from './build-inputs.ts';
 import { buildContext, writeBulk } from './build-testing.ts';
+import { bulkFileName } from './bulk.ts';
 import { moneyRawCommand } from './commands.ts';
 
 // A real cycle's bulk files hold hundreds of thousands of kept rows, more than a call can take as
@@ -43,6 +44,10 @@ async function largeBulk() {
   const { ctx, events } = buildContext(bucket);
   await writeBulk(ctx, (files) => {
     files['fec_oth_2026'] = earmarks(KEPT_ROWS);
+    // money-raw reads every loaded period of scopes.yaml; 2022's parses hold no row.
+    for (const name of CORE_BULK_DATASETS) {
+      files[bulkFileName(name, 2022)] = [];
+    }
   });
   return { ctx, events };
 }

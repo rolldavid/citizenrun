@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { loadSnapshotSources, loadSources } from '../lib/data-files.ts';
 import { PIPELINE_STATES } from '../lib/states.ts';
 import { COLLECT_RECIPES, recipesById, registryProblems } from './registry.ts';
 import type { RegistryRow } from './registry.ts';
@@ -100,5 +101,58 @@ describe('the recipe registry', () => {
       'recipe zz-three: the register has no row zz-missing',
       "recipe zz-four: its state WA is not its row's state NC",
     ]);
+  });
+
+  it("every recipe's source is a row of data/sources.yaml, and every row's recipe is that row's", async () => {
+    const rows = await loadSources();
+    expect(registryProblems(COLLECT_RECIPES, rows)).toEqual([]);
+    const recipes = recipesById();
+    const named = rows.filter((row) => row.recipe !== undefined);
+    expect(named.length).toBeGreaterThan(0);
+    for (const row of named) {
+      const recipe = recipes.get(row.recipe ?? '');
+      expect(recipe, `${row.id}: ${row.recipe ?? ''}`).toBeDefined();
+      expect(recipe?.sourceId, row.id).toBe(row.id);
+    }
+    // Every recipe is named by its own row, so the collect plan runs it.
+    for (const recipe of COLLECT_RECIPES) {
+      expect(rows.find((row) => row.id === recipe.sourceId)?.recipe, recipe.id).toBe(recipe.id);
+    }
+  });
+
+  it('a snapshot entry of the collect kind names a list recipe of its own source and state', async () => {
+    const recipes = recipesById();
+    const entries = (await loadSnapshotSources()).flatMap((entry) =>
+      entry.recipe.kind === 'collect' ? [{ entry, id: entry.recipe.recipe }] : [],
+    );
+    expect(entries.length).toBeGreaterThan(0);
+    for (const { entry, id } of entries) {
+      const recipe = recipes.get(id);
+      expect(recipe, `${entry.source}: ${id}`).toBeDefined();
+      expect(recipe?.sourceId, id).toBe(entry.source);
+      expect(recipe?.state, id).toBe(entry.state);
+      expect(recipe?.sink, id).toBe('raw_filings');
+    }
+  });
+
+  it("a collect snapshot entry whose row is browser-local or manual is blocked, left to the owner's machine", async () => {
+    const rows = new Map((await loadSources()).map((row) => [row.id, row]));
+    const entries = (await loadSnapshotSources()).filter(
+      (entry) => entry.recipe.kind === 'collect',
+    );
+    for (const entry of entries) {
+      const mode = rows.get(entry.source)?.mode;
+      if (mode === 'browser-local' || mode === 'manual') {
+        expect(entry.blocked, entry.source).toBe(true);
+      }
+    }
+    // The scheduled runs' browser never got these lists (D-1005): the Arkansas table never fills
+    // and the Montana grid has no working export for the pipeline's agent.
+    for (const id of ['ar-sos', 'mt-sos']) {
+      const row = rows.get(id);
+      expect(row?.mode, id).toBe('browser-local');
+      expect(row?.owner_item, id).toBeDefined();
+      expect(entries.find((entry) => entry.source === id)?.blocked, id).toBe(true);
+    }
   });
 });

@@ -28,6 +28,7 @@ export const onboarding = {
     characters: 'Use letters, numbers, underscores and periods.',
     dots: "A period can't start or end a handle, or follow another period.",
     noLetter: 'Use at least one letter or number.',
+    notAllowed: 'That handle is not allowed. Try another.',
     checkFailed: 'We could not check that. Try again.',
   },
   issues: {

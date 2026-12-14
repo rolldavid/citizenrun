@@ -7,6 +7,7 @@ import type { RecordOverrideExportRow } from '@citizenrun/shared/kinds';
 import type { FundingFiles, RowCorrection } from '../lib/data-files-funding.ts';
 import type { MoneyRows } from './bundle-rows.ts';
 import { smallGroupUrl } from './gates.ts';
+import type { BEntityTopicLink, BIssueMoneyList } from './topics.ts';
 import type { BMoneyReceipt, BOverrideResolution } from './types.ts';
 
 /** An active override of a money target with the resolution the dispute loop gave it. */
@@ -286,4 +287,46 @@ export function applyMoneyOverrides(
     }
   }
   return { rows, changed, counts };
+}
+
+/**
+ * The topic links with every active `entity_topic_link` override applied (PIPE-dispute-loop step
+ * 5): `withdraw` sets the row's status to `withdrawn` and keeps its basis fields. A `topic_line`
+ * override (`under_review`) changes no row; the API reads it.
+ */
+export function applyTopicOverrides(
+  links: readonly BEntityTopicLink[],
+  overrides: readonly AppliedOverride[],
+): { links: BEntityTopicLink[]; withdrawn: number } {
+  const withdraw = new Set<string>();
+  for (const { override } of overrides) {
+    const value = OverrideValueRowSchema.safeParse(override.value);
+    // `withdraw` is the one action of an `entity_topic_link` override (OverrideValue).
+    if (value.success && value.data.target_type === 'entity_topic_link') {
+      withdraw.add(override.target_key);
+    }
+  }
+  let withdrawn = 0;
+  const out = links.map((link) => {
+    if (link.status !== 'listed' || !withdraw.has(link.source_key)) {
+      return link;
+    }
+    withdrawn += 1;
+    return { ...link, status: 'withdrawn' as const };
+  });
+  return { links: out, withdrawn };
+}
+
+/** Each issue list with its `listed_count` recounted over the final topic links. */
+export function recountListed(
+  lists: readonly BIssueMoneyList[],
+  links: readonly BEntityTopicLink[],
+): BIssueMoneyList[] {
+  const listed = new Map<string, number>();
+  for (const link of links) {
+    if (link.status === 'listed') {
+      listed.set(link.issue_id, (listed.get(link.issue_id) ?? 0) + 1);
+    }
+  }
+  return lists.map((list) => ({ ...list, listed_count: listed.get(list.issue_id) ?? 0 }));
 }

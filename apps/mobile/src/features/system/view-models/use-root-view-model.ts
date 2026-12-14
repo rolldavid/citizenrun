@@ -1,6 +1,7 @@
+import { BRAND } from '@citizenrun/shared';
 import { onlineManager } from '@tanstack/react-query';
 import * as SplashScreen from 'expo-splash-screen';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useReducer, useRef, useState } from 'react';
 
 import { reportClientError } from '@/lib/client-errors';
 import {
@@ -33,9 +34,12 @@ import {
   useUpgradeBlocked,
 } from '../data/system-state';
 
+import { closeCreateDialog, openCreateDialog, useCreateDialogOpen } from './create-dialog-store';
 import { useGuardState } from './guard-state';
 import { buildShell, guardSessionOf, systemScreenFor } from './root.build';
 import type { NavItem, RootViewModel } from './root.types';
+import { buildSuspended } from './suspended.build';
+import { markContinued } from './suspension-visit';
 
 /** The root layout's values: boot, theme, fonts, the system screen and the shell (SCR-root-layout). */
 export function useRootViewModel(): RootViewModel {
@@ -45,6 +49,10 @@ export function useRootViewModel(): RootViewModel {
   const fontsReady = useFontsReadyAnswer();
   const g = useGuardState();
   const { path, me, routeClass } = g;
+  const { breakpoint } = g.input;
+  const createDialogOpen = useCreateDialogOpen();
+  // The suspension visit is memory outside React; Continue renders again through this.
+  const [, continued] = useReducer((count: number) => count + 1, 0);
 
   useEffect(() => {
     if (boot === 'ready') void SplashScreen.hideAsync();
@@ -60,6 +68,11 @@ export function useRootViewModel(): RootViewModel {
   useEffect(() => {
     if (me !== null && getSessionPresence() !== 'present') setSessionPresence('present');
   }, [me]);
+
+  // Logging out closes the create dialog.
+  useEffect(() => {
+    if (g.presence === 'absent') closeCreateDialog();
+  }, [g.presence]);
 
   // Rule N3: the person has landed.
   const landed =
@@ -100,25 +113,42 @@ export function useRootViewModel(): RootViewModel {
     },
   });
 
+  // SCR-system-suspended (D-281): Appeal only while a support address exists (BRAND.contacts).
+  const suspendedScreen =
+    me === null
+      ? null
+      : buildSuspended(me, {
+          supportEmail: BRAND.contacts.supportEmail,
+          onContinue: () => {
+            markContinued(me.id);
+            continued();
+          },
+          openMail: (address) => {
+            void links.openMail(address);
+          },
+        });
+
   return {
     boot,
     themeChoice,
     fontsReady,
     system,
     shell,
-    createDialogOpen: false,
+    suspendedScreen,
+    createDialogOpen,
     onNavigate: (item: NavItem) => {
+      // PC6B-10: at medium and expanded Post opens the create dialog with no URL change.
+      if (item === 'post' && shell.signedIn && breakpoint !== 'compact') {
+        openCreateDialog();
+        return;
+      }
       navigateTo(navTargetFor(item, shell.signedIn));
     },
     onReselect: (item: NavItem) => {
       dismissTo(tabRootFor(item));
     },
-    onCloseCreateDialog: noop,
+    onCloseCreateDialog: closeCreateDialog,
   };
-}
-
-function noop(): void {
-  // the create dialog arrives with SCR-create
 }
 
 /** Starts the platform modules once, in the startup order of the platform modules. */

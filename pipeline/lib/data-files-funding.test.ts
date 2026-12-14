@@ -139,7 +139,6 @@ const STATE_SCOPE = (host: string): string => `- scope: federal
   topic_lines_live: false
   window_rule: latest_campaign
   topics_matched_on: null
-  cycles: [2025, 2026]
   official_hosts: ['${host}']
   totals_as_filed: false
   state_site_url: https://search.fixture.example/finance

@@ -67,6 +67,7 @@ import { CRAWL_DAILY_HOST_BUDGET, DISCOVERY_FETCHES, HOSTS_IN_FLIGHT } from './s
 import { findTermsLink, screenTerms } from './terms-screen.ts';
 import { buildWatchList, discoveryDue, pageOrder } from './watch.ts';
 import type { TemplatePages } from './watch.ts';
+import { appendAll } from '../lib/arrays.ts';
 
 /** The shard stops starting new work this many minutes before its budget ends. */
 export const STOP_BEFORE_BUDGET_MINUTES = 10;
@@ -203,7 +204,7 @@ export async function readAllIndexRows(bucket: DataBucket): Promise<CrawlPage[]>
   for await (const info of bucket.list(INDEX_PREFIX)) {
     const name = info.key.slice(INDEX_PREFIX.length);
     if (name.endsWith(NDJSON_GZ) && PART_KEY.test(name.slice(0, -NDJSON_GZ.length))) {
-      out.push(...(await readRows(bucket, info.key)));
+      appendAll(out, await readRows(bucket, info.key));
     }
   }
   return out;
@@ -475,6 +476,7 @@ function disallowedRefusal(
     // A browser URL this crawl cannot read stops its host like a block (D-1005).
     case 'needs_browser':
     case 'local_only':
+    case 'terms_unread':
       return 'blocked_host';
     // The browser path's per-host cap is a cap like the daily one.
     case 'host_cap':

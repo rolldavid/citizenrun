@@ -62,6 +62,9 @@ jobs:
     environment: staging
     timeout-minutes: 50
     container: mcr.microsoft.com/playwright:v1.65.1-noble
+    defaults:
+      run:
+        shell: bash
     strategy:
       matrix:
         state: ${{ fromJSON(needs.plan.outputs.local) }}

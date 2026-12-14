@@ -80,6 +80,7 @@ describe('the ops snapshot', () => {
           last_result: 'challenge',
           last_checked_at: '2026-12-06T02:37:00.000Z',
           since: '2026-12-06T02:37:00.000Z',
+          strike_basis: 'challenge_page',
         },
         'struck-once.example.gov': {
           mode: 'browser',
@@ -87,6 +88,7 @@ describe('the ops snapshot', () => {
           last_result: 'challenge',
           last_checked_at: '2026-12-06T02:37:00.000Z',
           since: '2026-12-06T02:37:00.000Z',
+          strike_basis: 'challenge_page',
         },
       },
       HostModesFileSchema,

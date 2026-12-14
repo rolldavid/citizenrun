@@ -67,6 +67,7 @@ function group(state: string, id: string, heading: Group['heading'], over: Parti
     rows: [],
     noneLine: null,
     uncheckedLine: null,
+    topicRows: null,
     showAll: null,
     more: null,
     partTestIDs: {
@@ -76,6 +77,7 @@ function group(state: string, id: string, heading: Group['heading'], over: Parti
       noneLine: idOf(state, 'ie-none'),
       noneReport: idOf(state, 'ie-none-report'),
       unchecked: idOf(state, 'ie-unchecked'),
+      topicRows: idOf(state, `topic-rows-${id}`),
     },
     testID: idOf(state, `group-${id}`),
     ...over,
@@ -326,6 +328,19 @@ export const STATES = {
       ),
     ],
     testID: 'gallery.funding-period-group-unchecked',
+  },
+  // Opened from a topic line: the named committees' rows, the note under them, and Show all.
+  groupTopicRows: {
+    totals: [total('raised', RAISED, { testID: idOf('group-topic-rows', 'raised') })],
+    coverageLine: null,
+    groups: [
+      group('group-topic-rows', 'campaign', CAMPAIGN_HEADING, {
+        rows: campaignRows('group-topic-rows', 2),
+        topicRows: { note: 'Rows of the committees named on the topic line.' },
+        showAll: { label: 'Show all 10', onPress: press },
+      }),
+    ],
+    testID: 'gallery.funding-period-group-topic-rows',
   },
 } satisfies Readonly<Record<string, FundingPeriodProps>>;
 

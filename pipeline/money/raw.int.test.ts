@@ -59,7 +59,12 @@ const C2 = 'C99999912';
 const C3 = 'C99999913';
 
 function selection(...ids: string[]): RawReadInputs['selection'] {
-  return ids.map((committeeId) => ({ committeeId, cycle: 2026, basis: ['line23_gap'] }));
+  return ids.map((committeeId) => ({
+    committeeId,
+    cycle: 2026,
+    basis: ['line23_gap'],
+    topicListed: false,
+  }));
 }
 
 describe('readRawForCommittees in the test bucket', () => {

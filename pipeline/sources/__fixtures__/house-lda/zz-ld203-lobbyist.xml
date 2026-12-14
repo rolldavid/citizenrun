@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<CONTRIBUTIONDISCLOSURE>
+  <filerType>L</filerType>
+  <organizationName>Fixture Lobbying Firm</organizationName>
+  <lobbyistPrefix>MR.</lobbyistPrefix>
+  <lobbyistFirstName>Fixture</lobbyistFirstName>
+  <lobbyistMiddleName></lobbyistMiddleName>
+  <lobbyistLastName>Lobbyist</lobbyistLastName>
+  <lobbyistSuffix></lobbyistSuffix>
+  <lobbyistID>999999</lobbyistID>
+  <address1>123 Fixture St</address1>
+  <address2></address2>
+  <city>Testville</city>
+  <state>ZZ</state>
+  <zip>00000</zip>
+  <zipext></zipext>
+  <contactPrefix>MR.</contactPrefix>
+  <contactName>Fixture Lobbyist</contactName>
+  <senateRegID>99999</senateRegID>
+  <houseRegID>99999</houseRegID>
+  <reportYear>2026</reportYear>
+  <reportType>MM</reportType>
+  <amendment>False</amendment>
+  <comments></comments>
+  <signedDate>7/30/2026 4:15:00 PM</signedDate>
+  <certifiedcontent>True</certifiedcontent>
+  <noContributions>False</noContributions>
+  <pacs>
+    <pac>
+      <name>Fixture Lobbyist Leadership PAC</name>
+    </pac>
+  </pacs>
+  <contributions>
+    <contribution>
+      <type>FECA</type>
+      <contributorName>Fixture Lobbyist</contributorName>
+      <payeeName>Fixture for Congress</payeeName>
+      <recipientName>Fixture Member</recipientName>
+      <amount>1000.00</amount>
+      <date>3/1/2026</date>
+    </contribution>
+  </contributions>
+</CONTRIBUTIONDISCLOSURE>

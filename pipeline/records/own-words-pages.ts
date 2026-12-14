@@ -12,7 +12,8 @@ import {
 } from '@citizenrun/shared';
 import { z } from 'zod';
 import { BucketKeyError, recordsStateKey } from '../lib/bucket.ts';
-import { ForbiddenHostError } from '../lib/fetch/errors.ts';
+import { FetchRequestError, ForbiddenHostError } from '../lib/fetch/errors.ts';
+import { RECORD_HOST_CLASSES } from '../lib/fetch/hosts.ts';
 import type { FetchResult } from '../lib/fetch/types.ts';
 import { encodeNdjsonGz, readNdjsonGz } from '../lib/ndjson.ts';
 import type { RunContext } from '../lib/runner.ts';
@@ -215,7 +216,19 @@ type Item = {
   readonly probe: boolean;
 };
 
-/** The one request of a page; a host the register forbids, or a redirect to an unnameable host, is a refusal. */
+/**
+ * Whether a link may be walked: a host the pipeline reads only in another fetch class
+ * (RECORD_HOST_CLASSES, such as www.senate.gov or clerk.house.gov) is never asked as a crawl page.
+ */
+function crawlable(url: string): boolean {
+  const cls = RECORD_HOST_CLASSES[new URL(url).hostname.toLowerCase()];
+  return cls === undefined || cls === 'crawl';
+}
+
+/**
+ * The one request of a page; a host the register forbids, a host read in another fetch class
+ * (asked directly or reached by a redirect), or a redirect to an unnameable host, is a refusal.
+ */
 async function request(
   ctx: RunContext,
   url: string,
@@ -235,6 +248,9 @@ async function request(
     });
   } catch (error) {
     if (error instanceof ForbiddenHostError) return { kind: 'disallowed', reason: 'blocked_host' };
+    if (error instanceof FetchRequestError && error.message === 'host_class') {
+      return { kind: 'disallowed', reason: 'blocked_host' };
+    }
     if (error instanceof BucketKeyError) {
       return { kind: 'error', status: null, reason: 'redirect_refused' };
     }
@@ -323,6 +339,7 @@ export async function checkPersonPages(
     for (const link of extractLinks(html, item.url)) {
       if (seen.has(link.url) || records.has(pageRecordKey(link.url, person.personKey))) continue;
       if (!person.officialDomains.includes(registrableDomain(new URL(link.url).hostname))) continue;
+      if (!crawlable(link.url)) continue;
       const matches =
         STATEMENT_PATTERN.test(decodedPath(link.url)) || STATEMENT_PATTERN.test(link.anchor);
       if (matches) {

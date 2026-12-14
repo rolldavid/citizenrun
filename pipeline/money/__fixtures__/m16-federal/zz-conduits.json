@@ -1,0 +1,107 @@
+{
+  "files": {
+    "org_pairs_2026": [],
+    "five_flags_2026": [],
+    "platform_candidates_2026": [],
+    "platform_totals_2026": [
+      {
+        "campaign_committee_id": "C99999101",
+        "platform_committee_id": "C99999801",
+        "cycle": 2026,
+        "status": "total",
+        "cents": 300000,
+        "rows": 6,
+        "matched_rows": null,
+        "matched_cents": null
+      },
+      {
+        "campaign_committee_id": "C99999101",
+        "platform_committee_id": "C99999802",
+        "cycle": 2026,
+        "status": "total",
+        "cents": 200000,
+        "rows": 5,
+        "matched_rows": null,
+        "matched_cents": null
+      },
+      {
+        "campaign_committee_id": "C99999103",
+        "platform_committee_id": "C99999801",
+        "cycle": 2026,
+        "status": "total",
+        "cents": 250000,
+        "rows": 5,
+        "matched_rows": null,
+        "matched_cents": null
+      },
+      {
+        "campaign_committee_id": "C99999104",
+        "platform_committee_id": "C99999801",
+        "cycle": 2026,
+        "status": "total",
+        "cents": 350000,
+        "rows": 7,
+        "matched_rows": null,
+        "matched_cents": null
+      },
+      {
+        "campaign_committee_id": "C99999105",
+        "platform_committee_id": "C99999801",
+        "cycle": 2026,
+        "status": "small",
+        "cents": null,
+        "rows": null,
+        "matched_rows": null,
+        "matched_cents": null
+      },
+      {
+        "campaign_committee_id": "C99999106",
+        "platform_committee_id": "C99999801",
+        "cycle": 2026,
+        "status": "pending_conduit_rows",
+        "cents": null,
+        "rows": null,
+        "matched_rows": null,
+        "matched_cents": null
+      },
+      {
+        "campaign_committee_id": "C99999107",
+        "platform_committee_id": "C99999801",
+        "cycle": 2026,
+        "status": "total",
+        "cents": 400000,
+        "rows": 8,
+        "matched_rows": null,
+        "matched_cents": null
+      }
+    ]
+  },
+  "jsonFiles": {
+    "platform-campaigns-2026.json": {
+      "version": 1,
+      "cycle": 2026,
+      "covered_campaigns": [
+        "C99999101",
+        "C99999102",
+        "C99999103",
+        "C99999104",
+        "C99999105",
+        "C99999106",
+        "C99999107"
+      ]
+    }
+  },
+  "state": {
+    "version": 1,
+    "streamed_at": { "2026": "2026-10-15T06:00:00.000Z" },
+    "conduits": [
+      {
+        "committeeId": "C99999901",
+        "cycle": 2026,
+        "basis": ["recipient_15e"],
+        "recipientSideCents": 600000,
+        "read": true
+      }
+    ]
+  }
+}

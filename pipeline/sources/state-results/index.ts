@@ -41,6 +41,7 @@ import type { ContestTally, ResultsState, StateResultsSource, StoredExport } fro
 import { vaResults } from './va.ts';
 import { waResults } from './wa.ts';
 import { SOURCE as wiWecResults } from './wi.ts';
+import { appendAll } from '../../lib/arrays.ts';
 
 export type { ContestTally, ResultsState, StateResultsSource, StoredExport } from './types.ts';
 export { ResultsFetchError, ResultsFormatError } from './types.ts';
@@ -519,8 +520,9 @@ async function runSource(
       continue;
     }
     read += 1;
-    all.push(
-      ...rowsOfDate({
+    appendAll(
+      all,
+      rowsOfDate({
         ctx,
         state,
         source,

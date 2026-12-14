@@ -59,6 +59,7 @@ import {
   runFilings,
   writeRunPlan,
 } from './filings/run.ts';
+import { localOnlySources } from './filings/local-only.ts';
 import { openWindows } from './filings/windows.ts';
 import { FilingsSeedError, SeedManifestSchema, seedFilings } from './filings/seed.ts';
 import type { FilingAdapter } from './filings/types.ts';
@@ -95,7 +96,7 @@ import { openBrowserSession, refusePathFromRows } from './lib/fetch/browser.ts';
 import { openBrowserPath } from './lib/fetch/browser-path.ts';
 import type { BrowserSession } from './lib/fetch/browser.ts';
 import { systemClock } from './lib/fetch/clock.ts';
-import { createFetcher } from './lib/fetch/fetcher.ts';
+import { createFetcher, termsUnreadSourceIds } from './lib/fetch/fetcher.ts';
 import type { PipelineFetcher } from './lib/fetch/fetcher.ts';
 import { fetchStateDir } from './lib/fetch/host-lock.ts';
 import { readHostModes as readRecordedHostModes } from './lib/fetch/host-modes.ts';
@@ -106,6 +107,7 @@ import { HOME_COPY_SOURCE, HomeCopyError, assertRemoteTarget, homeCopy } from '.
 import { notePolls, readSources, runFreshness } from './lib/freshness.ts';
 import { housekeeping } from './lib/housekeeping.ts';
 import { runCollectLocal } from './collect/local.ts';
+import type { CollectLocalOptions } from './collect/local.ts';
 import {
   MAX_COLLECT_SHARDS,
   entriesForIds,
@@ -137,7 +139,7 @@ import {
   runCounts,
   writeRunRecord,
 } from './lib/run-record.ts';
-import { NO_FETCHER, createRunContext, runStage } from './lib/runner.ts';
+import { NO_FETCHER, createRunContext, readStageMeta, runStage } from './lib/runner.ts';
 import type { RunContext, StageModule, StageOptions } from './lib/runner.ts';
 import { loadTimezoneRegister, zoneForState } from './lib/timezones.ts';
 import { runWaves } from './lib/waves.ts';
@@ -723,7 +725,7 @@ function bundleCommand(deps: CliDeps): Command {
 
 const ALLOW_LINK_ONLY_FORMS = 'allow-link-only-forms';
 const KINDS = 'kinds';
-const SAMPLE_USAGE = `sample-bundle --out <dir> [--${ALLOW_LINK_ONLY_FORMS}] | sample-bundle --${KINDS} money --out <dir>`;
+const SAMPLE_USAGE = `sample-bundle --out <dir> [--${ALLOW_LINK_ONLY_FORMS}] | sample-bundle --${KINDS} money,records --out <dir>`;
 
 /** `--kinds <list>`: the zod message of a bad list, or null when it parses. */
 function kindsProblem(value: string): string | null {
@@ -732,8 +734,10 @@ function kindsProblem(value: string): string | null {
 }
 
 /**
- * `sample-bundle --kinds money --out <dir>`: the sample `money` folder from the published `money`
- * bundle, for the people of `<dir>/full/` (PIPE-sample-money-records). Exit 1 on a SampleError.
+ * `sample-bundle --kinds money,records --out <dir>`: the sample `money` and `records` folders from
+ * the published bundles, for the people of `<dir>/full/` (PIPE-sample-money-records). The builder
+ * logs `sample.money.done`, `sample.records.done` or `sample.records.absent` with its reason; an
+ * absent records folder is a result and exits 0. Exit 1 on a SampleError.
  */
 async function sampleKindsRun(deps: CliDeps, ctx: RunContext, args: ParsedArgs): Promise<number> {
   const out = args.flags.get('out') ?? '';
@@ -741,17 +745,18 @@ async function sampleKindsRun(deps: CliDeps, ctx: RunContext, args: ParsedArgs):
   const root = repoRoot();
   try {
     const result = await deps.buildSampleKinds({
-      store: ctx.bucket,
+      ctx,
       outDir: isAbsolute(out) ? out : resolve(root, out),
       kinds,
-      now: ctx.now,
       gitSha: await deps.bundleDeps().gitSha(root),
-      log: ctx.log,
     });
+    const records = result.records;
     ctx.log.info('sample.result', {
-      status: 'built',
+      status: 'done',
       kinds,
       moneyVersion: result.money?.version ?? null,
+      recordsVersion: records !== null && 'version' in records ? records.version : null,
+      recordsAbsent: records !== null && 'absent' in records ? records.absent : null,
     });
     return 0;
   } catch (error) {
@@ -942,10 +947,15 @@ function formsCommand(module: StageModule): Command {
         writeFileSync(planOut, `${JSON.stringify({ states: due })}\n`);
         return 0;
       }
+      const runStates = [...due];
       for (const state of notDue) {
-        ctx.log.info('forms.not_due', { state });
+        if ((await readStageMeta(ctx.bucket, module.id, state)) === null) {
+          runStates.push(state);
+        } else {
+          ctx.log.info('forms.not_due', { state });
+        }
       }
-      const { exitCode } = await runStage(module, ctx, due, { dryRun: args.dryRun });
+      const { exitCode } = await runStage(module, ctx, runStates, { dryRun: args.dryRun });
       return exitCode;
     },
   };
@@ -1410,6 +1420,11 @@ function filingsCommand(deps: CliDeps): Command {
         jurisdictions: registry.jurisdictions,
         publish: !noPublish,
         plan: noPublish ? await readRunPlan(ctx.bucket, ctx.runId) : null,
+        localOnly: localOnlySources(
+          registry.adapters,
+          await loadSources(),
+          await readRecordedHostModes(ctx.bucket),
+        ),
       });
       if (args.dryRun) {
         for (const o of result.outcomes) {
@@ -3333,6 +3348,31 @@ function localFetchArgs(args: ParsedArgs): CollectLocalArgs | null {
   return { state, item: null, source: null };
 }
 
+/**
+ * collect-local's options over the repository's data files: the owner's folder from
+ * OWNER_SAVES_DIR, and every collect recipe, which runs through the visible window (A9).
+ */
+export function collectLocalRepoOptions(
+  ctx: RunContext,
+  local: CollectLocalArgs,
+  fetcher: PipelineFetcher,
+  data: Pick<CollectLocalOptions, 'items' | 'sources' | 'snapshots' | 'browser'>,
+): CollectLocalOptions {
+  return {
+    fetcher,
+    ...local,
+    dir: ctx.env.OWNER_SAVES_DIR ?? null,
+    ...data,
+    recipes: COLLECT_RECIPES,
+    print: (line) => {
+      console.log(line);
+    },
+    printError: (line) => {
+      console.error(line);
+    },
+  };
+}
+
 /** collect-local over the repository's data files, with the owner's folder from OWNER_SAVES_DIR. */
 const collectLocalFromRepo: CollectLocalRunner = async (ctx, local, fetcher) => {
   const [items, sources, snapshots] = await Promise.all([
@@ -3342,21 +3382,15 @@ const collectLocalFromRepo: CollectLocalRunner = async (ctx, local, fetcher) => 
   ]);
   const browser = lazyBrowser(fetcher, ctx.log);
   try {
-    const result = await runCollectLocal(ctx, {
-      fetcher,
-      ...local,
-      dir: ctx.env.OWNER_SAVES_DIR ?? null,
-      items,
-      sources,
-      snapshots,
-      browser: browser.open,
-      print: (line) => {
-        console.log(line);
-      },
-      printError: (line) => {
-        console.error(line);
-      },
-    });
+    const result = await runCollectLocal(
+      ctx,
+      collectLocalRepoOptions(ctx, local, fetcher, {
+        items,
+        sources,
+        snapshots,
+        browser: browser.open,
+      }),
+    );
     return result.exitCode;
   } finally {
     await browser.close();
@@ -3491,6 +3525,20 @@ function collectCommand(deps: CliDeps): Command {
           shards: plan.shards.map((ids) => [...ids]),
         });
         console.log(`shards=${String(plan.shards.length)} sources=${String(plan.entries.length)}`);
+        // The rows the plan leaves out, by reason (terms_unread: no terms reading yet, ruling R2).
+        const { dropped } = plan.summary;
+        console.log(
+          `dropped local_only=${String(dropped.local_only)} terms_forbid=${String(dropped.terms_forbid)} ` +
+            `terms_unread=${String(dropped.terms_unread)} not_planned=${String(dropped.not_planned)}`,
+        );
+        ctx.log.info('collect.plan', {
+          shards: plan.shards.length,
+          planned: plan.summary.planned,
+          localOnly: dropped.local_only,
+          termsForbid: dropped.terms_forbid,
+          termsUnread: dropped.terms_unread,
+          notPlanned: dropped.not_planned,
+        });
         return 0;
       }
       // The shards this process collects: one of the run's plan, or the whole plan.
@@ -3884,7 +3932,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
         const json = `${JSON.stringify(full, null, 2)}\n`;
         process.stdout.write(json);
         if (out !== undefined) {
-          writeFileSync(out, json);
+          writeFileSync(isAbsolute(out) ? out : resolve(repoRoot(), out), json);
         }
         return 0;
       },
@@ -4024,7 +4072,8 @@ function moneyCommands(): Command[] {
     {
       name: 'money-links',
       usage: MONEY_LINKS_USAGE,
-      needsFetcher: () => false,
+      // Leadership PAC sponsor proposals read the FEC API and Form 1 (PIPE-money-links).
+      needsFetcher: () => true,
       beforeEnv: (args) => moneyUsage(args, MONEY_LINKS_USAGE, []),
       run: (ctx) => moneyLinksCommand(ctx),
     },
@@ -4318,6 +4367,7 @@ export function defaultCliDeps(): CliDeps {
         browser: env.PIPELINE_BROWSER === true,
         browserHostCap: env.PIPELINE_BROWSER_HOST_CAP ?? 0,
         modeRules: hostRules.modeRules,
+        termsUnreadSources: termsUnreadSourceIds(sources),
       });
     },
     filingAdapters: FILING_ADAPTERS,

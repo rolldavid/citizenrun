@@ -3,11 +3,13 @@ import type { BPersonDocument } from '@citizenrun/shared/kinds';
 import { describe, expect, it } from 'vitest';
 import type { z } from 'zod';
 import { bucketKeys } from '../lib/bucket.ts';
+import { readRecordsPolls } from '../lib/freshness.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 import { readStageMeta, readStageRows, runStage } from '../lib/runner.ts';
 import { captureLogger } from '../testing/capture-log.ts';
 import { filingsRunContext } from '../testing/filings.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
+import { EDITION_RECORD_FILE, EditionRecordSchema, readEditionRecord } from '../sources/dataset.ts';
 import {
   DOCUMENTS_QUEUE_FILE,
   DOCUMENTS_REPORT_FILE,
@@ -28,6 +30,7 @@ import {
 import {
   ANN,
   CASEY,
+  EDITION,
   DREW,
   LEE,
   QUOTE_ONE,
@@ -71,8 +74,8 @@ async function jsonOf<T>(bucket: DataBucket, scope: string, file: string, schema
 
 describe('the filing type codes', () => {
   it('an unknown filing type code fails the run', async () => {
-    expect(unknownFdCodes([{ filingType: 'P' }, { filingType: 'Q' }, { filingType: 'O' }])).toEqual(
-      ['O', 'Q'],
+    expect(unknownFdCodes([{ filingType: 'P' }, { filingType: 'Q' }, { filingType: 'Z' }])).toEqual(
+      ['Q', 'Z'],
     );
     const bucket = createMemoryBucket();
     const { deps } = fixtureDocumentsDeps({
@@ -87,10 +90,156 @@ describe('the filing type codes', () => {
     // The scope keeps its last good output (here none), and its change-test state is not written.
     expect(await readStageMeta(bucket, DOCUMENTS_STAGE, 'US')).toBeNull();
     expect(await bucket.getBytes(documentsStateKey('house-fd'))).toBeNull();
-    // Every code the table lists maps one to one to a financial disclosure kind.
+    // Every code the table lists has a title; each kind is the kind of one code only.
     for (const entry of Object.values(FD_KIND_BY_CODE)) {
       expect(entry.title.length).toBeGreaterThan(0);
     }
+    const kinds = Object.values(FD_KIND_BY_CODE)
+      .map((entry) => entry.kind)
+      .filter((kind) => kind !== null);
+    expect(new Set(kinds).size).toBe(kinds.length);
+  });
+
+  it('every filing type code the Clerk names maps cleanly, and the scope publishes', async () => {
+    // The codes of the Clerk's yearly indexes, each named in the Clerk's search results.
+    const codes = ['A', 'B', 'C', 'D', 'E', 'G', 'H', 'O', 'P', 'T', 'W', 'X'];
+    expect(Object.keys(FD_KIND_BY_CODE).sort()).toEqual(codes);
+    expect(unknownFdCodes(codes.map((filingType) => ({ filingType })))).toEqual([]);
+    expect(FD_KIND_BY_CODE['O']).toEqual({ kind: 'annual_report', title: 'FD Original' });
+    expect(FD_KIND_BY_CODE['A']).toEqual({ kind: 'amendment', title: 'FD Amendment' });
+    expect(FD_KIND_BY_CODE['C']?.kind).toBe('candidate_report');
+    expect(FD_KIND_BY_CODE['H']).toEqual({ kind: 'new_member_report', title: 'New Filer' });
+    expect(FD_KIND_BY_CODE['T']).toEqual({ kind: 'termination_report', title: 'Termination' });
+    expect(FD_KIND_BY_CODE['X']).toEqual({ kind: 'extension', title: 'Extension' });
+    for (const code of ['B', 'D', 'E', 'G', 'W']) expect(FD_KIND_BY_CODE[code]?.kind).toBeNull();
+
+    const bucket = createMemoryBucket();
+    const { deps } = fixtureDocumentsDeps({
+      filings: codes.map((filingType, i) => fdFiling({ docId: String(30000001 + i), filingType })),
+    });
+    const run = await runStage(
+      makeDocumentsStage(deps, { ifChanged: false }),
+      context(bucket).ctx,
+      ['US'],
+      { dryRun: false },
+    );
+    expect(run.exitCode).toBe(0);
+    expect(run.summaries[0]?.failedChecks ?? []).not.toContain(HOUSE_FD_UNKNOWN_CODE);
+    const report = await jsonOf(bucket, 'US', DOCUMENTS_REPORT_FILE, DocumentsReportSchema);
+    expect(report?.unknown_codes).toEqual([]);
+    const counts = report?.sources.find((source) => source.id === 'house-fd')?.counts;
+    expect(counts?.unknown_code).toBeUndefined();
+    // A code that is no kind of report is known and counted, and writes no row.
+    for (const code of ['b', 'd', 'e', 'g', 'w']) expect(counts?.[`no_kind_${code}`]).toBe(1);
+    // Each Member's report links to the Member by seat, with its kind and the Clerk's title.
+    const fd = (await rowsOf(bucket, 'US')).filter((row) => row.publisher === 'house-fd');
+    expect(
+      fd
+        .filter((row) => row.person_key === ROBERT)
+        .map((row) => [row.filing_type_code, row.kind, row.title]),
+    ).toEqual([
+      ['A', 'amendment', 'FD Amendment'],
+      ['H', 'new_member_report', 'New Filer'],
+      ['O', 'annual_report', 'FD Original'],
+      ['P', 'periodic_transaction_report', 'Periodic Transaction Report'],
+      ['T', 'termination_report', 'Termination'],
+      ['X', 'extension', 'Extension'],
+    ]);
+    expect(fd.find((row) => row.filing_type_code === 'O')?.document_url).toBe(
+      'https://disclosures-clerk.house.gov/public_disc/financial-pdfs/2026/30000008.pdf',
+    );
+    for (const code of ['B', 'D', 'E', 'G', 'W']) {
+      expect(fd.some((row) => row.filing_type_code === code)).toBe(false);
+    }
+  });
+});
+
+describe('freshness of unchanged sources', () => {
+  it('a House FD index that answered 304 counts as fetched on the day it was confirmed', async () => {
+    const bucket = createMemoryBucket();
+    await bucket.putJson(
+      bucketKeys.dataset('house-fd', EDITION, EDITION_RECORD_FILE),
+      {
+        dataset: 'house-fd',
+        edition: EDITION,
+        downloaded_on: EDITION,
+        confirmed_on: '2026-12-08',
+        source_url: 'https://disclosures-clerk.house.gov/public_disc/financial-pdfs/2026FD.zip',
+        seeded: false,
+        files: [],
+      },
+      EditionRecordSchema,
+    );
+    const { deps } = fixtureDocumentsDeps();
+    const run = await runStage(
+      makeDocumentsStage(
+        {
+          ...deps,
+          // As the reader does: the stored copy's record is read, and a 304 confirmed it today.
+          readHouseFd: async (ctx, years) => {
+            await readEditionRecord(ctx, 'house-fd', EDITION);
+            return deps.readHouseFd(ctx, years);
+          },
+        },
+        { ifChanged: false },
+      ),
+      context(bucket).ctx,
+      ['US'],
+      { dryRun: false },
+    );
+    expect(run.exitCode).toBe(0);
+    const meta = await readStageMeta(bucket, DOCUMENTS_STAGE, 'US');
+    expect(meta?.datasets['house-fd']).toMatchObject({
+      edition: EDITION,
+      downloaded_on: EDITION,
+      confirmed_on: '2026-12-08',
+    });
+  });
+
+  it('--if-changed records a poll of each source it found unchanged, and none of a refused one', async () => {
+    const bucket = createMemoryBucket();
+    const first = fixtureDocumentsDeps();
+    await runStage(
+      makeDocumentsStage(first.deps, { ifChanged: true }),
+      context(bucket).ctx,
+      ['US'],
+      {
+        dryRun: false,
+      },
+    );
+    expect((await readRecordsPolls(context(bucket).ctx)).sources).toEqual({});
+    const again = fixtureDocumentsDeps();
+    const skipped = await runStage(
+      makeDocumentsStage(
+        {
+          ...again.deps,
+          checkSenateEthics: () =>
+            Promise.resolve({ changed: false, listings: [], faults: ['refused'] }),
+        },
+        { ifChanged: true },
+      ),
+      context(bucket, LATER).ctx,
+      ['US'],
+      { dryRun: false },
+    );
+    expect(skipped.summaries[0]?.status).toBe('skipped');
+    // The stage output is not rewritten, so the poll is what shows the sources were read today.
+    expect((await readRecordsPolls(context(bucket).ctx)).sources).toEqual({
+      'house-fd': LATER,
+      'house-ethics': LATER,
+    });
+    // A dry run writes no poll.
+    const dry = createMemoryBucket();
+    await runStage(makeDocumentsStage(first.deps, { ifChanged: true }), context(dry).ctx, ['US'], {
+      dryRun: false,
+    });
+    await runStage(
+      makeDocumentsStage(fixtureDocumentsDeps().deps, { ifChanged: true }),
+      context(dry, LATER).ctx,
+      ['US'],
+      { dryRun: true },
+    );
+    expect((await readRecordsPolls(context(dry).ctx)).sources).toEqual({});
   });
 });
 
@@ -337,6 +486,34 @@ describe('records-documents for WA', () => {
           { person_key: DREW, name: 'Drew Fixturemont', shared_tokens: ['DREW', 'FIXTUREMONT'] },
         ],
       },
+    ]);
+  });
+
+  it('reads WA enforcement PDF text only for documents whose respondent links through a reviewed alias', async () => {
+    const bucket = createMemoryBucket();
+    const { deps } = fixtureDocumentsDeps();
+    const decisions: [string[], boolean][] = [];
+    const wrapped: typeof deps = {
+      ...deps,
+      readWaEnforcement: async (ctx, opts) => {
+        const read = await deps.readWaEnforcement(ctx, opts);
+        expect(opts.readText).toBeDefined();
+        for (const doc of read.documents) {
+          decisions.push([[...doc.namedPersons], opts.readText?.(doc) ?? false]);
+        }
+        return read;
+      },
+    };
+    const run = await runStage(
+      makeDocumentsStage(wrapped, { ifChanged: false }),
+      context(bucket).ctx,
+      ['WA'],
+      { dryRun: false },
+    );
+    expect(run.exitCode).toBe(0);
+    expect(decisions).toEqual([
+      [['Casey Fixturebrook'], true],
+      [['Drew Fixturemont'], false],
     ]);
   });
 });

@@ -241,6 +241,19 @@ const REFERENCES: readonly Reference[] = [
   { file: 'forms', field: 'jurisdiction_key', target: 'jurisdictions', nullable: true },
   { file: 'elector_contests', field: 'office_key', target: 'offices', nullable: false },
   { file: 'elector_contests', field: 'election_key', target: 'elections', nullable: true },
+  {
+    file: 'legislative_committees',
+    field: 'parent_key',
+    target: 'legislative_committees',
+    nullable: true,
+  },
+  {
+    file: 'committee_memberships',
+    field: 'committee_key',
+    target: 'legislative_committees',
+    nullable: false,
+  },
+  { file: 'committee_memberships', field: 'person_key', target: 'people', nullable: false },
   // A resolution names an office of this bundle (PIPE-loader-field-reports).
   { file: 'field_report_resolutions', field: 'office_key', target: 'offices', nullable: false },
 ];
@@ -252,6 +265,7 @@ const LIVE_TARGETS = {
   offices: 'offices',
   elections: 'elections',
   people: 'people',
+  legislative_committees: 'legislative_committees',
 } as const;
 
 function liveTarget(target: FullFile): (typeof LIVE_TARGETS)[keyof typeof LIVE_TARGETS] {

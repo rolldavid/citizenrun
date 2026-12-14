@@ -1,0 +1,10 @@
+{
+  "url": "https://disclosurespreview.house.gov/data/LC/LcSearchPastFilings.json",
+  "fetchedAt": "2026-12-10T08:56:53.642Z",
+  "sha256": "d57b8968ec1f8b55a4b3958fa1e5ee809693e5e853ae5a5b93ecf10987890b6a",
+  "contentType": "application/json",
+  "originalSha256": "beb10bc5b4e295745f204dbb6a730735fae5a2d8fc4b57f5ad06587c7ee01861",
+  "transformations": [
+    "line endings CRLF to LF, as the repository stores text; everything else unchanged"
+  ]
+}

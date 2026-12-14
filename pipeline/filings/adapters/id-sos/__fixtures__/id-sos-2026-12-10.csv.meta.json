@@ -1,0 +1,13 @@
+{
+  "url": "https://run.voteidaho.gov/search",
+  "fetchedAt": "2026-12-10T07:05:00.000Z",
+  "sha256": "b1716299d7cbbd5c01743a782e957e125deafe915988b7a4cadecca48940c156",
+  "contentType": "text/csv",
+  "originalSha256": "a2d0f124de26bab071a25c4d7e12538dd44d709e59988c0ee38fbdd2204d0b2f",
+  "transformations": [
+    "the combined body of the portal's 2026 primary (May 19, 2026) and general (November 03, 2026) workbook exports, as combineIdParts writes it, without the six mailing address columns",
+    "before combining, the workbooks' empty shared-string cells (a cell typed s with no value) were removed, because the synchronous workbook reader refuses them; no written cell changed",
+    "kept the header line and data rows 1, 4, 27, 32, 100, 240, 259, 331, 336, 744, 771, 773, 796, 826, 852, 2552, 2581, 3088, 3098, 3105 of 3137, in file order",
+    "CRLF line ends converted to LF"
+  ]
+}

@@ -1,6 +1,9 @@
 import type { PersonDetail } from '@citizenrun/shared';
 
-import type { PersonReadyData } from './person.types';
+import type { ItemFocus, RecordSectionModel } from '@/features/record';
+import type { ItemMenu, ReportFlow } from '@/lib/view-models/common.types';
+
+import type { PersonReadyData, PersonSocialKey } from './person.types';
 import { showsSolicitingControl } from './soliciting';
 
 export type BuildPersonInput = {
@@ -11,7 +14,48 @@ export type BuildPersonInput = {
   onRefresh: () => void;
   /** The "I'll help" control; it joins with the candidate tools, and is null until then. */
   help?: object | null;
+  /** A Record section given whole (the screen registry's states); else the person's own is read. */
+  recordSection?: RecordSectionModel;
 };
+
+/** Whether the page has a Record block at all: the section sent, and a page still listed. */
+export function personHasRecord(person: PersonDetail): boolean {
+  return person.record !== null && person.retiredAt === null && !person.rosterOnly;
+}
+
+/** Whether the page asks for help: the "I'll help" control, which reads nothing about records or money. */
+function soliciting(person: PersonDetail, help: object | null): boolean {
+  return showsSolicitingControl({
+    links: { donate: person.donateUrl, volunteer: person.volunteerUrl },
+    help,
+  });
+}
+
+/**
+ * What the page asks useRecordSection for: the section is read only while the page has a Record
+ * block and shows no "I'll help" (the entry row stands instead). Nothing about it depends on what
+ * the record holds.
+ */
+export function recordSectionInput(
+  person: PersonDetail | undefined,
+  help: object | null,
+): {
+  personId: string | null;
+  slug: string;
+  personName: string;
+  shown: boolean;
+  focus: ItemFocus;
+  isOwner: boolean;
+} {
+  return {
+    personId: person?.id ?? null,
+    slug: person?.slug ?? '',
+    personName: person?.name ?? '',
+    shown: person !== undefined && personHasRecord(person) && !soliciting(person, help),
+    focus: null,
+    isOwner: person?.viewer.isOwner ?? false,
+  };
+}
 
 /** Whether the page has a Funding block at all: the switch on, and a profile still listed. */
 export function personHasFunding(person: PersonDetail): boolean {
@@ -48,13 +92,15 @@ export function buildPerson({
   openExternal,
   onRefresh,
   help = null,
-}: BuildPersonInput): PersonReadyData {
+  recordSection,
+}: BuildPersonInput): Omit<PersonReadyData, PersonSocialKey> {
   const links = {
     website: opener(person.website, openExternal),
     donate: opener(person.donateUrl, openExternal),
     volunteer: opener(person.volunteerUrl, openExternal),
   };
   const soliciting = showsSolicitingControl({ links, help });
+  const asked = recordSectionInput(person, help);
   return {
     person,
     showParty: person.party !== null && seatPartisan === true,
@@ -62,9 +108,49 @@ export function buildPerson({
     links,
     seats: person.seats.map((seat) => ({ seat, officeHref: `/office/${seat.office.slug}` })),
     soliciting,
+    record: personHasRecord(person)
+      ? {
+          href: `/c/${person.slug}/record`,
+          section: soliciting
+            ? null
+            : recordSection === undefined
+              ? {
+                  person: {
+                    personId: person.id,
+                    slug: asked.slug,
+                    personName: asked.personName,
+                    isOwner: asked.isOwner,
+                  },
+                }
+              : { model: recordSection },
+        }
+      : null,
     funding: personHasFunding(person)
       ? { href: `/c/${person.slug}/funding`, section: soliciting ? null : { personId: person.id } }
       : null,
     onRefresh,
+  };
+}
+
+/** The page's menu: Share, and Report to a signed-in viewer; a person cannot be blocked. */
+export function personMenu(input: {
+  personId: string;
+  signedIn: boolean;
+  share: () => void;
+  report: Pick<ReportFlow, 'onOpen'>;
+}): ItemMenu {
+  const { personId, report } = input;
+  return {
+    onShare: input.share,
+    onWhy: null,
+    onHide: null,
+    onReport: input.signedIn
+      ? () => {
+          report.onOpen({ type: 'person', id: personId });
+        }
+      : null,
+    onBlock: null,
+    onRemoveTag: null,
+    onDelete: null,
   };
 }

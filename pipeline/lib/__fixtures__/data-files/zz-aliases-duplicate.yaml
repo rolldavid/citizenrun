@@ -1,0 +1,2 @@
+- { source_name: Fixture Member, person: openstates:ocd-person/00000000-0000-4000-8000-000000000001 }
+- { source_name: Fixture Member, person: openstates:ocd-person/00000000-0000-4000-8000-000000000002 }

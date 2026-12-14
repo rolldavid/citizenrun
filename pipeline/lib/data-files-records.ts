@@ -1,7 +1,8 @@
 // The record reference files (12a section 8; 12b 1.9): the motion rules, the rubric, the screen
 // keywords, the fec-mapping source, the body registry, the label overrides, the corrections, the
-// audits, the fairness signatures and the own-words sources. Strict schemas and one loader each;
-// problems are reported by file and path, never by value.
+// audits, the fairness signatures, the own-words sources, the aliases, the local salience list,
+// the Legistar clients and the earlier offices. Strict schemas and one loader each; problems are
+// reported by file and path, never by value.
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -86,6 +87,10 @@ const AUDITS_DIR = join('records', 'audits');
 const FAIRNESS_FILE = join('records', 'fairness.yaml');
 const OWN_WORDS_SOURCES_FILE = join('records', 'own-words-sources.yaml');
 const OFFICE_TYPES_FILE = 'office-types.yaml';
+const ALIASES_DIR = join('records', 'aliases');
+const LOCAL_SALIENCE_FILE = join('records', 'local-salience.yaml');
+const LEGISTAR_CLIENTS_FILE = join('records', 'legistar-clients.yaml');
+const PRIOR_OFFICE_FILE = join('records', 'prior-office.yaml');
 
 // --- shared pieces ---
 
@@ -511,6 +516,26 @@ const RecordsBodyEntrySchema = z
     } else if (!entry.key.startsWith('legistar:')) {
       issue(ctx, ['key'], 'not a body key of a local body');
     }
+    if (entry.tier === 'state' && entry.source !== 'openstates' && entry.source !== 'none') {
+      issue(ctx, ['source'], 'a state body is read from openstates or none');
+    }
+    if (entry.tier === 'local') {
+      if (entry.jurisdiction === null) {
+        issue(
+          ctx,
+          ['jurisdiction'],
+          'a local body has its jurisdiction (record_bodies_scope_check)',
+        );
+      }
+      if (entry.legistar_client === null) {
+        issue(ctx, ['legistar_client'], 'a local body has its client (record_bodies_scope_check)');
+      } else if (entry.key !== `legistar:${entry.legistar_client}`) {
+        issue(ctx, ['key'], 'the key is legistar:<legistar_client> (record_bodies_scope_check)');
+      }
+      if (!['legistar', 'civicclerk', 'socrata'].includes(entry.source)) {
+        issue(ctx, ['source'], 'a local body is read from legistar, civicclerk or socrata');
+      }
+    }
     if ((entry.state === null) !== (entry.tier === 'congress')) {
       issue(ctx, ['state'], 'state is null exactly when the tier is congress');
     } else if (entry.state !== null && entry.state !== entry.scope) {
@@ -530,7 +555,7 @@ const RecordsBodyEntrySchema = z
       issue(ctx, ['coverage_reason'], 'coverage_reason is null exactly when the coverage is votes');
     }
     if (entry.tier === 'local' && entry.stage_target === 'directed') {
-      issue(ctx, ['stage_target'], 'a local body is never directed');
+      issue(ctx, ['stage_target'], 'a local body is never directed (record_bodies_local_check)');
     }
   });
 export type RecordsBodyEntry = z.infer<typeof RecordsBodyEntrySchema>;
@@ -793,6 +818,157 @@ export const OwnWordsSourcesFileSchema = z
 export type OwnWordsSourcesFile = z.infer<typeof OwnWordsSourcesFileSchema>;
 export type OwnWordsSourcesEntry = OwnWordsSourcesFile[number];
 
+// --- data/records/aliases/<ST>.yaml (DATA-records-aliases) ---
+
+const PEOPLE_KEY = /^(bioguide|openstates|wikidata|irs990|roster):\S/;
+
+/** A people key (F9); never `filing:`. */
+const PeopleKeySchema = z
+  .string()
+  .min(1)
+  .max(600)
+  .refine((key) => PEOPLE_KEY.test(key), 'not a people key');
+
+/** How the readers match a source's name: NFC, trimmed, each run of whitespace one space. */
+export function aliasNameKey(name: string): string {
+  return name.normalize('NFC').trim().replace(/\s+/gu, ' ');
+}
+
+export const RecordsAliasesFileSchema = z
+  .array(z.strictObject({ source_name: z.string().min(1).max(200), person: PeopleKeySchema }))
+  .max(20_000)
+  .superRefine((rows, ctx) => {
+    onePer(
+      rows,
+      (row) => aliasNameKey(row.source_name),
+      ctx,
+      ['source_name'],
+      'one entry per source name',
+    );
+  });
+export type RecordsAliasesFile = z.infer<typeof RecordsAliasesFileSchema>;
+
+/** Every `<dataDir>/records/aliases/<stem>.yaml` by file stem; `checkRecordsFiles` checks the stems. */
+export function loadRecordsAliases(dir: string): ReadonlyMap<string, RecordsAliasesFile> {
+  const folder = join(dir, ALIASES_DIR);
+  const out = new Map<string, RecordsAliasesFile>();
+  collectProblems(yamlFilesSync(folder), (name) => {
+    const path = join(folder, name);
+    out.set(
+      name.slice(0, -'.yaml'.length),
+      deepFreeze(parseDataFile(readFile(path), path, RecordsAliasesFileSchema)),
+    );
+  });
+  return out;
+}
+
+// --- data/records/local-salience.yaml (DATA-records-local-salience) ---
+
+export const LocalSalienceFileSchema = z
+  .array(
+    z.strictObject({
+      family: FamilyKeySchema,
+      patterns: z
+        .array(
+          z
+            .string()
+            .min(1)
+            .max(300)
+            .refine(compiles, 'not a regular expression that compiles with flags iu'),
+        )
+        .min(1)
+        .max(50),
+    }),
+  )
+  .max(100)
+  .superRefine((rows, ctx) => {
+    onePer(rows, (row) => row.family, ctx, ['family'], 'one entry per family');
+  });
+export type LocalSalienceFile = z.infer<typeof LocalSalienceFileSchema>;
+
+// --- data/records/legistar-clients.yaml (DATA-records-legistar-clients) ---
+
+/** A jurisdiction key in the forms of B-jurisdictions' `source_key`. */
+const JurisdictionKeySchema = z
+  .string()
+  .max(600)
+  .regex(
+    /^(census:\d{6}|coop:\d{1,10}|party:[A-Z]{2}:\d{5}:[a-z][a-z0-9_]{0,39}|state:[A-Z]{2})$/,
+    'not a jurisdiction key',
+  );
+
+const LegistarClientSchema = z
+  .strictObject({
+    client: z
+      .string()
+      .max(63)
+      .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'not a client slug'),
+    jurisdiction: JurisdictionKeySchema,
+    body: BodyKeySchema,
+    office_type_ids: z.array(RefIdSchema).min(1).max(10),
+    // Only action names verified as final are listed; an unknown action is never final.
+    action_rules: z
+      .array(z.strictObject({ action_name: z.string().min(1).max(200), final: z.literal(true) }))
+      .min(1)
+      .max(50),
+    from: IsoDateSchema,
+  })
+  .superRefine((entry, ctx) => {
+    if (entry.body !== `legistar:${entry.client}`) {
+      issue(ctx, ['body'], 'body is legistar:<client>');
+    }
+    const ids = new Set<string>();
+    entry.office_type_ids.forEach((id, i) => {
+      if (ids.has(id)) issue(ctx, ['office_type_ids', i], 'office type ids are distinct');
+      ids.add(id);
+    });
+    const actions = new Set<string>();
+    entry.action_rules.forEach((rule, i) => {
+      if (actions.has(rule.action_name)) {
+        issue(ctx, ['action_rules', i, 'action_name'], 'one rule per action name');
+      }
+      actions.add(rule.action_name);
+    });
+  });
+
+export const LegistarClientsFileSchema = z
+  .array(LegistarClientSchema)
+  .max(2000)
+  .superRefine((rows, ctx) => {
+    onePer(rows, (row) => row.client, ctx, ['client'], 'one entry per client');
+  });
+export type LegistarClientsFile = z.infer<typeof LegistarClientsFileSchema>;
+
+// --- data/records/prior-office.yaml (DATA-records-prior-office) ---
+
+export const PriorOfficeFileSchema = z
+  .array(
+    z
+      .strictObject({
+        person: PeopleKeySchema,
+        earlier_person: PeopleKeySchema,
+        body: BodyKeySchema,
+        from: IsoDateSchema,
+        to: IsoDateSchema,
+        reviewed_on: IsoDateSchema,
+      })
+      .refine((entry) => entry.from <= entry.to, {
+        message: 'from is on or before to',
+        path: ['to'],
+      }),
+  )
+  .max(20_000)
+  .superRefine((rows, ctx) => {
+    onePer(
+      rows,
+      (row) => `${row.person}\n${row.body}\n${row.from}`,
+      ctx,
+      ['from'],
+      'one entry per person, body and from',
+    );
+  });
+export type PriorOfficeFile = z.infer<typeof PriorOfficeFileSchema>;
+
 // --- the records files together ---
 
 export type RecordsFiles = {
@@ -805,7 +981,22 @@ export type RecordsFiles = {
   readonly audits: ReadonlyMap<string, RecordsAuditsFile>;
   readonly fairness: RecordsFairnessFile | null;
   readonly ownWordsSources: OwnWordsSourcesFile | null;
+} & Partial<RecordsLocalFiles>;
+
+/** The aliases, salience, clients and earlier-office files; a caller that builds its own RecordsFiles may leave them out. */
+export type RecordsLocalFiles = {
+  /** `data/records/aliases/<stem>.yaml` by file stem; empty when the folder is absent. */
+  readonly aliases: ReadonlyMap<string, RecordsAliasesFile>;
+  /** `data/records/local-salience.yaml`; null when absent. */
+  readonly localSalience: LocalSalienceFile | null;
+  /** `data/records/legistar-clients.yaml`; null when absent. */
+  readonly legistarClients: LegistarClientsFile | null;
+  /** `data/records/prior-office.yaml`; null when absent. */
+  readonly priorOffice: PriorOfficeFile | null;
 };
+
+/** What the loader returns: every records file, the aliases, salience, clients and earlier-office files included. */
+export type LoadedRecordsFiles = RecordsFiles & RecordsLocalFiles;
 
 /** `load()`, or `fallback` with its problems added to `problems` when it throws DataFileError. */
 function attempt<T>(problems: string[], load: () => T, fallback: T): T {
@@ -820,7 +1011,7 @@ function attempt<T>(problems: string[], load: () => T, fallback: T): T {
   }
 }
 
-type OwnFiles = Omit<RecordsFiles, 'motionRules' | 'screenKeywords'>;
+type OwnFiles = Omit<LoadedRecordsFiles, 'motionRules' | 'screenKeywords'>;
 
 /** The files only this loader reads (the motion rules and screen keywords have their own). */
 function loadRecordsOwnFiles(dir: string, problems: string[]): OwnFiles {
@@ -847,11 +1038,27 @@ function loadRecordsOwnFiles(dir: string, problems: string[]): OwnFiles {
       () => loadOptional(dir, OWN_WORDS_SOURCES_FILE, OwnWordsSourcesFileSchema),
       null,
     ),
+    aliases: attempt(problems, () => loadRecordsAliases(dir), new Map()),
+    localSalience: attempt(
+      problems,
+      () => loadOptional(dir, LOCAL_SALIENCE_FILE, LocalSalienceFileSchema),
+      null,
+    ),
+    legistarClients: attempt(
+      problems,
+      () => loadOptional(dir, LEGISTAR_CLIENTS_FILE, LegistarClientsFileSchema),
+      null,
+    ),
+    priorOffice: attempt(
+      problems,
+      () => loadOptional(dir, PRIOR_OFFICE_FILE, PriorOfficeFileSchema),
+      null,
+    ),
   };
 }
 
 /** The records files under `<dataDir>/records/`; one DataFileError lists every problem. */
-export function loadRecordsDir(dir: string): RecordsFiles {
+export function loadRecordsDir(dir: string): LoadedRecordsFiles {
   const problems: string[] = [];
   const motionRules = attempt(problems, () => loadMotionRulesSync(dir), new Map());
   const screenKeywords = attempt(problems, () => loadScreenKeywordsSync(dir), null);
@@ -867,7 +1074,7 @@ export function loadRecordsDir(dir: string): RecordsFiles {
  * absent folder an empty map, so other stages' commands keep running. Every caller under
  * `pipeline/` passes `repoRoot()` of `pipeline/lib/paths.ts`, or a test's folder.
  */
-export function loadRecordsFiles(repoRoot: string): RecordsFiles {
+export function loadRecordsFiles(repoRoot: string): LoadedRecordsFiles {
   return loadRecordsDir(join(repoRoot, 'data'));
 }
 
@@ -881,12 +1088,22 @@ export type DataFileFinding = {
 export type RecordsCheckContext = {
   /** The rubric files by issue id (`loadRubricFiles`). */
   readonly rubric: ReadonlyMap<string, RubricFile>;
+  /** The ids of `data/office-types.yaml`; the Legistar clients' office types are checked when given. */
+  readonly officeTypeIds?: ReadonlySet<string>;
 };
+
+/** The finding of a Congress or state `votes` body with no motion-rule file. */
+export const RULE_FILE_MISSING = 'a votes body of Congress or a state needs its motion-rule file';
 
 /**
  * The cross-file rules of the records files: a motion-rule file's and an audit file's body is a
  * key of bodies.yaml; a label override's family is a family of its issue's rubric file; a
- * fairness family is a family of `defund-israel` or `medicare-for-all` in the rubric.
+ * fairness family is a family of `defund-israel` or `medicare-for-all` in the rubric. Also: a
+ * body has a motion-rule file exactly when its tier is congress or state and
+ * its coverage is votes (a local body never has one); a local votes body has its Legistar clients
+ * entry; a clients entry whose body bodies.yaml lists names a local body with that client; the
+ * clients' office types are office types; an earlier office's body is a body; a salience family
+ * is a rubric family; an aliases file is named after an upper-case state code.
  */
 export function checkRecordsFiles(
   files: RecordsFiles,
@@ -938,7 +1155,109 @@ export function checkRecordsFiles(
       });
     }
   });
+  findings.push(...checkLocalFiles(files, context, families));
   return findings;
+}
+
+/** The cross-file rules of the bodies, clients, earlier-office, salience and aliases files. */
+function checkLocalFiles(
+  files: RecordsFiles,
+  context: RecordsCheckContext,
+  families: ReadonlyMap<string, string>,
+): DataFileFinding[] {
+  const findings: DataFileFinding[] = [];
+  const at = (file: string, path: string, message: string) => {
+    findings.push({ file, path, message });
+  };
+  const bodies = files.bodies ?? [];
+  const bodyByKey = new Map(bodies.map((entry) => [entry.key, entry]));
+  const clients = files.legistarClients ?? [];
+  const clientBodies = new Set(clients.map((entry) => entry.body));
+  bodies.forEach((entry, i) => {
+    const path = `[${String(i)}]`;
+    const hasRules = files.motionRules.has(entry.key);
+    if (entry.tier === 'local') {
+      if (hasRules)
+        at('data/records/bodies.yaml', `${path}.key`, 'a local body has no motion-rule file');
+      if (entry.coverage === 'votes' && !clientBodies.has(entry.key)) {
+        at(
+          'data/records/bodies.yaml',
+          `${path}.coverage`,
+          'a local votes body needs its data/records/legistar-clients.yaml entry',
+        );
+      }
+      return;
+    }
+    if (entry.coverage === 'votes' && !hasRules) {
+      at('data/records/bodies.yaml', `${path}.coverage`, RULE_FILE_MISSING);
+    }
+    if (entry.coverage !== 'votes' && hasRules) {
+      at(
+        'data/records/bodies.yaml',
+        `${path}.coverage`,
+        'only a votes body has a motion-rule file',
+      );
+    }
+  });
+  clients.forEach((entry, i) => {
+    const path = `[${String(i)}]`;
+    const body = bodyByKey.get(entry.body);
+    if (body !== undefined && (body.tier !== 'local' || body.legistar_client !== entry.client)) {
+      at(
+        'data/records/legistar-clients.yaml',
+        `${path}.body`,
+        'the body is a local body of data/records/bodies.yaml with this client',
+      );
+    }
+    const known = context.officeTypeIds;
+    entry.office_type_ids.forEach((id, j) => {
+      if (known !== undefined && !known.has(id)) {
+        at(
+          'data/records/legistar-clients.yaml',
+          `${path}.office_type_ids[${String(j)}]`,
+          'not an office type of data/office-types.yaml',
+        );
+      }
+    });
+  });
+  (files.priorOffice ?? []).forEach((entry, i) => {
+    if (!bodyByKey.has(entry.body)) {
+      at(
+        'data/records/prior-office.yaml',
+        `[${String(i)}].body`,
+        'not a key of data/records/bodies.yaml',
+      );
+    }
+  });
+  (files.localSalience ?? []).forEach((entry, i) => {
+    if (!families.has(entry.family)) {
+      at(
+        'data/records/local-salience.yaml',
+        `[${String(i)}].family`,
+        'not a family of a file in data/rubric/',
+      );
+    }
+  });
+  for (const stem of (files.aliases ?? new Map<string, RecordsAliasesFile>()).keys()) {
+    if (!/^[A-Z]{2}$/.test(stem)) {
+      at(
+        `data/records/aliases/${stem}.yaml`,
+        'stem',
+        'the file is not named after an upper-case state code',
+      );
+    }
+  }
+  return findings;
+}
+
+/** The ids of `<dir>/office-types.yaml`; undefined when the file is absent. */
+function officeTypeIdsOf(dir: string): ReadonlySet<string> | undefined {
+  const path = join(dir, OFFICE_TYPES_FILE);
+  const textValue = readIfPresentSync(path);
+  if (textValue === null) return undefined;
+  return new Set(
+    parseYamlWith(textValue, dataFileLabel(path), OfficeTypeIdsSchema).map((row) => row.id),
+  );
 }
 
 /**
@@ -963,7 +1282,15 @@ export function validateRecordsDir(dir: string): Promise<null> {
       if (error instanceof DataFileError) return null;
       throw error;
     }
-    const findings = checkRecordsFiles({ ...own, motionRules, screenKeywords: null }, { rubric });
+    const officeTypeIds = officeTypeIdsOf(dir);
+    const findings = checkRecordsFiles(
+      { ...own, motionRules, screenKeywords: null },
+      officeTypeIds === undefined ? { rubric } : { rubric, officeTypeIds },
+    ).filter(
+      // A votes chamber with no rule file is held off with reason no_rule_file by the records
+      // stages; until every listed chamber's file is committed this finding does not stop a command.
+      (finding) => finding.message !== RULE_FILE_MISSING,
+    );
     if (findings.length > 0) {
       throw new DataFileError(
         findings.map((finding) => `${finding.file}: ${finding.path}: ${finding.message}`),

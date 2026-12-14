@@ -1,0 +1,57 @@
+# DATA-rubric
+issue: property-taxes
+version: '2026.1'
+topic_name: Property taxes
+topic_name_es: null
+families:
+  - id: property-taxes.homeowner-relief
+    topic_name: Property tax relief for homeowners
+    effect_phrase: lower property taxes on homes their owners live in
+    reverse_phrase: raise property taxes on homes their owners live in
+    outcome_name: lower property taxes on homes their owners live in
+    topic_name_es: null
+    effect_phrase_es: null
+    reverse_phrase_es: null
+    outcome_name_es: null
+    exclusions:
+      - 'Not: income tax deductions for state and local taxes; business or rental property alone; censures; confirmation procedure'
+    country: null
+    audit_full: false
+    sort: 1
+    version: '2026.1'
+    examples:
+      counted: []
+      not_counted: []
+  - id: property-taxes.assessment-limits
+    topic_name: Limits on assessment increases
+    effect_phrase: limit how fast assessed property values may rise
+    reverse_phrase: remove or loosen a limit on how fast assessed property values may rise
+    outcome_name: limits on increases in assessed property values
+    topic_name_es: null
+    effect_phrase_es: null
+    reverse_phrase_es: null
+    outcome_name_es: null
+    exclusions:
+      - 'Not: tax rate changes alone; appeal procedures alone; homestead exemptions; censures; confirmation procedure'
+    country: null
+    audit_full: false
+    sort: 2
+    version: '2026.1'
+    examples:
+      counted: []
+      not_counted: []
+money:
+  subject: Property taxes on homes and how fast assessed property values may rise
+  scan_terms:
+    - PROPERTY TAX
+    - PROPERTY TAXES
+    - HOMEOWNERS
+    - HOMEOWNER
+    - HOMESTEAD
+    - ASSESSORS
+    - TAX RELIEF
+    - TAXPAYERS ASSOCIATION
+    - TAXPAYER ASSOCIATION
+    - TAXPAYERS UNION
+  exclusions: []
+  approved_on: null

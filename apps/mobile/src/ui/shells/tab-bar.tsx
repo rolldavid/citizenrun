@@ -31,6 +31,9 @@ export type TabBarProps = {
 /** The five tabs, in the order the bar draws them. Messages is not among them. */
 const TAB_ITEMS = ['home', 'explore', 'post', 'activity', 'profile'] as const;
 
+/** The base of each tab's test id: `shell.tab-<item>`. */
+const TAB_TEST_ID = 'shell.tab';
+
 type TabItem = (typeof TAB_ITEMS)[number];
 
 const BAR: ViewStyle = {
@@ -176,7 +179,7 @@ export function TabBar({
               role="link"
               current={isActive}
               label={unread > 0 ? t('ui.nav.itemUnread', { item: label, count: unread }) : label}
-              testID={`shell.tab-${item}`}
+              testID={`${TAB_TEST_ID}-${item}`}
               feedback="move"
               hover="fill"
               onPress={() => {

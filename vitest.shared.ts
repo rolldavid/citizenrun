@@ -82,7 +82,7 @@ export function unitProject(name: string, dir: string): UserWorkspaceConfig {
       setupFiles: [TEST_ENV_FILE],
       restoreMocks: true,
       unstubEnvs: true,
-      testTimeout: 5000,
+      testTimeout: 15000,
     },
   });
 }

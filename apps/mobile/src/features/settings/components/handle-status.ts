@@ -25,6 +25,7 @@ function reasonText(reason: InvalidReason, t: SettingsT): string | null {
     case 'no_letter':
       return t('onboarding:handle.noLetter');
     case 'not_allowed':
+      return t('onboarding:handle.notAllowed');
     case null:
       return null;
     default:
@@ -41,6 +42,8 @@ function reasonOfCode(code: string): InvalidReason {
     case 'dots':
     case 'no_letter':
       return code;
+    case 'text_not_allowed':
+      return 'not_allowed';
     default:
       return null;
   }

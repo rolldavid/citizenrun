@@ -102,7 +102,7 @@ function withoutLeaving(press: () => void): void {
 describe('PersonFundingScreenView', () => {
   it('renders every fixture', { timeout: 30_000 }, () => {
     const errors = vi.spyOn(console, 'error');
-    expect(Object.keys(FIXTURES)).toHaveLength(8);
+    expect(Object.keys(FIXTURES)).toHaveLength(9);
     for (const [viewport, theme] of [
       [COMPACT, 'light'],
       [EXPANDED, 'dark'],
@@ -299,5 +299,20 @@ describe('PersonFundingScreenView', () => {
     expect(action.getAttribute('href')).toBe('/explore');
     expect(screen.queryByTestId('funding.section')).toBeNull();
     expect(screen.queryByTestId('funding.person')).toBeNull();
+  });
+
+  it('renders the named committees rows when opened from a topic line', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.personFundingFromTopic);
+    expect(screen.getByTestId('funding.person')).toBeTruthy();
+    expect(screen.getByTestId('funding.topic-rows-campaign').textContent).toBe(
+      'Rows of the committees named on the topic line.',
+    );
+    expect(screen.getByTestId('funding.topic-rows-earmarked').textContent).toBe(
+      'Rows of the committees named on the topic line.',
+    );
+    for (const control of controls()) {
+      expect(nameOf(control)).not.toMatch(/^(?:I'll help|Message|Claim|Run)\b/iu);
+    }
   });
 });

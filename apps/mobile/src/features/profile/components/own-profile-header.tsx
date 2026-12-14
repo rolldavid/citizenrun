@@ -1,5 +1,5 @@
 import { assertNever, parseSafeUrl } from '@citizenrun/shared';
-import type { Me, TFunction } from '@citizenrun/shared';
+import type { Me, TFunction, UserProfile } from '@citizenrun/shared';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -11,6 +11,8 @@ import type { TabsProps } from '@/ui/components/tabs';
 
 import type { OwnProfileTab } from '../view-models/own-profile.types';
 
+import { presentUserHeader } from './present-user-header';
+
 /** The translate function of the header's parts, as a presenter takes it. */
 function useHeaderT(): TFunction {
   const { t } = useTranslation('profile');
@@ -18,14 +20,50 @@ function useHeaderT(): TFunction {
   return t as unknown as TFunction;
 }
 
+export type OwnProfileHeaderProps = {
+  me: Me;
+  /** The viewer's public profile, for its counts; null draws none. */
+  profile: UserProfile | null;
+  editHref: Href;
+  onOpenFollowers: () => void;
+  onOpenFollowing: () => void;
+};
+
+/** What the owner alone is told under the bio: a photo or a bio that is still being checked. */
+function ownerNote(me: Me, t: TFunction): string | null {
+  const lines = [
+    me.avatarPending ? t('profile:own.avatarPending') : null,
+    me.bioHeld ? t('profile:own.bioHeld') : null,
+  ].filter((line) => line !== null);
+  // Whole sentences, one after the other.
+  return lines.length === 0 ? null : lines.join(' ');
+}
+
 /**
  * The viewer's own header (SCR-profile): the photo or the initials, the name as the screen's first
- * heading, the bio, the link by its domain, and the one way into editing them. No counts are drawn.
+ * heading, the bio, the link by its domain, the counts of the public profile, and the one way into
+ * editing them. The words are the viewer's own record, so a bio or a photo still being checked is
+ * shown with its note; the counts are the public profile's, and two of them open their lists.
  */
-export function OwnProfileHeader({ me, editHref }: { me: Me; editHref: Href }): JSX.Element {
+export function OwnProfileHeader({
+  me,
+  profile,
+  editHref,
+  onOpenFollowers,
+  onOpenFollowing,
+}: OwnProfileHeaderProps): JSX.Element {
   const t = useHeaderT();
   // A link that is no https address with a host is not offered as one.
   const link = me.link === null ? null : parseSafeUrl(me.link);
+  const counts =
+    profile === null
+      ? null
+      : presentUserHeader(profile, t, {
+          actions: [],
+          notice: null,
+          onOpenFollowers,
+          onOpenFollowing,
+        });
   return (
     <ProfileHeader
       image={me.avatar === null ? null : { key: me.avatar.key, url: me.avatar.url }}
@@ -36,7 +74,10 @@ export function OwnProfileHeader({ me, editHref }: { me: Me; editHref: Href }): 
       bio={me.bio}
       link={me.link === null || link === null ? null : { href: me.link, domain: link.domain }}
       photoCredit={null}
-      stats={[]}
+      stats={counts?.stats ?? []}
+      {...(counts?.statPartTestIDs === undefined
+        ? {}
+        : { statPartTestIDs: counts.statPartTestIDs })}
       actions={[
         <Button
           key="edit"
@@ -48,7 +89,7 @@ export function OwnProfileHeader({ me, editHref }: { me: Me; editHref: Href }): 
         />,
       ]}
       notice={null}
-      note={me.avatarPending ? t('profile:own.avatarPending') : null}
+      note={ownerNote(me, t)}
       testID="profile.header"
     />
   );
@@ -70,8 +111,7 @@ export function OwnProfileTabs({ tabs, active, onChange }: OwnProfileTabsProps):
       case 'bookmarks':
         return [{ id, label: t('profile:tabs.bookmarks') }];
       case 'posts':
-        // The section of posts arrives with them; until then it is not offered.
-        return [];
+        return [{ id, label: t('profile:tabs.posts') }];
       default:
         return assertNever(id);
     }

@@ -1,6 +1,6 @@
 # DATA-rubric
 issue: foreign-wars
-version: '2026.1'
+version: '2026.2'
 topic_name: Forces abroad
 topic_name_es: null
 families:
@@ -19,12 +19,11 @@ families:
     country: IR
     audit_full: false
     sort: 1
-    version: '2026.1'
+    version: '2026.2'
     examples:
       counted:
         - congress:119:hconres:40
         - congress:119:hconres:86
-        - congress:119:hconres:38
         - congress:119:sjres:59
       not_counted:
         - congress:119:hconres:84
@@ -43,13 +42,12 @@ families:
     country: VE
     audit_full: false
     sort: 2
-    version: '2026.1'
+    version: '2026.2'
     examples:
       counted:
         - congress:119:hconres:64
         - congress:119:sjres:98
         - congress:119:sjres:90
-        - congress:119:hconres:68
       not_counted:
         - congress:119:hconres:61
   - id: foreign-wars.remove-forces-syria
@@ -155,8 +153,91 @@ families:
       counted:
         - congress:119:sjres:124
       not_counted: []
+  - id: foreign-wars.ukraine-aid
+    topic_name: 'Ukraine: military aid'
+    effect_phrase: provide military aid to Ukraine
+    reverse_phrase: block or cut military aid to Ukraine
+    outcome_name: military aid to Ukraine
+    topic_name_es: null
+    effect_phrase_es: null
+    reverse_phrase_es: null
+    outcome_name_es: null
+    exclusions:
+      - "Not: censures; Senate confirmation procedure; resolutions on Ukraine's children or debts; sanctions alone"
+    country: UA
+    audit_full: false
+    sort: 8
+    version: '2026.1'
+    examples:
+      counted:
+        - congress:118:hr:8035
+        - congress:118:hr:5692
+        - congress:119:hr:2913
+      not_counted:
+        - congress:118:hres:149
+        - congress:118:sjres:117
+  - id: foreign-wars.force-authorization-iraq
+    topic_name: 'Iraq: use of military force'
+    effect_phrase: authorize the use of military force against Iraq
+    reverse_phrase: repeal an authorization for the use of military force against Iraq
+    outcome_name: authority to use military force against Iraq
+    topic_name_es: null
+    effect_phrase_es: null
+    reverse_phrase_es: null
+    outcome_name_es: null
+    exclusions:
+      - 'Not: censures; Senate confirmation procedure; arms sales; measures about forces in another country or with no country named'
+    country: IQ
+    audit_full: false
+    sort: 9
+    version: '2026.1'
+    examples:
+      counted:
+        - congress:118:s:316
+      not_counted:
+        - congress:118:hconres:21
+  - id: foreign-wars.military-spending
+    topic_name: Military spending
+    effect_phrase: increase military spending
+    reverse_phrase: cut military spending
+    outcome_name: military spending
+    topic_name_es: null
+    effect_phrase_es: null
+    reverse_phrase_es: null
+    outcome_name_es: null
+    exclusions:
+      - "Not: censures; Senate confirmation procedure; veterans' benefits; aid to a named country; war powers measures"
+    country: null
+    audit_full: false
+    sort: 10
+    version: '2026.1'
+    examples:
+      counted:
+        - congress:118:hr:4365
+        - congress:118:hr:8774
+        - congress:119:hr:4016
+      not_counted:
+        - congress:118:hr:1530
 money:
-  subject: Forces abroad
-  scan_terms: []
+  subject: The use of United States military force abroad, military aid to other countries and military spending
+  scan_terms:
+    - WAR
+    - WARS
+    - PEACE
+    - MILITARY
+    - NATIONAL DEFENSE
+    - NATIONAL SECURITY
+    - SHIPBUILDERS
+    - ARMS CONTROL
+    - NUCLEAR WEAPONS
+    - UKRAINE
+    - IRAN
+    - IRAQ
+    - SYRIA
+    - VENEZUELA
+    - CUBA
+    - SOMALIA
+    - NIGER
+    - LEBANON
   exclusions: []
   approved_on: null

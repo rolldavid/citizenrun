@@ -16,6 +16,8 @@ import { calendar } from './en/calendar.ts';
 import { run } from './en/run.ts';
 import { forms } from './en/forms.ts';
 import { activity } from './en/activity.ts';
+import { post } from './en/post.ts';
+import { safety } from './en/safety.ts';
 import { initI18n } from './create.ts';
 import type { I18nOptions } from './create.ts';
 import type * as RecordCatalogs from './record-catalogs.ts';
@@ -50,6 +52,8 @@ const CORE = {
   run,
   forms,
   activity,
+  post,
+  safety,
 };
 
 /** The catalogs the app holds from the start, as the app reads them (`common`'s state names). */

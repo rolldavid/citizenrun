@@ -306,6 +306,11 @@ export function dismissTo(path: string): void {
   request('dismissTo', path);
 }
 
+/** Whether the current route was pushed from another screen of the app: false on a direct load. */
+export function canGoBack(): boolean {
+  return navigationReady && router.canGoBack();
+}
+
 export function goBack(fallback: string): void {
   if (!navigationReady) {
     heldNavigation = { op: 'replace', path: fallback };
@@ -335,8 +340,18 @@ function isVariantName(value: unknown): value is BrandVariantName {
   return typeof value === 'string' && Object.hasOwn(BRAND.variants, value);
 }
 
+/** The app's own public page paths: the legal pages and the shareable post, user, person and office pages. */
+export type PublicPagePath =
+  | '/privacy'
+  | '/terms'
+  | '/content-policy'
+  | `/p/${string}`
+  | `/u/${string}`
+  | `/c/${string}`
+  | `/office/${string}`;
+
 // 06b 1.4 "Links to the public pages"; E-WEB-06 to E-WEB-08
-export function publicPageUrl(path: '/privacy' | '/terms' | '/content-policy'): string {
+export function publicPageUrl(path: PublicPagePath): string {
   const variant: unknown = Constants.expoConfig?.extra?.variant;
   if (isVariantName(variant) && brandVariant(variant).host !== null) {
     return `${siteOrigin(variant)}${path}`;

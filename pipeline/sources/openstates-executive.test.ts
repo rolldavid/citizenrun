@@ -102,6 +102,7 @@ describe('parseExecutive', () => {
       'id',
       'links',
       'name',
+      'otherNames',
       'party',
       'roles',
       'sources',
@@ -138,7 +139,7 @@ describe('parseExecutive', () => {
 });
 
 describe('executiveOfficeType', () => {
-  it('maps the four executive roles and nothing else', () => {
+  it('maps the known executive roles and returns null for legislative chambers', () => {
     expect(executiveOfficeType('lt_governor')).toBe('lieutenant_governor');
     expect(executiveOfficeType('Lieutenant Governor')).toBe('lieutenant_governor');
     expect(executiveOfficeType('governor')).toBe('governor');
@@ -146,8 +147,11 @@ describe('executiveOfficeType', () => {
     expect(executiveOfficeType('secretary_of_state')).toBe('secretary-of-state');
     expect(executiveOfficeType('attorney general')).toBe('attorney-general');
     expect(executiveOfficeType('attorney_general')).toBe('attorney-general');
+    expect(executiveOfficeType('mayor')).toBe('mayor');
+    expect(executiveOfficeType('treasurer')).toBe('state-treasurer');
+    expect(executiveOfficeType('auditor')).toBe('auditor');
     expect(executiveOfficeType('upper')).toBeNull();
-    expect(executiveOfficeType('treasurer')).toBeNull();
+    expect(executiveOfficeType('lower')).toBeNull();
   });
 
   it('a role ended yesterday is not current', () => {

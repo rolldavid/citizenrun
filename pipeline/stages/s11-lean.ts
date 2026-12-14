@@ -37,6 +37,7 @@ import type { BlockInput, LeanDistrict } from './s11-lean-inputs.ts';
 import { BlockRowSchema, districtMethod, runBlocksSql, runDistrictsSql } from './s11-lean-sql.ts';
 import type { BlockRow, DistrictSums, LeanTotals, SqlDistrict } from './s11-lean-sql.ts';
 import { listStageStates } from './shared/stage-io.ts';
+import { appendAll } from '../lib/arrays.ts';
 
 export { countyValue } from './s11-lean-county.ts';
 
@@ -561,7 +562,10 @@ async function runState(
             scratch,
           );
     if (table !== null) {
-      leans.push(...exactLeans(exact, sql, (code) => known.byCounty.get(code) ?? null, statewide));
+      appendAll(
+        leans,
+        exactLeans(exact, sql, (code) => known.byCounty.get(code) ?? null, statewide),
+      );
     }
 
     // Districts that are not exact: the county value of their vias' counties.

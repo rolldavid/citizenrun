@@ -83,6 +83,10 @@ export function setHandleRefusal(
     if (failure.code === 'handle_reserved') {
       return { kind: 'check', state: RESERVED };
     }
+    // A keyword-list term (R-128)
+    if (failure.code === 'text_not_allowed') {
+      return { kind: 'check', state: invalid('not_allowed') };
+    }
     if (failure.code === 'invalid_request') {
       const field = failure.fields['handle'];
       if (field === 'too_short' || field === 'too_long') {

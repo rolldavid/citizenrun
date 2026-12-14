@@ -54,16 +54,24 @@ describe('one collect shard against a test bucket', () => {
           last_result: 'challenge',
           last_checked_at: '2026-12-06T02:40:00.000Z',
           since: '2026-12-06T02:40:00.000Z',
+          strike_basis: 'challenge_page',
         },
       },
       HostModesFileSchema,
     );
     const rows = [
-      row({ id: 'zz-struck', url: 'https://struck.example.test/roster', state: 'NC' }),
+      // Both browser renders are of rows whose terms were read (ruling R2).
+      row({
+        id: 'zz-struck',
+        url: 'https://struck.example.test/roster',
+        state: 'NC',
+        terms_read_on: '2026-12-09',
+      }),
       row({
         id: 'zz-rendered',
         url: 'https://rendered.example.test/board',
         state: 'NC',
+        terms_read_on: '2026-12-09',
         mode: 'browser',
         mode_reason: 'script_rendered',
         mode_checked_on: '2026-12-09',

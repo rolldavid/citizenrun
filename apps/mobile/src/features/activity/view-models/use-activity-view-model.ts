@@ -1,6 +1,7 @@
 import type { NotificationView, NotificationsPage } from '@citizenrun/shared';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 
+import { useUserFollowToggle } from '@/features/profile';
 import { useScreenFocused } from '@/lib/navigation';
 import { usePushDeviceState } from '@/lib/push-permission';
 import { querySource, useIsOnline, viewStateOf } from '@/lib/view-models/query';
@@ -22,6 +23,9 @@ export function useActivityViewModel(): ActivityViewModel {
   const { markIds } = useMarkRead();
   const device = usePushDeviceState();
   const online = useIsOnline();
+  // Follow back on a single new follower (E-USR-05), optimistic: the patch reaches the notification
+  // cache, so the row's button flips at once.
+  const { toggle: onToggleFollow } = useUserFollowToggle();
 
   const { data, dataUpdatedAt, hasNextPage, isFetching, isFetchingNextPage } = pages;
   const { isFetchNextPageError, fetchNextPage, refetch } = pages;
@@ -77,8 +81,8 @@ export function useActivityViewModel(): ActivityViewModel {
   });
 
   const grouped = useMemo(
-    () => buildActivity({ pages: loadedPages, zone, onOpen }),
-    [loadedPages, zone, onOpen],
+    () => buildActivity({ pages: loadedPages, zone, onOpen, onToggleFollow }),
+    [loadedPages, zone, onOpen, onToggleFollow],
   );
 
   const { supported, permission, onEnable, onOpenSettings } = device;

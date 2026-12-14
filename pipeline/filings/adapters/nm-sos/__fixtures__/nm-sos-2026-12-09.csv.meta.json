@@ -1,0 +1,19 @@
+{
+  "url": "https://candidateportal.servis.sos.state.nm.us/CandidateList.aspx",
+  "fetchedAt": "2026-12-09T08:50:45.832Z",
+  "sha256": "42d2046927b0a0d2b1fc08688c695060120fba026699a8238b70a6afc9a21888",
+  "contentType": "text/csv",
+  "originalSha256": "8c631aa9a35f3be9c01923bbf51b757b3586b69f3a6bb98602e98b2f9af23c87",
+  "transformations": [
+    "the original is the body the adapter stored: Election (the page header's election), then the export columns of the 2026 General Election list",
+    "kept the header line and data rows 2, 5, 14, 17, 25, 30, 32, 142, 144, 158, 164, 214, 245, 249, 276, 278, 281, 295, 388, 398 of 524, in file order",
+    "column Mailing Address overwritten with 123 Fixture St, Testville, ZZ 00000 in every kept row",
+    "column Address overwritten with 123 Fixture St, Testville, ZZ 00000 in every kept row",
+    "column City overwritten with 123 Fixture St, Testville, ZZ 00000 in every kept row",
+    "column State overwritten with 123 Fixture St, Testville, ZZ 00000 in every kept row",
+    "column Zip overwritten with 123 Fixture St, Testville, ZZ 00000 in every kept row",
+    "column Phone overwritten with 555-0100 in every kept row",
+    "column Email overwritten with fixture@example.test in every kept row",
+    "CRLF line ends converted to LF"
+  ]
+}

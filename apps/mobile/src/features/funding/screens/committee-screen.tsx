@@ -138,9 +138,16 @@ function CommitteePage({ vm }: { vm: ReadyCommittee }): JSX.Element {
   usePublicPageReady(publicPage);
   const page = presentCommittee(committee, funding, ctx, {
     onOpenLink,
-    factReport: (fact) => reportControl(report, fact.reportTarget, committee.name, reportT),
+    factReport: (fact) =>
+      reportControl(report, fact.reportTarget, committee.name, reportT, vm.stale),
   });
-  const ownReport = reportControl(report, committee.reportTarget, committee.name, reportT);
+  const ownReport = reportControl(
+    report,
+    committee.reportTarget,
+    committee.name,
+    reportT,
+    vm.stale,
+  );
 
   // A link into the page lands once, on the block that holds what it names; an item the page does
   // not have lands nowhere.
@@ -293,7 +300,14 @@ function CommitteePage({ vm }: { vm: ReadyCommittee }): JSX.Element {
             style={landsOnReport ? [BLOCK, CONTROL, LANDING_STYLE] : [BLOCK, CONTROL]}
             {...(landsOnReport ? LANDING : {})}
           >
-            {'href' in ownReport ? (
+            {'disabled' in ownReport ? (
+              <Button
+                variant="secondary"
+                label={ownReport.label}
+                disabled={true}
+                testID={COMMITTEE_TEST_IDS.report}
+              />
+            ) : 'href' in ownReport ? (
               <Button
                 variant="secondary"
                 label={ownReport.label}

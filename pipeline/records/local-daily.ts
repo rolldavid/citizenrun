@@ -275,6 +275,7 @@ function stopOf(
     case 'retry_later':
     case 'needs_browser':
     case 'local_only':
+    case 'terms_unread':
       return { kind: 'host', reason: error.reason };
     case 'answer':
       return { kind: 'client', reason: error.answer.kind };

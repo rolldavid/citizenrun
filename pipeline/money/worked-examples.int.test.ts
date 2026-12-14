@@ -261,6 +261,8 @@ beforeAll(async () => {
       parseCm(linesOf(await moneyText('spending', 'cm24.txt')), 2024, cmFields),
     ),
     fec_cm_2026: await collect(parseCm(linesOf(await fixtureText('cm26.txt')), 2026, cmFields)),
+    fec_cn_2024: [],
+    fec_cn_2026: [],
     fec_ccl_2024: [],
     fec_ccl_2026: await collect(
       parseCcl(linesOf(await fixtureText('ccl26.txt')), 2026, await fieldsOf('fec-ccl')),

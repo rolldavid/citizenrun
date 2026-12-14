@@ -1,29 +1,64 @@
 {
   "limitBytes": 960000,
-  "routes": ["(tabs)/index", "office/[slug]/index", "c/[slug]/index"],
+  "routes": ["(tabs)/index", "office/[slug]/index", "c/[slug]/index", "u/[handle]", "p/[id]"],
   "lazy": [
     "node_modules/maplibre-gl/",
     "node_modules/@cantoo/pdf-lib/",
-    "packages/shared/src/forms/"
+    "packages/shared/src/forms/",
+    "apps/mobile/src/ui/components/composer.tsx",
+    "apps/mobile/src/ui/components/cropper.tsx",
+    "apps/mobile/src/features/record/"
   ],
-  "baseline": {
+  "settled": {
     "(tabs)/index": {
-      "entry": 319526,
-      "common": 626473,
-      "route": 554,
-      "total": 946553
+      "bytes": 1080000,
+      "date": "2026-12-09",
+      "question": "O-30, server rendering for the public routes",
+      "note": "re-measured 2026-12-09: +708 bytes from the overlay accessibility fix, +211 bytes from main"
     },
     "office/[slug]/index": {
-      "entry": 319526,
-      "common": 633008,
+      "bytes": 1036000,
+      "date": "2026-12-09",
+      "question": "O-30, server rendering for the public routes",
+      "note": "re-measured 2026-12-09: +708 bytes from the overlay accessibility fix, +211 bytes from main"
+    },
+    "u/[handle]": {
+      "bytes": 1010000,
+      "date": "2026-12-09",
+      "question": "O-30, server rendering for the public routes",
+      "note": "re-measured 2026-12-09: +708 bytes from the overlay accessibility fix, +211 bytes from main"
+    }
+  },
+  "baseline": {
+    "(tabs)/index": {
+      "entry": 322534,
+      "common": 749473,
+      "route": 553,
+      "total": 1072560
+    },
+    "office/[slug]/index": {
+      "entry": 322534,
+      "common": 705804,
       "route": 568,
-      "total": 953102
+      "total": 1028906
     },
     "c/[slug]/index": {
-      "entry": 319526,
-      "common": 528252,
-      "route": 567,
-      "total": 848345
+      "entry": 322534,
+      "common": 589952,
+      "route": 568,
+      "total": 913054
+    },
+    "u/[handle]": {
+      "entry": 322534,
+      "common": 679076,
+      "route": 574,
+      "total": 1002184
+    },
+    "p/[id]": {
+      "entry": 322534,
+      "common": 609067,
+      "route": 563,
+      "total": 932164
     }
   }
 }

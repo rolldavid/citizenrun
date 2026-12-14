@@ -137,7 +137,7 @@ describe('SignInScreenView', () => {
       [820, 1180],
       [1440, 900],
     ] as const)('at %i by %i', (width, height) => {
-      expect(Object.keys(FIXTURES)).toHaveLength(20);
+      expect(Object.keys(FIXTURES)).toHaveLength(23);
       setViewport(width, height);
       for (const [name, vm] of Object.entries(FIXTURES)) {
         for (const theme of ['light', 'dark'] as const) {
@@ -285,6 +285,51 @@ describe('SignInScreenView', () => {
     expect(screen.getByRole('alert').textContent).toBe(
       'Too many tries in a short time. Wait a moment and try again.',
     );
+  });
+
+  it('a sign-in that cannot make an account says so', () => {
+    draw(fixtures.signInMethodsBanned);
+    const banned = screen.getByRole('alert');
+    expect(banned.textContent).toBe("This sign-in can't be used to make an account.");
+    // Above the options it is about, which stay: another sign-in may be the person's own.
+    expect(
+      banned.compareDocumentPosition(button('auth.google-button')) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).not.toBe(0);
+    expect(isDisabled(button('auth.email-option'))).toBe(false);
+    // One sentence, and no word of why.
+    expect(screen.getAllByRole('alert')).toHaveLength(1);
+    expect(screen.getByTestId(ROOT).textContent).not.toMatch(/banned|suspend|report/i);
+  });
+
+  it('paused sign-ups say so', () => {
+    draw(fixtures.signInMethodsSignupsClosed);
+    const closed = screen.getByRole('alert');
+    expect(closed.textContent).toBe('New sign-ups are paused for now. Try again later.');
+    expect(
+      closed.compareDocumentPosition(button('auth.email-option')) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).not.toBe(0);
+    // Someone with an account can still sign in.
+    expect(isDisabled(button('auth.google-button'))).toBe(false);
+    expect(isDisabled(button('auth.email-option'))).toBe(false);
+  });
+
+  it('without Apple only Google and email are drawn', () => {
+    const root = draw(fixtures.signInMethodsNoApple);
+    const offered = ['auth.apple-button', 'auth.google-button', 'auth.email-option'];
+    const options = [...root.querySelectorAll('[data-testid]')]
+      .map((element) => element.getAttribute('data-testid') ?? '')
+      .filter((id) => offered.includes(id));
+    expect(options).toEqual(['auth.google-button', 'auth.email-option']);
+    // Nothing stands in Apple's place: no button, no disabled control, no word of it.
+    expect(screen.queryByTestId('auth.apple-button')).toBeNull();
+    expect(root.textContent).not.toMatch(/Apple/);
+    expect(root.querySelectorAll('[aria-disabled="true"]')).toHaveLength(0);
+    expect(screen.queryByRole('alert')).toBeNull();
+    // The same page with Apple offers it first.
+    draw(fixtures.signInMethods);
+    expect(screen.getByTestId('auth.apple-button')).toBeTruthy();
   });
 
   it('email waits for an address', () => {

@@ -31,6 +31,8 @@ export type LegislatorRoles = {
   /** The postal code of the folder the file was read from (`data/<st>/legislature/`). */
   readonly state: string;
   readonly roles: readonly LegislatorRole[];
+  readonly otherNames?: readonly string[];
+  readonly links?: readonly string[];
 };
 
 const DateValue = z
@@ -53,6 +55,14 @@ const LegislatorFileSchema = z.object({
         end_date: DateValue.optional(),
       }),
     )
+    .max(100)
+    .optional(),
+  other_names: z
+    .array(z.object({ name: z.string().min(1).max(200) }))
+    .max(50)
+    .optional(),
+  links: z
+    .array(z.object({ url: z.string().max(2000) }))
     .max(100)
     .optional(),
 });
@@ -81,6 +91,10 @@ export function parseLegislator(text: string, state: string): LegislatorRoles | 
       startDate: role.start_date ?? null,
       endDate: role.end_date ?? null,
     })),
+    otherNames: (parsed.data.other_names ?? [])
+      .map((entry) => entry.name.replace(/\s+/g, ' ').trim())
+      .filter((entry) => entry !== ''),
+    links: (parsed.data.links ?? []).map((link) => link.url),
   };
 }
 

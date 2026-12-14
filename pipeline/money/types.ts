@@ -184,8 +184,12 @@ export const LobbyistRowSchema = z.strictObject({
 });
 export type LobbyistRow = z.infer<typeof LobbyistRowSchema>;
 
-/** The sponsor name is not kept. */
-export const LeadershipRowSchema = z.strictObject({ cycle: Cycle, committeeId: CommitteeId });
+export const LeadershipRowSchema = z.strictObject({
+  cycle: Cycle,
+  committeeId: CommitteeId,
+  sponsorName: Name.nullable(), // Sponsor_Name: a candidate's name, link matching only, never written to a bundle
+  sponsorCandidateId: CandidateId.nullable(), // the file has no such column: always null
+});
 export type LeadershipRow = z.infer<typeof LeadershipRowSchema>;
 
 // --- filings ---
@@ -255,6 +259,7 @@ export const LinkQueueKindSchema = z.enum([
   'missing_candidate_id',
   'via_jfc_ambiguous',
   'platform_candidate',
+  'leadership_sponsor',
 ]);
 export type LinkQueueKind = z.infer<typeof LinkQueueKindSchema>;
 

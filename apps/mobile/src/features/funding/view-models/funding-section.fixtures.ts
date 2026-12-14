@@ -4,7 +4,7 @@ import type { RenderedLine } from '@citizenrun/shared/record';
 
 import { noop } from '@/lib/view-models/__fixtures__/common';
 
-import type { FundingSectionModel } from './funding-section.types';
+import type { FundingSectionModel, TopicRows, TopicRowsEntry } from './funding-section.types';
 import {
   COMMITTEE_A,
   COMMITTEE_B,
@@ -566,3 +566,51 @@ export const fundingError: FundingSectionModel = {
 };
 
 export const fundingStale: FundingSectionModel = sectionReady(READY_MONEY, {}, { stale: true });
+
+/** The two committees a topic line named, by their entity keys. */
+const NAMED_KEYS: readonly string[] = [`fec:${COMMITTEE_A.fecId}`, `fec:${COMMITTEE_B.fecId}`];
+
+const NAMED_CAMPAIGN: readonly MoneyRow[] = [
+  directRow(COMMITTEE_B, 1_000_000),
+  directRow(COMMITTEE_A, 500_000),
+];
+
+const NAMED_EARMARKED: readonly MoneyRow[] = [
+  moneyRow({
+    committee: COMMITTEE_B,
+    channel: 'earmarked_through',
+    amountCents: 640_000,
+    count: 12,
+    line: line('money.earmarked', {
+      amountCents: 640_000,
+      recipientCommittee: FIXTURE_CAMPAIGN.name,
+      count: 12,
+      committee: COMMITTEE_B.name,
+      cycle: CYCLE,
+    }),
+  }),
+];
+
+/** The named committees' rows of the selected period, each group as given. */
+function namedRows(campaign: TopicRowsEntry): TopicRows {
+  return {
+    keys: NAMED_KEYS,
+    rows: {
+      [`${String(CYCLE)}:campaign`]: campaign,
+      [`${String(CYCLE)}:earmarked`]: { rows: NAMED_EARMARKED, status: 'ready', onRetry: noop },
+    },
+    onClear: noop,
+  };
+}
+
+// Opened from a topic line: the campaign and earmarked groups list the named committees' rows.
+export const fundingTopicRows: FundingSectionModel = sectionReady(READY_MONEY, {
+  committees: namedRows({ rows: NAMED_CAMPAIGN, status: 'ready', onRetry: noop }),
+  focus: { param: 'committees', value: NAMED_KEYS.join(',') },
+});
+
+// The named rows of the campaign group could not be read: its error notice with "Try again".
+export const fundingTopicRowsFailed: FundingSectionModel = sectionReady(READY_MONEY, {
+  committees: namedRows({ rows: [], status: 'failed', onRetry: noop }),
+  focus: { param: 'committees', value: NAMED_KEYS.join(',') },
+});

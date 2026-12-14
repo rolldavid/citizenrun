@@ -25,6 +25,7 @@ import {
   CAMPAIGN_LINKS_FILE,
   CAMPAIGN_LINKS_STAGE,
   createCampaignLinksStage,
+  linkKey,
   mergeLinks,
   nextReachability,
 } from './stage.ts';
@@ -178,8 +179,9 @@ async function run(
   bucket: ReturnType<typeof memoryBucket>,
   now: string,
   robots: Readonly<Record<string, 'allowed' | 'disallowed' | 'absent'>>,
+  answers: Readonly<Record<string, FakeAnswer>> = ANSWERS,
 ) {
-  const fetcher = fakeFetcher(bucket, ANSWERS, robots);
+  const fetcher = fakeFetcher(bucket, answers, robots);
   const ctx = { ...filingsRunContext({ bucket, now, runId: `run-${now.slice(0, 10)}` }), fetcher };
   const result = await runStage(STAGE, ctx, ['VA'], { dryRun: false });
   expect(result.exitCode).toBe(0);
@@ -247,6 +249,38 @@ describe('the s08-campaign-links stage', () => {
     expect(second.fetcher.requests.map((r) => r.url)).toEqual([RSS_ALL_URL]);
     expect(first.rows.every((row) => row.reachable === true)).toBe(true);
   });
+
+  it("writes one donate row for a page's amount buttons, which differ only by their query", async () => {
+    const bucket = memoryBucket();
+    await seed(bucket);
+    const home = `<!doctype html><html><body>
+<a href="https://secure.actblue.com/donate/fixture?amount=10&refcode=hero">$10</a>
+<a href="https://secure.actblue.com/donate/fixture?amount=25&refcode=hero">$25</a>
+<a href="https://secure.actblue.com/donate/fixture?amount=50#top">$50</a>
+<a href="https://secure.actblue.com/donate/fixture">Donate</a>
+</body></html>`;
+    const { rows, fetcher } = await run(
+      bucket,
+      DAY1,
+      {},
+      {
+        ...ANSWERS,
+        [SITE]: { status: 200, body: home },
+      },
+    );
+    const donate = rows.filter((row) => row.kind === 'donate');
+    expect(donate).toHaveLength(1);
+    expect(donate[0]).toMatchObject({
+      url: 'https://secure.actblue.com/donate/fixture',
+      source_kind: 'campaign_site',
+      reachable: true,
+    });
+    // One check for the one link kept.
+    const heads = fetcher.requests.filter((r) => r.method === 'HEAD').map((r) => r.url);
+    expect(heads.filter((url) => url.startsWith('https://secure.actblue.com/'))).toEqual([
+      'https://secure.actblue.com/donate/fixture',
+    ]);
+  });
 });
 
 describe('mergeLinks', () => {
@@ -274,6 +308,49 @@ describe('mergeLinks', () => {
       ['website', 'fec_form1', LIST_PAGE],
       ['donate', 'state_list', null],
     ]);
+  });
+
+  it('gives links that differ only by query or fragment one link, the one with no query first', () => {
+    const donate = 'https://secure.actblue.com/donate/fixture';
+    const merged = mergeLinks([
+      { ...base, kind: 'donate', sourceKind: 'campaign_site', url: `${donate}?amount=10` },
+      { ...base, kind: 'donate', sourceKind: 'campaign_site', url: `${donate}?amount=25` },
+      { ...base, kind: 'donate', sourceKind: 'campaign_site', url: `${donate}#give` },
+      { ...base, kind: 'donate', sourceKind: 'campaign_site', url: donate },
+      { ...base, kind: 'volunteer', sourceKind: 'campaign_site', url: `${SITE}join?src=nav` },
+      { ...base, kind: 'volunteer', sourceKind: 'campaign_site', url: `${SITE}join?src=footer` },
+    ]);
+    expect(merged.map((l) => [l.kind, l.url])).toEqual([
+      ['donate', donate],
+      ['volunteer', `${SITE}join?src=nav`],
+    ]);
+  });
+
+  it('keeps the first source kind of a website a filing gives with a tracking query', () => {
+    const merged = mergeLinks([
+      { ...base, url: SITE },
+      {
+        ...base,
+        sourceKind: 'fec_form1',
+        sourceUrl: 'https://docquery.fec.gov/dcdev/posted/1.fec',
+        url: `${SITE}?utm_source=fec`,
+      },
+    ]);
+    expect(merged).toHaveLength(1);
+    expect(merged[0]).toMatchObject({
+      url: `${SITE}?utm_source=fec`,
+      sourceKind: 'fec_form1',
+      secondSourceUrl: LIST_PAGE,
+    });
+  });
+});
+
+describe('linkKey', () => {
+  it('drops the query and the fragment and keeps the rest of the URL', () => {
+    expect(linkKey('https://Example.test/give/?amount=5&x=1#top')).toBe(
+      'https://example.test/give/',
+    );
+    expect(linkKey('https://example.test/give')).toBe('https://example.test/give');
   });
 });
 

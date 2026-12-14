@@ -813,4 +813,11 @@ describe('loadEnv', () => {
       expect(refusal(infra('ci', { FFPROBE_PATH: value })).variables).toEqual(['FFPROBE_PATH']);
     }
   });
+
+  it('autoApproveBundleHolds is true only on staging', () => {
+    expect(loadEnv(infra('local')).autoApproveBundleHolds).toBe(false);
+    expect(loadEnv(infra('ci')).autoApproveBundleHolds).toBe(false);
+    expect(loadEnv(deployed('staging')).autoApproveBundleHolds).toBe(true);
+    expect(loadEnv(deployed('production')).autoApproveBundleHolds).toBe(false);
+  });
 });

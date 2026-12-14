@@ -29,6 +29,7 @@ describe('the Explore fixtures', () => {
       [
         'exploreLoading',
         'exploreGrid',
+        'exploreGridPosts',
         'exploreGridFiltered',
         'exploreNoResults',
         'exploreLocationOff',
@@ -49,6 +50,7 @@ describe('the Explore fixtures', () => {
         'exploreNearMeOutside',
         'exploreNearMeNotCovered',
         'exploreSearch',
+        'exploreSearchAccounts',
         'exploreSearchEmpty',
         'exploreSearchLoading',
         'exploreFiltersOpen',
@@ -90,7 +92,36 @@ describe('the Explore fixtures', () => {
   });
 
   it('gives each state the values its row names', () => {
-    expect(readyData(fixtures.exploreGrid).grid.items).toHaveLength(8);
+    const grid = readyData(fixtures.exploreGrid).grid.items;
+    expect(grid).toHaveLength(11);
+    expect(grid.map((cell) => cell.kind)).toEqual([
+      'office',
+      'office',
+      'office',
+      'office',
+      'office',
+      'post',
+      'office',
+      'office',
+      'office',
+      'post',
+      'post',
+    ]);
+    // One of the three posts is a clip, drawn by its poster.
+    const posts = grid.flatMap((cell) => (cell.kind === 'post' ? [cell] : []));
+    expect(posts.map((cell) => cell.post.media[0]?.kind)).toEqual(['image', 'video', 'image']);
+    expect(posts.every((cell) => cell.href === `/p/${cell.post.id}`)).toBe(true);
+    const gridPosts = readyData(fixtures.exploreGridPosts).grid.items;
+    expect(gridPosts.filter((cell) => cell.kind === 'office')).toHaveLength(6);
+    expect(gridPosts.filter((cell) => cell.kind === 'post')).toHaveLength(6);
+    const accounts = readyData(fixtures.exploreSearchAccounts).search;
+    expect(accounts.offices).toHaveLength(2);
+    expect(accounts.users.map((entry) => [entry.href, entry.onToggleFollow === null])).toEqual([
+      ['/u/test_bell', false],
+      ['/c/cruz-fixture', false],
+      ['/u/test_fixture', true],
+    ]);
+    expect(accounts.users[0]?.user.viewer.following).toBe(true);
     expect(readyData(fixtures.exploreGrid).issues).toHaveLength(19);
     expect(readyData(fixtures.exploreGrid).viewerIssueIds).toHaveLength(3);
     expect(readyData(fixtures.exploreGridFiltered).grid.items).toHaveLength(5);
@@ -108,8 +139,8 @@ describe('the Explore fixtures', () => {
     expect(selected.props?.selection).toMatchObject({ kind: 'district', name: 'Fixture County' });
     expect(readyData(fixtures.exploreMapSheetTooLarge).map.sheet?.errorCode).toBe('area_too_large');
     expect(readyData(fixtures.exploreMapZoomIn).map.props?.sessionViewport?.zoom).toBe(5);
-    const unknownIds = readyData(fixtures.exploreAllUnknown).grid.items.map(
-      (cell) => cell.office.office.id,
+    const unknownIds = readyData(fixtures.exploreAllUnknown).grid.items.map((cell) =>
+      cell.kind === 'office' ? cell.office.office.id : cell.post.id,
     );
     expect(new Set(unknownIds).size).toBe(4);
     expect(fixtures.exploreStale).toEqual({ ...fixtures.exploreGrid, stale: true });

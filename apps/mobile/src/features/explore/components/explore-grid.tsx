@@ -1,5 +1,6 @@
 import { canvasColorsFrom } from '@citizenrun/cards';
 import type { CardContext } from '@citizenrun/cards';
+import { assertNever } from '@citizenrun/shared';
 import { useMemo } from 'react';
 import type { JSX, ReactElement } from 'react';
 import { View } from 'react-native';
@@ -11,11 +12,12 @@ import { MediaGrid } from '@/ui/components/media-grid';
 import { Notice } from '@/ui/components/notice';
 import { Skeleton } from '@/ui/components/skeleton';
 import { useFontsReady } from '@/ui/fonts';
+import { presentPostCell } from '@/ui/present/post-cell';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
 import { color, issue, space } from '@/ui/tokens';
 
-import type { ExploreReadyData } from '../view-models/explore.types';
+import type { ExploreCell, ExploreReadyData } from '../view-models/explore.types';
 
 import { EXPLORE_TEST_IDS } from './explore-test-ids';
 import { exploreCellPresenter } from './present-explore';
@@ -80,9 +82,9 @@ function GridHeader({ data, edge }: { data: ExploreReadyData; edge: boolean }): 
 }
 
 /**
- * The grid of office thumbnails. Every cell carries its thumbnail and its row card, and the grid
- * decides which one it draws (D-521). With no office to show it says so and offers to clear the
- * filters.
+ * The grid of office thumbnails and posts. An office's cell carries its thumbnail and its row card,
+ * and the grid decides which one it draws (D-521); a post's cell is its first photo, or its video's
+ * poster, with nothing over it. With nothing to show it says so and offers to clear the filters.
  */
 export function ExploreGrid({ data, refreshing, ctx, form }: ExploreGridProps): JSX.Element {
   const { t } = useExploreT();
@@ -99,13 +101,21 @@ export function ExploreGrid({ data, refreshing, ctx, form }: ExploreGridProps): 
     [t, ctx, theme],
   );
   const cells = useMemo(() => {
-    const drawn = grid.items.map((cell) => present(cell.office));
-    if (fontsReady) {
-      return drawn;
-    }
     const wait: ReactElement<{ width: number }> = <CellWait width={0} />;
-    return drawn.map((cell) => ({ ...cell, canvas: wait }));
-  }, [grid.items, present, fontsReady]);
+    return grid.items.map((cell: ExploreCell) => {
+      switch (cell.kind) {
+        case 'office': {
+          const drawn = present(cell.office);
+          // A canvas waits for the app's faces; a photo waits for nothing.
+          return fontsReady ? drawn : { ...drawn, canvas: wait };
+        }
+        case 'post':
+          return presentPostCell(cell, t);
+        default:
+          return assertNever(cell);
+      }
+    });
+  }, [grid.items, present, t, fontsReady]);
 
   const header = <GridHeader data={data} edge={edge} />;
   const none = grid.items.length === 0 && grid.status === 'end';

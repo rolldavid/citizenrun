@@ -1,0 +1,2 @@
+- family: schools.fixture-unknown
+  patterns: ['\bfixture\b']

@@ -26,6 +26,7 @@ import { buildVoteClaims } from './claims.ts';
 import type { ClaimRows } from './claims.ts';
 import { buildSponsorshipClaims } from './sponsors.ts';
 import type { ScopeRows } from './bundle-rows.ts';
+import { appendAll } from '../lib/arrays.ts';
 
 type BodyRow = BRecordBody;
 type MemberVoteRow = BMemberVote;
@@ -234,11 +235,11 @@ export function recomputeClaims(i: {
     if (!i.touched.has(body.source_key)) {
       continue;
     }
-    kept.push(
-      ...buildVoteClaims(body, i.rows, { mode: 'publish', fairnessSigned: i.fairnessSigned })
-        .claims,
-      ...buildSponsorshipClaims(body, i.rows, { mode: 'publish' }),
+    appendAll(
+      kept,
+      buildVoteClaims(body, i.rows, { mode: 'publish', fairnessSigned: i.fairnessSigned }).claims,
     );
+    appendAll(kept, buildSponsorshipClaims(body, i.rows, { mode: 'publish' }));
   }
   return kept.sort(bySourceKey);
 }

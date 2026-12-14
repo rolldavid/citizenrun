@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import { bucketKeys } from '../bucket.ts';
-import { loadSources, sourceHostRules } from '../data-files.ts';
+import { loadSources, sourceHostRules, sourceHosts } from '../data-files.ts';
+import type { SourceEntry } from '../data-files.ts';
 import { FetchRequestError, ForbiddenHostError } from './fetcher.ts';
 import {
   API_KEY_VARIABLES,
@@ -13,6 +14,7 @@ import {
   assertPathAllowed,
   HostRegistrySchema,
   NEVER_FETCHED_HOSTS,
+  hostIsOrUnder,
   keyRegisteredHosts,
   isForbiddenHost,
   keyedApiFor,
@@ -379,5 +381,135 @@ describe('keyed API hosts (D-981)', () => {
     expect(Math.floor(3_600_000 / keyedApiGapMs(1000, 2000))).toBeLessThanOrEqual(900);
     expect(keyedApiGapMs(100_000, 2000)).toBe(2000);
     expect(keyedApiGapMs(1, 2000)).toBe(3_600_000);
+  });
+});
+
+/** The lobbying, local-vote and state finance datasets and the fetch class each host takes. */
+const LOBBY_LOCAL_STATE_DATASETS: Readonly<Record<string, 'dataset' | 'api'>> = {
+  'fec-lobbyist-bundle': 'dataset',
+  'house-lda': 'dataset',
+  legistar: 'api',
+  'civicclerk-votes': 'api',
+  'austin-council-votes': 'api',
+  'dallas-council-votes': 'api',
+  'wa-pdc-contributions': 'api',
+  'wa-pdc-ie': 'api',
+  'tx-tec-cf': 'dataset',
+  'va-elect-cf': 'dataset',
+  'nc-sbe-cf': 'dataset',
+  'la-ethics-cf': 'dataset',
+};
+
+/**
+ * Hosts these datasets share with a filing adapter that reads them with the adapter class
+ * (wa-finance, tx-finance), so the table leaves them out rather than refuse the adapter.
+ */
+const SHARED_WITH_ADAPTERS = new Set([
+  'data.wa.gov',
+  'prd.tecprd.ethicsefile.com',
+  'dv2dphbeckkgm.cloudfront.net',
+]);
+
+const CIVICCLERK_TENANT = /\b([a-z0-9-]+\.api\.civicclerk\.com)\b/g;
+
+/** The hosts an entry is fetched from: its URL host and its hosts, and the CivicClerk tenants its notes name. */
+function fetchedHosts(entry: SourceEntry): string[] {
+  const hosts = new Set<string>(entry.hosts ?? []);
+  try {
+    hosts.add(new URL(entry.url).hostname.toLowerCase());
+  } catch {
+    // A URL pattern whose host is a placeholder names its hosts in `hosts` or `notes`.
+  }
+  if (entry.id === 'civicclerk-votes') {
+    for (const match of (entry.notes ?? '').matchAll(CIVICCLERK_TENANT)) {
+      hosts.add(match[1] ?? '');
+    }
+  }
+  return [...hosts].sort();
+}
+
+describe('the lobbying, local-vote and state finance datasets', () => {
+  it('every new lobbying, local-vote and state finance dataset of data/sources.yaml has a URL host in the host table with its fetch class', async () => {
+    const sources = await loadSources();
+    for (const [id, cls] of Object.entries(LOBBY_LOCAL_STATE_DATASETS)) {
+      const entry = sources.find((candidate) => candidate.id === id);
+      expect(entry, id).toBeDefined();
+      if (entry === undefined) {
+        continue;
+      }
+      expect(entry.fetch_class, id).toBe(cls);
+      const hosts = fetchedHosts(entry);
+      expect(hosts.length, id).toBeGreaterThan(0);
+      for (const host of hosts) {
+        if (SHARED_WITH_ADAPTERS.has(host)) {
+          expect(RECORD_HOST_CLASSES[host], `${id} ${host}`).toBeUndefined();
+          continue;
+        }
+        expect(RECORD_HOST_CLASSES[host], `${id} ${host}`).toBe(cls);
+        expect(() => {
+          assertHostClass(host, cls);
+        }).not.toThrow();
+        expect(() => {
+          assertHostClass(host, cls === 'api' ? 'crawl' : 'api');
+        }).toThrow('host_class');
+      }
+    }
+    const civic = sources.find((candidate) => candidate.id === 'civicclerk-votes');
+    expect(fetchedHosts(civic as SourceEntry)).toContain('stjosephmo.api.civicclerk.com');
+  });
+
+  it('the twelve entries carry fetch_class, cadence and attribution, and terms_url unless the entry is forbidden: true with notes starting `refused on `', async () => {
+    const sources = await loadSources();
+    for (const id of Object.keys(LOBBY_LOCAL_STATE_DATASETS)) {
+      const entry = sources.find((candidate) => candidate.id === id);
+      expect(entry, id).toBeDefined();
+      if (entry === undefined) {
+        continue;
+      }
+      expect(entry.kind, id).toBe('dataset');
+      expect(entry.fetch_class, id).toBeDefined();
+      expect(entry.cadence, id).toBeDefined();
+      expect(entry.attribution, id).not.toBeNull();
+      if (entry.forbidden) {
+        expect(entry.notes ?? '', id).toMatch(/^refused on /);
+        expect(entry.terms_url, id).toBeNull();
+      } else {
+        expect(entry.terms_url, id).not.toBeNull();
+        expect(entry.terms_read_on, id).not.toBeNull();
+        expect(entry.robots_checked_on, id).not.toBeNull();
+      }
+    }
+  });
+
+  it("no forbidden entry's host is, or is a parent of, the URL host of an entry that is not forbidden", async () => {
+    const sources = await loadSources();
+    const forbidden = sources.filter((entry) => entry.forbidden).flatMap(sourceHosts);
+    expect(forbidden).toContain('lda.gov');
+    const twelve = sources.filter(
+      (candidate) => candidate.id in LOBBY_LOCAL_STATE_DATASETS && !candidate.forbidden,
+    );
+    expect(twelve.length).toBeGreaterThan(0);
+    for (const entry of twelve) {
+      let host: string;
+      try {
+        host = new URL(entry.url).hostname.toLowerCase();
+      } catch {
+        continue;
+      }
+      for (const listed of forbidden) {
+        expect(hostIsOrUnder(host, listed), `${entry.id} ${host} under ${listed}`).toBe(false);
+      }
+    }
+  });
+
+  it('lda.gov and lda.senate.gov are still forbidden', async () => {
+    const sources = await loadSources();
+    for (const id of ['lda-gov', 'lda-senate']) {
+      expect(sources.find((entry) => entry.id === id)?.forbidden, id).toBe(true);
+    }
+    const rules = sourceHostRules(sources);
+    for (const host of ['lda.gov', 'www.lda.gov', 'lda.senate.gov']) {
+      expect(isForbiddenHost(host, rules), host).toBe(true);
+    }
   });
 });

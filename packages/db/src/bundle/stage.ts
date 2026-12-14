@@ -58,6 +58,8 @@ const PERSONAL_FIELDS: Partial<Record<StagedFile, readonly string[]>> = {
 const ALL_STRING_FILES: ReadonlySet<StagedFile> = new Set([
   'finance_report_deadlines',
   'campaign_links',
+  'legislative_committees',
+  'committee_memberships',
 ]);
 
 /** True when any string in `value`, at any depth, matches a personal-data pattern. */

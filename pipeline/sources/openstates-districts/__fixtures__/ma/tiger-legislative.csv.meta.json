@@ -1,0 +1,12 @@
+{
+  "url": "https://www2.census.gov/geo/tiger/TIGER2026/SLDL/tl_2026_25_sldl.zip",
+  "fetchedAt": "2026-11-27T07:15:04.000Z",
+  "sha256": "5c1b96c654a207fdbb9abbc679579b7251bcb866587a56105d840645dfda5cc3",
+  "contentType": "text/csv",
+  "originalSha256": "e2fd56b4285e0bcead59a8b83bbf3f22ba1f373f41ba598d65c7f64804ec9200",
+  "transformations": [
+    "The attribute rows GEOID and NAMELSAD of the 160 SLDL features, as stage 1 read them; geometry and every other field dropped.",
+    "The 40 SLDU rows are added from tl_2026_25_sldu.zip, sha256 4c6b3c1ff294b72c9cd566e3f14cb9e39b8d1c93508712d4e947b2f4bb3909da.",
+    "A layer column names each row sldu or sldl; rows sorted by layer and then by GEOID."
+  ]
+}

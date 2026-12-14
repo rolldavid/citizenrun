@@ -1,0 +1,13 @@
+# Made-up DATA-funding-topics entries: a connected-organisation statement naming another organisation.
+issue: defund-israel
+decisions:
+  - entity: fec:C99999419
+    status: listed
+    basis: connected_org_statement
+    term: null
+    quote: 'The Fixture Own Words PAC works to support fixture policies that keep test data honest.'
+    quote_url: https://fixture-own-words.example.org/about
+    read_on: '2026-11-18'
+    saved_copy_sha256: 62c1d930e97c6681692410ff8cd3fdd4f9d2d0ee581bd737816b480020efdb7e
+    connected_org: { name: FIXTURE OTHER FOUNDATION, source: bulk_cm }
+    decided_on: '2026-11-21'

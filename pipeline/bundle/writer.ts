@@ -1,11 +1,11 @@
 // Stage 10, the bundle writer (PIPE-bundle-writer): files, ATTRIBUTION.md and coverage, then the
 // manifest, then the pointers, then the carried filing sources in published.json. Nothing is
 // written on any stop.
-import { execFile, spawn } from 'node:child_process';
-import { promisify } from 'node:util';
+import { spawn } from 'node:child_process';
 import {
   BDistrictFallbackSchema,
   BCampaignLinkSchema,
+  BCommitteeMembershipSchema,
   BDistrictRegistrationSchema,
   BDistrictSchema,
   BElectionSchema,
@@ -16,6 +16,7 @@ import {
   BFormSchema,
   BGivenNameAliasSchema,
   BJurisdictionSchema,
+  BLegislativeCommitteeSchema,
   BOfficePowerSchema,
   BOfficeSchema,
   BOfficeholderSchema,
@@ -88,7 +89,7 @@ import { CoverageStatsSchema, coverageStats } from './coverage.ts';
 import { revisionWritesFilings } from './filings-bundle.ts';
 import { filingAdapterCoverage, readStateFilings } from './filings-inputs.ts';
 import type { CarriedSource } from './filings-inputs.ts';
-import { encodeFile } from './files.ts';
+import { encodeFileAsync } from './files.ts';
 import { planGeometry } from './geometry.ts';
 import { baseStates, readInputs } from './inputs.ts';
 import type { BundleInputs } from './inputs.ts';
@@ -99,7 +100,7 @@ import {
   freshenRows,
   mergeFacts,
 } from './merge.ts';
-import { readLoader, versionStamp } from './publish.ts';
+import { checkoutGitSha, readLoader, versionStamp } from './publish.ts';
 
 export { versionStamp } from './publish.ts';
 
@@ -323,8 +324,6 @@ export async function runStageForBundle(
   };
 }
 
-const execFileAsync = promisify(execFile);
-
 /** The repository's default deps: the registered rules, the three stages and the real commands. */
 export function defaultBundleDeps(): BundleDeps {
   return {
@@ -341,11 +340,12 @@ export function defaultBundleDeps(): BundleDeps {
           resolve({ passed: code === 0, detail: `exit=${String(code)}` });
         });
       }),
-    gitSha: async (root) => {
-      const { stdout } = await execFileAsync('git', ['rev-parse', 'HEAD'], { cwd: root });
-      const sha = stdout.trim();
-      if (!/^[0-9a-f]{40}$/.test(sha)) throw new Error('git rev-parse HEAD gave no commit');
-      return sha;
+    gitSha: (root) => {
+      const sha = checkoutGitSha(root);
+      if (sha === null) {
+        return Promise.reject(new Error('git rev-parse HEAD gave no commit'));
+      }
+      return Promise.resolve(sha);
     },
     runStage: runStageForBundle,
     stages: { s03: s03Templates, s04: s04Expand, s05: s05Deadlines, s10: s10Derive },
@@ -770,7 +770,11 @@ export async function runBundle(
   if (opts.kind === 'full') {
     const files: BundleManifest['files'] = [];
     for (const name of fullFiles) {
-      const encoded = encodeFile(rows[name] as readonly unknown[], FILE_SCHEMAS[name], name);
+      const encoded = await encodeFileAsync(
+        rows[name] as readonly unknown[],
+        FILE_SCHEMAS[name],
+        name,
+      );
       const path = `${name}.ndjson.gz`;
       await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
       files.push({
@@ -785,7 +789,7 @@ export async function runBundle(
     }
     // Every carried source's rows in one file, after the files of revision 2 (B-filings).
     if (withFilings) {
-      const encoded = encodeFile(filingRows, BFilingSchema, 'filings');
+      const encoded = await encodeFileAsync(filingRows, BFilingSchema, 'filings');
       const path = 'filings.ndjson.gz';
       await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
       files.push({
@@ -802,7 +806,7 @@ export async function runBundle(
     // filings. The correction loop's evidence fills it; until then it has no row.
     if (FILE_FIRST_REVISION.field_report_resolutions <= deps.writerRevision) {
       const resolutions: readonly BFieldReportResolution[] = [];
-      const encoded = encodeFile(
+      const encoded = await encodeFileAsync(
         resolutions,
         BFieldReportResolutionSchema,
         'field_report_resolutions',
@@ -821,7 +825,7 @@ export async function runBundle(
     }
     // From revision 8, the party names (B-parties), after the resolutions.
     if (withParties) {
-      const encoded = encodeFile(parties.parties, BPartySchema, 'parties');
+      const encoded = await encodeFileAsync(parties.parties, BPartySchema, 'parties');
       const path = 'parties.ndjson.gz';
       await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
       files.push({
@@ -836,7 +840,7 @@ export async function runBundle(
     }
     // From revision 9, the nation's elector contests (B-elector_contests), after the resolutions.
     if (withElectorContests) {
-      const encoded = encodeFile(
+      const encoded = await encodeFileAsync(
         electorContests.contests,
         BElectorContestSchema,
         'elector_contests',
@@ -855,7 +859,7 @@ export async function runBundle(
     }
     // From revision 11, the registered voters of the districts (B-district_registrations).
     if (withRegistrations) {
-      const encoded = encodeFile(
+      const encoded = await encodeFileAsync(
         rows.district_registrations ?? [],
         BDistrictRegistrationSchema,
         'district_registrations',
@@ -883,7 +887,27 @@ export async function runBundle(
         ],
         ['campaign_links', rows.campaign_links ?? [], BCampaignLinkSchema],
       ] as const) {
-        const encoded = encodeFile(list as readonly unknown[], schema, name);
+        const encoded = await encodeFileAsync(list as readonly unknown[], schema, name);
+        const path = `${name}.ndjson.gz`;
+        await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
+        files.push({
+          name,
+          state: null,
+          path,
+          sha256: encoded.sha256,
+          bytes: encoded.bytes.byteLength,
+          rows: encoded.rows,
+        });
+        fileRows[name] = encoded.rows;
+      }
+    }
+    // From revision 17, legislative committees and memberships from Open States people data.
+    if (FILE_FIRST_REVISION.legislative_committees <= deps.writerRevision) {
+      for (const [name, list, schema] of [
+        ['legislative_committees', rows.legislative_committees ?? [], BLegislativeCommitteeSchema],
+        ['committee_memberships', rows.committee_memberships ?? [], BCommitteeMembershipSchema],
+      ] as const) {
+        const encoded = await encodeFileAsync(list as readonly unknown[], schema, name);
         const path = `${name}.ndjson.gz`;
         await write(bucketKeys.bundleFile(fullVersion, path), encoded.bytes, GZIP_TYPE);
         files.push({

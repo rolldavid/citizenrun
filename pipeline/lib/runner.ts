@@ -641,12 +641,26 @@ export async function* readStageRows<T>(
     throw new StageOutputMissingError(stage, state, name);
   }
   const hasher = new HashingPass();
-  found.body.on('error', (error) => {
-    hasher.destroy(error);
-  });
+  const onError = (error: Error): void => {
+    if (!hasher.destroyed) {
+      hasher.destroy(error);
+    }
+  };
+  found.body.on('error', onError);
   found.body.pipe(hasher);
-  // The gunzip stream ends only after every byte has passed through the hasher.
-  yield* readNdjsonGz(hasher, schema);
+  try {
+    // The gunzip stream ends only after every byte has passed through the hasher.
+    yield* readNdjsonGz(hasher, schema);
+  } finally {
+    found.body.off('error', onError);
+    found.body.unpipe(hasher);
+    if (!found.body.destroyed) {
+      found.body.destroy();
+    }
+    if (!hasher.destroyed) {
+      hasher.destroy();
+    }
+  }
   if (hasher.hash.digest('hex') !== entry.sha256) {
     throw new StageOutputMismatchError(stage, state, name);
   }

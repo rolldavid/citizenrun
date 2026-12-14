@@ -6,6 +6,8 @@ export const OFFICE_TEST_IDS = {
   screen: 'office.screen',
   loading: 'office.loading',
   hero: 'office.hero',
+  /** The bar's share action, on the hero. */
+  share: 'office.share',
   /** The holder's row under the hero's tiles. */
   heroHolder: 'office.hero-holder',
   /** The hero's deadline tile, whose count follows the clock. */
@@ -47,9 +49,19 @@ export const OFFICE_TEST_IDS = {
   declaredRunners: 'office.declared-runners',
   /** The funding line under a person's row; every such line on the page has this id. */
   fundingPointer: 'office.funding-pointer',
+  /** The voting-record line under a person's row; every such line on the page has this id. */
+  recordPointer: 'office.record-pointer',
   /** Base: one id per declared runner, by its place in the list. */
   declaredRunner: 'office.declared-runner',
   declaredShowAll: 'office.declared-show-all',
+  /** The `more` button of a declared runner's row; every such row has this id. */
+  runnerMenu: 'office.runner-menu',
+  /** The menu that button opens. */
+  runnerMenuItems: 'office.runner-menu-items',
+  /** Around the posts that tag the office: their head, their grid and "Show more". */
+  posts: 'office.posts',
+  postGrid: 'office.post-grid',
+  postsMore: 'office.posts-more',
   stepsOpen: 'office.steps-open',
   stepsSheet: 'office.steps-sheet',
   reportOpen: 'office.report-open',

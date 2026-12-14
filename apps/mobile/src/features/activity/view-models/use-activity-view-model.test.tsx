@@ -392,4 +392,67 @@ describe('useActivityViewModel', () => {
       expect(readBodies()).toEqual([]);
     });
   });
+
+  it('following back from Activity is optimistic', async () => {
+    const follower = { ...ACTOR, id: id(60), handle: 'test_bell', name: 'Bell Fixture' };
+    const followPath = `/v1/users/${follower.id}/follow`;
+    let followedOnServer = false;
+    const followRow = (): NotificationView => ({
+      id: id(61),
+      createdAt: '2027-03-05T12:00:00.000Z',
+      read: true,
+      pinned: false,
+      count: 1,
+      actors: [{ ...follower, viewer: { following: followedOnServer } }],
+      actorCount: 1,
+      type: 'follow',
+    });
+    stub.use([
+      {
+        method: 'GET',
+        path: LIST,
+        reply: () => json(200, { items: [followRow()], pinned: [], nextCursor: null }),
+      },
+      { method: 'POST', path: READ, reply: json(200, { unread: 0 }) },
+      {
+        method: 'POST',
+        path: followPath,
+        reply: () => {
+          followedOnServer = true;
+          return json(200, { following: true, followerCount: 1 });
+        },
+      },
+    ]);
+    // The follow is held until released; every other request goes straight through.
+    const stubbed = globalThis.fetch;
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+      if (url.endsWith(followPath)) await gate;
+      return stubbed(input, init);
+    });
+
+    const hook = await render();
+    const action = () => readyData(hook.result.current).days[0]?.rows[0]?.action ?? null;
+    expect(readyData(hook.result.current).days[0]?.rows[0]?.href).toBe('/u/test_bell');
+    expect(action()).toMatchObject({ kind: 'follow', following: false });
+
+    act(() => {
+      const current = action();
+      if (current?.kind !== 'follow') throw new Error('expected a follow action');
+      current.onToggle();
+    });
+    await flush();
+    // The button flips before the server answers.
+    expect(requestsTo('POST', followPath)).toEqual([]);
+    expect(action()).toMatchObject({ kind: 'follow', following: true });
+
+    release();
+    await flush();
+    expect(requestsTo('POST', followPath)).toHaveLength(1);
+    expect(action()).toMatchObject({ kind: 'follow', following: true });
+  });
 });

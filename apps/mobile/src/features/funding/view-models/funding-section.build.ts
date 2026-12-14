@@ -3,7 +3,11 @@ import { parseMoneyRowKey } from '@citizenrun/shared/funding';
 
 import type { ItemFocus } from '@/features/record';
 
-import type { ShowAllEntry } from './funding-section.types';
+import { TOPIC_ROWS_MAX_KEYS } from './constants';
+import type { ShowAllEntry, TopicRowsEntry } from './funding-section.types';
+
+/** An entity key E-FND-02's `committee` admits. */
+const FEC_ENTITY_KEY = /^fec:C\d{8}$/;
 
 /** The key of one group's "Show all" in one period. */
 export function allKey(cycle: number, group: MoneyGroupName): string {
@@ -91,5 +95,36 @@ export function toShowAllStatus(q: {
   if (q.isFetchNextPageError) return 'moreFailed';
   if (q.isFetchingNextPage) return 'loadingMore';
   if (!q.hasNextPage) return 'end';
+  return 'ready';
+}
+
+/**
+ * `?committees=` as E-FND-02's `committee` admits it: the `fec:` keys in the order given, each once,
+ * at most 20; null when none is left.
+ */
+export function parseCommitteesParam(raw: string | undefined): readonly string[] | null {
+  if (raw === undefined) {
+    return null;
+  }
+  const keys: string[] = [];
+  for (const part of raw.split(',')) {
+    const key = part.trim();
+    if (FEC_ENTITY_KEY.test(key) && !keys.includes(key)) {
+      keys.push(key);
+    }
+  }
+  const kept = keys.slice(0, TOPIC_ROWS_MAX_KEYS);
+  return kept.length === 0 ? null : kept;
+}
+
+/** Where one group's named rows stand: loading while a page is pending or fetching, failed when one failed. */
+export function toTopicRowsStatus(q: {
+  isPending: boolean;
+  isFetching: boolean;
+  isError: boolean;
+  isFetchNextPageError: boolean;
+}): TopicRowsEntry['status'] {
+  if (q.isPending || q.isFetching) return 'loading';
+  if (q.isError || q.isFetchNextPageError) return 'failed';
   return 'ready';
 }

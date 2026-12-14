@@ -63,12 +63,12 @@ export const OWNER_UPLOAD_CONTENT_TYPES = [
 ] as const;
 export type OwnerUploadContentType = (typeof OWNER_UPLOAD_CONTENT_TYPES)[number];
 /** The largest ops snapshot, as JSON, that is written or read. */
-export const OPS_SNAPSHOT_MAX_BYTES = 8 * 1024 * 1024;
+export const OPS_SNAPSHOT_MAX_BYTES = 24 * 1024 * 1024;
 /** A blocker's stable key: its kind, a colon and the host, source id or item id it is about. */
 export const BLOCKER_KEY =
   /^(policy|technical|unreachable|missing_reader|owner_file):[a-z0-9][a-z0-9._:-]{0,199}$/;
 /** The largest number of blockers one snapshot holds. */
-export const OPS_SNAPSHOT_MAX_BLOCKERS = 5000;
+export const OPS_SNAPSHOT_MAX_BLOCKERS = 25_000;
 /** The largest number of count keys one run record holds. */
 export const RUN_RECORD_MAX_COUNTS = 30;
 

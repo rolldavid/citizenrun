@@ -142,6 +142,8 @@ const NOT_USER_DATA: Readonly<Record<string, string>> = {
   given_name_aliases: 'civic data loaded from public records',
   parties: 'civic data loaded from public records',
   officeholders: 'civic data loaded from public records',
+  legislative_committees: 'civic data loaded from public records',
+  committee_memberships: 'civic data loaded from public records',
   candidacies: 'civic data loaded from public records',
   candidacy_filings: 'civic data loaded from public records',
   data_bundles: 'data-load history with no user id',

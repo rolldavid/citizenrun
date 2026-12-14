@@ -594,7 +594,12 @@ export function zzBundle(
   const rows: Required<
     Omit<
       FixtureRows,
-      'elector_contests' | 'district_registrations' | 'finance_report_deadlines' | 'campaign_links'
+      | 'elector_contests'
+      | 'district_registrations'
+      | 'finance_report_deadlines'
+      | 'campaign_links'
+      | 'legislative_committees'
+      | 'committee_memberships'
     >
   > = {
     jurisdictions: [

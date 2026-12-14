@@ -1,6 +1,7 @@
-import { createI18n } from '@citizenrun/shared';
+import { createI18n, relativeAge } from '@citizenrun/shared';
 import type {
   ActivityOfficeRef,
+  ActivityPostRef,
   NotificationView,
   TFunction,
   UserSummary,
@@ -12,6 +13,7 @@ import { activityHref } from '../view-models/activity.build';
 import type { ActivityRow } from '../view-models/activity.types';
 
 import { presentActivityRow } from './present-activity-row';
+import type { ActivityRowCtx } from './present-activity-row';
 import type { SentencePart } from './rich-sentence';
 
 // The words are pure. The text a sentence is drawn in loads modules only a page or a phone can, and
@@ -21,8 +23,14 @@ vi.mock('@/ui/components/text', () => ({ Text: (): null => null }));
 const t = createI18n().getFixedT('en') as unknown as TFunction;
 /** 10:00 on Friday 5 March 2027 in New York. */
 const NOW = new Date('2027-03-05T15:00:00Z');
-const ctx = { locale: 'en', now: NOW, zone: 'America/New_York' };
-/** 09:04 the same morning in New York. */
+// No address to appeal to, as the build stands (OI-support-email).
+const ctx: ActivityRowCtx = {
+  locale: 'en',
+  now: NOW,
+  zone: 'America/New_York',
+  supportEmail: null,
+};
+/** 09:04 the same morning in New York: 56 minutes before. */
 const CREATED = '2027-03-05T14:04:00Z';
 
 const AMES: UserSummary = {
@@ -33,6 +41,35 @@ const AMES: UserSummary = {
   claimedPerson: null,
   viewer: { following: false },
 };
+
+const BELL: UserSummary = {
+  ...AMES,
+  id: '01890000-0000-7000-8000-000000001752',
+  handle: 'test_bell',
+  name: 'Bell Fixture',
+};
+
+const CRUZ: UserSummary = {
+  ...AMES,
+  id: '01890000-0000-7000-8000-000000001753',
+  handle: 'test_cruz',
+  name: null,
+};
+
+const POST: ActivityPostRef = {
+  id: '01890000-0000-7000-8000-000000001770',
+  kind: 'post',
+  thumb: null,
+};
+
+const COMMENT = {
+  id: '01890000-0000-7000-8000-000000001771',
+  postId: POST.id,
+  excerpt: 'A fixture comment, kept short.',
+};
+
+const PARENT_COMMENT_ID = '01890000-0000-7000-8000-000000001772';
+const REPORT_ID = '01890000-0000-7000-8000-000000001773';
 
 const TREASURER: ActivityOfficeRef = {
   id: '01890000-0000-7000-8000-000000001760',
@@ -101,14 +138,34 @@ function rowOf(notification: NotificationView, onOpen: () => void = () => undefi
   return { notification, href: activityHref(notification), action: null, onOpen };
 }
 
-/** A time as written, with the narrow spaces current ICU puts before "AM" made plain. */
-function spaced(value: string): string {
-  return value.replace(/[\u202F\u00A0]/g, ' ');
+/** A row about these people: the newest first, and `actorCount` of them in all. */
+function by(
+  actors: UserSummary[],
+  actorCount = actors.length,
+): Omit<typeof COMMON, 'actors'> & { actors: UserSummary[] } {
+  return { ...COMMON, actors, actorCount, count: actorCount };
+}
+
+function notice(
+  kind: Extract<NotificationView, { type: 'account_notice' }>['notice'],
+  subjectType: Extract<NotificationView, { type: 'account_notice' }>['subjectType'],
+): NotificationView {
+  return { ...COMMON, type: 'account_notice', notice: kind, subjectType, subjectId: AMES.id };
+}
+
+/** The sentence of a row, as a screen reader says it. */
+function said(notification: NotificationView, given: ActivityRowCtx = ctx): string | undefined {
+  return presentActivityRow(rowOf(notification), t, given, 'day')?.accessibleText;
 }
 
 /** The parts of the sentence a row draws. */
 function partsOf(text: unknown): readonly SentencePart[] {
   return (text as ReactElement<{ parts: readonly SentencePart[] }>).props.parts;
+}
+
+/** The words a row quotes on a line of their own under its sentence. */
+function underOf(text: unknown): string | null {
+  return (text as ReactElement<{ under: string | null }>).props.under;
 }
 
 function strongOf(text: unknown): string[] {
@@ -140,7 +197,7 @@ describe('presentActivityRow', () => {
       handle: 'test_ames',
     });
     expect(props?.href).toBe('/office/fixture-county-treasurer');
-    expect(props?.action).toBeNull();
+    expect(props?.followBack).toBeNull();
     expect(props?.onPress).toBe(onOpen);
     expect(onOpen).not.toHaveBeenCalled();
   });
@@ -241,11 +298,12 @@ describe('presentActivityRow', () => {
     expect(eastern?.accessibleText).toBe('Filing for Fixture County Treasurer closed Fri, Mar 5.');
   });
 
-  it('a changed deadline is pinned with its date and time', () => {
+  it('a changed deadline is pinned with its age', () => {
     const props = presentActivityRow(rowOf(CHANGED), t, ctx, 'pinned');
     expect(props?.pinned).toBe(true);
     expect(props?.unread).toBe(true);
-    expect(spaced(props?.ageLabel ?? '')).toBe('Mar 5, 9:04 AM');
+    // Every row says how long ago, a pinned one too.
+    expect(props?.ageLabel).toBe('56m');
     expect(props?.accessibleText).toBe(
       'The filing details for Fixture County Treasurer changed. Check your run plan.',
     );
@@ -259,16 +317,240 @@ describe('presentActivityRow', () => {
     expect(read.pinned).toBe(true);
     const props = presentActivityRow(rowOf(read), t, ctx, 'day');
     expect(props?.pinned).toBe(false);
-    expect(spaced(props?.ageLabel ?? '')).toBe('9:04 AM');
+    expect(props?.ageLabel).toBe('56m');
     expect(props?.unread).toBe(false);
     // The place decides alone: a row with no stored flag is pinned where the pinned list holds it.
     expect(presentActivityRow(rowOf(DECLARED), t, ctx, 'pinned')?.pinned).toBe(true);
   });
 
-  it('the age is the time on the device', () => {
-    const pacific = { ...ctx, zone: 'America/Los_Angeles' };
-    expect(spaced(presentActivityRow(rowOf(DECLARED), t, pacific, 'day')?.ageLabel ?? '')).toBe(
-      '6:04 AM',
+  it('ages come from relativeAge', () => {
+    const at = (createdAt: string, given: ActivityRowCtx = ctx): string | undefined =>
+      presentActivityRow(rowOf({ ...DECLARED, createdAt }), t, given, 'day')?.ageLabel;
+    for (const createdAt of [
+      '2027-03-05T14:59:40Z',
+      CREATED,
+      '2027-03-05T09:00:00Z',
+      '2027-03-02T15:00:00Z',
+      '2027-02-12T15:00:00Z',
+      '2026-11-27T15:00:00Z',
+    ]) {
+      expect(at(createdAt), createdAt).toBe(relativeAge(createdAt, NOW, 'en', t));
+    }
+    expect(at('2027-03-05T14:59:40Z')).toBe('now');
+    expect(at(CREATED)).toBe('56m');
+    expect(at('2027-03-05T09:00:00Z')).toBe('6h');
+    expect(at('2027-03-02T15:00:00Z')).toBe('3d');
+    expect(at('2027-02-12T15:00:00Z')).toBe('3w');
+    // An age is the same on every device's clock, and no row says a time of day.
+    expect(at(CREATED, { ...ctx, zone: 'America/Los_Angeles' })).toBe('56m');
+    expect(at(CREATED)).not.toMatch(/\d:\d\d/);
+  });
+
+  it('a like names who liked the post', () => {
+    const one = presentActivityRow(
+      rowOf({ ...by([BELL]), type: 'like', post: POST }),
+      t,
+      ctx,
+      'day',
+    );
+    expect(one?.accessibleText).toBe('@test_bell liked your post.');
+    expect(saidOf(one?.text)).toBe(one?.accessibleText);
+    expect(strongOf(one?.text)).toEqual(['@test_bell']);
+    expect(underOf(one?.text)).toBeNull();
+    expect(one?.leading).toEqual({
+      kind: 'avatar',
+      image: null,
+      name: 'Bell Fixture',
+      handle: 'test_bell',
+    });
+    expect(one?.href).toBe(`/p/${POST.id}`);
+    expect(one?.followBack).toBeNull();
+  });
+
+  it('a grouped row shows two people and counts the others', () => {
+    const three = presentActivityRow(
+      rowOf({ ...by([BELL, CRUZ], 3), type: 'like', post: POST }),
+      t,
+      ctx,
+      'day',
+    );
+    expect(three?.accessibleText).toBe('@test_bell and 2 other people liked your post.');
+    expect(saidOf(three?.text)).toBe(three?.accessibleText);
+    expect(strongOf(three?.text)).toEqual(['@test_bell']);
+    expect(three?.leading).toEqual({
+      kind: 'avatars',
+      people: [
+        { kind: 'avatar', image: null, name: 'Bell Fixture', handle: 'test_bell' },
+        { kind: 'avatar', image: null, name: null, handle: 'test_cruz' },
+      ],
+    });
+    // Two people: the one named and one other.
+    expect(said({ ...by([BELL, CRUZ]), type: 'like', post: POST })).toBe(
+      '@test_bell and 1 other person liked your post.',
+    );
+    // A group whose second person cannot be shown still counts everyone, behind one face.
+    const alone = presentActivityRow(rowOf({ ...by([BELL], 4), type: 'follow' }), t, ctx, 'day');
+    expect(alone?.leading.kind).toBe('avatar');
+    expect(alone?.accessibleText).toBe('@test_bell and 3 other people followed you.');
+  });
+
+  it('a comment and a reply quote how they start', () => {
+    const comment = presentActivityRow(
+      rowOf({ ...by([BELL]), type: 'comment', post: POST, comment: COMMENT }),
+      t,
+      ctx,
+      'day',
+    );
+    // The sentence is whole; the quoted words stand under it and follow it in the name.
+    expect(saidOf(comment?.text)).toBe('@test_bell commented on your post.');
+    expect(underOf(comment?.text)).toBe('A fixture comment, kept short.');
+    expect(comment?.accessibleText).toBe(
+      '@test_bell commented on your post. A fixture comment, kept short.',
+    );
+    expect(strongOf(comment?.text)).toEqual(['@test_bell']);
+    expect(comment?.leading.kind).toBe('avatar');
+
+    const reply = presentActivityRow(
+      rowOf({
+        ...by([CRUZ]),
+        type: 'reply',
+        post: POST,
+        comment: COMMENT,
+        parentCommentId: PARENT_COMMENT_ID,
+      }),
+      t,
+      ctx,
+      'day',
+    );
+    expect(saidOf(reply?.text)).toBe('@test_cruz replied to your comment.');
+    expect(underOf(reply?.text)).toBe('A fixture comment, kept short.');
+
+    // Grouped, with the newest one's words.
+    expect(said({ ...by([BELL, CRUZ], 3), type: 'comment', post: POST, comment: COMMENT })).toBe(
+      '@test_bell and 2 other people commented on your post. A fixture comment, kept short.',
+    );
+    expect(
+      said({
+        ...by([BELL, CRUZ]),
+        type: 'reply',
+        post: POST,
+        comment: COMMENT,
+        parentCommentId: PARENT_COMMENT_ID,
+      }),
+    ).toBe('@test_bell and 1 other person replied to your comment. A fixture comment, kept short.');
+    // A comment with nothing to quote is its sentence alone.
+    const bare = presentActivityRow(
+      rowOf({ ...by([BELL]), type: 'comment', post: POST, comment: { ...COMMENT, excerpt: '' } }),
+      t,
+      ctx,
+      'day',
+    );
+    expect(underOf(bare?.text)).toBeNull();
+    expect(bare?.accessibleText).toBe('@test_bell commented on your post.');
+  });
+
+  it('a tag names who tagged you', () => {
+    expect(said({ ...by([BELL]), type: 'tag', post: POST })).toBe(
+      '@test_bell tagged you in a post.',
+    );
+    expect(said({ ...by([BELL, CRUZ], 3), type: 'tag', post: POST })).toBe(
+      '@test_bell and 2 other people tagged you in posts.',
+    );
+  });
+
+  it('a single new follower can be followed back', () => {
+    const onToggle = vi.fn();
+    const action = { kind: 'follow', following: false, onToggle } as const;
+    const row: ActivityRow = { ...rowOf({ ...by([BELL]), type: 'follow' }), action };
+    const props = presentActivityRow(row, t, ctx, 'day');
+    expect(props?.accessibleText).toBe('@test_bell followed you.');
+    expect(strongOf(props?.text)).toEqual(['@test_bell']);
+    expect(props?.href).toBe('/u/test_bell');
+    // The button is named by the follower, and stamps once for each of its presses.
+    expect(props?.followBack).toEqual({
+      following: false,
+      onToggle,
+      subject: 'Bell Fixture',
+      itemKey: `user:${BELL.id}`,
+    });
+    expect(onToggle).not.toHaveBeenCalled();
+    // A follower with no name is named by the handle.
+    const unnamed = presentActivityRow(
+      { ...rowOf({ ...by([CRUZ]), type: 'follow' }), action },
+      t,
+      ctx,
+      'day',
+    );
+    expect(unnamed?.followBack?.subject).toBe('@test_cruz');
+    // Several followers in one row have no one button.
+    const grouped = presentActivityRow(
+      rowOf({ ...by([BELL, CRUZ], 3), type: 'follow' }),
+      t,
+      ctx,
+      'day',
+    );
+    expect(grouped?.accessibleText).toBe('@test_bell and 2 other people followed you.');
+    expect(grouped?.followBack).toBeNull();
+  });
+
+  it('a report outcome says what was decided', () => {
+    const actioned = presentActivityRow(
+      rowOf({ ...COMMON, type: 'report_outcome', reportId: REPORT_ID, outcome: 'actioned' }),
+      t,
+      ctx,
+      'day',
+    );
+    expect(actioned?.leading).toEqual({ kind: 'icon', icon: 'report' });
+    expect(actioned?.accessibleText).toBe(
+      'Thanks for your report. We took action on the content or the account.',
+    );
+    expect(strongOf(actioned?.text)).toEqual([]);
+    expect(
+      said({ ...COMMON, type: 'report_outcome', reportId: REPORT_ID, outcome: 'dismissed' }),
+    ).toBe('Thanks for your report. We reviewed it and found no break of the content policy.');
+  });
+
+  it('an account notice says what happened', () => {
+    expect(said(notice('restored', 'user'))).toBe('Your account has been restored.');
+    expect(said(notice('content_removed', 'post'))).toBe(
+      'We removed your post because it broke the content policy.',
+    );
+    expect(said(notice('content_removed', 'comment'))).toBe(
+      'We removed your comment because it broke the content policy.',
+    );
+    expect(said(notice('content_removed', 'declaration'))).toBe(
+      'We hid your public declaration from the office page.',
+    );
+    expect(said(notice('post_failed', 'post'))).toBe(
+      "Your post couldn't be processed. Try posting it again.",
+    );
+    expect(said(notice('profile_reset', 'user'))).toBe(
+      'We removed part of your profile because it broke the content policy. Check your profile.',
+    );
+    for (const kind of ['restored', 'post_failed', 'profile_reset'] as const) {
+      const props = presentActivityRow(rowOf(notice(kind, 'user')), t, ctx, 'day');
+      expect(props?.leading).toEqual({ kind: 'icon', icon: 'info' });
+      expect(strongOf(props?.text)).toEqual([]);
+    }
+  });
+
+  it('a suspended notice without a support address reads the banner sentence', () => {
+    const props = presentActivityRow(rowOf(notice('suspended', 'user')), t, ctx, 'day');
+    expect(props?.accessibleText).toBe(
+      'Your account is suspended. You can read, but you cannot post.',
+    );
+    expect(props?.accessibleText).toBe(t('system:suspended.banner'));
+    expect(saidOf(props?.text)).toBe(props?.accessibleText);
+    expect(props?.leading).toEqual({ kind: 'icon', icon: 'info' });
+    // Nothing in it says where to appeal, and no slot is left open.
+    expect(props?.accessibleText).not.toMatch(/email|appeal|@|\{\{/i);
+    // An empty address is no address.
+    expect(said(notice('suspended', 'user'), { ...ctx, supportEmail: '' })).toBe(
+      props?.accessibleText,
+    );
+    // With an address the row says where to appeal. The row carries no reason, so it gives none.
+    expect(said(notice('suspended', 'user'), { ...ctx, supportEmail: 'help@example.test' })).toBe(
+      'Your account is suspended. To appeal, email help@example.test.',
     );
   });
 
@@ -291,17 +573,16 @@ describe('presentActivityRow', () => {
   });
 
   it('a kind this build does not draw', () => {
-    const suspended: NotificationView = {
-      ...COMMON,
-      type: 'account_notice',
-      notice: 'suspended',
-      subjectType: 'user',
-      subjectId: AMES.id,
-    };
-    expect(presentActivityRow(rowOf(suspended), t, ctx, 'day')).toBeNull();
-    // A declaration whose declarer is gone has nobody to name.
+    // A notice about links has no sentence in this build.
+    expect(presentActivityRow(rowOf(notice('links_approved', 'person')), t, ctx, 'day')).toBeNull();
+    // Nor has the removal of something that is not a post, a comment or a declaration.
+    expect(presentActivityRow(rowOf(notice('content_removed', 'user')), t, ctx, 'day')).toBeNull();
+    // A declaration whose declarer is gone has nobody to name, and so has a like.
     expect(
       presentActivityRow(rowOf({ ...DECLARED, actors: [], actorCount: 0 }), t, ctx, 'day'),
+    ).toBeNull();
+    expect(
+      presentActivityRow(rowOf({ ...by([]), type: 'like', post: POST }), t, ctx, 'day'),
     ).toBeNull();
   });
 

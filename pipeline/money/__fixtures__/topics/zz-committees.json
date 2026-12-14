@@ -1,0 +1,110 @@
+[
+  {
+    "committeeId": "C99999411",
+    "entityKey": "fec:C99999411",
+    "nameAsFiled": "FIXTURE ISRAEL PARTY COMMITTEE",
+    "spellings": [],
+    "connectedOrgName": null,
+    "connectedOrgSource": null,
+    "committeeType": "Y",
+    "designation": "U",
+    "orgType": null,
+    "isPlatform": false
+  },
+  {
+    "committeeId": "C99999412",
+    "entityKey": "fec:C99999412",
+    "nameAsFiled": "FIXTURE ISRAEL FOR CONGRESS",
+    "spellings": [],
+    "connectedOrgName": null,
+    "connectedOrgSource": null,
+    "committeeType": "H",
+    "designation": "P",
+    "orgType": null,
+    "isPlatform": false
+  },
+  {
+    "committeeId": "C99999413",
+    "entityKey": "fec:C99999413",
+    "nameAsFiled": "FIXTURE ISRAEL LEADERSHIP PAC",
+    "spellings": [],
+    "connectedOrgName": null,
+    "connectedOrgSource": null,
+    "committeeType": "Q",
+    "designation": "D",
+    "orgType": null,
+    "isPlatform": false
+  },
+  {
+    "committeeId": "C99999414",
+    "entityKey": "fec:C99999414",
+    "nameAsFiled": "FIXTURE ISRAEL PAYMENTS",
+    "spellings": [],
+    "connectedOrgName": null,
+    "connectedOrgSource": null,
+    "committeeType": "N",
+    "designation": "U",
+    "orgType": null,
+    "isPlatform": true
+  },
+  {
+    "committeeId": "C99999415",
+    "entityKey": "fec:C99999415",
+    "nameAsFiled": "FIXTURE POLICY PAC",
+    "spellings": [],
+    "connectedOrgName": "FIXTURE ISRAEL POLICY CENTER",
+    "connectedOrgSource": "bulk_cm",
+    "committeeType": "Q",
+    "designation": "B",
+    "orgType": "M",
+    "isPlatform": false
+  },
+  {
+    "committeeId": "C99999416",
+    "entityKey": "fec:C99999416",
+    "nameAsFiled": "FIXTURE PRO-ISRAEL ACTION PAC",
+    "spellings": [],
+    "connectedOrgName": null,
+    "connectedOrgSource": null,
+    "committeeType": "Q",
+    "designation": "U",
+    "orgType": null,
+    "isPlatform": false
+  },
+  {
+    "committeeId": "C99999417",
+    "entityKey": "fec:C99999417",
+    "nameAsFiled": "FIXTURE HOUSING AUTHORITY PAC",
+    "spellings": [],
+    "connectedOrgName": null,
+    "connectedOrgSource": null,
+    "committeeType": "Q",
+    "designation": "U",
+    "orgType": null,
+    "isPlatform": false
+  },
+  {
+    "committeeId": "C99999418",
+    "entityKey": "fec:C99999418",
+    "nameAsFiled": "FIXTURE OWN WORDS PAC",
+    "spellings": [],
+    "connectedOrgName": null,
+    "connectedOrgSource": null,
+    "committeeType": "Q",
+    "designation": "U",
+    "orgType": null,
+    "isPlatform": false
+  },
+  {
+    "committeeId": "C99999419",
+    "entityKey": "fec:C99999419",
+    "nameAsFiled": "FIXTURE CONNECTED PAC",
+    "spellings": [],
+    "connectedOrgName": "FIXTURE CIVIC FOUNDATION",
+    "connectedOrgSource": "bulk_cm",
+    "committeeType": "Q",
+    "designation": "B",
+    "orgType": "M",
+    "isPlatform": false
+  }
+]

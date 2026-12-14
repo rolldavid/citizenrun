@@ -5,16 +5,18 @@ import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
-import type { OfficeEntry } from '@/lib/view-models/common.types';
+import type { OfficeEntry, UserEntry } from '@/lib/view-models/common.types';
 import { DeadlineLine } from '@/ui/components/deadline-line';
+import { FollowButton } from '@/ui/components/follow-button';
 import { Icon } from '@/ui/components/icon';
 import { List } from '@/ui/components/list';
 import { ListRow, RowNameContext } from '@/ui/components/list-row';
 import { Notice } from '@/ui/components/notice';
 import { OfficeTile } from '@/ui/components/office-tile';
+import { PersonRow } from '@/ui/components/person-row';
 import { SectionHeader } from '@/ui/components/section-header';
 import { Text } from '@/ui/components/text';
-import { presentOfficeRow } from '@/ui/present';
+import { presentOfficeRow, presentPersonRow } from '@/ui/present';
 import { space } from '@/ui/tokens';
 
 import type { ExploreSearch } from '../view-models/explore.types';
@@ -25,10 +27,13 @@ import { useExploreT } from './use-explore-t';
 
 export type ExploreSearchResultsProps = { search: ExploreSearch; ctx: CardContext };
 
+type Head = 'places' | 'offices' | 'accounts';
+
 type Row =
-  | { kind: 'head'; id: 'places' | 'offices' }
+  | { kind: 'head'; id: Head }
   | { kind: 'place'; id: string; label: string }
-  | { kind: 'office'; entry: OfficeEntry };
+  | { kind: 'office'; entry: OfficeEntry }
+  | { kind: 'account'; entry: UserEntry };
 
 const FILL: ViewStyle = { flex: 1 };
 // A head stands a step below the rows before it.
@@ -36,6 +41,9 @@ const HEAD: ViewStyle = { paddingTop: space.x4 };
 const STATE: ViewStyle = { paddingTop: space.x4 };
 // Out of the row's layout, so a word space takes no room in it.
 const WORD_SPACE: ViewStyle = { position: 'absolute' };
+
+/** A handle as it is written. */
+const AT = '@';
 
 /** The rows in their order: each section's head, then its rows; a section with no rows has no head. */
 function rowsOf(search: ExploreSearch): Row[] {
@@ -52,6 +60,12 @@ function rowsOf(search: ExploreSearch): Row[] {
       rows.push({ kind: 'office', entry });
     }
   }
+  if (search.users.length > 0) {
+    rows.push({ kind: 'head', id: 'accounts' });
+    for (const entry of search.users) {
+      rows.push({ kind: 'account', entry });
+    }
+  }
   return rows;
 }
 
@@ -63,6 +77,8 @@ function keyOf(row: Row): string {
       return `place:${row.id}`;
     case 'office':
       return `office:${row.entry.office.id}`;
+    case 'account':
+      return `account:${row.entry.user.id}`;
     default:
       return assertNever(row);
   }
@@ -135,8 +151,45 @@ function OfficeResult({
 }
 
 /**
- * What a search found, by section: places, then offices. A place moves the map to it; an office
- * opens its page. While the search runs the list draws its skeleton rows.
+ * An account among the results: its avatar, its name and its handle, and a link to its page. A
+ * small Follow stands at the row's end, a target of its own, where the viewer may follow the
+ * account; the viewer's own row and a visitor's rows have none.
+ */
+function AccountResult({ entry, ctx }: { entry: UserEntry; ctx: CardContext }): JSX.Element {
+  const { t } = useExploreT();
+  const { user, onToggleFollow } = entry;
+  const row = useMemo(
+    () =>
+      presentPersonRow(
+        { kind: 'account', user, href: entry.href, testID: EXPLORE_TEST_IDS.searchAccount },
+        t,
+        ctx,
+      ),
+    [user, entry.href, t, ctx],
+  );
+  return (
+    <PersonRow
+      {...row}
+      action={
+        onToggleFollow === null ? null : (
+          <FollowButton
+            size="sm"
+            following={user.viewer.following}
+            onToggle={onToggleFollow}
+            subject={user.name ?? AT + user.handle}
+            itemKey={`user:${user.id}`}
+            testID={`${EXPLORE_TEST_IDS.searchAccount}-follow`}
+          />
+        )
+      }
+    />
+  );
+}
+
+/**
+ * What a search found, by section: places, then offices, then accounts. A place moves the map to
+ * it; an office and an account open their pages. While the search runs the list draws its skeleton
+ * rows.
  */
 export function ExploreSearchResults({ search, ctx }: ExploreSearchResultsProps): JSX.Element {
   const { t } = useExploreT();
@@ -154,12 +207,14 @@ export function ExploreSearchResults({ search, ctx }: ExploreSearchResultsProps)
     return <View style={FILL} />;
   }
 
-  const head = (id: 'places' | 'offices'): string => {
+  const head = (id: Head): string => {
     switch (id) {
       case 'places':
         return t('explore:search.places');
       case 'offices':
         return t('explore:search.offices');
+      case 'accounts':
+        return t('explore:search.accounts');
       default:
         return assertNever(id);
     }
@@ -201,6 +256,8 @@ export function ExploreSearchResults({ search, ctx }: ExploreSearchResultsProps)
             );
           case 'office':
             return <OfficeResult entry={row.entry} ctx={ctx} onOpen={search.onOpenOffice} />;
+          case 'account':
+            return <AccountResult entry={row.entry} ctx={ctx} />;
           default:
             return assertNever(row);
         }

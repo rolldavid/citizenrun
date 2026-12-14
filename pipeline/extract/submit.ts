@@ -41,6 +41,7 @@ import {
   writeQueue,
 } from './queue.ts';
 import type { QueueEntry } from './queue.ts';
+import { appendAll } from '../lib/arrays.ts';
 
 /** At most this many requests in one batch (P8-42; the API allows 100,000). */
 export const BATCH_MAX_REQUESTS = 10_000;
@@ -307,7 +308,7 @@ export async function runSubmit(ctx: RunContext, deps: SubmitDeps): Promise<Subm
     }
     await writeQueue(bucket, [...queue.values()]);
     batches.push(batchId);
-    kept.push(...group);
+    appendAll(kept, group);
   }
 
   // A failed batch dropped the reservations the refusal was counted against, so the share is

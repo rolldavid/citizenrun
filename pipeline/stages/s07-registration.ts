@@ -18,6 +18,7 @@ import type { StateStatisticsReader, StateStatisticsRow } from '../sources/regis
 import { REGISTRATION_LEVELS, loadStateStatistics } from '../sources/registration/schema.ts';
 import type { StateStatisticsFile } from '../sources/registration/schema.ts';
 import { listStageStates, loadStageRows } from './shared/stage-io.ts';
+import { appendAll } from '../lib/arrays.ts';
 
 /** The files this stage writes, by their `writeRows` names. */
 export const S07_REGISTRATION_FILES = Object.freeze({
@@ -289,8 +290,9 @@ export function makeS07Registration(deps: S07RegistrationDeps): StageModule {
         }
         checks.push({ name, passed: true, detail: `edition ${edition.dataset.edition}` });
         datasets[edition.edition.dataset] = edition.dataset;
-        rows.push(
-          ...eavsRegistrations({ edition, state, stateFips, districts, counts, crosswalk }),
+        appendAll(
+          rows,
+          eavsRegistrations({ edition, state, stateFips, districts, counts, crosswalk }),
         );
       }
       if (checks.some((check) => !check.passed)) {
@@ -313,7 +315,7 @@ export function makeS07Registration(deps: S07RegistrationDeps): StageModule {
           counts[counter] = (counts[counter] ?? 0) + value;
         }
         Object.assign(datasets, read.datasets);
-        rows.push(...stateRegistrations(read.rows, counts));
+        appendAll(rows, stateRegistrations(read.rows, counts));
       }
 
       // Agreement (A2 step 5): both rows are kept; each disagreement is a conflict row.

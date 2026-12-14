@@ -1,3 +1,4 @@
+import type { Readable } from 'node:stream';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import { z } from 'zod';
 import type { PipelineEnv } from '../env.ts';
@@ -5,10 +6,12 @@ import { captureLogger } from '../testing/capture-log.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import type { MemoryBucket } from '../testing/memory-bucket.ts';
 import { bucketKeys } from './bucket.ts';
+import type { DataBucket } from './bucket.ts';
 import {
   NO_FETCHER,
   createRunContext,
   readStageMeta,
+  readStageRows,
   runStage,
   verifyStageOutput,
 } from './runner.ts';
@@ -239,5 +242,50 @@ describe('stage 13 in the runner', () => {
       ),
     ).not.toBeNull();
     expect(await verifyStageOutput(bucket, 's13-records-congress', 'US')).toBe(true);
+  });
+
+  it('destroys the underlying bucket stream when readStageRows breaks early', async () => {
+    const bucket = createMemoryBucket();
+    const module: StageModule = {
+      ...stage({}, []),
+      async run(_ctx, _state, opts) {
+        const file = await opts.out.writeRows(
+          'roll_calls',
+          Array.from({ length: 200 }, (_, i) => ({ key: `k-${String(i)}`, value: i })),
+        );
+        return { files: [file], checks: [], datasets: {} };
+      },
+    };
+    expect(
+      (await runStage(module, context(bucket, 'run-early-break').ctx, 'all', { dryRun: false }))
+        .exitCode,
+    ).toBe(0);
+
+    const opened: Readable[] = [];
+    const trackingBucket: DataBucket = {
+      ...bucket,
+      async getStream(key) {
+        const found = await bucket.getStream(key);
+        if (found !== null && key.endsWith('roll_calls.ndjson.gz')) {
+          opened.push(found.body);
+        }
+        return found;
+      },
+    };
+    const RowSchema = z.strictObject({ key: z.string(), value: z.int() });
+    const seen: string[] = [];
+    for await (const row of readStageRows(
+      trackingBucket,
+      's13-records-congress',
+      'US',
+      'roll_calls',
+      RowSchema,
+    )) {
+      seen.push(row.key);
+      break;
+    }
+    expect(seen).toEqual(['k-0']);
+    expect(opened).toHaveLength(1);
+    expect(opened[0]?.destroyed).toBe(true);
   });
 });

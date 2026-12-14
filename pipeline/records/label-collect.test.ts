@@ -737,6 +737,18 @@ describe('assembleLabels', () => {
     expect(row).toMatchObject({ yes_means: null, binding: false, method: 'two_pass' });
   });
 
+  it('normalizes control characters in stored label and clean quotes', () => {
+    const [row] = assemble(
+      [laFile([[...AID, 'reverses', 'Line one.\n\tLine two.']])],
+      [lbFile([[...AID, 'reverses', 'mixed', 'Unrelated\r\nprovision.']])],
+    );
+    expect(row).toMatchObject({
+      quote: 'Line one. Line two.',
+      clean: 'mixed',
+      clean_quote: 'Unrelated provision.',
+    });
+  });
+
   it('a title basis tag is title_only and passes the shape check', () => {
     const rows = assemble(
       [

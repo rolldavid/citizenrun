@@ -29,6 +29,10 @@ const READY = [
   ownProfileFixtures.ownProfileNoPhotoNoName,
   ownProfileFixtures.ownProfileAvatarPending,
   ownProfileFixtures.ownProfileLongText,
+  ownProfileFixtures.ownProfilePosts,
+  ownProfileFixtures.ownProfilePostsEmpty,
+  ownProfileFixtures.ownProfileBioHeld,
+  ownProfileFixtures.ownProfileFollowers,
 ];
 
 describe('the own profile fixtures', () => {
@@ -47,6 +51,10 @@ describe('the own profile fixtures', () => {
         'ownProfileNoPhotoNoName',
         'ownProfileAvatarPending',
         'ownProfileLongText',
+        'ownProfilePosts',
+        'ownProfilePostsEmpty',
+        'ownProfileBioHeld',
+        'ownProfileFollowers',
       ].sort(),
     );
   });
@@ -59,9 +67,14 @@ describe('the own profile fixtures', () => {
       expectTypeOf(fixture).toExtend<OwnProfileViewModel>();
       expect(fixture.status).toBe('ready');
       const data = dataOf(fixture);
-      expect(data.tabs).toEqual(['running', 'bookmarks']);
+      expect(data.tabs).toEqual(['posts', 'running', 'bookmarks']);
       expect(data.running.status).toBe('end');
       expect(data.bookmarks.status).toBe('end');
+      // The counts come from the viewer's own public profile, and the grid is read only on its tab.
+      expect(data.profile?.isSelf).toBe(true);
+      expect(data.profile?.handle).toBe(data.me.handle);
+      expect(data.posts === null).toBe(data.tab !== 'posts');
+      expect(data.createHref).toBe('/create');
     }
     expect(ownProfileFixtures.ownProfileLoading.status).toBe('loading');
     expect(ownProfileFixtures.ownProfileError).toMatchObject({
@@ -136,6 +149,35 @@ describe('the own profile fixtures', () => {
     expect(long.running.items).toHaveLength(2);
     for (const entry of long.running.items) {
       expect(entry.declaration.office.title).toHaveLength(120);
+    }
+  });
+
+  it('the posts, held bio and followers states', () => {
+    const posts = dataOf(ownProfileFixtures.ownProfilePosts);
+    expect(posts.tab).toBe('posts');
+    expect(posts.posts?.items).toHaveLength(12);
+    for (const cell of posts.posts?.items ?? []) {
+      expect(cell.post.media.length).toBeGreaterThan(0);
+      expect(cell.post.author.handle).toBe('test_fixture');
+      expect(cell.href).toBe(`/p/${cell.post.id}`);
+    }
+    expect(new Set(posts.posts?.items.map((cell) => cell.post.id)).size).toBe(12);
+
+    const empty = dataOf(ownProfileFixtures.ownProfilePostsEmpty);
+    expect(empty.tab).toBe('posts');
+    expect(empty.posts?.items).toEqual([]);
+    expect(empty.profile?.counts.posts).toBe(0);
+
+    expect(dataOf(ownProfileFixtures.ownProfileBioHeld).me.bioHeld).toBe(true);
+
+    const followers = dataOf(ownProfileFixtures.ownProfileFollowers).followList;
+    expect(followers?.which).toBe('followers');
+    expect(followers?.capped).toBe(false);
+    expect(followers?.list.items).toHaveLength(8);
+    for (const fixture of READY) {
+      if (fixture !== ownProfileFixtures.ownProfileFollowers) {
+        expect(dataOf(fixture).followList).toBeNull();
+      }
     }
   });
 

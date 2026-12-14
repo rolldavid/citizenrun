@@ -1,0 +1,11 @@
+state: ZZ
+reviewed_on: null
+donors:
+  - key: state:YY:fixture-org
+    name: Fixture Organisation
+    spellings: [FIXTURE ORGANISATION, Fixture Org]
+    decided_on: 2026-12-01
+  - key: state:ZZ:fixture-union
+    name: Fixture Union
+    spellings: [FIXTURE UNION]
+    decided_on: 2026-12-01

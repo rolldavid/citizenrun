@@ -135,6 +135,7 @@ function disallowedResult(
     case 'blocked_host':
     case 'needs_browser':
     case 'local_only':
+    case 'terms_unread':
       // A host stopped for this run, or marked from CI (the fetcher queued the URL then), or one
       // this process cannot read without a browser.
       logOutcome(ctx, req, 'refused', { reason });

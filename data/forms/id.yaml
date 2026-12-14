@@ -1,0 +1,16 @@
+# Idaho's official candidate forms (PIPE-forms, D-334): the Secretary of State's withdrawal of
+# candidacy, the one candidate form the office posts as a file. Candidates for federal, state,
+# legislative, judicial, county and precinct committee offices file the declaration of candidacy,
+# and write-in candidates the declaration of intent, in the Secretary of State's online filing
+# system; a candidate's political treasurer is appointed on form C-1, signed in the online campaign
+# finance system. None of these is posted as a form, so none has an entry. The 2026 petition forms
+# are no longer posted; the next cycle's are added when the office posts them. The withdrawal form
+# has no fillable fields, so it is link only.
+- id: id-withdrawal-of-candidacy
+  kind: other
+  title: ECW-1 Withdrawal of Candidacy
+  office_types: null
+  jurisdiction_key: null
+  ballot_line: null
+  source_url: https://archive.voteidaho.gov/download/forms/candidate_withdrawal.pdf
+  field_map: null

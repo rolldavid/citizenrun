@@ -71,6 +71,7 @@ import {
 } from './rubric.ts';
 import type { RubricGateInputs } from './rubric.ts';
 import type { VersionRow } from './types.ts';
+import { appendAll } from '../lib/arrays.ts';
 
 export { LABEL_KINDS, LabelQueueEntrySchema } from './label-queue-entry.ts';
 export type { LabelKind, LabelQueueEntry } from './label-queue-entry.ts';
@@ -526,7 +527,7 @@ export async function runLabelSubmit(
     for (const item of group) queue.delete(labelQueueKey(item.entry));
     await writeLabelQueue(bucket, [...queue.values()]);
     batches.push(batchId);
-    kept.push(...group);
+    appendAll(kept, group);
   }
 
   // A failed batch dropped the reservations the refusal was counted against: nothing is spent.

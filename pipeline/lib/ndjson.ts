@@ -176,11 +176,19 @@ export class NdjsonGzWriter {
 
 /** The gzip NDJSON of `rows` in one buffer, for small files: the same bytes as the writer. */
 export function encodeNdjsonGz(rows: Iterable<Readonly<Record<string, unknown>>>): Uint8Array {
-  let text = '';
+  const chunks: Buffer[] = [];
+  let batch = '';
   for (const row of rows) {
-    text += ndjsonLine(row);
+    batch += ndjsonLine(row);
+    if (batch.length >= 256 * 1024) {
+      chunks.push(Buffer.from(batch, 'utf8'));
+      batch = '';
+    }
   }
-  const bytes = gzipSync(text, GZIP_OPTIONS);
+  if (batch.length > 0) {
+    chunks.push(Buffer.from(batch, 'utf8'));
+  }
+  const bytes = gzipSync(Buffer.concat(chunks), GZIP_OPTIONS);
   normaliseHeader(bytes);
   return new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength);
 }
@@ -216,28 +224,42 @@ function parseLine<T>(line: string, lineNumber: number, schema: z.ZodType<T>): T
  */
 export async function* readNdjsonGz<T>(body: Readable, schema: z.ZodType<T>): AsyncIterable<T> {
   const gunzip = createGunzip();
-  body.on('error', (error) => {
-    gunzip.destroy(error);
-  });
+  const onError = (error: Error): void => {
+    if (!gunzip.destroyed) {
+      gunzip.destroy(error);
+    }
+  };
+  body.on('error', onError);
   body.pipe(gunzip);
   const decoder = new StringDecoder('utf8');
   let rest = '';
   let lineNumber = 0;
-  for await (const chunk of gunzip as AsyncIterable<Buffer>) {
-    rest += decoder.write(chunk);
-    let start = 0;
-    let newline = rest.indexOf('\n', start);
-    while (newline !== -1) {
-      lineNumber += 1;
-      yield parseLine(rest.slice(start, newline), lineNumber, schema);
-      start = newline + 1;
-      newline = rest.indexOf('\n', start);
+  try {
+    for await (const chunk of gunzip as AsyncIterable<Buffer>) {
+      rest += decoder.write(chunk);
+      let start = 0;
+      let newline = rest.indexOf('\n', start);
+      while (newline !== -1) {
+        lineNumber += 1;
+        yield parseLine(rest.slice(start, newline), lineNumber, schema);
+        start = newline + 1;
+        newline = rest.indexOf('\n', start);
+      }
+      rest = rest.slice(start);
     }
-    rest = rest.slice(start);
-  }
-  rest += decoder.end();
-  if (rest !== '') {
-    lineNumber += 1;
-    yield parseLine(rest, lineNumber, schema);
+    rest += decoder.end();
+    if (rest !== '') {
+      lineNumber += 1;
+      yield parseLine(rest, lineNumber, schema);
+    }
+  } finally {
+    body.off('error', onError);
+    body.unpipe(gunzip);
+    if (!body.destroyed) {
+      body.destroy();
+    }
+    if (!gunzip.destroyed) {
+      gunzip.destroy();
+    }
   }
 }

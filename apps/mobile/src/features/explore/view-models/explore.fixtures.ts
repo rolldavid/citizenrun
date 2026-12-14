@@ -1,10 +1,19 @@
 // SCR-explore: one view-model per state of the screen, for the screen registry and the design
 // review. Every office is an invented "Fixture" office of the state ZZ; a fixture that draws the map
 // carries a sentinel tile version, and the dev wrapper draws the running stack's map in its place.
-import type { Issue, OfficeSummary } from '@citizenrun/shared';
+import type { Issue, OfficeSummary, PostView, UserSummary } from '@citizenrun/shared';
 
-import { noop } from '@/lib/view-models/__fixtures__/common';
+import { FIXTURE_USER_ID, noop } from '@/lib/view-models/__fixtures__/common';
+import {
+  FIXTURE_BELL_ID,
+  FIXTURE_CRUZ_PERSON_ID,
+  fixturePhotoMedia,
+  fixturePost,
+  fixtureUser,
+  fixtureVideoMedia,
+} from '@/lib/view-models/__fixtures__/social';
 import type { OfficeEntry } from '@/lib/view-models/common.types';
+import { buildUserEntry } from '@/lib/view-models/user-href';
 
 import type { MapSelection } from '../map/office-map.types';
 
@@ -85,6 +94,69 @@ function cellsOf(offices: readonly OfficeSummary[]): ExploreCell[] {
   return offices.map((office) => ({ kind: 'office', office: entryOf(office) }));
 }
 
+/** An invented post by Ames Fixture with one media item; `n` picks its id and its test pattern. */
+function post(n: number, video = false): PostView {
+  return fixturePost({
+    id: `01890000-0000-7000-8000-${String(1800 + n).padStart(12, '0')}`,
+    media: [video ? fixtureVideoMedia() : fixturePhotoMedia(n)],
+  });
+}
+
+function postCell(value: PostView): ExploreCell {
+  return { kind: 'post', post: value, href: `/p/${value.id}` };
+}
+
+/**
+ * The order of the mixed grid with no candidates: five offices, then a post, the candidate's slot
+ * going to an office; once the offices run out, the posts.
+ */
+function mixed(offices: readonly OfficeSummary[], posts: readonly PostView[]): ExploreCell[] {
+  const cells: ExploreCell[] = [];
+  let o = 0;
+  let p = 0;
+  for (let slot = 0; o < offices.length || p < posts.length; slot = (slot + 1) % 6) {
+    const office = offices[o];
+    const next = posts[p];
+    if (office !== undefined && (slot < 5 || next === undefined)) {
+      cells.push({ kind: 'office', office: entryOf(office) });
+      o += 1;
+    } else if (next !== undefined) {
+      cells.push(postCell(next));
+      p += 1;
+    }
+  }
+  return cells;
+}
+
+/** Three posts for the mixed grid, the second a clip drawn by its poster. */
+const GRID_POSTS: readonly PostView[] = [post(1), post(2, true), post(3)];
+
+/** Six posts for the grid of offices and posts. */
+const MORE_POSTS: readonly PostView[] = [1, 2, 3, 4, 5, 6].map((n) => post(10 + n, n === 3));
+
+/** The accounts of a search: one followed, one who owns a person, and the viewer (fixtureMe). */
+const ACCOUNTS: readonly UserSummary[] = [
+  fixtureUser({
+    id: FIXTURE_BELL_ID,
+    handle: 'test_bell',
+    name: 'Bell Fixture',
+    viewer: { following: true },
+  }),
+  fixtureUser({
+    id: '01890000-0000-7000-8000-000000001853',
+    handle: 'test_cruz',
+    name: 'Cruz Fixture',
+    avatar: null,
+    claimedPerson: { id: FIXTURE_CRUZ_PERSON_ID, slug: 'cruz-fixture' },
+  }),
+  fixtureUser({
+    id: FIXTURE_USER_ID,
+    handle: 'test_fixture',
+    name: 'Fixture Person',
+    avatar: null,
+  }),
+];
+
 /** The six offices with an Ease score, highest first: the grid sorted by Ease. */
 const BY_EASE: readonly OfficeSummary[] = FIXTURE_EXPLORE_OFFICES.filter(
   (office) => office.ease !== null,
@@ -136,6 +208,7 @@ const SEARCH: ExploreSearch = {
   status: 'idle',
   places: [],
   offices: [],
+  users: [],
   onQueryChange: noop,
   onFocusChange: noop,
   onSelectPlace: noop,
@@ -237,7 +310,15 @@ function searchData(search: Partial<ExploreSearch>): ExploreReadyData {
 
 export const exploreLoading = { status: 'loading' } satisfies ExploreViewModel;
 
-export const exploreGrid = ready(GRID_DATA) satisfies ExploreViewModel;
+export const exploreGrid = ready({
+  ...GRID_DATA,
+  grid: { ...GRID_DATA.grid, items: mixed(FIXTURE_EXPLORE_OFFICES, GRID_POSTS) },
+}) satisfies ExploreViewModel;
+
+export const exploreGridPosts = ready({
+  ...GRID_DATA,
+  grid: { ...GRID_DATA.grid, items: mixed(FIXTURE_EXPLORE_OFFICES.slice(0, 6), MORE_POSTS) },
+}) satisfies ExploreViewModel;
 
 export const exploreGridFiltered = ready({
   ...GRID_DATA,
@@ -319,6 +400,16 @@ export const exploreSearch = ready(
       { id: 'p1', label: 'Fixture County, ZZ', kind: 'county' },
     ],
     offices: FIXTURE_EXPLORE_OFFICES.slice(0, 4).map(entryOf),
+  }),
+) satisfies ExploreViewModel;
+
+export const exploreSearchAccounts = ready(
+  searchData({
+    status: 'ready',
+    offices: FIXTURE_EXPLORE_OFFICES.slice(0, 2).map(entryOf),
+    users: ACCOUNTS.map((user) =>
+      buildUserEntry(user, { viewerId: FIXTURE_USER_ID, onToggleFollow: noop }),
+    ),
   }),
 ) satisfies ExploreViewModel;
 

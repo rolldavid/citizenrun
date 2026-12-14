@@ -62,7 +62,8 @@ function chosenIssueLabel(data: ExploreReadyData, t: TFunction): string | null {
 
 /** The name of the state the grid's first office is in; null when no office or no such state is known. */
 function stateName(data: ExploreReadyData, t: TFunction): string | null {
-  const code = data.grid.items[0]?.office.office.state;
+  const first = data.grid.items.find((cell) => cell.kind === 'office');
+  const code = first?.kind === 'office' ? first.office.office.state : undefined;
   if (code === undefined || !KNOWN_STATES.has(code)) {
     return null;
   }

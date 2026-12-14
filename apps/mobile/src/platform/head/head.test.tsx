@@ -24,8 +24,8 @@ function titleElement(): HTMLTitleElement | null {
 
 describe('head', () => {
   it('both files export the same members', () => {
-    expect(Object.keys(native.head).sort()).toEqual(['ThemeColor', 'Title']);
-    expect(Object.keys(web.head).sort()).toEqual(['ThemeColor', 'Title']);
+    expect(Object.keys(native.head).sort()).toEqual(['ModalLayer', 'ThemeColor', 'Title']);
+    expect(Object.keys(web.head).sort()).toEqual(['ModalLayer', 'ThemeColor', 'Title']);
   });
 
   it('the web file sets the theme-color meta tag and follows its color', () => {

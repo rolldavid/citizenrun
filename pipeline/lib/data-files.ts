@@ -1414,33 +1414,42 @@ export async function loadElectoralVotes(dir: string = dataDir()): Promise<Elect
 export {
   DisplayNamesFileSchema,
   FUNDING_FILES,
+  Form3lThresholdsFileSchema,
   FundingScopesFileSchema,
   FundingTopicsFileSchema,
   IdentityTermsFileSchema,
   GroupsFileSchema,
   HeldSpendersFileSchema,
+  LdaRegistrantsFileSchema,
   LinksFileSchema,
   PlatformsFileSchema,
   RowCorrectionsFileSchema,
   RuleMFileSchema,
   SenateSpecialElectionsFileSchema,
+  StateDonorsFileSchema,
   TolerancesFileSchema,
   checkDisplayNames,
+  form3lThresholdFor,
   loadFundingDir,
   loadFundingFiles,
 } from './data-files-funding.ts';
 export type {
   DisplayNameEntry,
   DisplayNameFinding,
+  Form3lThreshold,
+  Form3lThresholdsFile,
   FundingFiles,
   FundingTopicsFile,
   GroupEntry,
   IdentityTermsFile,
   HeldSpenderEntry,
+  LdaRegistrantEntry,
+  LdaRegistrantsFile,
   LinkEntry,
   PlatformEntry,
   RowCorrection,
   SenateSpecialElection,
+  StateDonorsFile,
   ToleranceEntry,
   TopicDecision,
 } from './data-files-funding.ts';
@@ -1452,8 +1461,13 @@ export {
   FORBIDDEN_SCAN_TERMS,
   LABEL_OVERRIDE_REASONS,
   LabelOverridesFileSchema,
+  LegistarClientsFileSchema,
+  LocalSalienceFileSchema,
   MotionRulesFileSchema,
   OwnWordsSourcesFileSchema,
+  PriorOfficeFileSchema,
+  RULE_FILE_MISSING,
+  RecordsAliasesFileSchema,
   RecordsAuditsFileSchema,
   RecordsBodiesFileSchema,
   RecordsCorrectionsFileSchema,
@@ -1475,9 +1489,14 @@ export type {
   DataFileFinding,
   LabelOverrideEntry,
   LabelOverridesFile,
+  LegistarClientsFile,
+  LoadedRecordsFiles,
+  LocalSalienceFile,
   MotionRulesFile,
   OwnWordsSourcesEntry,
   OwnWordsSourcesFile,
+  PriorOfficeFile,
+  RecordsAliasesFile,
   RecordsAuditsFile,
   RecordsBodiesFile,
   RecordsBodyEntry,
@@ -1517,12 +1536,13 @@ export const DATA_FILE_LOADERS: Readonly<Record<string, (dir: string) => Promise
     rubric: loadRubricFiles,
     screenKeywords: loadScreenKeywords,
     fecMappingSource: loadFecMappingSource,
-    // The ten funding files of DATA-funding-* under data/funding/.
+    // The funding files of DATA-funding-* under data/funding/ (states/<ST>/donors.yaml included).
     funding: validateFundingDir,
     // PIPE-owner-saves: the files the owner saves by hand.
     ownerSaves: loadOwnerSaves,
-    // DATA-records-*: the body registry, overrides, corrections, audits, fairness and own-words
-    // sources, then the cross-file rules (the three records loaders above cover their own files).
+    // DATA-records-*: the body registry, overrides, corrections, audits, fairness, own-words
+    // sources, aliases, local salience, Legistar clients and earlier offices, then the cross-file
+    // rules (the three records loaders above cover their own files).
     records: validateRecordsDir,
   });
 

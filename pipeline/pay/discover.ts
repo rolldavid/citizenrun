@@ -16,6 +16,7 @@ import {
   searchCatalog,
 } from '../sources/pay/socrata-catalog.ts';
 import type { CatalogColumn, CatalogResult } from '../sources/pay/socrata-catalog.ts';
+import { appendAll } from '../lib/arrays.ts';
 
 /** The catalog searches discovery runs. */
 export const DISCOVERY_QUERIES = [
@@ -575,7 +576,7 @@ export async function loadDiscoveryUnits(ctx: RunContext): Promise<DiscoveryUnit
   const units: DiscoveryUnit[] = [];
   for (const { code } of PIPELINE_STATES) {
     const rows = await loadStageRows(ctx, 's01-base', code, 'jurisdictions', BJurisdictionSchema);
-    units.push(...discoveryUnits(rows ?? []));
+    appendAll(units, discoveryUnits(rows ?? []));
   }
   return units;
 }

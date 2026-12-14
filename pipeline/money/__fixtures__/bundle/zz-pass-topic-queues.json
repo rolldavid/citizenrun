@@ -1,0 +1,309 @@
+[
+  {
+    "issue_id": "rent-housing",
+    "built_at": "2026-12-04T10:00:00.000Z",
+    "counts": {
+      "queued": 0,
+      "listed": 0,
+      "rejected": 0
+    },
+    "entries": []
+  },
+  {
+    "issue_id": "utility-bills",
+    "built_at": "2026-12-04T10:00:00.000Z",
+    "counts": {
+      "queued": 0,
+      "listed": 0,
+      "rejected": 0
+    },
+    "entries": []
+  },
+  {
+    "issue_id": "data-centers-ai",
+    "built_at": "2026-12-04T10:00:00.000Z",
+    "counts": {
+      "queued": 0,
+      "listed": 0,
+      "rejected": 0
+    },
+    "entries": []
+  },
+  {
+    "issue_id": "climate",
+    "built_at": "2026-12-04T10:00:00.000Z",
+    "counts": {
+      "queued": 2,
+      "listed": 1,
+      "rejected": 0
+    },
+    "entries": [
+      {
+        "entity_key": "fec:C99999401",
+        "fec_id": "C99999401",
+        "name_as_filed": "FIXTURE QUEUED COMMITTEE 401",
+        "connected_org_name": null,
+        "connected_org_source": null,
+        "fec_committee_type": "Q",
+        "fec_designation": "U",
+        "fec_org_type": null,
+        "fec_page_url": "https://www.fec.gov/data/committee/C99999401/",
+        "matches": [
+          {
+            "term": "FIXTURE",
+            "in": "name"
+          }
+        ],
+        "labour_registration": false,
+        "identity_name": false,
+        "method": "term_scan",
+        "reason": "new_hit",
+        "detail": null,
+        "since": "2026-11-06"
+      },
+      {
+        "entity_key": "fec:C99999402",
+        "fec_id": "C99999402",
+        "name_as_filed": "FIXTURE QUEUED COMMITTEE 402",
+        "connected_org_name": null,
+        "connected_org_source": null,
+        "fec_committee_type": "Q",
+        "fec_designation": "U",
+        "fec_org_type": null,
+        "fec_page_url": "https://www.fec.gov/data/committee/C99999402/",
+        "matches": [
+          {
+            "term": "FIXTURE",
+            "in": "name"
+          }
+        ],
+        "labour_registration": false,
+        "identity_name": false,
+        "method": "term_scan",
+        "reason": "new_hit",
+        "detail": null,
+        "since": "2026-12-04"
+      }
+    ]
+  },
+  {
+    "issue_id": "corporate-subsidies",
+    "built_at": "2026-12-04T10:00:00.000Z",
+    "counts": {
+      "queued": 0,
+      "listed": 0,
+      "rejected": 0
+    },
+    "entries": []
+  },
+  {
+    "issue_id": "property-taxes",
+    "built_at": "2026-12-04T10:00:00.000Z",
+    "counts": {
+      "queued": 0,
+      "listed": 0,
+      "rejected": 0
+    },
+    "entries": []
+  },
+  {
+    "issue_id": "wages-workers",
+    "built_at": "2026-12-04T10:00:00.000Z",
+    "counts": {
+      "queued": 0,
+      "listed": 0,
+      "rejected": 0
+    },
+    "entries": []
+  },
+  {
+    "issue_id": "policing-justice",
+    "built_at": "2026-12-04T10:00:00.000Z",
+    "counts": {
+      "queued": 0,
+      "listed": 0,
+      "rejected": 0
+    },
+    "entries": []
+  },
+  {
+    "issue_id": "healthcare",
+    "built_at": "2026-12-04T10:00:00.000Z",
+    "counts": {
+      "queued": 0,
+      "listed": 1,
+      "rejected": 0
+    },
+    "entries": []
+  },
+  {
+    "issue_id": "medicare-for-all",
+    "built_at": "2026-12-04T10:00:00.000Z",
+    "counts": {
+      "queued": 0,
+      "listed": 0,
+      "rejected": 0
+    },
+    "entries": []
+  },
+  {
+    "issue_id": "schools",
+    "built_at": "2026-12-04T10:00:00.000Z",
+    "counts": {
+      "queued": 0,
+      "listed": 0,
+      "rejected": 0
+    },
+    "entries": []
+  },
+  {
+    "issue_id": "water-land",
+    "built_at": "2026-12-04T10:00:00.000Z",
+    "counts": {
+      "queued": 0,
+      "listed": 0,
+      "rejected": 0
+    },
+    "entries": []
+  },
+  {
+    "issue_id": "transit",
+    "built_at": "2026-12-04T10:00:00.000Z",
+    "counts": {
+      "queued": 0,
+      "listed": 0,
+      "rejected": 0
+    },
+    "entries": []
+  },
+  {
+    "issue_id": "voting-access",
+    "built_at": "2026-12-04T10:00:00.000Z",
+    "counts": {
+      "queued": 0,
+      "listed": 0,
+      "rejected": 0
+    },
+    "entries": []
+  },
+  {
+    "issue_id": "money-in-politics",
+    "built_at": "2026-12-04T10:00:00.000Z",
+    "counts": {
+      "queued": 0,
+      "listed": 0,
+      "rejected": 0
+    },
+    "entries": []
+  },
+  {
+    "issue_id": "nominations",
+    "built_at": "2026-12-04T10:00:00.000Z",
+    "counts": {
+      "queued": 0,
+      "listed": 0,
+      "rejected": 0
+    },
+    "entries": []
+  },
+  {
+    "issue_id": "public-money",
+    "built_at": "2026-12-04T10:00:00.000Z",
+    "counts": {
+      "queued": 0,
+      "listed": 0,
+      "rejected": 0
+    },
+    "entries": []
+  },
+  {
+    "issue_id": "defund-israel",
+    "built_at": "2026-12-04T10:00:00.000Z",
+    "counts": {
+      "queued": 3,
+      "listed": 0,
+      "rejected": 0
+    },
+    "entries": [
+      {
+        "entity_key": "fec:C99999403",
+        "fec_id": "C99999403",
+        "name_as_filed": "FIXTURE QUEUED COMMITTEE 403",
+        "connected_org_name": null,
+        "connected_org_source": null,
+        "fec_committee_type": "Q",
+        "fec_designation": "U",
+        "fec_org_type": null,
+        "fec_page_url": "https://www.fec.gov/data/committee/C99999403/",
+        "matches": [
+          {
+            "term": "FIXTURE",
+            "in": "name"
+          }
+        ],
+        "labour_registration": false,
+        "identity_name": false,
+        "method": "term_scan",
+        "reason": "new_hit",
+        "detail": null,
+        "since": "2026-11-06"
+      },
+      {
+        "entity_key": "fec:C99999404",
+        "fec_id": "C99999404",
+        "name_as_filed": "FIXTURE QUEUED COMMITTEE 404",
+        "connected_org_name": null,
+        "connected_org_source": null,
+        "fec_committee_type": "Q",
+        "fec_designation": "U",
+        "fec_org_type": null,
+        "fec_page_url": "https://www.fec.gov/data/committee/C99999404/",
+        "matches": [
+          {
+            "term": "FIXTURE",
+            "in": "name"
+          }
+        ],
+        "labour_registration": false,
+        "identity_name": false,
+        "method": "term_scan",
+        "reason": "identity_term",
+        "detail": null,
+        "since": "2026-11-06"
+      },
+      {
+        "entity_key": "fec:C99999405",
+        "fec_id": "C99999405",
+        "name_as_filed": "FIXTURE QUEUED COMMITTEE 405",
+        "connected_org_name": null,
+        "connected_org_source": null,
+        "fec_committee_type": "Q",
+        "fec_designation": "U",
+        "fec_org_type": null,
+        "fec_page_url": "https://www.fec.gov/data/committee/C99999405/",
+        "matches": [
+          {
+            "term": "FIXTURE",
+            "in": "name"
+          }
+        ],
+        "labour_registration": false,
+        "identity_name": false,
+        "method": "term_scan",
+        "reason": "new_hit",
+        "detail": null,
+        "since": "2026-12-04"
+      }
+    ]
+  },
+  {
+    "issue_id": "foreign-wars",
+    "built_at": "2026-12-04T10:00:00.000Z",
+    "counts": {
+      "queued": 0,
+      "listed": 0,
+      "rejected": 0
+    },
+    "entries": []
+  }
+]

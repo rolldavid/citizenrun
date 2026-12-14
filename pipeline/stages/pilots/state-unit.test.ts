@@ -1,6 +1,7 @@
 // The five pilot state units, Illinois, California and Ohio, Nebraska, Minnesota, Maine, South
-// Dakota, Mississippi, Utah and Tennessee, and West Virginia, Indiana, Montana, Colorado,
-// Pennsylvania, the District of Columbia and Hawaii (PIPE-state-unit items 1, 2, 3, 6 and 7): each
+// Dakota, Mississippi, Utah and Tennessee, West Virginia, Indiana, Montana, Colorado, Pennsylvania,
+// the District of Columbia and Hawaii, and New Mexico, Maryland, Massachusetts, Idaho, Missouri and
+// New York (PIPE-state-unit items 1, 2, 3, 6 and 7): each
 // state's template, registered rules module, fixtures, time-zone entry and legislator mapping, read
 // from the committed files and the rules package's public entry. PILOT_EXPECT is written by hand
 // from the states' unit records, never computed by the code under test.
@@ -86,7 +87,13 @@ const PILOT_EXPECT: Readonly<
     | 'CO'
     | 'PA'
     | 'DC'
-    | 'HI',
+    | 'HI'
+    | 'NM'
+    | 'MD'
+    | 'MA'
+    | 'ID'
+    | 'MO'
+    | 'NY',
     PilotExpect
   >
 > = {
@@ -714,6 +721,208 @@ const PILOT_EXPECT: Readonly<
     // The result is certified "after the expiration of the time for bringing an election contest"
     // (HRS 11-155), with no fixed day.
     certificationNotFixed: ['hi_primary_general', 'hi_oha'],
+  },
+  NM: {
+    name: 'New Mexico',
+    fips: '35',
+    unitKinds: ['county', 'city', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: [
+      'attorney-general',
+      'governor',
+      'oil-gas-land-commission',
+      'pension-board',
+      'secretary-of-state',
+      'state-appellate-judge',
+      'state-education-board',
+      'state-treasurer',
+      'statewide-executive-other',
+      'trial-judge',
+    ],
+    specialDistrictFunctions: [WATER, HOSPITAL, SOIL],
+    partySelection: 'party_meeting',
+    countyPay: 'local',
+    countyPayRuleEntries: false,
+    chambers: [
+      { officeType: 'state-senate', highest: 42 },
+      { officeType: 'state-house', highest: 70 },
+    ],
+    pensionBoard: true,
+    // The state canvassing board's sections were not read for a day of the Public Education
+    // Commission's general.
+    certificationNotFixed: ['nm_school_pec'],
+  },
+  MD: {
+    name: 'Maryland',
+    fips: '24',
+    unitKinds: ['county', 'city', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: [
+      'attorney-general',
+      'governor',
+      'pension-board',
+      'state-appellate-judge',
+      'state-treasurer',
+      'statewide-executive-other',
+    ],
+    specialDistrictFunctions: [SOIL],
+    partySelection: 'primary_ballot',
+    countyPay: 'mixed',
+    countyPayRuleEntries: true,
+    chambers: [
+      { officeType: 'state-senate', highest: 47 },
+      {
+        officeType: 'state-house',
+        highest: 47,
+        // The House of Delegates elects from whole and lettered sub-districts (D-313).
+        labels: [
+          ['1A', '2401A'],
+          ['10', '24010'],
+          ['12A', '2412A'],
+          ['27C', '2427C'],
+        ],
+      },
+    ],
+    pensionBoard: true,
+    // The Board of State Canvassers convenes "within 30 days after each election" (Md. Code, Elec.
+    // Law 11-503(a)), with no fixed day.
+    certificationNotFixed: ['md_gubernatorial', 'md_federal'],
+  },
+  MA: {
+    name: 'Massachusetts',
+    fips: '25',
+    unitKinds: ['county', 'city', 'township', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: [
+      'attorney-general',
+      'county-row-other',
+      'district-attorney',
+      'governor',
+      'pension-board',
+      'secretary-of-state',
+      'sheriff',
+      'state-treasurer',
+      'statewide-executive-other',
+    ],
+    specialDistrictFunctions: [SOIL],
+    partySelection: 'primary_ballot',
+    countyPay: 'mixed',
+    countyPayRuleEntries: true,
+    // Both chambers' districts are named, not numbered (D-313).
+    chambers: [
+      {
+        officeType: 'state-senate',
+        highest: 40,
+        labels: [
+          ['Berkshire, Hampden, Franklin and Hampshire', '25D01'],
+          ['Hampden', '25D03'],
+        ],
+      },
+      {
+        officeType: 'state-house',
+        highest: 160,
+        labels: [
+          ['1st Barnstable', '25001'],
+          ['19th Worcester', '25160'],
+        ],
+      },
+    ],
+    pensionBoard: true,
+    // No canvass section read gives the state election's certification a computable day.
+    certificationNotFixed: ['ma_state_election', 'ma_county_state'],
+  },
+  ID: {
+    name: 'Idaho',
+    fips: '16',
+    unitKinds: ['county', 'city', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: [
+      'attorney-general',
+      'governor',
+      'secretary-of-state',
+      'state-appellate-judge',
+      'state-education-board',
+      'state-treasurer',
+      'statewide-executive-other',
+      'trial-judge',
+    ],
+    specialDistrictFunctions: [FIRE, WATER, HOSPITAL, SOIL],
+    partySelection: 'primary_ballot',
+    countyPay: 'local',
+    countyPayRuleEntries: false,
+    chambers: [
+      { officeType: 'state-senate', highest: 35 },
+      {
+        officeType: 'state-house',
+        highest: 35,
+        // A House label carries the seat letter, which is the position, not the district.
+        labels: [
+          ['1A', '16001'],
+          ['16B', '16016'],
+          ['35B', '16035'],
+        ],
+      },
+    ],
+    pensionBoard: false,
+    // The state board of canvassers meets within 21 days after the general election (Idaho Code
+    // 34-1211), with no fixed day.
+    certificationNotFixed: [
+      'id_executive',
+      'id_school_partisan',
+      'id_court_appellate',
+      'id_court_district',
+      'id_federal',
+    ],
+  },
+  MO: {
+    name: 'Missouri',
+    fips: '29',
+    unitKinds: ['county', 'city', 'township', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: [
+      'attorney-general',
+      'governor',
+      'pension-board',
+      'secretary-of-state',
+      'state-appellate-judge',
+      'state-treasurer',
+      'statewide-executive-other',
+      'trial-judge',
+    ],
+    specialDistrictFunctions: [WATER, HOSPITAL, SOIL, FIRE_AND_WATER],
+    partySelection: 'primary_ballot',
+    countyPay: 'mixed',
+    countyPayRuleEntries: false,
+    chambers: [
+      { officeType: 'state-senate', highest: 34 },
+      { officeType: 'state-house', highest: 163 },
+    ],
+    pensionBoard: true,
+  },
+  NY: {
+    name: 'New York',
+    fips: '36',
+    unitKinds: ['county', 'city', 'township', 'school_district', 'special_district'],
+    specialDistrictsDeferred: false,
+    statewideOfficeTypes: [
+      'attorney-general',
+      'governor',
+      'pension-board',
+      'state-treasurer',
+      'statewide-executive-other',
+      'trial-judge',
+    ],
+    specialDistrictFunctions: [FIRE, WATER, SOIL, FIRE_AND_WATER],
+    partySelection: 'primary_ballot',
+    countyPay: 'local',
+    countyPayRuleEntries: false,
+    chambers: [
+      { officeType: 'state-senate', highest: 63 },
+      { officeType: 'state-house', highest: 150 },
+    ],
+    pensionBoard: true,
+    // No section read gives the State Board's certification a computable day.
+    certificationNotFixed: ['ny_primary_general', 'ny_court_general'],
   },
 };
 

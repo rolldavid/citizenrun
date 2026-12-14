@@ -53,6 +53,7 @@ export function OnboardingHandleScreenView({ vm }: { vm: OnboardingHandleViewMod
           case 'no_letter':
             return t('onboarding:handle.noLetter');
           case 'not_allowed':
+            return t('onboarding:handle.notAllowed');
           case null:
             return null;
           default:

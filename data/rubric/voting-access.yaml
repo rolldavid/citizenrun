@@ -1,0 +1,81 @@
+# DATA-rubric
+issue: voting-access
+version: '2026.1'
+topic_name: Voting rules
+topic_name_es: null
+families:
+  - id: voting-access.mail-voting
+    topic_name: Voting by mail
+    effect_phrase: expand voting by mail
+    reverse_phrase: limit or end voting by mail
+    outcome_name: voting by mail
+    topic_name_es: null
+    effect_phrase_es: null
+    reverse_phrase_es: null
+    outcome_name_es: null
+    exclusions:
+      - 'Not: postal rules not about ballots; ballot tracking alone; censures; Senate confirmation procedure'
+    country: null
+    audit_full: false
+    sort: 1
+    version: '2026.1'
+    examples:
+      counted: []
+      not_counted:
+        - congress:118:hr:5658
+  - id: voting-access.voter-id
+    topic_name: Voter identification
+    effect_phrase: add or tighten identification or proof-of-citizenship requirements for voters
+    reverse_phrase: remove or loosen identification or proof-of-citizenship requirements for voters
+    outcome_name: identification requirements for voters
+    topic_name_es: null
+    effect_phrase_es: null
+    reverse_phrase_es: null
+    outcome_name_es: null
+    exclusions:
+      - 'Not: bars on noncitizen voting; voter roll upkeep alone; censures; Senate confirmation procedure'
+    country: null
+    audit_full: false
+    sort: 2
+    version: '2026.1'
+    examples:
+      counted:
+        - congress:119:s:5271
+        - congress:119:hr:22
+        - congress:118:hr:8281
+      not_counted:
+        - congress:119:hr:884
+  - id: voting-access.registration
+    topic_name: Voter registration
+    effect_phrase: make voter registration automatic or same-day
+    reverse_phrase: end automatic or same-day voter registration
+    outcome_name: automatic and same-day voter registration
+    topic_name_es: null
+    effect_phrase_es: null
+    reverse_phrase_es: null
+    outcome_name_es: null
+    exclusions:
+      - 'Not: proof-of-citizenship rules for registering; voter roll upkeep alone; censures; Senate confirmation procedure'
+    country: null
+    audit_full: false
+    sort: 3
+    version: '2026.1'
+    examples:
+      counted: []
+      not_counted: []
+money:
+  subject: 'How people vote and register to vote: voting by mail, voter identification and voter registration'
+  scan_terms:
+    - VOTING
+    - VOTER ID
+    - VOTER REGISTRATION
+    - BALLOT
+    - BALLOTS
+    - MAIL VOTING
+    - VOTE BY MAIL
+    - ELECTION INTEGRITY
+    - ELECTION SECURITY
+    - FAIR ELECTIONS
+  exclusions:
+    - ACTIVE BALLOT CLUB
+  approved_on: null

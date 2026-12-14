@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LOBBYINGDISCLOSURE2>
+  <organizationName>Distilled Spirits Council of the U.S., Inc.</organizationName>
+  <senateID>12391-12</senateID>
+  <houseID>318660000</houseID>
+  <signedDate>7/20/2026 11:14:09 AM</signedDate>
+  <alis>
+    <ali_info>
+      <issueAreaCode>ALC</issueAreaCode>
+    </ali_info>
+    <ali_info>
+      <issueAreaCode>ADV</issueAreaCode>
+    </ali_info>
+    <ali_info>
+      <issueAreaCode>TAX</issueAreaCode>
+    </ali_info>
+    <ali_info>
+      <issueAreaCode>TRD</issueAreaCode>
+    </ali_info>
+    <ali_info>
+      <issueAreaCode>BUD</issueAreaCode>
+    </ali_info>
+    <ali_info>
+      <issueAreaCode>GOV</issueAreaCode>
+    </ali_info>
+    <ali_info>
+      <issueAreaCode>CSP</issueAreaCode>
+    </ali_info>
+  </alis>
+</LOBBYINGDISCLOSURE2>

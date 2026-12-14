@@ -1,5 +1,10 @@
 import { formatDate, partyLabel } from '@citizenrun/shared';
-import type { CandidacyView, PublicDeclarationView, TFunction } from '@citizenrun/shared';
+import type {
+  CandidacyView,
+  PublicDeclarationView,
+  TFunction,
+  UserSummary,
+} from '@citizenrun/shared';
 import type { CardContext } from '@citizenrun/cards';
 
 import type { PersonEntry } from '@/lib/view-models/common.types';
@@ -23,13 +28,25 @@ export type PersonRowInput =
       /** Where the row leads; null draws a row that is not a link. */
       href: string | null;
       testID: string;
+    }
+  | {
+      kind: 'account';
+      user: UserSummary;
+      /**
+       * The current status of the candidacy of the person the account owns, where the caller holds
+       * it; null or absent: not known, and no tag is drawn.
+       */
+      claimedStatus?: CandidacyView['status'] | null;
+      /** Where the row leads; null draws a row that is not a link (a blocked account). */
+      href: string | null;
+      testID: string;
     };
 
 type RowTag = PersonRowProps['tag'];
 
 /** A candidacy's status as a tag: solid while the person is in the race or has won it (PC6A-14). */
-function statusTag(candidacy: CandidacyView, t: TFunction): NonNullable<RowTag> {
-  switch (candidacy.status) {
+function statusTag(status: CandidacyView['status'], t: TFunction): NonNullable<RowTag> {
+  switch (status) {
     case 'committee_registered':
       return { label: t('common:candidacy.committeeRegistered'), variant: 'outline' };
     case 'filed':
@@ -50,7 +67,7 @@ function statusTag(candidacy: CandidacyView, t: TFunction): NonNullable<RowTag> 
       return { label: t('common:candidacy.lost'), variant: 'outline' };
     default: {
       // A status this build does not know is stored data, shown as it is sent.
-      const sent: string = candidacy.status;
+      const sent: string = status;
       return { label: sent.replaceAll('_', ' '), variant: 'outline' };
     }
   }
@@ -67,10 +84,12 @@ function candidateLine(candidacy: CandidacyView, t: TFunction, ctx: CardContext)
 }
 
 /**
- * C-PersonRow's props for a holder, a candidate or a declared runner of an office. A holder's tag
- * is the party word, only where the office is partisan and the party is known; a candidate's is the
- * filing status; a declared runner's says the run is not verified (PC6A-14). No photo draws the
- * initials.
+ * C-PersonRow's props for a holder, a candidate or a declared runner of an office, or for an
+ * account. A holder's tag is the party word, only where the office is partisan and the party is
+ * known; a candidate's is the filing status; a declared runner's says the run is not verified
+ * (PC6A-14). An account shows its avatar, its name and its handle, or the handle alone where it has
+ * no name, and no line; one that owns a person carries that person's filing status as a candidate's
+ * row does, where the caller knows it. No photo draws the initials.
  */
 export function presentPersonRow(
   input: PersonRowInput,
@@ -90,6 +109,20 @@ export function presentPersonRow(
       testID: input.testID,
     };
   }
+  if (input.kind === 'account') {
+    const { user } = input;
+    const status = user.claimedPerson === null ? null : (input.claimedStatus ?? null);
+    return {
+      image: user.avatar === null ? null : { key: user.avatar.key, url: user.avatar.url },
+      name: user.name,
+      handle: user.handle,
+      line: null,
+      tag: status === null ? null : statusTag(status, t),
+      action: null,
+      href: input.href,
+      testID: input.testID,
+    };
+  }
   const { person } = input.entry;
   const shared = {
     image: person.photo === null ? null : { key: person.photo.key, url: person.photo.url },
@@ -103,7 +136,7 @@ export function presentPersonRow(
     return {
       ...shared,
       line: candidateLine(input.candidacy, t, ctx),
-      tag: statusTag(input.candidacy, t),
+      tag: statusTag(input.candidacy.status, t),
     };
   }
   let line: string;

@@ -171,6 +171,7 @@ export function refusalOf(result: FetchResult): StopReason | null {
         case 'blocked_host':
         case 'needs_browser':
         case 'local_only':
+        case 'terms_unread':
           return 'blocked';
         case 'daily_cap':
         case 'retry_later':

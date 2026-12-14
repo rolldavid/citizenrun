@@ -5,11 +5,18 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import type { PipelineEnv } from '../../env.ts';
 import { bucketKeys } from '../../lib/bucket.ts';
 import type { DataBucket } from '../../lib/bucket.ts';
+import { loadFundingFiles } from '../../lib/data-files.ts';
 import { TestClock, makeFetcher, robotsAnswer } from '../../lib/fetch/test-fakes.ts';
 import { repoRoot } from '../../lib/paths.ts';
 import { StageMetaSchema, createRunContext, readStageRows, runStage } from '../../lib/runner.ts';
 import type { RunContext, StageId, StageModule } from '../../lib/runner.ts';
-import { ConduitsStateSchema, OrgPairRowSchema, moneyConduitsStage } from '../../money/conduits.ts';
+import {
+  ConduitsStateSchema,
+  OrgPairRowSchema,
+  moneyConduitsStage,
+  runMoneyConduits,
+} from '../../money/conduits.ts';
+import { platformFiles } from '../../money/platforms.ts';
 import type { BFinanceFilerLink, CmRow } from '../../money/types.ts';
 import { captureLogger } from '../../testing/capture-log.ts';
 import { getTestBucket, resetStorage, testRunId } from '../../testing/setup.ts';
@@ -136,6 +143,18 @@ function fixtureStage(
   };
 }
 
+/** `money-conduits` over the federal periods the fixtures hold, 2024 and 2026. */
+function conduitsStage(): StageModule {
+  const base = loadFundingFiles(repoRoot());
+  const scopes = base.scopes.map((scope) =>
+    scope.scope === 'federal' ? { ...scope, cycles: [2024, 2026] } : scope,
+  );
+  return {
+    ...moneyConduitsStage,
+    run: (ctx, _state, opts) => runMoneyConduits(ctx, opts, { files: { ...base, scopes } }),
+  };
+}
+
 async function keysOf(bucket: DataBucket): Promise<string[]> {
   const keys: string[] = [];
   for await (const info of bucket.list('')) {
@@ -209,7 +228,7 @@ describe('streamIndiv in money-conduits', () => {
     );
     const before = new Set(await keysOf(bucket));
 
-    const result = await runStage(moneyConduitsStage, ctx, ['US'], { dryRun: false });
+    const result = await runStage(conduitsStage(), ctx, ['US'], { dryRun: false });
     expect(result.exitCode).toBe(0);
     expect(requests()).toEqual([URL_24, URL_26]);
 
@@ -228,6 +247,12 @@ describe('streamIndiv in money-conduits', () => {
           'recipient_counts',
         ].map((name) => `${prefix}${name}_${String(cycle)}.ndjson.gz`),
       ),
+      // From milestone 16 each cycle's platform totals and campaigns read (PIPE-money-platforms),
+      // written with no platform listed too.
+      ...[2024, 2026].flatMap((cycle) => [
+        `${prefix}${platformFiles(cycle).totals}.ndjson.gz`,
+        `${prefix}${platformFiles(cycle).campaigns}`,
+      ]),
       `${prefix}run_report.ndjson.gz`,
       `${prefix}_meta.json`,
       bucketKeys.fundingStateKey('conduits.json'),
@@ -284,7 +309,7 @@ describe('streamIndiv in money-conduits', () => {
       ['US'],
       { dryRun: false },
     );
-    const result = await runStage(moneyConduitsStage, ctx, ['US'], { dryRun: false });
+    const result = await runStage(conduitsStage(), ctx, ['US'], { dryRun: false });
     expect(result.exitCode).toBe(0);
     const state = await bucket.getJson(
       bucketKeys.fundingStateKey('conduits.json'),

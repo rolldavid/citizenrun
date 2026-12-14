@@ -32,4 +32,22 @@ export const system = {
     browse: 'Browse offices',
     delete: 'Delete my account',
   },
+  suspended: {
+    title: 'Your account is suspended.',
+    body: '{{reason}} {{canDo}}',
+    canDo:
+      'You can still read, export your data or delete your account. You cannot post, comment, follow or message.',
+    appeal: 'Appeal',
+    continue: 'Continue',
+    banner: 'Your account is suspended. You can read, but you cannot post.',
+    reason: {
+      contentPolicy: 'It broke the content policy.',
+      spam: 'It was used for spam.',
+      impersonation: 'It posed as someone else.',
+      copyright: 'It received repeated copyright notices.',
+      under18: '{{appName}} is for adults.',
+      // `legal` and `other` share this sentence (D-281).
+      other: 'It broke our rules.',
+    },
+  },
 } as const;

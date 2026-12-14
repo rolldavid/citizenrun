@@ -254,11 +254,27 @@ function momentumEnd(): void {
   });
 }
 
-function scrollTo(offset: number): void {
-  const event = { nativeEvent: { contentOffset: { x: 0, y: offset } } };
+/** A scroll of the list to the offset given; a list that is not displayed measures 0 high. */
+function scrollTo(offset: number, height: number = COMPACT[1]): void {
+  const event = {
+    nativeEvent: { contentOffset: { x: 0, y: offset }, layoutMeasurement: { width: 0, height } },
+  };
   act(() => {
-    // The list reads the offset alone.
+    // The list reads the offset and the height it is shown at.
     handed().onScroll?.(event as ScrollEvent);
+  });
+}
+
+/** Lays the list's own box out at the height given: 0 while it is not displayed. */
+function layOut(testID: string, height: number): void {
+  const onLayout = views.props.findLast(
+    (each) => each['testID'] === testID && typeof each['onLayout'] === 'function',
+  )?.['onLayout'];
+  if (typeof onLayout !== 'function') {
+    throw new Error(`the list ${testID} is not laid out`);
+  }
+  act(() => {
+    onLayout({ nativeEvent: { layout: { x: 0, y: 0, width: COMPACT[0], height } } });
   });
 }
 
@@ -725,6 +741,64 @@ describe('List', () => {
     scrollTo(333);
     expect(flash.scrollToOffset).not.toHaveBeenCalled();
     expect(recallOffset(key)).toBe(700);
+  });
+
+  it('takes its offset back when it is shown again after being hidden', () => {
+    setViewport(...COMPACT);
+    flash.standIn = true;
+    const key = '/offices#hidden';
+    draw(<List<Row> {...STATES.ready} restoreKey={key} />);
+    layOut(STATES.ready.testID, COMPACT[1]);
+    scrollTo(480);
+    expect(recallOffset(key)).toBe(480);
+
+    // Under a pushed screen on the web it is not displayed: it measures nothing and its scroll
+    // element is back at the top, which it neither keeps nor reports.
+    layOut(STATES.ready.testID, 0);
+    scrollTo(0, 0);
+    expect(recallOffset(key)).toBe(480);
+    expect(flash.scrollToOffset).not.toHaveBeenCalled();
+
+    // Shown again, it goes back where it was at once. Its items measured nothing while it was
+    // hidden, so the page puts it at its top first, which it does not keep either.
+    layOut(STATES.ready.testID, COMPACT[1]);
+    expect(flash.scrollToOffset).toHaveBeenCalledTimes(1);
+    expect(flash.scrollToOffset).toHaveBeenLastCalledWith({ offset: 480, animated: false });
+    scrollTo(0);
+    expect(recallOffset(key)).toBe(480);
+    // Once the library has measured its items again, before they are painted, it goes back again.
+    act(() => {
+      handed().onCommitLayoutEffect?.();
+    });
+    expect(flash.scrollToOffset).toHaveBeenCalledTimes(2);
+    expect(flash.scrollToOffset).toHaveBeenLastCalledWith({ offset: 480, animated: false });
+    scrollTo(480);
+    // Back where it was, it goes nowhere on its own and keeps what it is scrolled to.
+    act(() => {
+      handed().onCommitLayoutEffect?.();
+    });
+    layOut(STATES.ready.testID, COMPACT[1]);
+    expect(flash.scrollToOffset).toHaveBeenCalledTimes(2);
+    scrollTo(500);
+    expect(recallOffset(key)).toBe(500);
+
+    // Where the page kept its offset, the first scroll back there settles it: nothing moves later.
+    layOut(STATES.ready.testID, 0);
+    layOut(STATES.ready.testID, COMPACT[1]);
+    expect(flash.scrollToOffset).toHaveBeenCalledTimes(3);
+    scrollTo(500);
+    act(() => {
+      handed().onCommitLayoutEffect?.();
+    });
+    expect(flash.scrollToOffset).toHaveBeenCalledTimes(3);
+
+    // Without a key it keeps its own offset all the same.
+    draw(<List<Row> {...STATES.ready} />);
+    layOut(STATES.ready.testID, COMPACT[1]);
+    scrollTo(200);
+    layOut(STATES.ready.testID, 0);
+    layOut(STATES.ready.testID, COMPACT[1]);
+    expect(flash.scrollToOffset).toHaveBeenLastCalledWith({ offset: 200, animated: false });
   });
 
   it('scrolls to the top on a reselect of its tab', () => {

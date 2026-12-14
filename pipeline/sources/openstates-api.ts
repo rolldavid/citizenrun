@@ -5,6 +5,7 @@
 // state's run.
 import { z } from 'zod';
 import type { RunContext } from '../lib/runner.ts';
+import { appendAll } from '../lib/arrays.ts';
 
 export const OPENSTATES_API_HOST = 'v3.openstates.org';
 export const OPENSTATES_API_BASE = `https://${OPENSTATES_API_HOST}/`;
@@ -276,7 +277,7 @@ export async function readUpdatedBills(
     if (parsed === null || !parsed.success) {
       return done(false, 'invalid', result.status);
     }
-    bills.push(...parsed.data.results);
+    appendAll(bills, parsed.data.results);
     ctx.log.debug('records.openstates_api_page', {
       page,
       bills: parsed.data.results.length,

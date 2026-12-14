@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { committeeFocus, cycleParam, personFundingFocus } from './route-params';
+import { committeeFocus, committeesParam, cycleParam, personFundingFocus } from './route-params';
 
 vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
 vi.mock('expo-constants', () => ({ default: { expoConfig: null } }));
@@ -51,5 +51,30 @@ describe('committeeFocus', () => {
     expect(committeeFocus({ platform: '1' })).toEqual({ param: 'platform', value: '1' });
     expect(committeeFocus({ platform: 'yes' })).toBeNull();
     expect(committeeFocus({})).toBeNull();
+  });
+});
+
+describe('the committees a topic line names', () => {
+  it('lands on them after row, link and none', () => {
+    const committees = 'fec:C00000001,fec:X1,fec:C00000002';
+    expect(personFundingFocus({ committees })).toEqual({
+      param: 'committees',
+      value: 'fec:C00000001,fec:C00000002',
+    });
+    expect(personFundingFocus({ row: 'r1', committees })).toEqual({ param: 'row', value: 'r1' });
+    expect(personFundingFocus({ none: 'ie_none', committees })).toEqual({
+      param: 'none',
+      value: 'ie_none',
+    });
+    expect(personFundingFocus({ committees: 'org:fixture' })).toBeNull();
+  });
+
+  it('reads the keys as the section filters by them', () => {
+    expect(committeesParam(['fec:C00000002,fec:C00000001', 'fec:C00000003'])).toEqual([
+      'fec:C00000002',
+      'fec:C00000001',
+    ]);
+    expect(committeesParam(undefined)).toBeNull();
+    expect(committeesParam('')).toBeNull();
   });
 });

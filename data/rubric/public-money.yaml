@@ -1,0 +1,38 @@
+# DATA-rubric
+issue: public-money
+version: '2026.1'
+topic_name: Public investments
+topic_name_es: null
+families:
+  - id: public-money.divestment
+    topic_name: Divestment of public funds
+    effect_phrase: divest public funds from a named sector or country
+    reverse_phrase: bar divestment of public funds from a named sector or country
+    outcome_name: divestment of public funds from named sectors or countries
+    topic_name_es: null
+    effect_phrase_es: null
+    reverse_phrase_es: null
+    outcome_name_es: null
+    exclusions:
+      - 'Not: Israel Bonds or boycotts of Israel; private retirement plan rules; sanctions; censures; Senate confirmation procedure'
+    country: null
+    audit_full: false
+    sort: 1
+    version: '2026.1'
+    examples:
+      counted: []
+      not_counted:
+        - congress:118:hjres:30
+        - congress:118:hr:5339
+money:
+  subject: Where public funds such as pension funds are invested, and divestment from named sectors or countries
+  scan_terms:
+    - DIVEST
+    - DIVESTMENT
+    - BOYCOTT
+    - PENSION
+    - PENSIONS
+    - ESG
+    - FIDUCIARY
+  exclusions: []
+  approved_on: null

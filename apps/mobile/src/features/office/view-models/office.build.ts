@@ -11,7 +11,7 @@ import { runStateFor } from '@/lib/view-models/run-state';
 
 import type { FieldReportState } from '../data/use-field-report';
 
-import type { OfficeReadyData } from './office.types';
+import type { OfficeReadyData, OfficeSocialKey } from './office.types';
 
 export type OfficeBuildInput = {
   office: OfficeDetail;
@@ -65,8 +65,11 @@ export function declaredRunnerEntry(declaration: PublicDeclarationView): {
   };
 }
 
-/** The office page's ready data from its queries; the office itself is passed through unchanged. */
-export function buildOffice(input: OfficeBuildInput): OfficeReadyData {
+/**
+ * The office page's ready data from its queries, without the social members the hook adds; the
+ * office itself is passed through unchanged.
+ */
+export function buildOffice(input: OfficeBuildInput): Omit<OfficeReadyData, OfficeSocialKey> {
   const { office, callbacks, fieldReport } = input;
   const candidates = input.allCandidates ?? office.candidates;
   const entries = candidates.map((candidacy) => ({

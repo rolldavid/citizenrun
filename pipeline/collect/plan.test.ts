@@ -69,6 +69,7 @@ function ids(entries: readonly CollectPlanEntry[]): string[] {
   return entries.map((entry) => entry.sourceId);
 }
 
+/** A `browser` row whose terms were read: the plan renders it. */
 const browser = (id: string, url: string, extra: Partial<SourceEntry> = {}) =>
   row({
     id,
@@ -76,6 +77,7 @@ const browser = (id: string, url: string, extra: Partial<SourceEntry> = {}) =>
     mode: 'browser',
     mode_reason: 'script_rendered',
     mode_checked_on: CHECKED,
+    terms_read_on: CHECKED,
     ...extra,
   });
 
@@ -218,7 +220,7 @@ describe('the collect plan', () => {
 
   it('a host struck out in CI moves its rows: two strikes take the mirror, one makes http a render', () => {
     const rows = [
-      row({ id: 'plain', url: 'https://p.example.test/page' }),
+      row({ id: 'plain', url: 'https://p.example.test/page', terms_read_on: CHECKED }),
       row({ id: 'mirrored', url: 'https://m.example.test/page', mirror: 'wayback' }),
     ];
     const at = '2026-12-06T02:37:00.000Z';
@@ -280,6 +282,59 @@ describe('the collect plan', () => {
       'wa-page',
     ]);
     expect(ids(planEntries(inputs(rows), ALL))).toEqual(['nc-page', 'no-state', 'wa-page']);
+  });
+
+  it('a browser row whose terms are not read is dropped as terms_unread, and the summary counts it', () => {
+    const at = '2026-12-06T02:37:00.000Z';
+    const rows = [
+      browser('read', 'https://r.example.test/a', { state: 'NC' }),
+      browser('unread', 'https://u.example.test/a', { state: 'NC', terms_read_on: null }),
+      // A recipe on an unread browser row runs no request either.
+      browser('unread-recipe', 'https://v.example.test/list', {
+        state: 'NC',
+        terms_read_on: null,
+        recipe: 'v-export',
+      }),
+      // An http row struck to `browser` in CI is a new browser render too.
+      row({ id: 'struck-unread', url: 'https://w.example.test/page', state: 'NC' }),
+      // An http row with a recipe keeps its HTTP path, read terms or not.
+      row({
+        id: 'http-recipe',
+        url: 'https://x.example.test/list',
+        state: 'NC',
+        recipe: 'x-export',
+      }),
+      row({ id: 'http-page', url: 'https://y.example.test/', state: 'NC' }),
+      browser('other-state', 'https://z.example.test/', { state: 'WA', terms_read_on: null }),
+    ];
+    const hostModes: HostModes = {
+      'w.example.test': {
+        mode: 'browser',
+        consecutive_challenges: 1,
+        last_result: 'challenge',
+        last_checked_at: at,
+        since: at,
+      },
+    };
+    const given = inputs(rows, {
+      hostModes,
+      recipes: [
+        recipe('v-export', 'unread-recipe', ['v.example.test']),
+        recipe('x-export', 'http-recipe', ['x.example.test']),
+      ],
+    });
+    const planned = planCollect(given, { states: ['NC'], source: null });
+    expect(ids(planned.entries)).toEqual(['http-recipe', 'read']);
+    expect(planned.summary).toEqual({
+      planned: 2,
+      dropped: { local_only: 0, terms_forbid: 0, terms_unread: 3, not_planned: 1 },
+    });
+    expect(planCollect(given, ALL).summary.dropped.terms_unread).toBe(4);
+    expect(entriesForIds(['unread', 'unread-recipe', 'struck-unread'], given).dropped).toEqual([
+      { sourceId: 'unread', reason: 'terms_unread' },
+      { sourceId: 'unread-recipe', reason: 'terms_unread' },
+      { sourceId: 'struck-unread', reason: 'terms_unread' },
+    ]);
   });
 
   it('a source asked for by id is taken as the register and the hosts stand now', () => {

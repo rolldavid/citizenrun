@@ -119,7 +119,10 @@ describe('pipeline-records workflow', () => {
       'states-ingest',
       'states-build',
       'weekly-words',
+      'weekly-words-states',
+      'documents-plan',
       'documents',
+      'documents-bundle',
       'dispatch',
     ]) {
       expect(job(RECORDS, id).environment, id).toBe('staging');
@@ -127,7 +130,14 @@ describe('pipeline-records workflow', () => {
   });
 
   it('jobs that need a job that may be skipped start their condition with !cancelled()', () => {
-    for (const id of ['congress', 'states-build', 'weekly-words', 'documents', 'promote']) {
+    for (const id of [
+      'congress',
+      'states-build',
+      'weekly-words',
+      'weekly-words-states',
+      'documents-bundle',
+      'promote',
+    ]) {
       expect(condition(job(RECORDS, id)), id).toMatch(/^\$\{\{\s*!cancelled\(\)\s*&&/);
     }
     // In both workflows, a job that waits on reports-pull (skipped until production exists).
@@ -147,7 +157,7 @@ describe('pipeline-records workflow', () => {
       'states-ingest',
       'reports-pull',
     ]);
-    expect(job(RECORDS, 'promote').needs).toEqual(['congress', 'states-build', 'documents']);
+    expect(job(RECORDS, 'promote').needs).toEqual(['congress', 'states-build', 'documents-bundle']);
   });
 
   it('the states matrix runs at most five at a time and does not fail fast', () => {
@@ -211,6 +221,8 @@ describe('pipeline-records workflow', () => {
       '${{ runner.temp }}/records-artifact',
       '${{ runner.temp }}/money-exports',
       '${{ runner.temp }}/money-artifact',
+      // A changed documents scope's mark: a file named by the scope's code, holding that code.
+      '${{ runner.temp }}/documents-changed',
     ]);
     let uploads = 0;
     for (const file of BOTH) {
@@ -226,7 +238,7 @@ describe('pipeline-records workflow', () => {
         }
       }
     }
-    expect(uploads).toBe(7);
+    expect(uploads).toBe(8);
   });
 
   it('no run script interpolates an input', () => {
@@ -315,9 +327,10 @@ describe('pipeline-records workflow', () => {
     expect(source).not.toContain('ANTHROPIC_API_KEY');
     expect(source).not.toContain('AI_LABELS_BUDGET_USD');
     expect(source).not.toContain('FEC_API_KEY');
+    const browserJobs = new Set(['weekly-words', 'weekly-words-states', 'documents', 'dispatch']);
     for (const [id, value] of Object.entries(jobs(RECORDS))) {
       const env = asMap(value.env, `${id} env`);
-      expect(Object.keys(env).sort(), id).toEqual([
+      const expected = [
         'DATA_ACCESS_KEY_ID',
         'DATA_BUCKET',
         'DATA_ENDPOINT',
@@ -325,13 +338,15 @@ describe('pipeline-records workflow', () => {
         'DATA_SECRET_ACCESS_KEY',
         'PIPELINE_HOST_DAILY_CAP',
         'PIPELINE_RUN_ID',
-      ]);
+        ...(browserJobs.has(id) ? ['PIPELINE_BROWSER'] : []),
+      ].sort();
+      expect(Object.keys(env).sort(), id).toEqual(expected);
       expect(env.PIPELINE_RUN_ID).toBe('${{ github.run_id }}-${{ github.run_attempt }}');
     }
   });
 
   it('the bundle jobs pass --artifact-dir and the promote job runs promote --from the folder it downloaded into', () => {
-    for (const id of ['congress', 'states-build', 'documents']) {
+    for (const id of ['congress', 'states-build', 'documents-bundle']) {
       const value = job(RECORDS, id);
       const list = steps(value);
       const bundle = list.findIndex((step) => runOf(step).includes('records-bundle'));
@@ -342,7 +357,9 @@ describe('pipeline-records workflow', () => {
       expect(published, id).toBeGreaterThan(bundle);
       const read = runOf(list[published] ?? {});
       expect(read).toContain('f="$RUNNER_TEMP/records-artifact/promote.json"');
-      expect(read).toContain('jq -r .version "$f"');
+      expect(read).toContain(
+        'JSON.parse(require("node:fs").readFileSync(process.argv[1], "utf8")).version',
+      );
       expect(read).toContain("'^[0-9]{8}T[0-9]{6}Z-records$'");
       expect(read).toContain('echo "version=" >> "$GITHUB_OUTPUT"');
       const upload = list.findIndex((step) => usesAction(step, 'actions/upload-artifact'));
@@ -361,11 +378,11 @@ describe('pipeline-records workflow', () => {
     }
     const promote = job(RECORDS, 'promote');
     expect(condition(promote)).toBe(
-      `\${{ !cancelled() && ${PRODUCTION_READY} && (needs.congress.outputs.version != '' || needs.states-build.outputs.version != '' || needs.documents.outputs.version != '') }}`,
+      `\${{ !cancelled() && ${PRODUCTION_READY} && (needs.congress.outputs.version != '' || needs.states-build.outputs.version != '' || needs.documents-bundle.outputs.version != '') }}`,
     );
     const list = steps(promote);
     const version =
-      '${{ needs.congress.outputs.version || needs.states-build.outputs.version || needs.documents.outputs.version }}';
+      '${{ needs.congress.outputs.version || needs.states-build.outputs.version || needs.documents-bundle.outputs.version }}';
     const check = list.findIndex((step) => runOf(step).includes('not a records version'));
     const download = list.findIndex((step) => usesAction(step, 'actions/download-artifact'));
     const run = list.findIndex((step) =>
@@ -399,6 +416,7 @@ describe('pipeline-records workflow', () => {
       'records-build',
       'records-documents',
       'records-bundle',
+      'records-states',
     ]);
     expect(asMap(inputs.draw, 'draw').options).toEqual([
       '',
@@ -410,7 +428,7 @@ describe('pipeline-records workflow', () => {
     expect(asMap(inputs.check, 'check')).toMatchObject({ type: 'boolean', default: false });
     const dispatch = job(RECORDS, 'dispatch');
     expect(condition(dispatch)).toBe(
-      `\${{ github.event_name == 'workflow_dispatch' && inputs.command != 'records-notice-list' && inputs.command != 'records-documents' && ${STAGING_READY} }}`,
+      `\${{ github.event_name == 'workflow_dispatch' && inputs.command != 'records-notice-list' && inputs.command != 'records-documents' && inputs.command != 'records-states' && ${STAGING_READY} }}`,
     );
     const step = steps(dispatch).find((entry) => runOf(entry).includes('"${args[@]}"')) ?? {};
     expect(asMap(step.env, 'env')).toEqual({
@@ -435,44 +453,168 @@ describe('pipeline-records workflow', () => {
     expect(words).toContain('if [ "$day" -le 7 ]; then');
     expect(words).toContain('pnpm run pipeline records-audit --draw monthly');
   });
-  it('the documents job runs daily and builds only on changed=true', () => {
-    const documents = job(RECORDS, 'documents');
-    expect(condition(documents)).toBe(
-      `\${{ !cancelled() && ${STAGING_READY} && (github.event.schedule == '47 16 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'records-documents')) && needs.reports-pull.result != 'failure' }}`,
+  it('the states chain answers the weekly cron and a dispatch of records-states, and the own words the cron only', () => {
+    const weekly = "github.event.schedule == '19 8 * * 3'";
+    const dispatched =
+      "(github.event_name == 'workflow_dispatch' && inputs.command == 'records-states')";
+    expect(condition(job(RECORDS, 'states-plan'))).toBe(
+      `\${{ ${STAGING_READY} && (${weekly} || ${dispatched}) }}`,
     );
-    expect(documents.needs).toBe('reports-pull');
-    const list = steps(documents);
-    const check = list.findIndex((step) => step.id === 'documents');
-    const changeTest = runOf(list[check] ?? {});
-    // The schedule's run reads every scope only when it changed; a dispatch reads its checked scopes.
-    expect(changeTest.split('\n')[0]).toBe('set -o pipefail');
-    expect(changeTest).toContain('args=(records-documents --scope all --if-changed)');
-    expect(changeTest).toContain("scope_pattern='^(US|[A-Z]{2})(,(US|[A-Z]{2}))*$'");
-    expect(changeTest.indexOf('scope_pattern')).toBeLessThan(
-      changeTest.indexOf('args=(records-documents --scope "$scope")'),
+    // states-build bundles the exports, so a dispatch pulls them as the cron does.
+    expect(condition(job(RECORDS, 'reports-pull'))).toBe(
+      `\${{ ${PRODUCTION_READY} && (github.event_name == 'schedule' || ${dispatched}) }}`,
     );
-    expect(changeTest.trimEnd().split('\n').at(-1)).toBe(
-      'pnpm -s run pipeline "${args[@]}" | grep -E \'^changed=(true|false)$\' >> "$GITHUB_OUTPUT"',
+    // The rest of the chain follows states-plan's outputs, whichever started it.
+    expect(job(RECORDS, 'states-ingest').needs).toBe('states-plan');
+    expect(condition(job(RECORDS, 'states-ingest'))).toBe(
+      `\${{ ${STAGING_READY} && needs.states-plan.outputs.new == 'true' }}`,
     );
-    expect(asMap(list[check]?.env, 'env')).toEqual({
+    expect(condition(job(RECORDS, 'states-build'))).toBe(
+      `\${{ !cancelled() && ${STAGING_READY} && needs.states-plan.outputs.new == 'true' && needs.reports-pull.result != 'failure' }}`,
+    );
+    expect(job(RECORDS, 'weekly-words').needs).toBe('states-plan');
+    expect(condition(job(RECORDS, 'weekly-words'))).toBe(
+      `\${{ !cancelled() && ${STAGING_READY} && ${weekly} && needs.states-plan.result == 'success' }}`,
+    );
+    expect(job(RECORDS, 'weekly-words-states').needs).toBe('states-plan');
+    expect(condition(job(RECORDS, 'weekly-words-states'))).toBe(
+      `\${{ !cancelled() && ${STAGING_READY} && ${weekly} && needs.states-plan.result == 'success' }}`,
+    );
+    const wordsStatesStrategy = asMap(
+      job(RECORDS, 'weekly-words-states').strategy,
+      'weekly-words-states strategy',
+    );
+    expect(wordsStatesStrategy['max-parallel']).toBe(5);
+    expect(wordsStatesStrategy['fail-fast']).toBe(false);
+    expect(asMap(wordsStatesStrategy.matrix, 'weekly-words-states matrix').state).toBe(
+      '${{ fromJSON(needs.states-plan.outputs.states) }}',
+    );
+    // No other job names the command but to exclude it, and no step runs it.
+    for (const [id, value] of Object.entries(jobs(RECORDS))) {
+      const guard = condition(value);
+      if (id === 'states-plan' || id === 'reports-pull') {
+        expect(guard, id).toContain("inputs.command == 'records-states'");
+      } else if (id === 'dispatch') {
+        expect(guard, id).toContain("inputs.command != 'records-states'");
+      } else {
+        expect(guard, id).not.toContain('records-states');
+      }
+      expect(JSON.stringify(steps(value)), id).not.toContain('records-states');
+    }
+  });
+
+  it('the documents run daily as a plan, one job per scope and one bundle, which builds only on a change', () => {
+    const trigger =
+      "(github.event.schedule == '47 16 * * *' || (github.event_name == 'workflow_dispatch' && inputs.command == 'records-documents'))";
+    const ids = Object.keys(jobs(RECORDS));
+    expect(ids.indexOf('documents-plan')).toBeLessThan(ids.indexOf('documents'));
+    expect(ids.indexOf('documents')).toBeLessThan(ids.indexOf('documents-bundle'));
+    expect(ids.indexOf('documents-bundle')).toBeLessThan(ids.indexOf('promote'));
+
+    // The plan checks a dispatch's scopes before they reach a job, and runs nothing.
+    const plan = job(RECORDS, 'documents-plan');
+    expect(condition(plan)).toBe(`\${{ ${STAGING_READY} && ${trigger} }}`);
+    expect(plan.needs).toBeUndefined();
+    expect(plan.container).toBeUndefined();
+    expect(asMap(plan.outputs, 'plan outputs')).toEqual({
+      scopes: '${{ steps.plan.outputs.scopes }}',
+    });
+    const planStep = steps(plan).find((step) => step.id === 'plan') ?? {};
+    expect(asMap(planStep.env, 'plan env')).toMatchObject({
       EVENT: '${{ github.event_name }}',
       SCOPE: '${{ inputs.scope }}',
     });
-    // The exports and the bundle wait for changed=true; nothing else runs records-build or fetches.
-    const gated = "${{ !cancelled() && steps.documents.outputs.changed == 'true' }}";
-    const download = list.findIndex((step) => usesAction(step, 'actions/download-artifact'));
-    const bundle = list.findIndex((step) => runOf(step).includes('records-bundle'));
-    expect(download).toBeGreaterThan(check);
-    expect(bundle).toBeGreaterThan(download);
-    expect(condition(list[download] ?? {})).toBe(gated);
-    expect(condition(list[bundle] ?? {})).toBe(gated);
-    const scripts = list.map(runOf).join('\n');
+    const planScript = runOf(planStep);
+    expect(planScript).toContain("scope_pattern='^(US|[A-Z]{2})(,(US|[A-Z]{2}))*$'");
+    expect(planScript).toContain('echo "not a documents scope"; exit 1;');
+    expect(planScript.trimEnd().split('\n').at(-1)).toBe(
+      'echo "scopes=[$json]" >> "$GITHUB_OUTPUT"',
+    );
+    expect(planScript).not.toContain('pnpm');
+
+    // One job per planned scope, never more than five at once, each in the browser container.
+    const documents = job(RECORDS, 'documents');
+    expect(condition(documents)).toBe(
+      `\${{ ${STAGING_READY} && ${trigger} && needs.documents-plan.outputs.scopes != '[]' }}`,
+    );
+    expect(documents.needs).toBe('documents-plan');
+    expect(documents['timeout-minutes']).toBe(360);
+    const strategy = asMap(documents.strategy, 'documents strategy');
+    expect(strategy['max-parallel']).toBe(5);
+    expect(strategy['fail-fast']).toBe(false);
+    expect(asMap(strategy.matrix, 'documents matrix').scope).toBe(
+      '${{ fromJSON(needs.documents-plan.outputs.scopes) }}',
+    );
+    const list = steps(documents);
+    const check = list.findIndex((step) => step.id === 'documents');
+    const changeTest = runOf(list[check] ?? {});
+    // The schedule's run reads the scope only when it changed; a dispatch reads it in full.
+    expect(changeTest.split('\n')[0]).toBe('set -o pipefail');
+    expect(changeTest).toContain("scope_pattern='^(US|[A-Z]{2})$'");
+    expect(changeTest).toContain('args=(records-documents --scope "$SCOPE" --if-changed)');
+    expect(changeTest).toContain('args=(records-documents --scope "$SCOPE"); fi');
+    expect(changeTest.indexOf('scope_pattern')).toBeLessThan(changeTest.indexOf('args=('));
+    expect(changeTest.trimEnd().split('\n').at(-1)).toBe(
+      'pnpm -s run pipeline "${args[@]}" | while IFS= read -r line; do printf \'%s\\n\' "$line" >&2; printf \'%s\\n\' "$line"; done | grep -E \'^changed=(true|false)$\' >> "$GITHUB_OUTPUT"',
+    );
+    expect(asMap(list[check]?.env, 'env')).toEqual({
+      EVENT: '${{ github.event_name }}',
+      SCOPE: '${{ matrix.scope }}',
+    });
+    // A changed scope uploads its mark; the job neither downloads, bundles nor builds.
+    const markGate = "${{ !cancelled() && steps.documents.outputs.changed == 'true' }}";
+    const mark = list.findIndex((step) => usesAction(step, 'actions/upload-artifact'));
+    expect(mark).toBeGreaterThan(check);
+    expect(condition(list[mark] ?? {})).toBe(markGate);
+    expect(condition(list[mark - 1] ?? {})).toBe(markGate);
+    expect(withOf(list[mark] ?? {}).name).toBe('documents-changed-${{ matrix.scope }}');
+    expect(list.some((step) => usesAction(step, 'actions/download-artifact'))).toBe(false);
+    const readScripts = list.map(runOf).join('\n');
+    expect(readScripts).not.toContain('records-bundle');
+    expect(readScripts).not.toContain('records-build');
+
+    // The bundle runs after every scope's job, failed or not, and builds only on a mark.
+    const bundleJob = job(RECORDS, 'documents-bundle');
+    expect(condition(bundleJob)).toBe(
+      `\${{ !cancelled() && ${STAGING_READY} && ${trigger} && needs.documents-plan.result == 'success' && needs.reports-pull.result != 'failure' }}`,
+    );
+    expect(bundleJob.needs).toEqual(['documents-plan', 'documents', 'reports-pull']);
+    expect(bundleJob.container).toBeUndefined();
+    const bundleSteps = steps(bundleJob);
+    const marks = bundleSteps.findIndex(
+      (step) =>
+        usesAction(step, 'actions/download-artifact') &&
+        withOf(step).pattern === 'documents-changed-*',
+    );
+    const changed = bundleSteps.findIndex((step) => step.id === 'changed');
+    const gated = "${{ !cancelled() && steps.changed.outputs.changed == 'true' }}";
+    const exports = bundleSteps.findIndex((step) => withOf(step).name === 'records-exports');
+    const bundle = bundleSteps.findIndex((step) => runOf(step).includes('records-bundle'));
+    expect(marks).toBeGreaterThan(-1);
+    expect(changed).toBeGreaterThan(marks);
+    expect(exports).toBeGreaterThan(changed);
+    expect(bundle).toBeGreaterThan(exports);
+    expect(condition(bundleSteps[exports] ?? {})).toBe(gated);
+    expect(condition(bundleSteps[bundle] ?? {})).toBe(gated);
+    const scripts = bundleSteps.map(runOf).join('\n');
     expect(scripts).not.toContain('records-build');
     expect(scripts).not.toContain('records-congress');
     // No other job runs the documents command.
     for (const [id, value] of Object.entries(jobs(RECORDS))) {
       if (id !== 'documents') {
         expect(JSON.stringify(steps(value)), id).not.toContain('records-documents');
+      }
+    }
+  });
+
+  it('container jobs declare bash as their default run shell and do not rely on jq', () => {
+    for (const [id, value] of Object.entries(jobs(RECORDS))) {
+      if (value.container === undefined) continue;
+      const defaults = asMap(value.defaults, `${id} defaults`);
+      const run = asMap(defaults.run, `${id} defaults.run`);
+      expect(run.shell, id).toBe('bash');
+      for (const step of steps(value)) {
+        expect(runOf(step), id).not.toMatch(/\bjq\b/);
       }
     }
   });

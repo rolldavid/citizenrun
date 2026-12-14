@@ -1,6 +1,6 @@
 // The funding reference files under data/funding/ (DATA-funding-*): one strict schema per file, the
 // display-name scan and the one loader every pipeline caller uses. No message carries a value.
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative } from 'node:path';
 import {
   ISSUE_IDS,
@@ -8,6 +8,7 @@ import {
   SafeUrlSchema,
   SourceKeySchema,
   StateCodeSchema,
+  looksPersonal,
   text,
 } from '@citizenrun/shared';
 import {
@@ -85,24 +86,51 @@ const FederalScopeSchema = z
     });
   });
 
+type Letter =
+  | 'A'
+  | 'B'
+  | 'C'
+  | 'D'
+  | 'E'
+  | 'F'
+  | 'G'
+  | 'H'
+  | 'I'
+  | 'J'
+  | 'K'
+  | 'L'
+  | 'M'
+  | 'N'
+  | 'O'
+  | 'P'
+  | 'Q'
+  | 'R'
+  | 'S'
+  | 'T'
+  | 'U'
+  | 'V'
+  | 'W'
+  | 'X'
+  | 'Y'
+  | 'Z';
+/** Two upper-case letters. */
+export type StateScopeCode = `${Letter}${Letter}`;
+
+/** A state code, typed so that a test of `scope === 'federal'` narrows the union to the federal entry. */
+const StateScopeCodeSchema = StateCodeSchema.transform((code) => code as StateScopeCode);
+
 const StateScopeSchema = z
   .strictObject({
-    scope: StateCodeSchema,
+    scope: StateScopeCodeSchema,
     topic_lines_live: z.boolean(),
     window_rule: z.enum(['latest_campaign', 'two_year_dated', 'election_cycle_by_chamber']),
     topics_matched_on: IsoDateSchema.nullable(),
-    cycles: z.array(WindowYearSchema).min(1).max(10),
     official_hosts: z.array(HostPatternSchema).min(1).max(20),
     totals_as_filed: z.boolean(),
     state_site_url: HttpsUrlSchema,
   })
   .superRefine((entry, ctx) => {
-    entry.cycles.forEach((cycle, i) => {
-      const before = entry.cycles[i - 1];
-      if (before !== undefined && cycle <= before) {
-        issue(ctx, ['cycles', i], 'cycles are distinct and ascending');
-      }
-    });
+    // A state entry has no cycles: its windows come from PIPE-money-state.
     const host = new URL(entry.state_site_url).hostname.toLowerCase();
     if (!entry.official_hosts.some((pattern) => hostMatchesPattern(pattern, host))) {
       issue(ctx, ['state_site_url'], 'the host of state_site_url is not one of official_hosts');
@@ -127,9 +155,17 @@ export const FundingScopesFileSchema = z
       }
       seen.add(entry.scope);
     });
-    if (entries.filter((entry) => entry.scope === 'federal').length !== 1) {
+    const federal = entries.filter((entry) => entry.scope === 'federal');
+    if (federal.length !== 1) {
       issue(ctx, [], 'exactly one federal entry');
     }
+    // money_gate_11's state clause: no state's topic lines before the federal ones.
+    const federalLive = federal.some((entry) => entry.topic_lines_live);
+    entries.forEach((entry, i) => {
+      if (entry.scope !== 'federal' && entry.topic_lines_live && !federalLive) {
+        issue(ctx, [i, 'topic_lines_live'], "a state's topic_lines_live needs the federal one");
+      }
+    });
   });
 export type FundingScopesFile = z.infer<typeof FundingScopesFileSchema>;
 export type FederalScope = z.infer<typeof FederalScopeSchema>;
@@ -630,7 +666,144 @@ function loadTopics(dataDir: string): ReadonlyMap<string, FundingTopicsFile> {
   return out;
 }
 
-// --- the ten files together ---
+// --- data/funding/form3l-thresholds.yaml (DATA-funding-form3l-thresholds) ---
+
+const Form3lThresholdSchema = z.strictObject({
+  year: z.int().min(2000).max(2100),
+  threshold_cents: z.int().positive().max(Number.MAX_SAFE_INTEGER),
+});
+
+export const Form3lThresholdsFileSchema = z
+  .array(Form3lThresholdSchema)
+  .max(200)
+  .superRefine(onePer((entry) => String(entry.year), 'one entry per year'));
+export type Form3lThreshold = z.infer<typeof Form3lThresholdSchema>;
+export type Form3lThresholdsFile = z.infer<typeof Form3lThresholdsFileSchema>;
+
+/** The FEC's Form 3L reporting threshold for `year` in cents; null when the file has no entry. */
+export function form3lThresholdFor(file: readonly Form3lThreshold[], year: number): number | null {
+  return file.find((entry) => entry.year === year)?.threshold_cents ?? null;
+}
+
+// --- data/funding/lda-registrants.yaml (DATA-funding-lda-registrants) ---
+
+/** A House Clerk registrant id: digits only (the `lda_registrant_ids` rule). */
+const RegistrantIdSchema = z.string().regex(/^[0-9]{1,12}$/, 'not a registrant id of digits');
+
+const LdaRegistrantEntrySchema = z
+  .strictObject({
+    entity: FecEntityKeySchema,
+    registrant_ids: z.array(RegistrantIdSchema).min(1).max(20),
+    decided_on: IsoDateSchema,
+  })
+  .superRefine((entry, ctx) => {
+    const seen = new Set<string>();
+    entry.registrant_ids.forEach((id, i) => {
+      if (seen.has(id)) issue(ctx, ['registrant_ids', i], 'registrant ids are distinct');
+      seen.add(id);
+    });
+  });
+
+export const LdaRegistrantsFileSchema = z
+  .array(LdaRegistrantEntrySchema)
+  .max(20_000)
+  .superRefine(onePer((entry) => entry.entity, 'one entry per entity'));
+export type LdaRegistrantEntry = z.infer<typeof LdaRegistrantEntrySchema>;
+export type LdaRegistrantsFile = z.infer<typeof LdaRegistrantsFileSchema>;
+
+// --- data/funding/states/<ST>/donors.yaml (DATA-funding-state-donors) ---
+
+const DONOR_TEXT_MAX = 300;
+
+const StateDonorSchema = z.strictObject({
+  key: z
+    .string()
+    .max(200)
+    .refine((key) => parseEntityKey(key)?.kind === 'state', 'not a state:<ST>:<slug> entity key'),
+  name: z.string().min(1).max(DONOR_TEXT_MAX),
+  spellings: z.array(z.string().min(1).max(DONOR_TEXT_MAX)).min(1).max(200),
+  decided_on: IsoDateSchema,
+});
+
+export const StateDonorsFileSchema = z
+  .strictObject({
+    state: StateCodeSchema,
+    // Null while the table is a draft; PIPE-money-state refuses a state whose table has none.
+    reviewed_on: IsoDateSchema.nullable(),
+    donors: z.array(StateDonorSchema).max(20_000),
+  })
+  .superRefine((file, ctx) => {
+    const keys = new Set<string>();
+    const spellingOwner = new Map<string, number>();
+    file.donors.forEach((donor, i) => {
+      const parsed = parseEntityKey(donor.key);
+      if (parsed?.kind === 'state' && parsed.state !== file.state) {
+        issue(ctx, ['donors', i, 'key'], "the key's state is not the file's state");
+      }
+      if (keys.has(donor.key)) issue(ctx, ['donors', i, 'key'], 'one entry per key');
+      keys.add(donor.key);
+      // Only organisations: no address, post office box, phone or email (`looksPersonal`).
+      if (looksPersonal(donor.name)) issue(ctx, ['donors', i, 'name'], 'looks personal');
+      donor.spellings.forEach((spelling, s) => {
+        if (looksPersonal(spelling)) {
+          issue(ctx, ['donors', i, 'spellings', s], 'looks personal');
+        }
+        const folded = spelling.trim().toUpperCase();
+        const owner = spellingOwner.get(folded);
+        if (owner !== undefined && owner !== i) {
+          issue(ctx, ['donors', i, 'spellings', s], 'a spelling is under one donor');
+        }
+        spellingOwner.set(folded, owner ?? i);
+      });
+    });
+  });
+export type StateDonorsFile = z.infer<typeof StateDonorsFileSchema>;
+
+const STATES_DIR = 'states';
+const STATE_DONORS_FILE = 'donors.yaml';
+
+/** Every `data/funding/states/<ST>/donors.yaml` by state code; an absent folder is an empty map. */
+function loadStateDonors(dataDir: string): ReadonlyMap<string, StateDonorsFile> {
+  const folder = join(dataDir, 'funding', STATES_DIR);
+  const out = new Map<string, StateDonorsFile>();
+  if (!existsSync(folder)) {
+    return out;
+  }
+  const states = readdirSync(folder, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && !entry.name.startsWith('.'))
+    .map((entry) => entry.name)
+    .sort();
+  collectProblems(states, (state) => {
+    const path = join(folder, state, STATE_DONORS_FILE);
+    const textValue = readIfPresentSync(path);
+    if (textValue === null) {
+      return;
+    }
+    const file = parseDataFile(textValue, path, StateDonorsFileSchema);
+    if (file.state !== state) {
+      throw new DataFileError([
+        `${dataFileLabel(path)}: state: the file is not in its state's folder`,
+      ]);
+    }
+    out.set(file.state, file);
+  });
+  return out;
+}
+
+const FORM3L_THRESHOLDS_FILE = 'form3l-thresholds.yaml';
+const LDA_REGISTRANTS_FILE = 'lda-registrants.yaml';
+
+/** One required file under `data/funding/`, read with the placeholder rule. */
+function loadRequired<T>(dataDir: string, file: string, schema: z.ZodType<T>): T {
+  const path = join(dataDir, 'funding', file);
+  const textValue = readIfPresentSync(path);
+  if (textValue === null) {
+    throw new DataFileError([`${labelFor(dataDir, path)}: the file is missing`]);
+  }
+  return parseDataFile(textValue, path, schema);
+}
+
+// --- the files together ---
 
 /** The ten funding files, by key, with their file names under data/funding/. */
 export const FUNDING_FILES = Object.freeze({
@@ -658,7 +831,18 @@ export type FundingFiles = {
   readonly identityTerms: IdentityTermsFile | null;
   /** `topics/<issue id>.yaml` by issue id; empty when the folder is absent. */
   readonly topics: ReadonlyMap<string, FundingTopicsFile>;
+  /** `form3l-thresholds.yaml` (required). */
+  readonly form3lThresholds: Form3lThresholdsFile;
+  /** `lda-registrants.yaml` (required). */
+  readonly ldaRegistrants: LdaRegistrantsFile;
+  /** `states/<ST>/donors.yaml` by state code; empty when the folder is absent. */
+  readonly stateDonors: ReadonlyMap<string, StateDonorsFile>;
 };
+
+type ExtraFundingFiles = Pick<
+  FundingFiles,
+  'identityTerms' | 'topics' | 'form3lThresholds' | 'ldaRegistrants' | 'stateDonors'
+>;
 
 function deepFreeze<T>(value: T): T {
   if (typeof value === 'object' && value !== null && !Object.isFrozen(value)) {
@@ -675,7 +859,7 @@ function labelFor(dataDir: string, path: string): string {
   return fromRoot.startsWith('..') || isAbsolute(fromRoot) ? path : fromRoot;
 }
 
-/** The ten funding files under `<dataDir>/funding/`; one DataFileError lists every problem. */
+/** The funding files under `<dataDir>/funding/`; one DataFileError lists every problem. */
 export function loadFundingDir(dataDir: string): FundingFiles {
   const problems: string[] = [];
   const out: Partial<Record<FundingFileKey, unknown>> = {};
@@ -704,12 +888,12 @@ export function loadFundingDir(dataDir: string): FundingFiles {
       problems.push(...error.problems);
     }
   }
-  const optional: {
-    identityTerms: IdentityTermsFile | null;
-    topics: ReadonlyMap<string, FundingTopicsFile>;
-  } = {
+  const optional: { -readonly [K in keyof ExtraFundingFiles]: ExtraFundingFiles[K] } = {
     identityTerms: null,
     topics: new Map(),
+    form3lThresholds: [],
+    ldaRegistrants: [],
+    stateDonors: new Map(),
   };
   for (const load of [
     () => {
@@ -717,6 +901,23 @@ export function loadFundingDir(dataDir: string): FundingFiles {
     },
     () => {
       optional.topics = loadTopics(dataDir);
+    },
+    () => {
+      optional.form3lThresholds = loadRequired(
+        dataDir,
+        FORM3L_THRESHOLDS_FILE,
+        Form3lThresholdsFileSchema,
+      );
+    },
+    () => {
+      optional.ldaRegistrants = loadRequired(
+        dataDir,
+        LDA_REGISTRANTS_FILE,
+        LdaRegistrantsFileSchema,
+      );
+    },
+    () => {
+      optional.stateDonors = loadStateDonors(dataDir);
     },
   ]) {
     try {
@@ -731,11 +932,11 @@ export function loadFundingDir(dataDir: string): FundingFiles {
   if (problems.length > 0) {
     throw new DataFileError(problems);
   }
-  return deepFreeze({ ...(out as Omit<FundingFiles, 'identityTerms' | 'topics'>), ...optional });
+  return deepFreeze({ ...(out as Omit<FundingFiles, keyof ExtraFundingFiles>), ...optional });
 }
 
 /**
- * Reads and validates the ten funding files under `<repoRoot>/data/funding/`. Throws one
+ * Reads and validates the funding files under `<repoRoot>/data/funding/`. Throws one
  * DataFileError listing every problem of every file: the file path and the zod issue paths, never
  * a value. Every caller passes `repoRoot()` of `pipeline/lib/paths.ts`, or a test's folder.
  */

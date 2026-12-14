@@ -374,4 +374,33 @@ describe('CommitteeScreenView', () => {
     expect(screen.getByTestId('committee.facts')).toBeTruthy();
     expect(document.activeElement).toBe(document.body);
   });
+
+  it('stale disables the report controls', () => {
+    setViewport(...COMPACT);
+    const onOpen = vi.fn<(target: ReportSheetTarget) => void>();
+    const stale = readyOf(fixtures.committeeStale);
+    draw({ ...stale, data: { ...stale.data, report: signedIn(onOpen) } });
+    const staleOwn = screen.getByTestId('committee.report');
+    expect(staleOwn.textContent).toBe('Needs a connection');
+    expect(staleOwn.getAttribute('aria-disabled')).toBe('true');
+    fireEvent.click(staleOwn);
+
+    // Every fact report control on a committee with facts is also disabled while stale.
+    const superPac = readyOf(fixtures.committeeSuperPac);
+    draw({ ...superPac, stale: true, data: { ...superPac.data, report: signedIn(onOpen) } });
+    const factReports = screen.getAllByTestId(/^committee\.fact-report-\d+$/u);
+    expect(factReports.length).toBeGreaterThan(0);
+    for (const control of factReports) {
+      expect(control.textContent).toBe('Needs a connection');
+      expect(control.getAttribute('aria-disabled')).toBe('true');
+      fireEvent.click(control);
+    }
+    expect(onOpen).not.toHaveBeenCalled();
+
+    // When fresh, the controls open the report flow as usual.
+    draw(withData(fixtures.committeeSuperPac, { report: signedIn(onOpen) }));
+    const freshOwn = screen.getByTestId('committee.report');
+    expect(freshOwn.textContent).toBe('Report a problem');
+    expect(freshOwn.getAttribute('aria-disabled')).toBeNull();
+  });
 });

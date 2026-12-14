@@ -2,6 +2,8 @@
 // It uses the same fetcher, so every rule of the crawl policy holds; it never changes address.
 // Under collect-local (D-1005) a queued page is rendered by the owner's visible browser, which
 // sends the same user agent and passes the same host lock; files still go through the fetcher.
+// A queued URL collect-local refuses (a `manual` mode, or a host whose terms refuse) is never
+// loaded: it is left in the queue for the owner to save by hand (ruling R2).
 import {
   logSnapshotOutcome,
   runSnapshots,
@@ -104,13 +106,43 @@ async function renderQueued(entry: QueueEntry, pages: () => Promise<BrowserPath>
   }
 }
 
+/** Why a queued URL is never loaded: the owner saves it from their own browser. */
+const MANUAL_MODE = 'manual_mode';
+
+/** The page a snapshot entry's recipe opens first; null for a collect recipe, which names none. */
+function snapshotUrl(entry: SnapshotSource): string | null {
+  switch (entry.recipe.kind) {
+    case 'get':
+    case 'playwright_export':
+      return entry.recipe.url;
+    case 'discover_get':
+      return entry.recipe.page;
+    case 'collect':
+      return null;
+  }
+}
+
+/** The host of a URL for a log line; null when it is not a URL. */
+function hostOfUrl(url: string): string | null {
+  try {
+    return new URL(url).hostname.toLowerCase();
+  } catch {
+    return null;
+  }
+}
+
 /** One queued URL, finished as the CI run would have finished it. */
 async function finishQueued(
   ctx: RunContext,
   entry: QueueEntry,
   host: string,
   pages: (() => Promise<BrowserPath>) | null,
+  refuses: (url: string) => boolean,
 ): Promise<Step> {
+  if (refuses(entry.url)) {
+    ctx.log.info('local_fetch.refused', { host, reason: MANUAL_MODE });
+    return 'left';
+  }
   const snapshot = SNAPSHOT_PURPOSE.exec(entry.purpose);
   if (snapshot !== null) {
     const source = snapshot[1] ?? '';
@@ -182,9 +214,12 @@ export async function runLocalFetch(
     browser: () => Promise<BrowserSession>;
     /** collect-local: the headed browser path that renders queued pages; absent, the fetcher reads them. */
     pages?: (() => Promise<BrowserPath>) | undefined;
+    /** collect-local: true for a URL never to be loaded (`manual` mode or a terms refusal). */
+    refuses?: ((url: string) => boolean) | undefined;
   },
 ): Promise<{ exitCode: 0 | 1; fetched: number; left: number }> {
   const pages = opts.pages ?? null;
+  const refuses = opts.refuses ?? (() => false);
   const registry = new HostRegistry(ctx.bucket);
   await registry.load();
   const hosts = registry.blockedHosts();
@@ -207,7 +242,7 @@ export async function runLocalFetch(
         hostLeft += 1;
         continue;
       }
-      const step = await finishQueued(ctx, entry, host, pages);
+      const step = await finishQueued(ctx, entry, host, pages, refuses);
       switch (step) {
         case 'fetched':
           await removeFromQueue(ctx.bucket, host, [entry.url]);
@@ -229,8 +264,23 @@ export async function runLocalFetch(
     left += hostLeft;
   }
 
-  // Snapshot sources whose host refuses CI runners are attempted only here (PIPE-snapshot-archiver).
-  const blocked = opts.snapshots.filter((entry) => entry.blocked === true);
+  // Snapshot sources whose host refuses CI runners are attempted only here (PIPE-snapshot-archiver),
+  // except one whose page collect-local refuses (ruling R2): it is never loaded.
+  const blocked = opts.snapshots.filter((entry) => {
+    if (entry.blocked !== true) {
+      return false;
+    }
+    const url = snapshotUrl(entry);
+    if (url !== null && refuses(url)) {
+      ctx.log.info('local_fetch.refused', {
+        host: hostOfUrl(url),
+        source: entry.source,
+        reason: MANUAL_MODE,
+      });
+      return false;
+    }
+    return true;
+  });
   if (blocked.length > 0) {
     const outcomes = await runSnapshots(ctx, blocked, {
       includeBlocked: true,

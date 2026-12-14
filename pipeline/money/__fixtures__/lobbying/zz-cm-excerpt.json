@@ -1,0 +1,35 @@
+[
+  {
+    "cycle": 2026,
+    "committeeId": "C00030734",
+    "name": "DISTILLED SPIRITS COUNCIL OF THE UNITED STATES INC POLITICAL ACTION COMMITTEE",
+    "designation": "B",
+    "type": null,
+    "filingFrequency": null,
+    "orgType": null,
+    "connectedOrgName": null,
+    "candidateId": null
+  },
+  {
+    "cycle": 2026,
+    "committeeId": "C99999001",
+    "name": "FIXTURE MANUFACTURERS POLITICAL ACTION COMMITTEE",
+    "designation": "B",
+    "type": null,
+    "filingFrequency": null,
+    "orgType": null,
+    "connectedOrgName": null,
+    "candidateId": null
+  },
+  {
+    "cycle": 2026,
+    "committeeId": "C99999002",
+    "name": "FIXTURE TRADE ASSOCIATION PAC",
+    "designation": "U",
+    "type": null,
+    "filingFrequency": null,
+    "orgType": null,
+    "connectedOrgName": null,
+    "candidateId": null
+  }
+]

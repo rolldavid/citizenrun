@@ -34,6 +34,8 @@ export type SettingsFrameProps<T> = {
   width?: 'column' | 'longForm';
   /** The label drawn above the loading rows; null where the screen starts with no group. */
   firstGroup: string | null;
+  /** The ready content is one list that scrolls itself and fills the screen. Default false. */
+  list?: boolean;
   testID: string;
   footer?: (data: T, stale: boolean) => ReactNode;
   children: (data: T, stale: boolean) => ReactNode;
@@ -43,6 +45,8 @@ export type SettingsFrameProps<T> = {
 const LOADING_ROWS = 3;
 
 const CONTENT: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x8 };
+// A list fills the screen under the bar and brings its own end.
+const LIST_CONTENT: ViewStyle = { flex: 1, minHeight: 0, paddingTop: space.x4 };
 const GROUP_AFTER: ViewStyle = { marginTop: space.x6 };
 
 /** Out of a screen reader's way: every loading row after the first, which says nothing new. */
@@ -63,6 +67,7 @@ export function SettingsFrame<T>({
   parentHref,
   width = 'column',
   firstGroup,
+  list = false,
   testID,
   footer,
   children,
@@ -121,6 +126,8 @@ export function SettingsFrame<T>({
     }
   };
 
+  // Only the ready list scrolls itself: every other state is a page like any settings screen's.
+  const fills = list && state.status === 'ready';
   return (
     <Screen
       width={width}
@@ -129,9 +136,10 @@ export function SettingsFrame<T>({
       footer={
         state.status === 'ready' && footer !== undefined ? footer(state.data, state.stale) : null
       }
+      scroll={!fills}
       testID={testID}
     >
-      <View style={CONTENT}>{bodyOf()}</View>
+      <View style={fills ? LIST_CONTENT : CONTENT}>{bodyOf()}</View>
     </Screen>
   );
 }

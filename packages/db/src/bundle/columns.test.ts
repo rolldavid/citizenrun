@@ -14,7 +14,14 @@ import {
   searchSynonyms,
 } from '../schema/civic.ts';
 import { districtRegistrations, districts, jurisdictions } from '../schema/geo.ts';
-import { givenNameAliases, officeholders, people, personAliases } from '../schema/people.ts';
+import {
+  committeeMemberships,
+  givenNameAliases,
+  legislativeCommittees,
+  officeholders,
+  people,
+  personAliases,
+} from '../schema/people.ts';
 import { powers } from '../schema/reference.ts';
 import { KEY_COLUMNS, LOADER_COLUMNS, RETIRING_TABLES, columnType } from './columns.ts';
 import type { LoaderTable } from './columns.ts';
@@ -38,6 +45,8 @@ const TABLES: { readonly [T in LoaderTable]: Table } = {
   elector_contests: electorContests,
   finance_report_deadlines: financeReportDeadlines,
   campaign_links: campaignLinks,
+  legislative_committees: legislativeCommittees,
+  committee_memberships: committeeMemberships,
 };
 
 function columnNames(table: Table): string[] {

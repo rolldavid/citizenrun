@@ -1,4 +1,4 @@
-import { readdir } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { repoRoot } from '../../lib/paths.ts';
@@ -15,6 +15,7 @@ import {
 import type { FecLineType } from './kept-fields.ts';
 import { FIELD_SEPARATOR, recordTypeOf, splitFields, splitLines } from './lines.ts';
 import { fieldsFor, loadFecMapping, parseFecMapping } from './mapping.ts';
+import { readFilingHeader } from './header.ts';
 import { readFiling } from './reader.ts';
 import type { FecRow, FilingRead } from './reader.ts';
 
@@ -231,6 +232,7 @@ describe('readFiling on the redacted fixtures', () => {
         connectedOrgName: 'J Street',
         connectedOrgRelationship: 'connected_organization',
         sponsorCandidateId: null,
+        leadershipSponsorCandidateId: null,
       },
     ]);
   });
@@ -544,6 +546,7 @@ describe('readFiling on built filings', () => {
         connectedOrgName: 'Fixture Organisation',
         connectedOrgRelationship: 'connected_organization',
         sponsorCandidateId: 'H0ZZ00001',
+        leadershipSponsorCandidateId: 'H0ZZ00001',
       },
     ]);
   });
@@ -566,6 +569,7 @@ describe('readFiling on built filings', () => {
       'connectedOrgName',
       'connectedOrgRelationship',
       'designation',
+      'leadershipSponsorCandidateId',
       'sponsorCandidateId',
       'type',
     ]);
@@ -681,5 +685,194 @@ describe('readFiling on built filings', () => {
     expect(read.checks).toEqual([
       { line: '16', summaryCents: 500_000, rowsCents: 500_000, differenceCents: 0 },
     ]);
+  });
+});
+
+describe('Form 3L and Form 1 (PIPE-fec-reader)', () => {
+  /** A saved Form 3L or Form 1 of this folder, read whole; a made-up `zz-` file has no sidecar. */
+  async function saved(name: string): Promise<Uint8Array> {
+    if (name.startsWith('zz-')) {
+      return new Uint8Array(await readFile(join(DIR, name)));
+    }
+    return (await readSavedSample(join(DIR, name))).bytes;
+  }
+
+  /** The words a redacted copy or a made-up file puts where a person's name or address was. */
+  const REPLACED = /Fixture|FIXTURE|Lobbyist|Person|Testville/;
+
+  it('SA3L lines of 2038671 give entity type, bundler id and amount and no name', async () => {
+    const bytes = await saved('form3l-2038671.fec');
+    const read = ok(readFiling(bytes, mapping, { fileNumber: 2_038_671, lines: ['SA3L'] }));
+    // Line 3: AIPAC PAC as the one bundler, with $33,824.72 for the period and $0.00 semi-annual.
+    expect(lineValues(bytes, 3)['bundled_amount_period']).toBe('33824.72');
+    expect(read.rows).toEqual([
+      {
+        type: 'SA3L',
+        memo: false,
+        cents: 3_382_472,
+        bundlerEntityType: 'PAC',
+        bundlerCommitteeId: 'C00797670',
+        periodFrom: '2026-10-01',
+        periodThrough: '2026-10-14',
+      },
+    ]);
+    const serialised = JSON.stringify(read);
+    expect(serialised).not.toMatch(REPLACED);
+    // The bundler's name as filed is not kept either.
+    expect(serialised).not.toMatch(/American|Israel|Castor/i);
+  });
+
+  it('SA3L lines of zz-form3l-sample.fec give entity type, bundler id and amount and no name', async () => {
+    const bytes = await saved('zz-form3l-sample.fec');
+    const read = ok(readFiling(bytes, mapping, { fileNumber: 1, lines: ['SA3L'] }));
+    expect(read.rows.map((row) => (row.type === 'SA3L' ? row.bundlerEntityType : null))).toEqual([
+      'IND',
+      'IND',
+      'PAC',
+      'PAC',
+    ]);
+    expect(read.rows[0]).toEqual({
+      type: 'SA3L',
+      memo: false,
+      cents: 3_000_000,
+      bundlerEntityType: 'IND',
+      bundlerCommitteeId: null,
+      periodFrom: '2026-01-01',
+      periodThrough: '2026-03-31',
+    });
+    expect(read.rows[2]).toMatchObject({ bundlerCommitteeId: 'C99999901', cents: 4_000_000 });
+    expect(JSON.stringify(read)).not.toMatch(REPLACED);
+  });
+
+  it('an SA3L bundler id that is not C followed by eight digits reads as null', async () => {
+    const bytes = await saved('zz-form3l-sample.fec');
+    expect(lineValues(bytes, 6)['donor_committee_fec_id']).toBe('C1234');
+    const read = ok(readFiling(bytes, mapping, { fileNumber: 1, lines: ['SA3L'] }));
+    expect(read.rows[3]).toMatchObject({ bundlerEntityType: 'PAC', bundlerCommitteeId: null });
+    const odd = filingBytes([
+      hdrLine(),
+      fecLine(mapping, 'F3LN', {
+        filer_committee_id_number: FIXTURE_FILER,
+        coverage_from_date: '20260101',
+        coverage_through_date: '20260331',
+      }),
+      fecLine(mapping, 'SA3L', {
+        filer_committee_id_number: FIXTURE_FILER,
+        entity_type: 'PAC',
+        donor_committee_fec_id: 'c99999901',
+        bundled_amount_period: '100.00',
+      }),
+      fecLine(mapping, 'SA3L', {
+        filer_committee_id_number: FIXTURE_FILER,
+        entity_type: 'PAC',
+        donor_committee_fec_id: 'C999999012',
+        bundled_amount_period: '100.00',
+      }),
+    ]);
+    const rows = ok(readFiling(odd, mapping, { fileNumber: 1, lines: ['SA3L'] })).rows;
+    expect(rows.map((row) => (row.type === 'SA3L' ? row.bundlerCommitteeId : 'x'))).toEqual([
+      null,
+      null,
+    ]);
+  });
+
+  it('a memo SA3L line is skipped', async () => {
+    const bytes = await saved('zz-form3l-sample.fec');
+    expect(lineValues(bytes, 7)['associated_text_record']).toBe('X');
+    expect(lineValues(bytes, 7)['bundled_amount_period']).toBe('99999.00');
+    const read = ok(readFiling(bytes, mapping, { fileNumber: 1, lines: ['SA3L'] }));
+    expect(read.rows).toHaveLength(4);
+    expect(read.rows.some((row) => row.type === 'SA3L' && row.cents === 9_999_900)).toBe(false);
+    expect(read.rows.every((row) => row.type === 'SA3L' && !row.memo)).toBe(true);
+  });
+
+  it('an SA3L amount of 10.005 returns amount_format', () => {
+    const bytes = filingBytes([
+      hdrLine(),
+      fecLine(mapping, 'F3LN', {
+        filer_committee_id_number: FIXTURE_FILER,
+        coverage_from_date: '20260101',
+        coverage_through_date: '20260331',
+      }),
+      fecLine(mapping, 'SA3L', {
+        filer_committee_id_number: FIXTURE_FILER,
+        entity_type: 'PAC',
+        donor_committee_fec_id: 'C99999901',
+        bundled_amount_period: '10.005',
+      }),
+    ]);
+    expect(readFiling(bytes, mapping, { fileNumber: 1, lines: ['SA3L'] })).toEqual({
+      kind: 'error',
+      reason: 'amount_format',
+      line: 3,
+    });
+  });
+
+  it('the Form 3L cover gives form F3LN or F3LA, coverage dates, report code and the amended file number', async () => {
+    expect(readFilingHeader(await saved('form3l-2038671.fec'), mapping)).toEqual({
+      version: '8.5',
+      form: 'F3L',
+      amendment: 'N',
+      reportType: '12G',
+      coverageFrom: '2026-10-01',
+      coverageThrough: '2026-10-14',
+      amendsFileNumber: null,
+    });
+    expect(
+      readFilingHeader((await fixture('C00000935_2040810.redacted.fec')).bytes, mapping),
+    ).toEqual({
+      version: '8.5',
+      form: 'F3L',
+      amendment: 'A',
+      reportType: 'M7S',
+      coverageFrom: '2026-06-01',
+      coverageThrough: '2026-06-30',
+      amendsFileNumber: 1_999_956,
+    });
+    const amended = filingBytes([
+      hdrLine('8.4', 'FEC-1000009'),
+      fecLine(
+        mapping,
+        'F3LA',
+        {
+          filer_committee_id_number: FIXTURE_FILER,
+          report_code: 'Q3',
+          coverage_from_date: '20260701',
+          coverage_through_date: '20260930',
+        },
+        '8.4',
+      ),
+    ]);
+    expect(readFilingHeader(amended, mapping)).toMatchObject({
+      version: '8.4',
+      form: 'F3L',
+      amendment: 'A',
+      reportType: 'Q3',
+      coverageThrough: '2026-09-30',
+      amendsFileNumber: 1_000_009,
+    });
+  });
+
+  it("a leadership PAC's Form 1 gives its sponsor candidate id and no treasurer field", async () => {
+    const bytes = await saved('form1-2054068.fec');
+    expect(lineValues(bytes, 2)['leadership_pac']).toBe('X');
+    const read = ok(readFiling(bytes, mapping, { fileNumber: 2_054_068, lines: ['F1'] }));
+    expect(read.header).toMatchObject({ form: 'F1A', amendment: 'A', amendsFileNumber: 1_506_578 });
+    expect(read.rows).toEqual([
+      {
+        type: 'F1',
+        committeeId: 'C00774588',
+        designation: null,
+        committeeType: 'F',
+        connectedOrgName: null,
+        connectedOrgRelationship: 'leadership_pac_sponsor',
+        sponsorCandidateId: 'H2MI10150',
+        leadershipSponsorCandidateId: 'H2MI10150',
+      },
+    ]);
+    const serialised = JSON.stringify(read);
+    expect(serialised).not.toMatch(/treasurer|custodian|Treasurer|TREASURER/);
+    expect(serialised).not.toMatch(REPLACED);
+    expect(serialised).not.toMatch(/fixture@example\.test|555-0100/);
   });
 });

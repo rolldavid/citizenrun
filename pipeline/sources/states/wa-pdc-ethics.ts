@@ -14,6 +14,7 @@ import type {
   RequestOptions,
   SeenDocument,
 } from '../house-ethics.ts';
+import { appendAll } from '../../lib/arrays.ts';
 
 export type { EthicsDocument, ListingCheck, SeenDocument } from '../house-ethics.ts';
 
@@ -241,7 +242,7 @@ async function readDataset(
     }
     checks.push(page.check);
     changed ||= page.changed;
-    rows.push(...(parsed as unknown[]));
+    appendAll(rows, parsed as unknown[]);
     if (parsed.length < SOCRATA_PAGE_ROWS) {
       return { kind: 'rows', rows, checks, changed };
     }
@@ -363,7 +364,7 @@ export async function readWaPdcEnforcement(
   if (cases.kind !== 'rows') {
     return nothing(datasetFault(cases.kind, WA_CASES_DATASET));
   }
-  listings.push(...cases.checks);
+  appendAll(listings, cases.checks);
   const attachments = await readDataset(
     ctx,
     WA_CASE_DOCUMENTS_DATASET,
@@ -377,7 +378,7 @@ export async function readWaPdcEnforcement(
   if (attachments.kind !== 'rows') {
     return nothing(datasetFault(attachments.kind, WA_CASE_DOCUMENTS_DATASET), cases.changed);
   }
-  listings.push(...attachments.checks);
+  appendAll(listings, attachments.checks);
   const changed = cases.changed || attachments.changed;
   const caseRows = parseRows(cases.rows, CaseRowSchema);
   const documentRows = parseRows(attachments.rows, DocumentRowSchema);

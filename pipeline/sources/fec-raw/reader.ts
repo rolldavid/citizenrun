@@ -79,6 +79,8 @@ export type FecRow =
       readonly connectedOrgName: string | null;
       readonly connectedOrgRelationship: ConnectedOrgRelationship | null;
       readonly sponsorCandidateId: string | null;
+      /** The sponsor candidate's FEC id of a leadership PAC (its Form 1 marks it one); null otherwise. Never a name. */
+      readonly leadershipSponsorCandidateId: string | null;
     };
 
 /** The four boxes of Form 1 line 6, in the bundle's vocabulary. */
@@ -149,6 +151,9 @@ class LineError extends Error {
 }
 
 const F3X_FORMS: ReadonlySet<FilingHeader['form']> = new Set(['F3XN', 'F3XA', 'F3XT']);
+
+/** An FEC committee id as filed: `C` and eight digits. Any other bundler id reads as null. */
+const COMMITTEE_ID = /^C\d{8}$/;
 
 /** One line's fields, read by the mapping's names. */
 class LineFields {
@@ -316,14 +321,18 @@ function readRow(
         transactionId: line.text(name('transactionId')),
       };
     case 'SA3L': {
-      // A bundled contribution's period is the Form 3L report's own coverage.
+      // A bundled contribution's period is the Form 3L report's own coverage. The amount is the
+      // row's amount for that period, never its semi-annual aggregate. Every name, address,
+      // employer and occupation of the row, the bundler committee's name as filed included, is
+      // left unread (PIPE-fec-reader).
       const isForm3l = header.form === 'F3L';
+      const bundler = line.text(name('bundlerCommitteeId'));
       return {
         type,
         memo: line.memo(name('memoCode')),
         cents: line.amount(name('amount'), false),
         bundlerEntityType: line.text(name('bundlerEntityType')),
-        bundlerCommitteeId: line.text(name('bundlerCommitteeId')),
+        bundlerCommitteeId: bundler !== null && COMMITTEE_ID.test(bundler) ? bundler : null,
         periodFrom: isForm3l ? header.coverageFrom : null,
         periodThrough: isForm3l ? header.coverageThrough : null,
       };
@@ -334,6 +343,7 @@ function readRow(
         throw new LineError('malformed_line', null);
       }
       const leadership = line.text(name('leadershipPac')) !== null;
+      const sponsor = leadership ? line.text(name('sponsorCandidateId')) : null;
       return {
         type,
         committeeId,
@@ -342,7 +352,8 @@ function readRow(
         committeeType: line.text(name('committeeType')),
         connectedOrgName: line.text(name('connectedOrgName')),
         connectedOrgRelationship: relationshipOf(line.text(name('connectedOrgRelationship'))),
-        sponsorCandidateId: leadership ? line.text(name('sponsorCandidateId')) : null,
+        sponsorCandidateId: sponsor,
+        leadershipSponsorCandidateId: sponsor,
       };
     }
   }
@@ -415,7 +426,12 @@ function read(bytes: Uint8Array, mapping: FecMapping, opts: ReadOptions): Filing
     }
     const names = namesFor(mapping, fields[0] ?? '', hdr.version, line.n);
     try {
-      rows.push(readRow(type, new LineFields(fields, names, line.n), header, recipients));
+      const row = readRow(type, new LineFields(fields, names, line.n), header, recipients);
+      // A memo SA3L line is never counted (PIPE-fec-reader), so it is not returned.
+      if (row.type === 'SA3L' && row.memo) {
+        continue;
+      }
+      rows.push(row);
     } catch (error) {
       if (error instanceof LineError && error.line === null) {
         throw new LineError(error.reason, line.n);

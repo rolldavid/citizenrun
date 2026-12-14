@@ -99,6 +99,23 @@ function keysOf(text: string): TextKeys {
   return lastKeys.keys;
 }
 
+/** Each run of control characters becomes one space; the tight key collapses it like whitespace. */
+function storedQuote(quote: string): string {
+  let out = '';
+  let inRun = false;
+  for (const char of quote) {
+    const code = char.charCodeAt(0);
+    if (code <= 0x1f || code === 0x7f) {
+      if (!inRun) out += ' ';
+      inRun = true;
+    } else {
+      out += char;
+      inRun = false;
+    }
+  }
+  return out.trim();
+}
+
 /**
  * PIPE-grounding rules 1, 2 and 4 for a label quote: too long above LABEL_QUOTE_MAX characters
  * (PC12B-58), otherwise grounded by the tight key or a skeleton of at least 20 characters.
@@ -309,19 +326,26 @@ function passAFindings(
       count(dropped, 'not_grounded');
       continue;
     }
+    const quote = storedQuote(label.quote);
+    if (quote === '') {
+      count(dropped, 'not_grounded');
+      continue;
+    }
     labels.push({
       issue: label.issue,
       family: label.family,
       country: label.country,
       yes_means: label.yesMeans,
-      quote: label.quote,
+      quote,
       method,
     });
   }
   // Step 4 (PC12B-59): the flag stands whether or not its quote grounds; only a grounded quote is kept.
   const flagQuote = parsed.unrelated.quote;
   const keptQuote =
-    flagQuote !== null && groundLabelQuote(flagQuote, sentText) === 'grounded' ? flagQuote : null;
+    flagQuote !== null && groundLabelQuote(flagQuote, sentText) === 'grounded'
+      ? storedQuote(flagQuote) || null
+      : null;
   if (parsed.unrelated.value && keptQuote === null) {
     count(dropped, 'mixed_flag_ungrounded');
   }
@@ -367,13 +391,18 @@ function passBFindings(
       count(dropped, 'no_citation');
       continue;
     }
+    const quote = storedQuote(kept.quote);
+    if (quote === '') {
+      count(dropped, 'no_citation');
+      continue;
+    }
     lines.push({
       issue: line.issue,
       family: line.family,
       country: line.country,
       direction: line.direction,
       clean: line.clean,
-      quote: kept.quote,
+      quote,
       ...(kept.cut ? { quote_cut: true as const } : {}),
     });
   }
@@ -582,7 +611,7 @@ function groundOwnWords(pageText: string, quote: string): OwnWordsGrounding {
   const page = mappedTightKey(pageText);
   const at = page.key.indexOf(needle);
   if (at === -1) return { ok: false, reason: 'ungrounded' };
-  const span = pageText.slice(page.start[at], page.end[at + needle.length - 1]);
+  const span = storedQuote(pageText.slice(page.start[at], page.end[at + needle.length - 1]));
   if (span.length < OWN_WORDS_QUOTE_MIN || span.length > OWN_WORDS_QUOTE_MAX) {
     return { ok: false, reason: 'length' };
   }
@@ -739,7 +768,8 @@ export function assembleLabels(input: AssembleInput): BMeasureLabel[] {
     if (la.status !== 'ok') return;
     const lb = input.passB[unit] ?? null;
     for (const label of la.labels) {
-      if (label.quote.length > LABEL_QUOTE_MAX) continue;
+      const labelQuote = storedQuote(label.quote);
+      if (labelQuote === '' || labelQuote.length > LABEL_QUOTE_MAX) continue;
       const key = title ? label.issue : `${label.issue}|${label.family}`;
       if (seen.has(key)) continue;
       if (title) {
@@ -753,7 +783,7 @@ export function assembleLabels(input: AssembleInput): BMeasureLabel[] {
             clean: null,
             clean_quote: null,
             binding: null,
-            quote: label.quote,
+            quote: labelQuote,
             quote_source: 'title',
             method: 'title_only',
             rubric_version: null,
@@ -772,7 +802,8 @@ export function assembleLabels(input: AssembleInput): BMeasureLabel[] {
       const flagQuote = flag ? (la.unrelated?.quote ?? null) : null;
       // The quote of each mixed signal, in this order: pass B's line, pass A's flag, the code half.
       const lineQuote = line !== undefined && lineMixed ? line.quote : null;
-      const mixedQuote = lineQuote ?? flagQuote ?? (codeMixed ? codeQuote : null);
+      const rawMixedQuote = lineQuote ?? flagQuote ?? (codeMixed ? codeQuote : null);
+      const mixedQuote = rawMixedQuote === null ? null : storedQuote(rawMixedQuote) || null;
       const mixed = lineMixed || flag || codeMixed;
       let yesMeans: 'advances' | 'reverses' | null =
         la.binding !== false &&
@@ -800,7 +831,7 @@ export function assembleLabels(input: AssembleInput): BMeasureLabel[] {
           clean,
           clean_quote: cleanQuote,
           binding: la.binding ?? true,
-          quote: label.quote,
+          quote: labelQuote,
           quote_source: quoteSource,
           method: 'two_pass',
           rubric_version: rubricVersion,

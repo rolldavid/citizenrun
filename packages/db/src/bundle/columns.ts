@@ -40,7 +40,9 @@ export type LoaderTable =
   | 'forms'
   | 'elector_contests'
   | 'finance_report_deadlines'
-  | 'campaign_links';
+  | 'campaign_links'
+  | 'legislative_committees'
+  | 'committee_memberships';
 
 export type LoaderColumn = { readonly name: string; readonly type: ColumnType };
 
@@ -57,6 +59,7 @@ export const RETIRING_TABLES: readonly LoaderTable[] = [
   'people',
   'finance_report_deadlines',
   'campaign_links',
+  'legislative_committees',
 ];
 
 /** Each table's primary-key columns: the keys of bundle_changes.row_key (PC-70). */
@@ -79,6 +82,8 @@ export const KEY_COLUMNS: { readonly [T in RevertTable]: readonly string[] } = {
   elector_contests: ['id'],
   finance_report_deadlines: ['id'],
   campaign_links: ['id'],
+  legislative_committees: ['id'],
+  committee_memberships: ['committee_id', 'person_id'],
   field_reports: ['id'],
 };
 
@@ -87,6 +92,7 @@ export const KEY_COLUMN_TYPES: Readonly<Record<string, ColumnType>> = {
   id: 'uuid',
   office_id: 'uuid',
   power_id: 'text',
+  committee_id: 'uuid',
   person_id: 'uuid',
   alias: 'text',
   canonical: 'text',
@@ -363,6 +369,17 @@ export const LOADER_COLUMNS: { readonly [T in LoaderTable]: readonly LoaderColum
     ['checked_at', 'timestamptz'],
     ['retired_at', 'timestamptz'],
   ),
+  legislative_committees: cols(
+    ['source_key', 'text'],
+    ['state', 'text'],
+    ['chamber', 'text'],
+    ['name', 'text'],
+    ['parent_committee_id', 'uuid'],
+    ['website', 'text'],
+    ['source_url', 'text'],
+    ['retired_at', 'timestamptz'],
+  ),
+  committee_memberships: cols(['committee_id', 'uuid'], ['person_id', 'uuid'], ['role', 'text']),
 };
 
 const NAME = /^[a-z][a-z0-9_]*$/;

@@ -12,9 +12,12 @@ import type { Counts, RawBill, RawEvent, RawMembership } from './openstates-buil
 /** The first day of the window when a body's `window_from` is not known. */
 export const DEFAULT_WINDOW_FROM = '2023-01-01';
 
-/** `ocd-jurisdiction/country:us/state:<st>/government`, the only jurisdiction form read (D-730). */
+/** `ocd-jurisdiction/country:us/state:<st>/government` (or `district:dc` for DC). */
 export function stateJurisdictionId(state: string): string {
-  return `ocd-jurisdiction/country:us/state:${state.toLowerCase()}/government`;
+  const st = state.toLowerCase();
+  return st === 'dc'
+    ? 'ocd-jurisdiction/country:us/district:dc/government'
+    : `ocd-jurisdiction/country:us/state:${st}/government`;
 }
 
 export type StateExtract = {
@@ -53,6 +56,8 @@ function chamberKey(state: string, classification: string | null): string | null
       return `${state.toLowerCase()}-house`;
     case 'upper':
       return `${state.toLowerCase()}-senate`;
+    case 'legislature':
+      return `${state.toLowerCase()}-legislature`;
     default:
       return null;
   }

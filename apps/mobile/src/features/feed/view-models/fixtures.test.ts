@@ -26,6 +26,13 @@ describe('the Home fixtures', () => {
         'homeOfficesError',
         'homeOfficesOffline',
         'homeOfficesStale',
+        'uploadPreparing',
+        'uploadProgress',
+        'uploadFailed',
+        'uploadRefused',
+        'postProcessing',
+        'postHeld',
+        'postFailed',
       ].sort(),
     );
   });
@@ -99,5 +106,38 @@ describe('the Home fixtures', () => {
     expect(homeFixtures.homeOfficesError).toMatchObject({ status: 'error', code: 'unavailable' });
     expect(homeFixtures.homeOfficesOffline.status).toBe('offline');
     expect(homeFixtures.homeOfficesStale).toEqual({ ...homeFixtures.homeOfficesMine, stale: true });
+  });
+
+  it('show the upload row and the new post over the offices of the viewer', () => {
+    const mine = dataOf(homeFixtures.homeOfficesMine);
+    expect(mine.upload).toBeNull();
+    expect(mine.ownPosts).toEqual([]);
+    expect(dataOf(homeFixtures.uploadPreparing).upload).toEqual({
+      status: 'preparing',
+      fraction: 0.4,
+    });
+    const progress = dataOf(homeFixtures.uploadProgress).upload;
+    expect(progress).toMatchObject({ status: 'uploading', current: 2, total: 3 });
+    if (progress?.status === 'uploading') {
+      expect(progress.sentBytes / progress.totalBytes).toBe(0.6);
+    }
+    const failed = dataOf(homeFixtures.uploadFailed).upload;
+    expect(failed).toMatchObject({ failure: 'upload_failed' });
+    expect(failed?.status === 'failed' && failed.onRetry !== null).toBe(true);
+    expect(dataOf(homeFixtures.uploadRefused).upload).toMatchObject({
+      failure: 'daily_limit_reached',
+      onRetry: null,
+    });
+    for (const [fixture, status] of [
+      [homeFixtures.postProcessing, 'processing'],
+      [homeFixtures.postHeld, 'held'],
+      [homeFixtures.postFailed, 'failed'],
+    ] as const) {
+      const data = dataOf(fixture);
+      expect(data.offices.items).toEqual(mine.offices.items);
+      expect(data.ownPosts[0]?.post.status).toBe(status);
+      expect(data.ownPosts[0]?.menu.onShare).toBeNull();
+      expect(data.ownPosts[0]?.menu.onDelete).not.toBeNull();
+    }
   });
 });

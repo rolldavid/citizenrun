@@ -45,6 +45,7 @@ import { congressRollCallFacts, stateRollCallFacts } from './select.ts';
 import type { RollCallFacts } from './select.ts';
 import type { IngestRollCall, RollCallRow, VersionRow } from './types.ts';
 import { tieVersions } from './versions.ts';
+import { appendAll } from '../lib/arrays.ts';
 
 export function fixturesDir(body: string): string {
   return join(dataDir(), 'records', 'motion-rules', '__fixtures__', body);
@@ -189,7 +190,7 @@ export async function readBodyFixtures(
         versions: tableRows(doc.billversion),
       };
       entry.votes.push({ name, vote });
-      entry.counts.push(...tableRows(doc.votecount));
+      appendAll(entry.counts, tableRows(doc.votecount));
       states.set(billId, entry);
     }
   }
@@ -631,7 +632,7 @@ export async function runMotionRuleFixtures(repoRoot: string): Promise<FixtureRe
   const results: FixtureResult[] = [];
   for (const body of [...files.keys()].sort()) {
     const rules = files.get(body);
-    if (rules !== undefined) results.push(...(await runBodyFixtures(repoRoot, body, rules)));
+    if (rules !== undefined) appendAll(results, await runBodyFixtures(repoRoot, body, rules));
   }
   return results;
 }

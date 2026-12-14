@@ -208,8 +208,9 @@ function leave(): void {
 }
 
 /**
- * Block 1: the page's hero (C-Hero, D-907). The bar, the lead issue, the office as the page's
- * heading, its place and election and its drawing on the gradient; over its lower edge the three
+ * Block 1: the page's hero (C-Hero, D-907). The bar with the way back and the share action, the
+ * lead issue, the office as the page's heading, its place and election and its drawing on the
+ * gradient; over its lower edge the three
  * facts a person asks first; then the holder as a row card and the tiles' sources. Every word is
  * text, read in the order it is drawn, and none of it is cut at any text size.
  */
@@ -218,7 +219,21 @@ export function OfficeHero({ data, t, ctx }: OfficeHeroProps): JSX.Element {
   const hero = presentHero(data, t, ctx, page);
   return (
     <Hero
-      appBar={{ variant: 'screen', title: hero.title, onBack: leave }}
+      appBar={{
+        variant: 'screen',
+        title: hero.title,
+        onBack: leave,
+        // On the hero the bar draws its action as a glass disc (C-AppBar).
+        action:
+          data.share === null
+            ? null
+            : {
+                icon: 'share',
+                label: t('common:device.share.share'),
+                onPress: data.share,
+                testID: OFFICE_TEST_IDS.share,
+              },
+      }}
       pill={hero.pill}
       title={hero.title}
       titleRole="title"

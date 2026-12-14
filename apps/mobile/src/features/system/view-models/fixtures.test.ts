@@ -4,9 +4,10 @@ import * as adultsOnlyFixtures from './adults-only.fixtures';
 import * as agreementsFixtures from './agreements.fixtures';
 import * as rootFixtures from './root.fixtures';
 import * as stateUnavailableFixtures from './state-unavailable.fixtures';
+import * as suspendedFixtures from './suspended.fixtures';
 
 describe('the system fixtures', () => {
-  it('root fixtures are the seven states', () => {
+  it('root fixtures are the nine states', () => {
     expect(Object.keys(rootFixtures).sort()).toEqual(
       [
         'rootStarting',
@@ -16,8 +17,24 @@ describe('the system fixtures', () => {
         'rootUpdate',
         'rootAdultsOnly',
         'rootAgreements',
+        'rootSuspended',
+        'rootSuspendedBanner',
       ].sort(),
     );
+    expect(rootFixtures.rootSuspended).toMatchObject({
+      system: 'suspended',
+      shell: { mode: 'bare', active: null, suspended: { reason: 'content_policy' } },
+      suspendedScreen: { reason: 'content_policy' },
+    });
+    expect(rootFixtures.rootSuspendedBanner).toMatchObject({
+      system: null,
+      shell: { mode: 'app', active: 'home', suspended: { reason: 'content_policy' } },
+      suspendedScreen: { reason: 'content_policy' },
+    });
+    for (const fixture of [rootFixtures.rootSignedIn, rootFixtures.rootAgreements]) {
+      expect(fixture.shell.suspended).toBeNull();
+      expect(fixture.suspendedScreen).toBeNull();
+    }
     expect(rootFixtures.rootSignedIn.shell).toMatchObject({
       signedIn: true,
       mode: 'app',
@@ -36,6 +53,37 @@ describe('the system fixtures', () => {
       expect(fixture.shell.active).toBeNull();
     }
   });
+  it('suspended fixtures are one per reason and one without Appeal', () => {
+    expect(Object.keys(suspendedFixtures).sort()).toEqual(
+      [
+        'suspendedContentPolicy',
+        'suspendedSpam',
+        'suspendedImpersonation',
+        'suspendedCopyright',
+        'suspendedUnder18',
+        'suspendedLegal',
+        'suspendedOther',
+        'suspendedNoAppeal',
+      ].sort(),
+    );
+    const { suspendedNoAppeal, ...withAppeal } = suspendedFixtures;
+    expect(Object.values(withAppeal).map((fixture) => fixture.reason)).toEqual(
+      expect.arrayContaining([
+        'content_policy',
+        'spam',
+        'impersonation',
+        'copyright',
+        'under_18',
+        'legal',
+        'other',
+      ]),
+    );
+    for (const fixture of Object.values(withAppeal)) {
+      expect(fixture.onAppeal).toBeTypeOf('function');
+    }
+    expect(suspendedNoAppeal).toMatchObject({ reason: 'content_policy', onAppeal: null });
+  });
+
   it('adults-only fixture', () => {
     expect(Object.keys(adultsOnlyFixtures)).toEqual(['adultsOnly']);
   });

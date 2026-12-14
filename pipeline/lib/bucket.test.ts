@@ -4,6 +4,7 @@ import {
   RECORDS_PREFIXES,
   bucketKeys,
   equalTreatmentKey,
+  form3lCacheKey,
   isPrivateKey,
   loggedKey,
   noticeListKey,
@@ -117,5 +118,26 @@ describe('the records keys', () => {
       'funding-private/equal-treatment/',
     );
     expect(loggedKey(versionMapKey('us-house'))).toBe(versionMapKey('us-house'));
+  });
+});
+
+describe('the Form 3L cache key', () => {
+  it('form3lCacheKey builds funding-private/txn/2026/C99999101/form3l.ndjson.gz and throws on an odd cycle or a malformed id', () => {
+    expect(form3lCacheKey(2026, 'C99999101')).toBe(
+      'funding-private/txn/2026/C99999101/form3l.ndjson.gz',
+    );
+    expect(() => form3lCacheKey(2025, 'C99999101')).toThrow(BucketKeyError);
+    expect(() => form3lCacheKey(2026, 'C9999910')).toThrow(BucketKeyError);
+    expect(() => form3lCacheKey(2026, 'c99999101')).toThrow(BucketKeyError);
+    expect(() => form3lCacheKey(2026, '../C99999101')).toThrow(BucketKeyError);
+    // It sits beside the transaction ids of the same recipient.
+    expect(form3lCacheKey(2026, 'C99999101').slice(0, -'form3l.ndjson.gz'.length)).toBe(
+      bucketKeys.txnKey(2026, 'C99999101', 'C99999901').slice(0, -'C99999901.ndjson.gz'.length),
+    );
+  });
+
+  it('isPrivateKey is true for it', () => {
+    expect(isPrivateKey(form3lCacheKey(2026, 'C99999101'))).toBe(true);
+    expect(loggedKey(form3lCacheKey(2026, 'C99999101'))).toBe('funding-private/txn/');
   });
 });

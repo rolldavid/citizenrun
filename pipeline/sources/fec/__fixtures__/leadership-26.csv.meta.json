@@ -1,11 +1,10 @@
 {
   "url": "https://www.fec.gov/files/bulk-downloads/data.fec.gov/leadership2026.csv",
-  "fetchedAt": "2026-12-04T18:15:12.522Z",
-  "sha256": "485828f903bf1f0e6ce97b36e3138afe12949a8e039e4d6afc8d73ca6468fbd1",
+  "fetchedAt": "2026-12-10T09:53:10.333Z",
+  "sha256": "3deae3c6aabd637e95c8d1dfdea7c66a0be63c85fe67c52d834a961f879012f7",
   "contentType": "text/csv",
-  "originalSha256": "63cd784cbc39fcaab7dc13566478b65ed59313aa1e014ecf4f937a0b59b8ce78",
+  "originalSha256": "9f38082f1415d7dbd7c9e009fa12c17fb83885e995bdba3971fc5bf990f48999",
   "transformations": [
-    "redacted: the sponsor's name (Sponsor_Name) of 9 rows replaced with Fixture Person, those rows re-quoted",
-    "cut to the header and the first 15 rows"
+    "cut to the header and the first 20 rows whose Sponsor_Name is filled, of 939 rows"
   ]
 }

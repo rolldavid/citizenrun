@@ -32,7 +32,7 @@ function ignore(): void {
 }
 
 /**
- * SCR-profile while it loads: blocks in the shape of the header, the two tab words, and three rows,
+ * SCR-profile while it loads: blocks in the shape of the header, the tab words, and three rows,
  * all on the one pulse.
  */
 export function OwnProfileLoading(): JSX.Element {
@@ -45,7 +45,7 @@ export function OwnProfileLoading(): JSX.Element {
         </View>
       </View>
       <View style={TABS}>
-        <OwnProfileTabs tabs={OWN_PROFILE_TABS} active="running" onChange={ignore} />
+        <OwnProfileTabs tabs={OWN_PROFILE_TABS} active="posts" onChange={ignore} />
       </View>
       <View {...QUIET} style={BETWEEN_ROWS}>
         {ROWS.map((row) => (

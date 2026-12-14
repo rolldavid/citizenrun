@@ -1,0 +1,13 @@
+# Made-up DATA-funding-topics entries: a listed connected-organisation statement with no quote.
+issue: defund-israel
+decisions:
+  - entity: fec:C99999419
+    status: listed
+    basis: connected_org_statement
+    term: null
+    quote: null
+    quote_url: null
+    read_on: null
+    saved_copy_sha256: null
+    connected_org: { name: FIXTURE CIVIC FOUNDATION, source: bulk_cm }
+    decided_on: '2026-11-21'

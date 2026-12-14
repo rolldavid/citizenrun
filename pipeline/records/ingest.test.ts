@@ -21,7 +21,42 @@ const BODIES: readonly RecordsBodyEntry[] = FILES.bodies ?? [];
 
 describe('parseStateArg', () => {
   it('pilots expands from bodies.yaml in sort order', () => {
-    expect(parseStateArg('pilots', BODIES)).toEqual(['NC', 'WA', 'TX', 'LA', 'VA']);
+    expect(parseStateArg('pilots', BODIES)).toEqual([
+      'NC',
+      'WA',
+      'TX',
+      'LA',
+      'VA',
+      'AZ',
+      'CA',
+      'CO',
+      'DC',
+      'GA',
+      'HI',
+      'IA',
+      'ID',
+      'IL',
+      'IN',
+      'MA',
+      'MD',
+      'ME',
+      'MN',
+      'MO',
+      'MS',
+      'MT',
+      'NE',
+      'NJ',
+      'NM',
+      'NV',
+      'NY',
+      'OH',
+      'PA',
+      'SC',
+      'SD',
+      'TN',
+      'UT',
+      'WV',
+    ]);
   });
 
   it('a comma list is kept', () => {
@@ -31,7 +66,7 @@ describe('parseStateArg', () => {
   it('unknown state throws', () => {
     expect(() => parseStateArg('ZZ', BODIES)).toThrow(BadStateError);
     // A real state with no Open States body, and a list holding one, are refused too.
-    expect(() => parseStateArg('CA', BODIES)).toThrow(BadStateError);
+    expect(() => parseStateArg('WY', BODIES)).toThrow(BadStateError);
     expect(() => parseStateArg('NC,ZZ', BODIES)).toThrow(BadStateError);
     expect(() => parseStateArg('all', BODIES)).toThrow(BadStateError);
     expect(() => parseStateArg('pilots', [])).not.toThrow();

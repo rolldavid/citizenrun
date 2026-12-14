@@ -90,6 +90,7 @@ import type {
   VersionMapRow,
   VersionRow,
 } from './types.ts';
+import { appendAll } from '../lib/arrays.ts';
 
 export { readPassed } from './congress-rows.ts';
 
@@ -308,29 +309,53 @@ async function readPreviousVotes(
   return out;
 }
 
+/** The highest roll number Voteview carries this run for each chamber's session, by `chamber|congress|session`. */
+function voteviewHighest(working: ReadonlyMap<string, Working>): Map<string, number> {
+  const highest = new Map<string, number>();
+  for (const key of working.keys()) {
+    const parsed = parseRollCallKey(key);
+    if (parsed === null || parsed.source !== 'congress') continue;
+    const id = `${parsed.chamber}|${String(parsed.congress)}|${String(parsed.session)}`;
+    if (parsed.number > (highest.get(id) ?? 0)) highest.set(id, parsed.number);
+  }
+  return highest;
+}
+
 /**
- * Adds to `working` each previous roll call whose row came from the Clerk or the Senate, whose
- * key Voteview does not carry this run and whose session is the current one, with its previous
- * member votes. Returns the keys it added.
+ * Adds to `working` each previous roll call whose row came from the Clerk or the Senate and whose
+ * key Voteview does not carry this run, with its previous member votes, when Voteview has not
+ * reached it yet: its session is the current one, or its number is above the highest Voteview
+ * carries for its chamber's session (the last votes of a session or a Congress that Voteview has
+ * not issued by the time the next one starts). A roll call of an earlier session below that
+ * highest number is one Voteview has passed over, and goes with Voteview's file. Returns the keys
+ * it added.
  */
 async function carrySameDay(
   ctx: RunContext,
   working: Map<string, Working>,
   previous: Previous,
+  congresses: readonly number[],
 ): Promise<Set<string>> {
-  const congress = currentCongress(ctx.today);
-  const session = Number(ctx.today.slice(0, 4)) > 1787 + 2 * congress ? 2 : 1;
-  const keep = new Map<string, { row: RecordsRollCallRow; number: number }>();
+  const current = sessionOfToday(ctx.today);
+  const highest = voteviewHighest(working);
+  const keep = new Map<
+    string,
+    { row: RecordsRollCallRow; congress: number; session: 1 | 2; number: number }
+  >();
   for (const [key, row] of previous.rollCalls) {
     if (working.has(key)) continue;
     if (row.cross_check !== 'clerk' && row.cross_check !== 'senate_lis') continue;
     const parsed = parseRollCallKey(key);
     if (parsed === null || parsed.source !== 'congress') continue;
-    if (parsed.congress !== congress || parsed.session !== session) continue;
-    keep.set(key, { row, number: parsed.number });
+    if (!congresses.includes(parsed.congress)) continue;
+    const session = parsed.session === 2 ? 2 : 1;
+    const isCurrent = parsed.congress === current.congress && session === current.session;
+    const id = `${parsed.chamber}|${String(parsed.congress)}|${String(session)}`;
+    if (!isCurrent && parsed.number <= (highest.get(id) ?? 0)) continue;
+    keep.set(key, { row, congress: parsed.congress, session, number: parsed.number });
   }
   const votes = await readPreviousVotes(ctx, new Set(keep.keys()));
-  for (const [key, { row, number }] of keep) {
+  for (const [key, { row, congress, session, number }] of keep) {
     working.set(key, {
       row: ingestFields(row),
       body: row.body_key === 'us-senate' ? 'us-senate' : 'us-house',
@@ -342,6 +367,12 @@ async function carrySameDay(
     });
   }
   return new Set(keep.keys());
+}
+
+/** The Congress and session of a day: session 1 in the Congress's first year, 2 after. */
+function sessionOfToday(today: string): { congress: number; session: 1 | 2 } {
+  const congress = currentCongress(today);
+  return { congress, session: Number(today.slice(0, 4)) > 1787 + 2 * congress ? 2 : 1 };
 }
 
 function failedCheck(name: string, detail: string): StageResult {
@@ -416,8 +447,9 @@ export function createRecordsCongressStage(method: RecordsMethod): StageModule {
     }
 
     // D-945: a roll call read the same day from the Clerk or the Senate that Voteview does not
-    // carry yet is kept while its session is current; Voteview's row replaces it once issued.
-    const carried = await carrySameDay(ctx, working, previous);
+    // carry yet is kept until Voteview issues it, across a session's or a Congress's end too;
+    // Voteview's row replaces it once issued.
+    const carried = await carrySameDay(ctx, working, previous, congresses);
     if (carried.size > 0) ctx.log.info('records.same_day_kept', { rollCalls: carried.size });
 
     // The roll-call shrink gate, before any per-roll-call request.
@@ -581,7 +613,7 @@ export function createRecordsCongressStage(method: RecordsMethod): StageModule {
       });
       const rows = method.decide({ bodyKey: body, rollCalls: classified, versionMap });
       const selection = method.select({ bodyKey: body, tier: 'congress', rollCalls: rows });
-      decided.push(...rows);
+      appendAll(decided, rows);
       methodState.versionMaps.set(body, versionMap);
       methodState.selections.set(body, selection);
       const selected = new Set(

@@ -36,6 +36,18 @@ export const RECORD_HOST_CLASSES: Readonly<Record<string, FetchClass>> = {
   'ethics.house.gov': 'crawl',
   'conduct.house.gov': 'crawl',
   'www.ethics.senate.gov': 'crawl',
+  // The House Clerk's lobbying disclosure lists and zips.
+  'disclosurespreview.house.gov': 'dataset',
+  // Local votes: Legistar, the CivicClerk tenants and the cities' Socrata portals.
+  'webapi.legistar.com': 'api',
+  'stjosephmo.api.civicclerk.com': 'api',
+  'datahub.austintexas.gov': 'api',
+  'www.dallasopendata.com': 'api',
+  // State campaign finance files. data.wa.gov, prd.tecprd.ethicsefile.com and the host its zip
+  // redirects to are left out: filing adapters read them with the adapter class.
+  'apps.elections.virginia.gov': 'dataset',
+  'cf.ncsbe.gov': 'dataset',
+  'www.ethics.la.gov': 'dataset',
 };
 
 /** Throws `host_class` when `host` is listed in RECORD_HOST_CLASSES with another class. */

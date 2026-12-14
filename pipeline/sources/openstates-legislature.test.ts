@@ -42,7 +42,7 @@ async function saved(id: string): Promise<LegislatorRoles> {
 }
 
 describe('parseLegislator', () => {
-  it('reads the id and the four role keys of a saved file', async () => {
+  it('reads the id, role keys, otherNames and links of a saved file', async () => {
     expect(await saved(SWITCHED)).toEqual({
       id: `ocd-person/${SWITCHED}`,
       state: 'NC',
@@ -50,6 +50,8 @@ describe('parseLegislator', () => {
         { type: 'upper', district: '33', startDate: '2019-01-01', endDate: null },
         { type: 'lower', district: '76', startDate: '2013-01-01', endDate: '2019-01-01' },
       ],
+      otherNames: [],
+      links: [],
     });
   });
 

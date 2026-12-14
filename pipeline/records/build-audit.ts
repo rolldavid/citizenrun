@@ -67,6 +67,7 @@ import { readPeopleFacts } from './own-words-people.ts';
 import type { PeopleFacts } from './own-words-people.ts';
 import { compositionNumbers } from './reports.ts';
 import { issueFamilyRows } from './rubric.ts';
+import { appendAll } from '../lib/arrays.ts';
 
 export type AuditCommand = {
   body: string | null;
@@ -653,7 +654,7 @@ async function drawFairnessRun(r: Runner): Promise<number> {
     if (entry === undefined) continue;
     const loaded = await r.draws.body(entry);
     if (loaded.kind === 'missing') return outputMissing(r.ctx, 'fairness', key);
-    claims.push(...loaded.draw.preview);
+    appendAll(claims, loaded.draw.preview);
     contexts.set(key, loaded.draw.lines);
   }
   const lines = fairnessLines({

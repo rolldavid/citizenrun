@@ -1,0 +1,74 @@
+# DATA-rubric
+issue: money-in-politics
+version: '2026.1'
+topic_name: Campaign finance
+topic_name_es: null
+families:
+  - id: money-in-politics.public-financing
+    topic_name: Public campaign financing
+    effect_phrase: create public financing of campaigns
+    reverse_phrase: end or cut public financing of campaigns
+    outcome_name: public financing of campaigns
+    topic_name_es: null
+    effect_phrase_es: null
+    reverse_phrase_es: null
+    outcome_name_es: null
+    exclusions:
+      - 'Not: stock trading rules for officials; ethics rules alone; censures; Senate confirmation procedure'
+    country: null
+    audit_full: false
+    sort: 1
+    version: '2026.1'
+    examples:
+      counted: []
+      not_counted: []
+  - id: money-in-politics.contribution-limits
+    topic_name: Campaign contribution limits
+    effect_phrase: set or lower limits on campaign contributions
+    reverse_phrase: raise or remove limits on campaign contributions
+    outcome_name: limits on campaign contributions
+    topic_name_es: null
+    effect_phrase_es: null
+    reverse_phrase_es: null
+    outcome_name_es: null
+    exclusions:
+      - 'Not: stock trading rules for officials; disclosure with no limit; censures; Senate confirmation procedure'
+    country: null
+    audit_full: false
+    sort: 2
+    version: '2026.1'
+    examples:
+      counted: []
+      not_counted: []
+  - id: money-in-politics.spending-disclosure
+    topic_name: Political spending disclosure
+    effect_phrase: require disclosure of political spending
+    reverse_phrase: remove or narrow a requirement to disclose political spending
+    outcome_name: disclosure of political spending
+    topic_name_es: null
+    effect_phrase_es: null
+    reverse_phrase_es: null
+    outcome_name_es: null
+    exclusions:
+      - 'Not: asset disclosure by officials; lobbying registration alone; censures; Senate confirmation procedure'
+    country: null
+    audit_full: false
+    sort: 3
+    version: '2026.1'
+    examples:
+      counted: []
+      not_counted: []
+money:
+  subject: 'Campaign finance: public financing of campaigns, limits on contributions and the disclosure of political spending'
+  scan_terms:
+    - CAMPAIGN FINANCE
+    - CITIZENS UNITED
+    - DARK MONEY
+    - PUBLIC FINANCING
+    - MONEY IN POLITICS
+    - CLEAN ELECTIONS
+    - FREE SPEECH
+    - FIRST AMENDMENT
+  exclusions:
+    - HORSESHOE BEND
+  approved_on: null

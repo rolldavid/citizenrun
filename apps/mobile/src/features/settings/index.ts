@@ -6,6 +6,7 @@ export type { SettingsAppearanceViewModel } from './view-models/settings-appeara
 export type { SettingsLocationViewModel } from './view-models/settings-location.types';
 export type { SettingsNotificationsViewModel } from './view-models/settings-notifications.types';
 export type { SettingsCalendarViewModel } from './view-models/settings-calendar.types';
+export type { SettingsBlockedViewModel } from './view-models/settings-blocked.types';
 export type { NotificationRowId } from './view-models/notification-rows';
 export * as settingsFixtures from './view-models/settings.fixtures';
 export * as settingsProfileFixtures from './view-models/settings-profile.fixtures';
@@ -19,6 +20,7 @@ export * as settingsAboutFixtures from './view-models/settings-about.fixtures';
 export * as settingsLocationFixtures from './view-models/settings-location.fixtures';
 export * as settingsNotificationsFixtures from './view-models/settings-notifications.fixtures';
 export * as settingsCalendarFixtures from './view-models/settings-calendar.fixtures';
+export * as settingsBlockedFixtures from './view-models/settings-blocked.fixtures';
 export { SettingsScreen, SettingsScreenView } from './screens/settings-screen';
 export {
   SettingsProfileScreen,
@@ -55,3 +57,7 @@ export {
   SettingsCalendarScreen,
   SettingsCalendarScreenView,
 } from './screens/settings-calendar-screen';
+export {
+  SettingsBlockedScreen,
+  SettingsBlockedScreenView,
+} from './screens/settings-blocked-screen';
