@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { BundleManifestSchema, BundlePointerSchema } from '@citizenrun/shared';
 import type { BundleManifest } from '@citizenrun/shared';
+import { RECORDS_FILES_R18 } from '@citizenrun/shared/kinds';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
@@ -232,8 +233,14 @@ describe('records-bundle with executive actions', () => {
         ['LA', 'executive_actions/LA.ndjson.gz', 1],
         ['US', 'executive_actions/US.ndjson.gz', 2],
       ]);
-      // The executive parts come after every file bundle-write lays out.
-      expect(manifest.files.at(-1)?.name).toBe('executive_actions');
+      // The executive parts take their place in the load order: after every other revision 18
+      // file and before the revision 19 files.
+      const names = manifest.files.map((file) => file.name);
+      const r18 = new Set<string>(RECORDS_FILES_R18);
+      expect(names.filter((name) => r18.has(name)).at(-1)).toBe('executive_actions');
+      expect(
+        names.slice(names.lastIndexOf('executive_actions') + 1).every((name) => !r18.has(name)),
+      ).toBe(true);
       expect(manifest.checks.find((check) => check.name === 'records_gate_12')).toEqual({
         name: 'records_gate_12',
         passed: true,
