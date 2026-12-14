@@ -167,6 +167,9 @@ const SAMPLE_PAYLOADS: { [N in JobName]: JobPayload<N> } = {
     adminActionId: null,
     reason: 'under_18',
   },
+  'suggestions.build': {},
+  'affinity.decay': {},
+  'partitions.ensure': {},
   'money.poll': {},
   'money.load': { bundleId: SAMPLE_ID, mode: 'reload' },
   'record-reports.export': {},
@@ -267,6 +270,25 @@ describe('the job list', () => {
     const alert = JOB_PAYLOADS['ops.alert'];
     expect(alert.safeParse({ kind: 'db_logging_paused', values: {} }).success).toBe(false);
     expect(alert.safeParse({ kind: 'job_failed', values: {}, extra: 1 }).success).toBe(false);
+  });
+
+  it('the partition alert kind', () => {
+    const kinds = OpsAlertKindSchema.options;
+    expect(kinds[kinds.indexOf('db_size_high') + 1]).toBe('partition_missing');
+    expect(
+      JOB_PAYLOADS['ops.alert'].safeParse({
+        kind: 'partition_missing',
+        values: { table: 'feed_events' },
+      }).success,
+    ).toBe(true);
+  });
+
+  it('the feed job names take an empty payload', () => {
+    for (const name of ['suggestions.build', 'affinity.decay', 'partitions.ensure'] as const) {
+      expect(JOB_POLICIES[name], name).toBe('stately');
+      expect(JOB_PAYLOADS[name].safeParse({}).success, name).toBe(true);
+      expect(JOB_PAYLOADS[name].safeParse({ x: 1 }).success, name).toBe(false);
+    }
   });
 
   it('the push credentials alert kind', () => {
@@ -653,6 +675,9 @@ describe('the job list', () => {
       'reports.sla',
       'ai.ledger-sync',
       'replay.log',
+      'suggestions.build',
+      'affinity.decay',
+      'partitions.ensure',
       'money.poll',
       'money.load',
       'record-reports.export',
