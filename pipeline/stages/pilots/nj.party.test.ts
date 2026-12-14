@@ -7,10 +7,12 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { njRules } from '@citizenrun/rules/states/nj';
 import { njPartyPart } from '@citizenrun/rules/states/nj/party';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml } from '../../lib/yaml.ts';
 import { checkFragment } from '../../templates/fragments.ts';
+import { readTemplateFile } from '../../templates/load.ts';
 import type { PartyCommittee } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import type { FragmentTemplate } from '../../templates/testing.ts';
@@ -159,6 +161,7 @@ describe('New Jersey party family', () => {
       [
         ['party_member', 'N.J.S.A. 19:23-7'],
         ['residency', 'N.J.S.A. 19:5-3'],
+        ['registered_voter', 'N.J.S.A. 19:23-15'],
       ],
     ]);
   });
@@ -214,6 +217,108 @@ describe('New Jersey party family', () => {
       const offices = officesOf(run, key);
       expect(offices).toHaveLength(1);
       expect(electionsOf(run, offices[0]?.slug ?? ''), key).toEqual([]);
+    }
+  });
+});
+
+describe('New Jersey statute pass, party', () => {
+  // The merged folder (every family's fragment) expanded with the registered module over the
+  // family's saved units, Salem County and Sussex County. The pass adds the candidate's acceptance
+  // of N.J.S.A. 19:23-15 as a registered-voter row; § 19:5-3 has the members take office by the third
+  // Saturday after the certification of the results, a latest day counted from the canvass, so no
+  // term start is written.
+  const TODAY = '2026-12-08';
+  const NOW = new Date('2026-12-08T12:00:00.000Z');
+  const TEMPLATE = join(repoRoot(), 'data', 'templates', 'nj');
+  const ELECTIONS_1_9 = 'https://nj.gov/state/dos-statutes-elections-19-01-09.shtml';
+  const ELECTIONS_20_29 = 'https://nj.gov/state/dos-statutes-elections-19-20-29.shtml';
+  const ACCEPTANCE = {
+    kind: 'registered_voter',
+    value: 'a resident of and a legal voter in the jurisdiction of the office',
+    source_url: ELECTIONS_20_29,
+    quote:
+      'Such acceptance shall certify that the candidate is a resident of and a legal voter in the jurisdiction of the office for which the nomination is to be made',
+    citation: 'N.J.S.A. 19:23-15',
+  };
+
+  let mergedCommittee: PartyCommittee;
+  let merged: PilotRun;
+
+  beforeAll(async () => {
+    const text = await readTemplateFile(TEMPLATE);
+    const { officeTypeIds, powerIds } = await loadReferenceIds(repoRoot());
+    const validated = validateTemplateText(text, {
+      state: 'NJ',
+      officeTypeIds,
+      powerIds,
+      rules: njRules,
+      isFixture: false,
+    });
+    expect(validated.ok ? [] : validated.errors.map((e) => `${e.path} ${e.message}`)).toEqual([]);
+    mergedCommittee = (parseYaml(text, 'nj') as { party_committee: PartyCommittee })
+      .party_committee;
+    merged = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: njRules,
+      units: await loadPilotUnits(UNITS),
+      today: TODAY,
+      now: NOW,
+    });
+  }, 120_000);
+
+  it('party offices carry their statute fields', () => {
+    // The merged template holds the fragment's committee unchanged.
+    expect(mergedCommittee).toEqual(committee);
+    const [entry] = mergedCommittee.offices;
+    expect(entry?.key).toBe(COUNTY_KEY);
+    // The wave's two rows, unchanged, then the pass's row.
+    expect(entry?.eligibility).toEqual([
+      expect.objectContaining({
+        kind: 'party_member',
+        source_url: ELECTIONS_20_29,
+        citation: 'N.J.S.A. 19:23-7',
+      }),
+      expect.objectContaining({
+        kind: 'residency',
+        source_url: ELECTIONS_1_9,
+        citation: 'N.J.S.A. 19:5-3',
+      }),
+      ACCEPTANCE,
+    ]);
+    expect(entry?.job_restrictions).toEqual([]);
+    // O-D: written explicitly as null in the fragment, and null in the template output.
+    expect(entry && 'term_start' in entry).toBe(true);
+    expect(entry?.term_start).toBeNull();
+    expect(
+      merged.template.template.party_committee.offices.map((o) => [
+        o.key,
+        o.term_start,
+        o.term_years,
+      ]),
+    ).toEqual([[COUNTY_KEY, null, null]]);
+
+    // Every party office of the saved counties carries the entry's three rows in the expansion's
+    // kind order (residency, registered_voter, party_member); the state writes no common row. The
+    // harness grounds nothing, so each row is low. No office has a term or an election.
+    const source = entry?.eligibility ?? [];
+    const rows = [1, 2, 0].map((i) => ({
+      kind: source[i]?.kind,
+      value: source[i]?.value,
+      quote: source[i]?.quote,
+      source_url: source[i]?.source_url,
+      confidence: 'low',
+    }));
+    expect(rows.map((r) => r.kind)).toEqual(['residency', 'registered_voter', 'party_member']);
+    for (const [jurisdiction] of PARTY_JURISDICTIONS) {
+      const offices = officesOf(merged, jurisdiction);
+      expect(
+        offices.map((o) => [o.office_type_id, o.party_selection, o.term_years]),
+        jurisdiction,
+      ).toEqual([['party-precinct-committee', 'primary_ballot', null]]);
+      for (const office of offices) {
+        expect(office.eligibility, jurisdiction).toEqual(rows);
+        expect(electionsOf(merged, office.slug)).toEqual([]);
+      }
     }
   });
 });
