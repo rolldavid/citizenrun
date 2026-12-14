@@ -3053,8 +3053,7 @@
     - billStatus/bill/summaries/summary/versionCode
     - billStatus/bill/summaries/summary/text
   cadence: daily
-  schedule:
-    none: 'Read by the records pipeline, whose workflow is not yet in place.'
+  schedule: { workflow: pipeline-records.yml, job: congress, cron: '11 7 * * *' }
 
 - id: govinfo-billstatus-bill
   kind: dataset
@@ -3137,9 +3136,9 @@
     - 'opencivicdata_voteevent: id, motion_text, motion_classification, start_date, result, organization_id, legislative_session_id, bill_id'
     - 'opencivicdata_votecount: id, option, value, vote_event_id'
     - 'opencivicdata_searchablebill: id, bill_id, raw_text'
+    - 'opencivicdata_billaction: id, bill_id, organization_id, description, date, classification, order'
   cadence: monthly
-  schedule:
-    none: 'Read by the records pipeline, whose workflow is not yet in place.'
+  schedule: { workflow: pipeline-records.yml, job: states-ingest, cron: '19 8 * * 3' }
 
 - id: openstates-api
   kind: dataset
