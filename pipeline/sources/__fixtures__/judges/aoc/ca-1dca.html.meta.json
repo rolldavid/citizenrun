@@ -1,0 +1,11 @@
+{
+  "url": "https://appellate.courts.ca.gov/district-courts/1dca/justices",
+  "fetchedAt": "2026-12-14T15:03:51.000Z",
+  "sha256": "e154155ca7585ea9ad41e250196002b9eb6e9763d958e3f4decb07c7f48000c0",
+  "contentType": "text/html; charset=UTF-8",
+  "originalSha256": "5925d8a7c36efa48a9c8415b4e3c54b4ae0b167f1144d7aca6a33590cb11510e",
+  "transformations": [
+    "kept the h2 and h3 headings and the profile cards",
+    "added three cards named Fixture: one with made-up contact details, one assigned, one former"
+  ]
+}
