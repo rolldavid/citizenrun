@@ -184,6 +184,7 @@ const NOT_USER_DATA: Readonly<Record<string, string>> = {
   record_body_members: 'public civic record; no user column',
   person_quotes: 'public civic record; no user column',
   person_documents: 'public civic record; no user column',
+  executive_actions: 'public civic record; no user column',
   entity_topic_links: 'public civic record; no user column',
   issue_money_lists: 'public civic record; no user column',
   app_flags: 'switches with no user data; the admin column is cleared by its foreign key',
