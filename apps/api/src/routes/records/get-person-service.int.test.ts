@@ -56,7 +56,7 @@ async function committee(input: CommitteeInput): Promise<string> {
   const id = newId();
   const parentId = input.parentId ?? null;
   await db.execute(
-    sql`insert into legislative_committees
+    sql`insert into record_committees
           (id, source_key, scope, chamber, parent_id, classification, name, url, source_url, checked_at)
         values (${id}::uuid, ${input.key}, ${input.scope}, ${input.chamber}, ${parentId}::uuid,
                 ${parentId === null ? 'committee' : 'subcommittee'}, ${input.name},
@@ -390,7 +390,7 @@ describe('GET /v1/people/:id/service', () => {
     const count = async (): Promise<number> => {
       const [row] = await db.execute<{ n: number }>(
         sql`select ((select count(*) from committee_seats) + (select count(*) from member_attendance)
-                 + (select count(*) from legislative_committees))::int as n`,
+                 + (select count(*) from record_committees))::int as n`,
         'objects',
       );
       return row?.n ?? -1;
