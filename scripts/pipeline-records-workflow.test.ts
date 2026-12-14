@@ -83,7 +83,7 @@ const DISPATCH_BODY_PATTERN =
   '^(us-house|us-senate|[a-z]{2}-[a-z]+(-[a-z]+)*|legistar:[a-z0-9]+(-[a-z0-9]+)*)$';
 
 describe('pipeline-records workflow', () => {
-  it('the records workflow has exactly the five crons and workflow_dispatch, and no push trigger', () => {
+  it('the records workflow has exactly the six crons and workflow_dispatch, and no push trigger', () => {
     const on = asMap(workflow(RECORDS).on, 'on');
     expect(Object.keys(on).sort()).toEqual(['schedule', 'workflow_dispatch']);
     expect(crons(RECORDS)).toEqual([
@@ -92,6 +92,7 @@ describe('pipeline-records workflow', () => {
       '47 16 * * *',
       '17 6 * * *',
       '29 9 * * 6',
+      '43 6 * * *',
     ]);
     expect(on.push).toBeUndefined();
     expect(workflow(RECORDS).concurrency).toEqual({
@@ -134,6 +135,7 @@ describe('pipeline-records workflow', () => {
       'documents-bundle',
       'executive-checks',
       'local',
+      'committees',
       'dispatch',
     ]) {
       expect(job(RECORDS, id).environment, id).toBe('staging');
@@ -257,7 +259,7 @@ describe('pipeline-records workflow', () => {
         }
       }
     }
-    expect(uploads).toBe(10);
+    expect(uploads).toBe(11);
   });
 
   it('no run script interpolates an input', () => {
@@ -298,11 +300,17 @@ describe('pipeline-records workflow', () => {
       'reports-pull',
       'weekly',
       'daily',
+      'lobbying',
       'dispatch',
       'notice-list',
       'promote',
     ]);
-    expect(crons(MONEY)).toEqual(['37 10 * * 1', '37 11 * * *', '41 12 2 1,4,7,10 *']);
+    expect(crons(MONEY)).toEqual([
+      '37 10 * * 1',
+      '47 10 * * *',
+      '37 11 * * *',
+      '41 12 2 1,4,7,10 *',
+    ]);
     const command = asMap(dispatchInputs(MONEY).command, 'command input');
     expect(command.options).toEqual([
       'money-conduits',
@@ -315,6 +323,7 @@ describe('pipeline-records workflow', () => {
       'money-build',
       'money-bundle',
       'money-state',
+      'money-lobbying',
     ]);
     expect(Object.keys(dispatchInputs(MONEY))).toEqual([
       'command',
@@ -340,6 +349,7 @@ describe('pipeline-records workflow', () => {
       'money-build',
       'money-bundle',
       'money-state',
+      'money-lobbying',
     ]);
     expect(script).not.toContain('money-notice-list');
   });
@@ -445,6 +455,7 @@ describe('pipeline-records workflow', () => {
       'records-documents',
       'records-bundle',
       'records-states',
+      'records-committees',
     ]);
     expect(asMap(inputs.draw, 'draw').options).toEqual([
       '',
@@ -456,7 +467,7 @@ describe('pipeline-records workflow', () => {
     expect(asMap(inputs.check, 'check')).toMatchObject({ type: 'boolean', default: false });
     const dispatch = job(RECORDS, 'dispatch');
     expect(condition(dispatch)).toBe(
-      `\${{ github.event_name == 'workflow_dispatch' && inputs.command != 'records-notice-list' && inputs.command != 'records-documents' && inputs.command != 'records-states' && ${STAGING_READY} }}`,
+      `\${{ github.event_name == 'workflow_dispatch' && inputs.command != 'records-notice-list' && inputs.command != 'records-documents' && inputs.command != 'records-states' && inputs.command != 'records-committees' && ${STAGING_READY} }}`,
     );
     const step = steps(dispatch).find((entry) => runOf(entry).includes('"${args[@]}"')) ?? {};
     expect(asMap(step.env, 'env')).toEqual({
@@ -850,6 +861,38 @@ describe('pipeline-records workflow', () => {
     // The notice list keeps its own pattern.
     const notice = steps(job(RECORDS, 'notice-list')).map(runOf).join('\n');
     expect(notice).toContain("body_pattern='^(us-house|us-senate|[a-z]{2}-[a-z]+(-[a-z]+)*)$'");
+  });
+
+  it('the committees job runs records-committees --scope all daily and on its dispatch on staging, apart from every votes job', () => {
+    const committees = job(RECORDS, 'committees');
+    const dispatched =
+      "(github.event_name == 'workflow_dispatch' && inputs.command == 'records-committees')";
+    expect(condition(committees)).toBe(
+      `\${{ ${STAGING_READY} && (github.event.schedule == '43 6 * * *' || ${dispatched}) }}`,
+    );
+    expect(committees.environment).toBe('staging');
+    expect(committees['timeout-minutes']).toBe(60);
+    // It waits on no job, and no job waits on it.
+    expect(committees.needs).toBeUndefined();
+    for (const [id, value] of Object.entries(jobs(RECORDS))) {
+      expect([value.needs].flat(), id).not.toContain('committees');
+    }
+    const runs = steps(committees)
+      .map(runOf)
+      .filter((run) => run !== '');
+    expect(runs).toEqual(['pnpm run pipeline records-committees --scope all']);
+    // No other job runs the committees command or answers its cron, and the dispatch job leaves
+    // the command to this job.
+    for (const [id, value] of Object.entries(jobs(RECORDS))) {
+      if (id === 'committees') continue;
+      expect(JSON.stringify(steps(value)), id).not.toContain('records-committees');
+      expect(condition(value), id).not.toContain('43 6 * * *');
+      if (id === 'dispatch') {
+        expect(condition(value), id).toContain("inputs.command != 'records-committees'");
+      } else {
+        expect(condition(value), id).not.toContain('records-committees');
+      }
+    }
   });
 
   it('container jobs declare bash as their default run shell and do not rely on jq', () => {

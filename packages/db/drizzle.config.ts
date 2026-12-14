@@ -11,6 +11,7 @@ export default defineConfig({
     './src/schema/disputes.ts',
     './src/schema/records.ts',
     './src/schema/records-executive.ts',
+    './src/schema/records-service.ts',
   ],
   out: './migrations',
   extensionsFilters: ['postgis'],

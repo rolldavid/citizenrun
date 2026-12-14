@@ -130,13 +130,61 @@ export class MedslHeaderError extends Error {
 
 /** A line the CSV parser cannot read; names the line number and never its text. */
 export class MedslFormatError extends Error {
-  override readonly name = 'MedslFormatError';
+  override readonly name: string = 'MedslFormatError';
   readonly line: number | null;
 
   constructor(line: number | null) {
     super(`malformed MEDSL file${line === null ? '' : ` at line ${String(line)}`}`);
     this.line = line;
   }
+}
+
+/**
+ * The lines a spreadsheet sheet holds. A state file of exactly this many lines was cut there when
+ * it was saved from a spreadsheet (California's 2022 file is), so its totals are not the count.
+ */
+export const SPREADSHEET_SHEET_LINES = 1_048_576;
+
+/** A file cut at SPREADSHEET_SHEET_LINES: its year fails as a malformed file does. */
+export class MedslTruncatedError extends MedslFormatError {
+  override readonly name: string = 'MedslTruncatedError';
+}
+
+/**
+ * A row's date as YYYY-MM-DD: written so, or written M/D/YY or M/D/YYYY (California's 2022 file
+ * writes `11/8/22`) when that year is the row's `year`; null for anything else.
+ */
+export function medslDate(date: string, year: string): string | null {
+  const text = date.trim();
+  const yearText = year.trim();
+  if (!/^\d{4}$/.test(yearText)) {
+    return null;
+  }
+  if (/^\d{4}-\d{2}-\d{2}$/.test(text)) {
+    return text;
+  }
+  const match = /^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/.exec(text);
+  if (match === null) {
+    return null;
+  }
+  const [, monthText = '', dayText = '', writtenYear = ''] = match;
+  const rowYear = Number(yearText);
+  const fullYear =
+    writtenYear.length === 4
+      ? Number(writtenYear)
+      : rowYear % 100 === Number(writtenYear)
+        ? rowYear
+        : null;
+  if (fullYear !== rowYear) {
+    return null;
+  }
+  const month = Number(monthText);
+  const day = Number(dayText);
+  const when = new Date(Date.UTC(fullYear, month - 1, day));
+  if (when.getUTCMonth() !== month - 1 || when.getUTCDate() !== day) {
+    return null;
+  }
+  return when.toISOString().slice(0, 10);
 }
 
 /**
@@ -217,9 +265,9 @@ function toRow(
   if (votes === null) {
     return { skip: 'bad_votes' };
   }
-  const date = field('date').trim();
   const yearText = field('year').trim();
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{4}$/.test(yearText)) {
+  const date = medslDate(field('date'), yearText);
+  if (date === null) {
     return { skip: 'bad_date' };
   }
   const seats = wholeNumber(field('magnitude'));
@@ -372,7 +420,8 @@ export type DataverseDataset = {
 /**
  * The states a file name holds as tokens (D-922): on the name without its extension, split at `-`,
  * `_`, `.` and spaces, the lower- or upper-case code directly followed or not by a two-digit year
- * (`nc24`), or the state's name spelled out in words of any case (`colorado`, `south_carolina`).
+ * (`nc24`), or the state's name spelled out in words of any case (`colorado`, `south_carolina`;
+ * a name's words are taken once, so `west_virginia` is not Virginia).
  */
 function stateTokens(name: string, codes: ReadonlySet<string>): readonly string[] {
   const found = new Set<string>();
@@ -633,22 +682,27 @@ function storedLines(ctx: RunContext, key: string, name: string): () => AsyncIte
 /**
  * A year's lines whose header is checked against that year's columns first (MedslHeaderError), so
  * a file from MEDSL_PARTY_DETAILED_FROM on without `party_detailed` fails its year for the state.
+ * A file of exactly SPREADSHEET_SHEET_LINES lines fails at its end (MedslTruncatedError), so no
+ * row of a cut file is counted.
  */
-function yearChecked(
+export function yearChecked(
   lines: () => AsyncIterable<string>,
   year: MedslYear,
 ): () => AsyncIterable<string> {
   return async function* checked(): AsyncIterable<string> {
-    let first = true;
+    let count = 0;
     for await (const line of lines()) {
-      if (first) {
-        first = false;
+      count += 1;
+      if (count === 1) {
         const missing = missingMedslColumns(parseHeader(line).header, year);
         if (missing.length > 0) {
           throw new MedslHeaderError(missing);
         }
       }
       yield line;
+    }
+    if (count === SPREADSHEET_SHEET_LINES) {
+      throw new MedslTruncatedError(count);
     }
   };
 }

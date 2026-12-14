@@ -50,6 +50,7 @@ import {
   serviceWindows,
 } from './build-prior-office.ts';
 import { BuildReads, bodyLabelWork } from './build-labels.ts';
+import { buildAttendance, copyCommittees } from './build-service.ts';
 import type { BodyLabelWork, LabelledText } from './build-labels.ts';
 import { loadRecordsBuildInputs, readIngestOutput } from './build-inputs.ts';
 import type { IngestOutput, RecordsBuildInputs } from './build-inputs.ts';
@@ -102,7 +103,13 @@ import {
   writeStabilitySample,
 } from './reports-stability.ts';
 import type { StabilityReport } from './reports-stability.ts';
-import { familyVersionMap, issueFamilyRows, rubricFamilies, rubricForPrompt } from './rubric.ts';
+import {
+  familyCountryMap,
+  familyVersionMap,
+  issueFamilyRows,
+  rubricFamilies,
+  rubricForPrompt,
+} from './rubric.ts';
 import { mergeDailyAdditions, readDailyAdditions } from './openstates.ts';
 import { buildSponsorshipClaims } from './sponsors.ts';
 import type { RecordsRollCallRow } from './rows.ts';
@@ -419,6 +426,7 @@ export async function runRecordsBuild(
   const method = createRecordsMethod(files, inputs.rubric);
   const families = issueFamilyRows(inputs.rubric);
   const familyVersions = familyVersionMap(inputs.rubric);
+  const familyCountries = familyCountryMap(inputs.rubric);
   const reads = new BuildReads(ctx.bucket);
   const measuresByKey = new Map(ingest.measures.map((row) => [row.source_key, row]));
   const versionsByKey = new Map(ingest.versions.map((row) => [row.source_key, row]));
@@ -478,6 +486,7 @@ export async function runRecordsBuild(
         versionsByKey,
         screenKeywords: inputs.screenKeywords,
         familyVersions,
+        familyCountries,
         labelBlockChars: method.labelBlockChars(),
         screenBlockChars: screenFixedBlock().length,
         now: ctx.now,
@@ -557,6 +566,15 @@ export async function runRecordsBuild(
       auditFile: inputs.audits.get(entry.key) ?? null,
     });
   }
+
+  // After the members step: the scope's committees output copied, and attendance computed over
+  // every roll call of the ingest output (PIPE-records-committees, PIPE-records-attendance).
+  const committees = await copyCommittees(ctx, scope);
+  const attendance = await buildAttendance(ctx, scope, {
+    bodies: works.map((work) => ({ entry: work.entry, members: work.members })),
+    ingest,
+    currentOffices: (body) => people.currentOffices(body),
+  });
 
   // 2.8 The audit files, then promotion by every passed batch of the scope's bodies.
   const checks: CheckLine[] = [];
@@ -858,6 +876,7 @@ export async function runRecordsBuild(
     checks,
     ingest.datasets,
     executive,
+    { committees, attendance: attendance.rows },
   );
   const failed = checks.filter((check) => !check.passed).map((check) => check.name);
   const done = {

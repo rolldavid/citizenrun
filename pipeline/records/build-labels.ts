@@ -226,6 +226,7 @@ export async function bodyLabelWork(i: {
   readonly versionsByKey: ReadonlyMap<string, VersionRow>;
   readonly screenKeywords: ScreenKeywordsFile | null;
   readonly familyVersions: ReadonlyMap<string, string>;
+  readonly familyCountries: ReadonlyMap<string, string | null>;
   readonly labelBlockChars: number;
   readonly screenBlockChars: number;
   readonly now: Date;
@@ -345,6 +346,7 @@ export async function bodyLabelWork(i: {
         passA,
         passB,
         familyVersions: i.familyVersions,
+        familyCountries: i.familyCountries,
         model: first.model,
         checkedAt: first.collected_at,
       });

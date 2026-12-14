@@ -1,0 +1,26 @@
+{
+  "state": "KY",
+  "counties": [
+    "21075",
+    "21101",
+    "21111",
+    "21121"
+  ],
+  "captured_at": "2026-12-14T08:37:27.422Z",
+  "stage1_finished_at": "2026-12-14T05:01:32.007Z",
+  "stage2_finished_at": "2026-12-04T11:38:18.505Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 16,
+    "districts": 20,
+    "district_fallbacks": 15,
+    "geometry": 20,
+    "listing": 15,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept only 15 special districts of the counties 21075, 21101, 21111, 21121 (one of each of 12 blocks, a second soil and water district, two unclassified) and the state's rows.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept no stage 2 office ref: the special districts have none."
+  ]
+}

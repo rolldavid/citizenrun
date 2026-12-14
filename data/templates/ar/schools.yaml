@@ -1,0 +1,72 @@
+# Arkansas: school and education boards (PIPE-template-schema; a fragment of the folder data/templates/ar/).
+schema_version: 1
+state: 'AR'
+government_types:
+  - key: 'school-district'
+    kind: 'school_district'
+    unit_type_codes: null
+    school_levels:
+      - '03 - ELEMENTARY AND SECONDARY'
+    elected:
+      value: true
+      source_url: 'https://arkleg.state.ar.us/Acts/FTPDocument?path=%2FACTS%2F2025R%2FPublic%2F&file=503.pdf&ddBienniumSession=2025%2F2025R'
+      quote: 'A district school board member shall be elected at the preferential primary election.'
+      citation: 'Ark. Code § 6-14-111(a)(2)'
+    offices:
+      - key: 'board-of-directors'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^(?!(Lee County|Helena-West Helena|Blytheville|Marvell) School District$)'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: 'ar_school_board'
+        track_set: 'ar_school_petition'
+        partisan:
+          value: false
+          source_url: 'https://arkleg.state.ar.us/Acts/FTPDocument?path=%2FACTS%2F2025R%2FPublic%2F&file=503.pdf&ddBienniumSession=2025%2F2025R'
+          quote: 'and a member of a school district board of directors are nonpartisan offices'
+          citation: 'Ark. Code § 7-10-102(a)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified registered voter of the school district and, where members are elected from zones, of the zone'
+            source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+            quote: 'Must be a qualified registered voter of the school district and the electoral zone, if applicable'
+            citation: 'Ark. Code §§ 6-13-616(a), 6-14-111(h), (i)(1); Ark. Const. art. 3, § 1'
+          - kind: 'residency'
+            value: 'resident of the school district and, where members are elected from zones, of the zone'
+            source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+            quote: 'Must be a resident of the school district and, if elected from zones, the respective electoral zone'
+            citation: 'Ark. Code §§ 6-13-631(d)(1), 6-14-111(i)(1)'
+          - kind: 'other'
+            value: 'never convicted of fraud, embezzlement of public money, bribery, forgery or another infamous crime'
+            source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+            quote: 'Must never have been convicted of fraud, embezzlement of public money, bribery, forgery, or other infamous crime'
+            citation: 'Ark. Const. art. 3, § 6; art. 5, § 9'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'may not be an employee of the school district served'
+            source_url: 'https://sbec.arkansas.gov/wp-content/uploads/2025-Running-for-Public-Office-8-13-25-FINAL-small.pdf'
+            quote: 'Must not be an employee of the school district served'
+            citation: 'Ark. Code § 6-13-616(b)'
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
+calendar_pages:
+  - url: 'https://www.sos.arkansas.gov/uploads/elections/2026_Election_Calendar_Rev._6-2025_.pdf'
+    scope: 'school_district'
+    notes: 'Election calendar: the annual school election and its runoff, the petition circulation day, the candidate filing period and the certification deadlines.'

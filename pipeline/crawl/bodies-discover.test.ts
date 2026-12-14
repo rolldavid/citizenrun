@@ -1,0 +1,709 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { EMAIL, PHONE } from '@citizenrun/shared';
+import type { BJurisdiction } from '@citizenrun/shared';
+import { describe, expect, it } from 'vitest';
+import { harness, html, htmlPage } from '../crawlers/discover.fixtures.ts';
+import type { LegistarDiscoveryClient } from '../lib/data-files-local.ts';
+import { runStage } from '../lib/runner.ts';
+import { loadStageRows } from '../stages/shared/stage-io.ts';
+import { writeStageOutput } from '../testing/filings.ts';
+import type { FakeAnswer } from '../templates/__fixtures__/zz-fake-fetcher.ts';
+import { fixtureUnit } from './__fixtures__/inventory/zz-units.ts';
+import {
+  BodyUnitRowSchema,
+  bodiesDiscoverStage,
+  bodyOfficeTypeIds,
+  choosePlatform,
+  classifyPage,
+  discoverBodies,
+  discoverUnit,
+  findBodyName,
+  namesUnit,
+  planBodyUnits,
+  unitNameRule,
+} from './bodies-discover.ts';
+import type {
+  BodiesRegisters,
+  BodyUnit,
+  BodyUnitRow,
+  ListingFacts,
+  SiteCandidate,
+} from './bodies-discover.ts';
+import { GoverningBodyRowSchema } from './registry-schema.ts';
+import type { GoverningBodyRow } from './registry-schema.ts';
+
+const NOW = new Date('2026-12-14T12:00:00.000Z');
+const TODAY = '2026-12-14';
+const FIXTURES = join(import.meta.dirname, '__fixtures__', 'bodies');
+
+function saved(name: string): FakeAnswer {
+  return html(readFileSync(join(FIXTURES, `zz-${name}.html`), 'utf8'));
+}
+
+function page(title: string, body = ''): FakeAnswer {
+  return html(htmlPage(title, [], body));
+}
+
+const REGISTERS: BodiesRegisters = {
+  termsDecisions: new Map(),
+  excludedHosts: new Set(),
+  verifiedUnits: new Set(),
+  legistarClients: [],
+};
+
+function unitsOf(
+  jurisdictions: readonly BJurisdiction[],
+  opts: {
+    listing?: ReadonlyMap<string, ListingFacts>;
+    legistar?: readonly LegistarDiscoveryClient[];
+    extra?: ReadonlyMap<string, readonly SiteCandidate[]>;
+  } = {},
+): readonly BodyUnit[] {
+  return planBodyUnits(
+    'ZZ',
+    jurisdictions,
+    opts.listing ?? new Map(),
+    opts.legistar ?? [],
+    opts.extra ?? new Map(),
+  );
+}
+
+function only(units: readonly BodyUnit[]): BodyUnit {
+  const [unit] = units;
+  if (unit === undefined || units.length !== 1) throw new Error('one unit expected');
+  return unit;
+}
+
+// --- the saved sites ---
+
+const C = 'https://www.fixture-county.example.gov';
+const COUNTY = fixtureUnit({
+  source_key: 'census:000101',
+  state: 'ZZ',
+  name: 'Fixture County',
+  population: 210_000,
+  website: `${C}/`,
+});
+const COUNTY_SITE: Record<string, FakeAnswer> = {
+  [`${C}/`]: saved('county-home'),
+  [`${C}/Terms`]: page('Terms of Use', '<p>Content is provided for public information.</p>'),
+  [`${C}/170/Board-of-Commissioners`]: saved('county-board'),
+  [`${C}/AgendaCenter`]: page('Agenda Center • Fixture County, ZZ'),
+  [`${C}/171/Commissioners`]: page(
+    'Commissioners | Fixture County, ZZ',
+    '<p>Commissioner Fixture Person, District 1, fixture.person@fixture-county.example.gov, 919-555-0101</p>',
+  ),
+  [`${C}/172/Compensation`]: page('Commissioner Compensation | Fixture County, ZZ'),
+  [`${C}/173/Contact-the-Board`]: page('Contact the Board of Commissioners | Fixture County, ZZ'),
+  [`${C}/174/Meeting-Schedule`]: page('Board Meeting Schedule | Fixture County, ZZ'),
+};
+
+const T = 'https://fixtureville.example.org';
+const PARKED = 'https://www.fixtureville-parked.example.com/';
+const CITY = fixtureUnit({
+  source_key: 'census:000102',
+  state: 'ZZ',
+  kind: 'city',
+  name: 'Fixtureville city',
+  population: 48_000,
+  website: PARKED,
+});
+const CITY_LISTING: ReadonlyMap<string, ListingFacts> = new Map([
+  [
+    '000102',
+    {
+      web_address: 'fixtureville.example.org',
+      function_name: null,
+      school_level_description: null,
+    },
+  ],
+]);
+const CITY_SITE: Record<string, FakeAnswer> = {
+  [PARKED]: html(
+    '<html><head><title>www.fixtureville-parked.example.com is for sale</title></head><body><h1>fixtureville-parked.example.com</h1></body></html>',
+  ),
+  [`${T}/`]: saved('city-home'),
+  [`${T}/privacy.php`]: page('Privacy Policy', '<p>We do not sell information.</p>'),
+  [`${T}/government/city_council/index.php`]: saved('city-council'),
+  [`${T}/government/city_council/members.php`]: page('Council Members | City of Fixtureville'),
+  [`${T}/government/city_council/compensation.php`]: page(
+    'Council Compensation | City of Fixtureville',
+  ),
+  [`${T}/government/city_council/contact.php`]: page('Contact Council | City of Fixtureville'),
+};
+
+const S = 'https://www.fixtureschools.example.org';
+const BOARDDOCS = 'https://go.boarddocs.com/zz/fixture/Board.nsf/Public';
+const SCHOOL = fixtureUnit({
+  source_key: 'census:000103',
+  state: 'ZZ',
+  kind: 'school_district',
+  name: 'Fixture County Schools',
+  population: null,
+  website: `${S}/`,
+});
+const SCHOOL_SITE: Record<string, FakeAnswer> = {
+  [`${S}/`]: saved('school-home'),
+  [`${S}/terms-of-use`]: page('Terms of Use', '<p>You may link to this site.</p>'),
+  [`${S}/board-of-education`]: saved('school-board'),
+  [`${S}/board-of-education/board-members`]: page('Board Members - Fixture County Schools'),
+  [`${S}/board-of-education/meetings`]: page('Board Meetings - Fixture County Schools'),
+};
+
+const W = 'https://fixturevalleywater.example.org';
+const DISTRICT = fixtureUnit({
+  source_key: 'census:000104',
+  state: 'ZZ',
+  kind: 'special_district',
+  name: 'Fixture Valley Water District',
+});
+const DISTRICT_EXTRA: ReadonlyMap<string, readonly SiteCandidate[]> = new Map([
+  ['census:000104', [{ url: `${W}/`, found_via: 'state_directory' as const }]],
+]);
+const DISTRICT_SITE: Record<string, FakeAnswer> = {
+  [`${W}/`]: saved('district-home'),
+  [`${W}/disclaimer/`]: page('Disclaimer', '<p>Information is provided as is.</p>'),
+  [`${W}/about-us/`]: saved('district-about'),
+  [`${W}/board-of-directors/`]: page('Board of Directors – Fixture Valley Water District'),
+  [`${W}/board-meetings/`]: page('Board Meetings – Fixture Valley Water District'),
+  [`${W}/board-of-directors/compensation/`]: page(
+    "Directors' Compensation – Fixture Valley Water District",
+  ),
+};
+
+const NO_PERSONAL = (row: unknown) => {
+  const text = JSON.stringify(row);
+  expect(EMAIL.test(text)).toBe(false);
+  expect(PHONE.test(text)).toBe(false);
+  expect(text).not.toContain('Fixture Person');
+};
+
+describe('unitNameRule and namesUnit', () => {
+  it('takes the kind words off the name and asks a county and a school for theirs', () => {
+    expect(unitNameRule({ kind: 'county', name: 'Fixture County' }).core).toBe('fixture');
+    expect(unitNameRule({ kind: 'city', name: 'Fixtureville city' }).core).toBe('fixtureville');
+    expect(unitNameRule({ kind: 'city', name: 'City of St. Fixture' }).core).toBe('st fixture');
+    expect(
+      unitNameRule({ kind: 'school_district', name: 'Fixture Unified School District' }).core,
+    ).toBe('fixture');
+    expect(
+      unitNameRule({ kind: 'special_district', name: 'Fixture Valley Water District' }).core,
+    ).toBe('fixture valley water');
+  });
+
+  it('finds the name in the title, a heading, a logo or the footer, never in a host name', () => {
+    const county = { kind: 'county' as const, name: 'Fixture County' };
+    expect(namesUnit('<title>Fixture County, ZZ</title>', county)).toBe(true);
+    expect(namesUnit('<footer>© County of Fixture</footer>', county)).toBe(true);
+    // Fixture alone is not Fixture County: another unit's site shares the word.
+    expect(namesUnit('<title>Fixture Springs</title>', county)).toBe(false);
+    expect(namesUnit('<main><p>Fixture County</p></main>', county)).toBe(false);
+    const city = { kind: 'city' as const, name: 'Fixtureville city' };
+    expect(namesUnit('<img src="/a.png" alt="City of Fixtureville seal">', city)).toBe(true);
+    expect(namesUnit('<title>fixtureville.example.com is for sale</title>', city)).toBe(false);
+  });
+});
+
+describe('classifyPage', () => {
+  const role = (anchor: string, url: string, title: string | null = null) =>
+    classifyPage({ anchor, title, url })?.role ?? null;
+
+  it('gives each of the body pages its role', () => {
+    expect(role('Board of Commissioners', 'https://x.example.gov/170/Board')).toBe('home');
+    expect(role('City Council', 'https://x.example.gov/council')).toBe('home');
+    expect(role('Meet the Commissioners', 'https://x.example.gov/171/Commissioners')).toBe(
+      'members',
+    );
+    expect(role('Council Members', 'https://x.example.gov/members')).toBe('members');
+    expect(role('Trustees', 'https://x.example.gov/t')).toBe('members');
+    expect(role('Agendas & Minutes', 'https://x.example.gov/AgendaCenter')).toBe('meetings');
+    expect(role('Board Meetings', 'https://x.example.gov/m')).toBe('meetings');
+    expect(role('Council Compensation', 'https://x.example.gov/c')).toBe('compensation');
+    expect(role('Contact the Board', 'https://x.example.gov/c2')).toBe('contact');
+  });
+
+  it('gives no role to other boards, a member page or the site-wide pages', () => {
+    expect(role('Planning Board', 'https://x.example.gov/200/Planning-Board')).toBeNull();
+    expect(role('Board of Elections', 'https://x.example.gov/elections')).toBeNull();
+    expect(role('Boards & Commissions', 'https://x.example.gov/boards')).toBeNull();
+    expect(role('Board Policies', 'https://x.example.gov/policies')).toBeNull();
+    expect(role('Planning Commission Minutes', 'https://x.example.gov/pc')).toBeNull();
+    expect(
+      role('Commissioner Fixture Person, District 1', 'https://x.example.gov/d?EID=5'),
+    ).toBeNull();
+    expect(role('Contact Us', 'https://x.example.gov/Directory.aspx')).toBeNull();
+    expect(role('Pay Online', 'https://x.example.gov/pay')).toBeNull();
+  });
+});
+
+describe('findBodyName and choosePlatform', () => {
+  it('takes the first full body name, else the part of a title that names one', () => {
+    expect(findBodyName(['Agendas', 'Meet the Board of Supervisors'])).toBe('Board of Supervisors');
+    expect(findBodyName(['Council Members | City of Fixture'])).toBe('Council Members');
+    expect(findBodyName(['Commissioner Fixture Person'])).toBeNull();
+    expect(findBodyName(['Planning Board'])).toBeNull();
+  });
+
+  it('prefers a forbidden platform, then a meeting platform, then the site markers', () => {
+    const home = '<link href="/wp-content/x.css">';
+    expect(
+      choosePlatform({ linkHosts: ['go.boarddocs.com', 'x.legistar.com'], homeHtml: home }),
+    ).toBe('boarddocs');
+    expect(choosePlatform({ linkHosts: ['x.legistar.com'], homeHtml: home })).toBe('legistar');
+    expect(choosePlatform({ linkHosts: [], homeHtml: home })).toBe('wordpress');
+    expect(choosePlatform({ linkHosts: [], homeHtml: '<p></p>' })).toBe('other');
+  });
+});
+
+describe('planBodyUnits', () => {
+  it('orders the candidates and maps each unit kind to its body office type', () => {
+    const units = unitsOf(
+      [
+        { ...CITY, website: `${T}/` },
+        COUNTY,
+        fixtureUnit({ source_key: 'state:ZZ', kind: 'state', state: 'ZZ', name: 'Fixture State' }),
+        fixtureUnit({ source_key: 'census:000105', kind: 'county', state: 'YY' }),
+      ],
+      {
+        listing: new Map([
+          [
+            '000102',
+            {
+              web_address: 'http://fixtureville.example.org',
+              function_name: null,
+              school_level_description: null,
+            },
+          ],
+        ]),
+        legistar: [
+          {
+            client: 'fixtureville',
+            pid6: '000102',
+            jurisdiction: 'census:000102',
+            state: 'ZZ',
+            answer: 'ok',
+            events_365: 3,
+            last_event_on: '2026-12-01',
+            checked_on: '2026-12-06',
+          },
+        ],
+        extra: new Map([
+          [
+            'census:000102',
+            [
+              { url: 'https://nces.example.gov/fixtureville', found_via: 'nces' },
+              { url: 'https://directory.example.gov/fixtureville', found_via: 'state_directory' },
+            ],
+          ],
+        ]),
+      },
+    );
+    expect(units.map((unit) => unit.key)).toEqual(['census:000101', 'census:000102']);
+    const city = units[1];
+    // The listing's address repeats the website once upgraded to https, so it is not tried twice.
+    expect(city?.candidates.map((c) => [c.found_via, c.url])).toEqual([
+      ['unit_website', `${T}/`],
+      ['state_directory', 'https://directory.example.gov/fixtureville'],
+      ['legistar', 'https://fixtureville.legistar.com/Calendar.aspx'],
+      ['nces', 'https://nces.example.gov/fixtureville'],
+    ]);
+    expect(city?.officeTypeIds).toEqual(['city-council']);
+    expect(city?.legistarPages.map((p) => p.role)).toEqual(['members', 'meetings']);
+  });
+
+  it('names the board office type of a school or special district', () => {
+    expect(
+      bodyOfficeTypeIds('school_district', 'Fixture Community College District', null),
+    ).toEqual(['community-college-board']);
+    expect(
+      bodyOfficeTypeIds('special_district', 'Fixture District', {
+        web_address: null,
+        function_name: 'Fire Protection',
+        school_level_description: null,
+      }),
+    ).toEqual(['fire-district-board']);
+    expect(bodyOfficeTypeIds('special_district', 'Fixture Mosquito District', null)).toEqual([
+      'special-district-other',
+    ]);
+  });
+});
+
+describe('discoverUnit over saved sites', () => {
+  it('finds a county board and its pages on a CivicPlus site', async () => {
+    const { ctx, urls } = harness(COUNTY_SITE, NOW);
+    const result = await discoverUnit(ctx, 'ZZ', only(unitsOf([COUNTY])), REGISTERS);
+    expect(result.body).toEqual({
+      unit_key: 'census:000101',
+      office_type_ids: ['county-commission'],
+      name: 'Board of Commissioners',
+      site: `${C}/`,
+      platform: 'civicplus',
+      pages: [
+        { url: `${C}/170/Board-of-Commissioners`, page_kind: 'site', role: 'home' },
+        { url: `${C}/171/Commissioners`, page_kind: 'roster', role: 'members' },
+        { url: `${C}/174/Meeting-Schedule`, page_kind: 'site', role: 'meetings' },
+        { url: `${C}/AgendaCenter`, page_kind: 'site', role: 'meetings' },
+        { url: `${C}/172/Compensation`, page_kind: 'site', role: 'compensation' },
+        { url: `${C}/173/Contact-the-Board`, page_kind: 'site', role: 'contact' },
+      ],
+      found_via: 'unit_website',
+      read_on: TODAY,
+      terms: { url: `${C}/Terms`, read_on: TODAY, decision: 'allow' },
+    });
+    expect(result.unit).toEqual({
+      unit_key: 'census:000101',
+      kind: 'county',
+      outcome: 'body',
+      platform: 'civicplus',
+      tried: [{ found_via: 'unit_website', url: `${C}/`, result: 'kept' }],
+      read_on: TODAY,
+    });
+    GoverningBodyRowSchema.parse(result.body);
+    NO_PERSONAL(result);
+    // Never a sign-in page, another board, a member's page or another host.
+    expect(urls()).not.toContain(`${C}/Login.aspx`);
+    expect(urls()).not.toContain(`${C}/200/Planning-Board`);
+    expect(urls()).not.toContain(`${C}/Directory.aspx?EID=5`);
+    expect(urls().every((url) => url.startsWith(`${C}/`))).toBe(true);
+    expect(urls().length).toBeLessThanOrEqual(30);
+  });
+
+  it('passes over a parked site that does not name the city and keeps the listed one', async () => {
+    const { ctx } = harness(CITY_SITE, NOW);
+    const result = await discoverUnit(
+      ctx,
+      'ZZ',
+      only(unitsOf([CITY], { listing: CITY_LISTING })),
+      REGISTERS,
+    );
+    expect(result.unit.tried).toEqual([
+      { found_via: 'unit_website', url: PARKED, result: 'not_unit' },
+      { found_via: 'census_listing', url: `${T}/`, result: 'kept' },
+    ]);
+    expect(result.body).toMatchObject({
+      unit_key: 'census:000102',
+      office_type_ids: ['city-council'],
+      name: 'City Council',
+      site: `${T}/`,
+      platform: 'primegov',
+      found_via: 'census_listing',
+      terms: { url: `${T}/privacy.php`, read_on: TODAY, decision: 'allow' },
+    });
+    expect(result.body?.pages).toEqual([
+      { url: `${T}/government/city_council/index.php`, page_kind: 'site', role: 'home' },
+      { url: `${T}/government/city_council/members.php`, page_kind: 'roster', role: 'members' },
+      {
+        url: 'https://fixtureville.primegov.com/public/portal',
+        page_kind: 'site',
+        role: 'meetings',
+      },
+      {
+        url: `${T}/government/city_council/compensation.php`,
+        page_kind: 'site',
+        role: 'compensation',
+      },
+      { url: `${T}/government/city_council/contact.php`, page_kind: 'site', role: 'contact' },
+    ]);
+  });
+
+  it('records a school board on BoardDocs and never requests BoardDocs', async () => {
+    const { ctx, urls } = harness(SCHOOL_SITE, NOW);
+    const result = await discoverUnit(ctx, 'ZZ', only(unitsOf([SCHOOL])), REGISTERS);
+    expect(result.body).toMatchObject({
+      unit_key: 'census:000103',
+      office_type_ids: ['school-board'],
+      name: 'Board of Education',
+      platform: 'boarddocs',
+      pages: [
+        { url: `${S}/board-of-education`, page_kind: 'site', role: 'home' },
+        { url: `${S}/board-of-education/board-members`, page_kind: 'roster', role: 'members' },
+        { url: `${S}/board-of-education/meetings`, page_kind: 'site', role: 'meetings' },
+      ],
+    });
+    expect(urls().some((url) => url.includes('boarddocs'))).toBe(false);
+    expect(JSON.stringify(result.body)).not.toContain('boarddocs.com');
+  });
+
+  it('finds a water district board through a state directory and an about page', async () => {
+    const { ctx } = harness(DISTRICT_SITE, NOW);
+    const result = await discoverUnit(
+      ctx,
+      'ZZ',
+      only(unitsOf([DISTRICT], { extra: DISTRICT_EXTRA })),
+      REGISTERS,
+    );
+    expect(result.body).toEqual({
+      unit_key: 'census:000104',
+      office_type_ids: ['water-district-board'],
+      name: 'Board of Directors',
+      site: `${W}/`,
+      platform: 'wordpress',
+      pages: [
+        { url: `${W}/board-of-directors/`, page_kind: 'site', role: 'home' },
+        { url: `${W}/board-meetings/`, page_kind: 'site', role: 'meetings' },
+        { url: `${W}/board-of-directors/compensation/`, page_kind: 'site', role: 'compensation' },
+      ],
+      found_via: 'state_directory',
+      read_on: TODAY,
+      terms: { url: `${W}/disclaimer/`, read_on: TODAY, decision: 'allow' },
+    });
+    NO_PERSONAL(result);
+  });
+
+  it('takes a Legistar client as the site of a city with no other', async () => {
+    const L = 'https://fixtureharbor.legistar.com';
+    const { ctx } = harness(
+      {
+        [`${L}/Calendar.aspx`]: html(
+          '<html><head><title>Fixture Harbor - Calendar</title></head><body><header><h1>City of Fixture Harbor</h1></header><select><option>All Departments</option><option>Planning Commission</option><option>City Council</option></select></body></html>',
+        ),
+      },
+      NOW,
+    );
+    const unit = only(
+      unitsOf(
+        [
+          fixtureUnit({
+            source_key: 'census:000106',
+            state: 'ZZ',
+            kind: 'city',
+            name: 'Fixture Harbor city',
+          }),
+        ],
+        {
+          legistar: [
+            {
+              client: 'fixtureharbor',
+              pid6: '000106',
+              jurisdiction: 'census:000106',
+              state: 'ZZ',
+              answer: 'ok',
+              events_365: 12,
+              last_event_on: '2026-12-01',
+              checked_on: '2026-12-06',
+            },
+          ],
+        },
+      ),
+    );
+    const result = await discoverUnit(ctx, 'ZZ', unit, REGISTERS);
+    expect(result.body).toEqual({
+      unit_key: 'census:000106',
+      office_type_ids: ['city-council'],
+      name: 'City Council',
+      site: `${L}/Calendar.aspx`,
+      platform: 'legistar',
+      pages: [
+        { url: `${L}/People.aspx`, page_kind: 'roster', role: 'members' },
+        { url: `${L}/Calendar.aspx`, page_kind: 'site', role: 'meetings' },
+      ],
+      found_via: 'legistar',
+      read_on: TODAY,
+      terms: { url: null, read_on: TODAY, decision: 'no_terms_found' },
+    });
+  });
+
+  it('records a unit whose only site is on a forbidden platform without a request', async () => {
+    const { ctx, urls } = harness({}, NOW);
+    const unit = only(
+      unitsOf([
+        fixtureUnit({
+          source_key: 'census:000107',
+          state: 'ZZ',
+          kind: 'school_district',
+          name: 'Fixture Charter Schools',
+          website: BOARDDOCS,
+        }),
+      ]),
+    );
+    const result = await discoverUnit(ctx, 'ZZ', unit, REGISTERS);
+    expect(result.body).toBeNull();
+    expect(result.unit).toMatchObject({
+      outcome: 'forbidden_platform',
+      platform: 'boarddocs',
+      tried: [{ found_via: 'unit_website', url: BOARDDOCS, result: 'forbidden_platform' }],
+    });
+    expect(urls()).toEqual([]);
+  });
+
+  it('counts a unit no_site with what was tried, the challenged address among them', async () => {
+    const challenged = 'https://www.fixture-town.example.gov/';
+    const gone = 'https://fixture-town.example.org/';
+    const refused = 'https://refused.example.gov/';
+    const { ctx, urls } = harness({ [challenged]: { kind: 'challenge', status: 403 } }, NOW);
+    const unit = only(
+      unitsOf(
+        [
+          fixtureUnit({
+            source_key: 'census:000108',
+            state: 'ZZ',
+            kind: 'township',
+            name: 'Fixture township',
+            website: challenged,
+          }),
+        ],
+        {
+          listing: new Map([
+            ['000108', { web_address: gone, function_name: null, school_level_description: null }],
+          ]),
+          extra: new Map([['census:000108', [{ url: refused, found_via: 'civic_platform' }]]]),
+        },
+      ),
+    );
+    const result = await discoverUnit(ctx, 'ZZ', unit, {
+      ...REGISTERS,
+      termsDecisions: new Map([['refused.example.gov', 'refuse']]),
+    });
+    expect(result.unit).toEqual({
+      unit_key: 'census:000108',
+      kind: 'township',
+      outcome: 'no_site',
+      platform: null,
+      tried: [
+        { found_via: 'unit_website', url: challenged, result: 'challenged' },
+        { found_via: 'census_listing', url: gone, result: 'unreachable' },
+        { found_via: 'civic_platform', url: refused, result: 'terms_refused' },
+      ],
+      read_on: TODAY,
+    });
+    expect(urls()).toEqual([challenged, gone]);
+  });
+
+  it('keeps out a site whose terms forbid automated collection', async () => {
+    const H = 'https://www.fixture-village.example.gov';
+    const { ctx, urls } = harness(
+      {
+        [`${H}/`]: html(
+          htmlPage('Village of Fixture Glen', [
+            ['/board-of-trustees', 'Board of Trustees'],
+            ['/terms', 'Terms of Use'],
+          ]),
+        ),
+        [`${H}/terms`]: page(
+          'Terms',
+          '<p>Automated scraping or crawling of this site is prohibited.</p>',
+        ),
+      },
+      NOW,
+    );
+    const unit = only(
+      unitsOf([
+        fixtureUnit({
+          source_key: 'census:000109',
+          state: 'ZZ',
+          kind: 'city',
+          name: 'Fixture Glen village',
+          website: `${H}/`,
+        }),
+      ]),
+    );
+    const result = await discoverUnit(ctx, 'ZZ', unit, REGISTERS);
+    expect(result.body).toBeNull();
+    expect(result.unit.outcome).toBe('terms_held');
+    expect(urls()).toEqual([`${H}/`, `${H}/terms`]);
+  });
+});
+
+describe('the stage', () => {
+  const stage = (opts: Partial<Parameters<typeof bodiesDiscoverStage>[0]> = {}) =>
+    bodiesDiscoverStage({
+      registers: () => Promise.resolve(REGISTERS),
+      extraCandidates: () => Promise.resolve(DISTRICT_EXTRA),
+      clock: () => NOW.getTime(),
+      ...opts,
+    });
+
+  async function outputs(ctx: Parameters<typeof loadStageRows>[0]) {
+    return {
+      bodies:
+        (await loadStageRows(ctx, 's09-bodies', 'ZZ', 'bodies', GoverningBodyRowSchema)) ?? [],
+      units: (await loadStageRows(ctx, 's09-bodies', 'ZZ', 'units', BodyUnitRowSchema)) ?? [],
+    };
+  }
+
+  it('writes the bodies and the units of a state from stage 1, and skips a state without it', async () => {
+    const { ctx, bucket } = harness({ ...COUNTY_SITE, ...SCHOOL_SITE, ...DISTRICT_SITE }, NOW);
+    await writeStageOutput(bucket, 's01-base', 'ZZ', {
+      jurisdictions: [
+        COUNTY,
+        SCHOOL,
+        DISTRICT,
+        fixtureUnit({ source_key: 'state:ZZ', kind: 'state', state: 'ZZ' }),
+      ],
+    });
+    const run = await runStage(stage(), ctx, ['ZZ', 'YY'], { dryRun: false });
+    expect(run.exitCode).toBe(0);
+    expect(run.summaries.map((s) => [s.state, s.status])).toEqual([
+      ['ZZ', 'done'],
+      ['YY', 'skipped'],
+    ]);
+    const { bodies, units } = await outputs(ctx);
+    expect(bodies.map((b) => [b.unit_key, b.platform])).toEqual([
+      ['census:000101', 'civicplus'],
+      ['census:000103', 'boarddocs'],
+      ['census:000104', 'wordpress'],
+    ]);
+    expect(units.map((u) => [u.unit_key, u.outcome])).toEqual([
+      ['census:000101', 'body'],
+      ['census:000103', 'body'],
+      ['census:000104', 'body'],
+    ]);
+  });
+
+  it('keeps a recent result without a request, leaves a verified unit alone, and stops at the budget', async () => {
+    const previousBody: GoverningBodyRow = {
+      unit_key: 'census:000101',
+      office_type_ids: ['county-commission'],
+      name: 'Board of Commissioners',
+      site: `${C}/`,
+      platform: 'civicplus',
+      pages: [{ url: `${C}/170/Board-of-Commissioners`, page_kind: 'site', role: 'home' }],
+      found_via: 'unit_website',
+      read_on: '2026-12-01',
+      terms: { url: null, read_on: '2026-12-01', decision: 'no_terms_found' },
+    };
+    const previousUnit: BodyUnitRow = {
+      unit_key: 'census:000101',
+      kind: 'county',
+      outcome: 'body',
+      platform: 'civicplus',
+      tried: [{ found_via: 'unit_website', url: `${C}/`, result: 'kept' }],
+      read_on: '2026-12-01',
+    };
+    const { ctx, urls } = harness({ ...SCHOOL_SITE }, NOW);
+    const units = unitsOf([COUNTY, SCHOOL, DISTRICT], { extra: DISTRICT_EXTRA });
+    const found = await discoverBodies(ctx, 'ZZ', units, {
+      registers: { ...REGISTERS, verifiedUnits: new Set(['census:000104']) },
+      previous: { bodies: [previousBody], units: [previousUnit] },
+      budgetMinutes: null,
+      unitsInFlight: 2,
+      refreshDays: 30,
+      clock: () => NOW.getTime(),
+    });
+    expect(found.bodies.map((b) => b.unit_key)).toEqual(['census:000101', 'census:000103']);
+    expect(found.bodies[0]).toEqual(previousBody);
+    expect(found.units.map((u) => [u.unit_key, u.outcome])).toEqual([
+      ['census:000101', 'body'],
+      ['census:000103', 'body'],
+      ['census:000104', 'registry'],
+    ]);
+    expect(urls().every((url) => url.startsWith(`${S}/`))).toBe(true);
+    expect(found.counts.read).toBe(1);
+
+    const stopped = await discoverBodies(harness({}, NOW).ctx, 'ZZ', units, {
+      registers: REGISTERS,
+      previous: { bodies: [], units: [] },
+      budgetMinutes: 0,
+      unitsInFlight: 2,
+      refreshDays: 30,
+      clock: () => NOW.getTime(),
+    });
+    expect(stopped.bodies).toEqual([]);
+    expect(stopped.units.map((u) => [u.outcome, u.read_on])).toEqual([
+      ['not_reached', null],
+      ['not_reached', null],
+      ['not_reached', null],
+    ]);
+  });
+});

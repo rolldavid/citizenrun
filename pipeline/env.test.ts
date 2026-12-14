@@ -5,6 +5,7 @@ import { EnvError, LABELS_BUDGET_MAX_USD, PipelineEnvSchema, loadEnv } from './e
 import { aiCommands } from './extract/commands.ts';
 import { fixtureContext } from './extract/queue.fixtures.ts';
 import { parseArgs } from './lib/args.ts';
+import { DAILY_CAP } from './lib/fetch/host-lock.ts';
 import { captureLogger } from './testing/capture-log.ts';
 import { FakeAi } from './testing/fakes/ai.ts';
 import { createMemoryBucket } from './testing/memory-bucket.ts';
@@ -372,13 +373,13 @@ describe('loadEnv', () => {
     expect(lines.some((line) => line.parsed.variable === 'OWNER_SAVES_DIR')).toBe(false);
   });
 
-  it('the host daily cap is unset by default, 0 in the example, and read when set', () => {
+  it('the host daily cap is unset by default, 2000 in the example, and read when set', () => {
     const { log } = captureLogger();
     expect(loadEnv(BASE, log).PIPELINE_HOST_DAILY_CAP).toBeUndefined();
     expect(
       loadEnv({ ...BASE, PIPELINE_HOST_DAILY_CAP: '' }, log).PIPELINE_HOST_DAILY_CAP,
     ).toBeUndefined();
-    expect(loadEnv(readExample(), log).PIPELINE_HOST_DAILY_CAP).toBe(0);
+    expect(loadEnv(readExample(), log).PIPELINE_HOST_DAILY_CAP).toBe(DAILY_CAP);
     expect(loadEnv({ ...BASE, PIPELINE_HOST_DAILY_CAP: '0' }, log).PIPELINE_HOST_DAILY_CAP).toBe(0);
     expect(loadEnv({ ...BASE, PIPELINE_HOST_DAILY_CAP: '5000' }, log).PIPELINE_HOST_DAILY_CAP).toBe(
       5000,

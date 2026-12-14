@@ -58,6 +58,7 @@ import {
   MEDSL_YEARS,
   MedslFormatError,
   MedslHeaderError,
+  MedslTruncatedError,
   loadMedslYear,
   readMedslRows,
 } from '../sources/medsl.ts';
@@ -1486,6 +1487,9 @@ async function medslPart(
             detail: error.missing.join(','),
           });
           detail = `header:${error.missing.join(',')}`;
+          passed = false;
+        } else if (error instanceof MedslTruncatedError) {
+          detail = `failed:truncated:${String(error.line)}`;
           passed = false;
         } else if (error instanceof MedslFormatError) {
           detail = `failed:malformed${error.line === null ? '' : `:${String(error.line)}`}`;

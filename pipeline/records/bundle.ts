@@ -10,8 +10,13 @@
 // hold (INV-82). Logs carry counts, scope codes and body keys only.
 import { rm } from 'node:fs/promises';
 import { BExecutiveActionSchema, BUNDLE_SCHEMA_REVISION } from '@citizenrun/shared';
-import { KindManifestSchema, KindPointerSchema } from '@citizenrun/shared/kinds';
-import type { BIssueFamily, BMeasureLabel, KindManifest } from '@citizenrun/shared/kinds';
+import { KindManifestSchema, KindPointerSchema, RECORDS_FILES_R19 } from '@citizenrun/shared/kinds';
+import type {
+  BIssueFamily,
+  BMeasureLabel,
+  KindManifest,
+  RecordsLoadFileName,
+} from '@citizenrun/shared/kinds';
 import { z } from 'zod';
 import { AttributionSourceMissing } from '../bundle/attribution.ts';
 import type { SourcesFile } from '../bundle/attribution.ts';
@@ -83,8 +88,22 @@ import {
   writeLabelsPublished,
 } from './bundle-labels.ts';
 import { copyReviewQueues, localDatasets } from './bundle-local.ts';
-import { readScopeOutput, SCOPE_REPORT_FILES } from './bundle-rows.ts';
-import type { ScopeExecutive, ScopeReportMember } from './bundle-rows.ts';
+import {
+  SCOPE_REPORT_FILES,
+  copyCommitteeQueues,
+  mergeService,
+  readScopeOutput,
+  recordsQueue,
+  serviceGate,
+} from './bundle-rows.ts';
+import type {
+  DatasetsBlock,
+  ScopeExecutive,
+  ScopeReportMember,
+  ServiceScope,
+} from './bundle-rows.ts';
+import { committeesScopes, copiedServiceScope, copyCommittees } from './build-service.ts';
+import { COMMITTEES_STAGE } from './committees.ts';
 import { EXECUTIVE_SCOPES } from './executive.ts';
 import { loadHolderIndex } from './executive-holders.ts';
 import type { HolderIndex } from './executive-holders.ts';
@@ -161,6 +180,81 @@ async function freeVersion(ctx: RunContext): Promise<string> {
 }
 
 type ScopeOutput = NonNullable<Awaited<ReturnType<typeof readScopeOutput>>> & { scope: string };
+
+function loadOrder(name: RecordsLoadFileName): number {
+  return RECORDS_FILES_R19.indexOf(name);
+}
+
+/** The committee and attendance rows of every scope, and what the committees outputs add to the inputs. */
+type ServiceInputs = {
+  scopes: ServiceScope[];
+  /** `s13-records-committees/<scope>/<file>` SHA-256s of the committees outputs read directly. */
+  fingerprint: Record<string, string>;
+  /** The datasets of the committees outputs read directly. */
+  datasets: DatasetsBlock[];
+};
+
+/**
+ * Each scope's committees and attendance (PIPE-records-committees, PIPE-records-attendance): a
+ * records scope's from its `s13-records` output, or its committees from its newest complete
+ * committees output when that output carries none; then every other scope with a complete
+ * committees output (every state with a committee folder, records body or not), with no
+ * attendance. A scope with neither leaves its committee part out, so the loader keeps its rows.
+ */
+async function readServiceInputs(
+  ctx: RunContext,
+  outputs: readonly ScopeOutput[],
+): Promise<ServiceInputs> {
+  const out: ServiceInputs = { scopes: [], fingerprint: {}, datasets: [] };
+  const direct = async (scope: string): Promise<ServiceScope | null> => {
+    const copy = await copyCommittees(ctx, scope);
+    if (copy === null) return null;
+    for (const [name, sha] of Object.entries(copy.fileSha)) {
+      out.fingerprint[`${COMMITTEES_STAGE}/${scope}/${name}`] = sha;
+    }
+    out.datasets.push(copy.datasets);
+    return copiedServiceScope(scope, copy);
+  };
+  for (const output of outputs) {
+    const own: ServiceScope = {
+      scope: output.scope,
+      service: output.service,
+      queue: recordsQueue(ctx, output.scope, output.meta),
+    };
+    if (output.service.committees_listed) {
+      out.scopes.push(own);
+      continue;
+    }
+    const read = await direct(output.scope);
+    out.scopes.push(
+      read === null
+        ? own
+        : {
+            ...read,
+            service: {
+              ...read.service,
+              member_attendance: output.service.member_attendance,
+              attendance_listed: output.service.attendance_listed,
+            },
+          },
+    );
+  }
+  const records = new Set(outputs.map((output) => output.scope));
+  const skipped: string[] = [];
+  for (const scope of await committeesScopes(ctx)) {
+    if (records.has(scope)) continue;
+    const read = await direct(scope);
+    if (read === null) {
+      skipped.push(scope);
+    } else {
+      out.scopes.push(read);
+    }
+  }
+  if (skipped.length > 0) {
+    ctx.log.warn('records.committees_output_incomplete', { scopes: skipped });
+  }
+  return out;
+}
 
 /** JSON of a report, as the owner reads it. */
 function reportBytes(value: unknown): Uint8Array {
@@ -478,6 +572,7 @@ type Loaded = {
   scopes: string[];
   bodies: string[];
   outputs: ScopeOutput[];
+  service: ServiceInputs;
   quotes: { scope: string; rows: FinalRows['person_quotes']; sha256: string }[];
   documents: DocumentsOutput[];
   people: PeopleFacts;
@@ -517,6 +612,7 @@ async function loadInputs(
     ctx.log.info('records.own_words_missing', { scopes: missing });
   }
   const documents = await readDocumentsOutputs(ctx);
+  const service = await readServiceInputs(ctx, outputs);
   let people: PeopleFacts;
   let previous: PreviousBundle | null;
   try {
@@ -528,7 +624,7 @@ async function loadInputs(
     if (error instanceof PreviousBundleInvalid) return refused(ctx, 'previous_bundle_invalid');
     throw error;
   }
-  return { inputs, scopes, bodies, outputs, quotes, documents, people, previous };
+  return { inputs, scopes, bodies, outputs, service, quotes, documents, people, previous };
 }
 
 type Assembled = {
@@ -727,16 +823,21 @@ export async function runRecordsBundle(
   if ('result' in loaded) return loaded;
 
   // 3. Nothing new: the last good bundle stays.
-  const fingerprint = await inputFingerprint(ctx, {
-    scopes: loaded.outputs,
-    ownWords: loaded.quotes,
-    documents: loaded.documents,
-    inputs: loaded.inputs,
-    exportsDir: opts.exportsDir,
-    fullVersion: loaded.people.fullVersion,
-  });
   const executive = await loadExecutiveParts(ctx, loaded.outputs);
-  Object.assign(fingerprint, executive.fingerprint);
+  const fingerprint = Object.fromEntries(
+    Object.entries({
+      ...(await inputFingerprint(ctx, {
+        scopes: loaded.outputs,
+        ownWords: loaded.quotes,
+        documents: loaded.documents,
+        inputs: loaded.inputs,
+        exportsDir: opts.exportsDir,
+        fullVersion: loaded.people.fullVersion,
+      })),
+      ...loaded.service.fingerprint,
+      ...executive.fingerprint,
+    }).sort(([a], [b]) => byteOrder(a, b)),
+  );
   const last = await ctx.bucket.readIndexFile(lastBundleKey(), LastRecordsBundleSchema);
   if (sameInputs(last, fingerprint)) {
     ctx.log.info('records.bundle_skipped', { reason: 'nothing_new' });
@@ -772,6 +873,7 @@ export async function runRecordsBundle(
   // 12. The reports, before the gates decide, so a refused bundle still leaves them.
   let copied = await copyScopeReports(ctx, version, loaded.outputs);
   copied += await copyDocumentQueues(ctx, version, loaded.documents);
+  copied += await copyCommitteeQueues(ctx, version, loaded.service.scopes);
   copied += await copyExecutiveQueues(ctx, version, executive.parts);
   for (const [path, value] of Object.entries(assembled.reports)) {
     await ctx.bucket.putBytes(
@@ -786,6 +888,7 @@ export async function runRecordsBundle(
   // 11. The gates; the rows parse with their schemas first.
   const localParts = localMeasureParts(loaded.inputs.bodies);
   const parts = rowParts(rows, merged.measureOrigin, new Set(localParts));
+  const service = mergeService(loaded.service.scopes);
   const preliminary: GateResult[] = [schemaValidCheck(rows)];
   if (parts.unknown.length > 0) {
     preliminary.push({
@@ -808,6 +911,11 @@ export async function runRecordsBundle(
       publishers: publishers.block,
       texts: documents.texts,
       knownPerson: (key) => loaded.people.known.has(key),
+    }),
+    serviceGate(service, {
+      knownPerson: (key) => loaded.people.known.has(key),
+      bodies: new Set(loaded.bodies),
+      members: new Set(rows.record_body_members.map((m) => `${m.body_key}|${m.person_key}`)),
     }),
     phrases,
     personalDataCheck(rows, documentsPersonalData(documents.rows)),
@@ -844,6 +952,7 @@ export async function runRecordsBundle(
       bodies: loaded.bodies,
       partOf: parts.partOf,
       localParts,
+      service,
     });
     const local = await localDatasets(ctx, loaded.inputs.bodies, rows, sources);
     encoded.push({
@@ -852,6 +961,8 @@ export async function runRecordsBundle(
       path: filePath('person_documents', ''),
       ...encodePersonDocuments(documents.rows),
     });
+    // The manifest lists the files in the load order (stable: parts keep their order).
+    encoded.sort((a, b) => loadOrder(a.name) - loadOrder(b.name));
     // The executive actions, one part per scope, after the files bundle-write lays out.
     executiveFiles = executive.parts.map((part) => ({
       name: EXECUTIVE_FILE,
@@ -872,6 +983,7 @@ export async function runRecordsBundle(
         unionDatasets([
           ...loaded.outputs.map((output) => output.meta),
           ...loaded.documents.map((output) => output.meta),
+          ...loaded.service.datasets.map((datasets) => ({ datasets })),
         ]),
         local.datasets,
       ),
@@ -880,6 +992,7 @@ export async function runRecordsBundle(
     });
     manifest = KindManifestSchema.parse({
       ...written,
+      // The executive parts take their place in the load order too.
       files: [
         ...written.files,
         ...executiveFiles.map((file) => ({
@@ -890,7 +1003,10 @@ export async function runRecordsBundle(
           bytes: file.bytes.byteLength,
           rows: file.rows,
         })),
-      ],
+      ].sort(
+        (a, b) =>
+          loadOrder(a.name as RecordsLoadFileName) - loadOrder(b.name as RecordsLoadFileName),
+      ),
     });
     attribution = renderRecordsAttribution(manifest, sources, local.credits);
   } catch (error) {

@@ -1,0 +1,11 @@
+{
+  "url": "https://www.elections.virginia.gov/casting-a-ballot/calendars-schedules/",
+  "fetchedAt": "2026-12-14T15:04:00.000Z",
+  "sha256": "3a34195f6ebee005b695058d3d3ad86d0b8346bd428fdf1cacd8fb483ca0eb78",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "065870796ce6dc72edb0c9e2249267b84fdd6b3868407fdfa1d6d16e6ee1f6e0",
+  "transformations": [
+    "cut to the General Elections list of schedules, wrapped in a minimal document",
+    "line endings changed from CRLF to LF"
+  ]
+}

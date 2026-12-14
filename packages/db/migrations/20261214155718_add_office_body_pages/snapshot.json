@@ -1,0 +1,141 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "cc7a795d-17b4-47b1-9232-b9d9eb2fb026",
+  "prevIds": [
+    "ecbf8800-c671-427f-974a-142e1e03a0fa",
+    "991eeda6-a891-4e5c-b2e6-f151dd28d8b2",
+    "0ab9d8f7-7f67-4e3f-862a-88d8e2822bda"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "offices",
+        "body_page_url"
+      ],
+      "writes": [
+        "s|col|public.offices.body_page_url",
+        "n|col|public.offices.body_page_url",
+        "e|col|public.offices.body_page_url"
+      ],
+      "reads": [
+        "n|tbl|public.offices",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "offices",
+        "contact_url"
+      ],
+      "writes": [
+        "s|col|public.offices.contact_url",
+        "n|col|public.offices.contact_url",
+        "e|col|public.offices.contact_url"
+      ],
+      "reads": [
+        "n|tbl|public.offices",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "offices"
+      ],
+      "writes": [
+        "s|ck|public.offices.offices_body_page_url_check",
+        "n|ck|public.offices.offices_body_page_url_check",
+        "e|ck|public.offices.offices_body_page_url_check",
+        "n|con|public.offices.offices_body_page_url_check"
+      ],
+      "reads": [
+        "n|tbl|public.offices",
+        "n|sch|public",
+        "n|col|public.offices.body_page_url"
+      ]
+    },
+    {
+      "statementType": "add_check",
+      "statementTarget": [
+        "table",
+        "public",
+        "offices"
+      ],
+      "writes": [
+        "s|ck|public.offices.offices_contact_url_check",
+        "n|ck|public.offices.offices_contact_url_check",
+        "e|ck|public.offices.offices_contact_url_check",
+        "n|con|public.offices.offices_contact_url_check"
+      ],
+      "reads": [
+        "n|tbl|public.offices",
+        "n|sch|public",
+        "n|col|public.offices.contact_url"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "offices",
+        "name": "body_page_url",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "offices",
+        "name": "contact_url",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "offices",
+        "name": "offices_body_page_url_check",
+        "value": "\"body_page_url\" like 'https://%'",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "offices",
+        "name": "offices_contact_url_check",
+        "value": "\"contact_url\" like 'https://%'",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

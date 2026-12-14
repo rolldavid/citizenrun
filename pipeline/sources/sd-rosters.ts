@@ -1,0 +1,1258 @@
+// Special-district board rosters of Texas and Colorado (PIPE-known-bodies step 3).
+// Texas: the Comptroller's Special Purpose District Public Information Database, whose open-data
+// files give each district's yearly report (name, counties, website) and the board members the
+// report names. Colorado: the Department of Local Affairs' list of local governments (name, kind,
+// counties, website) and its active local officials, which sit behind an interactive-use page and
+// are read only from an owner save (OI-local-fetches). Only names, titles, seats, term dates and
+// the district's website are read: phone, email and address columns are never indexed (D-084).
+// A director is linked only to the one expanded special-district office it can stand on; every
+// other case is counted and listed, never placed by guess.
+import type { Readable } from 'node:stream';
+import {
+  IsoDateSchema,
+  NAME_PREFIXES,
+  SOURCE_URL_MAX,
+  SafeUrlSchema,
+  kebab,
+  looksPersonal,
+  nameKey,
+  parseName,
+  parseSafeUrl,
+  text,
+} from '@citizenrun/shared';
+import type { FieldMetaRow } from '@citizenrun/shared';
+import { z } from 'zod';
+import { websiteRequestUrl } from '../crawlers/website-validate.ts';
+import { readDelimited } from '../lib/csv.ts';
+import type { RunContext } from '../lib/runner.ts';
+import { DatasetUnavailableError, openDatasetFile } from './dataset.ts';
+import { ensureNewestEdition } from './voteview-edition.ts';
+
+export const SOURCE_IDS = [
+  'tx-spdpid',
+  'co-dola-local-governments',
+  'co-dola-colorado-gov',
+] as const;
+
+/** The Comptroller's open-data folder and the three files read. */
+export const SPDPID_BASE_URL = 'https://assets.comptroller.texas.gov/open-data-files/';
+export const SPDPID_DATASET = 'tx-spdpid';
+export const SPDPID_FILES = {
+  entity: 'spdpid-entity.csv',
+  county: 'spdpid-county.csv',
+  relatedParty: 'spdpid-related-party.csv',
+} as const;
+
+/** The Department of Local Affairs' public data folder and the two files read. */
+export const DOLA_BASE_URL = 'https://storage.googleapis.com/co-publicdata/';
+export const DOLA_DATASET = 'co-dola-local-governments';
+export const DOLA_FILES = { info: 'lginfo.csv', counties: 'lg2cnty.csv' } as const;
+/** The page the Colorado officials are saved from by hand (owner item co-dola-lgis). */
+export const DOLA_OFFICIALS_URL = 'https://dola.colorado.gov/dlg_lgis_ui_pu/';
+
+const DATASET_MAX_BYTES = 200_000_000;
+
+export type SdSource = 'tx-spdpid' | 'co-dola';
+export type SdState = 'TX' | 'CO';
+
+/** A term date as the source writes it: a day, or a month when only the month is given. */
+export const SdTermDateSchema = z
+  .string()
+  .regex(/^\d{4}-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?$/);
+
+const notPersonal = (s: string): boolean => !looksPersonal(s);
+
+/** One special district as a roster names it. */
+export const SdDistrictSchema = z.strictObject({
+  source: z.enum(['tx-spdpid', 'co-dola']),
+  state: z.enum(['TX', 'CO']),
+  /** The Comptroller's public id, or the Department's five-digit LG ID. */
+  district_id: z.string().regex(/^[0-9]{1,12}$/),
+  name: text(300),
+  /** The district kind as the source writes it. */
+  kind: text(200).nullable(),
+  county_geoids: z.array(z.string().regex(/^\d{5}$/)).max(60),
+  /** The district's own site, https; null when none is listed or it is not a usable address. */
+  website: SafeUrlSchema.nullable(),
+  /** The source row the website came from. */
+  website_quote: text(1000).nullable(),
+  /** The report year the row is from (Texas); null for Colorado. */
+  report_year: z.int().min(1990).max(2200).nullable(),
+  source_url: SafeUrlSchema,
+});
+export type SdDistrict = z.infer<typeof SdDistrictSchema>;
+
+/** One board member of a district. No contact field exists in the type. */
+export const SdHolderRowSchema = z.strictObject({
+  source: z.enum(['tx-spdpid', 'co-dola']),
+  state: z.enum(['TX', 'CO']),
+  district_id: z.string().regex(/^[0-9]{1,12}$/),
+  district_name: text(300),
+  full_name: text(300).refine(notPersonal, 'personal data in a name'),
+  first_name: text(100).nullable(),
+  middle_name: text(100).nullable(),
+  last_name: text(150).nullable(),
+  suffix: z.enum(['jr', 'sr', 'ii', 'iii', 'iv', 'v', 'vi']).nullable(),
+  /** The officer title as written (President, Director); null when none or only an honorific. */
+  title: text(100).refine(notPersonal, 'personal data in a title').nullable(),
+  /** The seat, district or position label the source gives; null when it gives none. */
+  seat: text(60).nullable(),
+  term_start: SdTermDateSchema.nullable(),
+  term_end: SdTermDateSchema.nullable(),
+  selection: z.enum(['elected', 'appointed']).nullable(),
+  report_year: z.int().min(1990).max(2200).nullable(),
+  source_url: SafeUrlSchema,
+  quote: text(1000).refine(notPersonal, 'personal data in a quote'),
+  read_on: IsoDateSchema,
+});
+export type SdHolderRow = z.infer<typeof SdHolderRowSchema>;
+
+/** A file whose header lacks a column the reader needs. The message names the file only. */
+export class SdHeaderError extends Error {
+  override readonly name = 'SdHeaderError';
+
+  constructor(file: string) {
+    super(`${file}: the header lacks a column the reader needs`);
+  }
+}
+
+type Counts = Record<string, number>;
+
+function bump(counts: Counts, name: string, by = 1): void {
+  counts[name] = (counts[name] ?? 0) + by;
+}
+
+function collapse(s: string): string {
+  return s.replace(/\s+/g, ' ').trim();
+}
+
+/** A cell with the source's "no value" spellings read as empty. */
+function cell(raw: string | undefined): string {
+  const value = collapse(raw ?? '');
+  return value === 'NA' || value === 'N/A' || value === 'NULL' ? '' : value;
+}
+
+/** Streams a CSV with a header, yielding each record as the named columns only. */
+async function* readColumns<K extends string>(
+  body: Readable,
+  file: string,
+  columns: readonly K[],
+): AsyncIterable<Record<K, string>> {
+  let at: readonly number[] | null = null;
+  for await (const { record } of readDelimited(body, {
+    delimiter: ',',
+    header: true,
+    encoding: 'utf8',
+  })) {
+    if (at === null) {
+      const header = record.map((name) => name.trim());
+      at = columns.map((column) => header.indexOf(column));
+      if (at.some((index) => index === -1)) {
+        throw new SdHeaderError(file);
+      }
+      continue;
+    }
+    const indexes = at;
+    yield Object.fromEntries(
+      columns.map((column, i) => [column, cell(record[indexes[i] ?? -1])]),
+    ) as Record<K, string>; // built from `columns`, so every key of K is present
+  }
+}
+
+// ---------------------------------------------------------------------------------------------
+// District names, sites and people's names
+
+const NAME_TOKENS: Readonly<Record<string, string>> = {
+  mud: 'municipal utility district',
+  wcid: 'water control and improvement district',
+  fwsd: 'fresh water supply district',
+  esd: 'emergency services district',
+  mmd: 'municipal management district',
+  swcd: 'soil and water conservation district',
+  pud: 'public utility district',
+  gcd: 'groundwater conservation district',
+  sud: 'special utility district',
+  fpd: 'fire protection district',
+  dist: 'district',
+  co: 'county',
+  cnty: 'county',
+  mt: 'mount',
+  st: 'saint',
+};
+const DROPPED_NAME_TOKENS: ReadonlySet<string> = new Set(['the', 'no', 'number', 'num', 'of']);
+
+/**
+ * A district name in the form the rosters and the Census of Governments listing are compared in:
+ * lower-case, `&` → `and`, `#` and `No.` before a number dropped, the common abbreviations
+ * (`MUD`, `WCID`, `FWSD`, `ESD`, `Dist`, `Co`) spelt out, leading zeros dropped from numbers, and
+ * `the`, `no`, `number` and `of` removed.
+ */
+export function districtNameKey(name: string): string {
+  return kebab(name.replace(/#/g, ' '))
+    .split('-')
+    .map((token) => (/^\d+$/.test(token) ? String(Number(token)) : (NAME_TOKENS[token] ?? token)))
+    .join(' ')
+    .split(' ')
+    .filter((token) => token !== '' && !DROPPED_NAME_TOKENS.has(token))
+    .join(' ');
+}
+
+/** A listed web address as an https site URL; null when it is not a usable address. */
+export function siteUrl(raw: string): string | null {
+  const value = cell(raw);
+  if (value === '' || /@/.test(value) || looksPersonal(value)) {
+    return null;
+  }
+  const request = websiteRequestUrl(value);
+  if (request === null) {
+    return null;
+  }
+  const https = request.replace(/^http:/i, 'https:');
+  return parseSafeUrl(https, SOURCE_URL_MAX)?.url ?? null;
+}
+
+const SUFFIX_TAIL = /,?\s+(jr|sr|ii|iii|iv|v|vi)\.?$/i;
+const NOT_A_NAME = /[0-9@]/;
+const VACANT = /^(vacant|vacancy)\b/i;
+
+function isHonorific(s: string): boolean {
+  return NAME_PREFIXES.has(s.toLowerCase().replace(/\./g, '').trim());
+}
+
+/** Leading honorifics removed from a first name. */
+function withoutPrefix(s: string): string {
+  const tokens = s.split(' ');
+  while (tokens.length > 1 && isHonorific(tokens[0] ?? '')) {
+    tokens.shift();
+  }
+  return tokens.length === 1 && isHonorific(tokens[0] ?? '') ? '' : tokens.join(' ');
+}
+
+type NameFields = Pick<
+  SdHolderRow,
+  'full_name' | 'first_name' | 'middle_name' | 'last_name' | 'suffix'
+>;
+
+/**
+ * A person's name from the parts a source gives. With a first and a last name the parts are kept
+ * as written (an honorific dropped, a suffix moved off the last name); with only a full name, or
+ * only one part, the shared name parser splits it. Null when it is no name: empty, vacant, or
+ * holding a digit or an `@`.
+ */
+export function holderName(parts: {
+  readonly first: string;
+  readonly middle: string;
+  readonly last: string;
+  readonly full: string;
+}): NameFields | null {
+  const first = withoutPrefix(collapse(parts.first));
+  const middle = collapse(parts.middle);
+  const last = collapse(parts.last);
+  const given = collapse([first, middle, last].join(' '));
+  const full = given === '' ? withoutPrefix(collapse(parts.full)) : given;
+  if (full === '' || NOT_A_NAME.test(full) || VACANT.test(full) || looksPersonal(full)) {
+    return null;
+  }
+  const parsed = parseName(full, 'first_last');
+  if (first !== '' && last !== '') {
+    const bare = last.replace(SUFFIX_TAIL, '');
+    return {
+      full_name: full,
+      first_name: first,
+      middle_name: middle === '' ? null : middle,
+      last_name: bare === '' ? last : bare,
+      suffix: bare === last ? null : parsed.suffix,
+    };
+  }
+  return {
+    full_name: full,
+    first_name: parsed.first,
+    middle_name: parsed.middle,
+    last_name: parsed.last,
+    suffix: parsed.suffix,
+  };
+}
+
+/** An officer title as written; null when empty, only an honorific, or holding contact data. */
+function officerTitle(raw: string, counts: Counts): string | null {
+  const title = collapse(raw);
+  if (title === '') {
+    return null;
+  }
+  if (isHonorific(title)) {
+    bump(counts, 'honorific_title');
+    return null;
+  }
+  if (looksPersonal(title) || title.length > 100) {
+    bump(counts, 'title_dropped');
+    return null;
+  }
+  return title;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Texas: the Comptroller's files
+
+const ENTITY_COLUMNS = [
+  'spd_publ_id',
+  'spd_ent_rpt_id',
+  'ent_dis_nm',
+  'rpt_yr',
+  'cnty_cd',
+  'wbst_url_tx',
+  'ent_ty_tx',
+  'etry_ts',
+  'ent_sta_cd',
+] as const;
+const COUNTY_COLUMNS = ['spd_ent_rpt_id', 'cnty_cd'] as const;
+/** The related-party columns read: no email, phone, website or address column is among them. */
+export const SPDPID_PARTY_COLUMNS = [
+  'spd_publ_id',
+  'spd_ent_rpt_id',
+  'ent_dis_nm',
+  'rpt_yr',
+  'rp_ty_cd',
+  'rp_frst_nm',
+  'rp_mid_nm',
+  'rp_lst_nm',
+  'rp_titl_tx',
+] as const;
+
+/** The related-party type of a board member. */
+const BOARD_MEMBER = 'BrdMem';
+
+/** One district report of the entity file. */
+export type SpdpidReport = {
+  readonly publicId: string;
+  readonly reportId: string;
+  readonly name: string;
+  readonly year: number | null;
+  readonly countyCode: number | null;
+  readonly website: string;
+  readonly kind: string;
+  readonly enteredAt: string;
+  readonly status: string;
+};
+
+/** One board member line of the related-party file, with the columns read only. */
+export type SpdpidBoardLine = {
+  readonly publicId: string;
+  readonly reportId: string;
+  readonly districtName: string;
+  readonly year: number | null;
+  readonly first: string;
+  readonly middle: string;
+  readonly last: string;
+  readonly title: string;
+};
+
+const PUBLIC_ID = /^[0-9]{1,12}$/;
+
+function yearOf(raw: string): number | null {
+  return /^\d{4}$/.test(raw) ? Number(raw) : null;
+}
+
+function codeOf(raw: string): number | null {
+  return /^\d{1,3}$/.test(raw) ? Number(raw) : null;
+}
+
+/**
+ * The five-digit county GEOID of a Comptroller county code. The code is the county's place in the
+ * alphabetical list of Texas's 254 counties, and Texas county FIPS codes are the odd numbers given
+ * in that order, so code n is FIPS 2n − 1. Null for 0 or a code out of range.
+ */
+export function texasCountyGeoid(code: number | null): string | null {
+  if (code === null || !Number.isInteger(code) || code < 1 || code > 254) {
+    return null;
+  }
+  return `48${String(code * 2 - 1).padStart(3, '0')}`;
+}
+
+/** The district reports of the entity file. */
+export async function readSpdpidReports(body: Readable): Promise<readonly SpdpidReport[]> {
+  const reports: SpdpidReport[] = [];
+  for await (const row of readColumns(body, SPDPID_FILES.entity, ENTITY_COLUMNS)) {
+    if (!PUBLIC_ID.test(row.spd_publ_id) || row.spd_ent_rpt_id === '' || row.ent_dis_nm === '') {
+      continue;
+    }
+    reports.push({
+      publicId: row.spd_publ_id,
+      reportId: row.spd_ent_rpt_id,
+      name: row.ent_dis_nm,
+      year: yearOf(row.rpt_yr),
+      countyCode: codeOf(row.cnty_cd),
+      website: row.wbst_url_tx,
+      kind: row.ent_ty_tx,
+      enteredAt: row.etry_ts,
+      status: row.ent_sta_cd,
+    });
+  }
+  return reports;
+}
+
+/** The county codes of each report, from the county file. */
+export async function readSpdpidCounties(
+  body: Readable,
+): Promise<ReadonlyMap<string, readonly number[]>> {
+  const byReport = new Map<string, number[]>();
+  for await (const row of readColumns(body, SPDPID_FILES.county, COUNTY_COLUMNS)) {
+    const code = codeOf(row.cnty_cd);
+    if (row.spd_ent_rpt_id === '' || code === null) {
+      continue;
+    }
+    const list = byReport.get(row.spd_ent_rpt_id) ?? [];
+    if (!list.includes(code)) {
+      list.push(code);
+    }
+    byReport.set(row.spd_ent_rpt_id, list);
+  }
+  return byReport;
+}
+
+/** The board member lines of the related-party file; every other party type is skipped. */
+export async function readSpdpidBoard(body: Readable): Promise<readonly SpdpidBoardLine[]> {
+  const lines: SpdpidBoardLine[] = [];
+  for await (const row of readColumns(body, SPDPID_FILES.relatedParty, SPDPID_PARTY_COLUMNS)) {
+    if (row.rp_ty_cd !== BOARD_MEMBER || !PUBLIC_ID.test(row.spd_publ_id)) {
+      continue;
+    }
+    lines.push({
+      publicId: row.spd_publ_id,
+      reportId: row.spd_ent_rpt_id,
+      districtName: row.ent_dis_nm,
+      year: yearOf(row.rpt_yr),
+      first: row.rp_frst_nm,
+      middle: row.rp_mid_nm,
+      last: row.rp_lst_nm,
+      title: row.rp_titl_tx,
+    });
+  }
+  return lines;
+}
+
+/** Newer first: the later report year, then the later entry time, then the larger report id. */
+function newerReport(a: SpdpidReport, b: SpdpidReport): number {
+  return (
+    (b.year ?? 0) - (a.year ?? 0) ||
+    (a.enteredAt < b.enteredAt ? 1 : a.enteredAt > b.enteredAt ? -1 : 0) ||
+    (a.reportId < b.reportId ? 1 : a.reportId > b.reportId ? -1 : 0)
+  );
+}
+
+export type SdRoster = {
+  readonly districts: readonly SdDistrict[];
+  readonly holders: readonly SdHolderRow[];
+  readonly counts: Readonly<Counts>;
+};
+
+/** The board line as the file writes it: district, year, type, name and the title kept. */
+function boardQuote(line: SpdpidBoardLine, title: string | null): string {
+  const name = collapse([line.first, line.middle, line.last].join(' '));
+  return `${line.districtName}, ${line.year === null ? '' : String(line.year)}, ${BOARD_MEMBER}, ${name}, ${title ?? ''}`;
+}
+
+/** Newer first among board reports: the later year, then the larger report id. */
+function newerBoard(a: SpdpidBoardLine, b: SpdpidBoardLine): number {
+  return (
+    (b.year ?? 0) - (a.year ?? 0) ||
+    (a.reportId < b.reportId ? 1 : a.reportId > b.reportId ? -1 : 0)
+  );
+}
+
+/**
+ * The districts and board members of the Comptroller's files. Each district is read from its
+ * latest report (report year, then entry time); its board from the board lines of that report, or
+ * when that report names none, of the latest report whose board lines there are. A district whose
+ * status is stated and is not ACTIVE is skipped. One person is listed once per district; a title
+ * holding contact data is dropped from the row and its quote.
+ */
+export function spdpidRoster(input: {
+  readonly reports: readonly SpdpidReport[];
+  readonly counties: ReadonlyMap<string, readonly number[]>;
+  readonly board: readonly SpdpidBoardLine[];
+  readonly readOn: string;
+}): SdRoster {
+  const counts: Counts = {};
+  const latest = new Map<string, SpdpidReport>();
+  const reportById = new Map<string, SpdpidReport>();
+  for (const report of input.reports) {
+    reportById.set(report.reportId, report);
+    const seen = latest.get(report.publicId);
+    if (seen === undefined || newerReport(report, seen) < 0) {
+      latest.set(report.publicId, report);
+    }
+  }
+  const boardByReport = new Map<string, SpdpidBoardLine[]>();
+  for (const line of input.board) {
+    const list = boardByReport.get(line.reportId) ?? [];
+    list.push(line);
+    boardByReport.set(line.reportId, list);
+  }
+  const boardOf = new Map<string, SpdpidBoardLine[]>();
+  for (const line of input.board) {
+    const list = boardOf.get(line.publicId) ?? [];
+    list.push(line);
+    boardOf.set(line.publicId, list);
+  }
+
+  const relatedUrl = `${SPDPID_BASE_URL}${SPDPID_FILES.relatedParty}`;
+  const entityUrl = `${SPDPID_BASE_URL}${SPDPID_FILES.entity}`;
+  const districts: SdDistrict[] = [];
+  const holders: SdHolderRow[] = [];
+  const ids = [...latest.keys()].sort((a, b) => Number(a) - Number(b));
+  for (const id of ids) {
+    const report = latest.get(id);
+    if (report === undefined) continue;
+    if (report.status !== '' && report.status.toUpperCase() !== 'ACTIVE') {
+      bump(counts, 'districts_inactive');
+      continue;
+    }
+    bump(counts, 'districts');
+    const codes = [...(input.counties.get(report.reportId) ?? [])];
+    if (report.countyCode !== null && !codes.includes(report.countyCode)) {
+      codes.unshift(report.countyCode);
+    }
+    const geoids = [...new Set(codes.map(texasCountyGeoid).filter((g): g is string => g !== null))];
+    const website = siteUrl(report.website);
+    if (website !== null) bump(counts, 'districts_with_site');
+    const year = report.year === null ? '' : String(report.year);
+    districts.push(
+      SdDistrictSchema.parse({
+        source: 'tx-spdpid',
+        state: 'TX',
+        district_id: id,
+        name: report.name,
+        kind: report.kind === '' ? null : report.kind,
+        county_geoids: geoids,
+        website,
+        website_quote:
+          website === null ? null : `${report.name}, ${year}: wbst_url_tx ${report.website}`,
+        report_year: report.year,
+        source_url: entityUrl,
+      }),
+    );
+
+    let lines = boardByReport.get(report.reportId) ?? [];
+    if (lines.length === 0) {
+      const [fallback] = [...(boardOf.get(id) ?? [])].sort(newerBoard);
+      if (fallback === undefined) {
+        bump(counts, 'districts_without_board');
+        continue;
+      }
+      bump(counts, 'board_from_earlier_report');
+      lines = boardByReport.get(fallback.reportId) ?? [];
+    }
+    const seen = new Set<string>();
+    for (const line of lines) {
+      bump(counts, 'board_lines');
+      const name = holderName({
+        first: line.first,
+        middle: line.middle,
+        last: line.last,
+        full: '',
+      });
+      if (name === null) {
+        bump(counts, 'not_a_name');
+        continue;
+      }
+      const key = nameKey(name.first_name, name.last_name) ?? name.full_name.toLowerCase();
+      if (seen.has(key)) {
+        bump(counts, 'duplicate_holder');
+        continue;
+      }
+      seen.add(key);
+      const title = officerTitle(line.title, counts);
+      const quote = boardQuote(line, title);
+      if (looksPersonal(quote)) {
+        bump(counts, 'personal_data_dropped');
+        continue;
+      }
+      const lineReport = reportById.get(line.reportId);
+      holders.push(
+        SdHolderRowSchema.parse({
+          source: 'tx-spdpid',
+          state: 'TX',
+          district_id: id,
+          district_name: report.name,
+          ...name,
+          title,
+          seat: null,
+          term_start: null,
+          term_end: null,
+          selection: null,
+          report_year: lineReport?.year ?? line.year,
+          source_url: relatedUrl,
+          quote,
+          read_on: input.readOn,
+        }),
+      );
+      bump(counts, 'holders');
+    }
+  }
+  return { districts, holders, counts };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Colorado: the Department of Local Affairs' files and officials
+
+const INFO_COLUMNS = [
+  'LG_ID',
+  'DLGNAME',
+  'TYPENAME',
+  'TYPE_CATEGORY',
+  'DESCRIPTION',
+  'URL',
+] as const;
+const LG_COUNTY_COLUMNS = ['LG_ID', 'COUNTY', 'END_DATE'] as const;
+
+/** Type categories that are not special districts: general-purpose governments and schools. */
+const NOT_SPECIAL: ReadonlySet<string> = new Set(['Municipality', 'County', 'School']);
+
+const LG_ID = /^\d{5}$/;
+
+export type DolaGovernment = {
+  readonly lgId: string;
+  readonly name: string;
+  readonly typeName: string;
+  readonly category: string;
+  readonly status: string;
+  readonly url: string;
+};
+
+/** The local governments of the Department's list. */
+export async function readDolaGovernments(body: Readable): Promise<readonly DolaGovernment[]> {
+  const rows: DolaGovernment[] = [];
+  for await (const row of readColumns(body, DOLA_FILES.info, INFO_COLUMNS)) {
+    if (!LG_ID.test(row.LG_ID) || row.DLGNAME === '') continue;
+    rows.push({
+      lgId: row.LG_ID,
+      name: row.DLGNAME,
+      typeName: row.TYPENAME,
+      category: row.TYPE_CATEGORY,
+      status: row.DESCRIPTION,
+      url: row.URL,
+    });
+  }
+  return rows;
+}
+
+/** The current counties of each local government: rows with no end date. */
+export async function readDolaCounties(
+  body: Readable,
+): Promise<ReadonlyMap<string, readonly string[]>> {
+  const byId = new Map<string, string[]>();
+  for await (const row of readColumns(body, DOLA_FILES.counties, LG_COUNTY_COLUMNS)) {
+    if (!LG_ID.test(row.LG_ID) || !/^\d{3}$/.test(row.COUNTY) || row.END_DATE !== '') continue;
+    const list = byId.get(row.LG_ID) ?? [];
+    const geoid = `08${row.COUNTY}`;
+    if (!list.includes(geoid)) list.push(geoid);
+    byId.set(row.LG_ID, list);
+  }
+  return byId;
+}
+
+/** The active special districts of the Department's list, with their current counties and sites. */
+export function dolaDistricts(input: {
+  readonly governments: readonly DolaGovernment[];
+  readonly counties: ReadonlyMap<string, readonly string[]>;
+}): { readonly districts: readonly SdDistrict[]; readonly counts: Readonly<Counts> } {
+  const counts: Counts = {};
+  const infoUrl = `${DOLA_BASE_URL}${DOLA_FILES.info}`;
+  const districts: SdDistrict[] = [];
+  const sorted = [...input.governments].sort((a, b) => (a.lgId < b.lgId ? -1 : 1));
+  for (const government of sorted) {
+    if (NOT_SPECIAL.has(government.category) || government.category === '') {
+      continue;
+    }
+    if (government.status !== 'Active') {
+      bump(counts, 'districts_inactive');
+      continue;
+    }
+    bump(counts, 'districts');
+    const website = siteUrl(government.url);
+    if (website !== null) bump(counts, 'districts_with_site');
+    districts.push(
+      SdDistrictSchema.parse({
+        source: 'co-dola',
+        state: 'CO',
+        district_id: government.lgId,
+        name: government.name,
+        kind: government.typeName === '' ? null : government.typeName,
+        county_geoids: [...(input.counties.get(government.lgId) ?? [])].sort(),
+        website,
+        website_quote: website === null ? null : `LG_ID ${government.lgId}: URL ${government.url}`,
+        report_year: null,
+        source_url: infoUrl,
+      }),
+    );
+  }
+  return { districts, counts };
+}
+
+/** The columns of an officials table, by the labels a header may give them (folded). */
+const OFFICIALS_LABELS = {
+  lgId: ['lg id', 'lgid', 'lg_id', 'local government id'],
+  government: [
+    'local government',
+    'government',
+    'government name',
+    'entity',
+    'entity name',
+    'lg name',
+    'dlgname',
+    'jurisdiction',
+  ],
+  full: ['name', 'official', 'official name', 'full name', 'officials name'],
+  first: ['first name', 'first'],
+  middle: ['middle name', 'middle', 'middle initial', 'mi'],
+  last: ['last name', 'last'],
+  title: ['title', 'position', 'office', 'official title', 'position title'],
+  seat: ['seat', 'seat number', 'director district', 'subdistrict'],
+  termStart: ['term start', 'term begins', 'term begin', 'term start date', 'term beginning'],
+  termEnd: [
+    'term end',
+    'term ends',
+    'term expires',
+    'term expiration',
+    'term end date',
+    'term expiration date',
+    'expiration date',
+    'term expire',
+  ],
+  selection: [
+    'elected or appointed',
+    'elected appointed',
+    'elected/appointed',
+    'method of selection',
+    'selection',
+  ],
+} as const;
+type OfficialsColumn = keyof typeof OFFICIALS_LABELS;
+
+function foldLabel(s: string): string {
+  return collapse(s.toLowerCase().replace(/[^a-z0-9/ ]/g, ' '));
+}
+
+/** Titles of staff, counsel and agents, who are not members of the board. */
+const NON_MEMBER_TITLE =
+  /\b(?:manager|attorney|counsel|accountant|auditor|engineer|clerk|administrator|contact|staff|agent|consultant|bookkeeper)\b/i;
+
+const MONTH_NAMES = [
+  'january',
+  'february',
+  'march',
+  'april',
+  'may',
+  'june',
+  'july',
+  'august',
+  'september',
+  'october',
+  'november',
+  'december',
+] as const;
+
+/** The month a written month name or its abbreviation of three or more letters names. */
+function monthNumber(word: string | undefined): number | null {
+  const w = (word ?? '').toLowerCase();
+  if (w.length < 3) return null;
+  const index = MONTH_NAMES.findIndex((name) => name.startsWith(w));
+  return index === -1 ? null : index + 1;
+}
+
+function pad2(n: number): string {
+  return String(n).padStart(2, '0');
+}
+
+function validDay(y: number, m: number, d: number): string | null {
+  const at = new Date(Date.UTC(y, m - 1, d));
+  return at.getUTCFullYear() === y && at.getUTCMonth() === m - 1 && at.getUTCDate() === d
+    ? `${String(y)}-${pad2(m)}-${pad2(d)}`
+    : null;
+}
+
+/**
+ * A term date as written: `YYYY-MM-DD`, `M/D/YYYY`, `Month D, YYYY` give a day; `Month YYYY` and
+ * `M/YYYY` a month. Anything else (a two-digit year, a year alone) is not read.
+ */
+export function termDate(raw: string): string | null {
+  const s = collapse(raw);
+  let m = /^(\d{4})-(\d{2})-(\d{2})(?:[ T].*)?$/.exec(s);
+  if (m !== null) return validDay(Number(m[1]), Number(m[2]), Number(m[3]));
+  m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s);
+  if (m !== null) return validDay(Number(m[3]), Number(m[1]), Number(m[2]));
+  m = /^([A-Za-z]{3,9})\.?\s+(\d{1,2}),?\s+(\d{4})$/.exec(s);
+  if (m !== null) {
+    const month = monthNumber(m[1]);
+    return month === null ? null : validDay(Number(m[3]), month, Number(m[2]));
+  }
+  m = /^([A-Za-z]{3,9})\.?,?\s+(\d{4})$/.exec(s);
+  if (m !== null) {
+    const month = monthNumber(m[1]);
+    return month === null ? null : `${m[2] ?? ''}-${pad2(month)}`;
+  }
+  m = /^(\d{1,2})\/(\d{4})$/.exec(s);
+  if (m !== null) {
+    const month = Number(m[1]);
+    return month >= 1 && month <= 12 ? `${m[2] ?? ''}-${pad2(month)}` : null;
+  }
+  return null;
+}
+
+function selectionOf(raw: string): SdHolderRow['selection'] {
+  const s = raw.toLowerCase();
+  const elected = /\belect/.test(s);
+  const appointed = /\bappoint/.test(s);
+  return elected === appointed ? null : elected ? 'elected' : 'appointed';
+}
+
+export type DolaOfficialsResult =
+  | {
+      readonly format: 'ok';
+      readonly holders: readonly SdHolderRow[];
+      /** Governments the table names that are not an active special district of the list. */
+      readonly unplaced: readonly string[];
+      readonly counts: Readonly<Counts>;
+    }
+  | { readonly format: 'unknown_header'; readonly counts: Readonly<Counts> };
+
+/**
+ * The board members of an owner-saved officials table (a delimited export of the Department's
+ * active local officials). Columns are found by their header labels; only the name, title, seat,
+ * term and selection columns are read, so a phone, email or address column never is. A table
+ * with no name column, or with neither an LG ID nor a government column, is `unknown_header` and
+ * gives nothing. A row is placed on a district by its LG ID, else by its government's name when
+ * exactly one listed district has that name.
+ */
+export async function readDolaOfficials(
+  body: Readable,
+  opts: {
+    readonly districts: readonly SdDistrict[];
+    readonly sourceUrl: string;
+    readonly readOn: string;
+    readonly delimiter?: ',' | '|' | ';';
+  },
+): Promise<DolaOfficialsResult> {
+  const counts: Counts = {};
+  const byId = new Map(
+    opts.districts.filter((d) => d.state === 'CO').map((d) => [d.district_id, d]),
+  );
+  const byName = new Map<string, SdDistrict[]>();
+  for (const district of byId.values()) {
+    const key = districtNameKey(district.name);
+    byName.set(key, [...(byName.get(key) ?? []), district]);
+  }
+  const sourceUrl = SafeUrlSchema.parse(opts.sourceUrl);
+  let at: Partial<Record<OfficialsColumn, number>> | null = null;
+  const holders: SdHolderRow[] = [];
+  const unplaced = new Set<string>();
+  const seen = new Set<string>();
+  for await (const { record } of readDelimited(body, {
+    delimiter: opts.delimiter ?? ',',
+    header: true,
+    encoding: 'utf8',
+  })) {
+    if (at === null) {
+      const header = record.map(foldLabel);
+      const found: Partial<Record<OfficialsColumn, number>> = {};
+      for (const column of Object.keys(OFFICIALS_LABELS) as OfficialsColumn[]) {
+        // the keys of a const table
+        const labels: readonly string[] = OFFICIALS_LABELS[column];
+        const index = header.findIndex((label) => labels.includes(label));
+        if (index !== -1) found[column] = index;
+      }
+      const hasName = found.full !== undefined || found.last !== undefined;
+      const hasUnit = found.lgId !== undefined || found.government !== undefined;
+      if (!hasName || !hasUnit) {
+        return { format: 'unknown_header', counts };
+      }
+      at = found;
+      continue;
+    }
+    const columns = at;
+    const read = (column: OfficialsColumn): string => {
+      const index = columns[column];
+      return index === undefined ? '' : cell(record[index]);
+    };
+    bump(counts, 'rows');
+    const rawId = read('lgId');
+    const lgId = /^\d{1,5}$/.test(rawId) ? rawId.padStart(5, '0') : '';
+    const government = read('government');
+    let district = lgId === '' ? undefined : byId.get(lgId);
+    if (district === undefined && government !== '') {
+      const named = byName.get(districtNameKey(government)) ?? [];
+      district = named.length === 1 ? named[0] : undefined;
+    }
+    if (district === undefined) {
+      bump(counts, 'district_unknown');
+      if (government !== '' && !looksPersonal(government)) unplaced.add(government);
+      continue;
+    }
+    const rawTitle = read('title');
+    if (NON_MEMBER_TITLE.test(rawTitle)) {
+      bump(counts, 'non_member');
+      continue;
+    }
+    const name = holderName({
+      first: read('first'),
+      middle: read('middle'),
+      last: read('last'),
+      full: read('full'),
+    });
+    if (name === null) {
+      bump(counts, 'not_a_name');
+      continue;
+    }
+    const key = `${district.district_id}|${nameKey(name.first_name, name.last_name) ?? name.full_name.toLowerCase()}`;
+    if (seen.has(key)) {
+      bump(counts, 'duplicate_holder');
+      continue;
+    }
+    seen.add(key);
+    const rawSeat = read('seat');
+    const seat = rawSeat === '' || rawSeat.length > 60 || looksPersonal(rawSeat) ? null : rawSeat;
+    const rawStart = read('termStart');
+    const rawEnd = read('termEnd');
+    const termStart = rawStart === '' ? null : termDate(rawStart);
+    const termEnd = rawEnd === '' ? null : termDate(rawEnd);
+    if ((rawStart !== '' && termStart === null) || (rawEnd !== '' && termEnd === null)) {
+      bump(counts, 'date_unread');
+    }
+    const title = officerTitle(rawTitle, counts);
+    const quote = [
+      district.name,
+      name.full_name,
+      title ?? '',
+      seat ?? '',
+      rawStart,
+      rawEnd,
+      read('selection'),
+    ]
+      .filter((part) => part !== '')
+      .join(', ');
+    if (looksPersonal(quote)) {
+      bump(counts, 'personal_data_dropped');
+      continue;
+    }
+    holders.push(
+      SdHolderRowSchema.parse({
+        source: 'co-dola',
+        state: 'CO',
+        district_id: district.district_id,
+        district_name: district.name,
+        ...name,
+        title,
+        seat,
+        term_start: termStart,
+        term_end: termEnd,
+        selection: selectionOf(read('selection')),
+        report_year: null,
+        source_url: sourceUrl,
+        quote,
+        read_on: opts.readOn,
+      }),
+    );
+    bump(counts, 'holders');
+  }
+  if (at === null) {
+    return { format: 'unknown_header', counts };
+  }
+  return { format: 'ok', holders, unplaced: [...unplaced].sort(), counts };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Linking to expanded special-district offices
+
+/** A special-district unit of the state, as stage 4 expands it. */
+export type SdUnit = {
+  readonly key: string;
+  readonly name: string;
+  readonly countyGeoid: string | null;
+};
+
+/** An expanded office of a special-district unit. */
+export type SdOffice = {
+  readonly slug: string;
+  readonly jurisdictionKey: string;
+  readonly officeTypeId: string;
+  /** The office's seat label; null for none. */
+  readonly label: string | null;
+};
+
+export type SdUnmatchedReason =
+  | 'no_unit'
+  | 'ambiguous_unit'
+  | 'no_office'
+  | 'seat_unknown'
+  | 'stale_report'
+  | 'term_ended'
+  | 'not_started';
+
+export type SdLink = {
+  readonly holder: SdHolderRow;
+  readonly unitKey: string;
+  readonly officeSlug: string;
+  /** The seat label the holder stands on, when the source gives one. */
+  readonly seatLabel: string | null;
+};
+
+/** A director or district that was not placed, for the review list. */
+export type SdUnmatched = {
+  readonly source: SdSource;
+  readonly districtId: string;
+  readonly districtName: string;
+  /** Null for a district with no unit, which is listed once for all its directors. */
+  readonly holderName: string | null;
+  readonly reason: SdUnmatchedReason;
+};
+
+export type SdLinkResult = {
+  readonly links: readonly SdLink[];
+  /** The unit each district stands for, by `<source>:<district id>`. */
+  readonly districtUnits: ReadonlyMap<string, string>;
+  readonly unmatched: readonly SdUnmatched[];
+  readonly counts: Readonly<Counts>;
+};
+
+/** A report older than the year before today's no longer names a current board. */
+export const SD_REPORT_MAX_AGE_YEARS = 1;
+
+export function districtRef(source: SdSource, districtId: string): string {
+  return `${source}:${districtId}`;
+}
+
+/**
+ * The unit of each district: the one special-district unit whose name key equals the district's
+ * and, when both name counties, whose county is one of the district's. A unit two districts both
+ * claim is placed for neither.
+ */
+function placeDistricts(
+  districts: readonly SdDistrict[],
+  units: readonly SdUnit[],
+): { readonly placed: Map<string, string>; readonly reasons: Map<string, SdUnmatchedReason> } {
+  const byKey = new Map<string, SdUnit[]>();
+  for (const unit of units) {
+    const key = districtNameKey(unit.name);
+    byKey.set(key, [...(byKey.get(key) ?? []), unit]);
+  }
+  const placed = new Map<string, string>();
+  const reasons = new Map<string, SdUnmatchedReason>();
+  const claims = new Map<string, string[]>();
+  for (const district of districts) {
+    const ref = districtRef(district.source, district.district_id);
+    const named = byKey.get(districtNameKey(district.name)) ?? [];
+    const counties = new Set(district.county_geoids);
+    const fit =
+      counties.size === 0
+        ? named
+        : named.filter((unit) => unit.countyGeoid === null || counties.has(unit.countyGeoid));
+    const [only] = fit;
+    if (fit.length === 1 && only !== undefined) {
+      placed.set(ref, only.key);
+      claims.set(only.key, [...(claims.get(only.key) ?? []), ref]);
+    } else {
+      reasons.set(ref, fit.length === 0 ? 'no_unit' : 'ambiguous_unit');
+    }
+  }
+  for (const refs of claims.values()) {
+    if (refs.length > 1) {
+      for (const ref of refs) {
+        placed.delete(ref);
+        reasons.set(ref, 'ambiguous_unit');
+      }
+    }
+  }
+  return { placed, reasons };
+}
+
+function isStale(holder: SdHolderRow, today: string): SdUnmatchedReason | null {
+  if (holder.report_year !== null) {
+    const year = Number(today.slice(0, 4));
+    if (holder.report_year < year - SD_REPORT_MAX_AGE_YEARS) return 'stale_report';
+  }
+  if (holder.term_end !== null && holder.term_end < today.slice(0, holder.term_end.length)) {
+    return 'term_ended';
+  }
+  if (holder.term_start !== null && holder.term_start > today.slice(0, holder.term_start.length)) {
+    return 'not_started';
+  }
+  return null;
+}
+
+/**
+ * Links each director to the one expanded office it stands on (PIPE-known-bodies step 3): the
+ * district's unit (by name and county), then that unit's only office, or the office whose seat
+ * label equals the director's stated seat. A director of a report older than the year before
+ * today's, or whose stated term has ended or not begun, is not current and is not linked.
+ */
+export function linkSdHolders(input: {
+  readonly districts: readonly SdDistrict[];
+  readonly holders: readonly SdHolderRow[];
+  readonly units: readonly SdUnit[];
+  readonly offices: readonly SdOffice[];
+  readonly today: string;
+}): SdLinkResult {
+  const counts: Counts = {};
+  const { placed, reasons } = placeDistricts(input.districts, input.units);
+  const officesOf = new Map<string, SdOffice[]>();
+  for (const office of input.offices) {
+    officesOf.set(office.jurisdictionKey, [
+      ...(officesOf.get(office.jurisdictionKey) ?? []),
+      office,
+    ]);
+  }
+  const districtOf = new Map(input.districts.map((d) => [districtRef(d.source, d.district_id), d]));
+  bump(counts, 'districts_placed', placed.size);
+  const unmatched: SdUnmatched[] = [];
+  for (const [ref, reason] of [...reasons].sort(([a], [b]) => (a < b ? -1 : 1))) {
+    const district = districtOf.get(ref);
+    if (district === undefined) continue;
+    bump(counts, `district_${reason}`);
+    unmatched.push({
+      source: district.source,
+      districtId: district.district_id,
+      districtName: district.name,
+      holderName: null,
+      reason,
+    });
+  }
+  const links: SdLink[] = [];
+  for (const holder of input.holders) {
+    const ref = districtRef(holder.source, holder.district_id);
+    const unitKey = placed.get(ref);
+    if (unitKey === undefined) {
+      bump(counts, 'holder_no_unit');
+      continue;
+    }
+    const miss = (reason: SdUnmatchedReason): void => {
+      bump(counts, `holder_${reason}`);
+      unmatched.push({
+        source: holder.source,
+        districtId: holder.district_id,
+        districtName: holder.district_name,
+        holderName: holder.full_name,
+        reason,
+      });
+    };
+    const stale = isStale(holder, input.today);
+    if (stale !== null) {
+      miss(stale);
+      continue;
+    }
+    const offices = officesOf.get(unitKey) ?? [];
+    const [first] = offices;
+    if (first === undefined) {
+      miss('no_office');
+      continue;
+    }
+    if (offices.length === 1) {
+      links.push({ holder, unitKey, officeSlug: first.slug, seatLabel: holder.seat });
+      bump(counts, 'holders_linked');
+      continue;
+    }
+    const wanted = holder.seat === null ? null : kebab(holder.seat);
+    const found =
+      wanted === null || wanted === ''
+        ? []
+        : offices.filter((office) => office.label !== null && kebab(office.label) === wanted);
+    const [match] = found;
+    if (found.length === 1 && match !== undefined) {
+      links.push({ holder, unitKey, officeSlug: match.slug, seatLabel: holder.seat });
+      bump(counts, 'holders_linked');
+    } else {
+      miss('seat_unknown');
+    }
+  }
+  return { links, districtUnits: placed, unmatched, counts };
+}
+
+/** A district's site, for the governing-body discovery's candidate list. */
+export type SdSiteCandidate = {
+  readonly state: SdState;
+  /** The unit the district stands for; null when it was not placed. */
+  readonly unitKey: string | null;
+  readonly name: string;
+  readonly site: string;
+  readonly foundVia: SdSource;
+  readonly sourceUrl: string;
+  readonly quote: string;
+};
+
+/** Every listed district site, with its unit when the district was placed. */
+export function sdSiteCandidates(
+  districts: readonly SdDistrict[],
+  districtUnits: ReadonlyMap<string, string>,
+): readonly SdSiteCandidate[] {
+  const out: SdSiteCandidate[] = [];
+  for (const district of districts) {
+    if (district.website === null || district.website_quote === null) continue;
+    out.push({
+      state: district.state,
+      unitKey: districtUnits.get(districtRef(district.source, district.district_id)) ?? null,
+      name: district.name,
+      site: district.website,
+      foundVia: district.source,
+      sourceUrl: district.source_url,
+      quote: district.website_quote,
+    });
+  }
+  return out;
+}
+
+/** The proof of a linked holder: its roster line, medium until a second source agrees (PIPE-confidence). */
+export function sdHolderProof(holder: SdHolderRow, checkedAt: string): FieldMetaRow {
+  return {
+    source_url: holder.source_url,
+    quote: holder.quote,
+    confidence: 'medium',
+    checked_at: checkedAt,
+  };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Loading through the fetcher
+
+async function newestFile(
+  ctx: RunContext,
+  dataset: string,
+  base: string,
+  file: string,
+): Promise<Readable> {
+  const got = await ensureNewestEdition(ctx, {
+    dataset,
+    file,
+    url: `${base}${file}`,
+    maxBytes: DATASET_MAX_BYTES,
+  });
+  if (got.kind === 'not_found') {
+    throw new DatasetUnavailableError(dataset, 'not_found');
+  }
+  return openDatasetFile(ctx, got.key);
+}
+
+/** The Texas roster: the Comptroller's three files, newest edition each, read once per call. */
+export async function loadSpdpidRoster(ctx: RunContext): Promise<SdRoster> {
+  const reports = await readSpdpidReports(
+    await newestFile(ctx, SPDPID_DATASET, SPDPID_BASE_URL, SPDPID_FILES.entity),
+  );
+  const counties = await readSpdpidCounties(
+    await newestFile(ctx, SPDPID_DATASET, SPDPID_BASE_URL, SPDPID_FILES.county),
+  );
+  const board = await readSpdpidBoard(
+    await newestFile(ctx, SPDPID_DATASET, SPDPID_BASE_URL, SPDPID_FILES.relatedParty),
+  );
+  return spdpidRoster({ reports, counties, board, readOn: ctx.today });
+}
+
+/** The Colorado special districts: the Department's list and county file, newest edition each. */
+export async function loadDolaDistricts(
+  ctx: RunContext,
+): Promise<{ readonly districts: readonly SdDistrict[]; readonly counts: Readonly<Counts> }> {
+  const governments = await readDolaGovernments(
+    await newestFile(ctx, DOLA_DATASET, DOLA_BASE_URL, DOLA_FILES.info),
+  );
+  const counties = await readDolaCounties(
+    await newestFile(ctx, DOLA_DATASET, DOLA_BASE_URL, DOLA_FILES.counties),
+  );
+  return dolaDistricts({ governments, counties });
+}

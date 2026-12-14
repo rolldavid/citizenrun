@@ -187,6 +187,8 @@ export const LOADER_COLUMNS: { readonly [T in LoaderTable]: readonly LoaderColum
     ['signatures_required', 'int'],
     ['where_to_file', 'text'],
     ['eligibility', 'jsonb'],
+    ['body_page_url', 'text'],
+    ['contact_url', 'text'],
     ['field_meta', 'jsonb'],
     ['changed_at', 'timestamptz'],
     ['retired_at', 'timestamptz'],

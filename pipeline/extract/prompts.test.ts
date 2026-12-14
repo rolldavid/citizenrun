@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
   EXTRACT_V1_INSTRUCTIONS,
-  EXTRACT_V2_INSTRUCTIONS,
+  EXTRACT_V3_INSTRUCTIONS,
   NATIVE_PDF_TOKENS_PER_PAGE,
   SECOND_PASS_V1_INSTRUCTIONS,
 } from '@citizenrun/ai';
@@ -123,7 +123,7 @@ function officeRef(slug: string): OfficeRefRow {
 
 async function stored(bucket: DataBucket, seed: string): Promise<QueueEntry> {
   return storedEntry(bucket, `Fixture page ${seed}. The council has 5 seats.`, {
-    fields: ['seats', 'holder_name', 'vacant_seats'],
+    fields: ['seats', 'holder_name', 'vacant_seats', 'holder_seat', 'holder_term_end'],
   });
 }
 
@@ -159,19 +159,27 @@ describe('the prompt version', () => {
       versions.push(await promptVersionForEntry(bucket, entry));
     }
     expect(versions).toEqual([
-      'extract-v2',
-      'extract-v2',
+      'extract-v3',
+      'extract-v3',
       'extract-v1',
       'extract-v1',
-      'extract-v2',
+      'extract-v3',
       'extract-v1',
     ]);
-    const asNotice = (await requestForEntry(bucket, notice)).request;
-    expect(asNotice.system).toBe(EXTRACT_V2_INSTRUCTIONS);
-    expect(schemaKeys(asNotice)).toEqual(['o1.seats', 'o1.holder_name', 'o1.vacant_seats']);
-    const asSite = (await requestForEntry(bucket, site)).request;
-    expect(asSite.system).toBe(EXTRACT_V1_INSTRUCTIONS);
-    expect(schemaKeys(asSite)).toEqual(['o1.seats', 'o1.holder_name']);
+    const asNotice = await requestForEntry(bucket, notice);
+    expect(asNotice.promptVersion).toBe('extract-v3');
+    expect(asNotice.request.system).toBe(EXTRACT_V3_INSTRUCTIONS);
+    expect(schemaKeys(asNotice.request)).toEqual([
+      'o1.seats',
+      'o1.holder_name',
+      'o1.vacant_seats',
+      'o1.holder_seat',
+      'o1.holder_term_end',
+    ]);
+    const asSite = await requestForEntry(bucket, site);
+    expect(asSite.promptVersion).toBe('extract-v1');
+    expect(asSite.request.system).toBe(EXTRACT_V1_INSTRUCTIONS);
+    expect(schemaKeys(asSite.request)).toEqual(['o1.seats', 'o1.holder_name']);
     // Another state's entry for the same text reads its own state's units.
     expect(await promptVersionForEntry(bucket, { ...notice, state: 'YY' })).toBe('extract-v1');
   });
@@ -193,7 +201,7 @@ describe('the prompt version', () => {
     await writeUnits(fixtureContext(bucket, { runId: 'crawl-2' }), [
       unit(entry.text_sha256, 'notice'),
     ]);
-    expect(await promptVersionForEntry(bucket, entry)).toBe('extract-v2');
+    expect(await promptVersionForEntry(bucket, entry)).toBe('extract-v3');
   });
 
   it('a scripted vacant_seats finding reaches the facts file', async () => {
@@ -227,7 +235,7 @@ describe('the prompt version', () => {
       purpose: 'extract',
     });
     expect(submitted.exitCode).toBe(0);
-    expect(ai.requests.map((r) => r.request.system)).toEqual([EXTRACT_V2_INSTRUCTIONS]);
+    expect(ai.requests.map((r) => r.request.system)).toEqual([EXTRACT_V3_INSTRUCTIONS]);
 
     ai.endAllBatches();
     const collectedAt = '2026-11-20T18:00:00.000Z';

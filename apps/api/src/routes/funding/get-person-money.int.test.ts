@@ -537,6 +537,7 @@ describe('GET /v1/people/:id/money', () => {
       stateSummary: null,
       asFiled: false,
       stateSiteUrl: null,
+      lobbying: [],
       footer: { template: 'money.limits', values: {} },
       itemUrl: `/c/${person.slug}/funding`,
     });

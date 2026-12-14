@@ -11,6 +11,7 @@ import {
   MEDSL_PARTY_DETAILED,
   MedslFormatError,
   MedslHeaderError,
+  medslDate,
   medslStage,
   missingMedslColumns,
 } from './medsl.ts';
@@ -160,9 +161,9 @@ function toLocalRow(
   if (votes === null) {
     return { skip: 'bad_votes' };
   }
-  const date = field('date').trim();
   const yearText = field('year').trim();
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{4}$/.test(yearText)) {
+  const date = medslDate(field('date'), yearText);
+  if (date === null) {
     return { skip: 'bad_date' };
   }
   const seats = wholeNumber(field('magnitude'));

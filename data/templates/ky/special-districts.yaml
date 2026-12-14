@@ -1,0 +1,360 @@
+schema_version: 1
+state: 'KY'
+special_districts:
+  # Fire protection and volunteer fire department districts (KRS chapter 75): four trustees elected
+  # by the district's firefighters and property owners at a meeting the district holds, three
+  # appointed by the county judge/executive. No trustee is chosen by the registered voters
+  # (a landowner-voter kind).
+  - key: 'fire-protection-district'
+    enabling_statute:
+      value: 'KRS 75.010 to 75.080 (fire protection and volunteer fire department districts; the trustees in 75.031)'
+      source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=45339'
+      quote: 'A fire protection district or a volunteer fire department district may be created in accordance with the procedures of KRS 65.182.'
+      citation: 'KRS 75.010(1)'
+    elected:
+      value: false
+      source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=56837'
+      quote: 'Two (2) members of the board of trustees shall be property owners who own real or personal property which is subject to the fire protection tax pursuant to KRS 75.040, who personally reside in the district, and who are not active firefighters and shall be elected by the property owners of the district.'
+      citation: 'KRS 75.031(1)(a)3.'
+    classifier:
+      function_names:
+        - '24 - LOCAL FIRE PROTECTION'
+      name_patterns: []
+    offices: []
+  # Water districts (KRS chapter 74): commissioners appointed by the county judge/executive.
+  - key: 'water-district'
+    enabling_statute:
+      value: 'KRS 74.010 to 74.415 (water districts; the commissioners in 74.020)'
+      source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=24358'
+      quote: 'Subject to the provisions of KRS 74.012 a fiscal court may create a water district in accordance with the procedures of KRS 65.810.'
+      citation: 'KRS 74.010'
+    elected:
+      value: false
+      source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=50717'
+      quote: 'Members of the board shall be residents of the district, or of any incorporated or unincorporated area served by the district in the county in which the district was originally established, who shall be appointed by the county judge/executive with the approval of the fiscal court.'
+      citation: 'KRS 74.020(1)(a)'
+    classifier:
+      function_names:
+        - '91 - WATER SUPPLY UTILITY'
+        - '96 - FIRE PROTECTION AND WATER SUPPLY'
+        - '98 - SEWERAGE AND WATER SUPPLY'
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+      name_patterns:
+        - '\b(water|utility)\b.*\bdistrict\b'
+    offices: []
+  # Water commissions (KRS 74.420 to 74.520): one commissioner appointed by each proposing body.
+  - key: 'water-commission'
+    enabling_statute:
+      value: 'KRS 74.420 to 74.520 (water commissions; the membership in 74.450)'
+      source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=24423'
+      quote: 'The commissioners shall constitute the commission, which shall be a public corporation and a public body corporate and politic with the powers and duties specified in KRS 74.420 to 74.520.'
+      citation: 'KRS 74.450(2)'
+    elected:
+      value: false
+      source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=24423'
+      quote: 'After the county judge/executive has made an order creating a water commission, the presiding officer of each of the cities, water associations, or water districts which proposed the creation of the commission with the approval of its governing body, and each federal agency which joined in a proposal shall appoint one (1) commissioner.'
+      citation: 'KRS 74.450(1)'
+    classifier:
+      function_names:
+        - '91 - WATER SUPPLY UTILITY'
+      name_patterns:
+        - '\bwater commission$'
+    offices: []
+  # Hospital districts (KRS 216.310 to 216.360): the district board appointed by the county
+  # judge/executive.
+  - key: 'hospital-district'
+    enabling_statute:
+      value: 'KRS 216.310 to 216.360 (hospital districts; the district board in 216.323)'
+      source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=9011'
+      quote: 'A hospital district may be created in accordance with the procedures of KRS 65.182 and 216.320.'
+      citation: 'KRS 216.317(1)'
+    elected:
+      value: false
+      source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=9015'
+      quote: 'Where there is only one (1) participating county in the district, the county judge/executive, with the approval of the fiscal court of the participating county shall appoint five (5) members of the district board.'
+      citation: 'KRS 216.323(1)'
+    classifier:
+      function_names:
+        - '40 - HOSPITALS'
+      name_patterns:
+        - '\bhospital (taxing )?district$'
+    offices: []
+  # Soil and water conservation districts (KRS chapter 262): seven supervisors elected at the
+  # regular election in November, nominated by petition filed with the county clerk.
+  - key: 'soil-and-water-conservation-district'
+    enabling_statute:
+      value: 'KRS chapter 262 (soil and water conservation districts; the board of supervisors in 262.200 to 262.240)'
+      source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=12729'
+      quote: 'A district shall constitute a governmental subdivision of the state and public body corporate and politic, exercising public power.'
+      citation: 'KRS 262.200(1)'
+    elected:
+      value: true
+      source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=54498'
+      quote: 'Supervisors shall be elected for four (4) years as their terms expire.'
+      citation: 'KRS 262.240(1)'
+    classifier:
+      function_names:
+        - '88 - SOIL AND WATER CONSERVATION'
+        - '59 - OTHER NATURAL RESOURCES'
+      name_patterns:
+        - '\bconservation\b'
+    offices:
+      - key: 'conservation-district-supervisors'
+        office_type: 'soil-water-conservation-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Supervisors'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=12729'
+            quote: 'The governing body of the district shall consist of a board of seven (7) supervisors.'
+            citation: 'KRS 262.200(2)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=12729'
+          quote: 'The governing body of the district shall consist of a board of seven (7) supervisors.'
+          citation: 'KRS 262.200(2)'
+        # Elections every two years, four supervisors one time and three the next: four in 2020
+        # and 2024, three in 2022 (the Division of Conservation's supervisor-election trainings of
+        # May 2020, May 2022 and February 2024, on eec.ky.gov).
+        stagger:
+          - group: 'A'
+            seats: 4
+            every: 4
+            first: 2024
+          - group: 'B'
+            seats: 3
+            every: 4
+            first: 2022
+        term_years:
+          value: 4
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=54498'
+          quote: 'Supervisors shall be elected for four (4) years as their terms expire.'
+          citation: 'KRS 262.240(1)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: 1, nth_weekday: null, year_offset: 1 }
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=54498'
+          quote: "A supervisor's term begins on January 1 following his or her election."
+          citation: 'KRS 262.240(1)'
+        retention: null
+        schedule: 'ky_district_swcd'
+        track_set: 'ky_district_swcd'
+        # No section read says whether the supervisors' ballot is partisan: not known yet.
+        partisan: null
+        powers: []
+        # 262.240(3) allows a per diem and expenses and fixes no amount: not known yet.
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '18'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=54498'
+            quote: 'A supervisor shall be at least eighteen (18) years of age, a resident of the county or district in which he or she serves as a supervisor, and upon moving from the county or district, the supervisor shall be ineligible to serve as a supervisor and his or her office shall be vacant.'
+            citation: 'KRS 262.240(4)'
+          - kind: 'residency'
+            value: 'resident of the county or district served'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=54498'
+            quote: 'A supervisor shall be at least eighteen (18) years of age, a resident of the county or district in which he or she serves as a supervisor, and upon moving from the county or district, the supervisor shall be ineligible to serve as a supervisor and his or her office shall be vacant.'
+            citation: 'KRS 262.240(4)'
+          - kind: 'other'
+            value: 'holds no other city, county or state elective office'
+            source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=12729'
+            quote: 'The supervisors shall hold no other city, county, or state elective office.'
+            citation: 'KRS 262.200(2)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  # Public library districts (KRS 173.450 to 173.650 and 173.710 to 173.800): trustees appointed by
+  # the county judge/executive.
+  - key: 'public-library-district'
+    enabling_statute:
+      value: 'KRS 173.450 to 173.650 and 173.710 to 173.800 (public library districts; the boards in 173.480 and 173.725)'
+      source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=4948'
+      quote: '"District" means "public library district"'
+      citation: 'KRS 173.450(1)'
+    elected:
+      value: false
+      source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=53351'
+      quote: 'Where the district consists of one (1) county, the county judge/executive shall appoint five (5) persons from that county as members.'
+      citation: 'KRS 173.480(2)'
+    classifier:
+      function_names:
+        - '52 - LIBRARIES'
+      name_patterns: []
+    offices: []
+  # Emergency ambulance service districts (KRS 108.080 to 108.180): directors appointed by the
+  # county judge/executive and the city legislative bodies.
+  - key: 'ambulance-service-district'
+    enabling_statute:
+      value: 'KRS 108.080 to 108.180 (emergency ambulance service districts; the board in 108.110)'
+      source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=27220'
+      quote: 'Upon the creation of a district by a fiscal court or city legislative body as provided in KRS 65.182, the district shall be so established and shall constitute and be a taxing district within the meaning of Section 157 of the Constitution of Kentucky.'
+      citation: 'KRS 108.100(3)'
+    elected:
+      value: false
+      source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=43795'
+      quote: 'The affairs of the district shall be controlled and managed by a board of directors appointed by the county judge/executive with the approval of the fiscal court and city legislative bodies in the following manner:'
+      citation: 'KRS 108.110(1)'
+    classifier:
+      function_names:
+        - '32 - HEALTH'
+      name_patterns:
+        - '\bambulance\b'
+    offices: []
+  # Housing authorities (KRS chapter 80): members appointed by the county's governing body or, for
+  # a city's authority, by the mayor.
+  - key: 'housing-authority'
+    enabling_statute:
+      value: 'KRS chapter 80 (city, county and regional housing authorities)'
+      source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=47647'
+      quote: 'Appointees to a city housing authority shall be originally appointed for terms of four (4) years.'
+      citation: 'KRS 80.040(1)(a)'
+    elected:
+      value: false
+      source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=24857'
+      quote: 'If a housing authority is created for a county, the governing body of that county shall appoint five (5) persons as members of the housing authority.'
+      citation: 'KRS 80.420'
+    classifier:
+      function_names:
+        - '50 - HOUSING AND COMMUNITY DEVELOPMENT'
+      name_patterns:
+        - '\bhousing auth'
+    offices: []
+  # Riverport authorities (KRS 65.510 to 65.650): members appointed by the mayor or the county
+  # judge/executive.
+  - key: 'riverport-authority'
+    enabling_statute:
+      value: 'KRS 65.510 to 65.650 (riverport authorities; the members in 65.540)'
+      source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=23426'
+      quote: 'If the authority is established by a county, such members shall be appointed by the county judge/executive with the approval of the fiscal court;'
+      citation: 'KRS 65.540(1)(b)'
+    elected:
+      value: false
+      source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=23426'
+      quote: 'If the authority is established by a city, such members shall be appointed by the mayor of the city;'
+      citation: 'KRS 65.540(1)(a)'
+    classifier:
+      function_names:
+        - '87 - SEA AND INLAND PORT FACILITIES'
+        - '99 - OTHER MULTI-FUNCTION DISTRICTS'
+        - '41 - INDUSTRIAL DEVELOPMENT'
+      name_patterns:
+        - '\briverport\b'
+    offices: []
+  # Waste management districts (KRS 109.115): directors appointed as the fiscal court determines.
+  - key: 'waste-management-district'
+    enabling_statute:
+      value: 'KRS 109.115 (waste management districts)'
+      source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=45582'
+      quote: 'A single county, or two (2) or more counties may create a waste management district in accordance with the procedures of KRS 65.182.'
+      citation: 'KRS 109.115(1)'
+    elected:
+      value: false
+      source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=45582'
+      quote: 'Appointment of members by the county judge/executive and confirmed by the respective fiscal court.'
+      citation: 'KRS 109.115(3)(b)'
+    classifier:
+      function_names:
+        - '81 - SOLID WASTE MANAGEMENT'
+      name_patterns:
+        - '\bsolid waste\b'
+    offices: []
+  # Mass transit authorities (KRS chapter 96A): board members appointed by the participating
+  # public bodies.
+  - key: 'transit-authority'
+    enabling_statute:
+      value: 'KRS chapter 96A (mass transit authorities; the managing board in 96A.040)'
+      source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=26325'
+      quote: 'The business, activities, and affairs of a transit authority shall be managed, controlled, and conducted by a board consisting of members appointed as follows:'
+      citation: 'KRS 96A.040(1)'
+    elected:
+      value: false
+      source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=26325'
+      quote: 'If the authority is established by one (1) city alone, or by a county alone, the members shall be eight (8) in number and shall be appointed by the appointing authority of such city or county;'
+      citation: 'KRS 96A.040(1)(a)'
+    classifier:
+      function_names:
+        - '94 - PUBLIC MASS TRANSIT UTILITY'
+      name_patterns: []
+    offices: []
+  # Public road districts (KRS chapter 184): three directors appointed by the county
+  # judge/executive.
+  - key: 'road-district'
+    enabling_statute:
+      value: 'KRS chapter 184 (public road districts; the board of directors in 184.060)'
+      source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=5886'
+      quote: 'In the event that a road district is created pursuant to KRS 65.810 and 184.020, the county judge/executive shall appoint, with the approval of the fiscal court, three (3) persons as members of the road district board of directors, whose duty it shall be to control and manage the affairs of the district.'
+      citation: 'KRS 184.060(1)'
+    elected:
+      value: false
+      source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=5886'
+      quote: 'In the event that a road district is created pursuant to KRS 65.810 and 184.020, the county judge/executive shall appoint, with the approval of the fiscal court, three (3) persons as members of the road district board of directors, whose duty it shall be to control and manage the affairs of the district.'
+      citation: 'KRS 184.060(1)'
+    classifier:
+      function_names:
+        - '44 - HIGHWAYS'
+      name_patterns:
+        - '\broad (taxing )?district$'
+    offices: []
+  # Levee districts (KRS chapter 266): commissioners appointed by the county judge/executive.
+  - key: 'levee-district'
+    enabling_statute:
+      value: 'KRS chapter 266 (levee districts; the board of levee commissioners in 266.100)'
+      source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=12852'
+      quote: 'The board of levee commissioners is a body politic, with the status of a corporation, and in its corporate name may do everything authorized by law with reference to public levees.'
+      citation: 'KRS 266.100(4)'
+    elected:
+      value: false
+      source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=12852'
+      quote: 'The county judge/executive shall, upon the creation of a levee district as provided in KRS 65.182 and 266.010 and every four (4) years thereafter, appoint five (5) resident landowners of the vicinity of the levee to be known as the board of levee commissioners.'
+      citation: 'KRS 266.100(1)'
+    classifier:
+      function_names:
+        - '63 - FLOOD CONTROL'
+      name_patterns:
+        - '\blevee district$'
+    offices: []
+  # County boards of drainage commissioners (KRS chapter 267): each drainage district's director is
+  # elected by its taxpayers at a meeting the county judge/executive calls (a landowner-voter
+  # kind).
+  - key: 'board-of-drainage-commissioners'
+    enabling_statute:
+      value: 'KRS chapter 267 (the Drainage and Reclamation Act of 1912; drainage directors in 267.090)'
+      source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=12873'
+      quote: 'At this election the taxpayers of each district shall elect a director to represent the district on the board of drainage commissioners.'
+      citation: 'KRS 267.090(1)'
+    elected:
+      value: false
+      source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=12873'
+      quote: 'At this election the taxpayers of each district shall elect a director to represent the district on the board of drainage commissioners.'
+      citation: 'KRS 267.090(1)'
+    classifier:
+      function_names:
+        - '51 - DRAINAGE'
+      name_patterns: []
+    offices: []
+  # The metropolitan sewer district of a county containing a consolidated local government (KRS
+  # chapter 76): every member appointed by the mayor.
+  - key: 'metropolitan-sewer-district'
+    enabling_statute:
+      value: 'KRS chapter 76 (city-county metropolitan sewer districts; the board in 76.030)'
+      source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=24475'
+      quote: 'Upon the establishment of a consolidated local government in a county where a city of the first class and a county containing that city have had in effect a cooperative compact pursuant to KRS 79.310 to 79.330, all members of the board shall be appointed by the mayor of the consolidated local government pursuant to the provisions of KRS 67C.139 for a term of three (3) years.'
+      citation: 'KRS 76.030(7)'
+    elected:
+      value: false
+      source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=24475'
+      quote: 'Upon the establishment of a consolidated local government in a county where a city of the first class and a county containing that city have had in effect a cooperative compact pursuant to KRS 79.310 to 79.330, all members of the board shall be appointed by the mayor of the consolidated local government pursuant to the provisions of KRS 67C.139 for a term of three (3) years.'
+      citation: 'KRS 76.030(7)'
+    classifier:
+      function_names:
+        - '80 - SEWERAGE'
+      name_patterns:
+        - '\bmetro sewer district$'
+    offices: []

@@ -8,8 +8,10 @@ import {
   BPersonSchema,
   looksPersonal,
   nameKey,
+  nameKeyReadings,
   parseName,
   personSlug,
+  sourceKeyName,
 } from '@citizenrun/shared';
 import type { BOfficeholder, BPerson, BPersonAlias } from '@citizenrun/shared';
 import type { HolderRow } from '../../extract/stage6-files.ts';
@@ -51,6 +53,10 @@ export const ROSTER_COUNTS = [
 ] as const;
 
 type Found = {
+  /** The name part of the person's source key (frozen, D-1016). */
+  readonly idKey: string;
+  /** The name keys the name can be read as (a two-part surname with or without its hyphen). */
+  readonly readings: readonly string[];
   readonly name: string;
   readonly first: string | null;
   readonly middle: string | null;
@@ -66,8 +72,8 @@ function collapse(value: string): string {
   return value.trim().replace(/\s+/g, ' ');
 }
 
-function rosterPerson(slug: string, key: string, found: Found): BPerson {
-  const sourceKey = `roster:${slug}:${key}`;
+function rosterPerson(slug: string, found: Found): BPerson {
+  const sourceKey = `roster:${slug}:${found.idKey}`;
   return BPersonSchema.parse({
     source_key: sourceKey,
     slug: personSlug(found.name, sourceKey),
@@ -172,13 +178,16 @@ export function rosterHolders(input: RosterInput): {
     }
     const parts = parseName(name, 'auto');
     const key = nameKey(parts.first, parts.last);
-    if (key === null) {
+    const idKey = sourceKeyName(parts.first, parts.last);
+    if (key === null || idKey === null) {
       bump('holder_unnamed');
       continue;
     }
     const roster = rosters.get(row.office_key) ?? new Map<string, Found>();
     if (!roster.has(key)) {
       roster.set(key, {
+        idKey,
+        readings: nameKeyReadings(parts),
         name,
         first: parts.first,
         middle: parts.middle,
@@ -196,8 +205,8 @@ export function rosterHolders(input: RosterInput): {
   const people = new Map<string, BPerson>();
   const officeholders = new Map<string, BOfficeholder>();
   const aliases = new Map<string, BPersonAlias>();
-  const add = (ref: OfficeRefRow, key: string, found: Found, local: boolean): boolean => {
-    const person = rosterPerson(ref.slug, key, found);
+  const add = (ref: OfficeRefRow, found: Found, local: boolean): boolean => {
+    const person = rosterPerson(ref.slug, found);
     const personAliases = aliasesOf(person);
     if (holdsPersonalText(person, personAliases)) {
       bump('holder_personal');
@@ -232,11 +241,12 @@ export function rosterHolders(input: RosterInput): {
       const existing = input.statewideHolders.get(slug) ?? [];
       if (existing.length > 0) {
         const keys = new Set(existing.map((holder) => holder.nameKey));
+        const read = new Set(names.flatMap(([, found]) => found.readings));
         for (const holder of existing) {
-          if (holder.nameKey !== null && roster.has(holder.nameKey)) bump('roster_confirmed');
+          if (holder.nameKey !== null && read.has(holder.nameKey)) bump('roster_confirmed');
         }
-        for (const [key] of names) {
-          if (!keys.has(key)) bump('roster_mismatch');
+        for (const [, found] of names) {
+          if (!found.readings.some((key) => keys.has(key))) bump('roster_mismatch');
         }
         continue;
       }
@@ -244,8 +254,8 @@ export function rosterHolders(input: RosterInput): {
         bump('roster_ambiguous');
         continue;
       }
-      for (const [key, found] of names) {
-        if (add(ref, key, found, false)) bump('roster_statewide');
+      for (const [, found] of names) {
+        if (add(ref, found, false)) bump('roster_statewide');
       }
       continue;
     }
@@ -253,8 +263,8 @@ export function rosterHolders(input: RosterInput): {
       bump('roster_ambiguous');
       continue;
     }
-    for (const [key, found] of names) {
-      if (add(ref, key, found, true)) bump('roster_local');
+    for (const [, found] of names) {
+      if (add(ref, found, true)) bump('roster_local');
     }
   }
 

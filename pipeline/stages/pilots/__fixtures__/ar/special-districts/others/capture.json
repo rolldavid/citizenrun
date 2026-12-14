@@ -1,0 +1,25 @@
+{
+  "state": "AR",
+  "counties": [
+    "05047",
+    "05069",
+    "05119"
+  ],
+  "captured_at": "2026-12-14T08:26:29.717Z",
+  "stage1_finished_at": "2026-12-14T04:59:04.239Z",
+  "stage2_finished_at": "2026-12-04T11:37:44.149Z",
+  "census_gus_edition": "2026",
+  "rows": {
+    "jurisdictions": 4,
+    "districts": 7,
+    "district_fallbacks": 3,
+    "geometry": 7,
+    "listing": 3,
+    "known_refs": 0
+  },
+  "transformations": [
+    "Kept only 3 special districts of the counties 05047, 05069, 05119 (the two blocks the main folder lacks, and an unclassified fire protection district) and the state jurisdiction and district.",
+    "Replaced lookup_wkb by display_wkb on every geometry row that has both.",
+    "Kept no stage 2 office ref: the special districts have none."
+  ]
+}

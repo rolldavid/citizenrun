@@ -600,6 +600,10 @@ const FAMILY_VERSIONS = new Map([
   [AID[1], '2026.1'],
   [CLIMATE[1], '2026.3'],
 ]);
+const FAMILY_COUNTRIES = new Map<string, string | null>([
+  [AID[1], AID[2]],
+  [CLIMATE[1], CLIMATE[2]],
+]);
 const CHECKED_AT = FIXTURE_NOW.toISOString();
 
 function laFile(
@@ -659,6 +663,7 @@ function assemble(
     passA,
     passB,
     familyVersions: FAMILY_VERSIONS,
+    familyCountries: FAMILY_COUNTRIES,
     model: 'claude-haiku-5-5',
     checkedAt: CHECKED_AT,
   });
@@ -874,6 +879,33 @@ describe('assembleLabels', () => {
       ['climate.emissions-limits', QUOTE_OFFSET, null, 'mixed', 'DIVISION A—Fixture'],
     ]);
     expect(rows[1]?.rubric_version).toBe('2026.3');
+  });
+
+  it("a label whose country is not its family's gives no row", () => {
+    const rows = assemble(
+      [
+        laFile([
+          [AID[0], AID[1], null, 'reverses', QUOTE_DIRECTION],
+          [CLIMATE[0], CLIMATE[1], 'IL', 'unclear', QUOTE_OFFSET],
+        ]),
+      ],
+      [lbFile([[AID[0], AID[1], null, 'reverses', 'clean', QUOTE_DIRECTION]])],
+    );
+    expect(rows).toEqual([]);
+  });
+
+  it("a later unit's label with the family's country gives the family", () => {
+    const rows = assemble(
+      [
+        laFile([[AID[0], AID[1], 'IR', 'reverses', QUOTE_DIRECTION]]),
+        laFile([[...AID, 'unclear', QUOTE_OFFSET]]),
+      ],
+      [null, null],
+      { units: 2, codeHalf: { mixed: false, quote: 'DIVISION A—Fixture' } },
+    );
+    expect(rows.map((r) => [r.family_id, r.country, r.quote, r.yes_means])).toEqual([
+      ['defund-israel.military-aid-israel', 'IL', QUOTE_OFFSET, null],
+    ]);
   });
 
   it('quote over 600 characters dropped', () => {

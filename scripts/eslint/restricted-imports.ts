@@ -105,6 +105,7 @@ const RECORDS_SERVER_FILES = [
   'packages/db/src/schema/disputes.ts',
   'packages/db/src/schema/records.ts',
   'packages/db/src/schema/records-executive.ts',
+  'packages/db/src/schema/records-service.ts',
   'packages/db/src/bundle/load-money*.ts',
   'packages/db/src/bundle/money-gates*.ts',
   'packages/db/src/bundle/load-records*.ts',

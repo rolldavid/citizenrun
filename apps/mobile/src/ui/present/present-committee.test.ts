@@ -155,6 +155,7 @@ function detail(over: Partial<CommitteeDetail> = {}): CommitteeDetail {
     ],
     filers: [FILER],
     registrant: null,
+    stateLobbying: [],
     links: [
       {
         label: line('money.link_committee', { committee: NAME }),

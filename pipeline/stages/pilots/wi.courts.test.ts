@@ -1,0 +1,324 @@
+// Wisconsin's courts fragment (data/templates/wi/courts.yaml) checked alone and expanded in process
+// over the captured rows of Clark County (55019), Milwaukee County (55079), Pepin County (55091) and
+// St. Croix County (55109) with the state's own row, with the family's rules part (D-950, D-951).
+// Every expected value below is written by hand from the fragment, the Wisconsin Constitution's
+// article VII, Wis. Stat. 752.03, 752.04, 752.11, 753.01 and 753.06, and the part.
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { composeStateRules, federalHolidays } from '@citizenrun/rules';
+import type { StateRules } from '@citizenrun/rules';
+import { WI_COURT_SPRING, wiCourtsPart } from '@citizenrun/rules/states/wi/courts';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { FAMILY_OFFICE_TYPES } from '../../templates/families.ts';
+import { checkFragment } from '../../templates/fragments.ts';
+import type { StateTemplate } from '../../templates/schema.ts';
+import { fragmentTemplateForTest } from '../../templates/testing.ts';
+import type { FragmentTemplate } from '../../templates/testing.ts';
+import { validateTemplateText } from '../../templates/validate.ts';
+import { loadReferenceIds } from '../shared/reference.ts';
+import { repoRoot } from '../shared/repo.ts';
+import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
+import type { PilotRun } from './harness.ts';
+
+const TODAY = '2026-12-14';
+const NOW = new Date('2026-12-14T12:00:00.000Z');
+const FRAGMENT = join(repoRoot(), 'data', 'templates', 'wi', 'courts.yaml');
+const FIXTURE = join(repoRoot(), 'pipeline', 'stages', 'pilots', '__fixtures__', 'wi', 'courts');
+
+const STATE_KEY = 'state:WI';
+const MILWAUKEE_COUNTY = 'census:136508';
+const CLARK_COUNTY = 'census:177054';
+const ST_CROIX_COUNTY = 'census:191830';
+const PEPIN_COUNTY = 'census:211251';
+const COURT_TYPES: ReadonlySet<string> = new Set(FAMILY_OFFICE_TYPES.courts);
+
+/** The part alone with the federal holiday list, as the family's rules test runs it. */
+const PART_RULES: StateRules = composeStateRules({
+  state: 'WI',
+  holidays: (year) => ({ state: 'WI', year, holidays: federalHolidays(year) }),
+  parts: [wiCourtsPart],
+});
+
+/**
+ * The part with the ids of the sections fragmentTemplateForTest stubs from the fixture template,
+ * which give no contest and no track, so the stubbed sections validate; every id of the fragment
+ * itself is answered by the part.
+ */
+function withStubIds(rules: StateRules, template: StateTemplate): StateRules {
+  const own = new Set([...rules.schedules, ...rules.trackSets]);
+  const named = [
+    ...template.statewide,
+    ...template.legislature,
+    ...template.government_types.flatMap((t) => t.offices),
+    ...template.special_districts.flatMap((b) => b.offices),
+    ...template.party_committee.offices,
+    template.federal.us_house,
+    template.federal.us_senate,
+  ];
+  const stubSchedules = new Set(named.map((e) => e.schedule).filter((id) => !own.has(id)));
+  const stubTrackSets = new Set(named.map((e) => e.track_set).filter((id) => !own.has(id)));
+  return {
+    ...rules,
+    schedules: [...rules.schedules, ...stubSchedules],
+    trackSets: [...rules.trackSets, ...stubTrackSets],
+    contests: (input) => (stubSchedules.has(input.office.schedule) ? [] : rules.contests(input)),
+    filingTracks: (input) =>
+      stubTrackSets.has(input.office.trackSet) ? [] : rules.filingTracks(input),
+    certificationDate: (input) =>
+      stubSchedules.has(input.office.schedule) ? null : rules.certificationDate(input),
+  };
+}
+
+let dir: string;
+let fragment: FragmentTemplate;
+let rules: StateRules;
+let run: PilotRun;
+
+beforeAll(async () => {
+  fragment = await fragmentTemplateForTest(FRAGMENT);
+  dir = await mkdtemp(join(tmpdir(), 'wi-courts-'));
+  const templatePath = join(dir, 'wi.yaml');
+  await writeFile(templatePath, fragment.text);
+  rules = withStubIds(PART_RULES, fragment.template);
+  run = await runPilotExpansion({
+    templatePath,
+    rules,
+    units: await loadPilotUnits(FIXTURE),
+    today: TODAY,
+    now: NOW,
+  });
+}, 60_000);
+
+afterAll(async () => {
+  await rm(dir, { recursive: true, force: true });
+});
+
+function courtOffices(jurisdictionKey: string) {
+  return officesOf(run, jurisdictionKey).filter((o) => COURT_TYPES.has(o.office_type_id));
+}
+
+function rows(jurisdictionKey: string) {
+  return courtOffices(jurisdictionKey)
+    .map(
+      (o) =>
+        [o.title, o.office_type_id, o.seats, o.term_years, o.partisan, o.district_key] as const,
+    )
+    .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+}
+
+describe('Wisconsin courts fragment', () => {
+  it('the fragment checks alone', async () => {
+    const text = await readFile(FRAGMENT, 'utf8');
+    const reference = await loadReferenceIds(repoRoot());
+    expect(checkFragment(text, 'courts', reference, { state: 'WI' })).toEqual({ ok: true });
+    const validated = validateTemplateText(fragment.text, {
+      state: 'WI',
+      officeTypeIds: reference.officeTypeIds,
+      powerIds: reference.powerIds,
+      rules,
+      isFixture: false,
+    });
+    expect(validated.ok ? [] : validated.errors).toEqual([]);
+    // Every entry of the fragment is a court on the part's schedule and track set.
+    expect(fragment.template.government_types.flatMap((t) => t.offices)).not.toContainEqual(
+      expect.objectContaining({ office_type: 'trial-judge' }),
+    );
+    const courts = fragment.template.statewide.filter((e) => COURT_TYPES.has(e.office_type));
+    // One supreme court, four appeals districts and 69 circuits.
+    expect(courts).toHaveLength(74);
+    for (const entry of courts) {
+      expect(entry.schedule, entry.key).toBe(WI_COURT_SPRING);
+      expect(wiCourtsPart.trackSets, entry.key).toContain(entry.track_set);
+      expect(entry.retention, entry.key).toBeNull();
+    }
+    // And each id of the part is named by an entry of the fragment.
+    for (const id of wiCourtsPart.schedules) {
+      expect(
+        courts.some((e) => e.schedule === id),
+        id,
+      ).toBe(true);
+    }
+    for (const id of wiCourtsPart.trackSets) {
+      expect(
+        courts.some((e) => e.track_set === id),
+        id,
+      ).toBe(true);
+    }
+  });
+
+  it('the appeals districts divide every county once and hold the judges the statute gives', () => {
+    // 752.11(1): District I is Milwaukee; II has 12 counties, III 35 and IV 24. 752.03: 4, 4, 3
+    // and 5 judges.
+    const sets = fragment.template.county_sets.filter((s) => s.id.startsWith('court-appeals-'));
+    expect(sets.map((s) => [s.id, s.counties.length])).toEqual([
+      ['court-appeals-district-1', 1],
+      ['court-appeals-district-2', 12],
+      ['court-appeals-district-3', 35],
+      ['court-appeals-district-4', 24],
+    ]);
+    const all = sets.flatMap((s) => s.counties);
+    expect(all).toHaveLength(72);
+    expect(new Set(all).size).toBe(72);
+    expect(all.every((g) => /^55\d{3}$/.test(g))).toBe(true);
+    const districtOf = (geoid: string) => sets.find((s) => s.counties.includes(geoid))?.id;
+    expect(districtOf('55079')).toBe('court-appeals-district-1'); // Milwaukee
+    expect(districtOf('55133')).toBe('court-appeals-district-2'); // Waukesha
+    expect(districtOf('55109')).toBe('court-appeals-district-3'); // St. Croix
+    expect(districtOf('55091')).toBe('court-appeals-district-3'); // Pepin
+    expect(districtOf('55019')).toBe('court-appeals-district-4'); // Clark
+    const judges = fragment.template.statewide
+      .filter((e) => e.key.startsWith('court-of-appeals-judge-'))
+      .map((e) => [e.key, e.seats.count?.value, e.district?.county_union]);
+    expect(judges).toEqual([
+      ['court-of-appeals-judge-district-1', 4, 'court-appeals-district-1'],
+      ['court-of-appeals-judge-district-2', 4, 'court-appeals-district-2'],
+      ['court-of-appeals-judge-district-3', 3, 'court-appeals-district-3'],
+      ['court-of-appeals-judge-district-4', 5, 'court-appeals-district-4'],
+    ]);
+    expect(judges.reduce((sum, [, count]) => sum + Number(count), 0)).toBe(16);
+  });
+
+  it('the circuits divide every county once and hold the branches 753.06 gives', () => {
+    const sets = fragment.template.county_sets.filter((s) => s.id.startsWith('court-circuit-'));
+    expect(sets).toHaveLength(69);
+    const all = sets.flatMap((s) => s.counties);
+    expect(all).toHaveLength(72);
+    expect(new Set(all).size).toBe(72);
+    // The three two-county circuits.
+    expect(sets.filter((s) => s.counties.length === 2).map((s) => [s.id, s.counties])).toEqual([
+      ['court-circuit-buffalo-pepin', ['55011', '55091']],
+      ['court-circuit-florence-forest', ['55037', '55041']],
+      ['court-circuit-menominee-shawano', ['55078', '55115']],
+    ]);
+    const circuits = fragment.template.statewide.filter((e) => e.key.startsWith('circuit-judge-'));
+    expect(circuits).toHaveLength(69);
+    const branches = (key: string) => circuits.find((e) => e.key === key)?.seats.count?.value;
+    expect(branches('circuit-judge-milwaukee')).toBe(47);
+    expect(branches('circuit-judge-dane')).toBe(17);
+    expect(branches('circuit-judge-clark')).toBe(2);
+    expect(branches('circuit-judge-st-croix')).toBe(4);
+    expect(branches('circuit-judge-buffalo-pepin')).toBe(1);
+    expect(circuits.reduce((sum, e) => sum + Number(e.seats.count?.value), 0)).toBe(261);
+    for (const entry of circuits) {
+      expect(entry.district?.county_union, entry.key).toBe(
+        entry.key.replace('circuit-judge-', 'court-circuit-'),
+      );
+      expect(entry.wikidata_position, entry.key).toBeNull();
+    }
+  });
+
+  it('each saved unit expands to its offices', () => {
+    // The capture holds Clark, Milwaukee, Pepin and St. Croix, so the unions of appeals districts I,
+    // III and IV and of their four circuits are kept, each narrowed to its captured counties, and
+    // the others are removed with their entries.
+    expect(rows(STATE_KEY)).toEqual([
+      [
+        'Circuit Court Judge, Buffalo and Pepin Counties',
+        'trial-judge',
+        1,
+        6,
+        false,
+        'county_union:WI:court-circuit-buffalo-pepin',
+      ],
+      [
+        'Circuit Court Judge, Clark County',
+        'trial-judge',
+        2,
+        6,
+        false,
+        'county_union:WI:court-circuit-clark',
+      ],
+      [
+        'Circuit Court Judge, Milwaukee County',
+        'trial-judge',
+        47,
+        6,
+        false,
+        'county_union:WI:court-circuit-milwaukee',
+      ],
+      [
+        'Circuit Court Judge, St. Croix County',
+        'trial-judge',
+        4,
+        6,
+        false,
+        'county_union:WI:court-circuit-st-croix',
+      ],
+      [
+        'Judge of the Wisconsin Court of Appeals, District I',
+        'state-appellate-judge',
+        4,
+        6,
+        false,
+        'county_union:WI:court-appeals-district-1',
+      ],
+      [
+        'Judge of the Wisconsin Court of Appeals, District III',
+        'state-appellate-judge',
+        3,
+        6,
+        false,
+        'county_union:WI:court-appeals-district-3',
+      ],
+      [
+        'Judge of the Wisconsin Court of Appeals, District IV',
+        'state-appellate-judge',
+        5,
+        6,
+        false,
+        'county_union:WI:court-appeals-district-4',
+      ],
+      [
+        'Justice of the Wisconsin Supreme Court',
+        'state-appellate-judge',
+        7,
+        10,
+        false,
+        'tiger:state:55',
+      ],
+    ]);
+    // The family writes no county entry: the counties carry no court office.
+    for (const county of [CLARK_COUNTY, MILWAUKEE_COUNTY, PEPIN_COUNTY, ST_CROIX_COUNTY]) {
+      expect(rows(county), county).toEqual([]);
+    }
+  });
+
+  it('judges sit on their county unions', () => {
+    const unions = run.expand.districts
+      .filter((d) => d.source_key.startsWith('county_union:WI:'))
+      .map((d) => d.source_key)
+      .sort();
+    expect(unions).toEqual([
+      'county_union:WI:court-appeals-district-1',
+      'county_union:WI:court-appeals-district-3',
+      'county_union:WI:court-appeals-district-4',
+      'county_union:WI:court-circuit-buffalo-pepin',
+      'county_union:WI:court-circuit-clark',
+      'county_union:WI:court-circuit-milwaukee',
+      'county_union:WI:court-circuit-st-croix',
+    ]);
+    const geometryKeys = new Set(run.expand.geometry.map((g) => g.source_key));
+    for (const key of unions) {
+      expect(geometryKeys.has(key), key).toBe(true);
+    }
+  });
+
+  it('judgeships have no election year the sources give', () => {
+    // Ten- and six-year terms on a schedule of every spring with no stagger: only one justice, and
+    // one appeals judge per district, may be elected in a year (art. VII, sec. 4(1); 752.04), and a
+    // seat's year follows its last election or an appointment to a vacancy, so no contest is
+    // written (D-923).
+    const offices = courtOffices(STATE_KEY);
+    expect(offices).toHaveLength(8);
+    for (const office of offices) {
+      expect(electionsOf(run, office.slug), office.title).toEqual([]);
+    }
+  });
+
+  it('every court office is nonpartisan', () => {
+    for (const office of courtOffices(STATE_KEY)) {
+      expect(office.partisan, office.title).toBe(false);
+    }
+  });
+});

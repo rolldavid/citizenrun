@@ -124,6 +124,8 @@ function explicitParameters(
     ],
     // The record fixture's officeholder (disclosures_on stays off: the read answers 404).
     getPersonDocuments: [{ path: holder, query: {} }],
+    // The record fixture's officeholder: committee seats and attendance.
+    getPersonService: [{ path: holder, query: {} }],
     // The record fixture's officeholder, and the office A saved.
     listPersonExecutiveActions: [{ path: holder, query: {} }],
     listOfficeExecutiveActions: [{ path: { id: target.officeId }, query: {} }],

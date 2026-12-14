@@ -1,0 +1,13 @@
+{
+  "url": "https://com-courtlistener-storage.s3-us-west-2.amazonaws.com/bulk-data/courts-2026-09-30.csv.bz2",
+  "fetchedAt": "2026-12-14T15:01:55.000Z",
+  "sha256": "7de386039d6d0c17f51d5e60fd5d29fedcc45d359880373bf13ffa077bf2682e",
+  "contentType": "application/x-bzip2",
+  "originalSha256": "f33e4c12e5a1d73574f7ecaafa8676887321dccae3ea29cc91d6a5935508baf3",
+  "transformations": [
+    "decompressed",
+    "kept eleven rows of the original",
+    "re-quoted every non-empty value",
+    "compressed again with bzip2"
+  ]
+}

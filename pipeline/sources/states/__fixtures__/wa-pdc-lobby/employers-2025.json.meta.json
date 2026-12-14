@@ -1,0 +1,6 @@
+{
+  "url": "https://data.wa.gov/resource/biux-xiwe.json?$select=id,year,employer_nid,employer_name,compensation,expenditures,url&$where=year%20in%20(2025)&$order=compensation%20DESC&$limit=20&$offset=0",
+  "fetchedAt": "2026-12-14T05:08:49.107Z",
+  "sha256": "bbe99065300c385fe11e81e04a887ae4e1c0637f014eb5aef360efe92f2cb335",
+  "contentType": "application/json;charset=utf-8"
+}

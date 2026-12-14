@@ -70,6 +70,8 @@ export const offices = pgTable(
     signaturesRequired: integer('signatures_required'),
     whereToFile: text('where_to_file'),
     eligibility: jsonb('eligibility').$type<unknown[]>(),
+    bodyPageUrl: text('body_page_url'), // D-1017: the governing body's official page
+    contactUrl: text('contact_url'), // D-1017: the body's official contact page, never a person's
     scale: numeric('scale'),
     pivot: numeric('pivot'),
     termFactor: numeric('term_factor'),
@@ -157,6 +159,8 @@ export const offices = pgTable(
       sql`${table.meetingTimes} <@ array['daytime', 'evenings', 'weekends']::text[]`,
     ),
     check('offices_fits_day_job_check', sql`${table.fitsDayJob} in ('yes', 'likely', 'no')`),
+    check('offices_body_page_url_check', sql`${table.bodyPageUrl} like 'https://%'`),
+    check('offices_contact_url_check', sql`${table.contactUrl} like 'https://%'`),
     check('offices_ease_check', sql`${table.ease} between 0 and 100`),
     check(
       'offices_ease_confidence_check',

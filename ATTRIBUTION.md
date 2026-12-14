@@ -90,3 +90,10 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Washington State Public Disclosure Commission: https://data.wa.gov/
 - Washington State Public Disclosure Commission: https://data.wa.gov/
 - Washington State Public Disclosure Commission: https://data.wa.gov/
+- Washington State Public Disclosure Commission: https://data.wa.gov/
+- Washington State Public Disclosure Commission: https://data.wa.gov/
+- Washington State Public Disclosure Commission: https://data.wa.gov/
+- New York State Commission on Ethics and Lobbying in Government: https://data.ny.gov/
+- New York State Commission on Ethics and Lobbying in Government: https://data.ny.gov/
+- Texas Ethics Commission: https://prd.tecprd.ethicsefile.com/
+- California Secretary of State: https://campaignfinance.cdn.sos.ca.gov/

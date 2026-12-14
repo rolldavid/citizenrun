@@ -2,7 +2,13 @@
 // the office's next election closed. Absence proves nothing unless every list that covers the
 // office's level ended `full` (PIPE-filings) and the window has closed; a list's incumbency flag
 // (D-325) wins when both speak. Pure.
-import { SafeUrlSchema, nameKey, parseName } from '@citizenrun/shared';
+import {
+  SafeUrlSchema,
+  nameKey,
+  nameKeyReadings,
+  parseName,
+  sourceKeyName,
+} from '@citizenrun/shared';
 import type {
   BElection,
   BFiling,
@@ -57,27 +63,42 @@ function words(key: string | null): string[] {
   return key === null ? [] : key.split(' ');
 }
 
-/** The folded keys of a filing row's name: from its name parts, and from its whole name. */
+/**
+ * The folded keys of a filing row's name: from its name parts (a two-part surname read with or
+ * without its hyphen), and from its whole name. Its words hold each hyphenated name both split and
+ * joined, so `Ortiz-Lane` elsewhere stands for `ortiz`, `lane` and `ortizlane`.
+ */
 function rowKeys(row: BFiling): { full: Set<string>; words: Set<string> } {
   const parts = parseName(row.raw.name, 'auto');
-  const keys = [
-    nameKey(row.raw.first_name, row.raw.last_name),
-    nameKey(parts.first, parts.last),
+  const full = [nameKey(row.raw.first_name, row.raw.last_name), ...nameKeyReadings(parts)];
+  const all = [
+    ...full,
     nameKey(row.raw.name, null),
+    sourceKeyName(row.raw.first_name, row.raw.last_name),
+    sourceKeyName(row.raw.name, null),
   ];
   return {
-    full: new Set(keys.slice(0, 2).filter((key): key is string => key !== null)),
-    words: new Set(keys.flatMap(words)),
+    full: new Set(full.filter((key): key is string => key !== null)),
+    words: new Set(all.flatMap(words)),
   };
 }
 
-function holderKey(person: BPerson | undefined): string | null {
+/** The holder's name key, and the last words its family name is written with (split and joined). */
+function holderKey(
+  person: BPerson | undefined,
+): { readonly key: string; readonly last: readonly string[] } | null {
   if (person === undefined) return null;
-  if (person.first_name !== null || person.last_name !== null) {
-    return nameKey(person.first_name, person.last_name);
-  }
-  const parts = parseName(person.name, 'auto');
-  return nameKey(parts.first, parts.last);
+  const parts =
+    person.first_name !== null || person.last_name !== null
+      ? { first: person.first_name, last: person.last_name }
+      : parseName(person.name, 'auto');
+  const key = nameKey(parts.first, parts.last);
+  if (key === null) return null;
+  const last = [key, sourceKeyName(parts.first, parts.last)].flatMap((value) => {
+    const word = words(value).at(-1);
+    return word === undefined ? [] : [word];
+  });
+  return { key, last };
 }
 
 /** The office's elections on its next election day (today or later), by key. */
@@ -140,15 +161,19 @@ export function notRunning(input: NotRunningInput): { facts: DerivedFact[]; coun
       source.rows.some((row) => row.raw.election_date === day && row.office_hint === office.slug),
     );
     if (listing === undefined) continue;
-    const key = holderKey(input.people.get(holder.person_key));
-    if (key === null) continue;
+    const named = holderKey(input.people.get(holder.person_key));
+    if (named === null) continue;
     const officeRows = onDay.filter((row) => row.office_hint === office.slug);
     let value: boolean | null = null;
-    if (officeRows.some((row) => rowKeys(row).full.has(key))) {
+    if (officeRows.some((row) => rowKeys(row).full.has(named.key))) {
       value = false;
-    } else {
-      const last = words(key).at(-1);
-      if (last !== undefined && !onDay.some((row) => rowKeys(row).words.has(last))) value = true;
+    } else if (
+      !onDay.some((row) => {
+        const rowWords = rowKeys(row).words;
+        return named.last.some((word) => rowWords.has(word));
+      })
+    ) {
+      value = true;
     }
     if (value === null) {
       bump(counts, 'not_running_unknown');

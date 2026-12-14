@@ -17,6 +17,7 @@ export const SOURCE_IDS = ['civicclerk-votes'] as const;
  */
 export const CIVICCLERK_TENANTS: Readonly<Record<string, string>> = Object.freeze({
   'civicclerk-stjoseph': 'stjosephmo',
+  'civicclerk-pendercounty': 'penderconc',
 });
 
 /** Events are read at most this many pages a call (CivicClerk serves 15 events a page). */

@@ -2584,3 +2584,131 @@ describe('loadBundle with district registrations', () => {
     expect(await count('district_registrations')).toBe(0);
   });
 });
+
+// The body page and contact page of an office (D-1017): fixture rows only; the host and the link
+// texts are made up.
+const BODY_PAGE_URL = 'https://fixture-county.example.test/board-of-supervisors';
+const CONTACT_URL = 'https://fixture-county.example.test/board-of-supervisors/contact';
+const BODY_PAGE_PROOF = {
+  source_url: 'https://fixture-county.example.test/government',
+  quote: 'Board of Supervisors',
+  confidence: 'medium',
+  checked_at: '2027-01-15T00:00:00.000Z',
+};
+const CONTACT_PROOF = { ...BODY_PAGE_PROOF, quote: 'Contact the Board' };
+
+type BodyPages = {
+  body_page_url: string | null;
+  contact_url: string | null;
+  field_meta: Record<string, unknown>;
+};
+
+async function bodyPagesOf(slug: string): Promise<BodyPages> {
+  return only(
+    await query<BodyPages>(
+      sql`select body_page_url, contact_url, field_meta from offices where slug = ${slug}`,
+    ),
+  );
+}
+
+/** Office 1 of `files`. */
+function firstOffice(files: FixtureRows): Record<string, unknown> {
+  const first = rowsOf(files, 'offices').find((row) => row.source_key === officeSlug(1));
+  if (first === undefined) {
+    throw new Error('No office 1.');
+  }
+  return first;
+}
+
+/** The ZZ bundle with office 1's body page at `pageUrl` and its contact page, each with its proof. */
+function bodyPagesBundle(pageUrl: string): FixtureRows {
+  const files = zzBundle({ today: TODAY });
+  const first = firstOffice(files);
+  first.body_page_url = pageUrl;
+  first.contact_url = CONTACT_URL;
+  first.field_meta = { body_page_url: BODY_PAGE_PROOF, contact_url: CONTACT_PROOF };
+  return files;
+}
+
+describe('loadBundle with body pages', () => {
+  it('an office with its body page and contact page loads both with their proof', async () => {
+    const db = getTestDb();
+    const { result } = await loadFixture(db, input(0, bodyPagesBundle(BODY_PAGE_URL)), {
+      now: NOW,
+    });
+    expect(result.status).toBe('loaded');
+    expect(await bodyPagesOf(officeSlug(1))).toEqual({
+      body_page_url: BODY_PAGE_URL,
+      contact_url: CONTACT_URL,
+      field_meta: { body_page_url: BODY_PAGE_PROOF, contact_url: CONTACT_PROOF },
+    });
+    expect(await bodyPagesOf(officeSlug(2))).toMatchObject({
+      body_page_url: null,
+      contact_url: null,
+    });
+    // The same rows again write nothing.
+    const again = await loadFixture(db, input(1, bodyPagesBundle(BODY_PAGE_URL)), { now: LATER });
+    expect(again.result.status).toBe('loaded');
+    expect(await changesOf(again.bundleId)).toEqual([]);
+  });
+
+  it('a moved body page is updated, recorded and reverted', async () => {
+    const db = getTestDb();
+    await loadFixture(db, input(0, bodyPagesBundle(BODY_PAGE_URL)), { now: NOW });
+    const moved = `${BODY_PAGE_URL}-and-commissioners`;
+    const { bundleId, result } = await loadFixture(db, input(1, bodyPagesBundle(moved)), {
+      now: LATER,
+    });
+    expect(result.status).toBe('loaded');
+    expect((await bodyPagesOf(officeSlug(1))).body_page_url).toBe(moved);
+    const updates = (await changesOf(bundleId)).filter((change) => change.table_name === 'offices');
+    expect(updates).toHaveLength(1);
+    expect(updates[0]?.before).toMatchObject({
+      body_page_url: BODY_PAGE_URL,
+      contact_url: CONTACT_URL,
+    });
+
+    await revertBundle(db, bundleId, THIRD);
+    expect((await bodyPagesOf(officeSlug(1))).body_page_url).toBe(BODY_PAGE_URL);
+  });
+
+  it('an office of an earlier revision loads with neither link', async () => {
+    const db = getTestDb();
+    const files = zzBundle({ today: TODAY });
+    for (const row of rowsOf(files, 'offices')) {
+      expect('body_page_url' in row || 'contact_url' in row).toBe(false);
+    }
+    const { result } = await loadFixture(db, input(0, files), { now: NOW });
+    expect(result.status).toBe('loaded');
+    const [row] = await query<{ n: number; total: number }>(
+      sql`select count(*) filter (where body_page_url is null and contact_url is null)::int as n,
+                 count(*)::int as total
+          from offices`,
+    );
+    expect(row?.total).toBeGreaterThan(0);
+    expect(row?.n).toBe(row?.total);
+  });
+
+  it('a link with no proof, over http or holding an email address rejects the bundle', async () => {
+    const db = getTestDb();
+    const cases: ((row: Record<string, unknown>) => void)[] = [
+      (row) => {
+        row.field_meta = { contact_url: CONTACT_PROOF };
+      },
+      (row) => {
+        row.body_page_url = 'http://fixture-county.example.test/board-of-supervisors';
+      },
+      (row) => {
+        row.contact_url = 'https://fixture-county.example.test/contact?to=clerk@example.test';
+      },
+    ];
+    for (const [index, change] of cases.entries()) {
+      const files = bodyPagesBundle(BODY_PAGE_URL);
+      change(firstOffice(files));
+      const { result } = await loadFixture(db, input(index, files), { now: NOW });
+      expect(result.status, `case ${String(index)}`).toBe('rejected');
+      expect(result.stats.gates.find((gate) => gate.name === 'schema_valid')?.passed).toBe(false);
+      expect(await count('offices')).toBe(0);
+    }
+  });
+});

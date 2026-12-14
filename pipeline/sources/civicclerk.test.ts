@@ -57,7 +57,10 @@ function eventRow(id: number, agendaId: number, start: string): Record<string, u
 
 describe('CivicClerk', () => {
   it('the tenant table names the St. Joseph tenant by slug', () => {
-    expect(CIVICCLERK_TENANTS).toEqual({ 'civicclerk-stjoseph': 'stjosephmo' });
+    expect(CIVICCLERK_TENANTS).toEqual({
+      'civicclerk-stjoseph': 'stjosephmo',
+      'civicclerk-pendercounty': 'penderconc',
+    });
     expect(civicclerkUrl(TENANT, 'Meetings/1172')).toBe(
       'https://stjosephmo.api.civicclerk.com/v1/Meetings/1172',
     );

@@ -2,7 +2,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { ISSUE_IDS, LOADER_SCHEMA_REVISION, newId } from '@citizenrun/shared';
-import { bodyMemberKey } from '@citizenrun/shared/record';
+import { bodyMemberKey, committeeKey } from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { Db } from '../client.ts';
@@ -15,14 +15,18 @@ import {
   insertPerson,
 } from '../testing/index.ts';
 import {
+  FIXTURE_COMMITTEE_SCOPE,
   FIXTURE_HOUSE,
   FIXTURE_MEASURE_PART,
   FIXTURE_SENATE,
   RECORDS_GATE_CASES,
   addRollCallSix,
+  attendanceRow,
   baseClaimKey,
   baseRecordsRows,
   claimRow,
+  committeeKeyOf,
+  committeeRow,
   dropFile,
   executiveBillRow,
   executiveOrderRow,
@@ -38,6 +42,7 @@ import {
   rollCallKeyOf,
   rollCallRow,
   rollCallVolumeRows,
+  seatRow,
   versionKeyOf,
   versionRow,
   voteEvidence,
@@ -61,6 +66,7 @@ import {
   recordsGate08,
   recordsGate09,
   recordsGate12,
+  recordsGate13,
 } from './records-gates.ts';
 import type { RecordsGateResult } from './records-gates.ts';
 
@@ -630,6 +636,160 @@ describe('loadRecordsBundle gates', () => {
       await expectLoaded(rows);
     });
   });
+  describe('records_gate_13', () => {
+    const US_COMMITTEE = committeeKey({ congressThomasId: 'HSZZ' });
+
+    /** The base rows with fixture committee 1, its subcommittee 2 and person A's seat on 1. */
+    const withCommittees = (change: (rows: ReturnType<typeof baseRecordsRows>) => void) =>
+      withRecordsChange(world, (rows) => {
+        rows.record_committees = [
+          { part: FIXTURE_COMMITTEE_SCOPE, row: committeeRow(1) },
+          { part: FIXTURE_COMMITTEE_SCOPE, row: committeeRow(2, committeeKeyOf(1)) },
+        ];
+        rows.committee_seats = [
+          { part: FIXTURE_COMMITTEE_SCOPE, row: seatRow(committeeKeyOf(1), world.personA) },
+        ];
+        change(rows);
+      });
+
+    it('passes committees, seats and attendance that resolve', async () => {
+      await expectLoaded(
+        withCommittees((rows) => {
+          rows.member_attendance.push({
+            part: FIXTURE_HOUSE,
+            row: attendanceRow(FIXTURE_HOUSE, world.personB, 's2025'),
+          });
+        }),
+      );
+    });
+
+    it('refuses an unresolved person', async () => {
+      const detail = await expectRejected(
+        {
+          rows: withCommittees((rows) => {
+            rows.committee_seats?.push({
+              part: FIXTURE_COMMITTEE_SCOPE,
+              row: seatRow(committeeKeyOf(2), 'fixture:unknown-person'),
+            });
+          }),
+        },
+        'records_gate_13',
+      );
+      expect(detail).toBe(`1 failing rows: committee_seats/${FIXTURE_COMMITTEE_SCOPE}:2`);
+    });
+
+    it('refuses attendance without a member row', async () => {
+      const detail = await expectRejected(
+        {
+          rows: withRecordsChange(world, (rows) => {
+            rows.member_attendance.push({
+              part: FIXTURE_SENATE,
+              row: attendanceRow(FIXTURE_SENATE, world.personA, 'term'),
+            });
+          }),
+        },
+        'records_gate_13',
+      );
+      expect(detail).toBe(`1 failing rows: member_attendance/${FIXTURE_SENATE}:1`);
+      expect(detail).not.toContain(world.personA);
+    });
+
+    it('refuses attendance of an unresolved person', async () => {
+      const detail = await expectRejected(
+        {
+          rows: withRecordsChange(world, (rows) => {
+            rows.member_attendance.push({
+              part: FIXTURE_HOUSE,
+              row: attendanceRow(FIXTURE_HOUSE, 'fixture:unknown-person', 'term'),
+            });
+          }),
+        },
+        'records_gate_13',
+      );
+      expect(detail).toBe(`1 failing rows: member_attendance/${FIXTURE_HOUSE}:1`);
+    });
+
+    it('refuses a seat on a committee of another scope', async () => {
+      const detail = await expectRejected(
+        {
+          rows: withCommittees((rows) => {
+            rows.record_committees?.push({
+              part: 'US',
+              row: committeeRow(0, null, {
+                source_key: US_COMMITTEE,
+                scope: 'US',
+                chamber: 'house',
+              }),
+            });
+            rows.committee_seats?.push({
+              part: 'US',
+              row: seatRow(committeeKeyOf(1), world.personB),
+            });
+          }),
+        },
+        'records_gate_13',
+      );
+      expect(detail).toBe('1 failing rows: committee_seats/US:1');
+    });
+
+    it('refuses a seat on a committee that is in no part and not live', async () => {
+      const detail = await expectRejected(
+        {
+          rows: withCommittees((rows) => {
+            rows.committee_seats?.push({
+              part: FIXTURE_COMMITTEE_SCOPE,
+              row: seatRow(committeeKeyOf(9), world.personB),
+            });
+          }),
+        },
+        'records_gate_13',
+      );
+      expect(detail).toBe(`1 failing rows: committee_seats/${FIXTURE_COMMITTEE_SCOPE}:2`);
+    });
+
+    it('refuses a subcommittee whose parent is not in its part', async () => {
+      const detail = await expectRejected(
+        {
+          rows: withCommittees((rows) => {
+            rows.record_committees?.push({
+              part: 'US',
+              row: committeeRow(0, null, {
+                source_key: US_COMMITTEE,
+                scope: 'US',
+                chamber: 'house',
+              }),
+            });
+            rows.record_committees?.push({
+              part: FIXTURE_COMMITTEE_SCOPE,
+              row: committeeRow(3, US_COMMITTEE),
+            });
+          }),
+        },
+        'records_gate_13',
+      );
+      expect(detail).toBe(`1 failing rows: record_committees/${FIXTURE_COMMITTEE_SCOPE}:3`);
+    });
+
+    it('refuses two seats on one committee for one person under two keys', async () => {
+      const survivor = await insertPerson(db);
+      await db.execute(
+        sql`update people set merged_into = ${survivor.id}::uuid where id = ${world.personAId}::uuid`,
+      );
+      const detail = await expectRejected(
+        {
+          rows: withCommittees((rows) => {
+            rows.committee_seats?.push({
+              part: FIXTURE_COMMITTEE_SCOPE,
+              row: seatRow(committeeKeyOf(1), survivor.sourceKey),
+            });
+          }),
+        },
+        'records_gate_13',
+      );
+      expect(detail).toContain(`committee_seats/${FIXTURE_COMMITTEE_SCOPE}:`);
+      expect(detail).not.toContain(survivor.sourceKey);
+    });
+  });
 });
 
 describe('records_gate_12', () => {
@@ -862,6 +1022,28 @@ describe('the gates on rows the schemas refuse, staged directly', () => {
       });
       await expectGate(recordsGate09, rows, 'roll_calls');
     });
+  });
+
+  it('records_gate_13: attendance whose counts break the table checks', async () => {
+    const counts = withRecordsChange(world, (r) => {
+      r.member_attendance.push({
+        part: FIXTURE_HOUSE,
+        row: attendanceRow(FIXTURE_HOUSE, world.personA, 's2025', { present: 4 }),
+      });
+    });
+    await expectGate(recordsGate13, counts, 'member_attendance');
+    const complete = withRecordsChange(world, (r) => {
+      r.member_attendance.push({
+        part: FIXTURE_HOUSE,
+        row: attendanceRow(FIXTURE_HOUSE, world.personA, 's2025', {
+          roll_calls_held: 20,
+          recorded: 18,
+          present: 18,
+          complete: true,
+        }),
+      });
+    });
+    await expectGate(recordsGate13, complete, 'member_attendance');
   });
 
   it('records_gate_02 passes a claim rebuilt over a sixth vote, and fails it unrebuilt', async () => {

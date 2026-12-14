@@ -162,6 +162,72 @@ describe('derived holders', () => {
     expect(newer.officeholders).toEqual([]);
   });
 
+  it('a hyphenated winner keeps its name whole and its person key in the first form (D-1016)', () => {
+    const out = deriveHolders(
+      input({
+        results: [
+          result(DISTRICT_1, '2024-11-05', {
+            candidates: [
+              { name: 'QUINNA TALVORO-BRISK', party: null, votes: 1200, winner: true },
+              { name: 'Robin Hale', party: null, votes: 800, winner: false },
+            ],
+          }),
+        ],
+      }),
+    );
+    // The key keeps the form it was published under, so its id and slug never change.
+    const key = `result:${DISTRICT_1}:quinna talvorobrisk`;
+    expect(out.people).toEqual([
+      expect.objectContaining({
+        source_key: key,
+        name: 'QUINNA TALVORO-BRISK',
+        first_name: 'QUINNA',
+        middle_name: null,
+        last_name: 'TALVORO-BRISK',
+      }),
+    ]);
+    expect(out.people[0]?.slug).toMatch(/^quinna-talvoro-brisk-[0-9a-f]{8}$/);
+    expect(out.aliases.map((alias) => alias.alias)).toEqual(['QUINNA TALVORO-BRISK']);
+  });
+
+  it('a sourced holder with a hyphenated surname is no conflict with the same winner written with a space', () => {
+    const holderRow = holder(DISTRICT_1, 'legistar:zz-county:9', { since: '2021-01-01' });
+    const people = peopleOf(
+      person('legistar:zz-county:9', {
+        name: 'Quinna Talvoro-Brisk',
+        first_name: 'Quinna',
+        last_name: 'Talvoro-Brisk',
+      }),
+    );
+    for (const name of ['QUINNA TALVORO BRISK', 'QUINNA TALVORO-BRISK', 'Quinna Talvoro–Brisk']) {
+      const out = deriveHolders(
+        input({
+          holders: [holderRow],
+          people,
+          results: [
+            result(DISTRICT_1, '2024-11-05', {
+              candidates: [{ name, party: null, votes: 1200, winner: true }],
+            }),
+          ],
+        }),
+      );
+      expect({ name, conflicts: out.conflicts }).toEqual({ name, conflicts: [] });
+    }
+    // Only one part of the surname is another name: a conflict, never a guess.
+    const other = deriveHolders(
+      input({
+        holders: [holderRow],
+        people,
+        results: [
+          result(DISTRICT_1, '2024-11-05', {
+            candidates: [{ name: 'Quinna Brisk', party: null, votes: 1200, winner: true }],
+          }),
+        ],
+      }),
+    );
+    expect(other.conflicts).toHaveLength(1);
+  });
+
   it('a past holder does not keep the derived holder out', () => {
     const out = deriveHolders(
       input({

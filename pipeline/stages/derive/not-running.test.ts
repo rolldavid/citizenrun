@@ -112,6 +112,36 @@ describe('not running', () => {
     ).toEqual([]);
   });
 
+  it('a hyphenated surname written with a space, or one part of it elsewhere, is never read as absent', () => {
+    const people = new Map([
+      [
+        'legistar:zz-city:201',
+        person('legistar:zz-city:201', {
+          name: 'Sam Ortíz-Lane',
+          first_name: 'Sam',
+          last_name: 'Ortíz-Lane',
+        }),
+      ],
+    ]);
+    // On the office's list with the hyphen written as a space, in the last-name column or not.
+    expect(values({ people, sources: [source([filing(COUNCIL_2, 'SAM', 'ORTIZ LANE')])] })).toEqual(
+      [false],
+    );
+    const spaced = filing(COUNCIL_2, 'SAM', 'LANE');
+    const unsplit = {
+      ...spaced,
+      raw: { ...spaced.raw, name: 'SAM ORTIZ LANE', first_name: null, last_name: null },
+    };
+    expect(values({ people, sources: [source([unsplit])] })).toEqual([false]);
+    // The second part of the surname on another office's row: not known.
+    expect(
+      values({
+        people,
+        sources: [source([filing(COUNCIL_2, 'Avery', 'Chen'), filing(null, 'Kim', 'Lane')])],
+      }),
+    ).toEqual([]);
+  });
+
   it('same last name elsewhere in the state: null', () => {
     const out = notRunning(
       input({

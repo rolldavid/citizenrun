@@ -1,0 +1,425 @@
+// Oregon's special-district fragment checked alone, its classifier run over every Oregon special
+// district of the 2026 Government Units Listing (saved with its sidecar), and the fragment expanded
+// over captured stage 1 units of Deschutes (41017), Douglas (41019), Multnomah (41051) and Tillamook
+// (41057) counties, with Malheur (41045) in a second capture for its road assessment district: one
+// district of each block and one no block classifies, before the folder is the state (D-950). Every
+// expected value below is worked by hand from the fragment, the part and the saved rows.
+import { createHash } from 'node:crypto';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { composeStateRules, federalHolidays } from '@citizenrun/rules';
+import type { StateRules, StateRulesPart } from '@citizenrun/rules';
+import { orSpecialDistrictsPart } from '@citizenrun/rules/states/or/special-districts';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { checkFragment } from '../../templates/fragments.ts';
+import { SidecarSchema } from '../../testing/saved-sample.ts';
+import type { StateTemplate } from '../../templates/schema.ts';
+import { fragmentTemplateForTest } from '../../templates/testing.ts';
+import { templateOfficeEntries } from '../../templates/validate.ts';
+import { matchUnit } from '../expand/match.ts';
+import type { ExpandUnit } from '../expand/units.ts';
+import { loadReferenceIds } from '../shared/reference.ts';
+import { repoRoot } from '../shared/repo.ts';
+import { electionsOf, loadPilotUnits, officesOf, runPilotExpansion } from './harness.ts';
+import type { PilotRun } from './harness.ts';
+
+const FRAGMENT = join(repoRoot(), 'data', 'templates', 'or', 'special-districts.yaml');
+const FIXTURE = join(
+  repoRoot(),
+  'pipeline',
+  'stages',
+  'pilots',
+  '__fixtures__',
+  'or',
+  'special-districts',
+);
+const TODAY = '2026-12-09';
+const NOW = new Date('2026-12-09T12:00:00.000Z');
+
+type ListingRow = {
+  readonly pid6: string;
+  readonly unit_name: string;
+  readonly function_name: string | null;
+  readonly county_geoid: string | null;
+  readonly active: boolean;
+};
+
+async function listing(): Promise<readonly ListingRow[]> {
+  return JSON.parse(await readFile(join(FIXTURE, 'listing.json'), 'utf8')) as ListingRow[];
+}
+
+function unitOf(row: ListingRow): ExpandUnit {
+  const key = `census:${row.pid6}`;
+  return {
+    key,
+    kind: 'special_district',
+    name: row.unit_name,
+    population: null,
+    censusActive: row.active,
+    timezone: null,
+    unitTypeCode: null,
+    functionName: row.function_name,
+    schoolLevel: null,
+    countyGeoid: row.county_geoid,
+    placeGeoid: null,
+    ownDistrictKey: `county_approx:${key}`,
+    exactViaKeys: [],
+  };
+}
+
+/** The key of the block a listing row falls in, or null when none classifies it. */
+function blockOf(row: ListingRow, template: StateTemplate): string | null {
+  const match = matchUnit(unitOf(row), template);
+  return match.kind === 'special_district'
+    ? (template.special_districts[match.index]?.key ?? null)
+    : null;
+}
+
+/** The part with the ids of the sections fragmentTemplateForTest stubs, which give nothing. */
+function withStubbedIds(template: StateTemplate): StateRules {
+  const entries = [
+    ...template.legislature,
+    template.federal.us_house,
+    template.federal.us_senate,
+    ...templateOfficeEntries(template).map(({ entry }) => entry),
+  ];
+  const stubs: StateRulesPart = {
+    family: 'stubbed sections',
+    schedules: [...new Set(entries.map((e) => e.schedule))].filter(
+      (id) => !orSpecialDistrictsPart.schedules.includes(id),
+    ),
+    trackSets: [...new Set(entries.map((e) => e.track_set))].filter(
+      (id) => !orSpecialDistrictsPart.trackSets.includes(id),
+    ),
+    runPlanOfficeTypes: [],
+    contests: () => [],
+    filingTracks: () => [],
+    certificationDate: () => null,
+    runPlan: () => null,
+  };
+  return composeStateRules({
+    state: 'OR',
+    holidays: (year) => ({ state: 'OR', year, holidays: federalHolidays(year) }),
+    parts: [orSpecialDistrictsPart, stubs],
+  });
+}
+
+let run: PilotRun;
+let malheur: PilotRun;
+let tmp: string;
+
+beforeAll(async () => {
+  const whole = await fragmentTemplateForTest(FRAGMENT);
+  tmp = await mkdtemp(join(tmpdir(), 'or-special-districts-'));
+  const templatePath = join(tmp, 'or.yaml');
+  await writeFile(templatePath, whole.text);
+  const rules = withStubbedIds(whole.template);
+  run = await runPilotExpansion({
+    templatePath,
+    rules,
+    units: await loadPilotUnits(join(FIXTURE, 'units')),
+    today: TODAY,
+    now: NOW,
+  });
+  malheur = await runPilotExpansion({
+    templatePath,
+    rules,
+    units: await loadPilotUnits(join(FIXTURE, 'units-malheur')),
+    today: TODAY,
+    now: NOW,
+  });
+}, 60_000);
+
+afterAll(async () => {
+  await rm(tmp, { recursive: true, force: true });
+});
+
+function unitOffices(pid6: string, from: PilotRun = run) {
+  return officesOf(from, `census:${pid6}`).map((o) => [
+    o.title,
+    o.office_type_id,
+    o.seats,
+    o.placeholder,
+    o.district_key,
+  ]);
+}
+
+function board(pid6: string, title: string, type: string, seats: number) {
+  return [[title, type, seats, false, `county_approx:census:${pid6}`]];
+}
+
+function placeholder(pid6: string, title: string) {
+  return [[title, 'special-district-other', 1, true, `county_approx:census:${pid6}`]];
+}
+
+function electionDates(pid6: string, from: PilotRun = run): readonly (readonly [string, string])[] {
+  return officesOf(from, `census:${pid6}`).flatMap((o) =>
+    electionsOf(from, o.slug).map((e) => [e.election_date, e.kind] as const),
+  );
+}
+
+describe('Oregon special districts', () => {
+  it('the fragment checks alone', async () => {
+    const text = await readFile(FRAGMENT, 'utf8');
+    const { officeTypeIds } = await loadReferenceIds(repoRoot());
+    const result = checkFragment(text, 'special-districts', { officeTypeIds }, { state: 'OR' });
+    expect(result.ok ? [] : result.errors.map((e) => `${e.path} ${e.message}`)).toEqual([]);
+  });
+
+  it('names exactly the schedules and track sets the part exports', async () => {
+    const { template } = await fragmentTemplateForTest(FRAGMENT);
+    const entries = template.special_districts.flatMap((b) => b.offices);
+    expect([...new Set(entries.map((o) => o.schedule))].sort()).toEqual(
+      [...orSpecialDistrictsPart.schedules].sort(),
+    );
+    expect([...new Set(entries.map((o) => o.track_set))].sort()).toEqual(
+      [...orSpecialDistrictsPart.trackSets].sort(),
+    );
+  });
+
+  it("blocks keep D-321's order and each elected board has its statutory size", async () => {
+    const { template } = await fragmentTemplateForTest(FRAGMENT);
+    expect(
+      template.special_districts.map((b) => [
+        b.key,
+        b.elected.value,
+        b.offices.map((o) => [
+          o.office_type,
+          o.seats.count?.value ?? null,
+          o.term_years?.value ?? null,
+          o.schedule,
+          o.track_set,
+        ]),
+      ]),
+    ).toEqual([
+      [
+        'rural-fire-protection-district',
+        true,
+        [['fire-district-board', 5, 4, 'or_district_may_odd', 'or_district_nonpartisan']],
+      ],
+      [
+        'domestic-water-supply-district',
+        true,
+        [['water-district-board', 5, 4, 'or_district_may_odd', 'or_district_nonpartisan']],
+      ],
+      ['irrigation-district', false, []],
+      ['drainage-district', false, []],
+      ['sanitary-district', true, []],
+      ['water-control-district', true, []],
+      ['water-improvement-district', true, []],
+      ['joint-water-and-sanitary-authority', true, []],
+      [
+        'sanitary-authority',
+        true,
+        [['water-district-board', 5, 4, 'or_district_may_odd', 'or_district_nonpartisan']],
+      ],
+      ['water-authority', true, []],
+      [
+        'health-district',
+        true,
+        [['hospital-district-board', 5, 4, 'or_district_may_odd', 'or_district_nonpartisan']],
+      ],
+      ['soil-and-water-conservation-district', true, []],
+      ['special-road-district', true, []],
+      ['cemetery-maintenance-district', true, []],
+      ['park-and-recreation-district', true, []],
+      [
+        'library-district',
+        true,
+        [['special-district-other', 5, 4, 'or_district_may_odd', 'or_district_nonpartisan']],
+      ],
+      [
+        'port',
+        true,
+        [['special-district-other', 5, 4, 'or_district_may_odd', 'or_district_nonpartisan']],
+      ],
+      ['housing-authority', false, []],
+      [
+        'peoples-utility-district',
+        true,
+        [['public-power-board', 5, 4, 'or_district_general_even', 'or_district_pud']],
+      ],
+      [
+        'transportation-district',
+        true,
+        [['transit-board', 7, 4, 'or_district_may_odd', 'or_district_nonpartisan']],
+      ],
+      ['road-assessment-district', true, []],
+      ['county-service-district', false, []],
+      ['mass-transit-district', false, []],
+      ['9-1-1-communications-district', true, []],
+      ['port-of-portland', false, []],
+    ]);
+    // Each board is elected in parts with no split a source gives per district (D-993 item 1).
+    for (const block of template.special_districts) {
+      for (const office of block.offices) {
+        expect(office.stagger, office.key).toEqual([]);
+        expect(office.elected_in_part?.value, office.key).toBe(true);
+      }
+    }
+  });
+
+  it('every special district of the listing is classified or left to the placeholder', async () => {
+    const { template } = await fragmentTemplateForTest(FRAGMENT);
+    const rows = await listing();
+    expect(rows.length).toBe(1029);
+    const counts = new Map<string, number>();
+    for (const row of rows) {
+      const key = `${blockOf(row, template) ?? 'none'} ${row.active ? 'active' : 'inactive'}`;
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+    expect(Object.fromEntries([...counts].sort(([a], [b]) => (a < b ? -1 : 1)))).toEqual({
+      '9-1-1-communications-district active': 3,
+      'cemetery-maintenance-district active': 65,
+      'county-service-district active': 3,
+      'domestic-water-supply-district active': 109,
+      'drainage-district active': 36,
+      'health-district active': 30,
+      'housing-authority active': 18,
+      'irrigation-district active': 57,
+      'joint-water-and-sanitary-authority active': 6,
+      'library-district active': 26,
+      'mass-transit-district active': 3,
+      'none active': 78,
+      'park-and-recreation-district active': 54,
+      'peoples-utility-district active': 11,
+      'port active': 22,
+      'port-of-portland active': 1,
+      'road-assessment-district active': 4,
+      'rural-fire-protection-district active': 265,
+      'sanitary-authority active': 2,
+      'sanitary-district active': 34,
+      'soil-and-water-conservation-district active': 46,
+      'special-road-district active': 104,
+      'transportation-district active': 10,
+      'water-authority active': 1,
+      'water-control-district active': 31,
+      'water-improvement-district active': 10,
+    });
+  });
+
+  it('the listing fixture carries its sidecar', async () => {
+    const meta = SidecarSchema.parse(
+      JSON.parse(await readFile(join(FIXTURE, 'listing.json.meta.json'), 'utf8')),
+    );
+    const text = await readFile(join(FIXTURE, 'listing.json'), 'utf8');
+    expect(meta.url).toBe(
+      'https://www2.census.gov/programs-surveys/gus/datasets/2026/gov_units_2026.zip',
+    );
+    expect(meta.transformations?.join(' ')).toContain('1029 rows');
+    expect(createHash('sha256').update(text).digest('hex')).toBe(meta.sha256);
+  });
+
+  it('a special district of each block with a statutory board gets its board', () => {
+    expect(unitOffices('133284')).toEqual(
+      board(
+        '133284',
+        'Deschutes County Rural Fire Protection District 2 Board of Directors',
+        'fire-district-board',
+        5,
+      ),
+    );
+    expect(unitOffices('154740')).toEqual(
+      board(
+        '154740',
+        'Winston Dillard Water District Board of Commissioners',
+        'water-district-board',
+        5,
+      ),
+    );
+    expect(unitOffices('133293')).toEqual(
+      board('133293', 'Roseburg Urban Sanitary Authority Board', 'water-district-board', 5),
+    );
+    expect(unitOffices('205232')).toEqual(
+      board(
+        '205232',
+        'Lower Umpqua Hospital District Board of Directors',
+        'hospital-district-board',
+        5,
+      ),
+    );
+    expect(unitOffices('219970')).toEqual(
+      board('219970', 'Deschutes Public Library District Board', 'special-district-other', 5),
+    );
+    expect(unitOffices('207072')).toEqual(
+      board('207072', 'Port of Umpqua Board of Commissioners', 'special-district-other', 5),
+    );
+    expect(unitOffices('249969')).toEqual(
+      board('249969', 'Umpqua Public Transportation District Board', 'transit-board', 7),
+    );
+    expect(unitOffices('155027')).toEqual(
+      board(
+        '155027',
+        'Tillamook Peoples Utility District Board of Directors',
+        'public-power-board',
+        5,
+      ),
+    );
+  });
+
+  it('a district whose board size its formation sets gets the placeholder', () => {
+    // Sanitary districts (450.045: three or five), water control (553.210: five, seven or nine),
+    // water improvement (552.208), joint water and sanitary authorities (450.600: five or seven),
+    // water authorities (450.650), soil and water conservation (568.560: five or seven), special
+    // road districts (371.318: elected or appointed), cemetery (265.050), park and recreation
+    // (266.310), 9-1-1 communications (403.310) and road assessment districts (371.416).
+    const cases: readonly [string, string, PilotRun][] = [
+      ['239797', 'Glide-idleyld Sanitary District', run],
+      ['139691', 'Sutherlin Water Control District', run],
+      ['218173', 'Alsea Riviera Water Improvement District', run],
+      ['154737', 'Tri City Water and Sanitary Authority', run],
+      ['198513', 'Sunrise Water Authority', run],
+      ['154739', 'Umpqua Soil and Water Conservation District', run],
+      ['218185', 'Sunforest Estates Special Road District', run],
+      ['154750', 'Riddle Cemetery Maintenance District', run],
+      ['219967', 'Redmond Area Park and Recreation District', run],
+      ['155030', 'Tillamook County Emergency Communications District', run],
+      ['154940', 'Nyssa Road Assessment District 2', malheur],
+    ];
+    for (const [pid6, title, from] of cases) {
+      expect(unitOffices(pid6, from), pid6).toEqual(placeholder(pid6, title));
+      expect(electionDates(pid6, from), pid6).toEqual([]);
+    }
+  });
+
+  it('a district whose board is not elected by its voters gets no office', () => {
+    // Irrigation (545.002(3): landowners vote), drainage (547.105(4): one vote per acre), housing
+    // authorities (456.095: appointed), county service districts (451.485: the county court), mass
+    // transit districts (267.090: the Governor appoints) and the Port of Portland (778.215).
+    for (const pid6 of ['154714', '133387', '212770', '154723', '133380', '212896']) {
+      expect(unitOffices(pid6), pid6).toEqual([]);
+    }
+  });
+
+  it('an unclassified special district gets a placeholder', () => {
+    expect(unitOffices('252614')).toEqual(placeholder('252614', 'Tumalo Basin Sewer Disrict'));
+  });
+
+  it('elections follow the schedules', () => {
+    // Today is 9 December 2026; the expansion writes the elections from 400 days before it to 1,095
+    // days after (4 November 2025 to 8 December 2029). The regular district election is the third
+    // Tuesday in May of odd years (18 May 2027, 15 May 2029); people's utility district directors are
+    // elected at the general elections of 3 November 2026 and 7 November 2028.
+    const may: readonly (readonly [string, string])[] = [
+      ['2027-05-18', 'general'],
+      ['2029-05-15', 'general'],
+    ];
+    for (const pid6 of ['133284', '154740', '133293', '205232', '219970', '207072', '249969']) {
+      expect(electionDates(pid6), pid6).toEqual(may);
+    }
+    expect(electionDates('155027')).toEqual([
+      ['2026-11-03', 'general'],
+      ['2028-11-07', 'general'],
+    ]);
+    expect(electionDates('252614')).toEqual([]);
+  });
+
+  it('each elected board has its seats up unknown', () => {
+    for (const pid6 of ['133284', '154740', '205232', '155027']) {
+      for (const office of officesOf(run, `census:${pid6}`)) {
+        expect(office.seats_up_next, pid6).toBeNull();
+      }
+    }
+  });
+});

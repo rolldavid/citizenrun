@@ -900,6 +900,8 @@ export type AssembleInput = {
   /** Per unit; null where pass B did not run. */
   readonly passB: readonly (LabelBFindings | null)[];
   readonly familyVersions: ReadonlyMap<string, string>;
+  /** Each family's country in the current rubric; null for a family that takes none. */
+  readonly familyCountries: ReadonlyMap<string, string | null>;
   readonly model: string;
   readonly checkedAt: string;
 };
@@ -918,7 +920,8 @@ function quoteSourceOf(version: AssembleInput['version']): QuoteSource {
  * B's line of the same issue, family and country agrees, the version is binding, and no mixed
  * signal lacks a grounded quote (PC12B-59); mixed when the code half, pass A's flag or pass B's
  * line says so, with the quote of pass B's line, pass A's flag, or the code half, in that order.
- * A `title` basis gives one `title_only` label per issue. Every row passes BMeasureLabelSchema.
+ * A pass A label whose country is not its family's in the current rubric gives no row. A `title`
+ * basis gives one `title_only` label per issue. Every row passes BMeasureLabelSchema.
  */
 export function assembleLabels(input: AssembleInput): BMeasureLabel[] {
   const { version } = input;
@@ -980,6 +983,9 @@ export function assembleLabels(input: AssembleInput): BMeasureLabel[] {
       const rubricVersion = input.familyVersions.get(label.family);
       // A family the current rubric no longer holds has no version to store.
       if (rubricVersion === undefined) continue;
+      // A country answer that is not the family's is no label of that family (records_gate_09);
+      // a later unit's label of the family can still give it.
+      if (input.familyCountries.get(label.family) !== label.country) continue;
       seen.add(key);
       const line = lineFor(lb, label);
       const lineMixed = line?.clean === 'mixed';

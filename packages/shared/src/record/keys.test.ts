@@ -2,8 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { civicId } from '../bundle/civic-id.ts';
 import type { CivicTable } from '../bundle/civic-id.ts';
 import {
+  attendanceKey,
   bodyKey,
   bodyMemberKey,
+  committeeKey,
+  committeeSeatKey,
   claimEvidenceKey,
   claimKey,
   congressMeasureKey,
@@ -16,10 +19,13 @@ import {
   measureVersionKey,
   memberVoteKey,
   openStatesMeasureKey,
+  parseAttendanceKey,
   parseBodyKey,
   parseBodyMemberKey,
   parseClaimEvidenceKey,
   parseClaimKey,
+  parseCommitteeKey,
+  parseCommitteeSeatKey,
   parseExecutiveActionKey,
   parseFamilyKey,
   parseMeasureKey,
@@ -33,6 +39,7 @@ import {
   personQuoteKey,
   quoteHash16,
   rollCallKey,
+  sessionPeriodKey,
   splitClaimsTargetKey,
   textVersionCode,
 } from './keys.ts';
@@ -470,6 +477,120 @@ describe('malformed parts', () => {
   it('a split-claims target key is not a claim key', () => {
     expect(parseClaimKey('bioguide:X000001|*')).toBeNull();
     expect(parseClaimKey(`${PIPE_PERSON}|*`)).toBeNull();
+  });
+});
+
+describe('committee and attendance keys', () => {
+  const ORG = 'ocd-organization/5b8e8d4c-1f2a-4b3c-9d4e-5f6a7b8c9d0e';
+
+  it('committee keys round-trip', () => {
+    expect(committeeKey({ congressThomasId: 'HSAG' })).toBe('congress-committee:HSAG');
+    expect(parseCommitteeKey('congress-committee:HSAG')).toEqual({
+      source: 'congress',
+      thomasId: 'HSAG',
+      parentThomasId: null,
+    });
+    expect(committeeKey({ congressThomasId: 'HSAG15' })).toBe('congress-committee:HSAG15');
+    expect(parseCommitteeKey('congress-committee:HSAG15')).toEqual({
+      source: 'congress',
+      thomasId: 'HSAG15',
+      parentThomasId: 'HSAG',
+    });
+    const state = committeeKey({ openstatesOrgId: ORG });
+    expect(state).toBe(`openstates:${ORG}`);
+    expect(parseCommitteeKey(state)).toEqual({ source: 'openstates', organizationId: ORG });
+  });
+
+  it('a five-letter thomas id is refused', () => {
+    expect(() => committeeKey({ congressThomasId: 'HSAGX' })).toThrow(RangeError);
+    expect(parseCommitteeKey('congress-committee:HSAGX')).toBeNull();
+    expect(() => committeeKey({ congressThomasId: 'hsag' })).toThrow(RangeError);
+    expect(() => committeeKey({ congressThomasId: 'HSAG1' })).toThrow(RangeError);
+    expect(parseCommitteeKey('congress-committee:HSAG123')).toBeNull();
+    expect(() => committeeKey({ openstatesOrgId: 'ocd-organization/not-a-uuid' })).toThrow(
+      RangeError,
+    );
+    expect(parseCommitteeKey(`openstates:${ORG.toUpperCase()}`)).toBeNull();
+    expect(
+      parseCommitteeKey('openstates:ocd-bill/5b8e8d4c-1f2a-4b3c-9d4e-5f6a7b8c9d0e'),
+    ).toBeNull();
+  });
+
+  it('committee seat keys round-trip, a person key with a pipe included', () => {
+    const seat = committeeSeatKey('congress-committee:SSAF', 'bioguide:X000001');
+    expect(seat).toBe('congress-committee:SSAF|bioguide:X000001');
+    expect(parseCommitteeSeatKey(seat)).toEqual({
+      committeeKey: 'congress-committee:SSAF',
+      personKey: 'bioguide:X000001',
+    });
+    const piped = committeeSeatKey(`openstates:${ORG}`, 'filing:ZZ|a|b');
+    expect(parseCommitteeSeatKey(piped)).toEqual({
+      committeeKey: `openstates:${ORG}`,
+      personKey: 'filing:ZZ|a|b',
+    });
+    expect(() => committeeSeatKey('congress-committee:SSA', 'bioguide:X000001')).toThrow(
+      RangeError,
+    );
+    expect(() => committeeSeatKey('congress-committee:SSAF', '')).toThrow(RangeError);
+    expect(parseCommitteeSeatKey('congress-committee:SSAF')).toBeNull();
+    expect(parseCommitteeSeatKey('congress-committee:SSAF|')).toBeNull();
+  });
+
+  it('session period keys replace spaces', () => {
+    expect(sessionPeriodKey('2023 Special Session 1')).toBe('s2023-Special-Session-1');
+    expect(sessionPeriodKey('2025-2026')).toBe('s2025-2026');
+    expect(sessionPeriodKey('89(1)')).toBe('s89-1-');
+    expect(sessionPeriodKey('2023  /  2024')).toBe('s2023-2024');
+    expect(() => sessionPeriodKey('')).toThrow(RangeError);
+  });
+
+  it('a session period key is cut to 60 characters after the s', () => {
+    const key = sessionPeriodKey('x'.repeat(70));
+    expect(key).toBe(`s${'x'.repeat(60)}`);
+    expect(parseAttendanceKey(`tx-house|openstates:p|${key}`)?.periodKind).toBe('session');
+  });
+
+  it('attendance keys round-trip', () => {
+    const congress = attendanceKey('us-house', 'bioguide:X000001', 'c119');
+    expect(congress).toBe('us-house|bioguide:X000001|c119');
+    expect(parseAttendanceKey(congress)).toEqual({
+      bodyKey: 'us-house',
+      personKey: 'bioguide:X000001',
+      periodKey: 'c119',
+      periodKind: 'congress',
+    });
+    const session = attendanceKey(
+      'tx-house',
+      'openstates:ocd-person/0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d',
+      sessionPeriodKey('89(1)'),
+    );
+    expect(parseAttendanceKey(session)).toEqual({
+      bodyKey: 'tx-house',
+      personKey: 'openstates:ocd-person/0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d',
+      periodKey: 's89-1-',
+      periodKind: 'session',
+    });
+    const term = attendanceKey('us-senate', 'filing:ZZ|a|b', 'term');
+    expect(parseAttendanceKey(term)).toEqual({
+      bodyKey: 'us-senate',
+      personKey: 'filing:ZZ|a|b',
+      periodKey: 'term',
+      periodKind: 'term',
+    });
+  });
+
+  it('an attendance key with a bad part is refused', () => {
+    expect(() => attendanceKey('us-house', 'bioguide:X000001', 'c0')).toThrow(RangeError);
+    expect(() => attendanceKey('us-house', 'bioguide:X000001', 'c1191')).toThrow(RangeError);
+    expect(() => attendanceKey('us-house', 'bioguide:X000001', 's')).toThrow(RangeError);
+    expect(() => attendanceKey('us-house', 'bioguide:X000001', 's a')).toThrow(RangeError);
+    expect(() => attendanceKey('us-house', 'bioguide:X000001', 'terms')).toThrow(RangeError);
+    expect(() => attendanceKey('legistar:seattle', 'bioguide:X000001', 'term')).toThrow(RangeError);
+    expect(() => attendanceKey('us-house', '', 'term')).toThrow(RangeError);
+    expect(parseAttendanceKey('us-house|bioguide:X000001')).toBeNull();
+    expect(parseAttendanceKey('us-house||term')).toBeNull();
+    expect(parseAttendanceKey('us-house|bioguide:X000001|c007')).toBeNull();
+    expect(parseAttendanceKey('xx-house|bioguide:X000001|term')).toBeNull();
   });
 });
 

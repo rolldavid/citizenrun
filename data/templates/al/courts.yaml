@@ -1,0 +1,2916 @@
+schema_version: 1
+state: AL
+statewide:
+  - key: supreme-court-chief-justice
+    office_type: state-appellate-judge
+    applies_to: null
+    title: Chief Justice of the Supreme Court of Alabama
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-2-1
+        quote: The Supreme Court, except as otherwise provided, shall consist of a chief justice and eight associate justices
+        citation: Ala. Code § 12-2-1(a)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-2-1
+      quote: The Supreme Court, except as otherwise provided, shall consist of a chief justice and eight associate justices
+      citation: Ala. Code § 12-2-1(a)
+    stagger:
+      - group: A
+        seats: 1
+        every: 6
+        first: 2030
+    term_years:
+      value: 6
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-2-1
+      quote: who shall hold their offices for the term of six years from the first Monday after the second Tuesday in January next succeeding their election
+      citation: Ala. Code § 12-2-1(a)
+    term_limit_terms: null
+    schedule: al_court_judicial
+    track_set: al_court_state
+    partisan:
+      value: true
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf
+      quote: Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]
+      citation: Ala. Code § 17-13-5(a)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: a licensed attorney
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-10B-2
+        quote: All supreme court justices, judges of the appellate courts, circuit court judges, and district court judges must be licensed attorneys.
+        citation: Ala. Code § 12-10B-2(a)
+      - kind: other
+        value: licensed by the Alabama State Bar, or another state bar, for a combined total of 10 years or more before the term begins
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-2-1
+        quote: Persons elected to the Supreme Court, or appointed to fill a vacant term of office on the Supreme Court, after January 1, 2010, must have been licensed by the Alabama State Bar Association a combined total of 10 years or more, or by any other state bar association for a combined total of 10 years or more, prior to beginning a term of office or appointment to serve a vacant term of office.
+        citation: Ala. Code § 12-2-1(b)
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: https://judicial.alabama.gov/Appellate/SupremeCourt
+  - key: supreme-court-associate-justice
+    office_type: state-appellate-judge
+    applies_to: null
+    title: Associate Justice of the Supreme Court of Alabama
+    seats:
+      arrangement: at_large
+      count:
+        value: 8
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-2-1
+        quote: The Supreme Court, except as otherwise provided, shall consist of a chief justice and eight associate justices
+        citation: Ala. Code § 12-2-1(a)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 8
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-2-1
+      quote: The Supreme Court, except as otherwise provided, shall consist of a chief justice and eight associate justices
+      citation: Ala. Code § 12-2-1(a)
+    stagger:
+      - group: A
+        seats: 2
+        every: 6
+        first: 2026
+      - group: B
+        seats: 2
+        every: 6
+        first: 2028
+      - group: C
+        seats: 4
+        every: 6
+        first: 2030
+    term_years:
+      value: 6
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-2-1
+      quote: who shall hold their offices for the term of six years from the first Monday after the second Tuesday in January next succeeding their election
+      citation: Ala. Code § 12-2-1(a)
+    term_limit_terms: null
+    schedule: al_court_judicial
+    track_set: al_court_state
+    partisan:
+      value: true
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf
+      quote: Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]
+      citation: Ala. Code § 17-13-5(a)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: a licensed attorney
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-10B-2
+        quote: All supreme court justices, judges of the appellate courts, circuit court judges, and district court judges must be licensed attorneys.
+        citation: Ala. Code § 12-10B-2(a)
+      - kind: other
+        value: licensed by the Alabama State Bar, or another state bar, for a combined total of 10 years or more before the term begins
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-2-1
+        quote: Persons elected to the Supreme Court, or appointed to fill a vacant term of office on the Supreme Court, after January 1, 2010, must have been licensed by the Alabama State Bar Association a combined total of 10 years or more, or by any other state bar association for a combined total of 10 years or more, prior to beginning a term of office or appointment to serve a vacant term of office.
+        citation: Ala. Code § 12-2-1(b)
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: https://judicial.alabama.gov/Appellate/SupremeCourt
+  - key: court-of-criminal-appeals-judge
+    office_type: state-appellate-judge
+    applies_to: null
+    title: Judge of the Alabama Court of Criminal Appeals
+    seats:
+      arrangement: at_large
+      count:
+        value: 5
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-3-1
+        quote: A Court of Criminal Appeals and a Court of Civil Appeals, each composed of five judges
+        citation: Ala. Code § 12-3-1
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 5
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-3-1
+      quote: A Court of Criminal Appeals and a Court of Civil Appeals, each composed of five judges
+      citation: Ala. Code § 12-3-1
+    stagger:
+      - group: A
+        seats: 2
+        every: 6
+        first: 2026
+      - group: B
+        seats: 3
+        every: 6
+        first: 2030
+    term_years:
+      value: 6
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-3-2
+      quote: shall be filled by election from the state at large in the general election held each six years thereafter
+      citation: Ala. Code § 12-3-2
+    term_limit_terms: null
+    schedule: al_court_judicial
+    track_set: al_court_state
+    partisan:
+      value: true
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf
+      quote: Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]
+      citation: Ala. Code § 17-13-5(a)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: a licensed attorney
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-10B-2
+        quote: All supreme court justices, judges of the appellate courts, circuit court judges, and district court judges must be licensed attorneys.
+        citation: Ala. Code § 12-10B-2(a)
+      - kind: other
+        value: the qualifications of a Supreme Court justice, among them 10 years or more of bar licence
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-3-1
+        quote: A Court of Criminal Appeals and a Court of Civil Appeals, each composed of five judges, possessing the qualifications of the Supreme Court justices, including, but not limited to, the qualifications provided in subsection (b) of Section 12-2-1, are hereby created and established.
+        citation: Ala. Code § 12-3-1
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: https://judicial.alabama.gov/Appellate/CriminalAppeals
+  - key: court-of-civil-appeals-judge
+    office_type: state-appellate-judge
+    applies_to: null
+    title: Judge of the Alabama Court of Civil Appeals
+    seats:
+      arrangement: at_large
+      count:
+        value: 5
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-3-1
+        quote: A Court of Criminal Appeals and a Court of Civil Appeals, each composed of five judges
+        citation: Ala. Code § 12-3-1
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 5
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-3-1
+      quote: A Court of Criminal Appeals and a Court of Civil Appeals, each composed of five judges
+      citation: Ala. Code § 12-3-1
+    stagger:
+      - group: A
+        seats: 2
+        every: 6
+        first: 2026
+      - group: B
+        seats: 3
+        every: 6
+        first: 2030
+    term_years:
+      value: 6
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-3-3
+      quote: be filled by election from the state at large for terms of six years, and shall likewise be filled by election from the state at large each six years thereafter
+      citation: Ala. Code § 12-3-3(a)
+    term_limit_terms: null
+    schedule: al_court_judicial
+    track_set: al_court_state
+    partisan:
+      value: true
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf
+      quote: Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]
+      citation: Ala. Code § 17-13-5(a)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: a licensed attorney
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-10B-2
+        quote: All supreme court justices, judges of the appellate courts, circuit court judges, and district court judges must be licensed attorneys.
+        citation: Ala. Code § 12-10B-2(a)
+      - kind: other
+        value: the qualifications of a Supreme Court justice, among them 10 years or more of bar licence
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-3-1
+        quote: A Court of Criminal Appeals and a Court of Civil Appeals, each composed of five judges, possessing the qualifications of the Supreme Court justices, including, but not limited to, the qualifications provided in subsection (b) of Section 12-2-1, are hereby created and established.
+        citation: Ala. Code § 12-3-1
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: https://judicial.alabama.gov/Appellate/CivilAppeals
+  - key: circuit-judge-circuit-1
+    office_type: trial-judge
+    applies_to: null
+    title: Circuit Judge, 1st Judicial Circuit
+    seats:
+      arrangement: at_large
+      count:
+        value: 2
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+        quote: There shall be two circuit judges in the first judicial circuit.
+        citation: Ala. Code § 12-17-20(b)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 2
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+      quote: There shall be two circuit judges in the first judicial circuit.
+      citation: Ala. Code § 12-17-20(b)
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf
+      quote: Circuit Court Judge 6
+      citation: Alabama Election Cycle Calendar (Secretary of State)
+    term_limit_terms: null
+    schedule: al_court_judicial
+    track_set: al_court_state
+    partisan:
+      value: true
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf
+      quote: Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]
+      citation: Ala. Code § 17-13-5(a)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: a licensed attorney
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-10B-2
+        quote: All supreme court justices, judges of the appellate courts, circuit court judges, and district court judges must be licensed attorneys.
+        citation: Ala. Code § 12-10B-2(a)
+    job_restrictions: []
+    district:
+      county_union: court-circuit-1
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-circuit-2
+    office_type: trial-judge
+    applies_to: null
+    title: Circuit Judge, 2nd Judicial Circuit
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+        quote: Except as otherwise provided in this section, each judicial circuit of the state shall have one resident circuit judge.
+        citation: Ala. Code § 12-17-20(a)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+      quote: Except as otherwise provided in this section, each judicial circuit of the state shall have one resident circuit judge.
+      citation: Ala. Code § 12-17-20(a)
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf
+      quote: Circuit Court Judge 6
+      citation: Alabama Election Cycle Calendar (Secretary of State)
+    term_limit_terms: null
+    schedule: al_court_judicial
+    track_set: al_court_state
+    partisan:
+      value: true
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf
+      quote: Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]
+      citation: Ala. Code § 17-13-5(a)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: a licensed attorney
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-10B-2
+        quote: All supreme court justices, judges of the appellate courts, circuit court judges, and district court judges must be licensed attorneys.
+        citation: Ala. Code § 12-10B-2(a)
+    job_restrictions: []
+    district:
+      county_union: court-circuit-2
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-circuit-3
+    office_type: trial-judge
+    applies_to: null
+    title: Circuit Judge, 3rd Judicial Circuit
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+        quote: Except as otherwise provided in this section, each judicial circuit of the state shall have one resident circuit judge.
+        citation: Ala. Code § 12-17-20(a)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+      quote: Except as otherwise provided in this section, each judicial circuit of the state shall have one resident circuit judge.
+      citation: Ala. Code § 12-17-20(a)
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf
+      quote: Circuit Court Judge 6
+      citation: Alabama Election Cycle Calendar (Secretary of State)
+    term_limit_terms: null
+    schedule: al_court_judicial
+    track_set: al_court_state
+    partisan:
+      value: true
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf
+      quote: Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]
+      citation: Ala. Code § 17-13-5(a)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: a licensed attorney
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-10B-2
+        quote: All supreme court justices, judges of the appellate courts, circuit court judges, and district court judges must be licensed attorneys.
+        citation: Ala. Code § 12-10B-2(a)
+    job_restrictions: []
+    district:
+      county_union: court-circuit-3
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-circuit-4
+    office_type: trial-judge
+    applies_to: null
+    title: Circuit Judge, 4th Judicial Circuit
+    seats:
+      arrangement: at_large
+      count:
+        value: 3
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+        quote: There shall be three circuit judges in the fourth judicial circuit.
+        citation: Ala. Code § 12-17-20(b)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 3
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+      quote: There shall be three circuit judges in the fourth judicial circuit.
+      citation: Ala. Code § 12-17-20(b)
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf
+      quote: Circuit Court Judge 6
+      citation: Alabama Election Cycle Calendar (Secretary of State)
+    term_limit_terms: null
+    schedule: al_court_judicial
+    track_set: al_court_state
+    partisan:
+      value: true
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf
+      quote: Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]
+      citation: Ala. Code § 17-13-5(a)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: a licensed attorney
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-10B-2
+        quote: All supreme court justices, judges of the appellate courts, circuit court judges, and district court judges must be licensed attorneys.
+        citation: Ala. Code § 12-10B-2(a)
+    job_restrictions: []
+    district:
+      county_union: court-circuit-4
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-circuit-5
+    office_type: trial-judge
+    applies_to: null
+    title: Circuit Judge, 5th Judicial Circuit
+    seats:
+      arrangement: at_large
+      count:
+        value: 3
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+        quote: There shall be three circuit judges in the fifth judicial circuit.
+        citation: Ala. Code § 12-17-20(b)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 3
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+      quote: There shall be three circuit judges in the fifth judicial circuit.
+      citation: Ala. Code § 12-17-20(b)
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf
+      quote: Circuit Court Judge 6
+      citation: Alabama Election Cycle Calendar (Secretary of State)
+    term_limit_terms: null
+    schedule: al_court_judicial
+    track_set: al_court_state
+    partisan:
+      value: true
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf
+      quote: Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]
+      citation: Ala. Code § 17-13-5(a)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: a licensed attorney
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-10B-2
+        quote: All supreme court justices, judges of the appellate courts, circuit court judges, and district court judges must be licensed attorneys.
+        citation: Ala. Code § 12-10B-2(a)
+    job_restrictions: []
+    district:
+      county_union: court-circuit-5
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-circuit-6
+    office_type: trial-judge
+    applies_to: null
+    title: Circuit Judge, 6th Judicial Circuit
+    seats:
+      arrangement: at_large
+      count:
+        value: 7
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+        quote: There shall be seven circuit judges in the sixth judicial circuit.
+        citation: Ala. Code § 12-17-20(b)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 7
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+      quote: There shall be seven circuit judges in the sixth judicial circuit.
+      citation: Ala. Code § 12-17-20(b)
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf
+      quote: Circuit Court Judge 6
+      citation: Alabama Election Cycle Calendar (Secretary of State)
+    term_limit_terms: null
+    schedule: al_court_judicial
+    track_set: al_court_state
+    partisan:
+      value: true
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf
+      quote: Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]
+      citation: Ala. Code § 17-13-5(a)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: a licensed attorney
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-10B-2
+        quote: All supreme court justices, judges of the appellate courts, circuit court judges, and district court judges must be licensed attorneys.
+        citation: Ala. Code § 12-10B-2(a)
+    job_restrictions: []
+    district:
+      county_union: court-circuit-6
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-circuit-7
+    office_type: trial-judge
+    applies_to: null
+    title: Circuit Judge, 7th Judicial Circuit
+    seats:
+      arrangement: at_large
+      count:
+        value: 5
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+        quote: There shall be five circuit judges in the seventh judicial circuit.
+        citation: Ala. Code § 12-17-20(b)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 5
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+      quote: There shall be five circuit judges in the seventh judicial circuit.
+      citation: Ala. Code § 12-17-20(b)
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf
+      quote: Circuit Court Judge 6
+      citation: Alabama Election Cycle Calendar (Secretary of State)
+    term_limit_terms: null
+    schedule: al_court_judicial
+    track_set: al_court_state
+    partisan:
+      value: true
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf
+      quote: Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]
+      citation: Ala. Code § 17-13-5(a)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: a licensed attorney
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-10B-2
+        quote: All supreme court justices, judges of the appellate courts, circuit court judges, and district court judges must be licensed attorneys.
+        citation: Ala. Code § 12-10B-2(a)
+    job_restrictions: []
+    district:
+      county_union: court-circuit-7
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-circuit-8
+    office_type: trial-judge
+    applies_to: null
+    title: Circuit Judge, 8th Judicial Circuit
+    seats:
+      arrangement: at_large
+      count:
+        value: 3
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+        quote: There shall be three circuit judges in the eighth judicial circuit.
+        citation: Ala. Code § 12-17-20(b)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 3
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+      quote: There shall be three circuit judges in the eighth judicial circuit.
+      citation: Ala. Code § 12-17-20(b)
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf
+      quote: Circuit Court Judge 6
+      citation: Alabama Election Cycle Calendar (Secretary of State)
+    term_limit_terms: null
+    schedule: al_court_judicial
+    track_set: al_court_state
+    partisan:
+      value: true
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf
+      quote: Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]
+      citation: Ala. Code § 17-13-5(a)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: a licensed attorney
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-10B-2
+        quote: All supreme court justices, judges of the appellate courts, circuit court judges, and district court judges must be licensed attorneys.
+        citation: Ala. Code § 12-10B-2(a)
+    job_restrictions: []
+    district:
+      county_union: court-circuit-8
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-circuit-9
+    office_type: trial-judge
+    applies_to: null
+    title: Circuit Judge, 9th Judicial Circuit
+    seats:
+      arrangement: at_large
+      count:
+        value: 3
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+        quote: There shall be three circuit judges in the ninth judicial circuit.
+        citation: Ala. Code § 12-17-20(b)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 3
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+      quote: There shall be three circuit judges in the ninth judicial circuit.
+      citation: Ala. Code § 12-17-20(b)
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf
+      quote: Circuit Court Judge 6
+      citation: Alabama Election Cycle Calendar (Secretary of State)
+    term_limit_terms: null
+    schedule: al_court_judicial
+    track_set: al_court_state
+    partisan:
+      value: true
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf
+      quote: Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]
+      citation: Ala. Code § 17-13-5(a)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: a licensed attorney
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-10B-2
+        quote: All supreme court justices, judges of the appellate courts, circuit court judges, and district court judges must be licensed attorneys.
+        citation: Ala. Code § 12-10B-2(a)
+    job_restrictions: []
+    district:
+      county_union: court-circuit-9
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-circuit-10
+    office_type: trial-judge
+    applies_to: null
+    title: Circuit Judge, 10th Judicial Circuit
+    seats:
+      arrangement: at_large
+      count:
+        value: 26
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+        quote: There shall be 26 circuit judges in the tenth judicial circuit.
+        citation: Ala. Code § 12-17-20(b)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 26
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+      quote: There shall be 26 circuit judges in the tenth judicial circuit.
+      citation: Ala. Code § 12-17-20(b)
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf
+      quote: Circuit Court Judge 6
+      citation: Alabama Election Cycle Calendar (Secretary of State)
+    term_limit_terms: null
+    schedule: al_court_judicial
+    track_set: al_court_state
+    partisan:
+      value: true
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf
+      quote: Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]
+      citation: Ala. Code § 17-13-5(a)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: a licensed attorney
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-10B-2
+        quote: All supreme court justices, judges of the appellate courts, circuit court judges, and district court judges must be licensed attorneys.
+        citation: Ala. Code § 12-10B-2(a)
+    job_restrictions: []
+    district:
+      county_union: court-circuit-10
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-circuit-11
+    office_type: trial-judge
+    applies_to: null
+    title: Circuit Judge, 11th Judicial Circuit
+    seats:
+      arrangement: at_large
+      count:
+        value: 4
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+        quote: There shall be four circuit judges in the eleventh judicial circuit.
+        citation: Ala. Code § 12-17-20(b)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 4
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+      quote: There shall be four circuit judges in the eleventh judicial circuit.
+      citation: Ala. Code § 12-17-20(b)
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf
+      quote: Circuit Court Judge 6
+      citation: Alabama Election Cycle Calendar (Secretary of State)
+    term_limit_terms: null
+    schedule: al_court_judicial
+    track_set: al_court_state
+    partisan:
+      value: true
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf
+      quote: Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]
+      citation: Ala. Code § 17-13-5(a)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: a licensed attorney
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-10B-2
+        quote: All supreme court justices, judges of the appellate courts, circuit court judges, and district court judges must be licensed attorneys.
+        citation: Ala. Code § 12-10B-2(a)
+    job_restrictions: []
+    district:
+      county_union: court-circuit-11
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-circuit-12
+    office_type: trial-judge
+    applies_to: null
+    title: Circuit Judge, 12th Judicial Circuit
+    seats:
+      arrangement: at_large
+      count:
+        value: 3
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+        quote: There shall be three circuit judges in the twelfth judicial circuit.
+        citation: Ala. Code § 12-17-20(b)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 3
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+      quote: There shall be three circuit judges in the twelfth judicial circuit.
+      citation: Ala. Code § 12-17-20(b)
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf
+      quote: Circuit Court Judge 6
+      citation: Alabama Election Cycle Calendar (Secretary of State)
+    term_limit_terms: null
+    schedule: al_court_judicial
+    track_set: al_court_state
+    partisan:
+      value: true
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf
+      quote: Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]
+      citation: Ala. Code § 17-13-5(a)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: a licensed attorney
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-10B-2
+        quote: All supreme court justices, judges of the appellate courts, circuit court judges, and district court judges must be licensed attorneys.
+        citation: Ala. Code § 12-10B-2(a)
+    job_restrictions: []
+    district:
+      county_union: court-circuit-12
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-circuit-13
+    office_type: trial-judge
+    applies_to: null
+    title: Circuit Judge, 13th Judicial Circuit
+    seats:
+      arrangement: at_large
+      count:
+        value: 11
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+        quote: There shall be eleven circuit judges in the thirteenth judicial circuit.
+        citation: Ala. Code § 12-17-20(b)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 11
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+      quote: There shall be eleven circuit judges in the thirteenth judicial circuit.
+      citation: Ala. Code § 12-17-20(b)
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf
+      quote: Circuit Court Judge 6
+      citation: Alabama Election Cycle Calendar (Secretary of State)
+    term_limit_terms: null
+    schedule: al_court_judicial
+    track_set: al_court_state
+    partisan:
+      value: true
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf
+      quote: Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]
+      citation: Ala. Code § 17-13-5(a)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: a licensed attorney
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-10B-2
+        quote: All supreme court justices, judges of the appellate courts, circuit court judges, and district court judges must be licensed attorneys.
+        citation: Ala. Code § 12-10B-2(a)
+    job_restrictions: []
+    district:
+      county_union: court-circuit-13
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-circuit-14
+    office_type: trial-judge
+    applies_to: null
+    title: Circuit Judge, 14th Judicial Circuit
+    seats:
+      arrangement: at_large
+      count:
+        value: 3
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+        quote: There shall be three circuit judges in the fourteenth judicial circuit.
+        citation: Ala. Code § 12-17-20(b)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 3
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+      quote: There shall be three circuit judges in the fourteenth judicial circuit.
+      citation: Ala. Code § 12-17-20(b)
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf
+      quote: Circuit Court Judge 6
+      citation: Alabama Election Cycle Calendar (Secretary of State)
+    term_limit_terms: null
+    schedule: al_court_judicial
+    track_set: al_court_state
+    partisan:
+      value: true
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf
+      quote: Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]
+      citation: Ala. Code § 17-13-5(a)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: a licensed attorney
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-10B-2
+        quote: All supreme court justices, judges of the appellate courts, circuit court judges, and district court judges must be licensed attorneys.
+        citation: Ala. Code § 12-10B-2(a)
+    job_restrictions: []
+    district:
+      county_union: court-circuit-14
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-circuit-15
+    office_type: trial-judge
+    applies_to: null
+    title: Circuit Judge, 15th Judicial Circuit
+    seats:
+      arrangement: at_large
+      count:
+        value: 9
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+        quote: There shall be nine circuit judges in the fifteenth judicial circuit.
+        citation: Ala. Code § 12-17-20(b)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 9
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+      quote: There shall be nine circuit judges in the fifteenth judicial circuit.
+      citation: Ala. Code § 12-17-20(b)
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf
+      quote: Circuit Court Judge 6
+      citation: Alabama Election Cycle Calendar (Secretary of State)
+    term_limit_terms: null
+    schedule: al_court_judicial
+    track_set: al_court_state
+    partisan:
+      value: true
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf
+      quote: Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]
+      citation: Ala. Code § 17-13-5(a)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: a licensed attorney
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-10B-2
+        quote: All supreme court justices, judges of the appellate courts, circuit court judges, and district court judges must be licensed attorneys.
+        citation: Ala. Code § 12-10B-2(a)
+    job_restrictions: []
+    district:
+      county_union: court-circuit-15
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-circuit-16
+    office_type: trial-judge
+    applies_to: null
+    title: Circuit Judge, 16th Judicial Circuit
+    seats:
+      arrangement: at_large
+      count:
+        value: 4
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+        quote: There shall be four circuit judges in the sixteenth judicial circuit.
+        citation: Ala. Code § 12-17-20(b)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 4
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+      quote: There shall be four circuit judges in the sixteenth judicial circuit.
+      citation: Ala. Code § 12-17-20(b)
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf
+      quote: Circuit Court Judge 6
+      citation: Alabama Election Cycle Calendar (Secretary of State)
+    term_limit_terms: null
+    schedule: al_court_judicial
+    track_set: al_court_state
+    partisan:
+      value: true
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf
+      quote: Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]
+      citation: Ala. Code § 17-13-5(a)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: a licensed attorney
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-10B-2
+        quote: All supreme court justices, judges of the appellate courts, circuit court judges, and district court judges must be licensed attorneys.
+        citation: Ala. Code § 12-10B-2(a)
+    job_restrictions: []
+    district:
+      county_union: court-circuit-16
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-circuit-17
+    office_type: trial-judge
+    applies_to: null
+    title: Circuit Judge, 17th Judicial Circuit
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+        quote: Except as otherwise provided in this section, each judicial circuit of the state shall have one resident circuit judge.
+        citation: Ala. Code § 12-17-20(a)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+      quote: Except as otherwise provided in this section, each judicial circuit of the state shall have one resident circuit judge.
+      citation: Ala. Code § 12-17-20(a)
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf
+      quote: Circuit Court Judge 6
+      citation: Alabama Election Cycle Calendar (Secretary of State)
+    term_limit_terms: null
+    schedule: al_court_judicial
+    track_set: al_court_state
+    partisan:
+      value: true
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf
+      quote: Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]
+      citation: Ala. Code § 17-13-5(a)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: a licensed attorney
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-10B-2
+        quote: All supreme court justices, judges of the appellate courts, circuit court judges, and district court judges must be licensed attorneys.
+        citation: Ala. Code § 12-10B-2(a)
+    job_restrictions: []
+    district:
+      county_union: court-circuit-17
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-circuit-18
+    office_type: trial-judge
+    applies_to: null
+    title: Circuit Judge, 18th Judicial Circuit
+    seats:
+      arrangement: at_large
+      count:
+        value: 4
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+        quote: There shall be four circuit judges in the eighteenth judicial circuit.
+        citation: Ala. Code § 12-17-20(b)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 4
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+      quote: There shall be four circuit judges in the eighteenth judicial circuit.
+      citation: Ala. Code § 12-17-20(b)
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf
+      quote: Circuit Court Judge 6
+      citation: Alabama Election Cycle Calendar (Secretary of State)
+    term_limit_terms: null
+    schedule: al_court_judicial
+    track_set: al_court_state
+    partisan:
+      value: true
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf
+      quote: Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]
+      citation: Ala. Code § 17-13-5(a)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: a licensed attorney
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-10B-2
+        quote: All supreme court justices, judges of the appellate courts, circuit court judges, and district court judges must be licensed attorneys.
+        citation: Ala. Code § 12-10B-2(a)
+    job_restrictions: []
+    district:
+      county_union: court-circuit-18
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-circuit-19
+    office_type: trial-judge
+    applies_to: null
+    title: Circuit Judge, 19th Judicial Circuit
+    seats:
+      arrangement: at_large
+      count:
+        value: 5
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+        quote: There shall be five circuit judges in the nineteenth judicial circuit.
+        citation: Ala. Code § 12-17-20(b)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 5
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+      quote: There shall be five circuit judges in the nineteenth judicial circuit.
+      citation: Ala. Code § 12-17-20(b)
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf
+      quote: Circuit Court Judge 6
+      citation: Alabama Election Cycle Calendar (Secretary of State)
+    term_limit_terms: null
+    schedule: al_court_judicial
+    track_set: al_court_state
+    partisan:
+      value: true
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf
+      quote: Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]
+      citation: Ala. Code § 17-13-5(a)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: a licensed attorney
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-10B-2
+        quote: All supreme court justices, judges of the appellate courts, circuit court judges, and district court judges must be licensed attorneys.
+        citation: Ala. Code § 12-10B-2(a)
+    job_restrictions: []
+    district:
+      county_union: court-circuit-19
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-circuit-20
+    office_type: trial-judge
+    applies_to: null
+    title: Circuit Judge, 20th Judicial Circuit
+    seats:
+      arrangement: at_large
+      count:
+        value: 5
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+        quote: There shall be five circuit judges in the twentieth judicial circuit.
+        citation: Ala. Code § 12-17-20(b)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 5
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+      quote: There shall be five circuit judges in the twentieth judicial circuit.
+      citation: Ala. Code § 12-17-20(b)
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf
+      quote: Circuit Court Judge 6
+      citation: Alabama Election Cycle Calendar (Secretary of State)
+    term_limit_terms: null
+    schedule: al_court_judicial
+    track_set: al_court_state
+    partisan:
+      value: true
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf
+      quote: Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]
+      citation: Ala. Code § 17-13-5(a)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: a licensed attorney
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-10B-2
+        quote: All supreme court justices, judges of the appellate courts, circuit court judges, and district court judges must be licensed attorneys.
+        citation: Ala. Code § 12-10B-2(a)
+    job_restrictions: []
+    district:
+      county_union: court-circuit-20
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-circuit-21
+    office_type: trial-judge
+    applies_to: null
+    title: Circuit Judge, 21st Judicial Circuit
+    seats:
+      arrangement: at_large
+      count:
+        value: 2
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+        quote: There shall be two circuit judges in the twenty-first judicial circuit.
+        citation: Ala. Code § 12-17-20(b)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 2
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+      quote: There shall be two circuit judges in the twenty-first judicial circuit.
+      citation: Ala. Code § 12-17-20(b)
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf
+      quote: Circuit Court Judge 6
+      citation: Alabama Election Cycle Calendar (Secretary of State)
+    term_limit_terms: null
+    schedule: al_court_judicial
+    track_set: al_court_state
+    partisan:
+      value: true
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf
+      quote: Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]
+      citation: Ala. Code § 17-13-5(a)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: a licensed attorney
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-10B-2
+        quote: All supreme court justices, judges of the appellate courts, circuit court judges, and district court judges must be licensed attorneys.
+        citation: Ala. Code § 12-10B-2(a)
+    job_restrictions: []
+    district:
+      county_union: court-circuit-21
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-circuit-22
+    office_type: trial-judge
+    applies_to: null
+    title: Circuit Judge, 22nd Judicial Circuit
+    seats:
+      arrangement: at_large
+      count:
+        value: 2
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+        quote: There shall be two circuit judges in the twenty-second judicial circuit.
+        citation: Ala. Code § 12-17-20(b)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 2
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+      quote: There shall be two circuit judges in the twenty-second judicial circuit.
+      citation: Ala. Code § 12-17-20(b)
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf
+      quote: Circuit Court Judge 6
+      citation: Alabama Election Cycle Calendar (Secretary of State)
+    term_limit_terms: null
+    schedule: al_court_judicial
+    track_set: al_court_state
+    partisan:
+      value: true
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf
+      quote: Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]
+      citation: Ala. Code § 17-13-5(a)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: a licensed attorney
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-10B-2
+        quote: All supreme court justices, judges of the appellate courts, circuit court judges, and district court judges must be licensed attorneys.
+        citation: Ala. Code § 12-10B-2(a)
+    job_restrictions: []
+    district:
+      county_union: court-circuit-22
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-circuit-23
+    office_type: trial-judge
+    applies_to: null
+    title: Circuit Judge, 23rd Judicial Circuit
+    seats:
+      arrangement: at_large
+      count:
+        value: 9
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+        quote: There shall be nine circuit judges in the twenty-third judicial circuit.
+        citation: Ala. Code § 12-17-20(b)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 9
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+      quote: There shall be nine circuit judges in the twenty-third judicial circuit.
+      citation: Ala. Code § 12-17-20(b)
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf
+      quote: Circuit Court Judge 6
+      citation: Alabama Election Cycle Calendar (Secretary of State)
+    term_limit_terms: null
+    schedule: al_court_judicial
+    track_set: al_court_state
+    partisan:
+      value: true
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf
+      quote: Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]
+      citation: Ala. Code § 17-13-5(a)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: a licensed attorney
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-10B-2
+        quote: All supreme court justices, judges of the appellate courts, circuit court judges, and district court judges must be licensed attorneys.
+        citation: Ala. Code § 12-10B-2(a)
+    job_restrictions: []
+    district:
+      county_union: court-circuit-23
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-circuit-24
+    office_type: trial-judge
+    applies_to: null
+    title: Circuit Judge, 24th Judicial Circuit
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+        quote: Except as otherwise provided in this section, each judicial circuit of the state shall have one resident circuit judge.
+        citation: Ala. Code § 12-17-20(a)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+      quote: Except as otherwise provided in this section, each judicial circuit of the state shall have one resident circuit judge.
+      citation: Ala. Code § 12-17-20(a)
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf
+      quote: Circuit Court Judge 6
+      citation: Alabama Election Cycle Calendar (Secretary of State)
+    term_limit_terms: null
+    schedule: al_court_judicial
+    track_set: al_court_state
+    partisan:
+      value: true
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf
+      quote: Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]
+      citation: Ala. Code § 17-13-5(a)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: a licensed attorney
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-10B-2
+        quote: All supreme court justices, judges of the appellate courts, circuit court judges, and district court judges must be licensed attorneys.
+        citation: Ala. Code § 12-10B-2(a)
+    job_restrictions: []
+    district:
+      county_union: court-circuit-24
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-circuit-25
+    office_type: trial-judge
+    applies_to: null
+    title: Circuit Judge, 25th Judicial Circuit
+    seats:
+      arrangement: at_large
+      count:
+        value: 2
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+        quote: There shall be two circuit judges in the twenty-fifth judicial circuit.
+        citation: Ala. Code § 12-17-20(b)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 2
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+      quote: There shall be two circuit judges in the twenty-fifth judicial circuit.
+      citation: Ala. Code § 12-17-20(b)
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf
+      quote: Circuit Court Judge 6
+      citation: Alabama Election Cycle Calendar (Secretary of State)
+    term_limit_terms: null
+    schedule: al_court_judicial
+    track_set: al_court_state
+    partisan:
+      value: true
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf
+      quote: Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]
+      citation: Ala. Code § 17-13-5(a)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: a licensed attorney
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-10B-2
+        quote: All supreme court justices, judges of the appellate courts, circuit court judges, and district court judges must be licensed attorneys.
+        citation: Ala. Code § 12-10B-2(a)
+    job_restrictions: []
+    district:
+      county_union: court-circuit-25
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-circuit-26
+    office_type: trial-judge
+    applies_to: null
+    title: Circuit Judge, 26th Judicial Circuit
+    seats:
+      arrangement: at_large
+      count:
+        value: 2
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+        quote: There shall be two circuit judges in the twenty-sixth judicial circuit.
+        citation: Ala. Code § 12-17-20(b)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 2
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+      quote: There shall be two circuit judges in the twenty-sixth judicial circuit.
+      citation: Ala. Code § 12-17-20(b)
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf
+      quote: Circuit Court Judge 6
+      citation: Alabama Election Cycle Calendar (Secretary of State)
+    term_limit_terms: null
+    schedule: al_court_judicial
+    track_set: al_court_state
+    partisan:
+      value: true
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf
+      quote: Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]
+      citation: Ala. Code § 17-13-5(a)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: a licensed attorney
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-10B-2
+        quote: All supreme court justices, judges of the appellate courts, circuit court judges, and district court judges must be licensed attorneys.
+        citation: Ala. Code § 12-10B-2(a)
+    job_restrictions: []
+    district:
+      county_union: court-circuit-26
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-circuit-27
+    office_type: trial-judge
+    applies_to: null
+    title: Circuit Judge, 27th Judicial Circuit
+    seats:
+      arrangement: at_large
+      count:
+        value: 3
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+        quote: There shall be three circuit judges in the twenty-seventh judicial circuit.
+        citation: Ala. Code § 12-17-20(b)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 3
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+      quote: There shall be three circuit judges in the twenty-seventh judicial circuit.
+      citation: Ala. Code § 12-17-20(b)
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf
+      quote: Circuit Court Judge 6
+      citation: Alabama Election Cycle Calendar (Secretary of State)
+    term_limit_terms: null
+    schedule: al_court_judicial
+    track_set: al_court_state
+    partisan:
+      value: true
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf
+      quote: Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]
+      citation: Ala. Code § 17-13-5(a)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: a licensed attorney
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-10B-2
+        quote: All supreme court justices, judges of the appellate courts, circuit court judges, and district court judges must be licensed attorneys.
+        citation: Ala. Code § 12-10B-2(a)
+    job_restrictions: []
+    district:
+      county_union: court-circuit-27
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-circuit-28
+    office_type: trial-judge
+    applies_to: null
+    title: Circuit Judge, 28th Judicial Circuit
+    seats:
+      arrangement: at_large
+      count:
+        value: 7
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+        quote: There shall be seven circuit judges in the twenty-eighth judicial circuit.
+        citation: Ala. Code § 12-17-20(b)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 7
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+      quote: There shall be seven circuit judges in the twenty-eighth judicial circuit.
+      citation: Ala. Code § 12-17-20(b)
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf
+      quote: Circuit Court Judge 6
+      citation: Alabama Election Cycle Calendar (Secretary of State)
+    term_limit_terms: null
+    schedule: al_court_judicial
+    track_set: al_court_state
+    partisan:
+      value: true
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf
+      quote: Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]
+      citation: Ala. Code § 17-13-5(a)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: a licensed attorney
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-10B-2
+        quote: All supreme court justices, judges of the appellate courts, circuit court judges, and district court judges must be licensed attorneys.
+        citation: Ala. Code § 12-10B-2(a)
+    job_restrictions: []
+    district:
+      county_union: court-circuit-28
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-circuit-29
+    office_type: trial-judge
+    applies_to: null
+    title: Circuit Judge, 29th Judicial Circuit
+    seats:
+      arrangement: at_large
+      count:
+        value: 2
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+        quote: There shall be two circuit judges in the twenty-ninth judicial circuit.
+        citation: Ala. Code § 12-17-20(b)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 2
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+      quote: There shall be two circuit judges in the twenty-ninth judicial circuit.
+      citation: Ala. Code § 12-17-20(b)
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf
+      quote: Circuit Court Judge 6
+      citation: Alabama Election Cycle Calendar (Secretary of State)
+    term_limit_terms: null
+    schedule: al_court_judicial
+    track_set: al_court_state
+    partisan:
+      value: true
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf
+      quote: Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]
+      citation: Ala. Code § 17-13-5(a)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: a licensed attorney
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-10B-2
+        quote: All supreme court justices, judges of the appellate courts, circuit court judges, and district court judges must be licensed attorneys.
+        citation: Ala. Code § 12-10B-2(a)
+    job_restrictions: []
+    district:
+      county_union: court-circuit-29
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-circuit-30
+    office_type: trial-judge
+    applies_to: null
+    title: Circuit Judge, 30th Judicial Circuit
+    seats:
+      arrangement: at_large
+      count:
+        value: 2
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+        quote: There shall be two circuit judges in the thirtieth judicial circuit.
+        citation: Ala. Code § 12-17-20(b)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 2
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+      quote: There shall be two circuit judges in the thirtieth judicial circuit.
+      citation: Ala. Code § 12-17-20(b)
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf
+      quote: Circuit Court Judge 6
+      citation: Alabama Election Cycle Calendar (Secretary of State)
+    term_limit_terms: null
+    schedule: al_court_judicial
+    track_set: al_court_state
+    partisan:
+      value: true
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf
+      quote: Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]
+      citation: Ala. Code § 17-13-5(a)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: a licensed attorney
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-10B-2
+        quote: All supreme court justices, judges of the appellate courts, circuit court judges, and district court judges must be licensed attorneys.
+        citation: Ala. Code § 12-10B-2(a)
+    job_restrictions: []
+    district:
+      county_union: court-circuit-30
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-circuit-31
+    office_type: trial-judge
+    applies_to: null
+    title: Circuit Judge, 31st Judicial Circuit
+    seats:
+      arrangement: at_large
+      count:
+        value: 2
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+        quote: There shall be two circuit judges in the thirty-first judicial circuit.
+        citation: Ala. Code § 12-17-20(b)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 2
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+      quote: There shall be two circuit judges in the thirty-first judicial circuit.
+      citation: Ala. Code § 12-17-20(b)
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf
+      quote: Circuit Court Judge 6
+      citation: Alabama Election Cycle Calendar (Secretary of State)
+    term_limit_terms: null
+    schedule: al_court_judicial
+    track_set: al_court_state
+    partisan:
+      value: true
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf
+      quote: Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]
+      citation: Ala. Code § 17-13-5(a)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: a licensed attorney
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-10B-2
+        quote: All supreme court justices, judges of the appellate courts, circuit court judges, and district court judges must be licensed attorneys.
+        citation: Ala. Code § 12-10B-2(a)
+    job_restrictions: []
+    district:
+      county_union: court-circuit-31
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-circuit-32
+    office_type: trial-judge
+    applies_to: null
+    title: Circuit Judge, 32nd Judicial Circuit
+    seats:
+      arrangement: at_large
+      count:
+        value: 2
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+        quote: There shall be two circuit judges in the thirty-second judicial circuit.
+        citation: Ala. Code § 12-17-20(b)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 2
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+      quote: There shall be two circuit judges in the thirty-second judicial circuit.
+      citation: Ala. Code § 12-17-20(b)
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf
+      quote: Circuit Court Judge 6
+      citation: Alabama Election Cycle Calendar (Secretary of State)
+    term_limit_terms: null
+    schedule: al_court_judicial
+    track_set: al_court_state
+    partisan:
+      value: true
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf
+      quote: Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]
+      citation: Ala. Code § 17-13-5(a)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: a licensed attorney
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-10B-2
+        quote: All supreme court justices, judges of the appellate courts, circuit court judges, and district court judges must be licensed attorneys.
+        citation: Ala. Code § 12-10B-2(a)
+    job_restrictions: []
+    district:
+      county_union: court-circuit-32
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-circuit-33
+    office_type: trial-judge
+    applies_to: null
+    title: Circuit Judge, 33rd Judicial Circuit
+    seats:
+      arrangement: at_large
+      count:
+        value: 2
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+        quote: There shall be two circuit judges in the thirty-third judicial circuit.
+        citation: Ala. Code § 12-17-20(b)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 2
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+      quote: There shall be two circuit judges in the thirty-third judicial circuit.
+      citation: Ala. Code § 12-17-20(b)
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf
+      quote: Circuit Court Judge 6
+      citation: Alabama Election Cycle Calendar (Secretary of State)
+    term_limit_terms: null
+    schedule: al_court_judicial
+    track_set: al_court_state
+    partisan:
+      value: true
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf
+      quote: Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]
+      citation: Ala. Code § 17-13-5(a)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: a licensed attorney
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-10B-2
+        quote: All supreme court justices, judges of the appellate courts, circuit court judges, and district court judges must be licensed attorneys.
+        citation: Ala. Code § 12-10B-2(a)
+    job_restrictions: []
+    district:
+      county_union: court-circuit-33
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-circuit-34
+    office_type: trial-judge
+    applies_to: null
+    title: Circuit Judge, 34th Judicial Circuit
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+        quote: Except as otherwise provided in this section, each judicial circuit of the state shall have one resident circuit judge.
+        citation: Ala. Code § 12-17-20(a)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+      quote: Except as otherwise provided in this section, each judicial circuit of the state shall have one resident circuit judge.
+      citation: Ala. Code § 12-17-20(a)
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf
+      quote: Circuit Court Judge 6
+      citation: Alabama Election Cycle Calendar (Secretary of State)
+    term_limit_terms: null
+    schedule: al_court_judicial
+    track_set: al_court_state
+    partisan:
+      value: true
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf
+      quote: Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]
+      citation: Ala. Code § 17-13-5(a)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: a licensed attorney
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-10B-2
+        quote: All supreme court justices, judges of the appellate courts, circuit court judges, and district court judges must be licensed attorneys.
+        citation: Ala. Code § 12-10B-2(a)
+    job_restrictions: []
+    district:
+      county_union: court-circuit-34
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-circuit-35
+    office_type: trial-judge
+    applies_to: null
+    title: Circuit Judge, 35th Judicial Circuit
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+        quote: Except as otherwise provided in this section, each judicial circuit of the state shall have one resident circuit judge.
+        citation: Ala. Code § 12-17-20(a)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+      quote: Except as otherwise provided in this section, each judicial circuit of the state shall have one resident circuit judge.
+      citation: Ala. Code § 12-17-20(a)
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf
+      quote: Circuit Court Judge 6
+      citation: Alabama Election Cycle Calendar (Secretary of State)
+    term_limit_terms: null
+    schedule: al_court_judicial
+    track_set: al_court_state
+    partisan:
+      value: true
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf
+      quote: Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]
+      citation: Ala. Code § 17-13-5(a)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: a licensed attorney
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-10B-2
+        quote: All supreme court justices, judges of the appellate courts, circuit court judges, and district court judges must be licensed attorneys.
+        citation: Ala. Code § 12-10B-2(a)
+    job_restrictions: []
+    district:
+      county_union: court-circuit-35
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-circuit-36
+    office_type: trial-judge
+    applies_to: null
+    title: Circuit Judge, 36th Judicial Circuit
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+        quote: Except as otherwise provided in this section, each judicial circuit of the state shall have one resident circuit judge.
+        citation: Ala. Code § 12-17-20(a)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+      quote: Except as otherwise provided in this section, each judicial circuit of the state shall have one resident circuit judge.
+      citation: Ala. Code § 12-17-20(a)
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf
+      quote: Circuit Court Judge 6
+      citation: Alabama Election Cycle Calendar (Secretary of State)
+    term_limit_terms: null
+    schedule: al_court_judicial
+    track_set: al_court_state
+    partisan:
+      value: true
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf
+      quote: Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]
+      citation: Ala. Code § 17-13-5(a)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: a licensed attorney
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-10B-2
+        quote: All supreme court justices, judges of the appellate courts, circuit court judges, and district court judges must be licensed attorneys.
+        citation: Ala. Code § 12-10B-2(a)
+    job_restrictions: []
+    district:
+      county_union: court-circuit-36
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-circuit-37
+    office_type: trial-judge
+    applies_to: null
+    title: Circuit Judge, 37th Judicial Circuit
+    seats:
+      arrangement: at_large
+      count:
+        value: 4
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+        quote: There shall be four circuit judges in the thirty-seventh judicial circuit.
+        citation: Ala. Code § 12-17-20(b)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 4
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+      quote: There shall be four circuit judges in the thirty-seventh judicial circuit.
+      citation: Ala. Code § 12-17-20(b)
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf
+      quote: Circuit Court Judge 6
+      citation: Alabama Election Cycle Calendar (Secretary of State)
+    term_limit_terms: null
+    schedule: al_court_judicial
+    track_set: al_court_state
+    partisan:
+      value: true
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf
+      quote: Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]
+      citation: Ala. Code § 17-13-5(a)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: a licensed attorney
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-10B-2
+        quote: All supreme court justices, judges of the appellate courts, circuit court judges, and district court judges must be licensed attorneys.
+        citation: Ala. Code § 12-10B-2(a)
+    job_restrictions: []
+    district:
+      county_union: court-circuit-37
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-circuit-38
+    office_type: trial-judge
+    applies_to: null
+    title: Circuit Judge, 38th Judicial Circuit
+    seats:
+      arrangement: at_large
+      count:
+        value: 2
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+        quote: There shall be two circuit judges in the thirty-eighth judicial circuit.
+        citation: Ala. Code § 12-17-20(b)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 2
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+      quote: There shall be two circuit judges in the thirty-eighth judicial circuit.
+      citation: Ala. Code § 12-17-20(b)
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf
+      quote: Circuit Court Judge 6
+      citation: Alabama Election Cycle Calendar (Secretary of State)
+    term_limit_terms: null
+    schedule: al_court_judicial
+    track_set: al_court_state
+    partisan:
+      value: true
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf
+      quote: Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]
+      citation: Ala. Code § 17-13-5(a)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: a licensed attorney
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-10B-2
+        quote: All supreme court justices, judges of the appellate courts, circuit court judges, and district court judges must be licensed attorneys.
+        citation: Ala. Code § 12-10B-2(a)
+    job_restrictions: []
+    district:
+      county_union: court-circuit-38
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-circuit-39
+    office_type: trial-judge
+    applies_to: null
+    title: Circuit Judge, 39th Judicial Circuit
+    seats:
+      arrangement: at_large
+      count:
+        value: 2
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+        quote: There shall be two circuit judges in the thirty-ninth judicial circuit.
+        citation: Ala. Code § 12-17-20(b)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 2
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+      quote: There shall be two circuit judges in the thirty-ninth judicial circuit.
+      citation: Ala. Code § 12-17-20(b)
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf
+      quote: Circuit Court Judge 6
+      citation: Alabama Election Cycle Calendar (Secretary of State)
+    term_limit_terms: null
+    schedule: al_court_judicial
+    track_set: al_court_state
+    partisan:
+      value: true
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf
+      quote: Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]
+      citation: Ala. Code § 17-13-5(a)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: a licensed attorney
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-10B-2
+        quote: All supreme court justices, judges of the appellate courts, circuit court judges, and district court judges must be licensed attorneys.
+        citation: Ala. Code § 12-10B-2(a)
+    job_restrictions: []
+    district:
+      county_union: court-circuit-39
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-circuit-40
+    office_type: trial-judge
+    applies_to: null
+    title: Circuit Judge, 40th Judicial Circuit
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+        quote: Except as otherwise provided in this section, each judicial circuit of the state shall have one resident circuit judge.
+        citation: Ala. Code § 12-17-20(a)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+      quote: Except as otherwise provided in this section, each judicial circuit of the state shall have one resident circuit judge.
+      citation: Ala. Code § 12-17-20(a)
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf
+      quote: Circuit Court Judge 6
+      citation: Alabama Election Cycle Calendar (Secretary of State)
+    term_limit_terms: null
+    schedule: al_court_judicial
+    track_set: al_court_state
+    partisan:
+      value: true
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf
+      quote: Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]
+      citation: Ala. Code § 17-13-5(a)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: a licensed attorney
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-10B-2
+        quote: All supreme court justices, judges of the appellate courts, circuit court judges, and district court judges must be licensed attorneys.
+        citation: Ala. Code § 12-10B-2(a)
+    job_restrictions: []
+    district:
+      county_union: court-circuit-40
+    wikidata_position: null
+    roster_url: null
+  - key: circuit-judge-circuit-41
+    office_type: trial-judge
+    applies_to: null
+    title: Circuit Judge, 41st Judicial Circuit
+    seats:
+      arrangement: at_large
+      count:
+        value: 1
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+        quote: Except as otherwise provided in this section, each judicial circuit of the state shall have one resident circuit judge.
+        citation: Ala. Code § 12-17-20(a)
+      district_count: null
+      label_pattern: null
+    body_size:
+      value: 1
+      source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-20
+      quote: Except as otherwise provided in this section, each judicial circuit of the state shall have one resident circuit judge.
+      citation: Ala. Code § 12-17-20(a)
+    stagger: []
+    term_years:
+      value: 6
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf
+      quote: Circuit Court Judge 6
+      citation: Alabama Election Cycle Calendar (Secretary of State)
+    term_limit_terms: null
+    schedule: al_court_judicial
+    track_set: al_court_state
+    partisan:
+      value: true
+      source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf
+      quote: Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]
+      citation: Ala. Code § 17-13-5(a)
+    powers: []
+    pay: null
+    pay_range: null
+    benefits: null
+    eligibility:
+      - kind: other
+        value: a licensed attorney
+        source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-10B-2
+        quote: All supreme court justices, judges of the appellate courts, circuit court judges, and district court judges must be licensed attorneys.
+        citation: Ala. Code § 12-10B-2(a)
+    job_restrictions: []
+    district:
+      county_union: court-circuit-41
+    wikidata_position: null
+    roster_url: null
+county_sets:
+  - id: court-circuit-1
+    name: 1st Judicial Circuit
+    counties:
+      - '01023'
+      - '01025'
+      - '01129'
+    source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-11-2
+    quote: (1) First circuit - Choctaw, Clarke and Washington.
+    citation: Ala. Code § 12-11-2
+  - id: court-circuit-2
+    name: 2nd Judicial Circuit
+    counties:
+      - '01013'
+      - '01041'
+      - '01085'
+    source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-11-2
+    quote: (2) Second circuit - Butler, Crenshaw and Lowndes.
+    citation: Ala. Code § 12-11-2
+  - id: court-circuit-3
+    name: 3rd Judicial Circuit
+    counties:
+      - '01005'
+      - '01011'
+    source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-11-2
+    quote: (3) Third circuit - Barbour and Bullock.
+    citation: Ala. Code § 12-11-2
+  - id: court-circuit-4
+    name: 4th Judicial Circuit
+    counties:
+      - '01007'
+      - '01047'
+      - '01065'
+      - '01105'
+      - '01131'
+    source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-11-2
+    quote: (4) Fourth circuit - Bibb, Dallas, Hale, Perry and Wilcox.
+    citation: Ala. Code § 12-11-2
+  - id: court-circuit-5
+    name: 5th Judicial Circuit
+    counties:
+      - '01017'
+      - '01087'
+      - '01111'
+      - '01123'
+    source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-11-2
+    quote: (5) Fifth circuit - Chambers, Macon, Randolph and Tallapoosa.
+    citation: Ala. Code § 12-11-2
+  - id: court-circuit-6
+    name: 6th Judicial Circuit
+    counties:
+      - '01125'
+    source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-11-2
+    quote: (6) Sixth circuit - Tuscaloosa.
+    citation: Ala. Code § 12-11-2
+  - id: court-circuit-7
+    name: 7th Judicial Circuit
+    counties:
+      - '01015'
+      - '01029'
+    source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-11-2
+    quote: (7) Seventh circuit - Calhoun and Cleburne.
+    citation: Ala. Code § 12-11-2
+  - id: court-circuit-8
+    name: 8th Judicial Circuit
+    counties:
+      - '01103'
+    source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-11-2
+    quote: (8) Eighth circuit - Morgan.
+    citation: Ala. Code § 12-11-2
+  - id: court-circuit-9
+    name: 9th Judicial Circuit
+    counties:
+      - '01019'
+      - '01049'
+    source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-11-2
+    quote: (9) Ninth circuit - Cherokee and DeKalb.
+    citation: Ala. Code § 12-11-2
+  - id: court-circuit-10
+    name: 10th Judicial Circuit
+    counties:
+      - '01073'
+    source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-11-2
+    quote: (10) Tenth circuit - Jefferson.
+    citation: Ala. Code § 12-11-2
+  - id: court-circuit-11
+    name: 11th Judicial Circuit
+    counties:
+      - '01077'
+    source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-11-2
+    quote: (11) Eleventh circuit - Lauderdale.
+    citation: Ala. Code § 12-11-2
+  - id: court-circuit-12
+    name: 12th Judicial Circuit
+    counties:
+      - '01031'
+      - '01109'
+    source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-11-2
+    quote: (12) Twelfth circuit - Coffee and Pike.
+    citation: Ala. Code § 12-11-2
+  - id: court-circuit-13
+    name: 13th Judicial Circuit
+    counties:
+      - '01097'
+    source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-11-2
+    quote: (13) Thirteenth circuit - Mobile.
+    citation: Ala. Code § 12-11-2
+  - id: court-circuit-14
+    name: 14th Judicial Circuit
+    counties:
+      - '01127'
+    source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-11-2
+    quote: (14) Fourteenth circuit - Walker.
+    citation: Ala. Code § 12-11-2
+  - id: court-circuit-15
+    name: 15th Judicial Circuit
+    counties:
+      - '01101'
+    source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-11-2
+    quote: (15) Fifteenth circuit - Montgomery.
+    citation: Ala. Code § 12-11-2
+  - id: court-circuit-16
+    name: 16th Judicial Circuit
+    counties:
+      - '01055'
+    source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-11-2
+    quote: (16) Sixteenth circuit - Etowah.
+    citation: Ala. Code § 12-11-2
+  - id: court-circuit-17
+    name: 17th Judicial Circuit
+    counties:
+      - '01063'
+      - '01091'
+      - '01119'
+    source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-11-2
+    quote: (17) Seventeenth circuit - Marengo, Greene and Sumter.
+    citation: Ala. Code § 12-11-2
+  - id: court-circuit-18
+    name: 18th Judicial Circuit
+    counties:
+      - '01117'
+    source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-11-2
+    quote: (18) Eighteenth circuit - Shelby.
+    citation: Ala. Code § 12-11-2
+  - id: court-circuit-19
+    name: 19th Judicial Circuit
+    counties:
+      - '01001'
+      - '01021'
+      - '01051'
+    source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-11-2
+    quote: (19) Nineteenth circuit - Autauga, Chilton and Elmore.
+    citation: Ala. Code § 12-11-2
+  - id: court-circuit-20
+    name: 20th Judicial Circuit
+    counties:
+      - '01067'
+      - '01069'
+    source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-11-2
+    quote: (20) Twentieth circuit - Henry and Houston.
+    citation: Ala. Code § 12-11-2
+  - id: court-circuit-21
+    name: 21st Judicial Circuit
+    counties:
+      - '01053'
+    source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-11-2
+    quote: (21) Twenty-first circuit - Escambia.
+    citation: Ala. Code § 12-11-2
+  - id: court-circuit-22
+    name: 22nd Judicial Circuit
+    counties:
+      - '01039'
+    source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-11-2
+    quote: (22) Twenty-second circuit - Covington.
+    citation: Ala. Code § 12-11-2
+  - id: court-circuit-23
+    name: 23rd Judicial Circuit
+    counties:
+      - '01089'
+    source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-11-2
+    quote: (23) Twenty-third circuit - Madison.
+    citation: Ala. Code § 12-11-2
+  - id: court-circuit-24
+    name: 24th Judicial Circuit
+    counties:
+      - '01057'
+      - '01075'
+      - '01107'
+    source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-11-2
+    quote: (24) Twenty-fourth circuit - Fayette, Lamar and Pickens.
+    citation: Ala. Code § 12-11-2
+  - id: court-circuit-25
+    name: 25th Judicial Circuit
+    counties:
+      - '01093'
+      - '01133'
+    source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-11-2
+    quote: (25) Twenty-fifth circuit - Marion and Winston.
+    citation: Ala. Code § 12-11-2
+  - id: court-circuit-26
+    name: 26th Judicial Circuit
+    counties:
+      - '01113'
+    source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-11-2
+    quote: (26) Twenty-sixth circuit - Russell.
+    citation: Ala. Code § 12-11-2
+  - id: court-circuit-27
+    name: 27th Judicial Circuit
+    counties:
+      - '01095'
+    source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-11-2
+    quote: (27) Twenty-seventh circuit - Marshall.
+    citation: Ala. Code § 12-11-2
+  - id: court-circuit-28
+    name: 28th Judicial Circuit
+    counties:
+      - '01003'
+    source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-11-2
+    quote: (28) Twenty-eighth circuit - Baldwin.
+    citation: Ala. Code § 12-11-2
+  - id: court-circuit-29
+    name: 29th Judicial Circuit
+    counties:
+      - '01121'
+    source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-11-2
+    quote: (29) Twenty-ninth circuit - Talladega.
+    citation: Ala. Code § 12-11-2
+  - id: court-circuit-30
+    name: 30th Judicial Circuit
+    counties:
+      - '01115'
+    source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-11-2
+    quote: (30) Thirtieth circuit - St. Clair.
+    citation: Ala. Code § 12-11-2
+  - id: court-circuit-31
+    name: 31st Judicial Circuit
+    counties:
+      - '01033'
+    source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-11-2
+    quote: (31) Thirty-first circuit - Colbert.
+    citation: Ala. Code § 12-11-2
+  - id: court-circuit-32
+    name: 32nd Judicial Circuit
+    counties:
+      - '01043'
+    source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-11-2
+    quote: (32) Thirty-second circuit - Cullman.
+    citation: Ala. Code § 12-11-2
+  - id: court-circuit-33
+    name: 33rd Judicial Circuit
+    counties:
+      - '01045'
+      - '01061'
+    source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-11-2
+    quote: (33) Thirty-third circuit - Dale and Geneva.
+    citation: Ala. Code § 12-11-2
+  - id: court-circuit-34
+    name: 34th Judicial Circuit
+    counties:
+      - '01059'
+    source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-11-2
+    quote: (34) Thirty-fourth circuit - Franklin.
+    citation: Ala. Code § 12-11-2
+  - id: court-circuit-35
+    name: 35th Judicial Circuit
+    counties:
+      - '01035'
+      - '01099'
+    source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-11-2
+    quote: (35) Thirty-fifth circuit - Conecuh and Monroe.
+    citation: Ala. Code § 12-11-2
+  - id: court-circuit-36
+    name: 36th Judicial Circuit
+    counties:
+      - '01079'
+    source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-11-2
+    quote: (36) Thirty-sixth circuit - Lawrence.
+    citation: Ala. Code § 12-11-2
+  - id: court-circuit-37
+    name: 37th Judicial Circuit
+    counties:
+      - '01081'
+    source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-11-2
+    quote: (37) Thirty-seventh circuit - Lee.
+    citation: Ala. Code § 12-11-2
+  - id: court-circuit-38
+    name: 38th Judicial Circuit
+    counties:
+      - '01071'
+    source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-11-2
+    quote: (38) Thirty-eighth circuit - Jackson.
+    citation: Ala. Code § 12-11-2
+  - id: court-circuit-39
+    name: 39th Judicial Circuit
+    counties:
+      - '01083'
+    source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-11-2
+    quote: (39) Thirty-ninth circuit - Limestone.
+    citation: Ala. Code § 12-11-2
+  - id: court-circuit-40
+    name: 40th Judicial Circuit
+    counties:
+      - '01027'
+      - '01037'
+    source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-11-2
+    quote: (40) Fortieth circuit - Clay and Coosa.
+    citation: Ala. Code § 12-11-2
+  - id: court-circuit-41
+    name: 41st Judicial Circuit
+    counties:
+      - '01009'
+    source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-11-2
+    quote: (41) Forty-first circuit - Blount.
+    citation: Ala. Code § 12-11-2
+government_types:
+  - key: county
+    offices:
+      - key: district-judge
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(?!(Lee|Etowah|Russell|Talladega|Tuscaloosa|Walker|Houston|Dale|Marshall|Cullman|Chambers|Elmore|Limestone|St\. Clair|DeKalb|Montgomery|Morgan|Calhoun|Baldwin|Shelby|Madison|Mobile|Jefferson) County)
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} District Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-61
+            quote: Each county shall constitute a district and shall have one resident district judge
+            citation: Ala. Code § 12-17-61
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-61
+          quote: Each county shall constitute a district and shall have one resident district judge
+          citation: Ala. Code § 12-17-61
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf
+          quote: District Court Judge 6
+          citation: Alabama Election Cycle Calendar (Secretary of State)
+        term_limit_terms: null
+        schedule: al_court_judicial
+        track_set: al_court_state
+        partisan:
+          value: true
+          source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf
+          quote: Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]
+          citation: Ala. Code § 17-13-5(a)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: a licensed attorney
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-10B-2
+            quote: All supreme court justices, judges of the appellate courts, circuit court judges, and district court judges must be licensed attorneys.
+            citation: Ala. Code § 12-10B-2(a)
+          - kind: other
+            value: licensed to practice law in Alabama
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-63
+            quote: Candidates seeking to be elected as a district court judge shall be licensed to practice law in this state and shall file all necessary documents of qualification with the Secretary of State as provided by law.
+            citation: Ala. Code § 12-17-63
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: district-judge-two-judges
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Lee|Etowah|Russell|Talladega|Tuscaloosa|Walker|Houston|Dale|Marshall|Cullman|Chambers|Elmore|Limestone|St\. Clair|DeKalb) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} District Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 2
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-61
+            quote: (1) Lee, Etowah, Russell, Talladega, Tuscaloosa, Walker, Houston, Dale, Marshall, Cullman, Chambers, Elmore, Limestone, St. Clair, and DeKalb Counties shall each have two resident district judges.
+            citation: Ala. Code § 12-17-61(1)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 2
+          source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-61
+          quote: (1) Lee, Etowah, Russell, Talladega, Tuscaloosa, Walker, Houston, Dale, Marshall, Cullman, Chambers, Elmore, Limestone, St. Clair, and DeKalb Counties shall each have two resident district judges.
+          citation: Ala. Code § 12-17-61(1)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf
+          quote: District Court Judge 6
+          citation: Alabama Election Cycle Calendar (Secretary of State)
+        term_limit_terms: null
+        schedule: al_court_judicial
+        track_set: al_court_state
+        partisan:
+          value: true
+          source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf
+          quote: Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]
+          citation: Ala. Code § 17-13-5(a)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: a licensed attorney
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-10B-2
+            quote: All supreme court justices, judges of the appellate courts, circuit court judges, and district court judges must be licensed attorneys.
+            citation: Ala. Code § 12-10B-2(a)
+          - kind: other
+            value: licensed to practice law in Alabama
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-63
+            quote: Candidates seeking to be elected as a district court judge shall be licensed to practice law in this state and shall file all necessary documents of qualification with the Secretary of State as provided by law.
+            citation: Ala. Code § 12-17-63
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: district-judge-three-judges
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^(Montgomery|Morgan|Calhoun|Baldwin|Shelby) County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} District Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-61
+            quote: (2) Montgomery, Morgan, Calhoun, Baldwin, and Shelby Counties shall have three resident district judges.
+            citation: Ala. Code § 12-17-61(2)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-61
+          quote: (2) Montgomery, Morgan, Calhoun, Baldwin, and Shelby Counties shall have three resident district judges.
+          citation: Ala. Code § 12-17-61(2)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf
+          quote: District Court Judge 6
+          citation: Alabama Election Cycle Calendar (Secretary of State)
+        term_limit_terms: null
+        schedule: al_court_judicial
+        track_set: al_court_state
+        partisan:
+          value: true
+          source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf
+          quote: Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]
+          citation: Ala. Code § 17-13-5(a)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: a licensed attorney
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-10B-2
+            quote: All supreme court justices, judges of the appellate courts, circuit court judges, and district court judges must be licensed attorneys.
+            citation: Ala. Code § 12-10B-2(a)
+          - kind: other
+            value: licensed to practice law in Alabama
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-63
+            quote: Candidates seeking to be elected as a district court judge shall be licensed to practice law in this state and shall file all necessary documents of qualification with the Secretary of State as provided by law.
+            citation: Ala. Code § 12-17-63
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: district-judge-madison
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^Madison County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} District Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-61
+            quote: (3) Madison County shall have five resident district judges.
+            citation: Ala. Code § 12-17-61(3)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-61
+          quote: (3) Madison County shall have five resident district judges.
+          citation: Ala. Code § 12-17-61(3)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf
+          quote: District Court Judge 6
+          citation: Alabama Election Cycle Calendar (Secretary of State)
+        term_limit_terms: null
+        schedule: al_court_judicial
+        track_set: al_court_state
+        partisan:
+          value: true
+          source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf
+          quote: Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]
+          citation: Ala. Code § 17-13-5(a)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: a licensed attorney
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-10B-2
+            quote: All supreme court justices, judges of the appellate courts, circuit court judges, and district court judges must be licensed attorneys.
+            citation: Ala. Code § 12-10B-2(a)
+          - kind: other
+            value: licensed to practice law in Alabama
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-63
+            quote: Candidates seeking to be elected as a district court judge shall be licensed to practice law in this state and shall file all necessary documents of qualification with the Secretary of State as provided by law.
+            citation: Ala. Code § 12-17-63
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: district-judge-mobile
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^Mobile County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} District Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 6
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-61
+            quote: (4) Mobile County shall have six resident district judges.
+            citation: Ala. Code § 12-17-61(4)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 6
+          source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-61
+          quote: (4) Mobile County shall have six resident district judges.
+          citation: Ala. Code § 12-17-61(4)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf
+          quote: District Court Judge 6
+          citation: Alabama Election Cycle Calendar (Secretary of State)
+        term_limit_terms: null
+        schedule: al_court_judicial
+        track_set: al_court_state
+        partisan:
+          value: true
+          source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf
+          quote: Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]
+          citation: Ala. Code § 17-13-5(a)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: a licensed attorney
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-10B-2
+            quote: All supreme court justices, judges of the appellate courts, circuit court judges, and district court judges must be licensed attorneys.
+            citation: Ala. Code § 12-10B-2(a)
+          - kind: other
+            value: licensed to practice law in Alabama
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-63
+            quote: Candidates seeking to be elected as a district court judge shall be licensed to practice law in this state and shall file all necessary documents of qualification with the Secretary of State as provided by law.
+            citation: Ala. Code § 12-17-63
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: district-judge-jefferson-bessemer
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^Jefferson County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} District Judge, Bessemer Division'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-61
+            quote: Three of such district judges shall serve in the Bessemer division and nine shall serve in the Birmingham division.
+            citation: Ala. Code § 12-17-61(5)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-61
+          quote: Three of such district judges shall serve in the Bessemer division and nine shall serve in the Birmingham division.
+          citation: Ala. Code § 12-17-61(5)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf
+          quote: District Court Judge 6
+          citation: Alabama Election Cycle Calendar (Secretary of State)
+        term_limit_terms: null
+        schedule: al_court_judicial
+        track_set: al_court_state
+        partisan:
+          value: true
+          source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf
+          quote: Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]
+          citation: Ala. Code § 17-13-5(a)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: a licensed attorney
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-10B-2
+            quote: All supreme court justices, judges of the appellate courts, circuit court judges, and district court judges must be licensed attorneys.
+            citation: Ala. Code § 12-10B-2(a)
+          - kind: other
+            value: licensed to practice law in Alabama
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-63
+            quote: Candidates seeking to be elected as a district court judge shall be licensed to practice law in this state and shall file all necessary documents of qualification with the Secretary of State as provided by law.
+            citation: Ala. Code § 12-17-63
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: district-judge-jefferson-birmingham
+        office_type: trial-judge
+        applies_to:
+          name_pattern: ^Jefferson County$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} District Judge, Birmingham Division'
+        seats:
+          arrangement: at_large
+          count:
+            value: 9
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-61
+            quote: Three of such district judges shall serve in the Bessemer division and nine shall serve in the Birmingham division.
+            citation: Ala. Code § 12-17-61(5)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-61
+          quote: Three of such district judges shall serve in the Bessemer division and nine shall serve in the Birmingham division.
+          citation: Ala. Code § 12-17-61(5)
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://www.sos.alabama.gov/sites/default/files/election-data/Alabama%20Election%20Chart%202026-2036%208.7.2026.pdf
+          quote: District Court Judge 6
+          citation: Alabama Election Cycle Calendar (Secretary of State)
+        term_limit_terms: null
+        schedule: al_court_judicial
+        track_set: al_court_state
+        partisan:
+          value: true
+          source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf
+          quote: Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]
+          citation: Ala. Code § 17-13-5(a)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: other
+            value: a licensed attorney
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-10B-2
+            quote: All supreme court justices, judges of the appellate courts, circuit court judges, and district court judges must be licensed attorneys.
+            citation: Ala. Code § 12-10B-2(a)
+          - kind: other
+            value: licensed to practice law in Alabama
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-17-63
+            quote: Candidates seeking to be elected as a district court judge shall be licensed to practice law in this state and shall file all necessary documents of qualification with the Secretary of State as provided by law.
+            citation: Ala. Code § 12-17-63
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: probate-judge
+        office_type: trial-judge
+        applies_to: null
+        title: '{jurisdiction} Probate Judge'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-13-30
+            quote: A probate judge shall be elected by the qualified voters of each county
+            citation: Ala. Code § 12-13-30
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-13-30
+          quote: A probate judge shall be elected by the qualified voters of each county
+          citation: Ala. Code § 12-13-30
+        stagger:
+          - group: A
+            seats: 1
+            every: 6
+            first: 2030
+        term_years:
+          value: 6
+          source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-13-30
+          quote: A probate judge shall be elected by the qualified voters of each county, who shall hold office for a term of six years from the first Monday after the second Tuesday in January next after his election and until his successor is elected and qualified.
+          citation: Ala. Code § 12-13-30
+        term_limit_terms: null
+        schedule: al_court_judicial
+        track_set: al_court_county
+        partisan:
+          value: true
+          source_url: https://www.sos.alabama.gov/sites/default/files/election-2026/AdminCalendar%20-2026.pdf
+          quote: Candidates seeking nomination by a party primary must file declaration of candidacy with state party chairman (if seeking federal, state, circuit, district, or legislative office) or county party chairman (if seeking county office) no later than this day by 5 PM; 116 days before the election. [§ 17-13-5(a)]
+          citation: Ala. Code § 17-13-5(a)
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: a resident of the county for one year before the election
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-13-31
+            quote: A probate judge must be a citizen of the state and must have resided in the county for which he is elected or appointed for one year preceding the election or appointment.
+            citation: Ala. Code § 12-13-31
+          - kind: other
+            value: a citizen of the state
+            source_url: https://alison.legislature.state.al.us/code-of-alabama?section=12-13-31
+            quote: A probate judge must be a citizen of the state and must have resided in the county for which he is elected or appointed for one year preceding the election or appointment.
+            citation: Ala. Code § 12-13-31
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
