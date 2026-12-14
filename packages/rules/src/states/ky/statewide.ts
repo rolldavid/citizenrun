@@ -366,6 +366,10 @@ function petitionDeadline(year: number): IsoDate {
   return addDays(nthWeekdayOfMonth(year, 6, MONDAY, 1), 1);
 }
 
+/**
+ * The filing hour, given only with a citation that states it: "4:00 PM" in each calendar's entry,
+ * "no later than 4 p.m. local time" in KRS 118.165(2), 118.367(1) and 118.365(8).
+ */
 const FOUR_PM = '16:00';
 
 // ---------------------------------------------------------------------------------------------
